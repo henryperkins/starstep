@@ -1,0 +1,279 @@
+import { Coins, Home, Pause, RotateCcw, Star, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart } from "@/game/bridge";
+import { setTouchButton, setTouchMove, type TouchName } from "@/game/input";
+import { ALL_STARS, STAR_MAX } from "@/game/levels";
+import { useHud } from "@/game/store";
+
+export function GameOverlay() {
+  const hud = useHud();
+  const hurt = hud.mode === "play" && hud.health <= 2;
+
+  return (
+    <>
+      <div className={`pointer-events-none absolute inset-0 ${hurt ? "hurt-vignette" : ""}`} />
+      {hud.error ? (
+        <div className="absolute inset-0 grid place-items-center bg-keep-ink p-6 text-center text-keep-paper">
+          <p className="max-w-sm text-lg">{hud.error}</p>
+        </div>
+      ) : null}
+      {hud.mode !== "title" ? <Hud /> : null}
+      {hud.mode === "title" ? <Title /> : null}
+      {hud.mode === "pause" ? <PauseCard /> : null}
+      {hud.mode === "crest" ? <CrestCard /> : null}
+      {hud.mode === "play" ? <TouchLayer /> : null}
+    </>
+  );
+}
+
+function Title() {
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-end justify-center p-4 md:items-center md:justify-start md:p-10">
+      <div className="pointer-events-auto max-h-[78dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-keep-paper/95 p-5 text-keep-ink shadow-lg md:p-7">
+        <p className="text-xs font-semibold tracking-[0.22em] text-keep-leaf uppercase">A 3D jump-around</p>
+        <h1 className="font-display text-5xl leading-none text-keep-ink md:text-6xl">STARSTEP</h1>
+        <p className="mt-2 text-base text-keep-muted">
+          Guide Pip through Skykeep. Chain your jumps, then bring the crests home.
+        </p>
+        <button
+          type="button"
+          className="mt-5 h-14 w-full rounded-2xl bg-keep-coral text-lg font-semibold text-keep-paper"
+          onClick={() => requestStart()}
+        >
+          Start
+        </button>
+        <ul className="mt-4 space-y-1 text-sm text-keep-muted">
+          <li>Move with the stick or WASD. Drag to look.</li>
+          <li>Each place names the jump it wants.</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Hud() {
+  const hud = useHud();
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 safe-top flex items-start justify-between gap-3 px-3 md:px-5">
+      <div className="rounded-2xl bg-keep-paper/90 px-3 py-2 text-keep-ink shadow-sm">
+        <p className="font-display text-xl leading-none">{hud.course}</p>
+        <p className="text-xs text-keep-muted">{hud.subtitle}</p>
+        <div className="mt-2 flex gap-1" aria-label={`Health ${hud.health} of 8`}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <span key={i} className={`h-2.5 w-3.5 rounded-sm ${i < hud.health ? "bg-keep-coral" : "bg-keep-ink/15"}`} />
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3 rounded-2xl bg-keep-paper/90 px-3 py-2 text-keep-ink shadow-sm">
+          <span className="flex items-center gap-1 font-semibold">
+            <Star className="size-4 text-keep-gold" aria-hidden />
+            {hud.stars}/{STAR_MAX}
+          </span>
+          <span className="flex items-center gap-1 font-semibold">
+            <Coins className="size-4 text-keep-gold" aria-hidden />
+            {hud.coins}
+          </span>
+          {hud.reds > 0 ? (
+            <span className="text-sm font-semibold text-keep-coral">
+              {hud.reds}/{hud.redNeed}
+            </span>
+          ) : null}
+        </div>
+        {hud.mode === "play" ? (
+          <button
+            type="button"
+            aria-label="Pause"
+            className="pointer-events-auto grid size-11 place-items-center rounded-2xl bg-keep-paper/90 text-keep-ink shadow-sm"
+            onClick={() => requestPause()}
+          >
+            <Pause className="size-5" />
+          </button>
+        ) : null}
+      </div>
+      {hud.banner ? (
+        <div className="absolute top-24 left-1/2 w-max -translate-x-1/2 rounded-full bg-keep-ink px-4 py-1.5 text-sm font-semibold text-keep-paper">
+          {hud.banner}
+        </div>
+      ) : null}
+      {hud.tip ? (
+        <p className="absolute top-36 right-3 left-3 text-center text-sm font-medium text-keep-ink md:top-28">
+          <span className="rounded-full bg-keep-paper/90 px-3 py-1">{hud.tip}</span>
+        </p>
+      ) : null}
+      {hud.prompt ? (
+        <div className="absolute bottom-40 left-1/2 w-max -translate-x-1/2 rounded-full bg-keep-ink px-4 py-2 text-sm font-semibold text-keep-paper md:bottom-10">
+          {hud.prompt}
+          {hud.promptLocked ? "" : " · G"}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PauseCard() {
+  const hud = useHud();
+  const groups = ["keep", "meadow", "clouds", "ember"] as const;
+  return (
+    <div className="absolute inset-0 grid place-items-center bg-keep-ink/45 p-4">
+      <div className="safe-bottom max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-keep-paper p-5 text-keep-ink shadow-lg">
+        <h2 className="font-display text-4xl leading-none">Paused</h2>
+        <p className="mt-1 text-sm text-keep-muted">
+          {hud.stars} of {STAR_MAX} crests in the keep.
+        </p>
+        <div className="mt-4 flex flex-col gap-2">
+          <button
+            type="button"
+            className="h-12 rounded-2xl bg-keep-coral font-semibold text-keep-paper"
+            onClick={() => requestResume()}
+          >
+            Resume
+          </button>
+          <button
+            type="button"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold"
+            onClick={() => requestRestart()}
+          >
+            <RotateCcw className="size-4" /> Restart course
+          </button>
+          {hud.courseId !== "keep" ? (
+            <button
+              type="button"
+              className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold"
+              onClick={() => requestHub()}
+            >
+              <Home className="size-4" /> Skykeep
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold"
+            onClick={() => requestMute()}
+          >
+            {hud.muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+            {hud.muted ? "Sound off" : "Sound on"}
+          </button>
+        </div>
+        <ul className="mt-5 space-y-3">
+          {groups.map((id) => {
+            const stars = ALL_STARS.filter((s) => s.courseId === id);
+            if (!stars.length) return null;
+            return (
+              <li key={id}>
+                <p className="text-xs font-semibold tracking-wide text-keep-muted uppercase">{stars[0].course}</p>
+                <ul className="mt-1 space-y-1">
+                  {stars.map((s) => {
+                    const got = hud.found.includes(s.id);
+                    return (
+                      <li key={s.id} className="flex items-center gap-2 text-sm">
+                        <Star className={`size-4 ${got ? "text-keep-gold" : "text-keep-ink/25"}`} />
+                        <span className={got ? "font-semibold" : "text-keep-muted"}>{s.name}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function CrestCard() {
+  const hud = useHud();
+  return (
+    <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
+      <div className="crest-pop rounded-3xl bg-keep-ink/85 px-8 py-6 text-center text-keep-paper shadow-lg">
+        <Star className="mx-auto size-10 text-keep-gold" aria-hidden />
+        <p className="mt-2 text-xs font-semibold tracking-[0.22em] text-keep-gold uppercase">Crest</p>
+        <h2 className="font-display text-5xl leading-none">{hud.crest}</h2>
+      </div>
+    </div>
+  );
+}
+
+function TouchLayer() {
+  const hud = useHud();
+  return (
+    <div className="touch-controls pointer-events-none absolute inset-0 safe-bottom">
+      <Stick />
+      <div className="touch-dock pointer-events-auto absolute right-3 flex flex-col items-end gap-2">
+        {hud.prompt && !hud.promptLocked ? <HoldButton label="Enter" name="interact" /> : null}
+        <HoldButton label="Cam" name="camReset" />
+        <HoldButton label="Dive" name="attack" />
+        <HoldButton label="Shift" name="crouch" />
+        <HoldButton label="Jump" name="jump" big />
+      </div>
+    </div>
+  );
+}
+
+function HoldButton({ label, name, big }: { label: string; name: TouchName; big?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={`rounded-full bg-keep-paper font-semibold text-keep-ink shadow-md ${big ? "h-16 min-w-16 px-4 text-base" : "h-12 min-w-12 px-3 text-xs"}`}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setTouchButton(name, true);
+      }}
+      onPointerUp={() => setTouchButton(name, false)}
+      onPointerCancel={() => setTouchButton(name, false)}
+    >
+      {label}
+    </button>
+  );
+}
+
+function Stick() {
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const origin = useRef({ x: 0, y: 0 });
+  const id = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => setTouchMove(0, 0);
+  }, []);
+
+  return (
+    <div
+      className="touch-dock pointer-events-auto absolute left-4 grid size-32 place-items-center rounded-full bg-keep-ink/25"
+      onPointerDown={(e) => {
+        id.current = e.pointerId;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const r = e.currentTarget.getBoundingClientRect();
+        origin.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        aim(e);
+      }}
+      onPointerMove={(e) => {
+        if (id.current !== e.pointerId) return;
+        aim(e);
+      }}
+      onPointerUp={(e) => end(e.pointerId)}
+      onPointerCancel={(e) => end(e.pointerId)}
+    >
+      <div className="size-14 rounded-full bg-keep-paper shadow-md" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
+    </div>
+  );
+
+  function aim(e: React.PointerEvent<HTMLDivElement>) {
+    const dx = e.clientX - origin.current.x;
+    const dy = e.clientY - origin.current.y;
+    const max = 40;
+    const m = Math.hypot(dx, dy) || 1;
+    const k = Math.min(max, m);
+    const x = (dx / m) * k;
+    const y = (dy / m) * k;
+    setKnob({ x, y });
+    setTouchMove(x / max, -y / max);
+  }
+
+  function end(pointerId: number) {
+    if (id.current !== pointerId) return;
+    id.current = null;
+    setKnob({ x: 0, y: 0 });
+    setTouchMove(0, 0);
+  }
+}
