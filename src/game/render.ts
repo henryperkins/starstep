@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Mat, Prop } from "@/game/levels";
 import { TUNE, type Sim } from "@/game/sim";
-import { clipView } from "@/game/view-clip";
+import { clipView, cameraFrame } from "@/game/view-clip";
+import { disposeOwned, type Disposable } from "@/game/resources";
 
 const PAL: Record<Mat, { top: string; side: string }> = {
   grass: { top: "#6fbf4a", side: "#8d5a32" },
@@ -50,9 +51,7 @@ const PAINT: Record<string, string> = {
   "#3c8f42": "leaf",
 };
 
-const paintCache = new Map<string, THREE.CanvasTexture>();
-
-function paintTex(kind: string) {
+function paintTex(kind: string, paintCache: Map<string, THREE.CanvasTexture>) {
   const hit = paintCache.get(kind);
   if (hit) return hit;
   const c = document.createElement("canvas");
@@ -259,6 +258,8 @@ export class World {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   private grad = gradient();
+  private paintCache = new Map<string, THREE.CanvasTexture>();
+  private disposed = false;
   private mats = new Map<string, THREE.MeshToonMaterial>();
   private levelRoot = new THREE.Group();
   private hero = new THREE.Group();
@@ -377,7 +378,7 @@ export class World {
     let m = this.mats.get(key);
     if (!m) {
       const kind = emissive ? undefined : PAINT[hex.toLowerCase()];
-      const map = kind ? paintTex(kind) : null;
+      const map = kind ? paintTex(kind, this.paintCache) : null;
       m = new THREE.MeshToonMaterial({
         color: map ? "#ffffff" : hex,
         map: map ?? null,
@@ -575,6 +576,7 @@ export class World {
     this.coins = this.coinsMesh(sim.coins.length, coinGeo, "#f0b429", "#c98410");
     this.reds = this.coinsMesh(sim.coins.length, coinGeo, "#e23d3d", "#ff8a6a");
     this.levelRoot.add(this.coins, this.reds);
+    coinGeo.dispose();
 
     const starGeo = starGeometry();
     const starMat = this.toon("#ffd15c", "#f0b429");
@@ -978,18 +980,12 @@ export class World {
     } else {
       this.camPos.lerp(clipped, 1 - Math.exp(-8 * dt));
     }
-    this.camera.position.copy(this.camPos);
-    if (sim.shake > 0.01) {
-      this.camera.position.x += (Math.random() - 0.5) * sim.shake;
-      this.camera.position.y += (Math.random() - 0.5) * sim.shake;
-    }
-    const shown = clipView(
-      { x: look.x, y: look.y, z: look.z },
-      { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z },
-      this.moverBoxes,
-    );
-    this.camPos.set(shown.x, shown.y, shown.z);
-    this.camera.position.copy(this.camPos);
+    const offset = sim.shake > 0.01
+      ? { x: (Math.random() - 0.5) * sim.shake, y: (Math.random() - 0.5) * sim.shake, z: 0 }
+      : { x: 0, y: 0, z: 0 };
+    const frame = cameraFrame(look, this.camPos, offset, this.moverBoxes);
+    this.camPos.set(frame.base.x, frame.base.y, frame.base.z);
+    this.camera.position.set(frame.shown.x, frame.shown.y, frame.shown.z);
     this.camera.lookAt(look);
   }
 
@@ -1014,27 +1010,27 @@ export class World {
     };
   }
 
+  private disposeTree(root: THREE.Object3D) {
+    const retained = new Set<Disposable>([this.grad, ...this.mats.values(), ...this.paintCache.values()]);
+    const resources: Disposable[] = [];
+    root.traverse((object) => {
+      if (object instanceof THREE.InstancedMesh) resources.push(object);
+      if (object instanceof THREE.DirectionalLight) resources.push(object.shadow);
+      if (!(object instanceof THREE.Mesh)) return;
+      resources.push(object.geometry);
+      const materials: THREE.Material[] = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        if (retained.has(material)) continue;
+        resources.push(material);
+        if (material instanceof THREE.MeshBasicMaterial && material.map) resources.push(material.map);
+      }
+    });
+    disposeOwned(resources, retained);
+  }
+
   private disposeLevel() {
-    const drop: THREE.Object3D[] = [];
-    this.levelRoot.traverse((obj) => drop.push(obj));
-    const seen = new Set<THREE.BufferGeometry>();
-    for (const obj of drop) {
-      if (obj === this.levelRoot) continue;
-      const mesh = obj as THREE.Mesh;
-      if (mesh.geometry && !seen.has(mesh.geometry)) {
-        seen.add(mesh.geometry);
-        mesh.geometry.dispose();
-      }
-      const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      if (mat && !Array.isArray(mat)) {
-        if (mat instanceof THREE.MeshBasicMaterial && mat.map) {
-          mat.map.dispose();
-          mat.dispose();
-        }
-        if (mat instanceof THREE.ShaderMaterial && mat !== this.skyMat) mat.dispose();
-        if (mat === this.lavaMat) this.lavaMat = null;
-      }
-    }
+    this.disposeTree(this.levelRoot);
+    this.lavaMat = null;
     this.levelRoot.clear();
     this.movers = [];
     this.starMeshes = [];
@@ -1044,11 +1040,17 @@ export class World {
   }
 
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
     this.disposeLevel();
+    this.disposeTree(this.scene);
+    disposeOwned([this.grad, ...this.mats.values(), ...this.paintCache.values()]);
+    this.mats.clear();
+    this.paintCache.clear();
+    this.hero.clear();
+    this.parts = {};
+    this.particles = [];
+    this.scene.clear();
     this.renderer.dispose();
-    this.grad.dispose();
-    for (const m of this.mats.values()) m.dispose();
-    for (const tex of paintCache.values()) tex.dispose();
-    paintCache.clear();
   }
 }

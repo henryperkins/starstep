@@ -32,7 +32,7 @@ export function GameOverlay() {
       {hud.mode === "play" && hud.prompt ? (
         <DoorPrompt text={hud.prompt} locked={hud.promptLocked} device={hud.promptDevice} />
       ) : null}
-      {hud.mode === "play" ? <TouchLayer /> : null}
+      {hud.mode === "play" ? <TouchLayer key={hud.courseId} /> : null}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Game } from "@/game/game";
+import { useHud } from "@/game/store";
 
 export function GameCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -10,8 +11,8 @@ export function GameCanvas() {
     try {
       const game = new Game(canvas);
       return () => game.dispose();
-    } catch {
-      // Game reports its startup error through the HUD; keep the retry UI mounted.
+    } catch (error) {
+      useHud.setState({ error: error instanceof Error ? error.message : "Could not start the game." });
       return;
     }
   }, []);
