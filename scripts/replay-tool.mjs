@@ -44,10 +44,10 @@ try {
       if (!args[i + 1] || out !== null) throw new Error("Invalid --out argument");
       out = args[++i];
     } else if (args[i] === "--ticks") {
-      const match = /^(\\d+):(\\d+)$/.exec(args[++i] ?? "");
+      const match = /^([0-9]+):([0-9]+)$/.exec(args[++i] ?? "");
       if (range || command !== "inspect" || !match) throw new Error("Use --ticks START:END with inspect");
       const from = Number(match[1]), to = Number(match[2]);
-      if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || to < from || to - from > 299) throw new Error("tick window must contain at most 300 consecutive ticks");
+      if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 1 || to < from || to - from > 299) throw new Error("tick window must contain at most 300 consecutive ticks");
       range = { from, to };
     } else if (args[i].startsWith("-") || file !== null) throw new Error("Unexpected argument: " + args[i]);
     else file = args[i];
@@ -84,19 +84,20 @@ try {
       }
     }
   }
+  const rangeCovered = !range || (windowRows.some((row) => row.tick === range.from) && windowRows.some((row) => row.tick === range.to));
   const verifiedProvenance = provenance();
   const report = {
     format, provenance: verifiedProvenance, recordedRevision,
     revisionMatch: recordedRevision ? recordedRevision === verifiedProvenance.revision : null,
     inputFile: file ? resolve(file) : null,
     result, route: trace?.report() ?? null,
-    tickWindow: range ? { ...range, truncated: windowTruncated, rows: windowRows } : null,
+    tickWindow: range ? { ...range, complete: rangeCovered && !windowTruncated, truncated: windowTruncated, rows: windowRows } : null,
     evidenceBoundary: "Deterministic simulation verification only; not physical input, rendered camera, hardware performance or source-authenticity proof.",
   };
   const json = JSON.stringify(report, null, 2) + "\n";
   if (out) writeFileSync(out, json, { flag: "wx" });
   console.log(json);
-  process.exitCode = result.ok && !report.route?.truncated && !windowTruncated ? 0 : 1;
+  process.exitCode = result.ok && !report.route?.truncated && !windowTruncated && rangeCovered ? 0 : 1;
 } catch (error) {
   console.error(String(error));
   process.exitCode = 1;
