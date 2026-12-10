@@ -976,6 +976,13 @@ export class World {
       this.camera.position.x += (Math.random() - 0.5) * sim.shake;
       this.camera.position.y += (Math.random() - 0.5) * sim.shake;
     }
+    const shown = clipView(
+      { x: look.x, y: look.y, z: look.z },
+      { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z },
+      this.moverBoxes,
+    );
+    this.camPos.set(shown.x, shown.y, shown.z);
+    this.camera.position.copy(this.camPos);
     this.camera.lookAt(look);
   }
 

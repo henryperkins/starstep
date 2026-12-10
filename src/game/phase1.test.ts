@@ -128,4 +128,57 @@ describe("phase 1", () => {
     }
     assert.equal(jumped, false);
   });
+
+  it("records a press and release that finish before the next poll", () => {
+    const input = new Input();
+    input.note("jump", true);
+    input.note("jump", false);
+    input.beginFrame();
+    const a = input.sample();
+    assert.deepEqual(a.jumpSeq, [true, false]);
+  });
+
+  it("applies release then press, and does not release again while held", () => {
+    const input = new Input();
+    input.setOverride(["Space"]);
+    input.beginFrame();
+    input.clearEdges();
+    input.note("jump", false);
+    input.note("jump", true);
+    input.beginFrame();
+    assert.deepEqual(input.sample().jumpSeq, [false, true]);
+    input.clearEdges();
+    input.beginFrame();
+    const again = input.sample();
+    assert.deepEqual(again.jumpSeq, []);
+    assert.equal(again.jump, true);
+  });
+
+  it("does not cut a held rejump on the following tick", () => {
+    const sim = new Sim();
+    const input = new Input();
+    sim.start();
+    for (let i = 0; i < 20; i++) {
+      input.setOverride([]);
+      input.beginFrame();
+      sim.step(1 / 60, true, input);
+      input.clearEdges();
+    }
+    assert.equal(sim.player.grounded, true);
+    input.setOverride(["Space"]);
+    input.beginFrame();
+    input.clearEdges();
+    input.note("jump", false);
+    input.note("jump", true);
+    input.beginFrame();
+    sim.step(1 / 60, true, input);
+    input.clearEdges();
+    const jumped = sim.player.vel.y;
+    assert.ok(jumped > 8, `rejump was short, vy=${jumped}`);
+    input.beginFrame();
+    assert.deepEqual(input.sample().jumpSeq, []);
+    sim.step(1 / 60, true, input);
+    input.clearEdges();
+    assert.ok(sim.player.vel.y > 8, `held rejump was cut, vy=${sim.player.vel.y}`);
+  });
 });

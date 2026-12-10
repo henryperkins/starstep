@@ -9,7 +9,7 @@ import {
   type Level,
   type Solid,
 } from "@/game/levels";
-import type { Actions, Input } from "@/game/input";
+import type { Actions, Input, InputDevice } from "@/game/input";
 import { useHud } from "@/game/store";
 
 const SAVE_KEY = "starstep-save-v1";
@@ -169,8 +169,12 @@ export class Sim {
   private muted = false;
   private buffer = 0;
   private prevGrounded = false;
-  /** False after a wall kick until Pip is clear of walls, so one wall cannot be climbed by mashing. */
+  /** False after a wall kick until Pip leaves that wall, so one wall cannot be climbed by mashing. */
   private wallReady = true;
+  private wallLatch = -1;
+  private wallClear = 0;
+  private contactWall = -1;
+  promptDevice: InputDevice = "key";
 
   player = {
     pos: { x: 0, y: 2, z: 16 },
@@ -288,6 +292,9 @@ export class Sim {
     p.wallZ = 0;
     this.buffer = 0;
     this.wallReady = true;
+    this.wallLatch = -1;
+    this.wallClear = 0;
+    this.contactWall = -1;
     this.camYaw = sp.yaw;
     this.moveYaw = sp.yaw;
     this.camPitch = 0.32;
@@ -348,6 +355,7 @@ export class Sim {
   }
 
   step(dt: number, first: boolean, input: Input) {
+    this.promptDevice = input.device;
     if (this.mode === "play" || this.mode === "title") this.time += dt;
     this.shake *= Math.exp(-6 * dt);
     if (this.mode !== "play") {
@@ -473,8 +481,6 @@ export class Sim {
     p.invuln = Math.max(0, p.invuln - dt);
     p.wallT = Math.max(0, p.wallT - dt);
     if (p.grounded) p.chainT = Math.max(0, p.chainT - dt);
-    if (a.jumpPressed) this.buffer = TUNE.buffer;
-    else this.buffer = Math.max(0, this.buffer - dt);
     if (p.grounded) p.coyote = TUNE.coyote;
     else p.coyote = Math.max(0, p.coyote - dt);
 
@@ -499,7 +505,6 @@ export class Sim {
       p.action === "triple" ||
       p.action === "back" ||
       p.action === "wall";
-    if (a.jumpReleased && p.vel.y > 0 && jumpLike) p.vel.y *= 0.55;
 
     if (p.action === "slide") {
       p.slideT -= dt;
@@ -530,7 +535,7 @@ export class Sim {
       }
     }
 
-    this.tryJump(wx, wz);
+    this.playJumps(a.jumpSeq, wx, wz, dt);
 
     const rising = p.vel.y > 0;
     const hold = a.jump && rising && jumpLike;
@@ -572,7 +577,7 @@ export class Sim {
     const prevG = p.grounded;
     this.moveAxis("x", p.vel.x * dt);
     this.moveAxis("z", p.vel.z * dt);
-    if (!p.grounded && this.wallHit(p.pos.y - TUNE.halfY) < 0) this.wallReady = true;
+    this.settleWall(dt);
     this.moveY(p.vel.y * dt);
     this.snapGround();
 
@@ -622,6 +627,51 @@ export class Sim {
     }
   }
 
+  private playJumps(seq: boolean[], wx: number, wz: number, dt: number) {
+    let pressed = false;
+    const p = this.player;
+    for (const down of seq) {
+      if (down) {
+        pressed = true;
+        this.buffer = TUNE.buffer;
+        this.tryJump(wx, wz);
+      } else if (p.vel.y > 0 && this.risingJump()) {
+        p.vel.y *= 0.55;
+      }
+    }
+    if (!pressed) {
+      this.buffer = Math.max(0, this.buffer - dt);
+      this.tryJump(wx, wz);
+    }
+  }
+
+  private risingJump() {
+    const action = this.player.action;
+    return action === "jump" || action === "double" || action === "triple" || action === "back" || action === "wall";
+  }
+
+  /** Same-wall contact does not rearm. A different wall does. Clear air does, after a short gap. */
+  private settleWall(dt: number) {
+    const p = this.player;
+    if (p.grounded) {
+      this.wallReady = true;
+      this.wallLatch = -1;
+      this.wallClear = 0;
+      return;
+    }
+    const hit = this.wallHit(p.pos.y - TUNE.halfY);
+    if (hit < 0) {
+      this.wallClear += dt;
+      if (this.wallClear >= 0.16) {
+        this.wallReady = true;
+        this.wallLatch = -1;
+      }
+      return;
+    }
+    this.wallClear = 0;
+    if (this.wallLatch < 0 || hit !== this.wallLatch) this.wallReady = true;
+  }
+
   private tryJump(wx: number, wz: number) {
     if (this.buffer <= 0) return;
     const p = this.player;
@@ -635,6 +685,8 @@ export class Sim {
         p.actionT = 0;
         p.wallT = 0;
         this.wallReady = false;
+        this.wallLatch = this.contactWall;
+        this.wallClear = 0;
         this.buffer = 0;
         p.grounded = false;
         sfx.jump("wall");
@@ -832,6 +884,7 @@ export class Sim {
         p.wallX = 0;
       }
       if (!p.grounded && this.wallReady) p.wallT = 0.14;
+      this.contactWall = hit;
       if (p.action === "dive") {
         p.vel.y = Math.max(p.vel.y, 4.5);
         p.action = "bonk";
@@ -1095,6 +1148,7 @@ export class Sim {
       redNeed: this.redNeed,
       prompt,
       promptLocked: locked,
+      promptDevice: this.promptDevice,
       crest: this.crestName,
       banner: this.bannerT > 0 ? this.level.name : null,
       tip: this.tipT > 0 && this.mode === "play" && this.tipText ? this.tipText : null,
@@ -1109,6 +1163,7 @@ export class Sim {
       hud.stars === next.stars &&
       hud.reds === next.reds &&
       hud.prompt === next.prompt &&
+      hud.promptDevice === next.promptDevice &&
       hud.banner === next.banner &&
       hud.tip === next.tip &&
       hud.crest === next.crest &&

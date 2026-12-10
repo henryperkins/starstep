@@ -1,7 +1,7 @@
 import { Coins, Home, Pause, RotateCcw, Star, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart } from "@/game/bridge";
-import { setTouchButton, setTouchMove, releaseTouch, type TouchName } from "@/game/input";
+import { setTouchButton, setTouchMove, releaseTouch, type InputDevice, type TouchName } from "@/game/input";
 import { ALL_STARS, STAR_MAX } from "@/game/levels";
 import { useHud } from "@/game/store";
 
@@ -21,7 +21,9 @@ export function GameOverlay() {
       {hud.mode === "title" ? <Title /> : null}
       {hud.mode === "pause" ? <PauseCard /> : null}
       {hud.mode === "crest" ? <CrestCard /> : null}
-      {hud.mode === "play" && hud.prompt ? <DoorPrompt text={hud.prompt} /> : null}
+      {hud.mode === "play" && hud.prompt ? (
+        <DoorPrompt text={hud.prompt} locked={hud.promptLocked} device={hud.promptDevice} />
+      ) : null}
       {hud.mode === "play" ? <TouchLayer /> : null}
     </>
   );
@@ -106,10 +108,12 @@ function Hud() {
   );
 }
 
-function DoorPrompt({ text }: { text: string }) {
+function DoorPrompt({ text, locked, device }: { text: string; locked: boolean; device: InputDevice }) {
+  const glyph = locked ? null : device === "key" ? "G" : device === "pad" ? "Y" : null;
+  const label = glyph ? `${glyph} · ${text}` : text;
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-[max(9.5rem,env(safe-area-inset-bottom))] z-10 flex justify-center px-4 md:bottom-8">
-      <p className="rounded-full bg-keep-ink px-4 py-2 text-sm font-semibold text-keep-paper">{text}</p>
+      <p className="rounded-full bg-keep-ink px-4 py-2 text-sm font-semibold text-keep-paper">{label}</p>
     </div>
   );
 }

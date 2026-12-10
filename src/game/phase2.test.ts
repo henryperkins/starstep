@@ -43,6 +43,13 @@ describe("phase 2", () => {
       { minX: -1, maxX: 1, minY: 0, maxY: 2, minZ: 0.45, maxZ: 1.2 },
     ]);
     assert.ok(near.z < 0.45, `camera passed the wall at z=${near.z}`);
+
+    for (const gap of [0.05, 0.15, 0.2, 0.21]) {
+      const close = clipView(from, { x: 0, y: 1, z: 6 }, [
+        { minX: -1, maxX: 1, minY: 0, maxY: 2, minZ: gap, maxZ: gap + 0.4 },
+      ]);
+      assert.ok(close.z < gap, `wall at ${gap} did not clip, camera z=${close.z}`);
+    }
   });
 
   it("scales air steering with how far the stick is pushed", () => {
@@ -118,7 +125,7 @@ describe("phase 2", () => {
       tick(meadow, keys, jump ? ["KeyW", "Space"] : ["KeyW"]);
     }
     assert.ok(meadowFar < -16, `meadow stalled at z=${meadowFar}`);
-    assert.ok(meadowTop > 4.2, `meadow never climbed, y=${meadowTop}`);
+    assert.equal(meadow.found.has("meadow-summit"), true);
 
     const clouds = new Sim();
     const pad = new Input();
@@ -150,12 +157,60 @@ describe("phase 2", () => {
     for (let i = 0; i < 60 * 8; i++) {
       const p = ember.player;
       vault = Math.max(vault, p.pos.y);
-      const towardLeft = p.vel.x <= 0;
-      const codes = [towardLeft ? "KeyA" : "KeyD"];
+      const codes = [p.vel.x <= 0 ? "KeyA" : "KeyD"];
       if (p.grounded || p.pos.x < -1.05 || p.pos.x > 1.05) codes.push("Space");
       tick(ember, wall, codes);
     }
     assert.ok(vault > 6.4, `second wall kick never reached the vault, y=${vault}`);
+  });
+
+  it("does not re-kick the same wall on the next press", () => {
+    const sim = new Sim();
+    const input = new Input();
+    sim.load("ember", false);
+    sim.start();
+    sim.player.pos.x = -1.05;
+    sim.player.pos.y = 3.78;
+    sim.player.pos.z = -34;
+    sim.player.grounded = true;
+    const kicks: number[] = [];
+    for (let i = 0; i < 60 * 4; i++) {
+      const p = sim.player;
+      const codes = ["KeyA"];
+      const rising = p.action === "wall" && p.vel.y > 0;
+      const mash = p.grounded || (p.pos.x < -1.15 && !rising && i % 8 < 3);
+      if (i < 4 || mash || rising) codes.push("Space");
+      tick(sim, input, codes);
+      if (p.action === "wall" && p.actionT === 0) kicks.push(i);
+    }
+    assert.ok(kicks.length >= 1, "never kicked the wall");
+    if (kicks.length > 1) {
+      const gap = kicks[1] - kicks[0];
+      assert.ok(gap >= 20, `same wall re-kicked after ${gap} frames`);
+    }
+    assert.equal(sim.found.has("ember-vault"), false);
+    assert.ok(sim.player.pos.y < 8, `one wall reached the vault, y=${sim.player.pos.y}`);
+
+    const keep = new Sim();
+    const walk = new Input();
+    keep.start();
+    let entered = false;
+    for (let i = 0; i < 60 * 10; i++) {
+      const p = keep.player;
+      const codes: string[] = [];
+      if (p.pos.x > -7.2) codes.push("KeyA");
+      if (p.pos.z > -8.4) codes.push("KeyW");
+      if (Math.hypot(p.pos.x + 8, p.pos.z + 9.2) < 1.5) codes.push("KeyG");
+      tick(keep, walk, codes);
+      if (keep.level.id === "meadow") {
+        entered = true;
+        break;
+      }
+    }
+    assert.equal(entered, true);
+    keep.hub();
+    assert.equal(keep.level.id, "keep");
+    assert.equal(keep.found.has("meadow-summit"), false);
   });
 });
 

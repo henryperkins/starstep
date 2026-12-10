@@ -89,7 +89,7 @@ const keep: Level = {
   id: "keep",
   name: "Skykeep",
   subtitle: "The courtyard",
-  tip: "Walk into a colored arch.",
+  tip: "Stand in a colored arch.",
   skyTop: "#6eb6ef",
   skyBottom: "#e5f4c4",
   fog: "#d3ebbc",

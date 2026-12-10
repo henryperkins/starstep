@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { InputDevice } from "@/game/input";
 import type { CourseId } from "@/game/levels";
 
 export type Mode = "title" | "play" | "pause" | "crest";
@@ -17,6 +18,7 @@ type Hud = {
   redNeed: number;
   prompt: string | null;
   promptLocked: boolean;
+  promptDevice: InputDevice;
   crest: string | null;
   banner: string | null;
   tip: string | null;
@@ -38,6 +40,7 @@ export const useHud = create<Hud>(() => ({
   redNeed: 8,
   prompt: null,
   promptLocked: false,
+  promptDevice: "key",
   crest: null,
   banner: null,
   tip: null,

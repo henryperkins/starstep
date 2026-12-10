@@ -8,16 +8,20 @@ export function clipView(from: Vec3, to: Vec3, boxes: Aabb[]): Vec3 {
   const dy = to.y - from.y;
   const dz = to.z - from.z;
   const len = Math.hypot(dx, dy, dz);
-  if (len < 0.2) return { ...to };
+  if (len < 1e-4) return { ...to };
   const inv = 1 / len;
   const dir = { x: dx * inv, y: dy * inv, z: dz * inv };
   let best = len;
   for (const box of boxes) {
     const t = rayAabb(from, dir, box, best);
-    if (t !== null && t > 0.2 && t < best) best = t;
+    if (t !== null && t > 1e-3 && t < best) best = t;
   }
-  if (best >= len) return { ...to };
-  const place = Math.min(len, Math.max(0.2, best - 0.28));
+  if (best >= len - 1e-4) return { ...to };
+  const margin = 0.28;
+  let place = best - margin;
+  if (place < 0.05) place = Math.min(best * 0.35, Math.max(0, best - 0.02));
+  if (!(place < best)) place = Math.max(0, best - 0.02);
+  place = Math.min(place, len);
   return { x: from.x + dir.x * place, y: from.y + dir.y * place, z: from.z + dir.z * place };
 }
 
