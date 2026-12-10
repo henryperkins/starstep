@@ -2,6 +2,7 @@ import { Coins, Home, Pause, RotateCcw, Star, Volume2, VolumeX } from "lucide-re
 import { useEffect, useRef, useState } from "react";
 import { requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart } from "@/game/bridge";
 import { setTouchButton, setTouchMove, releaseTouch, type InputDevice, type TouchName } from "@/game/input";
+import { stepMenu } from "@/game/menu";
 import { ALL_STARS, STAR_MAX } from "@/game/levels";
 import { useHud } from "@/game/store";
 
@@ -47,7 +48,7 @@ function Title() {
         </button>
         <ul className="mt-4 space-y-1 text-sm text-keep-muted">
           <li>Move with the stick or WASD. Drag to look.</li>
-          <li>Each place names the jump it wants.</li>
+          <li>Stand at an arch and use the button it names.</li>
         </ul>
       </div>
     </div>
@@ -99,6 +100,11 @@ function Hud() {
           {hud.banner}
         </div>
       ) : null}
+      {hud.saveWarning ? (
+        <p role="status" className="pointer-events-none absolute top-48 right-3 left-3 text-center text-sm font-semibold text-keep-ink md:top-40">
+          <span className="rounded-full bg-keep-paper px-3 py-1">{hud.saveWarning}</span>
+        </p>
+      ) : null}
       {hud.tip ? (
         <p className="absolute top-36 right-3 left-3 text-center text-sm font-medium text-keep-ink md:top-28">
           <span className="rounded-full bg-keep-paper/90 px-3 py-1">{hud.tip}</span>
@@ -120,30 +126,80 @@ function DoorPrompt({ text, locked, device }: { text: string; locked: boolean; d
 
 function PauseCard() {
   const hud = useHud();
-  const resumeRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const groups = ["keep", "meadow", "clouds", "ember"] as const;
   useEffect(() => {
-    resumeRef.current?.focus();
+    const root = cardRef.current;
+    if (!root) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const actions = () => [...root.querySelectorAll<HTMLButtonElement>("[data-pause-action]")];
+    actions()[0]?.focus();
+    let index = 0;
+    let prevUp = false;
+    let prevDown = false;
+    let prevUse = false;
+    let raf = 0;
+    const move = (dir: -1 | 1) => {
+      const list = actions();
+      index = stepMenu(index, list.length, dir);
+      list[index]?.focus();
+    };
+    const tick = () => {
+      const pads = typeof navigator === "undefined" ? undefined : navigator.getGamepads?.();
+      const gp = pads ? [...pads].find((pad) => pad) : undefined;
+      if (gp) {
+        const up = Boolean(gp.buttons[12]?.pressed) || (gp.axes[1] ?? 0) < -0.55;
+        const down = Boolean(gp.buttons[13]?.pressed) || (gp.axes[1] ?? 0) > 0.55;
+        const use = Boolean(gp.buttons[0]?.pressed);
+        if (up && !prevUp) move(-1);
+        if (down && !prevDown) move(1);
+        if (use && !prevUse) actions()[index]?.click();
+        prevUp = up;
+        prevDown = down;
+        prevUse = use;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (previous?.isConnected) previous.focus();
+    };
   }, []);
   return (
     <div className="absolute inset-0 grid place-items-center bg-keep-ink/45 p-4">
-      <div className="safe-bottom max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-keep-paper p-5 text-keep-ink shadow-lg">
+      <div
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Paused"
+        className="safe-bottom max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-keep-paper p-5 text-keep-ink shadow-lg"
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+          const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[data-pause-action]")];
+          const cur = Math.max(0, list.indexOf(document.activeElement as HTMLButtonElement));
+          const next = stepMenu(cur, list.length, e.key === "ArrowDown" ? 1 : -1);
+          e.preventDefault();
+          list[next]?.focus();
+        }}
+      >
         <h2 className="font-display text-4xl leading-none">Paused</h2>
         <p className="mt-1 text-sm text-keep-muted">
           {hud.stars >= STAR_MAX ? "Every crest is home." : `${hud.stars} of ${STAR_MAX} crests in the keep.`}
         </p>
         <div className="mt-4 flex flex-col gap-2">
           <button
-            ref={resumeRef}
             type="button"
-            className="h-12 rounded-2xl bg-keep-coral font-semibold text-keep-paper"
+            data-pause-action="resume"
+            className="h-12 rounded-2xl bg-keep-coral font-semibold text-keep-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-keep-ink"
             onClick={() => requestResume()}
           >
             Resume
           </button>
           <button
             type="button"
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold"
+            data-pause-action="restart"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-keep-ink"
             onClick={() => requestRestart()}
           >
             <RotateCcw className="size-4" /> Restart course
@@ -151,7 +207,8 @@ function PauseCard() {
           {hud.courseId !== "keep" ? (
             <button
               type="button"
-              className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold"
+              data-pause-action="hub"
+              className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-keep-ink"
               onClick={() => requestHub()}
             >
               <Home className="size-4" /> Skykeep
@@ -159,7 +216,8 @@ function PauseCard() {
           ) : null}
           <button
             type="button"
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold"
+            data-pause-action="mute"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-keep-ink/10 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-keep-ink"
             onClick={() => requestMute()}
           >
             {hud.muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}

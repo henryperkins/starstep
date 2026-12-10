@@ -24,6 +24,7 @@ type Hud = {
   tip: string | null;
   muted: boolean;
   error: string | null;
+  saveWarning: string | null;
 };
 
 export const useHud = create<Hud>(() => ({
@@ -46,4 +47,5 @@ export const useHud = create<Hud>(() => ({
   tip: null,
   muted: false,
   error: null,
+  saveWarning: null,
 }));

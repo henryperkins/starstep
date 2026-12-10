@@ -1,0 +1,29 @@
+name: Game verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: node scripts/game-verify.mjs
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+      - name: Record SHA
+        if: always()
+        run: |
+          {
+            echo "### Game verification"
+            echo "- sha: \`${{ github.sha }}\`"
+            echo "- This job gates typecheck, library tests, and game tests."
+            echo "- It is not a device frame-time or GPU-memory measurement."
+          } >> "$GITHUB_STEP_SUMMARY"

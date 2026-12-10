@@ -170,6 +170,7 @@ export class Input {
     if (this.override) return;
     const el = e.target;
     const field =
+      typeof HTMLElement !== "undefined" &&
       el instanceof HTMLElement &&
       (el.isContentEditable ||
         el.tagName === "INPUT" ||
@@ -190,10 +191,7 @@ export class Input {
     if (name && !this.keyHolds(name)) this.agg[name].set("key", false);
   };
   private onBlur = () => {
-    this.keys.clear();
-    releaseTouch();
-    touchPulses.length = 0;
-    for (const name of EDGE_NAMES) this.agg[name].cancel();
+    this.cancelAll();
   };
 
   constructor() {
@@ -209,6 +207,25 @@ export class Input {
     window.removeEventListener("keyup", this.onUp);
     window.removeEventListener("blur", this.onBlur);
     document.removeEventListener("visibilitychange", this.onBlur);
+  }
+
+  /** Drop physical holds. A test override is not a physical source and stays. */
+  cancelAll() {
+    this.keys.clear();
+    this.looking = false;
+    this.lookX = 0;
+    this.lookY = 0;
+    this.click = false;
+    this.steerOn = false;
+    this.steer = 0;
+    releaseTouch();
+    touchPulses.length = 0;
+    for (const name of EDGE_NAMES) this.agg[name].cancel();
+  }
+
+  dropLook() {
+    this.lookX = 0;
+    this.lookY = 0;
   }
 
   setOverride(codes: string[]) {
@@ -415,5 +432,51 @@ export class Input {
       break;
     }
     return out;
+  }
+}
+
+export function releaseLookIfModeChanged(before: string, after: string, input: Input) {
+  if (before !== after) input.dropLook();
+}
+
+export class LookDrag {
+  private id = -1;
+  private x = 0;
+  private y = 0;
+  private moved = false;
+  private pointer = "";
+
+  /** False when this pointer is ignored, so a second finger cannot steal the drag. */
+  down(
+    e: { pointerId: number; pointerType: string; button?: number; clientX: number; clientY: number },
+    input: Input,
+  ) {
+    if (this.id !== -1) return false;
+    if (e.pointerType !== "touch" && e.button !== 0 && e.button !== 2) return false;
+    this.id = e.pointerId;
+    this.x = e.clientX;
+    this.y = e.clientY;
+    this.moved = false;
+    this.pointer = e.pointerType === "touch" ? "touch" : "mouse";
+    input.setLooking(true);
+    return true;
+  }
+
+  move(e: { pointerId: number; clientX: number; clientY: number }, input: Input) {
+    if (e.pointerId !== this.id) return;
+    const dx = e.clientX - this.x;
+    const dy = e.clientY - this.y;
+    if (Math.hypot(dx, dy) > 3) this.moved = true;
+    if (this.moved) input.addLook(dx, dy);
+    this.x = e.clientX;
+    this.y = e.clientY;
+  }
+
+  /** Cancel releases the drag and does not attack. */
+  up(e: { pointerId: number }, input: Input, kind: "up" | "cancel") {
+    if (e.pointerId !== this.id) return;
+    if (kind === "up" && this.pointer === "mouse" && !this.moved) input.requestAttack();
+    this.id = -1;
+    input.setLooking(false);
   }
 }

@@ -1,18 +1,15 @@
 import { bindGame } from "@/game/bridge";
-import { Input } from "@/game/input";
-import { World } from "@/game/render";
+import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
+import { Input, LookDrag, releaseLookIfModeChanged } from "@/game/input";
+import { World, type RenderCounts } from "@/game/render";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
 
 declare global {
   interface Window {
-    __controlsTest?: {
-      getYaw: () => number;
-      getSpeed: () => number;
-      setKeys?: (codes: string[]) => void;
-      setSteer?: (v: number) => void;
-      getPos?: () => { x: number; y: number; z: number; g: boolean; a: string; yv: number };
-    };
+    __controlsTest?: ControlsProbe;
+    __starstepFrames?: () => FrameSummary | null;
+    __starstepRender?: () => RenderCounts;
   }
 }
 
@@ -20,9 +17,9 @@ export class Game {
   private input = new Input();
   private sim = new Sim();
   private world: World;
+  private look = new LookDrag();
   private raf = 0;
   private dead = false;
-  private drag = { id: -1, x: 0, y: 0, moved: false, pointer: "" };
 
   constructor(canvas: HTMLCanvasElement) {
     try {
@@ -36,45 +33,38 @@ export class Game {
     this.world.render(this.sim);
 
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "touch") {
-        this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pointer: e.pointerType };
-        this.input.setLooking(true);
-        canvas.setPointerCapture(e.pointerId);
-        return;
-      }
-      if (e.button !== 0 && e.button !== 2) return;
-      this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pointer: "mouse" };
-      this.input.setLooking(true);
+      if (!this.look.down(e, this.input)) return;
       canvas.setPointerCapture(e.pointerId);
     };
     const onMove = (e: PointerEvent) => {
-      if (e.pointerId !== this.drag.id) return;
-      const dx = e.clientX - this.drag.x;
-      const dy = e.clientY - this.drag.y;
-      if (Math.hypot(dx, dy) > 3) this.drag.moved = true;
-      if (this.drag.moved) this.input.addLook(dx, dy);
-      this.drag.x = e.clientX;
-      this.drag.y = e.clientY;
+      this.look.move(e, this.input);
     };
     const onUp = (e: PointerEvent) => {
-      if (e.pointerId !== this.drag.id) return;
-      if (this.drag.pointer === "mouse" && !this.drag.moved) this.input.requestAttack();
-      this.drag.id = -1;
-      this.input.setLooking(false);
+      this.look.up(e, this.input, "up");
+    };
+    const onCancel = (e: PointerEvent) => {
+      this.look.up(e, this.input, "cancel");
     };
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
-    canvas.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("pointercancel", onCancel);
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    window.__controlsTest = {
-      getYaw: () => this.sim.player.yaw,
-      getSpeed: () => Math.hypot(this.sim.player.vel.x, this.sim.player.vel.z),
-      setKeys: (codes) => this.input.setOverride(codes),
-      setSteer: (v) => this.input.setSteer(v),
-      getPos: () => ({ ...this.sim.player.pos, g: this.sim.player.grounded, a: this.sim.player.action, yv: this.sim.player.vel.y }),
+    window.__controlsTest = controlsSurface(this.sim, this.input, import.meta.env.DEV);
+    const frames = diagEnabled(import.meta.env.DEV, window.location.search) ? createFrameLog() : null;
+    if (frames) {
+      window.__starstepFrames = () => frames.summary();
+      window.__starstepRender = () => this.world.renderCounts();
+    }
+
+    const onHide = () => {
+      if (document.visibilityState !== "hidden") return;
+      this.input.cancelAll();
+      this.input.dropLook();
+      this.sim.pause();
     };
+    document.addEventListener("visibilitychange", onHide);
 
     bindGame({
       start: () => this.sim.start(),
@@ -101,7 +91,8 @@ export class Game {
     let acc = 0;
     const loop = (now: number) => {
       if (this.dead) return;
-      const frame = Math.min(0.05, (now - last) / 1000);
+      const raw = Math.max(0, (now - last) / 1000);
+      const frame = Math.min(0.05, raw);
       last = now;
       acc += frame;
       this.input.beginFrame();
@@ -110,7 +101,9 @@ export class Game {
       const fixed = 1 / 60;
       while (acc >= fixed && steps < 4) {
         const before = this.sim.level.id;
+        const mode = this.sim.mode;
         this.sim.step(fixed, first, this.input);
+        releaseLookIfModeChanged(mode, this.sim.mode, this.input);
         if (this.sim.level.id !== before) this.world.load(this.sim);
         first = false;
         this.input.clearEdges();
@@ -118,6 +111,7 @@ export class Game {
         steps++;
       }
       if (steps === 4) acc = 0;
+      frames?.push(raw);
       this.world.sync(this.sim, frame);
       this.world.render(this.sim);
       this.raf = requestAnimationFrame(loop);
@@ -126,11 +120,14 @@ export class Game {
 
     this.disposeExtras = () => {
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onHide);
       ro?.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
-      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointercancel", onCancel);
+      if (window.__starstepFrames) delete window.__starstepFrames;
+      if (window.__starstepRender) delete window.__starstepRender;
     };
   }
 

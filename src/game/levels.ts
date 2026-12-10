@@ -331,7 +331,7 @@ const ember: Level = {
     plat(0, 3.2, -34, 6.4, 11, 8, "brick"),
     plat(-2.35, 11, -34, 1.3, 13, 16, "stone"),
     plat(2.35, 11, -34, 1.3, 13, 16, "stone"),
-    plat(0, 6.8, -37.6, 3, 3.4, 1, "sand"),
+    plat(0, 5.9, -34.2, 2.4, 1.4, 0.35, "sand"),
   ],
   coins: [
     { id: "e1", x: 0, y: 2.9, z: -2 },
@@ -349,7 +349,7 @@ const ember: Level = {
     { id: "er8", x: 0, y: 4.5, z: -32.4, red: true },
   ],
   stars: [
-    { id: "ember-vault", name: "The Vault", x: 0, y: 8.05, z: -37.6 },
+    { id: "ember-vault", name: "The Vault", x: 0, y: 7.15, z: -34.2 },
     { id: "ember-reds", name: "Ember Reds", x: 0, y: 4, z: 2.4, reds: 8 },
   ],
   enemies: [

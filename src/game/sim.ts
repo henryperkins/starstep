@@ -14,6 +14,8 @@ import { useHud } from "@/game/store";
 
 const SAVE_KEY = "starstep-save-v1";
 
+export { SAVE_KEY };
+
 export const TUNE = {
   run: 6.5,
   accel: 52,
@@ -97,23 +99,26 @@ export type LiveEnemy = {
 
 export type Fx = { kind: "coin" | "star" | "stomp" | "land"; x: number; y: number; z: number };
 
-function loadSave(): Save {
+function loadSave(): { save: Save; failed: boolean } {
   try {
-    if (typeof localStorage === "undefined") return { v: 1, stars: [], muted: false };
+    if (typeof localStorage === "undefined") return { save: { v: 1, stars: [], muted: false }, failed: false };
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return { v: 1, stars: [], muted: false };
+    if (!raw) return { save: { v: 1, stars: [], muted: false }, failed: false };
     const j = JSON.parse(raw) as Partial<Save>;
-    if (j.v !== 1) return { v: 1, stars: [], muted: false };
+    if (j.v !== 1) return { save: { v: 1, stars: [], muted: false }, failed: false };
     const known = new Set(ALL_STARS.map((s) => s.id));
     return {
-      v: 1,
-      stars: Array.isArray(j.stars)
-        ? j.stars.filter((s): s is string => typeof s === "string" && known.has(s))
-        : [],
-      muted: Boolean(j.muted),
+      save: {
+        v: 1,
+        stars: Array.isArray(j.stars)
+          ? j.stars.filter((s): s is string => typeof s === "string" && known.has(s))
+          : [],
+        muted: Boolean(j.muted),
+      },
+      failed: false,
     };
   } catch {
-    return { v: 1, stars: [], muted: false };
+    return { save: { v: 1, stars: [], muted: false }, failed: true };
   }
 }
 
@@ -175,6 +180,8 @@ export class Sim {
   private wallClear = 0;
   private contactWall = -1;
   promptDevice: InputDevice = "key";
+  /** Set when storage throws. Null after a later write succeeds. */
+  saveWarning: string | null = null;
 
   player = {
     pos: { x: 0, y: 2, z: 16 },
@@ -201,10 +208,11 @@ export class Sim {
   };
 
   constructor() {
-    const save = loadSave();
-    this.found = new Set(save.stars);
-    this.muted = save.muted;
-    setMuted(save.muted);
+    const loaded = loadSave();
+    this.found = new Set(loaded.save.stars);
+    this.muted = loaded.save.muted;
+    this.saveWarning = loaded.failed ? "Progress cannot be saved on this device." : null;
+    setMuted(loaded.save.muted);
     this.load("keep", false);
   }
 
@@ -212,9 +220,44 @@ export class Sim {
     const data: Save = { v: 1, stars: [...this.found], muted: this.muted };
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      this.saveWarning = null;
     } catch {
-      /* ignore quota */
+      this.saveWarning = "Progress cannot be saved on this device.";
     }
+    this.pushHud(true);
+  }
+
+  snapshot() {
+    const p = this.player;
+    return {
+      mode: this.mode,
+      course: this.level.id,
+      tick: this.time,
+      x: p.pos.x,
+      y: p.pos.y,
+      z: p.pos.z,
+      vx: p.vel.x,
+      vy: p.vel.y,
+      vz: p.vel.z,
+      grounded: p.grounded,
+      action: p.action,
+      health: p.health,
+      coins: p.coins,
+      reds: this.reds,
+      found: [...this.found].sort(),
+      muted: this.muted,
+      saveWarning: this.saveWarning,
+      checkpoint: {
+        x: this.checkpoint.x,
+        y: this.checkpoint.y,
+        z: this.checkpoint.z,
+        yaw: this.checkpoint.yaw,
+      },
+      /** Course-local solid index under Pip, or -1. Not a content id. */
+      support: p.support,
+      /** Course-local solid index of the wall last touched, or -1. */
+      wall: this.contactWall,
+    };
   }
 
   load(id: CourseId, announce = true) {
@@ -323,8 +366,10 @@ export class Sim {
   }
 
   pause() {
-    if (this.mode !== "play") return;
+    if (this.mode !== "play" && this.mode !== "crest") return;
     this.mode = "pause";
+    this.crestName = null;
+    this.crestHold = 0;
     this.pushHud(true);
   }
 
@@ -1154,6 +1199,7 @@ export class Sim {
       tip: this.tipT > 0 && this.mode === "play" && this.tipText ? this.tipText : null,
       muted: this.muted,
       error: hud.error,
+      saveWarning: this.saveWarning,
     };
     if (
       !force &&
@@ -1169,6 +1215,7 @@ export class Sim {
       hud.crest === next.crest &&
       hud.courseId === next.courseId &&
       hud.muted === next.muted &&
+      hud.saveWarning === next.saveWarning &&
       hud.found.length === next.found.length
     ) {
       return;

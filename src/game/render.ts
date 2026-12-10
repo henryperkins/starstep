@@ -247,6 +247,13 @@ function starGeometry() {
 type Mover = { index: number; top: THREE.Mesh; side: THREE.Mesh; baseTop: THREE.Vector3; baseSide: THREE.Vector3 };
 type Box = { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number };
 
+export type RenderCounts = {
+  calls: number;
+  triangles: number;
+  geometries: number;
+  textures: number;
+};
+
 export class World {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -994,6 +1001,17 @@ export class World {
   render(sim: Sim) {
     this.moverBoxes = sim.colliders;
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Last submitted frame. Three resets these counters on the next render. */
+  renderCounts(): RenderCounts {
+    const { render, memory } = this.renderer.info;
+    return {
+      calls: render.calls,
+      triangles: render.triangles,
+      geometries: memory.geometries,
+      textures: memory.textures,
+    };
   }
 
   private disposeLevel() {
