@@ -1,6 +1,6 @@
 # M0 / M1 acceptance ledger — December 10, 2026
 
-Baseline: main at `3509f50c7895104df0af33cb49b5bea67347446b`. Historical automated M0 pass: `bf9f7243f35cdf59c249561398bc8016befdaef8` (recorded in `9aca1a6`). Current M1 implementation candidate through `e25ed02954bbdd3738b22e197ea16e5b65c1d421`. This branch is not merged. The historical pass does not certify the newer candidate.
+Baseline: main at `3509f50c7895104df0af33cb49b5bea67347446b`. Historical automated M0 pass: `bf9f7243f35cdf59c249561398bc8016befdaef8` (recorded in `9aca1a6`). Automated `verify:m1` passed on `939c03fcaa726da34de2800deb1b0ab2cfeaba51`. This branch is not merged. The historical M0 pass does not certify the newer candidate; the M1 run does not replace a physical-device sign-off.
 
 ## Execution constraint
 
@@ -14,31 +14,31 @@ Browser smoke covered desktop, portrait, and landscape. Desktop pressed Start, m
 
 All eight original crests now have a single recorded, keyboard-input-only campaign fixture from a new title/empty save. The complete fixture is 5,460 input ticks (91 seconds of fixed-step input; not measured human playtime). Two fresh source-adapted runs agreed in final state and all eight persisted crest IDs. The trace is retained in [alpha-replay-trace.json](alpha-replay-trace.json), and native regression assertions are wired into `npm run test:game`. No level geometry, crest IDs, gate thresholds, or movement tuning were changed in this pass.
 
-The execution environment for this pass could not resolve github.com or registry.npmjs.org, and did not have a runnable dependency checkout. Authenticated GitHub repository reads/writes succeeded. The adapted harness executed the fetched simulation, input, save and level logic after stripping TypeScript annotations; storage, HUD and audio adapters were substituted. This is deterministic source-level evidence, not a native full-project, browser, controller, touch-device or GPU test. The native M1 browser checks were authored and parsed, not executed here.
+The execution environment for this pass could not resolve github.com or registry.npmjs.org, and did not have a runnable dependency checkout. Authenticated GitHub repository reads/writes succeeded. The adapted harness executed the fetched simulation, input, save and level logic after stripping TypeScript annotations; storage, HUD and audio adapters were substituted. This is deterministic source-level evidence from the earlier adapted harness. The later clean `verify:m1` run on `939c03f` executed the native suite and the emulated browser checks. It is not a physical-device or GPU measurement.
 
 | Package | Current evidence | Remaining acceptance |
 |---|---|---|
-| Z1/Z2 | Prior clean M0 gate passed at bf9f724. Added full campaign traces and local M1 runner. | Re-run at exact candidate, review all artifacts. Reference-device metrics. |
-| A1 | Prior aggregate input checks passed on bf9f724 (including 30/60/120/144 Hz tap delivery). | Physical mixed-input, stall and interruption cases. |
-| A2 | Existing menu/pointer protections; new emulated multitouch, held-controller/menu/browser tests authored. | Execute M1 browser suite; physical controller and touch acceptance. |
-| A3 | 11 new adapted movement/recovery/threshold checks passed. Full/short, chain, long, back, dive/slide, pound, coyote/buffer, moving-platform rider and recovery measured. Actual vault crest obtained with a wall action. | Native suite, adversarial corner/overhang/embedded-spawn cases, rendered review of transient overlaps and real-device traversal. |
-| A4 | Existing camera helper regressions at M0; complete campaign route collected. | Actual rendered camera and near-plane/landing screenshots in representative obstacles; no universal camera pass claimed. |
-| A5 | Existing save repository regression; all-eight reload proven in adapted harness; browser quota denial/retry and future-version protection tests authored. | Native browser execution including persistence failures and physical-device behavior. |
-| A6 | 8/8 acquired from empty title via real gates and legal input; three red objectives at 8 red coins; all IDs persist after return and reload. | Native execution of new replay/trace assertions; human playthroughs by required input modalities. |
-| A7 | Existing owned-resource and cleanup implementation; new 20-transition resource fixture, 5 Game remounts, graphics loss/recovery browser checks authored. | Execute and review browser lifecycle checks; 30-minute real-device soak, audio lifecycle, actual hardware resource/latency measurements. |
+| Z1/Z2 | `verify:m1` passed on `939c03f`, including the game gate and emulated browser checks. | Reference-device frame time and load metrics. |
+| A1 | Aggregate input checks passed in that game gate, including 30/60/120/144 Hz tap delivery. | Physical mixed-input, stall and interruption cases. |
+| A2 | Existing menu/pointer protections; emulated multitouch, held-controller menu, and pause/resume passed in the `939c03f` browser run. | Physical controller and touch acceptance. |
+| A5 | Save repository regression plus browser denial, retry, reload, and future-version protection passed on `939c03f`. | Physical-device storage behavior. |
+| A7 | Owned-resource checks, 20 transitions, 5 remounts, and graphics-loss recovery passed under software WebGL on `939c03f`. Resource counts plateaued. | 30-minute real-device soak, audio lifecycle, and hardware resource measurements. |
+| A3 | Movement, recovery, threshold, and campaign replay checks passed in the `939c03f` game gate. | Adversarial corner, overhang, and embedded-spawn cases, plus rendered review of the recorded overlaps. |
+| A4 | Camera helper regressions and the complete campaign route. | Rendered camera and near-plane review in representative obstacles. No universal camera pass claimed. |
+| A6 | 8/8 acquired from an empty title in the native replay test on `939c03f`. | Human playthroughs on keyboard, controller, and touch. |
 
 ## Legal progression inventory
 
 | Crest | Acquired at input tick | Red count at acquisition | Evidence |
 |---|---:|---:|---|
-| Meadow — Top of the Rise (`meadow-summit`) | 583 | 0 | Adapted legal replay; candidate native run pending |
-| Meadow — Behind the Hedge (`meadow-secret`) | 1463 | 0 | Adapted legal replay; candidate native run pending |
-| Skykeep — Over the Gate (`keep-roof`) | 1941 | 0 | Adapted legal replay; candidate native run pending |
-| Meadow — Meadow Reds (`meadow-reds`) | 2682 | 8 | Adapted legal replay; candidate native run pending |
-| Ring Isles — Last Isle (`clouds-far`) | 3809 | 8 | Adapted legal replay; candidate native run pending |
-| Ring Isles — Isle Reds (`clouds-reds`) | 4200 | 8 | Adapted legal replay; candidate native run pending |
-| Ember — The Vault (`ember-vault`) | 5077 | 8 | Adapted legal replay; candidate native run pending |
-| Ember — Ember Reds (`ember-reds`) | 5389 | 8 | Adapted legal replay; candidate native run pending |
+| Meadow — Top of the Rise (`meadow-summit`) | 583 | 0 | Native replay test passed on `939c03f`; not a browser playthrough |
+| Meadow — Behind the Hedge (`meadow-secret`) | 1463 | 0 | Native replay test passed on `939c03f`; not a browser playthrough |
+| Skykeep — Over the Gate (`keep-roof`) | 1941 | 0 | Native replay test passed on `939c03f`; not a browser playthrough |
+| Meadow — Meadow Reds (`meadow-reds`) | 2682 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
+| Ring Isles — Last Isle (`clouds-far`) | 3809 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
+| Ring Isles — Isle Reds (`clouds-reds`) | 4200 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
+| Ember — The Vault (`ember-vault`) | 5077 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
+| Ember — Ember Reds (`ember-reds`) | 5389 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
 
 The recorded route enters Meadow at 0, Ring Isles at 4, and Ember at 6 acquired crests (thresholds 0/1/3 preserved). The new focused gate test verifies refusal below each locked threshold and admission at the threshold. All courses return through normal pause-menu actions. Final state: Skykeep/play, eight unique IDs, health 8, no save warning. No teleportation, position, coin count or crest-set injection occurs in the committed campaign replay. Search explored candidate input sequences; only the recorded physical-key states and legitimate menu actions are used during the final replay. Separate focused movement fixtures do use controlled state for isolation and are not legal progression evidence.
 
@@ -66,4 +66,4 @@ The campaign trace observed 13 episodes of body/solid intersection with minimum 
 3. Complete the physical-device/visual and performance record in [m1-device-matrix.md](m1-device-matrix.md). Resolve P0/P1 defects and rerun affected replays.
 4. Review exact candidate evidence and accept M1 explicitly. Keep the prior M0 verified commit available. No merge, deployment, release, M2 art or campaign expansion without the appropriate gate/approval.
 
-**Status: historical M0 automated pass preserved. M1 legal progression is 8/8 in adapted deterministic execution, and additional automated QA is implemented; candidate native/browser checks and human/device acceptance remain pending. M1 is not accepted.** No new campaign content, art integration, engine migration, release, merge, or hosted CI.
+**Status: automated `verify:m1` passed on `939c03f` (Node v22.23.3, npm 10.9.9, Linux x64, software WebGL).** Install, typecheck, lint, full tests, the game gate, production build, dev and production smoke, and the M1 browser checks all passed, and the checkout was unchanged. The M1 browser evidence is emulated: storage denial, retry, reload, and a future-version payload were protected; portrait and landscape touch moved, jumped, cancelled, paused, and resumed; an emulated controller started, moved, suppressed a held activation, navigated the pause menu, and resumed; a lost graphics context paused and movement returned after an intentional resume; 20 course transitions and 5 remounts kept resource counts on a plateau. An earlier local pass on `e35e207` was not published. A following run failed only because its install was interrupted, then the clean run above passed. Physical devices, a rendered camera review, and a long soak are still open. **M1 is not accepted.** No new campaign content, art integration, engine migration, release, merge, or hosted CI.
