@@ -218,7 +218,7 @@ export type RecordingResult =
   | { ok: true; ticks: number; events: number; snapshot: Snapshot; saved: SaveV1 | null }
   | { ok: false; event: number; tick: number; reason: string; snapshot?: Snapshot };
 
-export function checkRecording(value: unknown, observe?: (sim: Sim, tick: number) => void): RecordingResult {
+export function checkRecording(value: unknown, observe?: (sim: Sim, tick: number, event: number) => void): RecordingResult {
   let eventIndex = 0, tick = 0;
   let sim: Sim | undefined;
   try {
@@ -238,8 +238,8 @@ export function checkRecording(value: unknown, observe?: (sim: Sim, tick: number
         sim.step(1 / 60, event.input.first, tickSource(event.input));
       }
       const actual = stateHash(sim);
+      observe?.(sim, tick, eventIndex);
       if (actual !== event.after) throw new Error("state checksum expected " + event.after + ", got " + actual);
-      observe?.(sim, tick);
     }
     const snapshot = sim.snapshot();
     if (replayDigest(snapshot) !== replayDigest(r.expected)) throw new Error("terminal snapshot differs");

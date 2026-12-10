@@ -12,10 +12,15 @@ export type RouteEvent = { tick: number; kind: string; detail: string };
 export type ResourceSample = {
   frame: number; tick: number; course: string; mode: string;
   counts: ReturnType<World["renderCounts"]>; camera?: ReturnType<World["cameraDebug"]>;
+  audio?: { state: string; muted: boolean; currentTime: number | null };
 };
 export type FrameSample = {
   frame: number; tick: number; course: string; mode: string;
   rawMs: number; simulatedTicks: number; discardedMs: number; simCpuMs: number; renderCpuMs: number;
+};
+type TransitionSample = {
+  tick: number; from: string; to: string; reason: "gate" | "restart" | "hub";
+  firstVisitThisMount: boolean; worldLoadMs: number; startMs: number;
 };
 export const MAX_DIAGNOSTIC_FRAMES = 300_000;
 const MAX_ROUTE_EVENTS = 100_000;
@@ -101,11 +106,26 @@ export function createSessionDiagnostics(captureRoute = false, frameLimit = MAX_
   const resources: ResourceSample[] = [];
   const route = captureRoute ? createRouteTrace() : null;
   const interruptions: { frame: number; tick: number; kind: string }[] = [];
+  const transitions: (TransitionSample & { firstSubmissionMs: number | null; superseded: boolean })[] = [];
+  let pending: TransitionSample | null = null;
   let seenFrames = 0;
   let droppedFrames = 0;
   let truncated = false;
   return {
     tick(sim: Sim, tick: number) { route?.observe(sim, tick); },
+    transitionLoaded(sample: TransitionSample) {
+      if (pending) {
+        if (transitions.length < 1000) transitions.push({ ...pending, firstSubmissionMs: null, superseded: true });
+        else truncated = true;
+      }
+      pending = sample;
+    },
+    transitionRendered(nowMs: number) {
+      if (!pending) return;
+      if (transitions.length < 1000) transitions.push({ ...pending, firstSubmissionMs: Math.max(0, nowMs - pending.startMs), superseded: false });
+      else truncated = true;
+      pending = null;
+    },
     interrupt(kind: string, tick: number) {
       if (interruptions.length < 1000) interruptions.push({ frame: seenFrames, tick, kind }); else truncated = true;
     },
@@ -126,15 +146,17 @@ export function createSessionDiagnostics(captureRoute = false, frameLimit = MAX_
         const rows = play.filter((frame) => frame.course === course);
         return { course, rawFrameMs: distribution(rows.map((frame) => frame.rawMs)), simCpuMs: distribution(rows.map((frame) => frame.simCpuMs)), renderCpuMs: distribution(rows.map((frame) => frame.renderCpuMs)) };
       });
+      const routeReport = route?.report() ?? null;
       return {
-        version: 1, captureRoute, seenFrames, droppedFrames, truncated: truncated || droppedFrames > 0,
+        version: 1, captureRoute, seenFrames, droppedFrames, truncated: truncated || droppedFrames > 0 || Boolean(routeReport?.truncated),
         units: "milliseconds; CPU wall time, not GPU execution time",
         totalObservedFrameMs: frames.reduce((sum, f) => sum + f.rawMs, 0),
         discardedSimulationMs: frames.reduce((sum, f) => sum + f.discardedMs, 0),
         rawFrameMs: distribution(frames.map((frame) => frame.rawMs)),
         playFrameMs: distribution(play.map((frame) => frame.rawMs)), courses,
         frames: structuredClone(frames), resources: structuredClone(resources),
-        interruptions: structuredClone(interruptions), route: route?.report() ?? null,
+        interruptions: structuredClone(interruptions), route: routeReport,
+        transitions: structuredClone(pending ? [...transitions, { ...pending, firstSubmissionMs: null, superseded: false }] : transitions),
       };
     },
   };

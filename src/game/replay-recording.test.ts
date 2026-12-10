@@ -173,3 +173,13 @@ test("session reports per-course raw p95/p99, discarded time, resource plateau s
   assert.equal(report.droppedFrames, 1);
   assert.equal(report.truncated, true);
 });
+
+test("transition metrics keep completed and superseded first-submission timings distinct", () => {
+  const trace = createSessionDiagnostics();
+  trace.transitionLoaded({ tick: 3, from: "keep", to: "meadow", reason: "gate", firstVisitThisMount: true, worldLoadMs: 9, startMs: 100 });
+  trace.transitionRendered(130);
+  trace.transitionLoaded({ tick: 5, from: "meadow", to: "keep", reason: "hub", firstVisitThisMount: false, worldLoadMs: 3, startMs: 150 });
+  trace.transitionLoaded({ tick: 6, from: "keep", to: "keep", reason: "restart", firstVisitThisMount: false, worldLoadMs: 2, startMs: 160 });
+  const report = trace.report();
+  assert.deepEqual(report.transitions.map((t) => [t.firstSubmissionMs, t.superseded]), [[30, false], [null, true], [null, false]]);
+});

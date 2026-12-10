@@ -38,25 +38,44 @@ function input(path) {
 }
 try {
   if (!["check", "inspect"].includes(command)) throw new Error("Usage: replay-tool.mjs check <recording.json> | inspect [recording.json] [--out <new-file.json>]");
-  let file = null, out = null;
+  let file = null, out = null, range = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--out") {
       if (!args[i + 1] || out !== null) throw new Error("Invalid --out argument");
       out = args[++i];
+    } else if (args[i] === "--ticks") {
+      const match = /^(\\d+):(\\d+)$/.exec(args[++i] ?? "");
+      if (range || command !== "inspect" || !match) throw new Error("Use --ticks START:END with inspect");
+      const from = Number(match[1]), to = Number(match[2]);
+      if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || to < from || to - from > 299) throw new Error("tick window must contain at most 300 consecutive ticks");
+      range = { from, to };
     } else if (args[i].startsWith("-") || file !== null) throw new Error("Unexpected argument: " + args[i]);
     else file = args[i];
   }
   const trace = command === "inspect" ? createRouteTrace() : null;
   let result, format, recordedRevision = null;
+  const windowRows = [];
+  let windowTruncated = false;
+  function observe(sim, tick, event, input) {
+    trace?.observe(sim, tick);
+    if (range && tick >= range.from && tick <= range.to) {
+      if (windowRows.length >= 1000) { windowTruncated = true; return; }
+      windowRows.push({ tick, event, input, snapshot: sim.snapshot(), player: structuredClone(sim.player), camYaw: sim.camYaw, moveYaw: sim.moveYaw, camPitch: sim.camPitch, colliders: structuredClone(sim.colliders) });
+    }
+  }
   if (!file && command === "inspect") {
     format = "built-in version-1 eight-crest campaign";
-    result = checkReplay(emberRoute);
-    if (result.ok) runReplay(emberRoute, (_snapshot, tick, sim) => trace.observe(sim, tick));
+    try {
+      runReplay(emberRoute, (_snapshot, tick, sim) => observe(sim, tick, null, emberRoute.tickInputs[tick - 1]));
+      result = checkReplay(emberRoute);
+    } catch (error) {
+      result = { ok: false, reason: String(error), lastCompletedTick: trace.report().lastTick };
+    }
   } else {
     const recording = input(file);
     recordedRevision = recording?.sourceRevision ?? null;
     format = "version-2 resolved-input recording";
-    result = checkRecording(recording, trace ? (sim, tick) => trace.observe(sim, tick) : undefined);
+    result = checkRecording(recording, trace ? (sim, tick, event) => observe(sim, tick, event, recording.events[event - 1]) : undefined);
     // Independently repeat the complete run; no shared browser or save state.
     if (result.ok) {
       const second = checkRecording(recording);
@@ -71,12 +90,13 @@ try {
     revisionMatch: recordedRevision ? recordedRevision === verifiedProvenance.revision : null,
     inputFile: file ? resolve(file) : null,
     result, route: trace?.report() ?? null,
+    tickWindow: range ? { ...range, truncated: windowTruncated, rows: windowRows } : null,
     evidenceBoundary: "Deterministic simulation verification only; not physical input, rendered camera, hardware performance or source-authenticity proof.",
   };
   const json = JSON.stringify(report, null, 2) + "\n";
   if (out) writeFileSync(out, json, { flag: "wx" });
   console.log(json);
-  process.exitCode = result.ok && !report.route?.truncated ? 0 : 1;
+  process.exitCode = result.ok && !report.route?.truncated && !windowTruncated ? 0 : 1;
 } catch (error) {
   console.error(String(error));
   process.exitCode = 1;

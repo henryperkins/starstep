@@ -9,6 +9,11 @@ export function isMuted() {
   return muted;
 }
 
+/** Read-only QA sample; never unlocks, resumes or creates an AudioContext. */
+export function audioDebug() {
+  return { state: ctx?.state ?? "not-created", muted, currentTime: ctx?.currentTime ?? null };
+}
+
 export function unlock() {
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;

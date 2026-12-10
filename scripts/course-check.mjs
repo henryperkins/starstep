@@ -3,6 +3,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { LEVELS } from "../src/game/levels.ts";
+import { Sim } from "../src/game/sim.ts";
 import { validateCatalog, validateBlueprint } from "../src/game/course-validation.ts";
 import { runReplay } from "../src/game/diagnostics.ts";
 import { emberRoute } from "../src/game/ember-route.ts";
@@ -22,10 +23,12 @@ function replay() {
       for (const id of s.found) if (!previous.includes(id)) acquisitions.push({ id, tick: n });
       previous = s.found;
     });
+    const reloaded = new Sim().snapshot();
     return { ok: emberRoute.expected.found.every((id) => snapshot.found.includes(id)) &&
       snapshot.found.length === emberRoute.expected.found.length &&
-      snapshot.course === "keep" && snapshot.mode === "play" && !snapshot.saveWarning,
-      snapshot, acquisitions, tick };
+      snapshot.course === "keep" && snapshot.mode === "play" && !snapshot.saveWarning &&
+      reloaded.mode === "title" && reloaded.course === "keep" && !reloaded.saveWarning && JSON.stringify(reloaded.found) === JSON.stringify(snapshot.found),
+      snapshot, acquisitions, tick, reloadFound: reloaded.found };
   } catch (err) {
     return { ok: false, tick, acquisitions, reason: String(err) };
   }

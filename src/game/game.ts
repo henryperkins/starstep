@@ -1,4 +1,5 @@
 import { bindGame } from "@/game/bridge";
+import { audioDebug } from "@/game/audio";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
 import { Input, LookDrag } from "@/game/input";
 import { captureTick, contentFingerprint, createRecorder, type ReplayCommand } from "@/game/replay-recording";
@@ -46,6 +47,9 @@ export class Game {
   private contextLost = false;
 
   constructor(canvas: HTMLCanvasElement) {
+    const query = new URLSearchParams(window.location.search);
+    const qaEnabled = diagEnabled(import.meta.env.DEV, window.location.search);
+    const mountStartedAt = qaEnabled ? performance.now() : 0;
     try {
       this.world = new World(canvas);
     } catch (err) {
@@ -57,8 +61,10 @@ export class Game {
     this.world.sync(this.sim, 0.016);
     this.world.render(this.sim);
 
-    const query = new URLSearchParams(window.location.search);
-    const qaEnabled = diagEnabled(import.meta.env.DEV, window.location.search);
+    const titleSubmittedAt = qaEnabled ? performance.now() : null;
+    let playEnteredAt: number | null = null;
+    let playSubmittedAt: number | null = null;
+    const visited = new Set<string>([this.sim.level.id]);
     const revision = import.meta.env.VITE_STARSTEP_REVISION;
     const sourceRevision = typeof revision === "string" && /^[a-f0-9]{40}$/.test(revision) ? revision : null;
     const recorder = qaEnabled && query.get("record") === "1"
@@ -67,12 +73,24 @@ export class Game {
     let trace: ReturnType<typeof createSessionDiagnostics> | null = null;
     let traceStart = 0;
     let ticks = 0;
+    const markPlay = () => {
+      if (qaEnabled && this.sim.mode === "play" && playEnteredAt === null) playEnteredAt = performance.now();
+    };
     const recordCommand = (command: ReplayCommand) => {
+      markPlay();
       if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
       recorder?.command(command);
       trace?.tick(this.sim, ticks);
     };
     const interrupt = (kind: string) => trace?.interrupt(kind, ticks);
+    const loadWorld = (reason: "gate" | "restart" | "hub", from: string, startMs: number) => {
+      const to = this.sim.level.id;
+      const firstVisitThisMount = !visited.has(to);
+      const before = trace ? performance.now() : 0;
+      this.world.load(this.sim);
+      if (qaEnabled) visited.add(to);
+      if (trace) trace.transitionLoaded({ reason, from, to, tick: ticks, firstVisitThisMount, startMs, worldLoadMs: performance.now() - before });
+    };
     const finishRecording = () => {
       if (!recorder) throw new Error("Open a fresh dev page with ?diag=1&record=1 before starting");
       if (this.input.debugInjected) recorder.invalidate("debug input injection used");
@@ -86,21 +104,33 @@ export class Game {
     };
     const stopTrace = () => {
       if (!trace) throw new Error("No active trace");
+      const stoppedAt = performance.now();
       const report = trace.report();
       trace = null;
-      const gl = this.world.renderer.getContext();
-      const debug = gl.getExtension("WEBGL_debug_renderer_info");
+      let gpu: string | null = null;
+      try {
+        const gl = this.world.renderer.getContext();
+        const debug = gl.getExtension("WEBGL_debug_renderer_info");
+        gpu = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+      } catch { /* Renderer identity can be unavailable after context loss. */ }
       return {
         sourceRevision, content: contentFingerprint(),
-        wallElapsedMs: performance.now() - traceStart,
+        wallElapsedMs: stoppedAt - traceStart,
+        boot: {
+          navigationToTitleSubmissionMs: titleSubmittedAt,
+          constructorToTitleSubmissionMs: titleSubmittedAt === null ? null : titleSubmittedAt - mountStartedAt,
+          navigationToFirstPlaySubmissionMs: playSubmittedAt,
+          enteredPlayToFirstSubmissionMs: playSubmittedAt === null || playEnteredAt === null ? null : playSubmittedAt - playEnteredAt,
+        },
         userAgent: navigator.userAgent,
         viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
-        gpu: debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)),
+        gpu,
+        audioAtExport: audioDebug(),
         recordedWithReplay: Boolean(recorder),
         ...report,
       };
     };
-    let qaPanel: HTMLDivElement | null = null;
+    let qaPanel: HTMLDetailsElement | null = null;
     if (qaEnabled) {
       window.__starstepQA = {
         status: () => ({ recording: recorder?.status() ?? null, tracing: trace !== null, ticks }),
@@ -109,9 +139,13 @@ export class Game {
         downloadTrace: () => downloadJson("starstep-session.json", stopTrace()),
       };
       if (query.get("panel") === "1") {
-        qaPanel = document.createElement("div");
+        qaPanel = document.createElement("details");
         qaPanel.setAttribute("aria-label", "Local game QA tools");
-        qaPanel.style.cssText = "position:fixed;top:50%;right:0;z-index:10000;display:flex;flex-direction:column;gap:4px;padding:4px;background:#182629;color:#fff;border-radius:5px;font:12px system-ui";
+        qaPanel.style.cssText = "position:fixed;top:45%;right:0;z-index:10000;padding:4px;background:#182629;color:#fff;border-radius:5px;font:12px system-ui";
+        const summary = document.createElement("summary");
+        summary.textContent = "QA";
+        summary.style.cssText = "min-height:36px;display:flex;align-items:center;cursor:pointer";
+        qaPanel.append(summary);
         const note = document.createElement("span");
         note.setAttribute("role", "status");
         note.textContent = "QA";
@@ -119,9 +153,9 @@ export class Game {
           const button = document.createElement("button");
           button.type = "button";
           button.textContent = label;
-          button.style.cssText = "min-height:32px;padding:4px 6px;border:1px solid #aac4bb;border-radius:3px;background:#263c36;color:white";
+          button.style.cssText = "display:block;min-height:44px;padding:4px 6px;border:1px solid #aac4bb;border-radius:3px;background:#263c36;color:white";
           button.addEventListener("click", () => {
-            try { run(); note.textContent = "QA · OK"; }
+            try { run(); note.textContent = "QA · OK"; if (qaPanel) qaPanel.open = false; }
             catch (err) { note.textContent = String(err); }
             button.blur();
           });
@@ -222,16 +256,20 @@ export class Game {
       restart: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
+        const from = this.sim.level.id;
+        const startMs = trace ? performance.now() : 0;
         this.sim.pauseAction("restart");
         recordCommand("restart");
-        this.world.load(this.sim);
+        loadWorld("restart", from, startMs);
       },
       hub: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
+        const from = this.sim.level.id;
+        const startMs = trace ? performance.now() : 0;
         this.sim.pauseAction("hub");
         recordCommand("hub");
-        this.world.load(this.sim);
+        loadWorld("hub", from, startMs);
       },
       toggleMute: () => { this.sim.toggleMute(); recordCommand("toggleMute"); },
       retrySave: () => { this.sim.retrySave(); recordCommand("retrySave"); },
@@ -267,13 +305,15 @@ export class Game {
         const mode = this.sim.mode;
         if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
         const recorded = recorder?.active() ? captureTick(this.input, first) : null;
+        const tickStartedAt = trace ? performance.now() : 0;
         this.sim.step(fixed, first, this.input);
+        markPlay();
         ticks++;
         if (recorded) recorder?.tick(recorded);
         trace?.tick(this.sim, ticks);
         const changedCourse = this.sim.level.id !== before;
         if (mode !== this.sim.mode || changedCourse) cancelContext();
-        if (changedCourse) this.world.load(this.sim);
+        if (changedCourse) loadWorld("gate", before, tickStartedAt);
         first = false;
         this.input.clearEdges();
         acc -= fixed;
@@ -285,7 +325,9 @@ export class Game {
       const renderStart = trace ? performance.now() : 0;
       this.world.sync(this.sim, frame);
       this.world.render(this.sim);
+      if (qaEnabled && this.sim.mode === "play" && playSubmittedAt === null) playSubmittedAt = performance.now();
       if (trace) {
+        trace.transitionRendered(performance.now());
         const course = this.sim.level.id;
         const mode = this.sim.mode;
         trace.frame({
@@ -294,7 +336,7 @@ export class Game {
           renderCpuMs: performance.now() - renderStart,
         }, () => ({
           tick: ticks, course, mode, counts: this.world.renderCounts(),
-          camera: this.world.cameraDebug(),
+          camera: this.world.cameraDebug(), audio: audioDebug(),
         }));
       }
       this.raf = requestAnimationFrame(loop);
