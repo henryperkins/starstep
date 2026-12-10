@@ -1,6 +1,6 @@
 import { Coins, Home, Pause, RotateCcw, Star, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart } from "@/game/bridge";
+import { requestHub, requestMute, requestPause, requestRestart, requestResume, requestRetrySave, requestStart } from "@/game/bridge";
 import { setTouchButton, setTouchMove, releaseTouch, type InputDevice, type TouchName } from "@/game/input";
 import { stepMenu } from "@/game/menu";
 import { ALL_STARS, STAR_MAX } from "@/game/levels";
@@ -31,6 +31,7 @@ export function GameOverlay() {
 }
 
 function Title() {
+  const hud = useHud();
   return (
     <div className="pointer-events-none absolute inset-0 flex items-end justify-center p-4 md:items-center md:justify-start md:p-10">
       <div className="pointer-events-auto max-h-[78dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-keep-paper/95 p-5 text-keep-ink shadow-lg md:p-7">
@@ -46,6 +47,7 @@ function Title() {
         >
           Start
         </button>
+        {hud.saveWarning ? <SaveNotice message={hud.saveWarning} /> : null}
         <ul className="mt-4 space-y-1 text-sm text-keep-muted">
           <li>Move with the stick or WASD. Drag to look.</li>
           <li>Stand at an arch and use the button it names.</li>
@@ -100,7 +102,7 @@ function Hud() {
           {hud.banner}
         </div>
       ) : null}
-      {hud.saveWarning ? (
+      {hud.saveWarning && hud.mode !== "pause" ? (
         <p role="status" className="pointer-events-none absolute top-48 right-3 left-3 text-center text-sm font-semibold text-keep-ink md:top-40">
           <span className="rounded-full bg-keep-paper px-3 py-1">{hud.saveWarning}</span>
         </p>
@@ -110,6 +112,18 @@ function Hud() {
           <span className="rounded-full bg-keep-paper/90 px-3 py-1">{hud.tip}</span>
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function SaveNotice({ message, pause = false }: { message: string; pause?: boolean }) {
+  return (
+    <div className="mt-3 rounded-xl border border-keep-ink/20 p-3 text-sm">
+      <p role="status">{message}</p>
+      <button type="button" data-pause-action={pause ? "retry-save" : undefined} onClick={requestRetrySave}
+        className="mt-2 min-h-11 rounded-lg bg-keep-ink/10 px-3 font-semibold focus-visible:outline">
+        Retry save
+      </button>
     </div>
   );
 }
@@ -224,6 +238,7 @@ function PauseCard() {
             {hud.muted ? "Sound off" : "Sound on"}
           </button>
         </div>
+        {hud.saveWarning ? <SaveNotice message={hud.saveWarning} pause /> : null}
         <ul className="mt-5 space-y-3">
           {groups.map((id) => {
             const stars = ALL_STARS.filter((s) => s.courseId === id);

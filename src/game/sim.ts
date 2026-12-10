@@ -12,9 +12,8 @@ import {
 import type { Actions, Input, InputDevice } from "@/game/input";
 import { useHud } from "@/game/store";
 
-const SAVE_KEY = "starstep-save-v1";
-
-export { SAVE_KEY };
+import { SaveRepository } from "@/game/save";
+export { SAVE_KEY } from "@/game/save";
 
 export const TUNE = {
   run: 6.5,
@@ -59,8 +58,6 @@ export type Action =
   | "bonk"
   | "hurt";
 
-type Save = { v: 1; stars: string[]; muted: boolean };
-
 export type Aabb = {
   minX: number;
   minY: number;
@@ -98,29 +95,6 @@ export type LiveEnemy = {
 };
 
 export type Fx = { kind: "coin" | "star" | "stomp" | "land"; x: number; y: number; z: number };
-
-function loadSave(): { save: Save; failed: boolean } {
-  try {
-    if (typeof localStorage === "undefined") return { save: { v: 1, stars: [], muted: false }, failed: false };
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return { save: { v: 1, stars: [], muted: false }, failed: false };
-    const j = JSON.parse(raw) as Partial<Save>;
-    if (j.v !== 1) return { save: { v: 1, stars: [], muted: false }, failed: false };
-    const known = new Set(ALL_STARS.map((s) => s.id));
-    return {
-      save: {
-        v: 1,
-        stars: Array.isArray(j.stars)
-          ? j.stars.filter((s): s is string => typeof s === "string" && known.has(s))
-          : [],
-        muted: Boolean(j.muted),
-      },
-      failed: false,
-    };
-  } catch {
-    return { save: { v: 1, stars: [], muted: false }, failed: true };
-  }
-}
 
 function wrap(a: number) {
   return Math.atan2(Math.sin(a), Math.cos(a));
@@ -172,6 +146,7 @@ export class Sim {
   near: DoorDef | null = null;
   fx: Fx[] = [];
   private muted = false;
+  private saves = new SaveRepository(ALL_STARS.map((crest) => crest.id));
   private buffer = 0;
   private prevGrounded = false;
   /** False after a wall kick until Pip leaves that wall, so one wall cannot be climbed by mashing. */
@@ -208,23 +183,28 @@ export class Sim {
   };
 
   constructor() {
-    const loaded = loadSave();
+    const loaded = this.saves.load();
     this.found = new Set(loaded.save.stars);
     this.muted = loaded.save.muted;
-    this.saveWarning = loaded.failed ? "Progress cannot be saved on this device." : null;
+    this.saveWarning = loaded.warning;
     setMuted(loaded.save.muted);
     this.load("keep", false);
   }
 
   private persist() {
-    const data: Save = { v: 1, stars: [...this.found], muted: this.muted };
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    const result = this.saves.save({ v: 1, stars: [...this.found], muted: this.muted });
+    if (result.ok) {
       this.saveWarning = null;
-    } catch {
-      this.saveWarning = "Progress cannot be saved on this device.";
+      this.found = new Set(result.save.stars);
+      for (const crest of this.stars) if (this.found.has(crest.id)) crest.got = true;
+    } else {
+      this.saveWarning = result.warning;
     }
     this.pushHud(true);
+  }
+
+  retrySave() {
+    this.persist();
   }
 
   snapshot() {

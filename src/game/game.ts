@@ -79,6 +79,7 @@ export class Game {
         this.world.load(this.sim);
       },
       toggleMute: () => this.sim.toggleMute(),
+      retrySave: () => this.sim.retrySave(),
     });
 
     const onResize = () => this.world.resize();

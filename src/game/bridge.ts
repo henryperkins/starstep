@@ -5,6 +5,7 @@ export type GameApi = {
   restart: () => void;
   hub: () => void;
   toggleMute: () => void;
+  retrySave: () => void;
 };
 
 let api: GameApi | null = null;
@@ -41,4 +42,8 @@ export function requestHub() {
 
 export function requestMute() {
   api?.toggleMute();
+}
+
+export function requestRetrySave() {
+  api?.retrySave();
 }
