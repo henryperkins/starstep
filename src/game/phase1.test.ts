@@ -26,12 +26,14 @@ Object.assign(globalThis, {
 });
 
 let Input: typeof import("@/game/input").Input;
+let setTouchButton: typeof import("@/game/input").setTouchButton;
 let Sim: typeof import("@/game/sim").Sim;
 
 before(async () => {
   const inputMod = await import("@/game/input");
   const simMod = await import("@/game/sim");
   Input = inputMod.Input;
+  setTouchButton = inputMod.setTouchButton;
   Sim = simMod.Sim;
 });
 
@@ -180,5 +182,55 @@ describe("phase 1", () => {
     sim.step(1 / 60, true, input);
     input.clearEdges();
     assert.ok(sim.player.vel.y > 8, `held rejump was cut, vy=${sim.player.vel.y}`);
+  });
+
+  it("ignores a touch tap while keyboard jump stays held", () => {
+    const input = new Input();
+    input.setOverride(["Space"]);
+    input.beginFrame();
+    input.clearEdges();
+    setTouchButton("jump", true);
+    setTouchButton("jump", false);
+    input.beginFrame();
+    const a = input.sample();
+    assert.deepEqual(a.jumpSeq, []);
+    assert.equal(a.jump, true);
+  });
+
+  it("keeps crouch down across two keys, then releases once", () => {
+    const input = new Input();
+    input.setOverride(["ShiftLeft"]);
+    input.beginFrame();
+    input.clearEdges();
+    input.setOverride(["ShiftLeft", "KeyC"]);
+    input.beginFrame();
+    assert.equal(input.sample().crouchPressed, false);
+    assert.equal(input.sample().crouch, true);
+    input.clearEdges();
+    input.setOverride(["KeyC"]);
+    input.beginFrame();
+    assert.equal(input.sample().crouchPressed, false);
+    assert.equal(input.sample().crouch, true);
+    input.clearEdges();
+    input.setOverride([]);
+    input.beginFrame();
+    assert.equal(input.sample().crouch, false);
+    assert.equal(input.sample().crouchPressed, false);
+  });
+
+  it("does not re-press jump when the pad flickers under a held key", () => {
+    const input = new Input();
+    input.setOverride(["Space"]);
+    input.beginFrame();
+    input.clearEdges();
+    input.setForcedPad(true);
+    input.beginFrame();
+    assert.deepEqual(input.sample().jumpSeq, []);
+    input.setForcedPad(false);
+    input.beginFrame();
+    const a = input.sample();
+    assert.deepEqual(a.jumpSeq, []);
+    assert.equal(a.jump, true);
+    input.setForcedPad(null);
   });
 });

@@ -962,7 +962,7 @@ export class World {
     const dist = 5.7;
     const horiz = dist * Math.cos(sim.camPitch);
     const vert = dist * Math.sin(sim.camPitch);
-    let desired = new THREE.Vector3(look.x - fx * horiz, look.y + vert, look.z - fz * horiz);
+    const desired = new THREE.Vector3(look.x - fx * horiz, look.y + vert, look.z - fz * horiz);
     const clipped = this.clipCamera(look, desired);
     const blocked = clipped.distanceToSquared(desired) > 0.04;
     if (sim.snapCam || blocked) {

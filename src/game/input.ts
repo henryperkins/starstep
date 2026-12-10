@@ -108,26 +108,33 @@ function initialDevice(): InputDevice {
   return window.matchMedia("(pointer: coarse)").matches ? "touch" : "key";
 }
 
-class Stream {
-  down = false;
+type Source = "key" | "touch" | "pad" | "click";
+
+/** One logical button fed by keyboard, touch, pad, and a one-frame click. */
+class Aggregate {
+  private sources: Record<Source, boolean> = { key: false, touch: false, pad: false, click: false };
+  private logical = false;
   queue: boolean[] = [];
 
-  push(next: boolean) {
-    const last = this.queue.length ? this.queue[this.queue.length - 1] : this.down;
-    if (next === last) return;
+  set(source: Source, down: boolean) {
+    if (this.sources[source] === down) return;
+    this.sources[source] = down;
+    const next = this.sources.key || this.sources.touch || this.sources.pad || this.sources.click;
+    if (next === this.logical) return;
+    this.logical = next;
     this.queue.push(next);
   }
 
   drain() {
-    if (this.queue.length) this.down = this.queue[this.queue.length - 1];
     this.queue = [];
   }
 
   /** Drop unseen presses. If the button was down, leave a single release. */
   cancel() {
-    const held = this.queue.length ? this.queue[this.queue.length - 1] : this.down;
-    this.queue = [];
-    if (held) this.queue.push(false);
+    const held = this.logical;
+    this.sources = { key: false, touch: false, pad: false, click: false };
+    this.logical = false;
+    this.queue = held ? [false] : [];
   }
 }
 
@@ -141,13 +148,13 @@ function radial(x: number, y: number, dz = 0.18) {
 export class Input {
   private keys = new Set<string>();
   private override: Set<string> | null = null;
-  private streams: Record<TouchName, Stream> = {
-    jump: new Stream(),
-    crouch: new Stream(),
-    attack: new Stream(),
-    interact: new Stream(),
-    pause: new Stream(),
-    camReset: new Stream(),
+  private agg: Record<TouchName, Aggregate> = {
+    jump: new Aggregate(),
+    crouch: new Aggregate(),
+    attack: new Aggregate(),
+    interact: new Aggregate(),
+    pause: new Aggregate(),
+    camReset: new Aggregate(),
   };
   private lookX = 0;
   private lookY = 0;
@@ -157,6 +164,7 @@ export class Input {
   private click = false;
   private steer = 0;
   private steerOn = false;
+  private forcedPad: { jump: boolean } | null = null;
 
   private onDown = (e: KeyboardEvent) => {
     if (this.override) return;
@@ -172,20 +180,20 @@ export class Input {
     const name = edgeButton(e.code);
     const already = name ? this.keyHolds(name) : false;
     this.keys.add(e.code);
-    if (name && !already) this.streams[name].push(true);
+    if (name && !already) this.agg[name].set("key", true);
     if (GAME_KEYS.has(e.code) && !(field && (e.code === "Space" || e.code === "Enter"))) e.preventDefault();
   };
   private onUp = (e: KeyboardEvent) => {
     this.keys.delete(e.code);
     if (this.override) return;
     const name = edgeButton(e.code);
-    if (name && !this.keyHolds(name)) this.streams[name].push(false);
+    if (name && !this.keyHolds(name)) this.agg[name].set("key", false);
   };
   private onBlur = () => {
     this.keys.clear();
     releaseTouch();
     touchPulses.length = 0;
-    for (const name of EDGE_NAMES) this.streams[name].cancel();
+    for (const name of EDGE_NAMES) this.agg[name].cancel();
   };
 
   constructor() {
@@ -210,6 +218,10 @@ export class Input {
   setSteer(v: number) {
     this.steerOn = true;
     this.steer = Math.max(-1, Math.min(1, v));
+  }
+
+  setForcedPad(jump: boolean | null) {
+    this.forcedPad = jump === null ? null : { jump };
   }
 
   setLooking(down: boolean) {
@@ -271,13 +283,19 @@ export class Input {
       pause: set.has("Escape") || set.has("KeyP") || touchBus.pause || pad.pause,
       camReset: set.has("KeyR") || touchBus.camReset || pad.camReset,
     };
+    const clicked = this.click;
     this.click = false;
     this.camLeft = set.has("KeyQ") || pad.camLeft;
     this.camRight = set.has("KeyE") || pad.camRight;
 
-    for (const pulse of touchPulses) this.streams[pulse.name].push(pulse.down);
+    for (const name of EDGE_NAMES) this.agg[name].set("key", this.bindingDown(name, set));
+    for (const pulse of touchPulses) this.agg[pulse.name].set("touch", pulse.down);
     touchPulses.length = 0;
-    for (const name of EDGE_NAMES) this.streams[name].push(hold[name]);
+    for (const name of EDGE_NAMES) {
+      this.agg[name].set("touch", touchBus[name]);
+      this.agg[name].set("pad", pad[name]);
+    }
+    this.agg.attack.set("click", clicked);
     this.hold = hold;
 
     const padActive =
@@ -303,13 +321,13 @@ export class Input {
     else if (this.keys.size > 0) this.device = "key";
   }
 
-  /** Inject one button transition. Tests and the keyboard path both use this order. */
+  /** Inject a keyboard-source transition. A second device that stays held does not follow this. */
   note(name: TouchName, down: boolean) {
-    this.streams[name].push(down);
+    this.agg[name].set("key", down);
   }
 
   clearEdges() {
-    for (const name of EDGE_NAMES) this.streams[name].drain();
+    for (const name of EDGE_NAMES) this.agg[name].drain();
   }
 
   moveX = 0;
@@ -319,8 +337,8 @@ export class Input {
   camRight = false;
 
   sample(): Actions {
-    const jumpSeq = this.streams.jump.queue.slice();
-    const pressed = (name: TouchName) => this.streams[name].queue.includes(true);
+    const jumpSeq = this.agg.jump.queue.slice();
+    const pressed = (name: TouchName) => this.agg[name].queue.includes(true);
     return {
       moveX: this.moveX,
       moveY: this.moveY,
@@ -344,7 +362,10 @@ export class Input {
   }
 
   private keyHolds(name: TouchName) {
-    const set = this.keys;
+    return this.bindingDown(name, this.keys);
+  }
+
+  private bindingDown(name: TouchName, set: Set<string>) {
     if (name === "jump") return set.has("Space");
     if (name === "crouch") return set.has("ShiftLeft") || set.has("ShiftRight") || set.has("KeyC");
     if (name === "attack") return set.has("KeyF") || set.has("KeyK");
@@ -368,7 +389,11 @@ export class Input {
       camLeft: false,
       camRight: false,
     };
-    const pads = typeof navigator === "undefined" ? undefined : navigator.getGamepads?.();
+    const pads = this.forcedPad ? null : typeof navigator === "undefined" ? undefined : navigator.getGamepads?.();
+    if (this.forcedPad) {
+      out.jump = this.forcedPad.jump;
+      return out;
+    }
     if (!pads) return out;
     for (const gp of pads) {
       if (!gp) continue;
