@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createWriteStream, mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+
+const dir = "artifacts/game-qa";
+mkdirSync(dir, { recursive: true });
+const origin = "http://127.0.0.1:8080";
+const server = spawn("npm", ["run", "dev"], { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+const log = createWriteStream(dir + "/dev-server.log");
+server.stdout.pipe(log, { end: false });
+server.stderr.pipe(log, { end: false });
+let browser;
+try {
+  let ready = false;
+  for (let i = 0; i < 120; i++) {
+    if (server.exitCode !== null) throw new Error("dev server exited " + server.exitCode);
+    try {
+      const response = await fetch(origin, { signal: AbortSignal.timeout(2000) });
+      if (response.ok) { ready = true; break; }
+    } catch { /* Dev server may still be compiling. */ }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  assert.ok(ready, "dev server must become reachable");
+  browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const viewports = [
+    { name: "desktop", width: 1280, height: 800, touch: false },
+    { name: "portrait", width: 390, height: 844, touch: true },
+    { name: "landscape", width: 844, height: 390, touch: true },
+  ];
+  for (const { name, width, height, touch } of viewports) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    try {
+      await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded", timeout: 90000 });
+      await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "title", undefined, { timeout: 90000 });
+      assert.equal(await page.locator("canvas").count(), 1);
+      await page.screenshot({ path: dir + "/" + name + "-title.png", timeout: 90000 });
+      await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 90000 });
+      await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "play");
+      if (!touch) {
+        const z = await page.evaluate(() => window.__controlsTest.snapshot().z);
+        await page.keyboard.down("w");
+        try {
+          await page.waitForFunction((start) => Math.abs(window.__controlsTest.snapshot().z - start) > 0.5, z, { timeout: 90000 });
+        } finally {
+          await page.keyboard.up("w");
+        }
+      }
+      await page.screenshot({ path: dir + "/" + name + "-play.png", timeout: 90000 });
+      await page.getByRole("button", { name: "Pause", exact: true }).click();
+      await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "pause");
+      await page.screenshot({ path: dir + "/" + name + "-pause.png", timeout: 90000 });
+      await page.getByRole("button", { name: "Resume", exact: true }).click();
+      await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "play");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+      assert.deepEqual(errors, [], name + ": browser errors");
+      console.log(JSON.stringify({ viewport: name, passed: true, movement: !touch, softwareWebGL: true }));
+    } catch (error) {
+      await page.screenshot({ path: dir + "/" + name + "-failure.png", timeout: 15000 }).catch(() => {});
+      throw error;
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser?.close();
+  if (server.pid) {
+    try { process.kill(process.platform === "win32" ? server.pid : -server.pid, "SIGTERM"); }
+    catch { /* Server may have exited already. */ }
+  }
+  log.end();
+}

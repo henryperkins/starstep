@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import test from "node:test";
+import test, { after } from "node:test";
 import {
   appNameFromHost,
-  createHeadInjector,
+  createHeadInjector as realCreateHeadInjector,
   grokXCreatorHeadTags,
-  injectGrokPwaHead,
+  injectGrokPwaHead as realInjectGrokPwaHead,
   isDocumentPath,
   isInstallQuery,
   publicAppHost,
@@ -20,6 +20,21 @@ import {
 import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+// Generic injector tests must not inherit the application's own share-card assets.
+const fixtureRoot = mkdtempSync(join(tmpdir(), "starstep-og-fixture-"));
+after(() => rmSync(fixtureRoot, { recursive: true, force: true }));
+const injectGrokPwaHead = (html, ctx = {}) => realInjectGrokPwaHead(html, { cwd: fixtureRoot, ...ctx });
+const createHeadInjector = (ctx = {}) => realCreateHeadInjector({ cwd: fixtureRoot, ...ctx });
+
+test("actual project branding is used with the real project root", () => {
+  const html = realInjectGrokPwaHead("<html><head><title>Fallback</title></head></html>", {
+    cwd: TEMPLATE_ROOT,
+    host: "starstep.grok.me",
+  });
+  assert.match(html, /property="og:title" content="STARSTEP"/);
+  assert.match(html, /property="og:type" content="x:game"/);
+  assert.match(html, /property="og:image" content="https:\/\/starstep\.grok\.me\/og\.jpg"/);
+});
 
 test("injects before </head>", () => {
   const out = injectGrokPwaHead("<html><head><title>x</title></head><body></body></html>");

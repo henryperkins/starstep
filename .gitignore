@@ -5,3 +5,6 @@ dist
 .tanstack
 .env
 .env.*
+
+# Generated game verification evidence
+artifacts/game-qa/
