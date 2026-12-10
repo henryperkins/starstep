@@ -2,7 +2,6 @@
 import { execSync, spawnSync } from "node:child_process";
 
 function sha() {
-  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
   try {
     return execSync("git rev-parse HEAD", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch {

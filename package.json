@@ -21,7 +21,8 @@
     "test:game": "node --experimental-strip-types --import ./scripts/game-test-register.mjs --test src/game/menu.test.ts src/game/phase1.test.ts src/game/phase2.test.ts src/game/replay.test.ts src/game/session.test.ts",
     "lint": "eslint .",
     "verify:game": "node scripts/game-verify.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "verify:alpha": "node scripts/alpha-verify.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",

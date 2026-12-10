@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// Local acceptance runner. No hosted CI, production credentials, or deployment.
+import { execFileSync, spawnSync } from "node:child_process";
+import { closeSync, mkdirSync, openSync, readdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { platform, release, arch } from "node:os";
+
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+const root = git("rev-parse", "--show-toplevel");
+process.chdir(root);
+const sha = git("rev-parse", "HEAD");
+if (git("status", "--porcelain", "--untracked-files=all")) {
+  throw new Error("Use an isolated, clean checkout before running npm run verify:alpha.");
+}
+if (readdirSync(root).some((name) => name === ".env" || name.startsWith(".env.") && name !== ".env.example")) {
+  throw new Error("Remove local .env configuration from this dedicated QA checkout; do not use production secrets.");
+}
+const dir = resolve(root, "artifacts/game-qa", sha + "-" + new Date().toISOString().replaceAll(":", "-"));
+mkdirSync(dir, { recursive: true });
+const env = { ...process.env, DATABASE_URL: "", VITE_AUTH_ENABLED: "false", VITE_GROK_EXTENSIONS: "1", STARSTEP_QA_DIR: dir };
+for (const key of ["VITE_PUBLIC_HOSTNAME", "VITE_PROJECT_ID", "X_CREATOR", "X_CREATOR_ID", "VITE_OG_SERVICE_URL"]) delete env[key];
+const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+const summary = {
+  sha, node: process.version, npm: execFileSync(npm, ["-v"], { encoding: "utf8", shell: process.platform === "win32" }).trim(),
+  os: [platform(), release(), arch()].join(" "), startedAt: new Date().toISOString(),
+  environment: "isolated local checkout; no database URL; auth disabled; browser extension disabled only for interaction smoke",
+  checks: [], physicalDevices: "not exercised", legalAllCrests: "requires separate replay and device evidence"
+};
+function record() {
+  writeFileSync(resolve(dir, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
+}
+function run(name, command, args, enabled = true, overrides = {}) {
+  if (!enabled) {
+    summary.checks.push({ name, status: "blocked" });
+    record();
+    return false;
+  }
+  const file = resolve(dir, name + ".log");
+  const fd = openSync(file, "w");
+  let result;
+  try {
+    result = spawnSync(command, args, { env: { ...env, ...overrides }, stdio: ["ignore", fd, fd], shell: process.platform === "win32" && command === npm, timeout: 20 * 60 * 1000 });
+  } finally {
+    closeSync(fd);
+  }
+  const status = result.status === 0 ? "pass" : "fail";
+  summary.checks.push({ name, status, exitCode: result.status, signal: result.signal, error: result.error?.message, log: name + ".log" });
+  console.log(name + ": " + status + " (" + file + ")");
+  record();
+  return status === "pass";
+}
+record();
+const installed = run("install", npm, ["ci"]);
+run("typecheck", npm, ["run", "typecheck"], installed);
+run("lint", npm, ["run", "lint"], installed);
+run("test", npm, ["test"], installed);
+run("game", npm, ["run", "verify:game"], installed);
+const built = run("build", npm, ["run", "build"], installed);
+const browser = run("browser-install", npm, ["exec", "--", "playwright", "install", "chromium"], installed);
+run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0" });
+run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0" });
+summary.checkoutUnchanged = !git("status", "--porcelain", "--untracked-files=all") && git("rev-parse", "HEAD") === sha;
+summary.finishedAt = new Date().toISOString();
+summary.passed = summary.checkoutUnchanged && summary.checks.every((check) => check.status === "pass");
+record();
+console.log("Evidence: " + dir);
+process.exitCode = summary.passed ? 0 : 1;

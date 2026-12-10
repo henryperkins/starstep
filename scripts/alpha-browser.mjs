@@ -3,11 +3,12 @@ import { spawn } from "node:child_process";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
-const dir = "artifacts/game-qa";
+const mode = process.argv.includes("--production") ? "production" : "dev";
+const dir = process.env.STARSTEP_QA_DIR || "artifacts/game-qa";
 mkdirSync(dir, { recursive: true });
-const origin = "http://127.0.0.1:8080";
-const server = spawn("npm", ["run", "dev"], { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-const log = createWriteStream(dir + "/dev-server.log");
+const origin = mode === "production" ? "http://127.0.0.1:8081" : "http://127.0.0.1:8080";
+const server = spawn("npm", ["run", mode === "production" ? "preview" : "dev"], { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+const log = createWriteStream(dir + "/" + mode + "-server.log");
 server.stdout.pipe(log, { end: false });
 server.stderr.pipe(log, { end: false });
 let browser;
@@ -38,9 +39,12 @@ try {
       await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded", timeout: 90000 });
       await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "title", undefined, { timeout: 90000 });
       assert.equal(await page.locator("canvas").count(), 1);
-      await page.screenshot({ path: dir + "/" + name + "-title.png", timeout: 90000 });
+      if (mode === "production") {
+        assert.equal(await page.evaluate(() => "setKeys" in window.__controlsTest || "setSteer" in window.__controlsTest || "__starstepFrames" in window), false);
+      }
+      await page.screenshot({ path: dir + "/" + mode + "-" + name + "-title.png", timeout: 90000 });
       await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 90000 });
-      await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "play");
+      await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "play", undefined, { timeout: 90000 });
       if (!touch) {
         const z = await page.evaluate(() => window.__controlsTest.snapshot().z);
         await page.keyboard.down("w");
@@ -50,17 +54,17 @@ try {
           await page.keyboard.up("w");
         }
       }
-      await page.screenshot({ path: dir + "/" + name + "-play.png", timeout: 90000 });
+      await page.screenshot({ path: dir + "/" + mode + "-" + name + "-play.png", timeout: 90000 });
       await page.getByRole("button", { name: "Pause", exact: true }).click();
       await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "pause");
-      await page.screenshot({ path: dir + "/" + name + "-pause.png", timeout: 90000 });
+      await page.screenshot({ path: dir + "/" + mode + "-" + name + "-pause.png", timeout: 90000 });
       await page.getByRole("button", { name: "Resume", exact: true }).click();
       await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "play");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
       assert.deepEqual(errors, [], name + ": browser errors");
-      console.log(JSON.stringify({ viewport: name, passed: true, movement: !touch, softwareWebGL: true }));
+      console.log(JSON.stringify({ mode, viewport: name, passed: true, movement: !touch, softwareWebGL: true }));
     } catch (error) {
-      await page.screenshot({ path: dir + "/" + name + "-failure.png", timeout: 15000 }).catch(() => {});
+      await page.screenshot({ path: dir + "/" + mode + "-" + name + "-failure.png", timeout: 15000 }).catch(() => {});
       throw error;
     } finally {
       await context.close();

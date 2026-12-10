@@ -5,3 +5,9 @@ A small 3D platformer. Pip jumps, dives, and brings crests home.
 The game is in `src/game`. Courses and lessons are in `src/game/levels.ts`. Movement is in `src/game/sim.ts`. The phone controls and pause card are in `src/components/game-overlay.tsx`.
 
 Crests are saved in the browser on the device that found them.
+
+## Local alpha verification (no hosted CI)
+
+Use a separate clean Git checkout of the candidate commit. Run `npm run verify:alpha` with Node 22 and npm. The command installs locked dependencies, runs typecheck, lint, the full test suite, the game/library gate, an isolated build, and desktop/portrait/landscape interaction smoke in development and production preview. It writes logs, screenshots, exit codes and commit provenance to `artifacts/game-qa/<sha>-<timestamp>/`. Install Chromium OS dependencies separately if required. A nonzero exit is a failed or blocked gate. Do not run in a checkout containing live .env files; the runner does not deploy or migrate a production database.
+
+This gate does not establish physical-device performance, real-controller behavior or legal eight-crest completion. Record those separately according to `docs/STARSTEP-Roadmap.md` and do not advance M1 without that evidence.
