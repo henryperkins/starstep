@@ -142,6 +142,35 @@ function authPopupPlugin(): Plugin {
   };
 }
 
+function qaIdentityPlugin(): Plugin {
+  const id = process.env.STARSTEP_QA_ID ?? "";
+  const serve = (req: { url?: string }, res: { statusCode: number; setHeader: (k: string, v: string) => void; end: (b?: string) => void }, next: () => void) => {
+    const pathOnly = (req.url ?? "").split("?", 1)[0];
+    if (pathOnly !== "/__starstep-qa-id") {
+      next();
+      return;
+    }
+    if (!id) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    res.statusCode = 200;
+    res.setHeader("content-type", "text/plain; charset=utf-8");
+    res.setHeader("cache-control", "no-store");
+    res.end(id);
+  };
+  return {
+    name: "starstep-qa-id",
+    configureServer(server) {
+      server.middlewares.use(serve);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serve);
+    },
+  };
+}
+
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
@@ -158,6 +187,7 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   resolve: { tsconfigPaths: true },
   plugins: [
+    qaIdentityPlugin(),
     pgliteBootstrapPlugin(),
     // Before tanstackStart so /auth/popup never falls through to the SPA.
     authPopupPlugin(),

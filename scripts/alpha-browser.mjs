@@ -1,20 +1,28 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 import { runM1BrowserChecks } from "./alpha-m1-checks.mjs";
+import { assertPortFree, candidateMatches, QA_ID_PATH, qaPort } from "./qa-port.mjs";
 
 const mode = process.argv.includes("--production") ? "production" : "dev";
 const dir = process.env.STARSTEP_QA_DIR || "artifacts/game-qa";
 mkdirSync(dir, { recursive: true });
 // The live preview owns 8080. A QA run must bind its own port and must not
 // treat another process that already answers there as this candidate.
-const port = Number(process.env.STARSTEP_QA_PORT || (mode === "production" ? 8091 : 8090));
+const port = Number(process.env.STARSTEP_QA_PORT || qaPort(mode));
 const origin = `http://127.0.0.1:${port}`;
+const candidateId = randomBytes(16).toString("hex");
+await assertPortFree(port);
 const server = spawn(
   "npm",
   ["run", mode === "production" ? "preview" : "dev", "--", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
-  { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" },
+  {
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: process.platform !== "win32",
+    env: { ...process.env, STARSTEP_QA_ID: candidateId },
+  },
 );
 const log = createWriteStream(dir + "/" + mode + "-server.log");
 server.stdout.pipe(log, { end: false });
@@ -35,6 +43,17 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   assert.ok(ready, "dev server must become reachable");
+  const identity = await fetch(origin + QA_ID_PATH, { signal: AbortSignal.timeout(5000) });
+  const body = await identity.text();
+  assert.equal(identity.status, 200, "candidate identity route missing");
+  assert.ok(candidateMatches(body, candidateId), "served build is not this QA candidate");
+  console.log(JSON.stringify({
+    candidate: true,
+    mode,
+    port,
+    sha: process.env.STARSTEP_QA_SHA || null,
+    identity: QA_ID_PATH,
+  }));
   browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const viewports = [
     { name: "desktop", width: 1280, height: 800, touch: false },

@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { closeSync, mkdirSync, openSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { platform, release, arch } from "node:os";
+import { QA_DEV_PORT, QA_ID_PATH, QA_PREVIEW_PORT } from "./qa-port.mjs";
 
 const m1 = process.argv.includes("--m1");
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
@@ -26,6 +27,9 @@ const summary = {
   sha, node: process.version, npm: execFileSync(npm, ["-v"], { encoding: "utf8", shell: process.platform === "win32" }).trim(),
   os: [platform(), release(), arch()].join(" "), startedAt: new Date().toISOString(),
   environment: "isolated local checkout; no database URL; unit tests see the default auth flag; build and browser force auth off; browser extension disabled only for interaction smoke",
+  artifacts: dir,
+  qaPorts: { dev: QA_DEV_PORT, preview: QA_PREVIEW_PORT },
+  identityPath: QA_ID_PATH,
   checks: [], physicalDevices: "not exercised", legalAllCrests: "eight-crest replay fixture is present; check native game logs for the candidate result"
 };
 function record() {
@@ -59,9 +63,9 @@ run("test", npm, ["test"], installed);
 run("game", npm, ["run", "verify:game"], installed);
 const built = run("build", npm, ["run", "build"], installed, { VITE_AUTH_ENABLED: "false" });
 const browser = run("browser-install", npm, ["exec", "--", "playwright", "install", "chromium"], installed);
-run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" });
-run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" });
-if (m1) run("browser-m1", process.execPath, ["scripts/alpha-browser.mjs", "--m1-only"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" });
+run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
+run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
+if (m1) run("browser-m1", process.execPath, ["scripts/alpha-browser.mjs", "--m1-only"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
 summary.checkoutUnchanged = !git("status", "--porcelain", "--untracked-files=all") && git("rev-parse", "HEAD") === sha;
 summary.finishedAt = new Date().toISOString();
 summary.passed = summary.checkoutUnchanged && summary.checks.every((check) => check.status === "pass");
