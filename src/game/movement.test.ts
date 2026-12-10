@@ -269,3 +269,50 @@ test("Ring Isles and Ember reject interaction below their crest thresholds", () 
     }
   }
 });
+
+test("braking, partial analog, and a diagonal chord stay inside the run speed", () => {
+  const full = fixture();
+  const half = fixture();
+  const diagonal = fixture();
+  try {
+    full.tick(["KeyW"], 40);
+    const peak = Math.hypot(full.sim.player.vel.x, full.sim.player.vel.z);
+    within(peak, 6.2, 6.6);
+    full.tick([], 20);
+    assert.ok(Math.hypot(full.sim.player.vel.x, full.sim.player.vel.z) < 0.2);
+
+    half.input.setSteer(0.5);
+    half.tick([], 40);
+    const halfSpeed = Math.hypot(half.sim.player.vel.x, half.sim.player.vel.z);
+    within(halfSpeed, 2.8, 3.6);
+
+    diagonal.tick(["KeyW", "KeyD"], 40);
+    const diagonalSpeed = Math.hypot(diagonal.sim.player.vel.x, diagonal.sim.player.vel.z);
+    within(diagonalSpeed, 6.2, 6.6);
+    assert.ok(Math.abs(diagonal.sim.player.vel.x) > 1);
+    assert.ok(Math.abs(diagonal.sim.player.vel.z) > 1);
+  } finally {
+    full.input.dispose();
+    half.input.dispose();
+    diagonal.input.dispose();
+  }
+});
+
+test("a stalled frame takes fixed steps and consumes the jump once", () => {
+  const f = fixture();
+  try {
+    f.input.setOverride(["Space"]);
+    f.input.beginFrame();
+    let launches = 0;
+    for (let n = 0; n < 3; n++) {
+      const before = f.sim.player.action;
+      f.sim.step(1 / 60, n === 0, f.input);
+      if (before !== "jump" && f.sim.player.action === "jump") launches++;
+      f.input.clearEdges();
+    }
+    assert.equal(launches, 1);
+    assert.ok(f.sim.player.vel.y > 0);
+  } finally { f.input.dispose(); }
+});
+
+
