@@ -17,13 +17,14 @@ if (readdirSync(root).some((name) => name === ".env" || name.startsWith(".env.")
 }
 const dir = resolve(root, "artifacts/game-qa", sha + "-" + new Date().toISOString().replaceAll(":", "-"));
 mkdirSync(dir, { recursive: true });
-const env = { ...process.env, DATABASE_URL: "", VITE_AUTH_ENABLED: "false", VITE_GROK_EXTENSIONS: "1", STARSTEP_QA_DIR: dir };
+const env = { ...process.env, DATABASE_URL: "", VITE_GROK_EXTENSIONS: "1", STARSTEP_QA_DIR: dir };
+delete env.VITE_AUTH_ENABLED;
 for (const key of ["VITE_PUBLIC_HOSTNAME", "VITE_PROJECT_ID", "X_CREATOR", "X_CREATOR_ID", "VITE_OG_SERVICE_URL"]) delete env[key];
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const summary = {
   sha, node: process.version, npm: execFileSync(npm, ["-v"], { encoding: "utf8", shell: process.platform === "win32" }).trim(),
   os: [platform(), release(), arch()].join(" "), startedAt: new Date().toISOString(),
-  environment: "isolated local checkout; no database URL; auth disabled; browser extension disabled only for interaction smoke",
+  environment: "isolated local checkout; no database URL; unit tests see the default auth flag; build and browser force auth off; browser extension disabled only for interaction smoke",
   checks: [], physicalDevices: "not exercised", legalAllCrests: "two of eight have candidate replay fixtures; full legal acquisition and device acceptance are separate gates"
 };
 function record() {
@@ -55,10 +56,10 @@ run("typecheck", npm, ["run", "typecheck"], installed);
 run("lint", npm, ["run", "lint"], installed);
 run("test", npm, ["test"], installed);
 run("game", npm, ["run", "verify:game"], installed);
-const built = run("build", npm, ["run", "build"], installed);
+const built = run("build", npm, ["run", "build"], installed, { VITE_AUTH_ENABLED: "false" });
 const browser = run("browser-install", npm, ["exec", "--", "playwright", "install", "chromium"], installed);
-run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0" });
-run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0" });
+run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" });
+run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" });
 summary.checkoutUnchanged = !git("status", "--porcelain", "--untracked-files=all") && git("rev-parse", "HEAD") === sha;
 summary.finishedAt = new Date().toISOString();
 summary.passed = summary.checkoutUnchanged && summary.checks.every((check) => check.status === "pass");
