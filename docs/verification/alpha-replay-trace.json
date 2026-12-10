@@ -1,0 +1,400 @@
+{
+  "kind": "adapted source execution; not native npm/browser/device",
+  "source": "ad649830db3e1a9994835762906747ea1b28d8b4",
+  "ticks": 5460,
+  "events": [
+    {
+      "tick": 259,
+      "kind": "course",
+      "from": "keep",
+      "to": "meadow",
+      "count": 0
+    },
+    {
+      "tick": 583,
+      "kind": "crest",
+      "course": "meadow",
+      "id": "meadow-summit",
+      "reds": 0,
+      "action": "double",
+      "health": 8
+    },
+    {
+      "tick": 654,
+      "kind": "course",
+      "from": "meadow",
+      "to": "keep",
+      "count": 1
+    },
+    {
+      "tick": 911,
+      "kind": "course",
+      "from": "keep",
+      "to": "meadow",
+      "count": 1
+    },
+    {
+      "tick": 1463,
+      "kind": "crest",
+      "course": "meadow",
+      "id": "meadow-secret",
+      "reds": 0,
+      "action": "run",
+      "health": 8
+    },
+    {
+      "tick": 1534,
+      "kind": "course",
+      "from": "meadow",
+      "to": "keep",
+      "count": 2
+    },
+    {
+      "tick": 1941,
+      "kind": "crest",
+      "course": "keep",
+      "id": "keep-roof",
+      "reds": 0,
+      "action": "dive",
+      "health": 8
+    },
+    {
+      "tick": 2269,
+      "kind": "course",
+      "from": "keep",
+      "to": "meadow",
+      "count": 3
+    },
+    {
+      "tick": 2682,
+      "kind": "crest",
+      "course": "meadow",
+      "id": "meadow-reds",
+      "reds": 8,
+      "action": "dive",
+      "health": 8
+    },
+    {
+      "tick": 2753,
+      "kind": "course",
+      "from": "meadow",
+      "to": "keep",
+      "count": 4
+    },
+    {
+      "tick": 3144,
+      "kind": "course",
+      "from": "keep",
+      "to": "clouds",
+      "count": 4
+    },
+    {
+      "tick": 3809,
+      "kind": "crest",
+      "course": "clouds",
+      "id": "clouds-far",
+      "reds": 8,
+      "action": "double",
+      "health": 8
+    },
+    {
+      "tick": 4200,
+      "kind": "crest",
+      "course": "clouds",
+      "id": "clouds-reds",
+      "reds": 8,
+      "action": "dive",
+      "health": 8
+    },
+    {
+      "tick": 4271,
+      "kind": "course",
+      "from": "clouds",
+      "to": "keep",
+      "count": 6
+    },
+    {
+      "tick": 4528,
+      "kind": "course",
+      "from": "keep",
+      "to": "ember",
+      "count": 6
+    },
+    {
+      "tick": 5077,
+      "kind": "crest",
+      "course": "ember",
+      "id": "ember-vault",
+      "reds": 8,
+      "action": "wall",
+      "health": 8
+    },
+    {
+      "tick": 5389,
+      "kind": "crest",
+      "course": "ember",
+      "id": "ember-reds",
+      "reds": 8,
+      "action": "dive",
+      "health": 8
+    },
+    {
+      "tick": 5460,
+      "kind": "course",
+      "from": "ember",
+      "to": "keep",
+      "count": 8
+    }
+  ],
+  "wallHistory": [
+    {
+      "tick": 3552,
+      "course": "clouds",
+      "wall": 3,
+      "priorSameWallMaxClear": null
+    },
+    {
+      "tick": 3608,
+      "course": "clouds",
+      "wall": 3,
+      "priorSameWallMaxClear": 1.6510000000000034
+    },
+    {
+      "tick": 3680,
+      "course": "clouds",
+      "wall": 4,
+      "priorSameWallMaxClear": null
+    },
+    {
+      "tick": 4936,
+      "course": "ember",
+      "wall": 9,
+      "priorSameWallMaxClear": null
+    },
+    {
+      "tick": 5062,
+      "course": "ember",
+      "wall": 9,
+      "priorSameWallMaxClear": 2.7590000000000003
+    }
+  ],
+  "overlapEpisodes": 13,
+  "longest": [
+    {
+      "course": "meadow",
+      "solid": 4,
+      "first": 1208,
+      "last": 1209,
+      "peak": 0.15,
+      "firstPos": {
+        "x": 10.81623996233051,
+        "y": 0.58,
+        "z": 4.233677596960424
+      },
+      "lastPos": {
+        "x": 10.827055249133917,
+        "y": 0.58,
+        "z": 4.1499500649940915
+      },
+      "ticks": 2
+    },
+    {
+      "course": "meadow",
+      "solid": 6,
+      "first": 1427,
+      "last": 1427,
+      "peak": 0.21218466059201724,
+      "firstPos": {
+        "x": 11.522565550054328,
+        "y": 0.73,
+        "z": -15.692184660592018
+      },
+      "lastPos": {
+        "x": 11.522565550054328,
+        "y": 0.73,
+        "z": -15.692184660592018
+      },
+      "ticks": 1
+    },
+    {
+      "course": "meadow",
+      "solid": 14,
+      "first": 2617,
+      "last": 2617,
+      "peak": 0.1483333333333361,
+      "firstPos": {
+        "x": 5.333003917019344,
+        "y": 2.631666666666664,
+        "z": 6.773377931362324
+      },
+      "lastPos": {
+        "x": 5.333003917019344,
+        "y": 2.631666666666664,
+        "z": 6.773377931362324
+      },
+      "ticks": 1
+    },
+    {
+      "course": "meadow",
+      "solid": 12,
+      "first": 2489,
+      "last": 2489,
+      "peak": 0.10566666666666613,
+      "firstPos": {
+        "x": -2.665093417459261,
+        "y": 5.524333333333334,
+        "z": 0.5752238021174514
+      },
+      "lastPos": {
+        "x": -2.665093417459261,
+        "y": 5.524333333333334,
+        "z": 0.5752238021174514
+      },
+      "ticks": 1
+    },
+    {
+      "course": "ember",
+      "solid": 4,
+      "first": 4851,
+      "last": 4851,
+      "peak": 0.09688994346931601,
+      "firstPos": {
+        "x": -6.323110056530684,
+        "y": 3.241222222222219,
+        "z": -17.399290891698524
+      },
+      "lastPos": {
+        "x": -6.323110056530684,
+        "y": 3.241222222222219,
+        "z": -17.399290891698524
+      },
+      "ticks": 1
+    },
+    {
+      "course": "clouds",
+      "solid": 6,
+      "first": 3756,
+      "last": 3756,
+      "peak": 0.06466666666666687,
+      "firstPos": {
+        "x": 3.0039559773769513,
+        "y": 1.8153333333333332,
+        "z": -37.216462517562704
+      },
+      "lastPos": {
+        "x": 3.0039559773769513,
+        "y": 1.8153333333333332,
+        "z": -37.216462517562704
+      },
+      "ticks": 1
+    },
+    {
+      "course": "keep",
+      "solid": 6,
+      "first": 1908,
+      "last": 1908,
+      "peak": 0.06466666666666665,
+      "firstPos": {
+        "x": -14.79653000824972,
+        "y": 3.8153333333333332,
+        "z": -8.275572071339628
+      },
+      "lastPos": {
+        "x": -14.79653000824972,
+        "y": 3.8153333333333332,
+        "z": -8.275572071339628
+      },
+      "ticks": 1
+    },
+    {
+      "course": "clouds",
+      "solid": 7,
+      "first": 3923,
+      "last": 3923,
+      "peak": 0.06466666666666665,
+      "firstPos": {
+        "x": -0.8999910300051784,
+        "y": 2.9153333333333333,
+        "z": -49.24330653216322
+      },
+      "lastPos": {
+        "x": -0.8999910300051784,
+        "y": 2.9153333333333333,
+        "z": -49.24330653216322
+      },
+      "ticks": 1
+    },
+    {
+      "course": "clouds",
+      "solid": 7,
+      "first": 3927,
+      "last": 3927,
+      "peak": 0.06466666666666665,
+      "firstPos": {
+        "x": -0.9346207307251532,
+        "y": 2.9153333333333333,
+        "z": -49.112637260605595
+      },
+      "lastPos": {
+        "x": -0.9346207307251532,
+        "y": 2.9153333333333333,
+        "z": -49.112637260605595
+      },
+      "ticks": 1
+    },
+    {
+      "course": "ember",
+      "solid": 10,
+      "first": 5076,
+      "last": 5076,
+      "peak": 0.06466666666666665,
+      "firstPos": {
+        "x": -0.22655555555555526,
+        "y": 6.415333333333334,
+        "z": -35.061
+      },
+      "lastPos": {
+        "x": -0.22655555555555526,
+        "y": 6.415333333333334,
+        "z": -35.061
+      },
+      "ticks": 1
+    }
+  ],
+  "final": {
+    "mode": "play",
+    "course": "keep",
+    "tick": 81.79999999999664,
+    "x": 0,
+    "y": 2.088888888888889,
+    "z": 16,
+    "vx": 0,
+    "vy": -0.6666666666666666,
+    "vz": 0,
+    "grounded": false,
+    "action": "idle",
+    "health": 8,
+    "coins": 0,
+    "reds": 0,
+    "found": [
+      "clouds-far",
+      "clouds-reds",
+      "ember-reds",
+      "ember-vault",
+      "keep-roof",
+      "meadow-reds",
+      "meadow-secret",
+      "meadow-summit"
+    ],
+    "muted": false,
+    "saveWarning": null,
+    "checkpoint": {
+      "x": 0,
+      "y": 2.1,
+      "z": 16,
+      "yaw": 0
+    },
+    "support": -1,
+    "wall": -1
+  }
+}

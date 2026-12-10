@@ -86,7 +86,7 @@ function writeStartSave(save: Replay["startSave"]) {
   if (raw !== want) throw new Error("localStorage did not retain the replay save");
 }
 
-export function runReplay(replay: Replay): Snapshot {
+export function runReplay(replay: Replay, observe?: (snapshot: Snapshot, tick: number) => void): Snapshot {
   if (replay.manifestVersion !== 1) {
     throw new Error(`unsupported replay manifest ${String(replay.manifestVersion)}`);
   }
@@ -94,6 +94,7 @@ export function runReplay(replay: Replay): Snapshot {
   const sim = new Sim();
   const input = new Input();
   try {
+    let tickNumber = 0;
     for (const tick of replay.tickInputs) {
       if (tick.menu) {
         if (!sim.pauseAction(tick.menu)) throw new Error("pause menu action outside pause mode");
@@ -106,6 +107,8 @@ export function runReplay(replay: Replay): Snapshot {
       sim.step(1 / 60, true, input);
       if (sim.mode !== beforeMode || sim.level.id !== beforeCourse) input.cancelAll();
       input.clearEdges();
+      tickNumber++;
+      observe?.(sim.snapshot(), tickNumber);
     }
     return sim.snapshot();
   } finally {

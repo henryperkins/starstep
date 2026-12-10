@@ -4,6 +4,8 @@ import { alphaRoute } from "@/game/alpha-route";
 import { meadowRoute } from "@/game/meadow-route";
 import { ringRoute } from "@/game/ring-route";
 import { emberRoute } from "@/game/ember-route";
+import { ALL_STARS } from "@/game/levels";
+import type { Snapshot } from "@/game/diagnostics";
 
 const memory = new Map<string, string>();
 Object.assign(globalThis, {
@@ -24,6 +26,7 @@ Object.assign(globalThis, {
 });
 
 let checkReplay: typeof import("@/game/diagnostics").checkReplay;
+let runReplay: typeof import("@/game/diagnostics").runReplay;
 let controlsSurface: typeof import("@/game/diagnostics").controlsSurface;
 let createFrameLog: typeof import("@/game/diagnostics").createFrameLog;
 let diagEnabled: typeof import("@/game/diagnostics").diagEnabled;
@@ -33,6 +36,7 @@ let Sim: typeof import("@/game/sim").Sim;
 before(async () => {
   const diag = await import("@/game/diagnostics");
   checkReplay = diag.checkReplay;
+  runReplay = diag.runReplay;
   controlsSurface = diag.controlsSurface;
   createFrameLog = diag.createFrameLog;
   diagEnabled = diag.diagEnabled;
@@ -148,4 +152,39 @@ it("collects 8 original crests through the real Ember gate, returns and reloads"
   const result = checkReplay(emberRoute);
   assert.equal(result.ok, true, result.ok ? "" : result.reason);
   assert.deepEqual([...new Sim().found].sort(), ["clouds-far","clouds-reds","ember-reds","ember-vault","keep-roof","meadow-reds","meadow-secret","meadow-summit"]);
+});
+
+it("all-eight replay crosses only real gates, acquires every red objective with eight red coins, and returns durably", () => {
+  const acquisitions: { tick: number; id: string; course: string; reds: number }[] = [];
+  const visits: { from: string; to: string; crests: number }[] = [];
+  let previous: Snapshot | null = null;
+  const snapshot = runReplay(emberRoute, (current, tick) => {
+    if (previous) {
+      if (current.course !== previous.course) {
+        visits.push({ from: previous.course, to: current.course, crests: previous.found.length });
+      }
+      for (const id of current.found) {
+        if (!previous.found.includes(id)) acquisitions.push({ tick, id, course: current.course, reds: current.reds });
+      }
+      assert.ok(current.found.length >= previous.found.length, "durable progress regressed");
+    }
+    previous = current;
+  });
+  const expected = ALL_STARS.map((crest) => crest.id).sort();
+  assert.equal(expected.length, 8);
+  assert.deepEqual(snapshot.found, expected);
+  assert.deepEqual(acquisitions.map((entry) => entry.id).sort(), expected);
+  assert.deepEqual(acquisitions.map((entry) => entry.tick), [583, 1463, 1941, 2682, 3809, 4200, 5077, 5389]);
+  assert.deepEqual(acquisitions.filter((entry) => entry.id.endsWith("-reds")).map((entry) => entry.reds), [8, 8, 8]);
+  assert.deepEqual(visits, [
+    { from: "keep", to: "meadow", crests: 0 }, { from: "meadow", to: "keep", crests: 1 },
+    { from: "keep", to: "meadow", crests: 1 }, { from: "meadow", to: "keep", crests: 2 },
+    { from: "keep", to: "meadow", crests: 3 }, { from: "meadow", to: "keep", crests: 4 },
+    { from: "keep", to: "clouds", crests: 4 }, { from: "clouds", to: "keep", crests: 6 },
+    { from: "keep", to: "ember", crests: 6 }, { from: "ember", to: "keep", crests: 8 },
+  ]);
+  assert.equal(snapshot.course, "keep");
+  assert.equal(snapshot.mode, "play");
+  assert.equal(snapshot.saveWarning, null);
+  assert.deepEqual([...new Sim().found].sort(), expected);
 });
