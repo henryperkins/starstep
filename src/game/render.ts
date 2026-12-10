@@ -266,6 +266,7 @@ export type CameraDebugState = {
   eye: Vec3;
   base: Vec3;
   look: Vec3;
+  lookNdc: Vec3;
   eyeDist: number;
   aspect: number;
   near: number;
@@ -1083,10 +1084,12 @@ export class World {
       return { x: v.x, y: v.y, z: v.z };
     }) as [Vec3, Vec3, Vec3, Vec3];
     const nearRect = nearRectFromCorners(corners);
+    const projectedLook = this.lastLook.clone().project(this.camera);
     return {
       eye: { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z },
       base: { x: this.camPos.x, y: this.camPos.y, z: this.camPos.z },
       look: { x: this.lastLook.x, y: this.lastLook.y, z: this.lastLook.z },
+      lookNdc: { x: projectedLook.x, y: projectedLook.y, z: projectedLook.z },
       eyeDist: this.camera.position.distanceTo(this.lastLook),
       aspect: this.camera.aspect,
       near: this.camera.near,

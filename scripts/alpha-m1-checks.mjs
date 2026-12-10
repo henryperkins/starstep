@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
+import { cameraCheck } from "./alpha-camera-check.mjs";
 
 const key = "starstep-save-v1";
 const timeout = 90000;
@@ -277,6 +278,7 @@ export async function runM1BrowserChecks({ browser, origin, dir }) {
     ["touch-landscape", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, (page, context, url, output) => touchCheck(page, context, url, output, "landscape")],
     ["controller", { viewport: { width: 1280, height: 800 } }, gamepadCheck],
     ["context-loss", { viewport: { width: 1280, height: 800 } }, contextLossCheck],
+    ["camera", { viewport: { width: 1280, height: 800 } }, cameraCheck],
     ["resources", { viewport: { width: 800, height: 600 } }, resourceCheck],
   ];
   const report = { measuredAt: new Date().toISOString(), physicalDevices: false, softwareWebGL: true, checks: [] };
