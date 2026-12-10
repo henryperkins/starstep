@@ -2,7 +2,16 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Mat, Prop } from "@/game/levels";
 import { TUNE, type Sim } from "@/game/sim";
-import { clipView, cameraFrame } from "@/game/view-clip";
+import {
+  cameraFrame,
+  clipView,
+  landingSurface,
+  nearRectFromCorners,
+  visualSolidBoxes,
+  type CameraFrustum,
+  type NearRect,
+  type Vec3,
+} from "@/game/view-clip";
 import { disposeOwned, type Disposable } from "@/game/resources";
 
 const PAL: Record<Mat, { top: string; side: string }> = {
@@ -253,6 +262,25 @@ export type RenderCounts = {
   textures: number;
 };
 
+export type CameraDebugState = {
+  eye: Vec3;
+  base: Vec3;
+  look: Vec3;
+  eyeDist: number;
+  aspect: number;
+  near: number;
+  fov: number;
+  nearCorners: [Vec3, Vec3, Vec3, Vec3];
+  nearRect: NearRect;
+  heroVisible: boolean;
+  landingVisible: boolean;
+  landingY: number | null;
+};
+
+export type WorldOptions = {
+  random?: () => number;
+};
+
 export class World {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -278,9 +306,13 @@ export class World {
   private squash = 0;
   private wasGrounded = false;
   private mobile: boolean;
-  private moverBoxes: Box[] = [];
+  private camBoxes: Box[] = [];
+  private lastLook = new THREE.Vector3(0, 2.2, 2);
+  private lastLandingY: number | null = null;
+  private random: () => number;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, options?: WorldOptions) {
+    this.random = options?.random ?? Math.random;
     this.mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.mobile, alpha: false, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.35 : 1.7));
@@ -347,11 +379,17 @@ export class World {
     blobTex.height = 64;
     const bg = blobTex.getContext("2d");
     if (bg) {
-      const grd = bg.createRadialGradient(32, 32, 2, 32, 32, 32);
-      grd.addColorStop(0, "rgba(26,39,68,0.42)");
+      const grd = bg.createRadialGradient(32, 32, 2, 32, 32, 30);
+      grd.addColorStop(0, "rgba(26,39,68,0.48)");
+      grd.addColorStop(0.68, "rgba(26,39,68,0.26)");
       grd.addColorStop(1, "rgba(26,39,68,0)");
       bg.fillStyle = grd;
       bg.fillRect(0, 0, 64, 64);
+      bg.strokeStyle = "rgba(26,39,68,0.42)";
+      bg.lineWidth = 2.5;
+      bg.beginPath();
+      bg.arc(32, 32, 24, 0, Math.PI * 2);
+      bg.stroke();
     }
     this.blob = new THREE.Mesh(
       new THREE.CircleGeometry(0.62, 16),
@@ -822,9 +860,30 @@ export class World {
     this.parts.eyeL.scale.y = blink ? 0.15 : 1.12;
     this.parts.eyeR.scale.y = blink ? 0.15 : 1.12;
 
-    this.hero.visible = !(p.invuln > 0 && Math.sin(sim.time * 28) > 0);
-    this.blob.visible = p.grounded;
-    this.blob.position.set(p.pos.x, p.pos.y - TUNE.halfY + 0.04, p.pos.z);
+    const blobMat = this.blob.material as THREE.MeshBasicMaterial;
+    if (sim.mode === "title") {
+      this.blob.visible = false;
+      this.lastLandingY = null;
+    } else if (p.grounded) {
+      const groundY = p.pos.y - TUNE.halfY;
+      this.blob.visible = true;
+      this.lastLandingY = groundY;
+      this.blob.position.set(p.pos.x, groundY + 0.04, p.pos.z);
+      this.blob.scale.setScalar(1);
+      blobMat.opacity = 1;
+    } else {
+      const hit = landingSurface(p.pos, TUNE.halfY, sim.colliders);
+      if (hit) {
+        this.blob.visible = true;
+        this.lastLandingY = hit.y;
+        this.blob.position.set(p.pos.x, hit.y + 0.04, p.pos.z);
+        this.blob.scale.setScalar(Math.max(0.45, Math.min(1, 1 - hit.drop * 0.065)));
+        blobMat.opacity = Math.max(0.45, Math.min(0.95, 0.95 - hit.drop * 0.045));
+      } else {
+        this.blob.visible = false;
+        this.lastLandingY = null;
+      }
+    }
 
     for (const m of this.movers) {
       const s = sim.solids[m.index];
@@ -891,6 +950,9 @@ export class World {
     }
 
     this.frameCamera(sim, dt);
+    const blinkHidden = p.invuln > 0 && Math.sin(sim.time * 28) > 0;
+    const tooClose = sim.mode !== "title" && this.camera.position.distanceTo(this.lastLook) < 0.55;
+    this.hero.visible = !blinkHidden && !tooClose;
     const sun = this.scene.getObjectByName("sun") as THREE.DirectionalLight | undefined;
     if (sun) {
       sun.position.set(p.pos.x + 16, 26, p.pos.z + 10);
@@ -929,22 +991,22 @@ export class World {
       if (part.life > 0) continue;
       const mat = part.mesh.material as THREE.MeshBasicMaterial;
       if (dust) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 1.1 + Math.random() * 2.4;
+        const ang = this.random() * Math.PI * 2;
+        const spd = 1.1 + this.random() * 2.4;
         part.dust = true;
-        part.life = 0.28 + Math.random() * 0.14;
+        part.life = 0.28 + this.random() * 0.14;
         part.span = part.life;
         part.mesh.position.set(x + Math.cos(ang) * 0.12, y + 0.04, z + Math.sin(ang) * 0.12);
-        part.vel.set(Math.cos(ang) * spd, 0.25 + Math.random() * 0.85, Math.sin(ang) * spd);
+        part.vel.set(Math.cos(ang) * spd, 0.25 + this.random() * 0.85, Math.sin(ang) * spd);
         part.mesh.scale.setScalar(0.45);
-        mat.color.setHex(Math.random() > 0.45 ? 0xe6d3b0 : 0xb08958);
+        mat.color.setHex(this.random() > 0.45 ? 0xe6d3b0 : 0xb08958);
       } else {
         part.dust = false;
         part.life = 0.45;
         part.span = 0.45;
         part.mesh.position.set(x, y, z);
         part.mesh.scale.setScalar(1);
-        part.vel.set((Math.random() - 0.5) * 3, 2 + Math.random() * 3, (Math.random() - 0.5) * 3);
+        part.vel.set((this.random() - 0.5) * 3, 2 + this.random() * 3, (this.random() - 0.5) * 3);
         mat.color.setHex(color);
       }
       mat.opacity = 1;
@@ -954,25 +1016,37 @@ export class World {
     }
   }
 
+  private cameraFrustum(pad = 0.03): CameraFrustum {
+    return {
+      fovDeg: this.camera.fov,
+      aspect: this.camera.aspect,
+      near: this.camera.near,
+      pad,
+    };
+  }
+
   private frameCamera(sim: Sim, dt: number) {
-    this.moverBoxes = sim.colliders;
+    this.camBoxes = visualSolidBoxes(sim.solids);
     const p = sim.player;
     if (sim.mode === "title") {
       const ang = sim.time * 0.15;
       const desired = new THREE.Vector3(Math.sin(ang) * 16, 7.2, Math.cos(ang) * 14 + 2);
       this.camPos.lerp(desired, 1 - Math.exp(-1.5 * dt));
+      this.lastLook.set(0, 2.2, 2);
       this.camera.position.copy(this.camPos);
-      this.camera.lookAt(0, 2.2, 2);
+      this.camera.lookAt(this.lastLook);
       return;
     }
     const look = new THREE.Vector3(p.pos.x, p.pos.y + 0.42, p.pos.z);
+    this.lastLook.copy(look);
     const fx = -Math.sin(sim.camYaw);
     const fz = -Math.cos(sim.camYaw);
     const dist = 5.7;
     const horiz = dist * Math.cos(sim.camPitch);
     const vert = dist * Math.sin(sim.camPitch);
     const desired = new THREE.Vector3(look.x - fx * horiz, look.y + vert, look.z - fz * horiz);
-    const clipped = this.clipCamera(look, desired);
+    const frustum = this.cameraFrustum();
+    const clipped = this.clipCamera(look, desired, frustum);
     const blocked = clipped.distanceToSquared(desired) > 0.04;
     if (sim.snapCam || blocked) {
       this.camPos.copy(clipped);
@@ -981,21 +1055,52 @@ export class World {
       this.camPos.lerp(clipped, 1 - Math.exp(-8 * dt));
     }
     const offset = sim.shake > 0.01
-      ? { x: (Math.random() - 0.5) * sim.shake, y: (Math.random() - 0.5) * sim.shake, z: 0 }
+      ? { x: (this.random() - 0.5) * sim.shake, y: (this.random() - 0.5) * sim.shake, z: 0 }
       : { x: 0, y: 0, z: 0 };
-    const frame = cameraFrame(look, this.camPos, offset, this.moverBoxes);
+    const frame = cameraFrame(look, this.camPos, offset, this.camBoxes, frustum);
     this.camPos.set(frame.base.x, frame.base.y, frame.base.z);
     this.camera.position.set(frame.shown.x, frame.shown.y, frame.shown.z);
     this.camera.lookAt(look);
   }
 
-  private clipCamera(from: THREE.Vector3, to: THREE.Vector3) {
-    const p = clipView(from, to, this.moverBoxes);
+  private clipCamera(from: THREE.Vector3, to: THREE.Vector3, frustum: CameraFrustum) {
+    const p = clipView(from, to, this.camBoxes, frustum);
     return new THREE.Vector3(p.x, p.y, p.z);
   }
 
+  /** Read-only camera/landing inspection derived directly from Three.js matrices. */
+  cameraDebug(): CameraDebugState {
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld(true);
+    const ndc: [number, number][] = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ];
+    const corners = ndc.map(([x, y]) => {
+      const v = new THREE.Vector3(x, y, -1).unproject(this.camera);
+      return { x: v.x, y: v.y, z: v.z };
+    }) as [Vec3, Vec3, Vec3, Vec3];
+    const nearRect = nearRectFromCorners(corners);
+    return {
+      eye: { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z },
+      base: { x: this.camPos.x, y: this.camPos.y, z: this.camPos.z },
+      look: { x: this.lastLook.x, y: this.lastLook.y, z: this.lastLook.z },
+      eyeDist: this.camera.position.distanceTo(this.lastLook),
+      aspect: this.camera.aspect,
+      near: this.camera.near,
+      fov: this.camera.fov,
+      nearCorners: corners,
+      nearRect,
+      heroVisible: this.hero.visible,
+      landingVisible: this.blob.visible,
+      landingY: this.lastLandingY,
+    };
+  }
+
   render(sim: Sim) {
-    this.moverBoxes = sim.colliders;
+    this.camBoxes = visualSolidBoxes(sim.solids);
     this.renderer.render(this.scene, this.camera);
   }
 
