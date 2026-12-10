@@ -1,5 +1,6 @@
 import { isMuted, setMuted, sfx, unlock } from "@/game/audio";
 import {
+  ALL_STARS,
   LEVELS,
   STAR_MAX,
   type CheckpointDef,
@@ -98,13 +99,17 @@ export type Fx = { kind: "coin" | "star" | "stomp" | "land"; x: number; y: numbe
 
 function loadSave(): Save {
   try {
+    if (typeof localStorage === "undefined") return { v: 1, stars: [], muted: false };
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return { v: 1, stars: [], muted: false };
     const j = JSON.parse(raw) as Partial<Save>;
     if (j.v !== 1) return { v: 1, stars: [], muted: false };
+    const known = new Set(ALL_STARS.map((s) => s.id));
     return {
       v: 1,
-      stars: Array.isArray(j.stars) ? j.stars.filter((s): s is string => typeof s === "string") : [],
+      stars: Array.isArray(j.stars)
+        ? j.stars.filter((s): s is string => typeof s === "string" && known.has(s))
+        : [],
       muted: Boolean(j.muted),
     };
   } catch {
@@ -275,6 +280,11 @@ export class Sim {
     p.wallT = 0;
     p.chain = 0;
     p.chainT = 0;
+    p.coyote = 0;
+    p.crouch = false;
+    p.wallX = 0;
+    p.wallZ = 0;
+    this.buffer = 0;
     this.camYaw = sp.yaw;
     this.moveYaw = sp.yaw;
     this.camPitch = 0.32;
@@ -335,10 +345,10 @@ export class Sim {
   }
 
   step(dt: number, first: boolean, input: Input) {
-    this.time += dt;
+    if (this.mode === "play" || this.mode === "title") this.time += dt;
     this.shake *= Math.exp(-6 * dt);
     if (this.mode !== "play") {
-      this.decorate(dt);
+      if (this.mode === "title") this.decorate(dt);
       if (this.mode === "crest") {
         this.crestHold -= dt;
         if (this.crestHold <= 0) {
@@ -346,9 +356,10 @@ export class Sim {
           this.crestName = null;
         }
       }
-      if (this.mode === "title" && first) {
+      if (first && (this.mode === "pause" || this.mode === "title")) {
         const a = input.sample();
-        if (a.jumpPressed || a.interactPressed) this.start();
+        if (this.mode === "pause" && a.pausePressed) this.resume();
+        if (this.mode === "title" && (a.jumpPressed || a.interactPressed)) this.start();
       }
       this.pushHud(false);
       return;

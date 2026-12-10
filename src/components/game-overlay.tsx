@@ -1,7 +1,7 @@
 import { Coins, Home, Pause, RotateCcw, Star, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart } from "@/game/bridge";
-import { setTouchButton, setTouchMove, type TouchName } from "@/game/input";
+import { setTouchButton, setTouchMove, releaseTouch, type TouchName } from "@/game/input";
 import { ALL_STARS, STAR_MAX } from "@/game/levels";
 import { useHud } from "@/game/store";
 
@@ -21,6 +21,7 @@ export function GameOverlay() {
       {hud.mode === "title" ? <Title /> : null}
       {hud.mode === "pause" ? <PauseCard /> : null}
       {hud.mode === "crest" ? <CrestCard /> : null}
+      {hud.mode === "play" && hud.prompt ? <DoorPrompt text={hud.prompt} /> : null}
       {hud.mode === "play" ? <TouchLayer /> : null}
     </>
   );
@@ -101,28 +102,35 @@ function Hud() {
           <span className="rounded-full bg-keep-paper/90 px-3 py-1">{hud.tip}</span>
         </p>
       ) : null}
-      {hud.prompt ? (
-        <div className="absolute bottom-40 left-1/2 w-max -translate-x-1/2 rounded-full bg-keep-ink px-4 py-2 text-sm font-semibold text-keep-paper md:bottom-10">
-          {hud.prompt}
-          {hud.promptLocked ? "" : " · G"}
-        </div>
-      ) : null}
+    </div>
+  );
+}
+
+function DoorPrompt({ text }: { text: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-[max(9.5rem,env(safe-area-inset-bottom))] z-10 flex justify-center px-4 md:bottom-8">
+      <p className="rounded-full bg-keep-ink px-4 py-2 text-sm font-semibold text-keep-paper">{text}</p>
     </div>
   );
 }
 
 function PauseCard() {
   const hud = useHud();
+  const resumeRef = useRef<HTMLButtonElement>(null);
   const groups = ["keep", "meadow", "clouds", "ember"] as const;
+  useEffect(() => {
+    resumeRef.current?.focus();
+  }, []);
   return (
     <div className="absolute inset-0 grid place-items-center bg-keep-ink/45 p-4">
       <div className="safe-bottom max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-keep-paper p-5 text-keep-ink shadow-lg">
         <h2 className="font-display text-4xl leading-none">Paused</h2>
         <p className="mt-1 text-sm text-keep-muted">
-          {hud.stars} of {STAR_MAX} crests in the keep.
+          {hud.stars >= STAR_MAX ? "Every crest is home." : `${hud.stars} of ${STAR_MAX} crests in the keep.`}
         </p>
         <div className="mt-4 flex flex-col gap-2">
           <button
+            ref={resumeRef}
             type="button"
             className="h-12 rounded-2xl bg-keep-coral font-semibold text-keep-paper"
             onClick={() => requestResume()}
@@ -189,6 +197,7 @@ function CrestCard() {
         <Star className="mx-auto size-10 text-keep-gold" aria-hidden />
         <p className="mt-2 text-xs font-semibold tracking-[0.22em] text-keep-gold uppercase">Crest</p>
         <h2 className="font-display text-5xl leading-none">{hud.crest}</h2>
+        {hud.stars >= STAR_MAX ? <p className="mt-3 text-sm text-keep-paper/80">Every crest is home.</p> : null}
       </div>
     </div>
   );
@@ -196,6 +205,9 @@ function CrestCard() {
 
 function TouchLayer() {
   const hud = useHud();
+  useEffect(() => {
+    return () => releaseTouch();
+  }, []);
   return (
     <div className="touch-controls pointer-events-none absolute inset-0 safe-bottom">
       <Stick />
@@ -222,6 +234,7 @@ function HoldButton({ label, name, big }: { label: string; name: TouchName; big?
       }}
       onPointerUp={() => setTouchButton(name, false)}
       onPointerCancel={() => setTouchButton(name, false)}
+      onLostPointerCapture={() => setTouchButton(name, false)}
     >
       {label}
     </button>
@@ -253,6 +266,7 @@ function Stick() {
       }}
       onPointerUp={(e) => end(e.pointerId)}
       onPointerCancel={(e) => end(e.pointerId)}
+      onLostPointerCapture={(e) => end(e.pointerId)}
     >
       <div className="size-14 rounded-full bg-keep-paper shadow-md" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
     </div>

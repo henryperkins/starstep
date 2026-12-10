@@ -75,6 +75,17 @@ export function setTouchButton(name: TouchName, down: boolean) {
   touchBus[name] = down;
 }
 
+export function releaseTouch() {
+  touchBus.x = 0;
+  touchBus.y = 0;
+  touchBus.jump = false;
+  touchBus.crouch = false;
+  touchBus.attack = false;
+  touchBus.interact = false;
+  touchBus.pause = false;
+  touchBus.camReset = false;
+}
+
 function radial(x: number, y: number, dz = 0.18) {
   const m = Math.hypot(x, y);
   if (m < dz || m === 0) return { x: 0, y: 0 };
@@ -105,8 +116,17 @@ export class Input {
 
   private onDown = (e: KeyboardEvent) => {
     if (this.override) return;
+    const el = e.target;
+    const field =
+      el instanceof HTMLElement &&
+      (el.isContentEditable ||
+        el.tagName === "INPUT" ||
+        el.tagName === "TEXTAREA" ||
+        el.tagName === "SELECT" ||
+        el.tagName === "BUTTON");
+    if (field && e.code !== "Escape") return;
     this.keys.add(e.code);
-    if (GAME_KEYS.has(e.code)) e.preventDefault();
+    if (GAME_KEYS.has(e.code) && !(field && (e.code === "Space" || e.code === "Enter"))) e.preventDefault();
   };
   private onUp = (e: KeyboardEvent) => {
     this.keys.delete(e.code);
@@ -131,6 +151,7 @@ export class Input {
   }
 
   dispose() {
+    releaseTouch();
     window.removeEventListener("keydown", this.onDown);
     window.removeEventListener("keyup", this.onUp);
     window.removeEventListener("blur", this.onBlur);
@@ -209,20 +230,21 @@ export class Input {
     this.camLeft = set.has("KeyQ") || pad.camLeft;
     this.camRight = set.has("KeyE") || pad.camRight;
 
-    this.edges.jump = hold.jump && !this.prev.jump;
-    this.edges.jumpReleased = !hold.jump && this.prev.jump;
-    this.edges.crouch = hold.crouch && !this.prev.crouch;
-    this.edges.attack = hold.attack && !this.prev.attack;
-    this.edges.interact = hold.interact && !this.prev.interact;
-    this.edges.pause = hold.pause && !this.prev.pause;
-    this.edges.camReset = hold.camReset && !this.prev.camReset;
+    this.edges.jump = this.edges.jump || (hold.jump && !this.prev.jump);
+    this.edges.jumpReleased = this.edges.jumpReleased || (!hold.jump && this.prev.jump);
+    this.edges.crouch = this.edges.crouch || (hold.crouch && !this.prev.crouch);
+    this.edges.attack = this.edges.attack || (hold.attack && !this.prev.attack);
+    this.edges.interact = this.edges.interact || (hold.interact && !this.prev.interact);
+    this.edges.pause = this.edges.pause || (hold.pause && !this.prev.pause);
+    this.edges.camReset = this.edges.camReset || (hold.camReset && !this.prev.camReset);
     this.hold = hold;
     this.prev = hold;
   }
 
   clearEdges() {
+    const deferJumpRelease = this.edges.jump && this.edges.jumpReleased;
     this.edges.jump = false;
-    this.edges.jumpReleased = false;
+    this.edges.jumpReleased = deferJumpRelease;
     this.edges.crouch = false;
     this.edges.attack = false;
     this.edges.interact = false;
@@ -249,7 +271,7 @@ export class Input {
       camRight: this.camRight,
       camReset: this.hold.camReset,
       jumpPressed: this.edges.jump,
-      jumpReleased: this.edges.jumpReleased,
+      jumpReleased: this.edges.jumpReleased && !this.edges.jump,
       crouchPressed: this.edges.crouch,
       attackPressed: this.edges.attack,
       interactPressed: this.edges.interact,
@@ -273,7 +295,7 @@ export class Input {
       camLeft: false,
       camRight: false,
     };
-    const pads = navigator.getGamepads?.();
+    const pads = typeof navigator === "undefined" ? undefined : navigator.getGamepads?.();
     if (!pads) return out;
     for (const gp of pads) {
       if (!gp) continue;

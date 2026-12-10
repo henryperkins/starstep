@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+const memory = new Map<string, string>();
+Object.assign(globalThis, {
+  localStorage: {
+    getItem: (key: string) => memory.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      memory.set(key, value);
+    },
+    removeItem: (key: string) => {
+      memory.delete(key);
+    },
+    clear: () => memory.clear(),
+    key: () => null,
+    length: 0,
+  },
+  window: {
+    addEventListener() {},
+    removeEventListener() {},
+  },
+  document: {
+    addEventListener() {},
+    removeEventListener() {},
+  },
+});
+
+let Input: typeof import("@/game/input").Input;
+let Sim: typeof import("@/game/sim").Sim;
+
+before(async () => {
+  const inputMod = await import("@/game/input");
+  const simMod = await import("@/game/sim");
+  Input = inputMod.Input;
+  Sim = simMod.Sim;
+});
+
+function pump(input: InstanceType<typeof Input>, frames: number, dt: number, onFrame?: (frame: number) => void) {
+  let acc = 0;
+  const fixed = 1 / 60;
+  let jumps = 0;
+  let releases = 0;
+  for (let frame = 0; frame < frames; frame++) {
+    onFrame?.(frame);
+    acc += dt;
+    input.beginFrame();
+    let steps = 0;
+    while (acc >= fixed && steps < 4) {
+      const a = input.sample();
+      if (a.jumpPressed) jumps += 1;
+      if (a.jumpReleased) releases += 1;
+      input.clearEdges();
+      acc -= fixed;
+      steps += 1;
+    }
+  }
+  return { jumps, releases };
+}
+
+describe("phase 1", () => {
+  it("keeps a jump that lands between 60 Hz steps", () => {
+    const input = new Input();
+    const held = pump(input, 6, 1 / 120, (frame) => {
+      if (frame === 2) input.setOverride(["Space"]);
+    });
+    assert.equal(held.jumps, 1);
+
+    const tap = new Input();
+    const tapped = pump(tap, 8, 1 / 120, (frame) => {
+      if (frame === 2) tap.setOverride(["Space"]);
+      if (frame === 4) tap.setOverride([]);
+    });
+    assert.equal(tapped.jumps, 1);
+    assert.equal(tapped.releases, 1);
+  });
+
+  it("does not move platforms while paused, and Escape resumes", () => {
+    const sim = new Sim();
+    const input = new Input();
+    sim.load("clouds", false);
+    sim.start();
+    const moving = sim.solids.find((s) => s.move);
+    assert.ok(moving);
+    for (let i = 0; i < 40; i++) {
+      input.beginFrame();
+      sim.step(1 / 60, true, input);
+      input.clearEdges();
+    }
+    const parked = moving.ox;
+    sim.pause();
+    for (let i = 0; i < 90; i++) {
+      input.beginFrame();
+      sim.step(1 / 60, true, input);
+      input.clearEdges();
+    }
+    assert.equal(sim.mode, "pause");
+    assert.equal(moving.ox, parked);
+    input.setOverride(["Escape"]);
+    input.beginFrame();
+    sim.step(1 / 60, true, input);
+    assert.equal(sim.mode, "play");
+  });
+
+  it("drops unknown crests and clears a buffered jump on restart", () => {
+    memory.set("starstep-save-v1", JSON.stringify({ v: 1, stars: ["nope", "keep-roof"], muted: false }));
+    const sim = new Sim();
+    assert.equal(sim.found.has("keep-roof"), true);
+    assert.equal(sim.found.has("nope"), false);
+    assert.equal(sim.found.size, 1);
+
+    sim.start();
+    const input = new Input();
+    input.setOverride(["Space"]);
+    input.beginFrame();
+    sim.step(1 / 60, true, input);
+    input.clearEdges();
+    sim.player.coyote = 1;
+    sim.restart();
+    assert.equal(sim.player.coyote, 0);
+    input.setOverride([]);
+    sim.player.pos.y = 0.7;
+    let jumped = false;
+    for (let i = 0; i < 8; i++) {
+      input.beginFrame();
+      sim.step(1 / 60, true, input);
+      input.clearEdges();
+      if (sim.player.vel.y > 5) jumped = true;
+    }
+    assert.equal(jumped, false);
+  });
+});
