@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Input, setTouchButton, releaseTouch } from "@/game/input";
+
+type Listener = (event: { code: string; target: null; repeat: boolean; preventDefault(): void }) => void;
+const listeners = new Map<string, Set<Listener>>();
+Object.assign(globalThis, {
+  window: {
+    addEventListener(name: string, listener: Listener) {
+      if (!listeners.has(name)) listeners.set(name, new Set());
+      listeners.get(name)?.add(listener);
+    },
+    removeEventListener(name: string, listener: Listener) {
+      listeners.get(name)?.delete(listener);
+    },
+  },
+  document: { addEventListener() {}, removeEventListener() {} },
+});
+
+function key(name: string, code: string, repeat = false) {
+  for (const fn of listeners.get(name) ?? []) fn({ code, target: null, repeat, preventDefault() {} });
+}
+function withInput(fn: (input: Input) => void) {
+  releaseTouch();
+  const input = new Input();
+  try {
+    fn(input);
+  } finally {
+    input.dispose();
+    releaseTouch();
+  }
+}
+test("keyboard to touch handoff does not emit a logical release", () => withInput((input) => {
+  key("keydown", "Space");
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, [true]);
+  input.clearEdges();
+  setTouchButton("jump", true);
+  key("keyup", "Space");
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, []);
+  assert.equal(input.sample().jump, true);
+  input.clearEdges();
+  setTouchButton("jump", false);
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, [false]);
+}));
+test("touch to keyboard handoff before the first poll preserves order", () => withInput((input) => {
+  setTouchButton("jump", true);
+  key("keydown", "Space");
+  setTouchButton("jump", false);
+  key("keyup", "Space");
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, [true, false]);
+}));
+test("cancellation discards unconsumed press and suppresses OS repeat", () => withInput((input) => {
+  key("keydown", "Space");
+  input.cancelAll();
+  key("keydown", "Space", true);
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, []);
+  assert.equal(input.sample().jump, false);
+}));
+test("cancellation releases consumed hold once", () => withInput((input) => {
+  key("keydown", "Space");
+  input.beginFrame();
+  input.clearEdges();
+  input.cancelAll();
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, [false]);
+  input.clearEdges();
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, []);
+}));
+test("held controller input cannot re-press after cancellation until neutral", () => withInput((input) => {
+  input.setForcedPad(true);
+  input.beginFrame();
+  input.clearEdges();
+  input.cancelAll();
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, [false]);
+  assert.equal(input.sample().jump, false);
+  input.clearEdges();
+  input.setForcedPad(false);
+  input.beginFrame();
+  input.clearEdges();
+  input.setForcedPad(true);
+  input.beginFrame();
+  assert.deepEqual(input.sample().jumpSeq, [true]);
+}));
+for (const hz of [30, 60, 120, 144]) {
+  test("tap delivered once at " + hz + " Hz", () => withInput((input) => {
+    let accumulator = 0;
+    const seen: boolean[] = [];
+    for (let frame = 0; frame < hz; frame++) {
+      if (frame === 1) {
+        key("keydown", "Space");
+        key("keyup", "Space");
+      }
+      input.beginFrame();
+      accumulator += 1 / hz;
+      while (accumulator + 1e-9 >= 1 / 60) {
+        seen.push(...input.sample().jumpSeq);
+        input.clearEdges();
+        accumulator -= 1 / 60;
+      }
+    }
+    assert.deepEqual(seen, [true, false]);
+  }));
+}

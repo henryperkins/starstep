@@ -15,6 +15,8 @@ const GAME_KEYS = new Set([
   "KeyE",
   "KeyR",
   "KeyF",
+  "KeyK",
+  "KeyP",
   "KeyG",
   "Enter",
   "Escape",
@@ -71,7 +73,7 @@ const touchBus = {
   camReset: false,
 };
 
-const touchPulses: { name: TouchName; down: boolean }[] = [];
+const touchListeners = new Set<(name: TouchName, down: boolean) => void>();
 
 export function setTouchMove(x: number, y: number) {
   touchBus.x = x;
@@ -81,13 +83,12 @@ export function setTouchMove(x: number, y: number) {
 export function setTouchButton(name: TouchName, down: boolean) {
   if (touchBus[name] === down) return;
   touchBus[name] = down;
-  touchPulses.push({ name, down });
+  for (const listener of touchListeners) listener(name, down);
 }
 
 export function releaseTouch() {
   for (const name of EDGE_NAMES) {
-    if (touchBus[name]) touchPulses.push({ name, down: false });
-    touchBus[name] = false;
+    setTouchButton(name, false);
   }
   touchBus.x = 0;
   touchBus.y = 0;
@@ -114,6 +115,7 @@ type Source = "key" | "touch" | "pad" | "click";
 class Aggregate {
   private sources: Record<Source, boolean> = { key: false, touch: false, pad: false, click: false };
   private logical = false;
+  private consumed = false;
   queue: boolean[] = [];
 
   set(source: Source, down: boolean) {
@@ -126,12 +128,13 @@ class Aggregate {
   }
 
   drain() {
+    this.consumed = this.logical;
     this.queue = [];
   }
 
   /** Drop unseen presses. If the button was down, leave a single release. */
   cancel() {
-    const held = this.logical;
+    const held = this.consumed;
     this.sources = { key: false, touch: false, pad: false, click: false };
     this.logical = false;
     this.queue = held ? [false] : [];
@@ -164,6 +167,8 @@ export class Input {
   private click = false;
   private steer = 0;
   private steerOn = false;
+  private padNeedsNeutral = false;
+  private onTouch = (name: TouchName, down: boolean) => this.agg[name].set("touch", down);
   private forcedPad: { jump: boolean } | null = null;
 
   private onDown = (e: KeyboardEvent) => {
@@ -178,6 +183,10 @@ export class Input {
         el.tagName === "SELECT" ||
         el.tagName === "BUTTON");
     if (field && e.code !== "Escape") return;
+    if (e.repeat) {
+      if (GAME_KEYS.has(e.code)) e.preventDefault();
+      return;
+    }
     const name = edgeButton(e.code);
     const already = name ? this.keyHolds(name) : false;
     this.keys.add(e.code);
@@ -195,6 +204,8 @@ export class Input {
   };
 
   constructor() {
+    touchListeners.add(this.onTouch);
+    for (const name of EDGE_NAMES) this.agg[name].set("touch", touchBus[name]);
     window.addEventListener("keydown", this.onDown);
     window.addEventListener("keyup", this.onUp);
     window.addEventListener("blur", this.onBlur);
@@ -202,6 +213,7 @@ export class Input {
   }
 
   dispose() {
+    touchListeners.delete(this.onTouch);
     releaseTouch();
     window.removeEventListener("keydown", this.onDown);
     window.removeEventListener("keyup", this.onUp);
@@ -219,8 +231,12 @@ export class Input {
     this.steerOn = false;
     this.steer = 0;
     releaseTouch();
-    touchPulses.length = 0;
     for (const name of EDGE_NAMES) this.agg[name].cancel();
+    this.hold = emptyHold();
+    this.moveX = this.moveY = 0;
+    this.camLeft = this.camRight = false;
+    this.stickLook.x = this.stickLook.y = 0;
+    this.padNeedsNeutral = true;
   }
 
   dropLook() {
@@ -230,6 +246,7 @@ export class Input {
 
   setOverride(codes: string[]) {
     this.override = new Set(codes);
+    for (const name of EDGE_NAMES) this.agg[name].set("key", this.bindingDown(name, this.override));
   }
 
   setSteer(v: number) {
@@ -276,7 +293,15 @@ export class Input {
     if (set.has("KeyS") || set.has("ArrowDown")) my -= 1;
     if (this.steerOn) mx += this.steer;
 
-    const pad = this.pollPad();
+    let pad = this.pollPad();
+    if (this.padNeedsNeutral) {
+      const active = Object.values(pad).some(Boolean) || Boolean(this.stickLook.x || this.stickLook.y);
+      if (!active) this.padNeedsNeutral = false;
+      else {
+        pad = { x: 0, y: 0, ...emptyHold(), camLeft: false, camRight: false };
+        this.stickLook.x = this.stickLook.y = 0;
+      }
+    }
     mx += pad.x + touchBus.x;
     my += pad.y + touchBus.y;
     const mag = Math.hypot(mx, my);
@@ -306,8 +331,6 @@ export class Input {
     this.camRight = set.has("KeyE") || pad.camRight;
 
     for (const name of EDGE_NAMES) this.agg[name].set("key", this.bindingDown(name, set));
-    for (const pulse of touchPulses) this.agg[pulse.name].set("touch", pulse.down);
-    touchPulses.length = 0;
     for (const name of EDGE_NAMES) {
       this.agg[name].set("touch", touchBus[name]);
       this.agg[name].set("pad", pad[name]);
