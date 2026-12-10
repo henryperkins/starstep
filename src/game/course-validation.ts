@@ -1,0 +1,132 @@
+import { LEVELS, plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
+import { TUNE } from "@/game/sim";
+
+type Point = { x: number; y: number; z: number };
+type Finding = { severity: "error" | "warning"; location: string; message: string };
+const mats = new Set<Mat>(["grass", "stone", "wood", "cloud", "brick", "crate", "sand", "roof"]);
+const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+const triple = (v: unknown): v is [number, number, number] => Array.isArray(v) && v.length === 3 && v.every(finite);
+const close = (a: number, b: number) => Math.abs(a - b) <= 1e-8;
+const same = (a: readonly number[], b: readonly number[]) => a.length === b.length && a.every((v, i) => close(v, b[i]));
+const point = (p: Point) => [p.x, p.y, p.z];
+function depth(a: Pick<Solid, "min" | "max">, b: Pick<Solid, "min" | "max">) {
+  return Math.min(...a.min.map((n, i) => Math.min(a.max[i], b.max[i]) - Math.max(n, b.min[i])));
+}
+function clearance(p: Point, solids: Solid[]) {
+  const player = {
+    min: [p.x - TUNE.halfX, p.y - TUNE.halfY, p.z - TUNE.halfX] as Solid["min"],
+    max: [p.x + TUNE.halfX, p.y + TUNE.halfY, p.z + TUNE.halfX] as Solid["max"],
+  };
+  const intersects = solids.flatMap((s, index) => depth(player, s) > 1e-8 ? [index] : []);
+  // Spawn points are often above ground. Static support/clearance is not
+  // dynamic falling, moving-platform, hazard, or patrol-phase proof.
+  const supports = solids.flatMap((s, index) => {
+    const gap = player.min[1] - s.max[1];
+    return p.x >= s.min[0] + TUNE.halfX && p.x <= s.max[0] - TUNE.halfX &&
+      p.z >= s.min[2] + TUNE.halfX && p.z <= s.max[2] - TUNE.halfX &&
+      gap >= -1e-8 && gap <= 4 ? [index] : [];
+  });
+  return { intersects, supports };
+}
+
+export function validateCatalog(catalog: Record<CourseId, Level> = LEVELS) {
+  const findings: Finding[] = [];
+  const add = (location: string, message: string, severity: Finding["severity"] = "error") => findings.push({ severity, location, message });
+  const seen = new Set<string>();
+  const ids = Object.keys(catalog) as CourseId[];
+  const total = Object.values(catalog).reduce((n, level) => n + level.stars.length, 0);
+  for (const id of ids) {
+    const level = catalog[id];
+    if (level.id !== id) add(id, "course key and id differ");
+    if (!finite(level.killY)) add(id, "invalid kill plane");
+    for (const [index, solid] of level.solids.entries()) {
+      const where = id + "/solid/" + index;
+      if (!triple(solid.min) || !triple(solid.max) || solid.min.some((v, axis) => v >= solid.max[axis])) add(where, "invalid AABB");
+      if (!mats.has(solid.mat)) add(where, "unknown material");
+      if (solid.move && (!["x", "y", "z"].includes(solid.move.axis) || !finite(solid.move.amp) || !finite(solid.move.period) || solid.move.period <= 0 || (solid.move.phase !== undefined && !finite(solid.move.phase)))) add(where, "invalid moving-platform definition");
+    }
+    for (const [index, spawn] of [level.spawn, ...level.checkpoints].entries()) {
+      const where = id + "/" + (index === 0 ? "spawn" : "checkpoint/" + (index - 1));
+      if (!point(spawn).every(finite) || !finite(spawn.yaw)) { add(where, "non-finite spawn"); continue; }
+      if (index > 0 && (!("r" in spawn) || !finite(spawn.r) || spawn.r <= 0)) add(where, "invalid activation radius");
+      if (spawn.y - TUNE.halfY <= level.killY) add(where, "spawn at or below kill plane");
+      const result = clearance(spawn, level.solids);
+      if (result.intersects.length) add(where, "player body intersects solids: " + result.intersects.join(","));
+      if (!result.supports.length) add(where, "no full-footprint static support within 4 world units below spawn");
+      if (result.supports.some((s) => Boolean(level.solids[s].move))) add(where, "moving support requires phase-specific replay", "warning");
+    }
+    const coins = new Set<string>();
+    for (const coin of level.coins) {
+      if (!coin.id || coins.has(coin.id)) add(id, "missing/duplicate coin id: " + coin.id);
+      coins.add(coin.id);
+      if (!point(coin).every(finite)) add(id + "/" + coin.id, "non-finite coin position");
+    }
+    const redCount = level.coins.filter((c) => c.red).length;
+    const redObjectives = level.stars.filter((s) => (s.reds ?? 0) > 0);
+    if (redCount && (redObjectives.length !== 1 || redCount !== 8 || redObjectives[0]?.reds !== 8)) add(id, "red objective must match exactly eight red coins");
+    if (!redCount && redObjectives.length) add(id, "red objective without red coins");
+    for (const crest of level.stars) {
+      if (!crest.id || seen.has(crest.id)) add(id, "missing/duplicate global crest id: " + crest.id);
+      seen.add(crest.id);
+      if (!point(crest).every(finite)) add(id + "/" + crest.id, "non-finite crest position");
+    }
+    for (const door of level.doors) {
+      if (!ids.includes(door.course)) add(id, "unknown gate destination: " + door.course);
+      if (!Number.isInteger(door.need) || door.need < 0 || door.need > total) add(id, "invalid gate threshold: " + door.need);
+      if (!point(door).every(finite)) add(id, "non-finite gate position");
+    }
+  }
+  const reachable = new Set<CourseId>();
+  if (catalog.keep) reachable.add("keep");
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const count = [...reachable].reduce((n, id) => n + catalog[id].stars.length, 0);
+    for (const id of [...reachable]) for (const gate of catalog[id].doors) {
+      if (ids.includes(gate.course) && gate.need <= count && !reachable.has(gate.course)) { reachable.add(gate.course); changed = true; }
+    }
+  }
+  for (const id of ids) if (!reachable.has(id)) add(id, "unreachable even under optimistic count-only gate model");
+  return { ok: !findings.some((f) => f.severity === "error"), totalCrests: total, reachable: [...reachable], findings, limitation: "Static checks and optimistic count-only graph, not geometry traversal, moving phase, camera, hazard, or future route-prerequisite proof." };
+}
+
+function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid blueprint object");
+  return value as Record<string, unknown>;
+}
+
+/** The reviewed v0.3 blueprint schema is append-only and static. It intentionally
+ * does not implement proposed crests, ranks, portal, props, or mastery triggers.
+ */
+export function validateBlueprint(course: "keep" | "meadow", value: unknown) {
+  const data = record(value);
+  if (data.schema !== "starstep-preproduction-blueprint/v0.3" || data.status !== "proposal_not_runtime" || !Array.isArray(data.solids)) throw new Error("unsupported v0.3 blueprint");
+  const level = LEVELS[course];
+  if (level.solids.some((s) => s.move)) throw new Error("static blueprint cannot replace moving-platform metadata");
+  if (data.solids.length < level.solids.length || data.solids.length > 1000) throw new Error("invalid solid count");
+  const ids = new Set<string>();
+  const solids: Solid[] = [];
+  const findings: string[] = [];
+  for (const [index, item] of data.solids.entries()) {
+    const s = record(item);
+    if (typeof s.id !== "string" || !s.id || ids.has(s.id)) throw new Error("duplicate or missing drawing solid id");
+    ids.add(s.id);
+    const { x, top, z, sx, sz, sy, mat } = s;
+    if (!finite(x) || !finite(top) || !finite(z) || !finite(sx) || !finite(sz) || !finite(sy) || sx <= 0 || sz <= 0 || sy <= 0 || typeof mat !== "string" || !mats.has(mat as Mat)) throw new Error("invalid solid dimensions at " + index);
+    const computed = plat(x, top, z, sx, sz, sy, mat as Mat);
+    if (!triple(s.min) || !triple(s.max) || !same(s.min, computed.min) || !same(s.max, computed.max) || s.candidateSolidIndex !== index) throw new Error("bounds or order mismatch at " + s.id);
+    if (index < level.solids.length) {
+      const prior = level.solids[index];
+      if (s.status !== "existing" || s.sourceSolidIndex !== index || !same(computed.min, prior.min) || !same(computed.max, prior.max) || computed.mat !== prior.mat) throw new Error("existing collision solid changed or reordered: " + s.id);
+    } else if (s.status !== "proposed" || s.sourceSolidIndex !== null) throw new Error("non-append-only solid: " + s.id);
+    else for (const [i, prior] of solids.entries()) if (depth(computed, prior) > 1e-8) findings.push(s.id + " intersects candidate solid " + i);
+    solids.push(computed);
+  }
+  const catalog = { ...LEVELS, [course]: { ...level, solids } };
+  const staticChecks = validateCatalog(catalog);
+  return {
+    ok: !findings.length && staticChecks.ok, course, sourceCommit: typeof data.sourceCommit === "string" ? data.sourceCommit : null,
+    existing: level.solids.length, added: solids.length - level.solids.length, findings, staticChecks, solids,
+    limitation: "Only additive collision geometry is screened. Other blueprint fields are not implemented or certified.",
+  };
+}

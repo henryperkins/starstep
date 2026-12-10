@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { cameraCheck } from "./alpha-camera-check.mjs";
+import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
 
 const key = "starstep-save-v1";
 const timeout = 90000;
@@ -24,9 +25,10 @@ async function nextFrames(page, count = 3) {
   }), count);
 }
 
-async function start(page, origin) {
-  await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded", timeout });
+async function start(page, origin, record = false) {
+  await page.goto(origin + "/?diag=1" + (record ? "&record=1" : ""), { waitUntil: "domcontentloaded", timeout });
   await mode(page, "title");
+  if (record) await page.evaluate(() => window.__starstepQA.startTrace(true));
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await mode(page, "play");
   await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
@@ -86,7 +88,7 @@ async function storageCheck(page, context, origin, dir) {
 }
 
 async function touchCheck(page, context, origin, dir, orientation) {
-  await start(page, origin);
+  await start(page, origin, true);
   const client = await context.newCDPSession(page);
   const joystick = await page.getByRole("group", { name: "Move joystick" }).boundingBox();
   const jump = await page.getByRole("button", { name: "Jump", exact: true }).boundingBox();
@@ -115,7 +117,8 @@ async function touchCheck(page, context, origin, dir, orientation) {
   await mode(page, "pause");
   await page.getByRole("button", { name: "Resume", exact: true }).tap();
   await mode(page, "play");
-  return { orientation, emulated: true, move: true, simultaneousJump: true, cancelNeutral: true, pauseResume: true };
+  const replay = await verifyRecordedBrowserSession(page, dir, "m1-touch-" + orientation, { device: "touch", explicitStart: true });
+  return { orientation, emulated: true, move: true, simultaneousJump: true, cancelNeutral: true, pauseResume: true, ...replay };
 }
 
 async function gamepadCheck(page, context, origin, dir) {
@@ -138,8 +141,9 @@ async function gamepadCheck(page, context, origin, dir) {
     };
   });
   const set = (value) => page.evaluate((data) => window.__qaPad(data), value);
-  await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded", timeout });
+  await page.goto(origin + "/?diag=1&record=1", { waitUntil: "domcontentloaded", timeout });
   await mode(page, "title");
+  await page.evaluate(() => window.__starstepQA.startTrace(true));
   await set({ pressed: [0] });
   await mode(page, "play");
   await set({});
@@ -167,7 +171,8 @@ async function gamepadCheck(page, context, origin, dir) {
   await set({ pressed: [0] });
   await mode(page, "play");
   await set({});
-  return { emulated: true, title: true, movement: true, heldActivationSuppressed: true, menuNavigation: true, resume: true };
+  const replay = await verifyRecordedBrowserSession(page, dir, "m1-controller", { device: "pad" });
+  return { emulated: true, title: true, movement: true, heldActivationSuppressed: true, menuNavigation: true, resume: true, ...replay };
 }
 
 async function contextLossCheck(page, _context, origin, dir) {
@@ -252,7 +257,7 @@ async function resourceCheck(page, _context, origin, dir) {
       const mounted = Boolean(window.__controlsTest);
       const during = element.dispatchEvent(new MouseEvent("contextmenu", { cancelable: true }));
       game.dispose();
-      const removed = !window.__controlsTest && !window.__starstepFrames && !window.__starstepRender;
+      const removed = !window.__controlsTest && !window.__starstepFrames && !window.__starstepRender && !window.__starstepQA;
       const after = element.dispatchEvent(new MouseEvent("contextmenu", { cancelable: true }));
       remounts.push({ mounted, probeRemoved: removed, contextMenuSuppressedWhileMounted: !during, contextMenuRestored: after });
       element.remove();

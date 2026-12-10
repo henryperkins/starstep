@@ -47,13 +47,14 @@ try {
     else file = args[i];
   }
   const trace = command === "inspect" ? createRouteTrace() : null;
-  let result, format;
+  let result, format, recordedRevision = null;
   if (!file && command === "inspect") {
     format = "built-in version-1 eight-crest campaign";
     result = checkReplay(emberRoute);
     if (result.ok) runReplay(emberRoute, (_snapshot, tick, sim) => trace.observe(sim, tick));
   } else {
     const recording = input(file);
+    recordedRevision = recording?.sourceRevision ?? null;
     format = "version-2 resolved-input recording";
     result = checkRecording(recording, trace ? (sim, tick) => trace.observe(sim, tick) : undefined);
     // Independently repeat the complete run; no shared browser or save state.
@@ -64,8 +65,11 @@ try {
       }
     }
   }
+  const verifiedProvenance = provenance();
   const report = {
-    format, provenance: provenance(), inputFile: file ? resolve(file) : null,
+    format, provenance: verifiedProvenance, recordedRevision,
+    revisionMatch: recordedRevision ? recordedRevision === verifiedProvenance.revision : null,
+    inputFile: file ? resolve(file) : null,
     result, route: trace?.report() ?? null,
     evidenceBoundary: "Deterministic simulation verification only; not physical input, rendered camera, hardware performance or source-authenticity proof.",
   };

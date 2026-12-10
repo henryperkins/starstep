@@ -199,7 +199,7 @@ export function validateRecording(value: unknown): Recording {
         exact(event, ["kind", "input", "after"]);
         const input = obj(event.input);
         exact(input, ["first", "actions", "device", "looking", "look", "stickLook"]);
-        if (typeof input.first !== "boolean" || typeof input.looking !== "boolean" || !["key", "pad", "touch"].includes(String(input.device))) throw new Error("invalid input flags");
+        if (typeof input.first !== "boolean" || typeof input.looking !== "boolean" || (typeof input.device !== "string" || !["key", "pad", "touch"].includes(input.device))) throw new Error("invalid input flags");
         vector(input.look, 1e6); vector(input.stickLook, 2);
         const a = obj(input.actions);
         exact(a, [...boolKeys, "moveX", "moveY", "jumpSeq"]);

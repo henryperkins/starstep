@@ -46,3 +46,18 @@ Frame, recording and trace limits are bounded; overflow is visible and truncated
 `npm run test:game` includes replay-recording regression tests. The normal dev smoke captures real browser events, writes V2 and session artifacts, and runs the offline verifier on each viewport. Production smoke deliberately requests `?diag=1&record=1` and checks that the QA surface is absent. All prior local `verify:m1` steps still apply. There are no GitHub Actions.
 
 Future course authoring: use the route report to locate failure ticks and support/wall identities (course-local indices, not stable asset IDs). Add legal input replays from an empty or explicitly seeded save, assert actual crest acquisition, red count, gate access and reload, and keep focused geometry fixtures distinct from full legal routes. A successful recorded route does not prove all possible paths or mastery/checkpoint policies.
+
+## Screen additive course blueprints before implementation
+
+`npm run course:check` checks the current typed catalog for unique crest/coin identifiers, valid bounds and motion definitions, initial spawn/checkpoint body clearance and support, red count and optimistic count-only gate reachability. It is not a traversal or hazard-phase proof.
+
+Extract the v0.3 blueprint package, then run:
+
+```sh
+npm run course:check -- keep path/to/data/skykeep-blueprint.json
+npm run course:check -- meadow path/to/data/meadow-blueprint.json
+```
+
+The overlay validator checks the v0.3 static collision schema, unchanged original solid order and bounds, added dimensions, and positive-volume intersections. It executes the original eight-crest replay against the unmodified catalog and then with only the proposed collision solids temporarily installed in process memory. It fails if acquisitions, ticks or final snapshot change. It does not install new crests, mastery rules, checkpoint ranking, returns, props, enemies, or art. Any intentional geometry changes beyond append-only additions require a new reviewed schema/fixture. Future M3 route-specific prerequisites and dynamic movement phases still need explicit validators and replay coverage.
+
+The M1 browser touch and controller emulations also export and replay their effective control recordings; these remain emulated checks. Reports distinguish the recorded source revision from the checkout revision. The automated QA server supplies its exact candidate SHA.
