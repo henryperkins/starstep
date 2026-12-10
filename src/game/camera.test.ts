@@ -1,15 +1,88 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { clipView, cameraFrame } from "@/game/view-clip";
+import { before, test } from "node:test";
+import {
+  cameraFrame,
+  clipView,
+  landingSurface,
+  nearPlaneCorners,
+  nearPlaneRect,
+  nearRectFromCorners,
+  nearRectIntersectsAabb,
+  visualSolidBoxes,
+  type CameraFrustum,
+  type Vec3,
+} from "@/game/view-clip";
+import { Input } from "@/game/input";
+import { TUNE, type Aabb } from "@/game/sim";
+
+const memory = new Map<string, string>();
+Object.assign(globalThis, {
+  localStorage: {
+    getItem: (key: string) => memory.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      memory.set(key, value);
+    },
+    removeItem: (key: string) => {
+      memory.delete(key);
+    },
+    clear: () => memory.clear(),
+    key: () => null,
+    length: 0,
+  },
+  window: { addEventListener() {}, removeEventListener() {} },
+  document: { addEventListener() {}, removeEventListener() {} },
+});
+
+let SimClass: typeof import("@/game/sim").Sim;
+before(async () => {
+  SimClass = (await import("@/game/sim")).Sim;
+});
+
+const DESKTOP: CameraFrustum = { fovDeg: 52, aspect: 1280 / 800, near: 0.12, pad: 0.03 };
+const LANDSCAPE: CameraFrustum = { fovDeg: 52, aspect: 844 / 390, near: 0.12, pad: 0.03 };
+const PORTRAIT: CameraFrustum = { fovDeg: 52, aspect: 390 / 844, near: 0.12, pad: 0.03 };
+
+function inside(point: Vec3, box: Aabb) {
+  return (
+    point.x >= box.minX &&
+    point.x <= box.maxX &&
+    point.y >= box.minY &&
+    point.y <= box.maxY &&
+    point.z >= box.minZ &&
+    point.z <= box.maxZ
+  );
+}
+
+function assertFiniteVec(v: Vec3) {
+  assert.ok(Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z), JSON.stringify(v));
+}
+
+function assertCameraClear(eye: Vec3, target: Vec3, boxes: readonly Aabb[], frustum: CameraFrustum, fallbackDir?: Vec3) {
+  assertFiniteVec(eye);
+  for (const box of boxes) {
+    assert.equal(inside(eye, box), false, `eye ${JSON.stringify(eye)} inside ${JSON.stringify(box)}`);
+  }
+  const rect = nearPlaneRect(eye, target, { ...frustum, pad: 0 }, fallbackDir);
+  for (const c of rect.corners) assertFiniteVec(c);
+  for (const box of boxes) {
+    assert.equal(
+      nearRectIntersectsAabb(rect, box),
+      false,
+      `near rect at eye ${JSON.stringify(eye)} intersected ${JSON.stringify(box)}`,
+    );
+  }
+}
 
 const wall = { minX: -1, maxX: 1, minY: 0, maxY: 2, minZ: 0, maxZ: 1 };
+
 test("target inside or at a wall escapes to a camera position outside every solid", () => {
   const boxes = [wall, { ...wall, minZ: -0.2, maxZ: 0.2 }];
   for (const z of [0, 0.1, 0.5]) {
     const point = clipView({ x: 0, y: 1, z }, { x: 0, y: 1, z: 0.8 }, boxes);
-    assert.equal(boxes.some((b) => point.x >= b.minX && point.x <= b.maxX && point.y >= b.minY && point.y <= b.maxY && point.z >= b.minZ && point.z <= b.maxZ), false);
+    assert.equal(boxes.some((b) => inside(point, b)), false);
   }
 });
+
 test("shake is presentation-only and the final position remains clipped", () => {
   const from = { x: 0, y: 1, z: -2 };
   const base = { x: 0, y: 1, z: -1 };
@@ -22,4 +95,308 @@ test("shake is presentation-only and the final position remains clipped", () => 
   }
   const near = cameraFrame(from, { x: 0, y: 1, z: -0.05 }, { x: 0, y: 0, z: 0.5 }, [wall]);
   assert.ok(near.shown.z < 0);
+});
+
+test("close walls (0.003..0.45) clip strictly in front with non-zero floor and no false escape", () => {
+  const from = { x: 0, y: 1, z: 0 };
+  const to = { x: 0, y: 1, z: 6 };
+  for (const gap of [0.003, 0.05, 0.15, 0.2, 0.21, 0.45]) {
+    const boxes = [{ minX: -2, maxX: 2, minY: 0, maxY: 3, minZ: gap, maxZ: gap + 0.5 }];
+    for (const frustum of [undefined, DESKTOP, LANDSCAPE]) {
+      const eye = clipView(from, to, boxes, frustum);
+      assertFiniteVec(eye);
+      assert.ok(eye.z > 0, `gap=${gap} collapsed onto origin: z=${eye.z}`);
+      assert.ok(eye.z < gap, `gap=${gap} entered wall: z=${eye.z}`);
+      assert.ok(Math.abs(eye.x) < 1e-6, `gap=${gap} falsely escaped in x=${eye.x}`);
+      assert.ok(Math.abs(eye.y - 1) < 1e-6, `gap=${gap} falsely escaped in y=${eye.y}`);
+      assert.equal(inside(eye, boxes[0]), false);
+    }
+  }
+});
+
+test("near-plane rectangle SAT catches a thin pillar piercing its center while all four corners pass", () => {
+  const eye = { x: 0, y: 1, z: 2 };
+  const target = { x: 0, y: 1, z: 0 };
+  const rect = nearPlaneRect(eye, target, { ...LANDSCAPE, pad: 0 });
+  // Thin vertical needle centered directly on the near plane (z = 2 - 0.12 = 1.88),
+  // far narrower than halfW (~0.127) and halfH (~0.058), so all 4 corners lie outside it.
+  const needle: Aabb = { minX: -0.015, maxX: 0.015, minY: 0.985, maxY: 1.015, minZ: 1.86, maxZ: 1.9 };
+  for (const corner of rect.corners) {
+    assert.equal(inside(corner, needle), false, "all four corners should be outside the thin needle");
+  }
+  assert.equal(nearRectIntersectsAabb(rect, needle), true);
+  // Derive rectangle back from its 4 corners (mirroring Three.js unproject) and verify identical SAT verdict.
+  const rebuilt = nearRectFromCorners(rect.corners);
+  assert.equal(nearRectIntersectsAabb(rebuilt, needle), true);
+  const clipped = clipView(target, eye, [needle], LANDSCAPE);
+  assertCameraClear(clipped, target, [needle], LANDSCAPE);
+});
+
+test("near-plane grazing on side wall, ceiling overhang, 90-degree corner, and moving solid stays clear", () => {
+  const from = { x: 0, y: 1, z: 0 };
+  const to = { x: 0, y: 1, z: 5 };
+  // Side wall starts at x = 0.06 (center ray at x=0 misses it, but desktop hw=0.094 & landscape hw=0.127 enter it).
+  const sideWall: Aabb = { minX: 0.06, maxX: 1, minY: 0, maxY: 3, minZ: 1.5, maxZ: 4.5 };
+  // Ceiling overhang starts at y = 1.045 (center ray at y=1 misses it, near hh=0.0585 enters it).
+  const overhang: Aabb = { minX: -2, maxX: 2, minY: 1.045, maxY: 2.5, minZ: 1.5, maxZ: 4.5 };
+  // 90-degree corner combining a back wall and side wall.
+  const corner: Aabb[] = [
+    { minX: 0.06, maxX: 1, minY: 0, maxY: 3, minZ: 1, maxZ: 3.5 },
+    { minX: -2, maxX: 1, minY: 0, maxY: 3, minZ: 3.2, maxZ: 4.2 },
+  ];
+  for (const frustum of [DESKTOP, LANDSCAPE]) {
+    assertCameraClear(clipView(from, to, [sideWall], frustum), from, [sideWall], frustum);
+    assertCameraClear(clipView(from, to, [overhang], frustum), from, [overhang], frustum);
+    assertCameraClear(clipView(from, to, corner, frustum), from, corner, frustum);
+  }
+  // Moving solid with 1.02x visual top cap sweeping beside the camera.
+  const moving = visualSolidBoxes([
+    { min: [0.08, 0.2, 1.5], max: [3.48, 1.4, 4.9], move: { axis: "x" }, ox: -0.04, oy: 0, oz: 0 },
+  ]);
+  assertCameraClear(clipView(from, to, moving, LANDSCAPE), from, moving, LANDSCAPE);
+});
+
+test("no-clear-ray fallback clears a parallel side wall spanning the full ray and stays eye-safe in an impossible slit", () => {
+  const from = { x: 0, y: 1, z: 0 };
+  const to = { x: 0, y: 1, z: 5 };
+  // Parallel side wall runs from z=-2 to z=8 at x=0.05: pulling along Z alone can never clear landscape hw (~0.127).
+  const fullRayWall: Aabb = { minX: 0.05, maxX: 1, minY: 0, maxY: 3, minZ: -2, maxZ: 8 };
+  const deflected = clipView(from, to, [fullRayWall], LANDSCAPE);
+  assertCameraClear(deflected, from, [fullRayWall], LANDSCAPE);
+
+  // Impossible slit: left wall at maxX=-0.04 and right wall at minX=+0.04 (0.08 wide < 2 * 0.127 landscape width).
+  const slit: Aabb[] = [
+    { minX: -1, maxX: -0.04, minY: 0, maxY: 3, minZ: -2, maxZ: 8 },
+    { minX: 0.04, maxX: 1, minY: 0, maxY: 3, minZ: -2, maxZ: 8 },
+  ];
+  const fallback = clipView(from, to, slit, LANDSCAPE);
+  assertFiniteVec(fallback);
+  for (const box of slit) {
+    assert.equal(inside(fallback, box), false, "impossible slit fallback must never put eye inside a solid");
+  }
+});
+
+test("Ember resize pose (-1.25, 3.78, -34.2, yaw -0.065, pitch 0.2) clears landscape near plane", () => {
+  const sim = new SimClass();
+  sim.start();
+  sim.load("ember", false);
+  const look = { x: -1.25, y: 3.78 + 0.42, z: -34.2 };
+  const yaw = -0.065;
+  const pitch = 0.2;
+  const fx = -Math.sin(yaw);
+  const fz = -Math.cos(yaw);
+  const dist = 5.7;
+  const desired = {
+    x: look.x - fx * dist * Math.cos(pitch),
+    y: look.y + dist * Math.sin(pitch),
+    z: look.z - fz * dist * Math.cos(pitch),
+  };
+  const boxes = visualSolidBoxes(sim.solids);
+  // Prove the baseline single-ray camera clipped solid[8] in landscape while clearing portrait.
+  const singleRay = clipView(look, desired, boxes);
+  assert.equal(
+    boxes.some((b) => nearRectIntersectsAabb(nearPlaneRect(singleRay, look, { ...PORTRAIT, pad: 0 }), b)),
+    false,
+  );
+  assert.equal(
+    boxes.some((b) => nearRectIntersectsAabb(nearPlaneRect(singleRay, look, { ...LANDSCAPE, pad: 0 }), b)),
+    true,
+  );
+  // Frustum-aware clipView clears landscape completely.
+  const safe = clipView(look, desired, boxes, LANDSCAPE);
+  assertCameraClear(safe, look, boxes, LANDSCAPE);
+});
+
+test("vertical look vector computes finite nearPlaneCorners and clipView without NaN", () => {
+  const from = { x: 0, y: 1, z: 0 };
+  const to = { x: 0, y: 6, z: 0 };
+  const eye = clipView(from, to, [], DESKTOP);
+  assertFiniteVec(eye);
+  const corners = nearPlaneCorners(eye, from, { ...DESKTOP, pad: 0 });
+  assert.equal(corners.length, 4);
+  const hh = DESKTOP.near * Math.tan((DESKTOP.fovDeg * Math.PI) / 360);
+  const hw = hh * DESKTOP.aspect;
+  const expectedDist = Math.hypot(DESKTOP.near, hw, hh);
+  for (const c of corners) {
+    assertFiniteVec(c);
+    const d = Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z);
+    assert.ok(Math.abs(d - expectedDist) < 1e-6, `corner distance ${d} != ${expectedDist}`);
+  }
+  assert.ok(Math.hypot(corners[0].x - corners[2].x, corners[0].z - corners[2].z) > hw);
+});
+
+test("visualSolidBoxes emits body and 1.012x/1.02x top cap including live mover offsets", () => {
+  const staticBoxes = visualSolidBoxes([{ min: [-13, 0, -20], max: [13, 8, -12], ox: 0, oy: 0, oz: 0 }]);
+  assert.equal(staticBoxes.length, 2);
+  assert.deepEqual(staticBoxes[0], { minX: -13, minY: 0, minZ: -20, maxX: 13, maxY: 8, maxZ: -12 });
+  assert.ok(Math.abs(staticBoxes[1].maxX - staticBoxes[1].minX - 26 * 1.012) < 1e-9);
+  assert.ok(Math.abs(staticBoxes[1].minY - (8 - 0.22)) < 1e-9);
+  assert.equal(staticBoxes[1].maxY, 8);
+
+  const moverBoxes = visualSolidBoxes([
+    { min: [-1.7, 0.1, -39.7], max: [1.7, 1.3, -36.3], move: { axis: "x" }, ox: 2.5, oy: 0, oz: 0 },
+  ]);
+  assert.equal(moverBoxes.length, 2);
+  assert.ok(Math.abs(moverBoxes[0].minX - 0.8) < 1e-9);
+  assert.ok(Math.abs(moverBoxes[1].maxX - moverBoxes[1].minX - 3.4 * 1.02) < 1e-9);
+  assert.ok(Math.abs((moverBoxes[1].minX + moverBoxes[1].maxX) / 2 - 2.5) < 1e-9);
+});
+
+test("post-smoothing and shake loop preserves base, clips shown with frustum, and matches base at zero shake", () => {
+  const from = { x: 0, y: 1, z: 0 };
+  const capWall = visualSolidBoxes([{ min: [0.1, 0, 1], max: [2, 2, 4], ox: 0, oy: 0, oz: 0 }]);
+  const zero = cameraFrame(from, { x: -0.3, y: 1, z: 2.5 }, { x: 0, y: 0, z: 0 }, capWall, LANDSCAPE);
+  assert.deepEqual(zero.shown, zero.base);
+  assertCameraClear(zero.shown, from, capWall, LANDSCAPE);
+
+  let current = zero.base;
+  for (let i = 0; i < 100; i++) {
+    const offset = { x: (i % 2 === 0 ? 1 : -1) * 0.25, y: 0.08 * Math.sin(i), z: 0 };
+    const frame = cameraFrame(from, current, offset, capWall, LANDSCAPE);
+    assert.deepEqual(frame.base, zero.base);
+    current = frame.base;
+    assertCameraClear(frame.shown, from, capWall, LANDSCAPE);
+  }
+});
+
+test("sim camera coupling: pitch clamp, look-drag moveYaw isolation, KeyR reset without snap, and load/restart/respawn snap", () => {
+  memory.clear();
+  const sim = new SimClass();
+  const input = new Input();
+  try {
+    sim.start();
+    const step = (keys: string[] = []) => {
+      input.setOverride(keys);
+      input.beginFrame();
+      sim.step(1 / 60, true, input);
+      input.clearEdges();
+    };
+    step();
+    sim.snapCam = false;
+
+    // Pitch clamp via mouse look delta and real gamepad right stick.
+    input.addLook(0, -10000);
+    step();
+    assert.equal(sim.camPitch, 1.05);
+    input.addLook(0, 10000);
+    step();
+    assert.equal(sim.camPitch, -0.15);
+
+    const prevNav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    let stickY = -1;
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: {
+        getGamepads: () => [
+          {
+            index: 0,
+            connected: true,
+            mapping: "standard",
+            axes: [0, 0, 0, stickY],
+            buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+          },
+        ],
+      },
+    });
+    try {
+      for (let i = 0; i < 90; i++) step();
+      assert.equal(sim.camPitch, 1.05);
+      stickY = 1;
+      for (let i = 0; i < 90; i++) step();
+      assert.equal(sim.camPitch, -0.15);
+    } finally {
+      if (prevNav) Object.defineProperty(globalThis, "navigator", prevNav);
+      else delete (globalThis as { navigator?: unknown }).navigator;
+    }
+
+    // Look-drag isolates moveYaw while input.looking is true, then syncs on release.
+    const initialMoveYaw = sim.moveYaw;
+    input.setLooking(true);
+    for (let i = 0; i < 6; i++) {
+      input.addLook(40, 0);
+      step(["KeyW"]);
+      assert.equal(sim.moveYaw, initialMoveYaw, "moveYaw must not rotate during active look-drag");
+    }
+    assert.ok(Math.abs(sim.camYaw - initialMoveYaw) > 0.5, "camYaw should have rotated during look-drag");
+    input.setLooking(false);
+    step();
+    assert.ok(Math.abs(sim.moveYaw - sim.camYaw) < 1e-9, "moveYaw should sync once look-drag ends");
+
+    // KeyR resets camYaw and moveYaw to player.yaw, camPitch to 0.32, camManual to 0, leaving snapCam unchanged.
+    sim.player.yaw = 0.75;
+    sim.camYaw = -1.2;
+    sim.camPitch = 0.9;
+    sim.camManual = 0.6;
+    sim.snapCam = false;
+    step(["KeyR"]);
+    assert.equal(sim.camYaw, 0.75);
+    assert.equal(sim.moveYaw, 0.75);
+    assert.equal(sim.camPitch, 0.32);
+    assert.equal(sim.camManual, 0);
+    assert.equal(sim.snapCam, false, "KeyR should ease smoothly and leave snapCam as-is");
+
+    // load, restart, and fall respawn reset yaw/pitch and snap camera.
+    sim.load("meadow", false);
+    assert.equal(sim.camPitch, 0.32);
+    assert.equal(sim.camYaw, sim.checkpoint.yaw);
+    assert.equal(sim.snapCam, true);
+
+    sim.snapCam = false;
+    sim.camPitch = 0.8;
+    sim.restart();
+    assert.equal(sim.camPitch, 0.32);
+    assert.equal(sim.camYaw, sim.checkpoint.yaw);
+    assert.equal(sim.snapCam, true);
+
+    sim.snapCam = false;
+    sim.camPitch = 0.8;
+    sim.player.pos.y = sim.level.killY - 1;
+    step();
+    assert.equal(sim.camPitch, 0.32);
+    assert.equal(sim.camYaw, sim.checkpoint.yaw);
+    assert.equal(sim.snapCam, true);
+  } finally {
+    input.dispose();
+  }
+});
+
+test("landingSurface projects onto highest safe collider under feet, tracks movers, ignores overhangs/caps/void/lava", () => {
+  const sim = new SimClass();
+  sim.start();
+
+  // Keep: 1.012x visual cap overhang outside physics collider must NOT register as landing surface.
+  // Keep solid[0] is plat(0, 0, 2, 48, 42, 4): physics maxX = 24, visual cap maxX = 24.288.
+  assert.equal(landingSurface({ x: 24.15, y: 2, z: 2 }, TUNE.halfY, sim.colliders), null);
+  const onKeep = landingSurface({ x: 0, y: 2.58, z: 16 }, TUNE.halfY, sim.colliders);
+  assert.ok(onKeep && Math.abs(onKeep.y - 0) < 1e-6 && Math.abs(onKeep.drop - 2) < 1e-6);
+
+  // Ember: under vault overhang solid[10] (y=5.55..5.9) vs above it, and over lava.
+  sim.load("ember", false);
+  const underLip = landingSurface({ x: 0, y: 4.2 + TUNE.halfY, z: -34.2 }, TUNE.halfY, sim.colliders);
+  assert.ok(underLip && Math.abs(underLip.y - 3.2) < 1e-6, `expected floor 3.2, got ${JSON.stringify(underLip)}`);
+  const aboveLip = landingSurface({ x: 0, y: 6.2 + TUNE.halfY, z: -34.2 }, TUNE.halfY, sim.colliders);
+  assert.ok(aboveLip && Math.abs(aboveLip.y - 5.9) < 1e-6, `expected vault 5.9, got ${JSON.stringify(aboveLip)}`);
+  // Directly over Ember lava gap between solid[0] (z=-4..4) and solid[1] (z=-12.25..-7.75).
+  assert.equal(landingSurface({ x: 0, y: 4, z: -5.5 }, TUNE.halfY, sim.colliders), null);
+
+  // Ring Isles: tracks live moving platform solid[6] (z=-38, maxY=1.3, amp=3.2).
+  sim.load("clouds", false);
+  const input = new Input();
+  try {
+    // Advance ~0.85s (quarter period of 3.4s) so mover shifts to x ≈ +3.2.
+    for (let i = 0; i < 51; i++) {
+      input.beginFrame();
+      sim.step(1 / 60, true, input);
+      input.clearEdges();
+    }
+    const mover = sim.colliders[6];
+    const cx = (mover.minX + mover.maxX) / 2;
+    assert.ok(Math.abs(cx) > 2.5, `mover did not shift enough: cx=${cx}`);
+    const hitMover = landingSurface({ x: cx, y: 3.6, z: -38 }, TUNE.halfY, sim.colliders);
+    assert.ok(hitMover && Math.abs(hitMover.y - 1.3) < 1e-6);
+    // Original center x=0 is now void once mover has shifted to x ≈ +3.2 (half width is 1.7).
+    assert.equal(landingSurface({ x: 0, y: 3.6, z: -38 }, TUNE.halfY, sim.colliders), null);
+  } finally {
+    input.dispose();
+  }
 });
