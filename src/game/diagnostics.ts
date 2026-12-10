@@ -14,7 +14,7 @@ export type Replay = {
    */
   seed?: number;
   /** One record per 60 Hz tick, in order. Keys are the keyboard codes held that tick. */
-  tickInputs: { keys: string[] }[];
+  tickInputs: { keys: string[]; menu?: "resume" | "restart" | "hub" }[];
   expected: Partial<Snapshot>;
 };
 
@@ -95,9 +95,16 @@ export function runReplay(replay: Replay): Snapshot {
   const input = new Input();
   try {
     for (const tick of replay.tickInputs) {
-      input.setOverride(tick.keys);
+      if (tick.menu) {
+        if (!sim.pauseAction(tick.menu)) throw new Error("pause menu action outside pause mode");
+        input.cancelAll();
+      }
+      const beforeMode = sim.mode;
+      const beforeCourse = sim.level.id;
+      input.applyReplayKeys(tick.keys);
       input.beginFrame();
       sim.step(1 / 60, true, input);
+      if (sim.mode !== beforeMode || sim.level.id !== beforeCourse) input.cancelAll();
       input.clearEdges();
     }
     return sim.snapshot();

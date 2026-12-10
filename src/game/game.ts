@@ -99,7 +99,7 @@ export class Game {
       resume: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
-        this.sim.resume();
+        this.sim.pauseAction("resume");
       },
       pause: () => {
         if (this.sim.mode !== "play" && this.sim.mode !== "crest") return;
@@ -109,13 +109,13 @@ export class Game {
       restart: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
-        this.sim.restart();
+        this.sim.pauseAction("restart");
         this.world.load(this.sim);
       },
       hub: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
-        this.sim.hub();
+        this.sim.pauseAction("hub");
         this.world.load(this.sim);
       },
       toggleMute: () => this.sim.toggleMute(),

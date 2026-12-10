@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
+import { alphaRoute } from "@/game/alpha-route";
 
 const memory = new Map<string, string>();
 Object.assign(globalThis, {
@@ -113,4 +114,14 @@ describe("replay gate", () => {
     assert.ok(summary.p95 >= summary.p50);
     input.dispose();
   });
+});
+
+
+it("collects meadow-secret and meadow-summit from a new title, returns via pause, and reloads", () => {
+  const result = checkReplay(alphaRoute);
+  assert.equal(result.ok, true, result.ok ? "" : result.reason);
+  const reloaded = new Sim();
+  assert.deepEqual([...reloaded.found].sort(), ["meadow-secret","meadow-summit"]);
+  assert.equal(reloaded.level.id, "keep");
+  assert.equal(reloaded.mode, "title");
 });

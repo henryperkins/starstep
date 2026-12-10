@@ -150,6 +150,7 @@ function radial(x: number, y: number, dz = 0.18) {
 
 export class Input {
   private keys = new Set<string>();
+  private replayKeys = new Set<string>();
   private override: Set<string> | null = null;
   private agg: Record<TouchName, Aggregate> = {
     jump: new Aggregate(),
@@ -187,18 +188,39 @@ export class Input {
       if (GAME_KEYS.has(e.code)) e.preventDefault();
       return;
     }
-    const name = edgeButton(e.code);
-    const already = name ? this.keyHolds(name) : false;
-    this.keys.add(e.code);
-    if (name && !already) this.agg[name].set("key", true);
+    this.physicalKey(e.code, true);
     if (GAME_KEYS.has(e.code) && !(field && (e.code === "Space" || e.code === "Enter"))) e.preventDefault();
   };
   private onUp = (e: KeyboardEvent) => {
-    this.keys.delete(e.code);
-    if (this.override) return;
-    const name = edgeButton(e.code);
-    if (name && !this.keyHolds(name)) this.agg[name].set("key", false);
+    if (this.override) {
+      this.keys.delete(e.code);
+      return;
+    }
+    this.physicalKey(e.code, false);
   };
+  private physicalKey(code: string, down: boolean) {
+    const name = edgeButton(code);
+    if (down) {
+      const already = name ? this.keyHolds(name) : false;
+      this.keys.add(code);
+      if (name && !already) this.agg[name].set("key", true);
+    } else {
+      this.keys.delete(code);
+      if (name && !this.keyHolds(name)) this.agg[name].set("key", false);
+    }
+  }
+
+  // Legal headless input uses the same physical binding path as DOM events.
+  // The previous physical snapshot survives cancellation so a held key cannot
+  // be re-pressed until the recording actually releases it.
+  applyReplayKeys(codes: string[]) {
+    if (this.override) throw new Error("cannot mix legal replay with key overrides");
+    const next = new Set(codes);
+    for (const code of this.replayKeys) if (!next.has(code)) this.physicalKey(code, false);
+    for (const code of next) if (!this.replayKeys.has(code)) this.physicalKey(code, true);
+    this.replayKeys = next;
+  }
+
   private onBlur = () => {
     this.cancelAll();
   };

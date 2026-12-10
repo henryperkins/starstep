@@ -353,6 +353,14 @@ export class Sim {
     this.pushHud(true);
   }
 
+  pauseAction(action: "resume" | "restart" | "hub") {
+    if (this.mode !== "pause") return false;
+    if (action === "resume") this.resume();
+    else if (action === "restart") this.restart();
+    else this.hub();
+    return true;
+  }
+
   toggleMute() {
     this.muted = !this.muted;
     setMuted(this.muted);
