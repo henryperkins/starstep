@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { before, describe, it } from "node:test";
+import { before, describe, it, test } from "node:test";
 
 type Listener = (event: { code?: string; target?: unknown; preventDefault?: () => void }) => void;
 const bags = new Map<string, Listener[]>();
@@ -125,4 +125,21 @@ describe("session", () => {
     assert.deepEqual(input.consumeLook(), { x: 4, y: 1 });
     input.dispose();
   });
+});
+
+
+test("context cancellation releases a camera pointer without an attack", () => {
+  const input = new Input();
+  const drag = new LookDrag();
+  try {
+    assert.equal(drag.down({ pointerId: 9, pointerType: "mouse", button: 0, clientX: 0, clientY: 0 }, input), true);
+    assert.equal(drag.cancel(input), 9);
+    drag.up({ pointerId: 9 }, input, "up");
+    input.beginFrame();
+    assert.equal(input.sample().attackPressed, false);
+    assert.equal(input.looking, false);
+    assert.equal(drag.down({ pointerId: 10, pointerType: "touch", clientX: 0, clientY: 0 }, input), true);
+  } finally {
+    input.dispose();
+  }
 });

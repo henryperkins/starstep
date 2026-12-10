@@ -2,7 +2,7 @@ import { Coins, Home, Pause, RotateCcw, Star, Volume2, VolumeX } from "lucide-re
 import { useEffect, useRef, useState } from "react";
 import { requestHub, requestMute, requestPause, requestRestart, requestResume, requestRetrySave, requestStart } from "@/game/bridge";
 import { setTouchButton, setTouchMove, releaseTouch, type InputDevice, type TouchName } from "@/game/input";
-import { stepMenu } from "@/game/menu";
+import { stepMenu, menuEdges, type PadMenuState } from "@/game/menu";
 import { ALL_STARS, STAR_MAX } from "@/game/levels";
 import { useHud } from "@/game/store";
 
@@ -10,14 +10,21 @@ export function GameOverlay() {
   const hud = useHud();
   const hurt = hud.mode === "play" && hud.health <= 2;
 
+  if (hud.error) {
+    return (
+      <div role="alert" className="absolute inset-0 z-50 grid place-items-center bg-keep-ink p-6 text-center text-keep-paper">
+        <div>
+          <p className="max-w-sm text-lg">{hud.error}</p>
+          <button type="button" className="mt-4 min-h-12 rounded-xl bg-keep-paper px-4 font-semibold text-keep-ink" onClick={() => window.location.reload()}>
+            Reload game
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <>
       <div className={`pointer-events-none absolute inset-0 ${hurt ? "hurt-vignette" : ""}`} />
-      {hud.error ? (
-        <div className="absolute inset-0 grid place-items-center bg-keep-ink p-6 text-center text-keep-paper">
-          <p className="max-w-sm text-lg">{hud.error}</p>
-        </div>
-      ) : null}
       {hud.mode !== "title" ? <Hud /> : null}
       {hud.mode === "title" ? <Title /> : null}
       {hud.mode === "pause" ? <PauseCard /> : null}
@@ -148,15 +155,13 @@ function PauseCard() {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const actions = () => [...root.querySelectorAll<HTMLButtonElement>("[data-pause-action]")];
     actions()[0]?.focus();
-    let index = 0;
-    let prevUp = false;
-    let prevDown = false;
-    let prevUse = false;
+    let previousPad: PadMenuState | null = null;
+    let activePad = -1;
     let raf = 0;
     const move = (dir: -1 | 1) => {
       const list = actions();
-      index = stepMenu(index, list.length, dir);
-      list[index]?.focus();
+      const index = Math.max(0, list.indexOf(document.activeElement as HTMLButtonElement));
+      list[stepMenu(index, list.length, dir)]?.focus();
     };
     const tick = () => {
       const pads = typeof navigator === "undefined" ? undefined : navigator.getGamepads?.();
@@ -165,12 +170,22 @@ function PauseCard() {
         const up = Boolean(gp.buttons[12]?.pressed) || (gp.axes[1] ?? 0) < -0.55;
         const down = Boolean(gp.buttons[13]?.pressed) || (gp.axes[1] ?? 0) > 0.55;
         const use = Boolean(gp.buttons[0]?.pressed);
-        if (up && !prevUp) move(-1);
-        if (down && !prevDown) move(1);
-        if (use && !prevUse) actions()[index]?.click();
-        prevUp = up;
-        prevDown = down;
-        prevUse = use;
+        if (gp.index !== activePad) {
+          activePad = gp.index;
+          previousPad = null;
+        }
+        const current = { up, down, use };
+        const edges = menuEdges(previousPad, current);
+        previousPad = current;
+        if (edges.up) move(-1);
+        if (edges.down) move(1);
+        if (edges.use) {
+          const list = actions();
+          (list.find((button) => button === document.activeElement) ?? list[0])?.click();
+        }
+      } else {
+        activePad = -1;
+        previousPad = null;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -178,6 +193,7 @@ function PauseCard() {
     return () => {
       cancelAnimationFrame(raf);
       if (previous?.isConnected) previous.focus();
+      else document.querySelector<HTMLCanvasElement>('canvas[aria-label="Starstep playfield"]')?.focus();
     };
   }, []);
   return (
@@ -189,10 +205,11 @@ function PauseCard() {
         aria-label="Paused"
         className="safe-bottom max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-keep-paper p-5 text-keep-ink shadow-lg"
         onKeyDown={(e) => {
-          if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+          if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Tab") return;
           const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[data-pause-action]")];
-          const cur = Math.max(0, list.indexOf(document.activeElement as HTMLButtonElement));
-          const next = stepMenu(cur, list.length, e.key === "ArrowDown" ? 1 : -1);
+          const current = list.indexOf(document.activeElement as HTMLButtonElement);
+          const dir = e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey) ? -1 : 1;
+          const next = current < 0 ? (dir === 1 ? 0 : list.length - 1) : stepMenu(current, list.length, dir);
           e.preventDefault();
           list[next]?.focus();
         }}
@@ -292,7 +309,7 @@ function TouchLayer() {
         {hud.prompt && !hud.promptLocked ? <HoldButton label="Enter" name="interact" /> : null}
         <HoldButton label="Cam" name="camReset" />
         <HoldButton label="Dive" name="attack" />
-        <HoldButton label="Shift" name="crouch" />
+        <HoldButton label="Crouch" name="crouch" />
         <HoldButton label="Jump" name="jump" big />
       </div>
     </div>
@@ -300,18 +317,27 @@ function TouchLayer() {
 }
 
 function HoldButton({ label, name, big }: { label: string; name: TouchName; big?: boolean }) {
+  const owner = useRef<number | null>(null);
+  const end = (id: number) => {
+    if (owner.current !== id) return;
+    owner.current = null;
+    setTouchButton(name, false);
+  };
+  useEffect(() => () => setTouchButton(name, false), [name]);
   return (
     <button
       type="button"
       className={`rounded-full bg-keep-paper font-semibold text-keep-ink shadow-md ${big ? "h-16 min-w-16 px-4 text-base" : "h-12 min-w-12 px-3 text-xs"}`}
       onPointerDown={(e) => {
         e.preventDefault();
+        if (owner.current !== null) return;
+        owner.current = e.pointerId;
         e.currentTarget.setPointerCapture(e.pointerId);
         setTouchButton(name, true);
       }}
-      onPointerUp={() => setTouchButton(name, false)}
-      onPointerCancel={() => setTouchButton(name, false)}
-      onLostPointerCapture={() => setTouchButton(name, false)}
+      onPointerUp={(e) => end(e.pointerId)}
+      onPointerCancel={(e) => end(e.pointerId)}
+      onLostPointerCapture={(e) => end(e.pointerId)}
     >
       {label}
     </button>
@@ -330,7 +356,10 @@ function Stick() {
   return (
     <div
       className="touch-dock pointer-events-auto absolute left-4 grid size-32 place-items-center rounded-full bg-keep-ink/25"
+      aria-label="Move joystick"
+      role="group"
       onPointerDown={(e) => {
+        if (id.current !== null) return;
         id.current = e.pointerId;
         e.currentTarget.setPointerCapture(e.pointerId);
         const r = e.currentTarget.getBoundingClientRect();

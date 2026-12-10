@@ -495,6 +495,17 @@ export class LookDrag {
     this.y = e.clientY;
   }
 
+  /** Mode changes and focus loss cancel the owner, not just the accumulated delta. */
+  cancel(input: Input) {
+    const previous = this.id;
+    this.id = -1;
+    this.moved = false;
+    this.pointer = "";
+    input.setLooking(false);
+    input.dropLook();
+    return previous;
+  }
+
   /** Cancel releases the drag and does not attack. */
   up(e: { pointerId: number }, input: Input, kind: "up" | "cancel") {
     if (e.pointerId !== this.id) return;

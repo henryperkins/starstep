@@ -1,6 +1,6 @@
 import { bindGame } from "@/game/bridge";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
-import { Input, LookDrag, releaseLookIfModeChanged } from "@/game/input";
+import { Input, LookDrag } from "@/game/input";
 import { World, type RenderCounts } from "@/game/render";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
@@ -20,11 +20,13 @@ export class Game {
   private look = new LookDrag();
   private raf = 0;
   private dead = false;
+  private contextLost = false;
 
   constructor(canvas: HTMLCanvasElement) {
     try {
       this.world = new World(canvas);
     } catch (err) {
+      this.input.dispose();
       useHud.setState({ error: err instanceof Error ? err.message : "Couldn’t start the 3D view." });
       throw err;
     }
@@ -32,7 +34,13 @@ export class Game {
     this.world.sync(this.sim, 0.016);
     this.world.render(this.sim);
 
+    const cancelContext = () => {
+      const pointer = this.look.cancel(this.input);
+      if (pointer >= 0 && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
+      this.input.cancelAll();
+    };
     const onDown = (e: PointerEvent) => {
+      if (this.sim.mode !== "play" || this.contextLost) return;
       if (!this.look.down(e, this.input)) return;
       canvas.setPointerCapture(e.pointerId);
     };
@@ -48,8 +56,24 @@ export class Game {
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
+    const onContextMenu = (event: MouseEvent) => event.preventDefault();
     canvas.addEventListener("pointercancel", onCancel);
-    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    canvas.addEventListener("lostpointercapture", onCancel);
+    canvas.addEventListener("contextmenu", onContextMenu);
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      this.contextLost = true;
+      cancelContext();
+      this.sim.pause();
+      useHud.setState({ error: "The 3D view was interrupted. Waiting for graphics recovery." });
+    };
+    const onContextRestored = () => {
+      this.contextLost = false;
+      this.sim.snapCam = true;
+      useHud.setState({ error: null });
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     window.__controlsTest = controlsSurface(this.sim, this.input, import.meta.env.DEV);
     const frames = diagEnabled(import.meta.env.DEV, window.location.search) ? createFrameLog() : null;
@@ -60,21 +84,37 @@ export class Game {
 
     const onHide = () => {
       if (document.visibilityState !== "hidden") return;
-      this.input.cancelAll();
-      this.input.dropLook();
+      cancelContext();
       this.sim.pause();
     };
     document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("blur", cancelContext);
 
     bindGame({
-      start: () => this.sim.start(),
-      resume: () => this.sim.resume(),
-      pause: () => this.sim.pause(),
+      start: () => {
+        if (this.contextLost || this.sim.mode !== "title") return;
+        cancelContext();
+        this.sim.start();
+      },
+      resume: () => {
+        if (this.contextLost || this.sim.mode !== "pause") return;
+        cancelContext();
+        this.sim.resume();
+      },
+      pause: () => {
+        if (this.sim.mode !== "play" && this.sim.mode !== "crest") return;
+        cancelContext();
+        this.sim.pause();
+      },
       restart: () => {
+        if (this.contextLost || this.sim.mode !== "pause") return;
+        cancelContext();
         this.sim.restart();
         this.world.load(this.sim);
       },
       hub: () => {
+        if (this.contextLost || this.sim.mode !== "pause") return;
+        cancelContext();
         this.sim.hub();
         this.world.load(this.sim);
       },
@@ -92,6 +132,12 @@ export class Game {
     let acc = 0;
     const loop = (now: number) => {
       if (this.dead) return;
+      if (this.contextLost || document.visibilityState === "hidden") {
+        last = now;
+        acc = 0;
+        this.raf = requestAnimationFrame(loop);
+        return;
+      }
       const raw = Math.max(0, (now - last) / 1000);
       const frame = Math.min(0.05, raw);
       last = now;
@@ -104,8 +150,9 @@ export class Game {
         const before = this.sim.level.id;
         const mode = this.sim.mode;
         this.sim.step(fixed, first, this.input);
-        releaseLookIfModeChanged(mode, this.sim.mode, this.input);
-        if (this.sim.level.id !== before) this.world.load(this.sim);
+        const changedCourse = this.sim.level.id !== before;
+        if (mode !== this.sim.mode || changedCourse) cancelContext();
+        if (changedCourse) this.world.load(this.sim);
         first = false;
         this.input.clearEdges();
         acc -= fixed;
@@ -122,11 +169,17 @@ export class Game {
     this.disposeExtras = () => {
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("blur", cancelContext);
+      cancelContext();
       ro?.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onCancel);
+      canvas.removeEventListener("lostpointercapture", onCancel);
+      canvas.removeEventListener("contextmenu", onContextMenu);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       if (window.__starstepFrames) delete window.__starstepFrames;
       if (window.__starstepRender) delete window.__starstepRender;
     };
@@ -135,6 +188,7 @@ export class Game {
   private disposeExtras: () => void = () => {};
 
   dispose() {
+    if (this.dead) return;
     this.dead = true;
     cancelAnimationFrame(this.raf);
     this.disposeExtras();
