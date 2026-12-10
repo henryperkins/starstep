@@ -24,7 +24,7 @@ const summary = {
   sha, node: process.version, npm: execFileSync(npm, ["-v"], { encoding: "utf8", shell: process.platform === "win32" }).trim(),
   os: [platform(), release(), arch()].join(" "), startedAt: new Date().toISOString(),
   environment: "isolated local checkout; no database URL; auth disabled; browser extension disabled only for interaction smoke",
-  checks: [], physicalDevices: "not exercised", legalAllCrests: "requires separate replay and device evidence"
+  checks: [], physicalDevices: "not exercised", legalAllCrests: "two of eight have candidate replay fixtures; full legal acquisition and device acceptance are separate gates"
 };
 function record() {
   writeFileSync(resolve(dir, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
@@ -62,6 +62,8 @@ run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--pro
 summary.checkoutUnchanged = !git("status", "--porcelain", "--untracked-files=all") && git("rev-parse", "HEAD") === sha;
 summary.finishedAt = new Date().toISOString();
 summary.passed = summary.checkoutUnchanged && summary.checks.every((check) => check.status === "pass");
+summary.milestoneM0 = summary.passed ? "local automated checks passed; review artifacts before sign-off" : "blocked or failed";
+summary.milestoneM1 = "not accepted; all eight legal routes, real-device testing and soak evidence required";
 record();
 console.log("Evidence: " + dir);
 process.exitCode = summary.passed ? 0 : 1;
