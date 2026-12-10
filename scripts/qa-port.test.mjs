@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import test from "node:test";
-import { assertPortFree, candidateMatches, QA_DEV_PORT, QA_ID_PATH, QA_PREVIEW_PORT, qaPort } from "./qa-port.mjs";
+import {
+  assertPortFree,
+  candidateMatches,
+  QA_DEV_PORT,
+  QA_ID_PATH,
+  QA_PREVIEW_PORT,
+  qaPort,
+  qaServerCommand,
+  stopProcessTree,
+} from "./qa-port.mjs";
 
 test("QA ports stay off the live preview", () => {
   assert.equal(qaPort("dev"), QA_DEV_PORT);
@@ -29,4 +39,69 @@ test("a free port can be claimed and the identity must match exactly", async () 
   assert.equal(candidateMatches("abc", "abc"), true);
   assert.equal(candidateMatches("foreign preview", "abc"), false);
   assert.equal(candidateMatches("abc\n", "abc"), false);
+});
+
+test("qaServerCommand launches with-app-env via node without shell for dev and production", () => {
+  const dev = qaServerCommand("dev", QA_DEV_PORT);
+  assert.equal(dev.command, process.execPath);
+  assert.deepEqual(dev.args, [
+    "scripts/with-app-env.mjs",
+    "vite",
+    "dev",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    String(QA_DEV_PORT),
+    "--strictPort",
+  ]);
+  const prod = qaServerCommand("production", QA_PREVIEW_PORT);
+  assert.equal(prod.command, process.execPath);
+  assert.deepEqual(prod.args, [
+    "scripts/with-app-env.mjs",
+    "vite",
+    "preview",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    String(QA_PREVIEW_PORT),
+    "--strictPort",
+  ]);
+});
+
+test("stopProcessTree terminates a parent and child server tree and frees the QA port", async () => {
+  const childScript = `
+    const http = require("node:http");
+    const s = http.createServer((_req, res) => res.end("child"));
+    s.listen(${QA_PREVIEW_PORT}, "127.0.0.1", () => process.stdout.write("READY\\n"));
+    setInterval(() => {}, 1000);
+  `;
+  const parentScript = `
+    const { spawn } = require("node:child_process");
+    const c = spawn(process.execPath, ["-e", ${JSON.stringify(childScript)}], { stdio: ["ignore", "pipe", "inherit"] });
+    c.stdout.pipe(process.stdout);
+    setInterval(() => {}, 1000);
+  `;
+  const parent = spawn(process.execPath, ["-e", parentScript], {
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: process.platform !== "win32",
+  });
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("child server did not become ready")), 10000);
+      parent.stdout.on("data", (chunk) => {
+        if (String(chunk).includes("READY")) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+      parent.once("exit", (code) => {
+        clearTimeout(timer);
+        reject(new Error("parent exited early with " + code));
+      });
+    });
+    await assert.rejects(() => assertPortFree(QA_PREVIEW_PORT), /already occupied/);
+  } finally {
+    await stopProcessTree(parent);
+  }
+  await assertPortFree(QA_PREVIEW_PORT);
 });

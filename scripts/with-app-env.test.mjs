@@ -11,6 +11,7 @@ import {
   parseAppEnv,
   projectRoot,
   readAppEnv,
+  resolveSpawnCommand,
 } from "./with-app-env.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -125,4 +126,18 @@ test("the CLI still runs when invoked through a symlinked path", async () => {
     PRINT_FLAG,
   ]);
   assert.equal(stdout, "false");
+});
+
+test("resolveSpawnCommand resolves local JS bin on win32 without shell and preserves POSIX", () => {
+  const win = resolveSpawnCommand("vite", ["--version"], projectRoot(), "win32");
+  assert.equal(win.command, process.execPath);
+  assert.match(win.args[0], /node_modules[\\/]+vite[\\/]+bin[\\/]+vite\.js$/);
+  assert.equal(win.args[1], "--version");
+  const posix = resolveSpawnCommand("vite", ["--version"], projectRoot(), "linux");
+  assert.deepEqual(posix, { command: "vite", args: ["--version"] });
+});
+
+test("the wrapped CLI executes a local node_modules bin (vite --version) directly", async () => {
+  const { stdout } = await execFileAsync(process.execPath, [WRAPPER, "vite", "--version"]);
+  assert.match(stdout, /vite\//i);
 });

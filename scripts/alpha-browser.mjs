@@ -4,7 +4,14 @@ import { randomBytes } from "node:crypto";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 import { runM1BrowserChecks } from "./alpha-m1-checks.mjs";
-import { assertPortFree, candidateMatches, QA_ID_PATH, qaPort } from "./qa-port.mjs";
+import {
+  assertPortFree,
+  candidateMatches,
+  QA_ID_PATH,
+  qaPort,
+  qaServerCommand,
+  stopProcessTree,
+} from "./qa-port.mjs";
 
 const mode = process.argv.includes("--production") ? "production" : "dev";
 const dir = process.env.STARSTEP_QA_DIR || "artifacts/game-qa";
@@ -15,15 +22,12 @@ const port = Number(process.env.STARSTEP_QA_PORT || qaPort(mode));
 const origin = `http://127.0.0.1:${port}`;
 const candidateId = randomBytes(16).toString("hex");
 await assertPortFree(port);
-const server = spawn(
-  "npm",
-  ["run", mode === "production" ? "preview" : "dev", "--", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
-  {
-    stdio: ["ignore", "pipe", "pipe"],
-    detached: process.platform !== "win32",
-    env: { ...process.env, STARSTEP_QA_ID: candidateId },
-  },
-);
+const launch = qaServerCommand(mode, port);
+const server = spawn(launch.command, launch.args, {
+  stdio: ["ignore", "pipe", "pipe"],
+  detached: process.platform !== "win32",
+  env: { ...process.env, STARSTEP_QA_ID: candidateId },
+});
 const log = createWriteStream(dir + "/" + mode + "-server.log");
 server.stdout.pipe(log, { end: false });
 server.stderr.pipe(log, { end: false });
@@ -107,9 +111,6 @@ try {
   }
 } finally {
   await browser?.close();
-  if (server.pid) {
-    try { process.kill(process.platform === "win32" ? server.pid : -server.pid, "SIGTERM"); }
-    catch { /* Server may have exited already. */ }
-  }
+  await stopProcessTree(server);
   log.end();
 }

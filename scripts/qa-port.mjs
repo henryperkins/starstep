@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 
 export const QA_DEV_PORT = 8090;
@@ -6,6 +7,57 @@ export const QA_ID_PATH = "/__starstep-qa-id";
 
 export function qaPort(mode) {
   return mode === "production" ? QA_PREVIEW_PORT : QA_DEV_PORT;
+}
+
+export function qaServerCommand(mode, port) {
+  return {
+    command: process.execPath,
+    args: [
+      "scripts/with-app-env.mjs",
+      "vite",
+      mode === "production" ? "preview" : "dev",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--strictPort",
+    ],
+  };
+}
+
+/** Terminate a spawned server and all descendant processes across Windows and POSIX. */
+export async function stopProcessTree(child) {
+  if (!child?.pid) return;
+  const exited =
+    child.exitCode !== null || child.signalCode !== null
+      ? Promise.resolve()
+      : new Promise((resolve) => child.once("exit", () => resolve()));
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+  } else {
+    try {
+      process.kill(-child.pid, "SIGTERM");
+    } catch {
+      try {
+        process.kill(child.pid, "SIGTERM");
+      } catch {
+        /* Server may have exited already. */
+      }
+    }
+  }
+  await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
+  if (child.exitCode === null && child.signalCode === null && process.platform !== "win32") {
+    try {
+      process.kill(-child.pid, "SIGKILL");
+    } catch {
+      try {
+        process.kill(child.pid, "SIGKILL");
+      } catch {
+        /* Already exited. */
+      }
+    }
+    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  }
 }
 
 /** Bind and release. An existing listener is another program, not this candidate. */

@@ -20,9 +20,9 @@
  * `process.env`, which is why the merge has to happen before Vite starts.
  */
 import { spawn } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { constants as osConstants } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const APP_ENV_REL_PATH = ".grok/app-env.json";
@@ -104,6 +104,32 @@ export function isMainModule(moduleUrl) {
   }
 }
 
+export function resolveSpawnCommand(
+  command,
+  args,
+  root = projectRoot(),
+  currentPlatform = process.platform,
+) {
+  if (currentPlatform !== "win32") return { command, args };
+  if (/[\\/]/.test(command) || /\.(exe|cmd|bat|com)$/i.test(command)) return { command, args };
+  try {
+    const pkgDir = join(root, "node_modules", command);
+    const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+    const relBin = typeof pkg?.bin === "string" ? pkg.bin : pkg?.bin?.[command];
+    if (typeof relBin === "string") {
+      const binPath = resolve(pkgDir, relBin);
+      if (existsSync(binPath)) return { command: process.execPath, args: [binPath, ...args] };
+    }
+  } catch {
+    // Fall through to .cmd shim or direct executable.
+  }
+  const cmdShim = join(root, "node_modules", ".bin", `${command}.cmd`);
+  if (existsSync(cmdShim)) {
+    return { command: process.env.ComSpec || "cmd.exe", args: ["/d", "/s", "/c", cmdShim, ...args] };
+  }
+  return { command, args };
+}
+
 function main(argv) {
   const [command, ...args] = argv;
   if (!command) {
@@ -111,7 +137,8 @@ function main(argv) {
     process.exit(2);
   }
   const env = mergeAppEnv(readAppEnv(projectRoot()), process.env);
-  const child = spawn(command, args, { stdio: "inherit", env });
+  const spec = resolveSpawnCommand(command, args);
+  const child = spawn(spec.command, spec.args, { stdio: "inherit", env });
   // The dev server is long-running and is stopped by signalling this wrapper.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
     process.on(signal, () => child.kill(signal));
