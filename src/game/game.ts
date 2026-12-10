@@ -100,6 +100,7 @@ export class Game {
         ...report,
       };
     };
+    let qaPanel: HTMLDivElement | null = null;
     if (qaEnabled) {
       window.__starstepQA = {
         status: () => ({ recording: recorder?.status() ?? null, tracing: trace !== null, ticks }),
@@ -107,6 +108,32 @@ export class Game {
         downloadRecording: () => downloadJson("starstep-replay-v2.json", finishRecording()),
         downloadTrace: () => downloadJson("starstep-session.json", stopTrace()),
       };
+      if (query.get("panel") === "1") {
+        qaPanel = document.createElement("div");
+        qaPanel.setAttribute("aria-label", "Local game QA tools");
+        qaPanel.style.cssText = "position:fixed;top:50%;right:0;z-index:10000;display:flex;flex-direction:column;gap:4px;padding:4px;background:#182629;color:#fff;border-radius:5px;font:12px system-ui";
+        const note = document.createElement("span");
+        note.setAttribute("role", "status");
+        note.textContent = "QA";
+        const action = (label: string, run: () => void) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.style.cssText = "min-height:32px;padding:4px 6px;border:1px solid #aac4bb;border-radius:3px;background:#263c36;color:white";
+          button.addEventListener("click", () => {
+            try { run(); note.textContent = "QA · OK"; }
+            catch (err) { note.textContent = String(err); }
+            button.blur();
+          });
+          qaPanel?.append(button);
+        };
+        qaPanel.append(note);
+        if (recorder) action("Save replay", () => downloadJson("starstep-replay-v2.json", finishRecording()));
+        action("Start metrics", () => startTrace(false));
+        action("Start route", () => startTrace(true));
+        action("Save trace", () => downloadJson("starstep-session.json", stopTrace()));
+        document.body.append(qaPanel);
+      }
     }
 
     const cancelContext = () => {
@@ -288,6 +315,7 @@ export class Game {
       canvas.removeEventListener("contextmenu", onContextMenu);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      qaPanel?.remove();
       if (window.__starstepQA) delete window.__starstepQA;
       if (window.__starstepFrames) delete window.__starstepFrames;
       if (window.__starstepRender) delete window.__starstepRender;

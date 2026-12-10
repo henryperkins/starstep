@@ -116,7 +116,8 @@ export function createSessionDiagnostics(captureRoute = false, frameLimit = MAX_
       // One sample at start, on course/mode change, and every 120 rendered frames.
       const last = resources.at(-1);
       if (!last || last.course !== sample.course || last.mode !== sample.mode || seenFrames - last.frame >= 120) {
-        resources.push({ frame: seenFrames, ...sampleResources() });
+        if (resources.length < 10_000) resources.push({ frame: seenFrames, ...sampleResources() });
+        else truncated = true;
       }
     },
     report() {

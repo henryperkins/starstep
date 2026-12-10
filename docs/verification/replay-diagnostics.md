@@ -1,0 +1,48 @@
+# Local replay and session diagnostics
+
+**Development-only, local, no hosted CI.** This tooling is based on the existing 60 Hz simulation and original V1 replay catalog. It adds a V2 resolved-input recording, not a new engine, playback UI, or physics change.
+
+## Record a route on a real device
+
+Use an isolated development checkout and disposable browser profile (never a live preview, personal save, or credentials). Pin the checkout to a clean SHA. Set `VITE_STARSTEP_REVISION` to its full Git SHA before starting Vite if you want the exported recording to carry that revision; the CLI also prints its own actual Git SHA and cleanliness. Follow the existing QA/auth-off environment setup, using a free dedicated port. On desktop or a trusted LAN test device, open:
+
+`/?diag=1&record=1&panel=1`
+
+Record from title; play normally using keyboard/mouse, controller or touch. The small optional QA panel saves the recording as JSON. You can omit `panel=1` and use the console:
+
+```js
+window.__starstepQA.status()
+window.__starstepQA.downloadRecording()
+```
+
+Export stops the recording. To make another, reload from title using the intended test save. The recorder does not clear or seed the browser's save. For fresh-save acceptance, explicitly start in a fresh disposable profile. Do not use debug key/steer/forced-pad injection: any observed debug injection invalidates the recording. V2 records effective controls (including ordered jump edges, look, analog movement, first-tick flag), accepted UI commands, content fingerprint and per-event state checksums. It does not record raw OS events or unsampled pad taps, identities, credentials, or arbitrary browser storage. Edited files are not tamper-proof. The report is simulation evidence, not an independent attestation of physical input. Record tester/device and screenshots separately.
+
+```sh
+npm run replay:check -- path/to/starstep-replay-v2.json
+npm run replay:inspect -- path/to/starstep-replay-v2.json --out artifacts/game-qa/route-inspection.json
+npm run replay:inspect
+```
+
+The checker validates the recording and runs it twice in isolated memory-backed saves. It fails on different content/tuning, illegal commands, malformed input, first checksum drift, terminal mismatch or durable reload mismatch. It never mutates a browser save. The inspector defaults to the built-in V1 all-eight route; it reports mode/course transitions, crest and red counts, health, action, supports, walls, checkpoints, save warning changes and body/solid overlap episodes above 0.05 world units. Its thresholds are diagnostic, not automatic bug classification. A still-active overlap at export is explicitly reported. Save and compare outputs for geometry revisions; never weaken assertions or rewrite expected traces merely to pass.
+
+Checksums round floating state at 1e-8 and detect divergence rather than certify authenticity; exact cross-platform math parity remains an evidence requirement. A content fingerprint is not a substitute for the source SHA. V2 is a versioned tool format, not a save migration or a contract for future physics changes. Old V1 fixtures remain intact.
+
+## Collect M1 soak and frame evidence
+
+Open a clean dev page with `?diag=1&panel=1` (do not use `record=1` when benchmarking). Start metrics after warmup, or use:
+
+```js
+window.__starstepQA.startTrace(false) // metrics-only
+window.__starstepQA.startTrace(true)  // richer route trace; adds overhead
+window.__starstepQA.downloadTrace()
+```
+
+Use only one active trace. Record a 30-minute representative traversal session. Run the separate 20-transition/5-remount lifecycle scenarios and retain their evidence; a reload ends the in-memory trace. Save each session before navigation/reload. The trace contains raw RAF intervals, executed tick count, discarded simulation time, CPU wall durations around input/simulation and render submission, p50/p95/p99/max by play/course, resource counts and sampled camera matrices/landing state, plus visibility/blur/resize/context-loss events. Do not call CPU submission duration GPU execution time. First frame may include a partial interval preceding trace start; interruptions are explicitly marked and hidden-frame time is not included in observed frame sums. Use wallElapsedMs and session records for soak duration. Resource samples are periodic (120 frames and course/mode changes), not a continuous memory profiler. Compare like-for-like scene states; counts alone do not prove a memory leak or lack of one.
+
+Frame, recording and trace limits are bounded; overflow is visible and truncated evidence cannot be accepted as a complete run. Recording cap is 120,000 events; metrics cap 300,000 frames, roughly 41 minutes at 120 fps. Actual duration depends on frame rate. Use multiple named captures for longer or higher-refresh sessions. Profiling overhead must be reported; use metrics-only plus browser performance traces for hardware budgets. UA, viewport and GPU renderer are local metadata; attach actual device model, OS/browser version and controller model manually. Software WebGL, browser emulation and headless replay are not physical-device acceptance.
+
+## Integration and acceptance
+
+`npm run test:game` includes replay-recording regression tests. The normal dev smoke captures real browser events, writes V2 and session artifacts, and runs the offline verifier on each viewport. Production smoke deliberately requests `?diag=1&record=1` and checks that the QA surface is absent. All prior local `verify:m1` steps still apply. There are no GitHub Actions.
+
+Future course authoring: use the route report to locate failure ticks and support/wall identities (course-local indices, not stable asset IDs). Add legal input replays from an empty or explicitly seeded save, assert actual crest acquisition, red count, gate access and reload, and keep focused geometry fixtures distinct from full legal routes. A successful recorded route does not prove all possible paths or mastery/checkpoint policies.

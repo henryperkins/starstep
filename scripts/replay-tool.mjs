@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// Offline only. All save writes use process-local memory, never a browser profile.
+import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
+import { checkRecording, contentFingerprint, MAX_RECORD_BYTES, replayDigest } from "../src/game/replay-recording.ts";
+import { createRouteTrace } from "../src/game/session-diagnostics.ts";
+import { runReplay, checkReplay } from "../src/game/diagnostics.ts";
+import { emberRoute } from "../src/game/ember-route.ts";
+
+const memory = new Map();
+Object.assign(globalThis, {
+  window: { addEventListener() {}, removeEventListener() {} },
+  document: { addEventListener() {}, removeEventListener() {} },
+  localStorage: {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: (key) => memory.delete(key),
+  },
+});
+const [command, ...args] = process.argv.slice(2);
+function provenance() {
+  try {
+    return {
+      revision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+      clean: !execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], { encoding: "utf8" }).trim(),
+      node: process.version,
+      content: contentFingerprint(),
+    };
+  } catch {
+    return { revision: null, clean: null, node: process.version, content: contentFingerprint() };
+  }
+}
+function input(path) {
+  if (!path) throw new Error("Provide a version-2 recording JSON path");
+  if (statSync(path).size > MAX_RECORD_BYTES) throw new Error("Recording exceeds byte limit");
+  return JSON.parse(readFileSync(path, "utf8"));
+}
+try {
+  if (!["check", "inspect"].includes(command)) throw new Error("Usage: replay-tool.mjs check <recording.json> | inspect [recording.json] [--out <new-file.json>]");
+  let file = null, out = null;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--out") {
+      if (!args[i + 1] || out !== null) throw new Error("Invalid --out argument");
+      out = args[++i];
+    } else if (args[i].startsWith("-") || file !== null) throw new Error("Unexpected argument: " + args[i]);
+    else file = args[i];
+  }
+  const trace = command === "inspect" ? createRouteTrace() : null;
+  let result, format;
+  if (!file && command === "inspect") {
+    format = "built-in version-1 eight-crest campaign";
+    result = checkReplay(emberRoute);
+    if (result.ok) runReplay(emberRoute, (_snapshot, tick, sim) => trace.observe(sim, tick));
+  } else {
+    const recording = input(file);
+    format = "version-2 resolved-input recording";
+    result = checkRecording(recording, trace ? (sim, tick) => trace.observe(sim, tick) : undefined);
+    // Independently repeat the complete run; no shared browser or save state.
+    if (result.ok) {
+      const second = checkRecording(recording);
+      if (!second.ok || replayDigest(second.snapshot) !== replayDigest(result.snapshot)) {
+        result = { ok: false, reason: "second isolated execution diverged", first: result, second };
+      }
+    }
+  }
+  const report = {
+    format, provenance: provenance(), inputFile: file ? resolve(file) : null,
+    result, route: trace?.report() ?? null,
+    evidenceBoundary: "Deterministic simulation verification only; not physical input, rendered camera, hardware performance or source-authenticity proof.",
+  };
+  const json = JSON.stringify(report, null, 2) + "\n";
+  if (out) writeFileSync(out, json, { flag: "wx" });
+  console.log(json);
+  process.exitCode = result.ok && !report.route?.truncated ? 0 : 1;
+} catch (error) {
+  console.error(String(error));
+  process.exitCode = 1;
+}

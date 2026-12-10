@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { createWriteStream, mkdirSync } from "node:fs";
+import { createWriteStream, mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { runM1BrowserChecks } from "./alpha-m1-checks.mjs";
 import {
@@ -81,6 +81,10 @@ try {
       if (mode === "production") {
         assert.equal(await page.evaluate(() => "setKeys" in window.__controlsTest || "setSteer" in window.__controlsTest || "__starstepFrames" in window || "__starstepQA" in window), false);
       }
+      if (mode === "dev") {
+        assert.ok(await page.evaluate(() => window.__starstepQA?.status().recording !== null && Boolean(window.__starstepQA)));
+        await page.evaluate(() => window.__starstepQA.startTrace(true));
+      }
       await page.screenshot({ path: dir + "/" + mode + "-" + name + "-title.png", timeout: 90000 });
       await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 90000 });
       await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "play", undefined, { timeout: 90000 });
@@ -100,6 +104,24 @@ try {
       await page.getByRole("button", { name: "Resume", exact: true }).click();
       await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "play");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+      if (mode === "dev") {
+        const { recording, trace } = await page.evaluate(() => ({
+          recording: window.__starstepQA.finishRecording(),
+          trace: window.__starstepQA.stopTrace(),
+        }));
+        assert.equal(recording.invalidReason, null);
+        assert.ok(recording.events.some((e) => e.kind === "command" && e.command === "start"));
+        assert.ok(trace.frames.length > 0 && trace.resources.length > 0);
+        const file = dir + "/dev-" + name + "-replay-v2.json";
+        writeFileSync(file, JSON.stringify(recording) + "\n");
+        writeFileSync(dir + "/dev-" + name + "-session.json", JSON.stringify(trace) + "\n");
+        const verified = spawnSync(process.execPath, [
+          "--experimental-strip-types", "--import", "./scripts/game-test-register.mjs",
+          "scripts/replay-tool.mjs", "check", file,
+        ], { encoding: "utf8", timeout: 90000 });
+        writeFileSync(dir + "/dev-" + name + "-replay-check.log", verified.stdout + verified.stderr);
+        assert.equal(verified.status, 0, "live recording failed offline verification: " + verified.stdout + verified.stderr);
+      }
       assert.deepEqual(errors, [], name + ": browser errors");
       console.log(JSON.stringify({ mode, viewport: name, passed: true, movement: !touch, softwareWebGL: true }));
     } catch (error) {

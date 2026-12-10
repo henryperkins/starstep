@@ -15,3 +15,7 @@ This gate does not establish physical-device performance, real-controller behavi
 ### Additional alpha acceptance
 
 Run `npm run verify:m1` in the same isolated, clean checkout to include the full eight-crest replay and additional browser checks (storage denial/retry, emulated multi-touch/controller, WebGL context recovery, renderer transitions and remounts). Retain `m1-browser-summary.json`, `m1-resource-lifecycle.json` and screenshots with the other SHA-pinned logs. Emulated controls and software WebGL do not satisfy the real-device matrix. See `docs/verification/m1-device-matrix.md` for the physical acceptance record.
+
+### Local replay authoring and diagnostics
+
+See [Replay and session diagnostics](docs/verification/replay-diagnostics.md) for opt-in live capture, offline verification, route inspection and hardware soak measurements.

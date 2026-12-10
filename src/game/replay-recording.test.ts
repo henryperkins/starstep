@@ -1,0 +1,175 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Input, setTouchButton, setTouchMove, releaseTouch } from "@/game/input";
+import { Sim } from "@/game/sim";
+import { emberRoute } from "@/game/ember-route";
+import { applyRecordedCommand, captureTick, checkRecording, createRecorder, contentFingerprint, validateRecording, type Recording } from "@/game/replay-recording";
+import { createRouteTrace, createSessionDiagnostics } from "@/game/session-diagnostics";
+import { SAVE_KEY } from "@/game/save";
+
+Object.assign(globalThis, {
+  window: { addEventListener() {}, removeEventListener() {} },
+  document: { addEventListener() {}, removeEventListener() {} },
+});
+function fixture(limit?: number) {
+  const memory = new Map<string, string>();
+  const storage = () => ({
+    getItem: (key: string) => memory.get(key) ?? null,
+    setItem: (key: string, raw: string) => { memory.set(key, raw); },
+  });
+  const sim = new Sim(storage);
+  const input = new Input();
+  const recorder = createRecorder(sim, storage, null, limit);
+  const step = (first = true) => {
+    const captured = captureTick(input, first);
+    sim.step(1 / 60, first, input);
+    recorder.tick(captured);
+    input.clearEdges();
+  };
+  const command = (name: Parameters<typeof applyRecordedCommand>[1]) => {
+    assert.equal(applyRecordedCommand(sim, name), true);
+    input.cancelAll();
+    recorder.command(name);
+  };
+  return { sim, input, recorder, storage, memory, step, command, dispose() { input.dispose(); releaseTouch(); } };
+}
+
+function sampleRecording() {
+  const f = fixture();
+  try {
+    f.input.beginFrame();
+    f.step();
+    f.command("start");
+    // A touch tap entirely between polls must retain ordered press/release.
+    setTouchMove(.3, .8);
+    setTouchButton("jump", true);
+    setTouchButton("jump", false);
+    f.input.setLooking(true);
+    f.input.addLook(34, -8);
+    f.input.beginFrame();
+    const captured = captureTick(f.input, true);
+    assert.deepEqual(captured.actions.jumpSeq, [true, false]);
+    assert.deepEqual(f.input.peekLook(), { x: 34, y: -8 });
+    f.step();
+    f.step(false);
+    f.input.setLooking(false);
+    setTouchMove(0, 0);
+    f.input.beginFrame();
+    f.step();
+    f.command("pause");
+    f.command("toggleMute");
+    f.command("resume");
+    for (let n = 0; n < 60; n++) { f.input.beginFrame(); f.step(); }
+    const result = f.recorder.finish();
+    assert.equal(result.invalidReason, null);
+    return result;
+  } finally { f.dispose(); }
+}
+
+test("resolved touch, look, first-tick cadence and ordered commands round-trip without global save writes", () => {
+  const recording = sampleRecording();
+  const result = checkRecording(recording);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.deepEqual(checkRecording(recording), result);
+  assert.equal(recording.content, contentFingerprint());
+  if (result.ok) assert.equal(result.saved?.muted, true);
+});
+
+test("first altered effective input is identified at the exact event", () => {
+  const recording = sampleRecording();
+  const index = recording.events.findIndex((e) => e.kind === "tick" && e.input.actions.moveY > .1);
+  const event = recording.events[index];
+  assert.ok(event && event.kind === "tick");
+  event.input.actions.moveY = -.8;
+  const result = checkRecording(recording);
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.event, index + 1);
+});
+
+test("reject incompatible content, invalid command, extra mutation fields and invalid recordings", () => {
+  const recording = sampleRecording();
+  const wrong = structuredClone(recording);
+  wrong.content = "00000000";
+  assert.equal(checkRecording(wrong).ok, false);
+  const illegal = structuredClone(recording);
+  illegal.events.unshift({ kind: "command", command: "hub", after: recording.initial });
+  const result = checkRecording(illegal);
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.match(result.reason, /command not allowed/);
+  const mutation = structuredClone(recording);
+  Object.assign(mutation.events[0], { teleport: [0, 9, 0] });
+  assert.throws(() => validateRecording(mutation), /field/);
+  const invalid = { ...recording, invalidReason: "debug input injection used" };
+  assert.equal(checkRecording(invalid).ok, false);
+});
+
+test("recording overflow fails closed and injection flag is sticky", () => {
+  const f = fixture(1);
+  try {
+    f.input.beginFrame(); f.step(); f.step();
+    assert.match(f.recorder.finish().invalidReason ?? "", /limit/);
+    f.input.setOverride(["Space"]);
+    f.input.cancelAll();
+    assert.equal(f.input.debugInjected, true);
+  } finally { f.dispose(); }
+});
+
+test("external save changes prevent a recording from being accepted", () => {
+  const f = fixture();
+  try {
+    f.input.beginFrame(); f.step();
+    f.memory.set(SAVE_KEY, JSON.stringify({ v: 1, stars: ["keep-roof"], muted: false }));
+    assert.match(f.recorder.finish().invalidReason ?? "", /saved progress differs/);
+  } finally { f.dispose(); }
+});
+
+test("v2 round-trip of existing legal eight-crest fixture preserves all acquisitions and final save", () => {
+  const f = fixture();
+  const trace = createRouteTrace();
+  try {
+    let tick = 0;
+    // Test fixture, not evidence of live human input: the actual historical
+    // keyboard replay enters the same physical-key binding path.
+    for (const input of emberRoute.tickInputs) {
+      if (input.menu) f.command(input.menu);
+      const before = f.sim.mode, course = f.sim.level.id;
+      f.input.applyReplayKeys(input.keys);
+      f.input.beginFrame();
+      f.step();
+      if (before !== f.sim.mode || course !== f.sim.level.id) f.input.cancelAll();
+      trace.observe(f.sim, ++tick);
+    }
+    const record: Recording = f.recorder.finish();
+    assert.equal(record.invalidReason, null);
+    const result = checkRecording(record);
+    assert.equal(result.ok, true, JSON.stringify(result));
+    if (result.ok) {
+      assert.equal(result.ticks, 5460);
+      assert.equal(result.snapshot.found.length, 8);
+      assert.equal(result.saved?.stars.length, 8);
+    }
+    const report = trace.report();
+    assert.equal(report.events.filter((e) => e.kind === "crest").length, 8);
+    assert.equal(report.overlapEpisodes.length, 13);
+    assert.equal(report.truncated, false);
+  } finally { f.dispose(); }
+});
+
+test("session reports per-course raw p95/p99, discarded time, resource plateau samples and overflow", () => {
+  const trace = createSessionDiagnostics(false, 3);
+  for (let n = 1; n <= 4; n++) {
+    const course = n < 3 ? "keep" : "meadow";
+    trace.frame({ tick: n, course, mode: "play", rawMs: n * 10, simulatedTicks: 1, discardedMs: n === 2 ? 5 : 0, simCpuMs: 2, renderCpuMs: 3 },
+      () => ({ tick: n, course, mode: "play", counts: { calls: 3, triangles: 9, geometries: 4, textures: 2 } }));
+  }
+  trace.interrupt("hidden", 3);
+  const report = trace.report();
+  assert.equal(report.rawFrameMs?.p95, 30);
+  assert.equal(report.rawFrameMs?.p99, 30);
+  assert.equal(report.discardedSimulationMs, 5);
+  assert.equal(report.courses.length, 2);
+  assert.equal(report.resources.length, 2);
+  assert.equal(report.interruptions.length, 1);
+  assert.equal(report.droppedFrames, 1);
+  assert.equal(report.truncated, true);
+});

@@ -122,10 +122,14 @@ export function createRecorder(sim: Sim, storage: () => StoragePort | undefined,
     active: () => !sealed && !invalidReason,
     status: () => ({ events: events.length, invalidReason, sealed: sealed !== null }),
     tick(input: RecordedInput) {
-      if (!sealed && !invalidReason) add({ kind: "tick", input, after: stateHash(sim) });
+      if (!sealed && !invalidReason) {
+        try { add({ kind: "tick", input, after: stateHash(sim) }); } catch (err) { invalidate(String(err)); }
+      }
     },
     command(command: ReplayCommand) {
-      if (!sealed && !invalidReason) add({ kind: "command", command, after: stateHash(sim) });
+      if (!sealed && !invalidReason) {
+        try { add({ kind: "command", command, after: stateHash(sim) }); } catch (err) { invalidate(String(err)); }
+      }
     },
     finish(): Recording {
       if (sealed) return structuredClone(sealed);
@@ -137,7 +141,9 @@ export function createRecorder(sim: Sim, storage: () => StoragePort | undefined,
         if (JSON.stringify(effective) !== JSON.stringify(expectedSave)) invalidate("saved progress differs from simulation (external write or failed persistence)");
       } catch (err) { invalidate(String(err)); }
       if (!events.some((event) => event.kind === "tick")) invalidate("recording contains no simulation ticks");
-      if (events.at(-1)?.after !== stateHash(sim)) invalidate("unrecorded state change before export");
+      try {
+        if (events.at(-1)?.after !== stateHash(sim)) invalidate("unrecorded state change before export");
+      } catch (err) { invalidate(String(err)); }
       sealed = {
         manifestVersion: 2, tickHz: 60, content, sourceRevision, startSave, initial,
         events: [...events], expected: sim.snapshot(), saved, invalidReason,
