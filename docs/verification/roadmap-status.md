@@ -1,21 +1,23 @@
 # M0 / M1 acceptance ledger — December 10, 2026
 
-Baseline: main at `3509f50c7895104df0af33cb49b5bea67347446b`. Candidate implementation through `3ca3bef729d3bc5b511ac477b1a2204da844d413`. This branch is for review only; not merged or deployed.
+Baseline: main at `3509f50c7895104df0af33cb49b5bea67347446b`. Automated checks passed on `bf9f7243f35cdf59c249561398bc8016befdaef8`. This branch is not merged.
 
 ## Execution constraint
 
-GitHub Actions is excluded by explicit user direction. The candidate removes the existing game workflow and adds a local verification runner. No hosted runner is required by this branch. The default branch was not changed. A workflow run attempted before this constraint returned startup_failure and is not evidence of any passing check.
+GitHub Actions is excluded. No hosted runner is required. The default branch was not changed.
 
-A local clone in the current execution environment failed because github.com could not resolve. npm registry access and project dependencies were unavailable. Authenticated repository reads/writes were possible. No complete native checkout, npm ci, npm test, lint, typecheck, build, or browser/device acceptance run was completed here. Source-adapted tests are not substitutes for those commands.
+`npm run verify:alpha` on a clean checkout of `bf9f7243f35cdf59c249561398bc8016befdaef8` passed: install, typecheck, lint, the full test suite, the game gate, production build, and dev plus production browser smoke. Node v22.23.3, npm 10.9.9, Linux x64. The checkout was unchanged at the end. The first run, on `280491f`, failed because the runner forced `VITE_AUTH_ENABLED=false` into unit tests and a clean checkout did not contain the auth-off config or the platform docs those tests pin. That is fixed in `bf9f724`. The PWA fixture no longer inherits the live share card; the real project root still asserts `og:title` `STARSTEP`.
+
+Browser smoke covered desktop, portrait, and landscape. Desktop pressed Start, moved with W, paused, and resumed. Touch viewports used the same buttons and did not drive the keyboard. Software WebGL only. No physical device was used.
 
 ## Changes and evidence
 
 | Package | Implementation in candidate | Verification | Remaining acceptance |
 |---|---|---|---|
-| Z1 | Local runner checks clean SHA, installs dependencies, records full tests, lint, typecheck, isolated build, dev/production browser captures | Source review; not run in native project | Execute locally, inspect all outputs and screenshots |
-| Z2 | Read-only diagnostics, full local gate, legal physical-input replay, guarded pause-menu actions | Adapted source replay repeated exactly | Native test run, raw device/load/transition profiling |
-| A1 | Chronological keyboard/touch aggregation, consumed-hold cancellation, held pad suppression, repeat protection | 9 adapted checks passed; 4 failed on original source | Native suite, physical input, stall and context matrix |
-| A2 | Intentional controller activation, menu focus wrapping/trap, pointer owner handling, background pause, guarded menu commands | Adapted menu edge check passed; browser tests authored, not executed | Browser/device menu, multitouch and focus tests |
+| Z1 | Local runner checks clean SHA, installs dependencies, records full tests, lint, typecheck, isolated build, dev/production browser captures | `verify:alpha` passed on `bf9f724` | Human review of the retained screenshots. Not a device matrix |
+| Z2 | Read-only diagnostics, full local gate, legal physical-input replay, guarded pause-menu actions | Native `test:game` passed inside the same run. Production probe had no mutation methods | Raw device frame time and transition profiling |
+| A1 | Chronological keyboard/touch aggregation, consumed-hold cancellation, held pad suppression, repeat protection | Included in the passing game gate on `bf9f724`, including 30/60/120/144 Hz taps | Physical input, stall and focus matrix |
+| A2 | Intentional controller activation, menu focus wrapping/trap, pointer owner handling, background pause, guarded menu commands | Included in the passing game gate. Browser smoke paused and resumed with the on-screen button | Controller and touch menu traversal on a real device |
 | A3 | Existing physics and original levels preserved; prior targeted phase tests retained | Meadow routes exercised legal movement; no complete envelope/collision suite | Movement envelopes, wall/ledge/platform/coyote/buffer/recovery matrix |
 | A4 | Camera base/shake separation; conservative escape from overlapping target colliders | 2 adapted checks passed, including old inside-wall failure | Final rendered camera/near-plane tests and screenshots |
 | A5 | V1 repository, protects malformed/future payloads, retry, known unique crest filtering, read-back check | 8 adapted checks passed; original future-save overwrite reproduced | Native integration, real storage denial/reload and recovery tests |
@@ -45,4 +47,4 @@ The recorded route starts from an empty title save, enters Meadow twice through 
 4. Collect actual-device frame/load and lifecycle evidence; compare against approved GDD budgets. Record all P0/P1 defects, fixes and test results.
 5. Only mark M0 or M1 accepted when its complete roadmap gate has evidence. No M2 production work is authorized by this ledger.
 
-Status: **M0 implementation advanced, acceptance blocked. M1 partial, not accepted.** No new campaign content, art integration, engine migration, release or deployment.
+Status: **Automated M0 checks passed on `bf9f724`. That is not a device-matrix sign-off. M1 is not accepted.** Six crests still have no legal replay. No new campaign content, art integration, engine migration, release, or merge.
