@@ -65,7 +65,10 @@ if (m1) run("browser-m1", process.execPath, ["scripts/alpha-browser.mjs", "--m1-
 summary.checkoutUnchanged = !git("status", "--porcelain", "--untracked-files=all") && git("rev-parse", "HEAD") === sha;
 summary.finishedAt = new Date().toISOString();
 summary.passed = summary.checkoutUnchanged && summary.checks.every((check) => check.status === "pass");
-summary.milestoneM0 = summary.passed ? "local automated checks passed; review artifacts before sign-off" : "blocked or failed";
+const m0Checks = summary.checks.filter((check) => check.name !== "browser-m1");
+summary.milestoneM0 = summary.checkoutUnchanged && m0Checks.every((check) => check.status === "pass")
+  ? "local automated M0 checks passed; review artifacts before sign-off"
+  : "blocked or failed";
 summary.milestoneM1 = m1 && summary.passed
   ? "automated candidate checks passed; physical-device traversal, camera and long-soak evidence still required"
   : "not accepted; native M1 browser checks and physical-device evidence required";
