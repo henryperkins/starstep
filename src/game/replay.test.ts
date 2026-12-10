@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 import { alphaRoute } from "@/game/alpha-route";
 import { meadowRoute } from "@/game/meadow-route";
+import { ringRoute } from "@/game/ring-route";
 
 const memory = new Map<string, string>();
 Object.assign(globalThis, {
@@ -132,4 +133,11 @@ it("collects the roof and all three Meadow crests via legal inputs, returns and 
   const result = checkReplay(meadowRoute);
   assert.equal(result.ok, true, result.ok ? "" : result.reason);
   assert.deepEqual([...new Sim().found].sort(), ["keep-roof","meadow-reds","meadow-secret","meadow-summit"]);
+});
+
+
+it("collects 6 original crests through the real Ring Isles gate, returns and reloads", () => {
+  const result = checkReplay(ringRoute);
+  assert.equal(result.ok, true, result.ok ? "" : result.reason);
+  assert.deepEqual([...new Sim().found].sort(), ["clouds-far","clouds-reds","keep-roof","meadow-reds","meadow-secret","meadow-summit"]);
 });
