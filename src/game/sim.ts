@@ -9,7 +9,7 @@ import {
   type Level,
   type Solid,
 } from "@/game/levels";
-import type { Actions, Input, InputDevice } from "@/game/input";
+import type { Actions, TickSource, InputDevice } from "@/game/input";
 import { useHud } from "@/game/store";
 
 import { SaveRepository } from "@/game/save";
@@ -146,7 +146,7 @@ export class Sim {
   near: DoorDef | null = null;
   fx: Fx[] = [];
   private muted = false;
-  private saves = new SaveRepository(ALL_STARS.map((crest) => crest.id));
+  private saves: SaveRepository;
   private buffer = 0;
   private prevGrounded = false;
   /** False after a wall kick until Pip leaves that wall, so one wall cannot be climbed by mashing. */
@@ -182,7 +182,8 @@ export class Sim {
     coins: 0,
   };
 
-  constructor() {
+  constructor(storage?: ConstructorParameters<typeof SaveRepository>[1]) {
+    this.saves = new SaveRepository(ALL_STARS.map((crest) => crest.id), storage);
     const loaded = this.saves.load();
     this.found = new Set(loaded.save.stars);
     this.muted = loaded.save.muted;
@@ -237,6 +238,36 @@ export class Sim {
       support: p.support,
       /** Course-local solid index of the wall last touched, or -1. */
       wall: this.contactWall,
+    };
+  }
+
+  /** State influencing future gameplay, not the mutable render adapter.
+   * snapCam and fx are intentionally excluded: World consumes them.
+   * Serialization is immediate at the recorder boundary; do not retain references.
+   */
+  replayState() {
+    return {
+      snapshot: this.snapshot(),
+      player: this.player,
+      camYaw: this.camYaw,
+      moveYaw: this.moveYaw,
+      camPitch: this.camPitch,
+      camManual: this.camManual,
+      buffer: this.buffer,
+      prevGrounded: this.prevGrounded,
+      wallReady: this.wallReady,
+      wallLatch: this.wallLatch,
+      wallClear: this.wallClear,
+      crestHold: this.crestHold,
+      crestName: this.crestName,
+      redNeed: this.redNeed,
+      redAnnounced: this.redAnnounced,
+      promptDevice: this.promptDevice,
+      near: this.near?.course ?? null,
+      solids: this.solids.map((s) => [s.ox, s.oy, s.oz, s.px, s.py, s.pz]),
+      coins: this.coins.map((c) => [c.id, c.got, c.x, c.y, c.z]),
+      stars: this.stars.map((s) => [s.id, s.got]),
+      enemies: this.enemies.map((e) => [e.id, e.alive, e.deadT, e.x, e.y, e.z]),
     };
   }
 
@@ -387,7 +418,7 @@ export class Sim {
     this.pushHud(true);
   }
 
-  step(dt: number, first: boolean, input: Input) {
+  step(dt: number, first: boolean, input: TickSource) {
     this.promptDevice = input.device;
     if (this.mode === "play" || this.mode === "title") this.time += dt;
     this.shake *= Math.exp(-6 * dt);
@@ -463,7 +494,7 @@ export class Sim {
     this.colliders.length = this.solids.length;
   }
 
-  private stepPlay(dt: number, first: boolean, a: Actions, input: Input) {
+  private stepPlay(dt: number, first: boolean, a: Actions, input: TickSource) {
     const p = this.player;
     this.shiftPlatforms(dt);
     if (p.support >= 0) {

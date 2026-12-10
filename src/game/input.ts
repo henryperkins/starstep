@@ -44,6 +44,9 @@ export type Actions = {
   jumpSeq: boolean[];
 };
 
+/** Minimal simulation-facing input port; replay never injects a position or objective. */
+export type TickSource = Pick<Input, "device" | "sample" | "consumeLook" | "looking" | "stickLook">;
+
 type Hold = {
   jump: boolean;
   crouch: boolean;
@@ -149,6 +152,8 @@ function radial(x: number, y: number, dz = 0.18) {
 }
 
 export class Input {
+  /** Sticky for this instance: debug injection disqualifies a human-input recording. */
+  debugInjected = false;
   private keys = new Set<string>();
   private replayKeys = new Set<string>();
   private override: Set<string> | null = null;
@@ -214,6 +219,7 @@ export class Input {
   // The previous physical snapshot survives cancellation so a held key cannot
   // be re-pressed until the recording actually releases it.
   applyReplayKeys(codes: string[]) {
+    this.debugInjected = true;
     if (this.override) throw new Error("cannot mix legal replay with key overrides");
     const next = new Set(codes);
     for (const code of this.replayKeys) if (!next.has(code)) this.physicalKey(code, false);
@@ -267,16 +273,19 @@ export class Input {
   }
 
   setOverride(codes: string[]) {
+    this.debugInjected = true;
     this.override = new Set(codes);
     for (const name of EDGE_NAMES) this.agg[name].set("key", this.bindingDown(name, this.override));
   }
 
   setSteer(v: number) {
+    this.debugInjected = true;
     this.steerOn = true;
     this.steer = Math.max(-1, Math.min(1, v));
   }
 
   setForcedPad(jump: boolean | null) {
+    this.debugInjected = true;
     this.forcedPad = jump === null ? null : { jump };
   }
 
@@ -291,6 +300,11 @@ export class Input {
   addLook(dx: number, dy: number) {
     this.lookX += dx;
     this.lookY += dy;
+  }
+
+  /** Observation only; capture must not drain input before the simulation consumes it. */
+  peekLook() {
+    return { x: this.lookX, y: this.lookY };
   }
 
   consumeLook() {
@@ -385,6 +399,7 @@ export class Input {
 
   /** Inject a keyboard-source transition. A second device that stays held does not follow this. */
   note(name: TouchName, down: boolean) {
+    this.debugInjected = true;
     this.agg[name].set("key", down);
   }
 

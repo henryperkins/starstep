@@ -1,0 +1,248 @@
+import type { Actions, Input, InputDevice, TickSource } from "@/game/input";
+import { ALL_STARS, LEVELS } from "@/game/levels";
+import { SAVE_KEY, SaveRepository, type SaveV1 } from "@/game/save";
+import { Sim, TUNE } from "@/game/sim";
+import type { Snapshot } from "@/game/diagnostics";
+
+export const MAX_RECORD_EVENTS = 120_000;
+export const MAX_RECORD_BYTES = 80_000_000;
+export type ReplayCommand = "start" | "pause" | "resume" | "restart" | "hub" | "toggleMute" | "retrySave";
+export type RecordedInput = {
+  first: boolean;
+  actions: Actions;
+  device: InputDevice;
+  looking: boolean;
+  look: { x: number; y: number };
+  stickLook: { x: number; y: number };
+};
+export type RecordedEvent =
+  | { kind: "tick"; input: RecordedInput; after: string }
+  | { kind: "command"; command: ReplayCommand; after: string };
+export type Recording = {
+  manifestVersion: 2;
+  tickHz: 60;
+  content: string;
+  sourceRevision: string | null;
+  startSave: SaveV1 | null;
+  initial: string;
+  events: RecordedEvent[];
+  expected: Snapshot;
+  saved: SaveV1 | null;
+  invalidReason: string | null;
+};
+
+const commands = new Set<ReplayCommand>(["start", "pause", "resume", "restart", "hub", "toggleMute", "retrySave"]);
+const boolKeys = [
+  "jump", "crouch", "attack", "interact", "pause", "camLeft", "camRight", "camReset",
+  "jumpPressed", "jumpReleased", "crouchPressed", "attackPressed", "interactPressed",
+  "pausePressed", "camResetPressed",
+] as const;
+
+// A compact diagnostic checksum, not a signature or proof of origin.
+// Round tiny floating-point variation; preserve discrete fields exactly.
+export function replayDigest(value: unknown) {
+  const json = JSON.stringify(value, (_key, v: unknown) => {
+    if (typeof v !== "number") return v;
+    if (!Number.isFinite(v)) throw new Error("non-finite replay state");
+    return Math.round(v * 1e8) / 1e8;
+  });
+  if (json === undefined) throw new Error("unserializable replay state");
+  let hash = 2166136261;
+  for (let n = 0; n < json.length; n++) hash = Math.imul(hash ^ json.charCodeAt(n), 16777619);
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+export function contentFingerprint() {
+  // Ignore presentation-only props/colors/names. Bind the gameplay catalog and tuning.
+  return replayDigest({
+    tune: TUNE,
+    levels: Object.values(LEVELS).map((level) => ({
+      id: level.id, spawn: level.spawn, killY: level.killY, lava: level.lava,
+      solids: level.solids.map(({ min, max, move }) => ({ min, max, move })),
+      coins: level.coins, stars: level.stars.map(({ id, x, y, z, reds }) => ({ id, x, y, z, reds })),
+      enemies: level.enemies, doors: level.doors.map(({ course, x, y, z, need }) => ({ course, x, y, z, need })),
+      checkpoints: level.checkpoints,
+    })),
+  });
+}
+
+export function captureTick(input: Input, first: boolean): RecordedInput {
+  return {
+    first, actions: input.sample(), device: input.device, looking: input.looking,
+    look: first ? input.peekLook() : { x: 0, y: 0 }, stickLook: { ...input.stickLook },
+  };
+}
+
+export function tickSource(input: RecordedInput): TickSource {
+  return {
+    device: input.device, looking: input.looking, stickLook: { ...input.stickLook },
+    sample: () => ({ ...input.actions, jumpSeq: [...input.actions.jumpSeq] }),
+    consumeLook: () => ({ ...input.look }),
+  };
+}
+
+export function applyRecordedCommand(sim: Sim, command: ReplayCommand) {
+  if (command === "start" && sim.mode === "title") { sim.start(); return true; }
+  if (command === "pause" && (sim.mode === "play" || sim.mode === "crest")) { sim.pause(); return true; }
+  if (command === "resume" || command === "restart" || command === "hub") return sim.pauseAction(command);
+  if (command === "toggleMute") { sim.toggleMute(); return true; }
+  if (command === "retrySave") { sim.retrySave(); return true; }
+  return false;
+}
+
+type StoragePort = Pick<Storage, "getItem" | "setItem">;
+const knownIds = () => ALL_STARS.map((crest) => crest.id);
+
+function readSave(storage: () => StoragePort | undefined): SaveV1 | null {
+  const result = new SaveRepository(knownIds(), storage).load();
+  if (result.warning) throw new Error(result.warning);
+  return result.status === "empty" ? null : { ...result.save, stars: [...result.save.stars].sort() };
+}
+
+function stateHash(sim: Sim) { return replayDigest(sim.replayState()); }
+
+export function createRecorder(sim: Sim, storage: () => StoragePort | undefined, sourceRevision: string | null = null, limit = MAX_RECORD_EVENTS) {
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_RECORD_EVENTS) throw new Error("invalid recording limit");
+  let invalidReason: string | null = sim.mode === "title" && sim.time === 0 ? null : "recording must begin at initial title";
+  let startSave: SaveV1 | null = null;
+  try { startSave = readSave(storage); } catch (err) { invalidReason = String(err); }
+  const initial = stateHash(sim);
+  const content = contentFingerprint();
+  const events: RecordedEvent[] = [];
+  let sealed: Recording | null = null;
+  const invalidate = (reason: string) => { if (!invalidReason && !sealed) invalidReason = reason; };
+  function add(event: RecordedEvent) {
+    if (sealed || invalidReason) return;
+    if (events.length >= limit) { invalidate("recording event limit exceeded"); return; }
+    events.push(event);
+    if (sim.saveWarning) invalidate("storage failure during recording: " + sim.saveWarning);
+  }
+  return {
+    invalidate,
+    active: () => !sealed && !invalidReason,
+    status: () => ({ events: events.length, invalidReason, sealed: sealed !== null }),
+    tick(input: RecordedInput) {
+      if (!sealed && !invalidReason) add({ kind: "tick", input, after: stateHash(sim) });
+    },
+    command(command: ReplayCommand) {
+      if (!sealed && !invalidReason) add({ kind: "command", command, after: stateHash(sim) });
+    },
+    finish(): Recording {
+      if (sealed) return structuredClone(sealed);
+      let saved: SaveV1 | null = null;
+      try {
+        saved = readSave(storage);
+        const expectedSave = { v: 1, stars: [...sim.found].sort(), muted: sim.snapshot().muted };
+        const effective = saved ?? { v: 1, stars: [], muted: false };
+        if (JSON.stringify(effective) !== JSON.stringify(expectedSave)) invalidate("saved progress differs from simulation (external write or failed persistence)");
+      } catch (err) { invalidate(String(err)); }
+      if (!events.some((event) => event.kind === "tick")) invalidate("recording contains no simulation ticks");
+      if (events.at(-1)?.after !== stateHash(sim)) invalidate("unrecorded state change before export");
+      sealed = {
+        manifestVersion: 2, tickHz: 60, content, sourceRevision, startSave, initial,
+        events: [...events], expected: sim.snapshot(), saved, invalidReason,
+      };
+      return structuredClone(sealed);
+    },
+  };
+}
+
+function obj(value: unknown): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("expected object");
+  return value as Record<string, unknown>;
+}
+function exact(value: Record<string, unknown>, keys: readonly string[]) {
+  if (Object.keys(value).some((key) => !keys.includes(key)) || keys.some((key) => !(key in value))) throw new Error("unexpected or missing field");
+}
+function numberIn(value: unknown, limit: number) {
+  return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= limit;
+}
+function hashLike(value: unknown) { return typeof value === "string" && /^[a-f0-9]{8}$/.test(value); }
+function saveValid(value: unknown) {
+  if (value === null) return;
+  const save = obj(value);
+  exact(save, ["v", "stars", "muted"]);
+  if (save.v !== 1 || typeof save.muted !== "boolean" || !Array.isArray(save.stars)) throw new Error("invalid V1 save");
+  const ids = knownIds();
+  if (save.stars.length > ids.length || save.stars.some((id) => typeof id !== "string" || !ids.includes(id)) || new Set(save.stars).size !== save.stars.length) throw new Error("invalid save crest IDs");
+}
+function vector(value: unknown, limit: number) {
+  const v = obj(value);
+  exact(v, ["x", "y"]);
+  if (!numberIn(v.x, limit) || !numberIn(v.y, limit)) throw new Error("invalid input vector");
+}
+
+/** Validate before creating a simulation, and reject arbitrary extra/mutation fields. */
+export function validateRecording(value: unknown): Recording {
+  const r = obj(value);
+  exact(r, ["manifestVersion", "tickHz", "content", "sourceRevision", "startSave", "initial", "events", "expected", "saved", "invalidReason"]);
+  if (r.manifestVersion !== 2 || r.tickHz !== 60 || !hashLike(r.content) || !hashLike(r.initial)) throw new Error("unsupported recording format");
+  if (r.invalidReason !== null) throw new Error("recording marked invalid: " + String(r.invalidReason));
+  if (r.sourceRevision !== null && (typeof r.sourceRevision !== "string" || !/^[a-f0-9]{40}$/.test(r.sourceRevision))) throw new Error("invalid source revision");
+  saveValid(r.startSave); saveValid(r.saved);
+  if (!Array.isArray(r.events) || r.events.length < 1 || r.events.length > MAX_RECORD_EVENTS) throw new Error("recording event count outside limits");
+  let ticks = 0;
+  for (const [index, value] of r.events.entries()) {
+    try {
+      const event = obj(value);
+      if (!hashLike(event.after)) throw new Error("invalid state checksum");
+      if (event.kind === "command") {
+        exact(event, ["kind", "command", "after"]);
+        if (typeof event.command !== "string" || !commands.has(event.command as ReplayCommand)) throw new Error("invalid command");
+      } else if (event.kind === "tick") {
+        exact(event, ["kind", "input", "after"]);
+        const input = obj(event.input);
+        exact(input, ["first", "actions", "device", "looking", "look", "stickLook"]);
+        if (typeof input.first !== "boolean" || typeof input.looking !== "boolean" || !["key", "pad", "touch"].includes(String(input.device))) throw new Error("invalid input flags");
+        vector(input.look, 1e6); vector(input.stickLook, 2);
+        const a = obj(input.actions);
+        exact(a, [...boolKeys, "moveX", "moveY", "jumpSeq"]);
+        if (!numberIn(a.moveX, 1) || !numberIn(a.moveY, 1) || boolKeys.some((k) => typeof a[k] !== "boolean")) throw new Error("invalid logical actions");
+        if (!Array.isArray(a.jumpSeq) || a.jumpSeq.length > 256 || a.jumpSeq.some((v) => typeof v !== "boolean") || a.jumpPressed !== a.jumpSeq.includes(true) || a.jumpReleased !== a.jumpSeq.includes(false)) throw new Error("invalid ordered jump transitions");
+        ticks++;
+      } else throw new Error("unknown event kind");
+    } catch (err) { throw new Error("event " + (index + 1) + ": " + String(err)); }
+  }
+  if (!ticks) throw new Error("no simulation ticks");
+  obj(r.expected);
+  return r as unknown as Recording;
+}
+
+export type RecordingResult =
+  | { ok: true; ticks: number; events: number; snapshot: Snapshot; saved: SaveV1 | null }
+  | { ok: false; event: number; tick: number; reason: string; snapshot?: Snapshot };
+
+export function checkRecording(value: unknown, observe?: (sim: Sim, tick: number) => void): RecordingResult {
+  let eventIndex = 0, tick = 0;
+  let sim: Sim | undefined;
+  try {
+    const r = validateRecording(value);
+    if (r.content !== contentFingerprint()) throw new Error("gameplay content/tuning fingerprint changed");
+    const memory = new Map<string, string>();
+    if (r.startSave) memory.set(SAVE_KEY, JSON.stringify(r.startSave));
+    const storage = () => ({ getItem: (key: string) => memory.get(key) ?? null, setItem: (key: string, raw: string) => { memory.set(key, raw); } });
+    sim = new Sim(storage);
+    if (stateHash(sim) !== r.initial) throw new Error("initial state diverged");
+    for (const event of r.events) {
+      eventIndex++;
+      if (event.kind === "command") {
+        if (!applyRecordedCommand(sim, event.command)) throw new Error("command not allowed in " + sim.mode);
+      } else {
+        tick++;
+        sim.step(1 / 60, event.input.first, tickSource(event.input));
+      }
+      const actual = stateHash(sim);
+      if (actual !== event.after) throw new Error("state checksum expected " + event.after + ", got " + actual);
+      observe?.(sim, tick);
+    }
+    const snapshot = sim.snapshot();
+    if (replayDigest(snapshot) !== replayDigest(r.expected)) throw new Error("terminal snapshot differs");
+    const saved = readSave(storage);
+    if (JSON.stringify(saved) !== JSON.stringify(r.saved)) throw new Error("durable save differs");
+    const reload = new Sim(storage).snapshot();
+    if (reload.mode !== "title" || reload.course !== "keep" || JSON.stringify(reload.found) !== JSON.stringify(snapshot.found) || reload.muted !== snapshot.muted || reload.saveWarning) throw new Error("reload differs");
+    return { ok: true, ticks: tick, events: eventIndex, snapshot, saved };
+  } catch (err) {
+    return { ok: false, event: eventIndex, tick, reason: String(err), ...(sim ? { snapshot: sim.snapshot() } : {}) };
+  }
+}
