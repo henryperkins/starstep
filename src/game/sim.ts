@@ -169,6 +169,8 @@ export class Sim {
   private muted = false;
   private buffer = 0;
   private prevGrounded = false;
+  /** False after a wall kick until Pip is clear of walls, so one wall cannot be climbed by mashing. */
+  private wallReady = true;
 
   player = {
     pos: { x: 0, y: 2, z: 16 },
@@ -285,6 +287,7 @@ export class Sim {
     p.wallX = 0;
     p.wallZ = 0;
     this.buffer = 0;
+    this.wallReady = true;
     this.camYaw = sp.yaw;
     this.moveYaw = sp.yaw;
     this.camPitch = 0.32;
@@ -554,8 +557,8 @@ export class Sim {
       }
     } else if (!p.grounded && p.action !== "pound" && !steerLock && mag > 0.08) {
       const rate = p.action === "long" || p.action === "dive" ? 3 : TUNE.airAccel;
-      p.vel.x = approach(p.vel.x, wx * TUNE.run, rate * dt);
-      p.vel.z = approach(p.vel.z, wz * TUNE.run, rate * dt);
+      p.vel.x = approach(p.vel.x, wx * TUNE.run * mag, rate * dt);
+      p.vel.z = approach(p.vel.z, wz * TUNE.run * mag, rate * dt);
     }
 
     if (mag > 0.12 && p.stun <= 0 && p.action !== "dive" && p.action !== "slide" && p.action !== "long" && p.action !== "back") {
@@ -569,6 +572,7 @@ export class Sim {
     const prevG = p.grounded;
     this.moveAxis("x", p.vel.x * dt);
     this.moveAxis("z", p.vel.z * dt);
+    if (!p.grounded && this.wallHit(p.pos.y - TUNE.halfY) < 0) this.wallReady = true;
     this.moveY(p.vel.y * dt);
     this.snapGround();
 
@@ -623,13 +627,14 @@ export class Sim {
     const p = this.player;
     const grounded = p.grounded || p.coyote > 0;
     if (!grounded) {
-      if (p.wallT > 0 && p.action !== "pound" && p.action !== "wall") {
+      if (p.wallT > 0 && p.action !== "pound" && this.wallReady) {
         p.vel.x = p.wallX * TUNE.wallSpeed;
         p.vel.z = p.wallZ * TUNE.wallSpeed;
         p.vel.y = TUNE.wallV;
         p.action = "wall";
         p.actionT = 0;
         p.wallT = 0;
+        this.wallReady = false;
         this.buffer = 0;
         p.grounded = false;
         sfx.jump("wall");
@@ -826,7 +831,7 @@ export class Sim {
         p.wallZ = delta > 0 ? -1 : 1;
         p.wallX = 0;
       }
-      if (!p.grounded) p.wallT = 0.14;
+      if (!p.grounded && this.wallReady) p.wallT = 0.14;
       if (p.action === "dive") {
         p.vel.y = Math.max(p.vel.y, 4.5);
         p.action = "bonk";
@@ -884,13 +889,13 @@ export class Sim {
     const p = this.player;
     if (p.vel.y > 0.35) return;
     const feet = p.pos.y - TUNE.halfY;
-    const reach = p.grounded || this.prevGrounded ? 0.42 : 0.55;
+    const reach = p.grounded || this.prevGrounded ? 0.22 : 0.28;
+    const lip = 0.1;
     let best = -1;
     let bestY = -Infinity;
-    const b = this.body();
     for (let i = 0; i < this.colliders.length; i++) {
       const a = this.colliders[i];
-      if (b.minX >= a.maxX || b.maxX <= a.minX || b.minZ >= a.maxZ || b.maxZ <= a.minZ) continue;
+      if (p.pos.x < a.minX - lip || p.pos.x > a.maxX + lip || p.pos.z < a.minZ - lip || p.pos.z > a.maxZ + lip) continue;
       if (a.maxY <= feet + 0.04 && feet - a.maxY <= reach && a.maxY > bestY) {
         bestY = a.maxY;
         best = i;

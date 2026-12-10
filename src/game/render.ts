@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Mat, Prop } from "@/game/levels";
 import { TUNE, type Sim } from "@/game/sim";
+import { clipView } from "@/game/view-clip";
 
 const PAL: Record<Mat, { top: string; side: string }> = {
   grass: { top: "#6fbf4a", side: "#8d5a32" },
@@ -945,6 +946,7 @@ export class World {
   }
 
   private frameCamera(sim: Sim, dt: number) {
+    this.moverBoxes = sim.colliders;
     const p = sim.player;
     if (sim.mode === "title") {
       const ang = sim.time * 0.15;
@@ -961,12 +963,13 @@ export class World {
     const horiz = dist * Math.cos(sim.camPitch);
     const vert = dist * Math.sin(sim.camPitch);
     let desired = new THREE.Vector3(look.x - fx * horiz, look.y + vert, look.z - fz * horiz);
-    desired = this.clipCamera(look, desired);
-    if (sim.snapCam) {
-      this.camPos.copy(desired);
+    const clipped = this.clipCamera(look, desired);
+    const blocked = clipped.distanceToSquared(desired) > 0.04;
+    if (sim.snapCam || blocked) {
+      this.camPos.copy(clipped);
       sim.snapCam = false;
     } else {
-      this.camPos.lerp(desired, 1 - Math.exp(-8 * dt));
+      this.camPos.lerp(clipped, 1 - Math.exp(-8 * dt));
     }
     this.camera.position.copy(this.camPos);
     if (sim.shake > 0.01) {
@@ -977,17 +980,8 @@ export class World {
   }
 
   private clipCamera(from: THREE.Vector3, to: THREE.Vector3) {
-    const dir = to.clone().sub(from);
-    const len = dir.length();
-    if (len < 0.2) return to;
-    dir.multiplyScalar(1 / len);
-    let best = len;
-    for (const box of this.moverBoxes) {
-      const t = rayBox(from, dir, box, best);
-      if (t !== null && t > 0.2 && t < best) best = t * 0.82;
-    }
-    if (best < len) return from.clone().addScaledVector(dir, Math.max(1.15, best));
-    return to;
+    const p = clipView(from, to, this.moverBoxes);
+    return new THREE.Vector3(p.x, p.y, p.z);
   }
 
   render(sim: Sim) {
@@ -1032,30 +1026,4 @@ export class World {
     for (const tex of paintCache.values()) tex.dispose();
     paintCache.clear();
   }
-}
-
-function rayBox(origin: THREE.Vector3, dir: THREE.Vector3, box: Box, maxT: number) {
-  let tmin = 0;
-  let tmax = maxT;
-  const o = [origin.x, origin.y, origin.z];
-  const d = [dir.x, dir.y, dir.z];
-  const mn = [box.minX, box.minY, box.minZ];
-  const mx = [box.maxX, box.maxY, box.maxZ];
-  for (let i = 0; i < 3; i++) {
-    if (Math.abs(d[i]) < 1e-6) {
-      if (o[i] < mn[i] || o[i] > mx[i]) return null;
-    } else {
-      let t1 = (mn[i] - o[i]) / d[i];
-      let t2 = (mx[i] - o[i]) / d[i];
-      if (t1 > t2) {
-        const s = t1;
-        t1 = t2;
-        t2 = s;
-      }
-      tmin = Math.max(tmin, t1);
-      tmax = Math.min(tmax, t2);
-      if (tmin > tmax) return null;
-    }
-  }
-  return tmin;
 }
