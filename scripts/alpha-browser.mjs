@@ -75,11 +75,11 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
     try {
-      await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded", timeout: 90000 });
+      await page.goto(origin + "/?diag=1&record=1", { waitUntil: "domcontentloaded", timeout: 90000 });
       await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "title", undefined, { timeout: 90000 });
       assert.equal(await page.locator("canvas").count(), 1);
       if (mode === "production") {
-        assert.equal(await page.evaluate(() => "setKeys" in window.__controlsTest || "setSteer" in window.__controlsTest || "__starstepFrames" in window), false);
+        assert.equal(await page.evaluate(() => "setKeys" in window.__controlsTest || "setSteer" in window.__controlsTest || "__starstepFrames" in window || "__starstepQA" in window), false);
       }
       await page.screenshot({ path: dir + "/" + mode + "-" + name + "-title.png", timeout: 90000 });
       await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 90000 });

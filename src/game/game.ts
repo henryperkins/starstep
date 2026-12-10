@@ -1,6 +1,8 @@
 import { bindGame } from "@/game/bridge";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
 import { Input, LookDrag } from "@/game/input";
+import { captureTick, contentFingerprint, createRecorder, type ReplayCommand } from "@/game/replay-recording";
+import { createSessionDiagnostics } from "@/game/session-diagnostics";
 import { World, type RenderCounts } from "@/game/render";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
@@ -10,7 +12,28 @@ declare global {
     __controlsTest?: ControlsProbe;
     __starstepFrames?: () => FrameSummary | null;
     __starstepRender?: () => RenderCounts;
+    __starstepQA?: QaSurface;
   }
+}
+
+type QaSurface = {
+  status: () => { recording: ReturnType<ReturnType<typeof createRecorder>["status"]> | null; tracing: boolean; ticks: number };
+  finishRecording: () => ReturnType<ReturnType<typeof createRecorder>["finish"]>;
+  startTrace: (captureRoute?: boolean) => void;
+  stopTrace: () => object;
+  downloadRecording: () => void;
+  downloadTrace: () => void;
+};
+
+function downloadJson(name: string, data: unknown) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export class Game {
@@ -33,6 +56,58 @@ export class Game {
     this.world.load(this.sim);
     this.world.sync(this.sim, 0.016);
     this.world.render(this.sim);
+
+    const query = new URLSearchParams(window.location.search);
+    const qaEnabled = diagEnabled(import.meta.env.DEV, window.location.search);
+    const revision = import.meta.env.VITE_STARSTEP_REVISION;
+    const sourceRevision = typeof revision === "string" && /^[a-f0-9]{40}$/.test(revision) ? revision : null;
+    const recorder = qaEnabled && query.get("record") === "1"
+      ? createRecorder(this.sim, () => localStorage, sourceRevision)
+      : null;
+    let trace: ReturnType<typeof createSessionDiagnostics> | null = null;
+    let traceStart = 0;
+    let ticks = 0;
+    const recordCommand = (command: ReplayCommand) => {
+      if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
+      recorder?.command(command);
+      trace?.tick(this.sim, ticks);
+    };
+    const interrupt = (kind: string) => trace?.interrupt(kind, ticks);
+    const finishRecording = () => {
+      if (!recorder) throw new Error("Open a fresh dev page with ?diag=1&record=1 before starting");
+      if (this.input.debugInjected) recorder.invalidate("debug input injection used");
+      return recorder.finish();
+    };
+    const startTrace = (captureRoute = false) => {
+      if (trace) throw new Error("Stop the existing trace first");
+      trace = createSessionDiagnostics(captureRoute);
+      traceStart = performance.now();
+      trace.tick(this.sim, ticks);
+    };
+    const stopTrace = () => {
+      if (!trace) throw new Error("No active trace");
+      const report = trace.report();
+      trace = null;
+      const gl = this.world.renderer.getContext();
+      const debug = gl.getExtension("WEBGL_debug_renderer_info");
+      return {
+        sourceRevision, content: contentFingerprint(),
+        wallElapsedMs: performance.now() - traceStart,
+        userAgent: navigator.userAgent,
+        viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+        gpu: debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)),
+        recordedWithReplay: Boolean(recorder),
+        ...report,
+      };
+    };
+    if (qaEnabled) {
+      window.__starstepQA = {
+        status: () => ({ recording: recorder?.status() ?? null, tracing: trace !== null, ticks }),
+        finishRecording, startTrace, stopTrace,
+        downloadRecording: () => downloadJson("starstep-replay-v2.json", finishRecording()),
+        downloadTrace: () => downloadJson("starstep-session.json", stopTrace()),
+      };
+    }
 
     const cancelContext = () => {
       const pointer = this.look.cancel(this.input);
@@ -64,11 +139,15 @@ export class Game {
       event.preventDefault();
       this.contextLost = true;
       cancelContext();
+      const was = this.sim.mode;
       this.sim.pause();
+      if (was !== this.sim.mode) recordCommand("pause");
+      interrupt("webgl-context-lost");
       useHud.setState({ error: "The 3D view was interrupted. Waiting for graphics recovery." });
     };
     const onContextRestored = () => {
       this.contextLost = false;
+      interrupt("webgl-context-restored");
       this.sim.snapCam = true;
       useHud.setState({ error: null });
     };
@@ -83,46 +162,55 @@ export class Game {
     }
 
     const onHide = () => {
-      if (document.visibilityState !== "hidden") return;
+      if (document.visibilityState !== "hidden") { interrupt("visible"); return; }
       cancelContext();
+      const was = this.sim.mode;
       this.sim.pause();
+      if (was !== this.sim.mode) recordCommand("pause");
+      interrupt("hidden");
     };
     document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("blur", cancelContext);
+    const onBlur = () => { cancelContext(); interrupt("blur"); };
+    window.addEventListener("blur", onBlur);
 
     bindGame({
       start: () => {
         if (this.contextLost || this.sim.mode !== "title") return;
         cancelContext();
         this.sim.start();
+        recordCommand("start");
       },
       resume: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
         this.sim.pauseAction("resume");
+        recordCommand("resume");
       },
       pause: () => {
         if (this.sim.mode !== "play" && this.sim.mode !== "crest") return;
         cancelContext();
         this.sim.pause();
+        recordCommand("pause");
       },
       restart: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
         this.sim.pauseAction("restart");
+        recordCommand("restart");
         this.world.load(this.sim);
       },
       hub: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
         this.sim.pauseAction("hub");
+        recordCommand("hub");
         this.world.load(this.sim);
       },
-      toggleMute: () => this.sim.toggleMute(),
-      retrySave: () => this.sim.retrySave(),
+      toggleMute: () => { this.sim.toggleMute(); recordCommand("toggleMute"); },
+      retrySave: () => { this.sim.retrySave(); recordCommand("retrySave"); },
     });
 
-    const onResize = () => this.world.resize();
+    const onResize = () => { this.world.resize(); interrupt("resize"); };
     window.addEventListener("resize", onResize);
     const parent = canvas.parentElement;
     const ro = parent ? new ResizeObserver(() => this.world.resize()) : null;
@@ -139,6 +227,7 @@ export class Game {
         return;
       }
       const raw = Math.max(0, (now - last) / 1000);
+      const cpuStart = trace ? performance.now() : 0;
       const frame = Math.min(0.05, raw);
       last = now;
       acc += frame;
@@ -149,7 +238,12 @@ export class Game {
       while (acc >= fixed && steps < 4) {
         const before = this.sim.level.id;
         const mode = this.sim.mode;
+        if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
+        const recorded = recorder?.active() ? captureTick(this.input, first) : null;
         this.sim.step(fixed, first, this.input);
+        ticks++;
+        if (recorded) recorder?.tick(recorded);
+        trace?.tick(this.sim, ticks);
         const changedCourse = this.sim.level.id !== before;
         if (mode !== this.sim.mode || changedCourse) cancelContext();
         if (changedCourse) this.world.load(this.sim);
@@ -158,10 +252,24 @@ export class Game {
         acc -= fixed;
         steps++;
       }
-      if (steps === 4) acc = 0;
+      let discarded = Math.max(0, raw - frame);
+      if (steps === 4) { discarded += acc; acc = 0; }
       frames?.push(raw);
+      const renderStart = trace ? performance.now() : 0;
       this.world.sync(this.sim, frame);
       this.world.render(this.sim);
+      if (trace) {
+        const course = this.sim.level.id;
+        const mode = this.sim.mode;
+        trace.frame({
+          tick: ticks, course, mode, rawMs: raw * 1000, simulatedTicks: steps,
+          discardedMs: discarded * 1000, simCpuMs: renderStart - cpuStart,
+          renderCpuMs: performance.now() - renderStart,
+        }, () => ({
+          tick: ticks, course, mode, counts: this.world.renderCounts(),
+          camera: this.world.cameraDebug(),
+        }));
+      }
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
@@ -169,7 +277,7 @@ export class Game {
     this.disposeExtras = () => {
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("blur", cancelContext);
+      window.removeEventListener("blur", onBlur);
       cancelContext();
       ro?.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
@@ -180,6 +288,7 @@ export class Game {
       canvas.removeEventListener("contextmenu", onContextMenu);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      if (window.__starstepQA) delete window.__starstepQA;
       if (window.__starstepFrames) delete window.__starstepFrames;
       if (window.__starstepRender) delete window.__starstepRender;
     };
