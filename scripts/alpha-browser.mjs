@@ -7,8 +7,15 @@ import { runM1BrowserChecks } from "./alpha-m1-checks.mjs";
 const mode = process.argv.includes("--production") ? "production" : "dev";
 const dir = process.env.STARSTEP_QA_DIR || "artifacts/game-qa";
 mkdirSync(dir, { recursive: true });
-const origin = mode === "production" ? "http://127.0.0.1:8081" : "http://127.0.0.1:8080";
-const server = spawn("npm", ["run", mode === "production" ? "preview" : "dev"], { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+// The live preview owns 8080. A QA run must bind its own port and must not
+// treat another process that already answers there as this candidate.
+const port = Number(process.env.STARSTEP_QA_PORT || (mode === "production" ? 8091 : 8090));
+const origin = `http://127.0.0.1:${port}`;
+const server = spawn(
+  "npm",
+  ["run", mode === "production" ? "preview" : "dev", "--", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
+  { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" },
+);
 const log = createWriteStream(dir + "/" + mode + "-server.log");
 server.stdout.pipe(log, { end: false });
 server.stderr.pipe(log, { end: false });
@@ -19,7 +26,11 @@ try {
     if (server.exitCode !== null) throw new Error("dev server exited " + server.exitCode);
     try {
       const response = await fetch(origin, { signal: AbortSignal.timeout(2000) });
-      if (response.ok) { ready = true; break; }
+      if (response.ok) {
+        if (server.exitCode !== null) throw new Error("dev server exited " + server.exitCode);
+        ready = true;
+        break;
+      }
     } catch { /* Dev server may still be compiling. */ }
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
