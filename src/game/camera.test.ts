@@ -176,6 +176,42 @@ test("no-clear-ray fallback clears a parallel side wall spanning the full ray an
   }
 });
 
+test("wall within (0, 1e-4] of origin escapes instead of tunneling behind the wall", () => {
+  const from = { x: 0, y: 1, z: 0 };
+  const to = { x: 0, y: 1, z: 6 };
+  const ultraClose: Aabb[] = [{ minX: -2, maxX: 2, minY: 0, maxY: 3, minZ: 0.00005, maxZ: 0.5 }];
+  for (const frustum of [undefined, DESKTOP, LANDSCAPE]) {
+    const eye = clipView(from, to, ultraClose, frustum);
+    assertFiniteVec(eye);
+    assert.equal(inside(eye, ultraClose[0]), false);
+    assert.ok(eye.z < 0.00005, `camera tunneled behind ultra-close wall: z=${eye.z}`);
+  }
+});
+
+test("resolveNoClearRay settles in a solvable 0.28-wide landscape corridor and never collapses onto origin", () => {
+  // Exact landscape width is ~0.253 (< 0.28), whereas padded width is ~0.313 (> 0.28).
+  // Starting off-center at x=0.04 must still settle cleanly inside [-0.14, 0.14] without collapsing onto `from`.
+  const from = { x: 0.04, y: 1, z: 0 };
+  const to = { x: 0.04, y: 1, z: 4 };
+  const tightCorridor: Aabb[] = [
+    { minX: -2, maxX: -0.14, minY: 0, maxY: 3, minZ: -2, maxZ: 6 },
+    { minX: 0.14, maxX: 2, minY: 0, maxY: 3, minZ: -2, maxZ: 6 },
+  ];
+  const eye = clipView(from, to, tightCorridor, LANDSCAPE);
+  assertCameraClear(eye, from, tightCorridor, LANDSCAPE);
+  assert.ok(Math.hypot(eye.x - from.x, eye.y - from.y, eye.z - from.z) >= 1e-3, "eye collapsed onto look target");
+
+  // Push-out along Z toward `from` must also never land directly on `from`.
+  const cornerPin: Aabb[] = [
+    { minX: 0.05, maxX: 1, minY: 0, maxY: 3, minZ: -2, maxZ: 6 },
+    { minX: -1, maxX: 1, minY: 0, maxY: 3, minZ: 0.04, maxZ: 1 },
+  ];
+  const pinned = clipView({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 5 }, cornerPin, LANDSCAPE);
+  assertFiniteVec(pinned);
+  assert.ok(Math.hypot(pinned.x, pinned.y - 1, pinned.z) >= 1e-3, "corner push-out collapsed onto origin");
+  for (const box of cornerPin) assert.equal(inside(pinned, box), false);
+});
+
 test("Ember resize pose (-1.25, 3.78, -34.2, yaw -0.065, pitch 0.2) clears landscape near plane", () => {
   const sim = new SimClass();
   sim.start();

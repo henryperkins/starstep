@@ -283,28 +283,23 @@ function sightlineClear(from: Vec3, eye: Vec3, boxes: readonly Aabb[]): boolean 
   const dir: Vec3 = { x: dx / len, y: dy / len, z: dz / len };
   for (const box of boxes) {
     const t = rayAabb(from, dir, box, len);
-    if (t !== null && t > 1e-4 && t < len - 1e-4) return false;
+    if (t !== null && t >= 0 && t < len - 1e-4) return false;
   }
   return true;
 }
 
-/**
- * Fallback when no position along the chase ray clears a grazing solid (e.g., a parallel side wall
- * spanning the entire ray). Resolves axial push-outs away from blocking faces; if the geometry is
- * physically narrower than the near plane (an impossible slit), returns the eye-safe ray position.
- */
-function resolveNoClearRay(
+function tryPushOut(
   candidate: Vec3,
   from: Vec3,
   boxes: readonly Aabb[],
-  frustum: CameraFrustum,
+  probeFrustum: CameraFrustum,
   exactFrustum: CameraFrustum,
   fallbackDir: Vec3,
-): Vec3 {
-  const pushFrustum: CameraFrustum = { ...frustum, pad: frustum.pad ?? 0.03 };
+  eps: number,
+): Vec3 | null {
   let pos: Vec3 = { ...candidate };
   for (let iter = 0; iter < 6; iter++) {
-    const rect = nearPlaneRect(pos, from, pushFrustum, fallbackDir);
+    const rect = nearPlaneRect(pos, from, probeFrustum, fallbackDir);
     let blocker: Aabb | null = null;
     for (const box of boxes) {
       if (contains(pos, box) || nearRectIntersectsAabb(rect, box)) {
@@ -327,7 +322,6 @@ function resolveNoClearRay(
       if (c.z < rMinZ) rMinZ = c.z;
       if (c.z > rMaxZ) rMaxZ = c.z;
     }
-    const eps = 0.005;
     const moves: { delta: Vec3; dist: number }[] = [
       { delta: { x: -(rMaxX - blocker.minX + eps), y: 0, z: 0 }, dist: Math.max(0, rMaxX - blocker.minX + eps) },
       { delta: { x: blocker.maxX - rMinX + eps, y: 0, z: 0 }, dist: Math.max(0, blocker.maxX - rMinX + eps) },
@@ -345,6 +339,7 @@ function resolveNoClearRay(
         y: pos.y + move.delta.y,
         z: pos.z + move.delta.z,
       };
+      if (Math.hypot(next.x - from.x, next.y - from.y, next.z - from.z) < 1e-3) continue;
       if (boxes.some((b) => contains(next, b))) continue;
       if (!sightlineClear(from, next, boxes)) continue;
       pos = next;
@@ -353,7 +348,34 @@ function resolveNoClearRay(
     }
     if (!moved) break;
   }
-  if (isCameraClear(pos, from, boxes, exactFrustum, fallbackDir)) return pos;
+  if (
+    Math.hypot(pos.x - from.x, pos.y - from.y, pos.z - from.z) >= 1e-3 &&
+    isCameraClear(pos, from, boxes, exactFrustum, fallbackDir)
+  ) {
+    return pos;
+  }
+  return null;
+}
+
+/**
+ * Fallback when no position along the chase ray clears a grazing solid (e.g., a parallel side wall
+ * spanning the entire ray). Resolves axial push-outs away from blocking faces; retries with exact
+ * frustum bounds in tight solvable gaps; if physically narrower than the near plane (an impossible
+ * slit), returns the eye-safe ray position.
+ */
+function resolveNoClearRay(
+  candidate: Vec3,
+  from: Vec3,
+  boxes: readonly Aabb[],
+  frustum: CameraFrustum,
+  exactFrustum: CameraFrustum,
+  fallbackDir: Vec3,
+): Vec3 {
+  const pushFrustum: CameraFrustum = { ...frustum, pad: frustum.pad ?? 0.03 };
+  const padded = tryPushOut(candidate, from, boxes, pushFrustum, exactFrustum, fallbackDir, 0.005);
+  if (padded) return padded;
+  const exact = tryPushOut(candidate, from, boxes, exactFrustum, exactFrustum, fallbackDir, 0.002);
+  if (exact) return exact;
   if (!boxes.some((b) => contains(candidate, b))) return candidate;
   return escapeOrigin(from, candidate, boxes);
 }
@@ -376,8 +398,9 @@ export function clipView(
   let bestCenter = len;
   for (const box of boxes) {
     const t = rayAabb(from, dir, box, bestCenter);
-    if (t !== null && t > 1e-4 && t < bestCenter) bestCenter = t;
+    if (t !== null && t >= 0 && t < bestCenter) bestCenter = t;
   }
+  if (bestCenter <= 1e-4) return escapeOrigin(from, to, boxes);
 
   let placeCenter = len;
   if (bestCenter < len - 1e-4) {

@@ -561,6 +561,58 @@ export async function cameraCheck(page, _context, origin, dir) {
       screenshot: await snapShot("cam-ember-lava-gap"),
     });
 
+    // 12. Post-shake close-wall hero hide boundary: baseDist >= 0.55 while post-shake eyeDist < 0.55 hides hero immediately.
+    const shakeHide = await page.evaluate(() => {
+      const baseRes = window.__camQa.pose({
+        course: "ember",
+        pos: { x: -0.82, y: 3.78, z: -34.2 },
+        grounded: true,
+        yaw: -Math.PI / 2,
+        camYaw: -Math.PI / 2,
+        camPitch: 0,
+        snap: true,
+        shake: 0,
+      });
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      const calmBaseDist = dist(baseRes.dbg.base, baseRes.dbg.look);
+      let shaken = null;
+      for (let i = 0; i < 16; i++) {
+        const res = window.__camQa.pose({
+          course: "ember",
+          pos: { x: -0.82, y: 3.78, z: -34.2 },
+          grounded: true,
+          yaw: -Math.PI / 2,
+          camYaw: -Math.PI / 2,
+          camPitch: 0,
+          snap: false,
+          shake: 0.45,
+        });
+        const baseDist = dist(res.dbg.base, res.dbg.look);
+        if (baseDist >= 0.55 && res.dbg.eyeDist < 0.55) {
+          shaken = { ...res, baseDist, step: i + 1 };
+          break;
+        }
+      }
+      return { baseRes, calmBaseDist, shaken };
+    });
+    assertCheck("ember-shake-calm", shakeHide.baseRes);
+    assert.ok(shakeHide.calmBaseDist >= 0.55, `expected calm baseDist >= 0.55, got ${shakeHide.calmBaseDist}`);
+    assert.equal(shakeHide.baseRes.dbg.heroVisible, true, "hero must stay visible when calm eyeDist >= 0.55");
+    assert.ok(shakeHide.shaken, "seeded shake did not cross the < 0.55 post-shake boundary");
+    assertCheck("ember-shake-compressed", shakeHide.shaken);
+    assert.ok(shakeHide.shaken.baseDist >= 0.55, `pre-shake baseDist dropped below 0.55: ${shakeHide.shaken.baseDist}`);
+    assert.ok(shakeHide.shaken.dbg.eyeDist < 0.55, `post-shake eyeDist did not drop below 0.55: ${shakeHide.shaken.dbg.eyeDist}`);
+    assert.equal(shakeHide.shaken.dbg.heroVisible, false, "hero must hide on the exact shaken frame when eyeDist < 0.55");
+    obstacles.push({
+      name: "ember-shake-hero-hide",
+      viewport: "1280x800",
+      calmBaseDist: shakeHide.calmBaseDist,
+      shakenBaseDist: shakeHide.shaken.baseDist,
+      shakenEyeDist: shakeHide.shaken.dbg.eyeDist,
+      heroVisibleWhenShaken: shakeHide.shaken.dbg.heroVisible,
+      passed: true,
+    });
+
     // Part B: Full 5,460-tick eight-crest campaign camera audit via runReplay + full-span & neighbor overlap captures.
     await setViewport(1280, 800);
     const campaign = await page.evaluate(() => {
