@@ -3,6 +3,7 @@ import { before, describe, it } from "node:test";
 import { alphaRoute } from "@/game/alpha-route";
 import { meadowRoute } from "@/game/meadow-route";
 import { ringRoute } from "@/game/ring-route";
+import { emberRoute } from "@/game/ember-route";
 
 const memory = new Map<string, string>();
 Object.assign(globalThis, {
@@ -140,4 +141,11 @@ it("collects 6 original crests through the real Ring Isles gate, returns and rel
   const result = checkReplay(ringRoute);
   assert.equal(result.ok, true, result.ok ? "" : result.reason);
   assert.deepEqual([...new Sim().found].sort(), ["clouds-far","clouds-reds","keep-roof","meadow-reds","meadow-secret","meadow-summit"]);
+});
+
+
+it("collects 8 original crests through the real Ember gate, returns and reloads", () => {
+  const result = checkReplay(emberRoute);
+  assert.equal(result.ok, true, result.ok ? "" : result.reason);
+  assert.deepEqual([...new Sim().found].sort(), ["clouds-far","clouds-reds","ember-reds","ember-vault","keep-roof","meadow-reds","meadow-secret","meadow-summit"]);
 });
