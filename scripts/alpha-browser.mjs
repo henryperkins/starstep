@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { chromium } from "playwright";
+import { runM1BrowserChecks } from "./alpha-m1-checks.mjs";
 
 const mode = process.argv.includes("--production") ? "production" : "dev";
 const dir = process.env.STARSTEP_QA_DIR || "artifacts/game-qa";
@@ -29,7 +30,11 @@ try {
     { name: "portrait", width: 390, height: 844, touch: true },
     { name: "landscape", width: 844, height: 390, touch: true },
   ];
-  for (const { name, width, height, touch } of viewports) {
+  if (process.argv.includes("--m1-only")) {
+    assert.equal(mode, "dev", "M1 lifecycle fixture requires the dev server");
+    await runM1BrowserChecks({ browser, origin, dir });
+  }
+  for (const { name, width, height, touch } of process.argv.includes("--m1-only") ? [] : viewports) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
     const errors = [];

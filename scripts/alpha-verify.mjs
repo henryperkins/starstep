@@ -5,6 +5,7 @@ import { closeSync, mkdirSync, openSync, readdirSync, writeFileSync } from "node
 import { resolve } from "node:path";
 import { platform, release, arch } from "node:os";
 
+const m1 = process.argv.includes("--m1");
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const root = git("rev-parse", "--show-toplevel");
 process.chdir(root);
@@ -25,7 +26,7 @@ const summary = {
   sha, node: process.version, npm: execFileSync(npm, ["-v"], { encoding: "utf8", shell: process.platform === "win32" }).trim(),
   os: [platform(), release(), arch()].join(" "), startedAt: new Date().toISOString(),
   environment: "isolated local checkout; no database URL; unit tests see the default auth flag; build and browser force auth off; browser extension disabled only for interaction smoke",
-  checks: [], physicalDevices: "not exercised", legalAllCrests: "two of eight have candidate replay fixtures; full legal acquisition and device acceptance are separate gates"
+  checks: [], physicalDevices: "not exercised", legalAllCrests: "eight-crest replay fixture is present; check native game logs for the candidate result"
 };
 function record() {
   writeFileSync(resolve(dir, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
@@ -60,11 +61,14 @@ const built = run("build", npm, ["run", "build"], installed, { VITE_AUTH_ENABLED
 const browser = run("browser-install", npm, ["exec", "--", "playwright", "install", "chromium"], installed);
 run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" });
 run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" });
+if (m1) run("browser-m1", process.execPath, ["scripts/alpha-browser.mjs", "--m1-only"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" });
 summary.checkoutUnchanged = !git("status", "--porcelain", "--untracked-files=all") && git("rev-parse", "HEAD") === sha;
 summary.finishedAt = new Date().toISOString();
 summary.passed = summary.checkoutUnchanged && summary.checks.every((check) => check.status === "pass");
 summary.milestoneM0 = summary.passed ? "local automated checks passed; review artifacts before sign-off" : "blocked or failed";
-summary.milestoneM1 = "not accepted; all eight legal routes, real-device testing and soak evidence required";
+summary.milestoneM1 = m1 && summary.passed
+  ? "automated candidate checks passed; physical-device traversal, camera and long-soak evidence still required"
+  : "not accepted; native M1 browser checks and physical-device evidence required";
 record();
 console.log("Evidence: " + dir);
 process.exitCode = summary.passed ? 0 : 1;

@@ -1,0 +1,306 @@
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+
+const key = "starstep-save-v1";
+const timeout = 90000;
+
+async function snapshot(page) {
+  return page.evaluate(() => window.__controlsTest.snapshot());
+}
+
+async function mode(page, expected) {
+  await page.waitForFunction((value) => window.__controlsTest?.snapshot().mode === value, expected, { timeout });
+}
+
+async function nextFrames(page, count = 3) {
+  await page.evaluate((frames) => new Promise((resolve) => {
+    let remaining = frames;
+    function step() {
+      if (--remaining === 0) resolve();
+      else requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }), count);
+}
+
+async function start(page, origin) {
+  await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded", timeout });
+  await mode(page, "title");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await mode(page, "play");
+  await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
+}
+
+async function screenshot(page, dir, name) {
+  await page.screenshot({ path: dir + "/m1-" + name + ".png", timeout });
+}
+
+async function storageCheck(page, context, origin, dir) {
+  await context.addInitScript(({ saveKey }) => {
+    const write = Storage.prototype.setItem;
+    if (!sessionStorage.getItem("starstep-qa-seeded")) {
+      write.call(localStorage, saveKey, JSON.stringify({ v: 1, stars: ["keep-roof"], muted: false }));
+      write.call(sessionStorage, "starstep-qa-seeded", "1");
+    }
+    window.__qaDenySave = false;
+    Storage.prototype.setItem = function (name, value) {
+      if (this === localStorage && name === saveKey && window.__qaDenySave) {
+        throw new DOMException("QA storage denial", "QuotaExceededError");
+      }
+      return write.call(this, name, value);
+    };
+  }, { saveKey: key });
+  await start(page, origin);
+  const initial = await page.evaluate((saveKey) => localStorage.getItem(saveKey), key);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await mode(page, "pause");
+  await page.evaluate(() => { window.__qaDenySave = true; });
+  await page.getByRole("button", { name: "Sound on", exact: true }).click();
+  await page.getByRole("button", { name: "Retry save", exact: true }).waitFor();
+  assert.ok((await snapshot(page)).saveWarning);
+  assert.equal(await page.evaluate((saveKey) => localStorage.getItem(saveKey), key), initial);
+  await page.getByRole("button", { name: "Retry save", exact: true }).click();
+  assert.ok((await snapshot(page)).saveWarning);
+  await screenshot(page, dir, "storage-denied");
+  await page.evaluate(() => { window.__qaDenySave = false; });
+  await page.getByRole("button", { name: "Retry save", exact: true }).click();
+  await page.waitForFunction(() => window.__controlsTest.snapshot().saveWarning === null, undefined, { timeout });
+  const saved = await page.evaluate((saveKey) => JSON.parse(localStorage.getItem(saveKey)), key);
+  assert.deepEqual(saved, { v: 1, stars: ["keep-roof"], muted: true });
+  await page.reload({ waitUntil: "domcontentloaded", timeout });
+  await mode(page, "title");
+  assert.deepEqual((await snapshot(page)).found, ["keep-roof"]);
+  assert.equal((await snapshot(page)).muted, true);
+
+  // Another version must survive even an explicit retry. This is a focused
+  // storage fixture, not an acquisition replay.
+  const future = '{"v":7,"payload":"must survive"}';
+  await page.evaluate(({ saveKey, future }) => localStorage.setItem(saveKey, future), { saveKey: key, future });
+  await page.reload({ waitUntil: "domcontentloaded", timeout });
+  await mode(page, "title");
+  assert.match((await snapshot(page)).saveWarning ?? "", /another version/);
+  await page.getByRole("button", { name: "Retry save", exact: true }).click();
+  assert.equal(await page.evaluate((saveKey) => localStorage.getItem(saveKey), key), future);
+  return { deniedWritePreserved: true, retryPersisted: true, reloaded: true, futureVersionPreserved: true };
+}
+
+async function touchCheck(page, context, origin, dir, orientation) {
+  await start(page, origin);
+  const client = await context.newCDPSession(page);
+  const joystick = await page.getByRole("group", { name: "Move joystick" }).boundingBox();
+  const jump = await page.getByRole("button", { name: "Jump", exact: true }).boundingBox();
+  assert.ok(joystick && jump, "touch controls must have visible bounds");
+  const point = (box, id, offsetY = 0) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 + offsetY, id });
+  const left = point(joystick, 1, -32);
+  const right = point(jump, 2);
+  const begin = await snapshot(page);
+  try {
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point(joystick, 1)] });
+    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [left] });
+    await page.waitForFunction((z) => window.__controlsTest.snapshot().z < z - .5, begin.z, { timeout });
+    const groundY = (await snapshot(page)).y;
+    // The second finger presses Jump while the first owns the joystick.
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [left, right] });
+    await page.waitForFunction((y) => window.__controlsTest.snapshot().y > y + .25, groundY, { timeout });
+    await screenshot(page, dir, "touch-" + orientation);
+    await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+    await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
+    await page.waitForFunction(() => window.__controlsTest.getSpeed() < .1, undefined, { timeout });
+  } finally {
+    await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] }).catch(() => {});
+    await client.detach();
+  }
+  await page.getByRole("button", { name: "Pause", exact: true }).tap();
+  await mode(page, "pause");
+  await page.getByRole("button", { name: "Resume", exact: true }).tap();
+  await mode(page, "play");
+  return { orientation, emulated: true, move: true, simultaneousJump: true, cancelNeutral: true, pauseResume: true };
+}
+
+async function gamepadCheck(page, context, origin, dir) {
+  // Browser gamepad emulation tests application polling and menu behavior,
+  // not hardware latency, mapping or physical-controller ergonomics.
+  await context.addInitScript(() => {
+    const pad = {
+      index: 0, id: "STARSTEP QA standard mapping", connected: true,
+      mapping: "standard", timestamp: 0,
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
+    };
+    Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [pad] });
+    window.__qaPad = ({ axes = [0, 0, 0, 0], pressed = [] }) => {
+      pad.axes = axes;
+      pad.buttons = pad.buttons.map((_, index) => ({
+        pressed: pressed.includes(index), touched: pressed.includes(index), value: Number(pressed.includes(index)),
+      }));
+      pad.timestamp = performance.now();
+    };
+  });
+  const set = (value) => page.evaluate((data) => window.__qaPad(data), value);
+  await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded", timeout });
+  await mode(page, "title");
+  await set({ pressed: [0] });
+  await mode(page, "play");
+  await set({});
+  await nextFrames(page);
+  await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
+  const z = (await snapshot(page)).z;
+  await set({ axes: [0, -1, 0, 0] });
+  await page.waitForFunction((startZ) => window.__controlsTest.snapshot().z < startZ - .5, z, { timeout });
+  await set({ pressed: [0, 9] });
+  await mode(page, "pause");
+  await nextFrames(page, 4);
+  assert.equal((await snapshot(page)).mode, "pause", "a held jump must not activate Resume");
+  await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Resume", undefined, { timeout });
+  await set({});
+  await nextFrames(page);
+  await set({ pressed: [13] });
+  await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Restart course", undefined, { timeout });
+  await screenshot(page, dir, "pad-menu");
+  await set({});
+  await nextFrames(page);
+  await set({ pressed: [12] });
+  await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Resume", undefined, { timeout });
+  await set({});
+  await nextFrames(page);
+  await set({ pressed: [0] });
+  await mode(page, "play");
+  await set({});
+  return { emulated: true, title: true, movement: true, heldActivationSuppressed: true, menuNavigation: true, resume: true };
+}
+
+async function contextLossCheck(page, _context, origin, dir) {
+  await start(page, origin);
+  const supported = await page.evaluate(() => {
+    const canvas = document.querySelector("canvas");
+    const gl = canvas?.getContext("webgl2");
+    const extension = gl?.getExtension("WEBGL_lose_context");
+    if (!extension) return false;
+    window.__qaContext = extension;
+    extension.loseContext();
+    return true;
+  });
+  assert.ok(supported, "WEBGL_lose_context unavailable; context-loss acceptance blocked");
+  await mode(page, "pause");
+  await page.getByRole("alert").waitFor();
+  await screenshot(page, dir, "context-lost");
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.__qaContext.restoreContext());
+  await page.getByRole("alert").waitFor({ state: "hidden", timeout });
+  assert.equal((await snapshot(page)).mode, "pause");
+  await page.getByRole("button", { name: "Resume", exact: true }).click();
+  await mode(page, "play");
+  const z = (await snapshot(page)).z;
+  await page.keyboard.down("w");
+  try {
+    await page.waitForFunction((startZ) => window.__controlsTest.snapshot().z < startZ - .5, z, { timeout });
+  } finally {
+    await page.keyboard.up("w");
+  }
+  await screenshot(page, dir, "context-restored");
+  return { contextLost: true, recoveryPaused: true, intentionalResume: true, movementAfterRestore: true };
+}
+
+async function resourceCheck(page, _context, origin, dir) {
+  // Focused renderer/lifecycle fixture. Direct course loads are intentional
+  // here, and must never be counted as legal campaign acquisition evidence.
+  const target = origin + "/__starstep-alpha-qa?diag=1";
+  await page.route(target, (route) => route.fulfill({
+    status: 200, contentType: "text/html",
+    body: '<!doctype html><html><body style="margin:0"><main id="fixture"></main></body></html>',
+  }));
+  await page.goto(target, { waitUntil: "domcontentloaded", timeout });
+  const evidence = await page.evaluate(async () => {
+    const [{ World }, { Sim }, { Game }] = await Promise.all([
+      import("/src/game/render.ts"), import("/src/game/sim.ts"), import("/src/game/game.ts"),
+    ]);
+    const host = document.querySelector("#fixture");
+    const courses = ["keep", "meadow", "clouds", "ember"];
+    const makeCanvas = () => {
+      const canvas = document.createElement("canvas");
+      canvas.style.cssText = "width:640px;height:400px;display:block";
+      host.append(canvas);
+      return canvas;
+    };
+    const canvas = makeCanvas();
+    const world = new World(canvas);
+    const sim = new Sim();
+    sim.mode = "play";
+    const sample = (course) => {
+      const before = performance.now();
+      sim.load(course, false);
+      world.load(sim);
+      world.sync(sim, 1 / 60);
+      world.render(sim);
+      // This is a software fixture timing, not user-perceived transition time.
+      return { course, elapsedMs: performance.now() - before, ...world.renderCounts() };
+    };
+    const warm = {};
+    const transitions = [];
+    try {
+      for (let cycle = 0; cycle < 2; cycle++) for (const course of courses) warm[course] = sample(course);
+      for (let n = 0; n < 20; n++) transitions.push(sample(courses[n % courses.length]));
+    } finally {
+      world.dispose();
+      canvas.remove();
+    }
+    const remounts = [];
+    for (let n = 0; n < 5; n++) {
+      const element = makeCanvas();
+      const game = new Game(element);
+      const mounted = Boolean(window.__controlsTest);
+      const during = element.dispatchEvent(new MouseEvent("contextmenu", { cancelable: true }));
+      game.dispose();
+      const removed = !window.__controlsTest && !window.__starstepFrames && !window.__starstepRender;
+      const after = element.dispatchEvent(new MouseEvent("contextmenu", { cancelable: true }));
+      remounts.push({ mounted, probeRemoved: removed, contextMenuSuppressedWhileMounted: !during, contextMenuRestored: after });
+      element.remove();
+    }
+    return { warm, transitions, remounts };
+  });
+  writeFileSync(dir + "/m1-resource-lifecycle.json", JSON.stringify({ notDevicePerformance: true, ...evidence }, null, 2) + "\n");
+  assert.equal(evidence.transitions.length, 20);
+  for (const sample of evidence.transitions) {
+    const warm = evidence.warm[sample.course];
+    assert.ok(sample.geometries <= warm.geometries, sample.course + ": geometry count grew after warmup");
+    assert.ok(sample.textures <= warm.textures, sample.course + ": texture count grew after warmup");
+  }
+  assert.equal(evidence.remounts.length, 5);
+  for (const record of evidence.remounts) assert.ok(Object.values(record).every(Boolean), "remount lifecycle failed");
+  return { transitions: 20, remounts: 5, resourceCountsPlateau: true, fixture: true, softwareWebGL: true };
+}
+
+export async function runM1BrowserChecks({ browser, origin, dir }) {
+  const cases = [
+    ["storage", { viewport: { width: 1280, height: 800 } }, storageCheck],
+    ["touch-portrait", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, (page, context, url, output) => touchCheck(page, context, url, output, "portrait")],
+    ["touch-landscape", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, (page, context, url, output) => touchCheck(page, context, url, output, "landscape")],
+    ["controller", { viewport: { width: 1280, height: 800 } }, gamepadCheck],
+    ["context-loss", { viewport: { width: 1280, height: 800 } }, contextLossCheck],
+    ["resources", { viewport: { width: 800, height: 600 } }, resourceCheck],
+  ];
+  const report = { measuredAt: new Date().toISOString(), physicalDevices: false, softwareWebGL: true, checks: [] };
+  for (const [name, options, run] of cases) {
+    const context = await browser.newContext(options);
+    const page = await context.newPage();
+    page.setDefaultTimeout(timeout);
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      // A forced loss is expected only in its dedicated recovery scenario.
+      if (message.type() === "error" && !(name === "context-loss" && /context lost/i.test(message.text()))) errors.push(message.text());
+    });
+    try {
+      const evidence = await run(page, context, origin, dir);
+      assert.deepEqual(errors, [], name + ": browser errors");
+      report.checks.push({ name, status: "pass", evidence });
+    } catch (error) {
+      report.checks.push({ name, status: "fail", error: String(error), errors });
+      await page.screenshot({ path: dir + "/m1-" + name + "-failure.png", timeout: 15000 }).catch(() => {});
+    } finally {
+      await context.close();
+      writeFileSync(dir + "/m1-browser-summary.json", JSON.stringify(report, null, 2) + "\n");
+    }
+  }
+  assert.ok(report.checks.every((item) => item.status === "pass"), "M1 browser checks failed: see m1-browser-summary.json");
+}
