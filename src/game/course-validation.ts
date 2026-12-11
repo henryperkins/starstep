@@ -130,3 +130,46 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown) {
     limitation: "Only additive collision geometry is screened. Other blueprint fields are not implemented or certified.",
   };
 }
+
+export type OverlayCourse = "keep" | "meadow";
+
+export function validateBlueprintOverlays(entries: readonly { course: OverlayCourse; value: unknown }[]) {
+  if (!entries.length) throw new Error("at least one overlay is required");
+  const seen = new Set<OverlayCourse>();
+  const overlays: {
+    course: OverlayCourse;
+    ok: boolean;
+    sourceCommit: string | null;
+    existing: number;
+    added: number;
+    findings: string[];
+  }[] = [];
+  const findings: string[] = [];
+  const solidsByCourse: Partial<Record<OverlayCourse, Solid[]>> = {};
+  const catalog: Record<CourseId, Level> = { ...LEVELS };
+  for (const entry of entries) {
+    if (seen.has(entry.course)) throw new Error("duplicate overlay course: " + entry.course);
+    seen.add(entry.course);
+    const result = validateBlueprint(entry.course, entry.value);
+    overlays.push({
+      course: result.course,
+      ok: result.ok,
+      sourceCommit: result.sourceCommit,
+      existing: result.existing,
+      added: result.added,
+      findings: result.findings,
+    });
+    for (const f of result.findings) findings.push(result.course + ": " + f);
+    solidsByCourse[result.course] = result.solids;
+    catalog[result.course] = { ...LEVELS[result.course], solids: result.solids };
+  }
+  const staticChecks = validateCatalog(catalog);
+  return {
+    ok: !findings.length && overlays.every((o) => o.ok) && staticChecks.ok,
+    overlays,
+    findings,
+    staticChecks,
+    solidsByCourse,
+    limitation: "Only additive collision geometry is screened. Other blueprint fields are not implemented or certified.",
+  };
+}

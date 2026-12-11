@@ -4,7 +4,7 @@ import { readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { LEVELS } from "../src/game/levels.ts";
 import { Sim } from "../src/game/sim.ts";
-import { validateCatalog, validateBlueprint } from "../src/game/course-validation.ts";
+import { validateCatalog, validateBlueprint, validateBlueprintOverlays } from "../src/game/course-validation.ts";
 import { runReplay } from "../src/game/diagnostics.ts";
 import { emberRoute } from "../src/game/ember-route.ts";
 
@@ -36,15 +36,15 @@ function replay() {
 try {
   const args = process.argv.slice(2);
   const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  const checkoutDirty = Boolean(execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim());
   let report;
   if (!args.length) {
-    report = { revision, ...validateCatalog() };
-  } else {
-    if (args.length !== 2 || !["keep", "meadow"].includes(args[0])) throw new Error("Usage: course:check [keep|meadow <v0.3-blueprint.json>]");
+    report = { revision, checkoutDirty, ...validateCatalog() };
+  } else if (args.length === 2 && ["keep", "meadow"].includes(args[0])) {
     const [course, file] = args;
     if (statSync(file).size > 4_000_000) throw new Error("blueprint exceeds byte limit");
     const { solids, ...validation } = validateBlueprint(course, JSON.parse(readFileSync(file, "utf8")));
-    if (!validation.ok) report = { revision, ...validation, replay: "blocked by static validation" };
+    if (!validation.ok) report = { revision, checkoutDirty, ...validation, replay: "blocked by static validation" };
     else {
       const original = LEVELS[course].solids;
       const baseline = replay();
@@ -56,7 +56,56 @@ try {
         LEVELS[course].solids = original;
       }
       const identical = baseline.ok && candidate.ok && JSON.stringify(baseline) === JSON.stringify(candidate);
-      report = { revision, ...validation, ok: validation.ok && identical, originalReplayUnchanged: identical, baseline, candidate };
+      report = { revision, checkoutDirty, ...validation, ok: validation.ok && identical, originalReplayUnchanged: identical, baseline, candidate };
+    }
+  } else {
+    if (args.length < 4 || args.length % 2 !== 0) {
+      throw new Error("Usage: course:check [keep|meadow <v0.3-blueprint.json> ...]");
+    }
+    const entries = [];
+    for (let i = 0; i < args.length; i += 2) {
+      const course = args[i];
+      const file = args[i + 1];
+      if (!["keep", "meadow"].includes(course)) {
+        throw new Error("Usage: course:check [keep|meadow <v0.3-blueprint.json> ...]");
+      }
+      if (statSync(file).size > 4_000_000) throw new Error("blueprint exceeds byte limit: " + file);
+      entries.push({ course, file, value: JSON.parse(readFileSync(file, "utf8")) });
+    }
+    const { solidsByCourse, overlays, ...validation } = validateBlueprintOverlays(entries);
+    const overlaysWithFiles = overlays.map((overlay, index) => ({ ...overlay, file: entries[index].file }));
+    if (!validation.ok) {
+      report = { revision, checkoutDirty, overlays: overlaysWithFiles, ...validation, replay: "blocked by static validation" };
+    } else {
+      const originals = Object.fromEntries(Object.keys(solidsByCourse).map((c) => [c, LEVELS[c].solids]));
+      const baseline = replay();
+      let candidate;
+      try {
+        for (const [course, solids] of Object.entries(solidsByCourse)) LEVELS[course].solids = solids;
+        candidate = replay();
+      } finally {
+        for (const [course, solids] of Object.entries(originals)) LEVELS[course].solids = solids;
+      }
+      const acquisitionsMatch =
+        baseline.ok && candidate.ok && JSON.stringify(baseline.acquisitions) === JSON.stringify(candidate.acquisitions);
+      const terminalSnapshotMatch =
+        baseline.ok && candidate.ok && JSON.stringify(baseline.snapshot) === JSON.stringify(candidate.snapshot);
+      const reloadFoundMatch =
+        baseline.ok && candidate.ok && JSON.stringify(baseline.reloadFound) === JSON.stringify(candidate.reloadFound);
+      const identical = baseline.ok && candidate.ok && JSON.stringify(baseline) === JSON.stringify(candidate);
+      report = {
+        revision,
+        checkoutDirty,
+        overlays: overlaysWithFiles,
+        ...validation,
+        ok: validation.ok && identical,
+        originalReplayUnchanged: identical,
+        acquisitionsMatch,
+        terminalSnapshotMatch,
+        reloadFoundMatch,
+        baseline,
+        candidate,
+      };
     }
   }
   console.log(JSON.stringify(report, null, 2));
