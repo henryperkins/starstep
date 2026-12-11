@@ -34,7 +34,7 @@
 
 ## Global Constraints
 
-- **Replay invariance:** Every Stage 2–5 constraint carries forward. Never edit `alpha/meadow/ring/ember/roof-route.ts` or `m2-routes.ts`. `emberRoute` acquisitions stay `[583, 1463, 1941, 2682, 3809, 4200, 5077, 5389]`, `collision.test.ts` keeps exactly `13` episodes, and the M1 camera audit stays `4,902` of `5,460` play ticks. New Sim fields (`uiCaptured`, `systemReducedMotion`, `tipLesson`, `announcement`, `crestId`) never enter `replayState()` or `contentFingerprint()`.
+- **Replay invariance:** Every Stage 2–5 constraint carries forward. Never edit `alpha/meadow/ring/ember/roof-route.ts` or `m2-routes.ts`. `emberRoute` acquisitions stay `[583, 1463, 1941, 2682, 3809, 4200, 5077, 5389]`, `collision.test.ts` keeps exactly `13` episodes, and the M1 camera audit stays `4,902` of `5,460` play ticks. New Sim fields (`uiCaptured`, `systemReducedMotion`, `tipLesson`, `announcement`, `crestId`, `crestFoundBefore`) never enter `replayState()` or `contentFingerprint()`.
 - **Authority:** `Game`/`Sim` stay authoritative for pause, resume, transitions, rewards and saves. Components call only `src/game/bridge.ts` `request*` functions, never write `localStorage`, and read only `useHud`.
 - **Storage:** Settings writes go only through `requestUpdatePrefs()` → `PrefsRepository` (`starstep-prefs-v1`, schema unchanged). `starstep-save-v1.muted` stays the only mute flag.
 - **Gate-relied accessible names (keep exact):** buttons `Start`, `Pause`, `Resume`, `Sound on`, `Sound off`, `Retry save`, `Restart course`, `Return to Skykeep`, `Stay`, `Jump`; group `Move joystick`; dialogs `Paused`, `Progress not saved`, and the crest dialog named by the crest. The primary title button's text content is exactly its label (no count inside the button) because `scripts/device-harness/recorder.js` matches on `textContent`.
@@ -63,11 +63,11 @@ These are failure modes the spec implies but its evidence list does not exercise
 | Task | File | Action | Responsibility |
 |---:|---|---|---|
 | 1 | `src/game/input.ts`, `src/game/input.test.ts` | Modify | Single binding table (`KEY_BINDINGS`, `PAD_BUTTONS`, `BINDING_LABELS`, `bindingLabel`) that drives both input and labels |
-| 1 | `src/game/lessons.ts`, `src/game/lessons.test.ts` | Create | `LessonId`, `lessonText(id, device)` |
+| 1 | `src/game/lessons.ts`, `src/game/lessons.test.ts` | Create | `LESSON_IDS`, `LessonId`, `lessonText(id, device)` |
 | 2 | `src/game/hud-model.ts`, `src/game/hud-model.test.ts` | Create | Title action, crest tally, red tracker, cue lane, run-loss copy, crest card model |
 | 2 | `src/game/journal.ts`, `src/game/journal.test.ts` | Create | Presentation-only category/hint map and `buildJournal` |
 | 2 | `src/game/menu.ts`, `src/game/menu.test.ts`, `src/game/prefs.ts`, `src/game/prefs.test.ts` | Modify | Pad menu state with back/left/right, `sliderStep`, `PREF_RANGES`, `effectiveReducedMotion` |
-| 3 | `src/game/sim.ts`, `store.ts`, `bridge.ts`, `game.ts`, `levels.ts`, `src/game/stage6-sim.test.ts`, `src/game/bridge.test.ts` | Modify / Create | Presentation projection: lessons, announcements, `uiCaptured`, `systemReducedMotion`, `crestId`, `redsRelevant`, boot error kind |
+| 3 | `src/game/sim.ts`, `store.ts`, `bridge.ts`, `game.ts`, `levels.ts`, `src/game/stage6-sim.test.ts`, `src/game/bridge.test.ts` | Modify / Create | Presentation projection: lessons, announcements, `uiCaptured`, `systemReducedMotion`, `crestId`, `crestFoundBefore`, `redsRelevant`, boot error kind |
 | 4 | `src/components/game-overlay.tsx`, `src/components/game/*.tsx` | Modify / Create | Split the overlay with no behavior change |
 | 5 | `src/components/game/title-screen.tsx`, `error-screen.tsx`, `src/components/game-canvas.tsx`; gate start helpers in `scripts/alpha-m1-checks.mjs`, `scripts/desktop-soak/run.mjs`, `scripts/device-harness/recorder.js` | Modify | 6A |
 | 6 | `src/components/game/hud-bar.tsx`, `cue-lane.tsx`, `announcer.tsx`, `touch-layer.tsx` | Create / Modify | 6B |
@@ -110,7 +110,7 @@ Tasks 1-2 (pure models) -> Task 3 (Sim/store projection) -> Task 4 (overlay spli
   - `PAD_BUTTONS: Record<BindingAction, number>`: jump 0, attack 1, crouch 2, interact 3, camReset 8, pause 9
   - `BINDING_LABELS: Record<BindingAction, Record<InputDevice, string>>`: key `Space/Shift/F/G/Esc/R`; pad `A (✕)/X (□)/B (○)/Y (△)/Menu/View`; touch `Jump/Crouch/Dive/Enter/Pause/Cam`
   - `bindingLabel(action: BindingAction, device: InputDevice): string`
-  - `type LessonId = "move-look" | "jump-hold" | "chain" | "long-jump" | "backflip" | "wall-kick" | "pound" | "dive" | "timber-trail" | "recovery"`
+  - `LESSON_IDS = ["move-look", "jump-hold", "chain", "long-jump", "backflip", "wall-kick", "pound", "dive", "timber-trail", "recovery"] as const` and `type LessonId = (typeof LESSON_IDS)[number]`
   - `lessonText(id: LessonId, device: InputDevice): string`
 
 - [ ] **Step 1: Write the failing tests**
@@ -136,7 +136,10 @@ test("lesson copy names the current device's binding", () => {
   assert.equal(lessonText("long-jump", "touch"), "Run, hold Crouch, then press Jump to long jump.");
   assert.equal(lessonText("move-look", "touch"), "Move with the stick. Drag the screen to look.");
 });
-test("no lesson text contains an unreplaced placeholder", () => { /* every id × device: !/[{}]/.test(text) */ });
+test("no lesson text contains an unreplaced placeholder", () => {
+  for (const id of LESSON_IDS) for (const device of ["key", "pad", "touch"] as const)
+    assert.doesNotMatch(lessonText(id, device), /[{}]/, `${id}/${device}`);
+});
 ```
 
 - [ ] **Step 2: Run to verify failure:** `npm run test:game`. Expected: FAIL (`KEY_BINDINGS` and `lessons.ts` missing).
@@ -173,7 +176,7 @@ test("no lesson text contains an unreplaced placeholder", () => { /* every id ×
   - `redTracker(h: { redsRelevant: boolean; reds: number; redNeed: number }): string | null`
   - `contextCue(h: { prompt: string | null; promptLocked: boolean; promptDevice: InputDevice; practiceCue: string | null; tip: string | null }): { kind: "prompt" | "success" | "lesson"; text: string; glyph: string | null } | null`
   - `runLossLines(h: { reds: number; redNeed: number; redsRelevant: boolean; masteryQualified: boolean; masteryPending: boolean }): string[]`
-  - `crestCard(h: { crestId: string | null; found: readonly string[]; durableFound: readonly string[] }): { countText: string; saved: boolean; opened: string[] }`
+  - `crestCard(h: { crestId: string | null; foundBefore: number; found: readonly string[]; durableFound: readonly string[] }): { countText: string; saved: boolean; opened: string[] }`
 - Produces (`journal.ts`):
   - `type CrestCategory = "main" | "exploration" | "collection" | "lesson" | "mastery"`
   - `CREST_PRESENTATION: Record<string, { category: CrestCategory; hint: string }>`
@@ -196,8 +199,12 @@ assert.deepEqual(contextCue({ prompt: "Enter Ring Isles", promptLocked: false, p
 assert.equal(contextCue({ prompt: "Need 3 crests", promptLocked: true, promptDevice: "key", practiceCue: null, tip: null })?.glyph, null);
 assert.deepEqual(runLossLines({ reds: 5, redNeed: 8, redsRelevant: true, masteryQualified: true, masteryPending: true }),
   ["You’ll lose 5 of 8 red coins collected this run.", "You’ll lose your Timber Trail qualification for this run."]);
-assert.deepEqual(crestCard({ crestId: "keep-roof", found: ["keep-roof"], durableFound: ["keep-roof"] }), { countText: "1 of 11 crests", saved: true, opened: ["Ring Isles"] });
-assert.deepEqual(crestCard({ crestId: "meadow-reds", found: ["a", "b", "meadow-reds"], durableFound: [] }).opened, ["Ember Stair"]);
+assert.deepEqual(crestCard({ crestId: "keep-roof", foundBefore: 0, found: ["keep-roof"], durableFound: ["keep-roof"] }), { countText: "1 of 11 crests", saved: true, opened: ["Ring Isles"] });
+assert.deepEqual(crestCard({ crestId: "meadow-reds", foundBefore: 2, found: ["keep-roof", "meadow-summit", "meadow-reds"], durableFound: [] }).opened, ["Ember Stair"]);
+// a save merged from another tab can cross two gates in one acquisition
+assert.deepEqual(crestCard({ crestId: "keep-roof", foundBefore: 0, found: ["meadow-summit", "meadow-secret", "keep-roof"], durableFound: [] }).opened, ["Ring Isles", "Ember Stair"]);
+// gates that were already open are not announced again
+assert.deepEqual(crestCard({ crestId: "clouds-far", foundBefore: 3, found: ["keep-roof", "meadow-summit", "meadow-reds", "clouds-far"], durableFound: [] }).opened, []);
 // journal
 assert.deepEqual(Object.keys(CREST_PRESENTATION).sort(), [...M2_CREST_MANIFEST].sort());
 const j = buildJournal({ courseId: "meadow", found: ["meadow-summit"], durableFound: [], reds: 3, redNeed: 8 });
@@ -217,7 +224,7 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
 
 - [ ] **Step 2: Run to verify failure:** `npm run test:game`. Expected: FAIL (modules or exports missing).
 - [ ] **Step 3: Implement.**
-  - `crestCard.opened` lists `LEVELS.keep.doors` labels whose `need > 0 && need === found.length`.
+  - `crestCard.opened` lists `LEVELS.keep.doors` labels, in door order, whose `need > 0 && foundBefore < need && need <= found.length`. It is `[]` when `crestId` is null. `foundBefore` comes from the Sim, not from `found`: a successful save re-reads storage and merges crests another tab saved (`SaveRepository.save`), so `found` can grow by more than one in a single acquisition.
   - `buildJournal` takes gate `need` from `LEVELS.keep.doors` (Skykeep is never locked), compares it with `found.length`, puts the active course first and then follows `COURSE_ORDER`. `runReds` appears only on the active course's unearned collection row.
   - Hints, keyed by crest ID: keep-roof "Climb above the courtyard gate."; keep-courtyard and meadow-secret "Look beyond the main route"; keep-lookout "Climb the stone steps on the courtyard's east side."; meadow-summit "Follow the terraces to the top."; meadow-mastery "Long jump from the launch stripe to the marked deck."; clouds-far "Cross to the last isle."; ember-vault "Climb to the vault."; all `*-reds` "Collect all eight red coins, then visit the altar."
   - `sliderStep` rounds to the step's decimal places.
@@ -231,12 +238,12 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
 - Create: `src/game/stage6-sim.test.ts`, `src/game/bridge.test.ts`
 
 **Interfaces:**
-- Consumes: `LessonId`, `lessonText` (Task 1); `effectiveReducedMotion` (Task 2).
+- Consumes: `LessonId`, `lessonText` (Task 1); `effectiveReducedMotion` and `crestCard` (Task 2).
 - Produces:
   - `Cue = { id: string; x: number; z: number; r: number } & ({ text: string; lesson?: never } | { lesson: LessonId; text?: never })`
   - `Level.arrivalLesson?: LessonId`
-  - `Sim.uiCaptured: boolean`, `Sim.systemReducedMotion: boolean`, `Sim.crestId: string | null`, `Sim.announcement: { id: number; text: string } | null`, `get Sim.redsCrestPending(): boolean`
-  - `Hud` gains `crestId`, `redsRelevant`, `announcement`, `systemReducedMotion`, `errorKind: "boot" | "graphics" | null`, `bootAttempt: number`. `tip` becomes the device-resolved text.
+  - `Sim.uiCaptured: boolean`, `Sim.systemReducedMotion: boolean`, `Sim.crestId: string | null`, `Sim.crestFoundBefore: number`, `Sim.announcement: { id: number; text: string } | null`, `get Sim.redsCrestPending(): boolean`
+  - `Hud` gains `crestId`, `crestFoundBefore`, `redsRelevant`, `announcement`, `systemReducedMotion`, `errorKind: "boot" | "graphics" | null`, `bootAttempt: number`. `tip` becomes the device-resolved text.
   - `GameApi.setUiCapture(on: boolean)` and `requestUiCapture(on: boolean)`
 
 - [ ] **Step 1: Write failing tests in `stage6-sim.test.ts`** (reuse the storage and `Input` stubs from `session.test.ts`):
@@ -246,6 +253,7 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
   - `"first checkpoint per load queues the recovery lesson after the success cue"`: `practiceCue === "Checkpoint reached"` and, once it clears, `tip === lessonText("recovery", …)`.
   - `"meaningful events announce once"`: crest earned gives `announcement.text === "Crest earned: The Courtyard Trail. Saved."` (with denied storage: `"… Not saved yet."`). Checkpoint gives `"Checkpoint reached"`. Interacting at a locked gate gives `"Ring Isles needs 1 crest"`. A new save failure gives the warning text. Lessons and tips never announce.
   - `"system reduced motion zeroes shake without touching prefs"`: `systemReducedMotion = true`, then a pound landing leaves `shake === 0` and `prefs` deep-equal to the loaded prefs.
+  - `"a crest card counts gates from before the acquisition when another tab's save merges in"`: with an empty stub store, `start()`, then write `{ v: 1, stars: ["meadow-summit"], muted: false }` to `SAVE_KEY` as another tab would. Touch `keep-roof` at `(-12.2, 5.7, -11)`, the pose `session.test.ts` uses. Expect `crestId === "keep-roof"`, `crestFoundBefore === 0`, `found.size === 2`, and `crestCard({ crestId, foundBefore: crestFoundBefore, found: [...found], durableFound: [...durableFound] }).opened` deep-equal to `["Ring Isles"]`.
   - `"stage 6 fields never enter replayState"`: `Object.keys(sim.replayState())` contains none of the new field names.
   - `bridge.test.ts`: `"queued start runs once on bind"` (three `requestStart()` before `bindGame` → `start` called once), and `"requestUiCapture forwards to the bound game"`.
 - [ ] **Step 2: Run to verify failure:** `npm run test:game`. Expected: FAIL.
@@ -260,7 +268,7 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
     - Add `tipLesson`. `touchCues`, `start()` and `load()` set either `tipLesson` or `tipText`. `pushHud` resolves `tip` with `lessonText(tipLesson, promptDevice)`.
     - On the first checkpoint activation per load, set `tipLesson = "recovery"` and `tipT = 7`.
     - Add `announce(text)`. Call it from `touchStars` after `persist()`, from `touchCheckpoints`, from a locked-door `interactPressed`, and from `persist()` when `saveWarning` goes from null to a value. The locked-door copy is `` `${label} needs ${need} crest${need === 1 ? "" : "s"}` ``.
-    - Set `crestId` wherever `crestName` is set or cleared.
+    - Set `crestId` wherever `crestName` is set or cleared. In `touchStars`, set `crestFoundBefore = this.found.size` before `this.found.add(s.id)`.
     - `redsCrestPending` replaces the inline expression in `requestConfirm`.
     - `step()` skips raw title-start and pause-resume while `uiCaptured`.
     - Shake suppression uses `this.prefs.reducedMotion || this.systemReducedMotion`.
@@ -388,7 +396,7 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
 
 **Files:** Modify `crest-card.tsx` and `confirm-card.tsx`.
 
-**Interfaces:** Consumes `crestCard` and `runLossLines` (Task 2), and `Hud.crestId` (Task 3).
+**Interfaces:** Consumes `crestCard` and `runLossLines` (Task 2), and `Hud.crestId` and `Hud.crestFoundBefore` (Task 3).
 
 - [ ] **Step 1: Implement the crest card.**
   - Content: the name, `countText`, then `Saved` (bronze, with a filled-star icon) or `Not saved yet` plus the warning and `Retry save`.
