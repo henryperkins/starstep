@@ -1,0 +1,197 @@
+{
+  "status": "planning_handles_not_orders",
+  "prerequisites": [
+    "M2 accepted",
+    "16/24 manifest selected",
+    "each course geometry accepted",
+    "material family specimen approved",
+    "explicit asset-order delta and measured allocation approved"
+  ],
+  "families": [
+    {
+      "course": "Ring Isles",
+      "scope": "both",
+      "family": "cloudstone side and safe edge",
+      "construction": "Retain actual flat cap, build cool slate side strips, brass inlaid rim only at existing top border. Extend existing cloud crown/mover recipes; repeated UV and actual Sim offset. Opaque muted cloudstone tile, 256–512² seed.",
+      "art_shots": [
+        "ART/RI-V01",
+        "ART/RI-V02",
+        "ART/RI-V03",
+        "ART/RI-V05"
+      ]
+    },
+    {
+      "course": "Ring Isles",
+      "scope": "both",
+      "family": "ring landmark / secret marker",
+      "construction": "One shallow carved ring insignia on existing safe post/altar; never a floating ring that reads as support. Reuse post, return/checkpoint and crest model; build no new anchor until course lock.",
+      "art_shots": [
+        "ART/RI-V04"
+      ]
+    },
+    {
+      "course": "Ring Isles",
+      "scope": "both",
+      "family": "wind and distant cloud field",
+      "construction": "Reuse wisp lobes in low-contrast background with no flat top; sky gradient cool, fog chosen so the longest mandatory landing remains readable; wind conveyed by small pennant or slow wisp drift, static reduced-motion. One area audio bed optional after budget.",
+      "art_shots": [
+        "ART/RI-V02",
+        "ART/RI-V05"
+      ]
+    },
+    {
+      "course": "Ring Isles",
+      "scope": "both",
+      "family": "actor material variant",
+      "construction": "Reuse same moss-critter body, rig, face, feet and collision only where selected manifest uses actor. Cool slate/lichen body paint, pale belly and recognizable dark pupils; never a cloud wisp.",
+      "art_shots": [
+        "ART/RI-V01",
+        "ART/RI-V04"
+      ]
+    },
+    {
+      "course": "Ember Stair",
+      "scope": "both",
+      "family": "forge brick and safe tread",
+      "construction": "Dimension-bound wall/cap shells with broad terracotta block courses, carved basalt sides and pale matte treads. Paint joints flush; wall chevrons on true collision planes; reuse limestone tile process, not industrial grates/rails.",
+      "art_shots": [
+        "ART/EM-V01",
+        "ART/EM-V02",
+        "ART/EM-V03",
+        "ART/EM-V05"
+      ]
+    },
+    {
+      "course": "Ember Stair",
+      "scope": "both",
+      "family": "vault and forge landmarks",
+      "construction": "Bind stone cap and keep relief motif to selected vault support and crest/post anchors; low recessed insert, no fake pressure plate or new mechanism. No additional light.",
+      "art_shots": [
+        "ART/EM-V03",
+        "ART/EM-V04"
+      ]
+    },
+    {
+      "course": "Ember Stair",
+      "scope": "both",
+      "family": "lava boundaries and heat",
+      "construction": "Reuse deferred lava surface; use non-color bright/dark pattern with distinct pale safe tread, broad painted edges below real support; optional low-rate pooled ember motes well off route, static pattern at minimum profile; no shimmer distortion. Original restrained forge ambience if budgeted.",
+      "art_shots": [
+        "ART/EM-V01",
+        "ART/EM-V04",
+        "ART/EM-V05"
+      ]
+    },
+    {
+      "course": "Ember Stair",
+      "scope": "both",
+      "family": "actor material variant",
+      "construction": "Reuse moss-critter mesh, eyes, feet and motion; dry rust-brown body with pale belly and charcoal feet, no flame attack or spikes. Only if actor retained in selected level.",
+      "art_shots": [
+        "ART/EM-V01",
+        "ART/EM-V04"
+      ]
+    },
+    {
+      "course": "Tideglass Harbor",
+      "scope": "24 only",
+      "family": "dock deck and piles",
+      "construction": "Reuse dimension-bound honey timber deck and underside; paint weathered end grain, add lower pile shapes only inside approved solid or clearly below inaccessible region. No rail implying fall protection. Exact moving and static deck extents after lock.",
+      "art_shots": [
+        "ART/TG-V01",
+        "ART/TG-V02",
+        "ART/TG-V03"
+      ]
+    },
+    {
+      "course": "Tideglass Harbor",
+      "scope": "24 only",
+      "family": "opaque sea-glass trim and beacon",
+      "construction": "Low faceted chunky opaque teal plaques with painted pale worn edges, matte roughness seed, no transparency, transmission, refraction or point light. Reuse beacon/seal geometry where appropriate; bind selected actual objective anchor.",
+      "art_shots": [
+        "ART/TG-V01",
+        "ART/TG-V03"
+      ]
+    },
+    {
+      "course": "Tideglass Harbor",
+      "scope": "24 only",
+      "family": "rope and crane silhouettes",
+      "construction": "One modular boom and simple pulley disc with painted rope line or low-segment closed cylinder; no rope simulation, swinging support or new interactable. Socket to approved scenery anchor; if attached to actual mover, inherit its Sim transform. No obstruction to timing view.",
+      "art_shots": [
+        "ART/TG-V02",
+        "ART/TG-V03"
+      ]
+    },
+    {
+      "course": "Tideglass Harbor",
+      "scope": "24 only",
+      "family": "water/fall boundary",
+      "construction": "Opaque painted teal water plane below or beside exact approved support/hazard region, broad pale ripple bands and dark shoreline; no swimming or walkable surface. Optional slow UV motion, static at constrained/reduced-motion profile; depth separation checked in grayscale. Sparse original shore ambience optional.",
+      "art_shots": [
+        "ART/TG-V01",
+        "ART/TG-V04"
+      ]
+    },
+    {
+      "course": "Moonwood Grove",
+      "scope": "24 only",
+      "family": "canopy deck and trunk shell",
+      "construction": "Reuse wood/grass cap generator for frozen safe top, deep evergreen underside and trunk-shaped side mesh only inside supporting bounds; leaf clusters never extend safe footprint. Warm painted edge contrast, no dark void at landing.",
+      "art_shots": [
+        "ART/MW-V01",
+        "ART/MW-V02",
+        "ART/MW-V04"
+      ]
+    },
+    {
+      "course": "Moonwood Grove",
+      "scope": "24 only",
+      "family": "canopy foliage / lantern hollow",
+      "construction": "Derive three Meadow tree variants with tighter approved canopy envelopes; keep leaf groups off approach sightlines; amber lantern authored from the deferred prop.shared.lantern recipe if M2 did not build that mesh; opaque luminous-looking paint, no point light. Reuse post and crest glyph; no new enemy behavior.",
+      "art_shots": [
+        "ART/MW-V02",
+        "ART/MW-V03",
+        "ART/MW-V04"
+      ]
+    },
+    {
+      "course": "Moonwood Grove",
+      "scope": "24 only",
+      "family": "twilight sky / critter variant",
+      "construction": "Lift cool fill and keep warm surfaces readable; no violet-gray fog. Select fog distance from actual longest required crossing and static low profile. Optional moss-critter dark evergreen coat with bright face and same hitbox. Ambient rustle audio, no nocturnal clutter.",
+      "art_shots": [
+        "ART/MW-V01",
+        "ART/MW-V04"
+      ]
+    },
+    {
+      "course": "Finale",
+      "scope": "both",
+      "family": "capstone tower anchors",
+      "construction": "Reuse Skykeep limestone, roof, brass, wood and compass kit, fit selected three-stage ascent/crossing/crown course extents. Author only missing seam/marker socket adapters; no boss art or new mechanic.",
+      "art_shots": [
+        "ART/FN-V01"
+      ]
+    },
+    {
+      "course": "Finale",
+      "scope": "both",
+      "family": "crown restoration finish",
+      "construction": "Reuse manifest-generated seal geometry, beacon, and crown finish. Pending finale only outline; durable finale permits completed emblem. Distinct all-crest acknowledgment derived from catalog, no extra progress flag. Static before/after design and optional reveal ≤3s seed, skippable immediately, no camera physics.",
+      "art_shots": [
+        "ART/FN-V02",
+        "ART/FN-V03"
+      ]
+    },
+    {
+      "course": "Finale",
+      "scope": "both",
+      "family": "credits and postgame acknowledgment",
+      "construction": "Reuse UI paper/ink, approved wordmark/fonts/icon family. Render licensed credits from production manifest, simple still before/after for reduced motion, explicit Continue and no forced replay on reload. Reuse approved score motif or silence by decision.",
+      "art_shots": [
+        "ART/FN-V03"
+      ]
+    }
+  ]
+}

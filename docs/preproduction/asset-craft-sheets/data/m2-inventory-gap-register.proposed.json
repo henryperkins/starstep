@@ -1,0 +1,50 @@
+{
+  "status": "proposed_not_added_to_57_ID_scope",
+  "gaps": [
+    {
+      "handle": "M2-G01",
+      "name": "Sand shelf material",
+      "suggested_id": "terrain.sand.cap",
+      "trigger": "M2 mandatory existing M06 appearance",
+      "recipe": "Reuse dimension-bound cap/side generator at M06 center (11.2,-18.4), 5.2×5.2×1.5, top .45. Cream sandy top #EFD6A6 seed, broad brushed ripples and darker strata below. Exact support; no ripple geometry or water. 256² tile seed; reuse stone/soil geometry.",
+      "disposition": "Propose new material role/binding under existing shared terrain budget, not a new sculpt.",
+      "proof": "ART/MR-V04; grayscale shelf separation and reverse traversal."
+    },
+    {
+      "handle": "M2-G02",
+      "name": "Sky and light profiles",
+      "suggested_id": "environment.profile",
+      "trigger": "Required existing renderer presentation",
+      "recipe": "Retain procedural sky sphere/gradient; paint two broad color stops per level via selected art-profile values, clouds separate non-solid silhouette; no sky photo or large texture. Calibrate actual current one directional key + hemisphere fill, PCF shadow, DPR and fog in A/B; choose stable direction and map colors, reset course profile at each load. Existing fog near/far 28/78 vs v0.3 proposed 35/92 keep and 36/88 meadow are alternatives, not simultaneous settings.",
+      "disposition": "Propose procedural family with per-area profile records, no extra shipped GLB.",
+      "proof": "ART/SK-V01, ART/MR-V01, and ART/PIP-V07 matched warm/cool, default/mobile, course transitions; no profile leak."
+    },
+    {
+      "handle": "M2-G03",
+      "name": "Contact/landing indicator",
+      "suggested_id": "fx.contact.indicator",
+      "trigger": "WP3 existing safety cue",
+      "recipe": "Retain collider-only radial contact disc (current 64² generated gradient). Use soft charcoal/neutral alpha, stable grounded size and airborne projection only onto real safe support; no disc over void/hazard. Keep separate from short landing dust. Never replace with baked shadow on the hero or a cosmetic fake platform.",
+      "disposition": "Propose explicit procedural disposition and proof, existing behavior remains authority.",
+      "proof": "ART/MR-V02, ART/MR-V08, ART/PIP-V04; GEOM camera checks and reduced motion; no misleading landing."
+    },
+    {
+      "handle": "M2-G04",
+      "name": "Representative music identity",
+      "suggested_id": "audio.music.theme",
+      "trigger": "M2 milestone requires original or appropriately licensed musical identity",
+      "recipe": "Compose a short original 4–8 bar motif in plucked wood, soft bell and muted strings; simple 70–90 BPM seed, no franchise quotation. Deliver source score/stems and seamless 20–30s light loop or alternate motif embedded into two approved ambience loops. Duck under interaction cues; no autoplay, hidden or stale playback.",
+      "disposition": "Propose explicit binding to area ambience or separately budgeted shared score; do not equate current SFX with finished music.",
+      "proof": "Listening review on desktop and mobile; loop boundary, volume, mute, hidden/resume, rights and transfer."
+    },
+    {
+      "handle": "M2-G05",
+      "name": "Gate and HUD state graphics",
+      "suggested_id": "ui.state-spec",
+      "trigger": "Stage 6 proposed interface spec, not yet authorized for implementation",
+      "recipe": "Bind wordmark, icon grid, local font and paper/ink tokens into actual title, journal, HUD, settings, crest and confirmation states. Include saved/pending/locked and audio-off cues; draw one static small reward emblem, not an extra mesh.",
+      "disposition": "Coverage obligation fulfilled by existing ui.* and marker.* bindings; no additional order if approved.",
+      "proof": "Stage 6 UI capture matrix plus ART/SK-V06 MR-V07; 44px targets, focus, contrast, no hidden landings."
+    }
+  ]
+}

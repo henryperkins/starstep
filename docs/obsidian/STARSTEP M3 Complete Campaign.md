@@ -145,7 +145,7 @@ Migrate `starstep-save-v1` (known crest IDs and mute preference) to `starstep-sa
 | Vault approach | Place a checkpoint before the vault and build a traversable route to the crest. |
 | Optional branches | Reward lateral exploration and combinations of long jumps and wall kicks. |
 
-**Production:** Use terracotta masonry, dark stone, storybook forge masonry structures, warm lighting, and restrained lava effects.
+**Production:** Use terracotta masonry, dark stone, storybook forge masonry, pale safe treads, and painted lava. Lava glow is painted or emissive material, with no light per object.
 
 **Acceptance:** Verify acquisition of **The Vault** through actual traversal; reaching a target height is not sufficient. Verify all four legal crests, reliable wall jumps, safe recovery, and human completion on keyboard/mouse, controller, and touch.
 
@@ -163,7 +163,7 @@ Migrate `starstep-save-v1` (known crest IDs and mute preference) to `starstep-sa
 | Crane route | Test advanced moving-platform alignment. |
 | Beacon | Mark main-route completion. |
 
-**Production:** Reuse M2 timber and structural kits where practical. Add docks, ropes, cranes, dock mechanisms, sea-glass surfaces, and beacon structures as needed. Use weathered timber and muted maritime materials.
+**Production:** Reuse M2 timber and structural kits where practical. Add docks, ropes, cranes, dock mechanisms, opaque painted sea-glass, and beacon structures as needed. Use weathered timber and muted maritime materials. Sea-glass stays opaque, with no transmission.
 
 **Water behavior:** Water is a clearly signaled fall-and-recovery hazard. Do not add swimming, buoyancy, or water physics.
 
@@ -183,7 +183,7 @@ Migrate `starstep-save-v1` (known crest IDs and mute preference) to `starstep-sa
 | Elevated circuit | Combine advanced movement techniques. |
 | Grove crown | Mark main-route completion. |
 
-**Production:** Use twilight foliage, warm lanterns, and muted shadows. Every mandatory landing must remain visible at the actual documented lowest supported rendering profile (not an assumed future quality setting).
+**Production:** Use deep evergreen foliage, painted amber lanterns, and cool lifted shadow. No violet-gray gloom and no light per lantern. Every mandatory landing must remain visible at the actual documented lowest supported rendering profile (not an assumed future quality setting).
 
 **Acceptance:** Verify four legal crests, readable canopy traversal, and human completion on all supported input methods. The course must not depend on new enemy AI or movement mechanics.
 

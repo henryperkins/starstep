@@ -115,12 +115,12 @@ Preserve the **0 / 1 / 3 gate thresholds** and test how each new crest contribut
 
 The GDD calls for a handcrafted storybook-miniature look: rounded landforms, painted surfaces, warm materials, and recognizable silhouettes.
 
-| Area | Proposed palette and materials |
+| Area | Environment mood |
 | --- | --- |
 | Skykeep | Parchment limestone, warm brass, grassy courtyards, blue skies |
 | Meadow Rise | Leaf greens, honey-colored timber, soft cream, natural textures |
 
-These palettes require art-direction approval. **Traversal readability takes priority:** players must be able to distinguish decoration from collision surfaces, collectibles, and safe landings.
+These are environment mood words. Pip's costume is the approved palette in the art contract. Rendered course color still needs the material specimen and a visual check. **Traversal readability takes priority:** players must be able to distinguish decoration from collision surfaces, collectibles, and safe landings.
 
 ### Pip: production character
 

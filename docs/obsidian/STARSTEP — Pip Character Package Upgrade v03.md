@@ -2,7 +2,7 @@
 
 Version 0.3 defines Pip as a **fox-like woodland courier** and addresses four issues from the v0.2 review: inconsistent proportions, unresolved anatomy, missing costume details, and overly simple animation references.
 
-**Status:** Prepared for character-design approval and subsequent modeling. The sculpt, rigged GLB, texture atlas, and baked animation clips still need to be authored.
+**Status:** ART-01 approves the fox-like proportions and the `pip-palette.json` colors as direction. The generated turnaround is inspiration only: reject its orange tail, mismatched boots, oversized pom, and extra belt. The sculpt, single-model sheet, rigged GLB, texture atlas, and baked clips are still unauthored. The archive's line "Not yet approved: species/proportions" is historical and loses to ART-01 for that direction. Skin, clips, and the in-engine palette check remain open.
 
 ## Package contents
 

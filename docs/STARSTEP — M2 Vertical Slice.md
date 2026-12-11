@@ -181,7 +181,7 @@ Parchment limestone, warm brass, grassy courtyards and blue skies.
 
 Leaf greens, honey-colored timber, soft cream and natural textures.
 
-Illustrative palette proposals derived from the GDD's material direction. Final colors require art-direction approval.
+The Skykeep and Meadow lines above are environment mood. Pip's costume is the approved `pip-palette.json` direction in the art contract. Rendered course color still needs the material specimen and a visual check.
 
 The visual identity must support navigation and movement. Decorative geometry must not be mistaken for collision surfaces, collectibles or safe landings.
 

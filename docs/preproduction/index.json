@@ -26,7 +26,7 @@
         "visualProvenance": "docs/preproduction/visual-bible-v0.3/data/visual-provenance.json"
       },
       "knownGaps": [
-        "Meadow Rise lacks a standalone full-resolution gameplay-scale concept keyframe (boards/meadow-concept-02.jpg is a small crop); dependency for Stage 7 environment art."
+        "Archive text still says Meadow lacks a gameplay-scale keyframe. MR-KF01 now exists as staging only (pitch 0.22, non-canonical Pip). D8 remains open and requires a rest-pitch 0.32 reference with the canonical proxy."
       ]
     },
     {
@@ -54,7 +54,8 @@
         "visualProvenance": "docs/preproduction/pip-v0.3/data/visual-provenance.json"
       },
       "knownGaps": [
-        "Sculpt, rigged GLB (public/assets/hero/pip.glb), texture atlas, and baked animation clips are not authored yet."
+        "Sculpt, rigged GLB (public/assets/hero/pip.glb), texture atlas, and baked animation clips are not authored yet.",
+        "The archived package still says species and proportions are not yet approved. ART-01 approves that direction and the pip-palette.json colors. The sculpt, skin, clips, and in-engine palette check remain unapproved. Do not rewrite the archived sentence."
       ]
     },
     {
@@ -120,7 +121,7 @@
     "archivesUnchanged": true,
     "pip": {
       "authority": "docs/preproduction/pip-v0.3/data/pip-palette.json",
-      "heroOrderOverride": "Use Pip v0.3 rig, palette, proportions, clip and export schedules plus approved v0.4. Do not sample buildHero fallback. Individual sculpt and single-model reference views remain unapproved."
+      "heroOrderOverride": "Use Pip v0.3 rig, palette, proportions, clip and export schedules plus approved v0.4. Do not sample buildHero fallback. ART-01 approves the fox-like proportions and palette as direction. The archived 'Not yet approved: species/proportions' line is historical. The sculpt, skin, clips, and in-engine palette check remain unapproved."
     },
     "meadowKeyframe": {
       "path": "docs/preproduction/meadow-rise-keyframe.svg",
@@ -271,6 +272,28 @@
           "obligation": "Recovery/checkpoint; ART/MR-V07 instead means portrait/landscape controls",
           "originalCaptured": true
         }
+      ]
+    },
+    "assetCraftSheets": {
+      "status": "proposed_not_approved",
+      "issue": "0.1",
+      "handbook": "docs/preproduction/asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.md",
+      "reviewBook": "docs/preproduction/asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.html",
+      "register": "docs/preproduction/asset-craft-sheets/data/asset-craft-register.proposed.csv",
+      "archive": {
+        "path": "docs/preproduction/STARSTEP-Asset-Craft-Sheets-source.zip",
+        "bytes": 219505,
+        "sha256": "9301f9f763244ccfd664eefbc87c9229a7fc73b58e93292ca0e0ffa6a3e966ef"
+      },
+      "unpackedDir": "docs/preproduction/asset-craft-sheets",
+      "sourceOrderReproduction": {
+        "path": "docs/preproduction/asset-craft-sheets/data/source-order-v0.3.csv",
+        "matches": "docs/preproduction/visual-bible-v0.3/data/asset-order.csv",
+        "sha256": "14be4a23dedcc2ac1f143c42c5f6f950d5ed444d83b22eeea44d02ec0b24ca92"
+      },
+      "knownGaps": [
+        "Proposed only. Dispositions, complexity seeds, and the seven deferrals are not approved production quantities.",
+        "The reproduced source-order CSV still contains the archived hero.pip sentence. The live register says that sentence loses to v0.4."
       ]
     },
     "gates": {

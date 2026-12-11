@@ -2,6 +2,8 @@ STARSTEP — Visual Production Bible v0.3
 
 The Handcrafted Sky Kingdoms
 
+Controlling art direction is the live Art Production Contract v0.4. This note describes the archived bible. It does not override that contract. MR-KF01 is a staging frame at a non-rest pitch with a non-canonical Pip. D8 still needs a rest-pitch reference drawn from the canonical proxy.
+
 I’ve substantially revised the visual production bible, placing greater emphasis on artistic identity, visual quality, material craftsmanship and gameplay readability rather than simply expanding the technical specification.
 
 Open the illustrated Visual Production Bible
@@ -32,7 +34,7 @@ Improvements over v0.2
 
 What remains outstanding
 
-The Skykeep keyframe is considerably stronger than the previous illustrations. Meadow still needs an equivalent full-resolution gameplay-scale concept. Its current references establish the environmental direction but do not yet establish the definitive production quality target.
+The Skykeep keyframe is a light, scale, and craft study. Do not trace its open arches, repeated banners, or orange-tailed Pip. Meadow's archived crop is not the production target. MR-KF01 exists only as staging. The definitive Meadow reference is still the open D8 item: rest pitch 0.32, canonical Pip, and the accepted camera.
 
 All concept imagery remains distinct from actual runtime rendering. The proposed lighting profiles and asset budgets require hardware validation.
 

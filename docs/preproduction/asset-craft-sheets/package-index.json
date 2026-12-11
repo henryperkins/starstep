@@ -1,0 +1,58 @@
+{
+  "README.md": {
+    "bytes": 365,
+    "sha256": "8de8cfe5adca6ba852ddfa5d110f72690906416b1466d4c7c435bb10d9fdb6bb"
+  },
+  "STARSTEP-Asset-Craft-Sheets.html": {
+    "bytes": 492493,
+    "sha256": "38285addc59e78204f13a26b3323b8c2a8295ca539ba6aea4988e57ae1c8c6a2"
+  },
+  "STARSTEP-Asset-Craft-Sheets.md": {
+    "bytes": 93266,
+    "sha256": "ed0a28cbf41442dfb93125afc32e4f35d5acd16e89cce123367db03ed90cf96b"
+  },
+  "boards/01-surface-construction.svg": {
+    "bytes": 6757,
+    "sha256": "c897250ed6b04bf27543fbfe887ab0f112a5390d8ceea8cdb0ee1bc2ba667e88"
+  },
+  "boards/02-architecture-and-props.svg": {
+    "bytes": 8349,
+    "sha256": "46c666e5270b35d418e43e374fe3456836b75f310f0e13827c3eac8a8e778680"
+  },
+  "boards/03-foliage-and-critter.svg": {
+    "bytes": 7478,
+    "sha256": "71969bfc32d6ca12cb6a12e43bc41f44edef94405d8666832e10c145b76bb5bb"
+  },
+  "boards/04-gameplay-glyphs.svg": {
+    "bytes": 9927,
+    "sha256": "cde6405c71506672ec3690477bea7d4d313b954e4b4d3902e4f75e8409214988"
+  },
+  "boards/05-restoration-and-effects.svg": {
+    "bytes": 7917,
+    "sha256": "1c02273abba1d40a4ef3a0ddd0f27bdda2e2c7f9a21387378d90c98ca2f2ac29"
+  },
+  "boards/gameplay-glyphs.proposed.svg": {
+    "bytes": 4560,
+    "sha256": "d61dbb7304479cad9234e692fa18d689ff7016829fcba6f4cc0f384d91be4b10"
+  },
+  "data/asset-craft-register.proposed.csv": {
+    "bytes": 57992,
+    "sha256": "99794c7080aff99a239c38bd82b768c080b68574cc67b0d27bcb60f1f1bd1299"
+  },
+  "data/asset-craft-register.proposed.json": {
+    "bytes": 138591,
+    "sha256": "729715c3c5216bdb06feb3daa3952759fa2bc7cff8745ddcc61b693519f72fa8"
+  },
+  "data/m2-inventory-gap-register.proposed.json": {
+    "bytes": 3911,
+    "sha256": "fb5394963fc02be54efaed5f424ebc19cf4232f039ef273f3dd43aef6d2c1bf9"
+  },
+  "data/m3-family-briefs.proposed.json": {
+    "bytes": 8606,
+    "sha256": "1419cdae2e4ec71a50afab66d47a1f167a5417128b9fcc81c2bfcc0c854bad8b"
+  },
+  "data/source-order-v0.3.csv": {
+    "bytes": 11629,
+    "sha256": "14be4a23dedcc2ac1f143c42c5f6f950d5ed444d83b22eeea44d02ec0b24ca92"
+  }
+}

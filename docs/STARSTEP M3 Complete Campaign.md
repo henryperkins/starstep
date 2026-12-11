@@ -322,7 +322,7 @@ Optional routes introduce lateral exploration and combinations of long jumps and
 
 ### **Production requirements**
 
-Terracotta masonry, dark stone, storybook forge masonry structures, warm environmental lighting, restrained lava effects and highly legible wall boundaries.
+Terracotta masonry, dark stone, storybook forge masonry, pale safe treads, and painted lava. Lava glow is painted or emissive material, with no light per object. Wall boundaries stay highly legible.
 
 Lava must differ from safe terrain in texture and luminance, not color alone.
 
@@ -338,7 +338,7 @@ Tideglass Harbor introduces moving architecture, momentum and coordinated platfo
 
 **Material direction**
 
-Sea-glass stone, weathered timber, muted maritime materials
+Opaque painted teal sea-glass, weathered timber, and muted maritime materials. No transmission.
 
 **Movement focus**
 
@@ -365,7 +365,7 @@ Moving platforms, long jumps, dive and slide
 | Harbor Reds      | `tideglass-reds`    |
 | Running the Tide | `tideglass-mastery` |
 
-Reuse the M2 timber and structural kits wherever practical. Add only the necessary maritime assets: docks, ropes, cranes, dock mechanisms, sea-glass surfaces and beacon structures.
+Reuse the M2 timber and structural kits wherever practical. Add only the necessary maritime assets: docks, ropes, cranes, dock mechanisms, opaque painted sea-glass, and beacon structures.
 
 Water remains a clearly communicated fall/recovery hazard. Do not add swimming, buoyancy or water physics.
 
@@ -381,7 +381,7 @@ Moonwood Grove is the final ordinary course and should combine the techniques ta
 
 **Material direction**
 
-Twilight foliage, warm lanterns and muted shadows
+Deep evergreen foliage, painted amber lanterns, and cool lifted shadow. No violet-gray gloom and no light per lantern.
 
 **Movement focus**
 
@@ -408,7 +408,7 @@ Vertical exploration and combined movement
 | Grove Reds         | `moonwood-reds`    |
 | Canopy Circuit     | `moonwood-mastery` |
 
-Twilight lighting should establish atmosphere without hiding platform boundaries or sacrificing gameplay readability. Every mandatory landing must remain visible at the actual documented lowest supported rendering profile (not an assumed future quality setting).
+Cool lifted fill may set the atmosphere. It must not hide platform boundaries or turn the grove violet-gray. Every mandatory landing must remain visible at the actual documented lowest supported rendering profile (not an assumed future quality setting).
 
 **Acceptance:** Four legal crests, readable canopy traversal, human completion on all modalities and no reliance on new enemy AI or movement mechanics.
 

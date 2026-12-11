@@ -4,9 +4,9 @@
 **Goal:** Ship a complete, reliable single-player 3D browser platformer, starting with a verified eight-crest alpha and progressing through a polished vertical slice, complete campaign, beta and release.  
 **Architecture:** Preserve the current imperative Three.js renderer, custom fixed-step character simulation, React overlay and typed levels. Extract ownership boundaries incrementally around verified behavior; add authored assets and campaign content only after proving the core.  
 **Tech stack:** TypeScript, Three.js, React, Zustand, TanStack Start/Vite, Node test, Playwright, GLB/glTF, local browser storage.  
-**Spec:** [STARSTEP-GDD.md](STARSTEP-GDD.md)  
+**Spec:** [STARSTEP-GDD.md](STARSTEP-GDD.md). Approved art direction: [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md).  
 **Baseline:** [`6df91e7`](https://github.com/henryperkins/starstep/commit/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab), current `main` at review time.  
-**Status:** Proposed backlog; no implementation, issue creation, repository writes, deployment or release authorization. The GDD and roadmap should be reviewed together.
+**Status:** Proposed backlog. ART-01–ART-06 are approved art direction. This file does not authorize implementation, issue creation, deployment, or release. The GDD, this roadmap, and the art contract should be read together.
 
 > Execution handoff: implement one reviewable work package at a time with regression-first testing. Use subagent-driven development or native execution with independent review, according to the execution environment. For each package, establish a failing reproduction where applicable, implement the smallest change, run focused and full relevant tests, record results and review before merging. Do not treat a proposed checklist item as an accomplished task.
 
@@ -167,11 +167,11 @@ Dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 →
 
 **Depends:** M1; concept may proceed alongside B1, integrate after graybox. **Files:** `public/assets/`, proposed `assets/manifest.json`, `src/game/assets.ts`, `render.ts`, `audio.ts`, asset-license registry.
 
-- [ ] Approve one style sheet for Pip, Skykeep, Meadow terrain, crest/coin/enemy silhouettes, UI and effects; retain original character direction. Graybox geometry/collision remains source of truth.
-- [ ] Build normalized GLB export pipeline, asset IDs, license/credit manifest and import validator. Establish animation names/pivots/scale; apply measured texture compression/LOD; preserve low-cost fallback.
-- [ ] Implement Pip animation feedback and representative props/terrain, landing marker, audio levels and licensed/recreated cues; ensure reduced motion/visual equivalents. Profile reference course; compare baseline load/draw calls/frames.
+- [ ] Follow the approved art contract: fox-like proportions, `pip-palette.json` colors, canonical tail bands, and the rejected generated costume. Graybox geometry and collision remain the source of truth.
+- [ ] Build the normalized GLB export pipeline, asset IDs, license and credit manifest, and import validator. Establish animation names, pivots, and scale. Apply measured texture compression or LOD only when a profile shows a benefit. Keep the procedural fallback as load resilience. Certify the production rig, weights, and 18 usable clips at hero import, not at the four-proxy specimen.
+- [ ] Implement Pip animation feedback and representative props and terrain, the landing marker, audio levels, and licensed or recreated cues. Provide reduced-motion and visual equivalents. Profile the reference course and compare load, draw calls, and frame time with the baseline.
 
-**Acceptance:** approved in-game screenshots at representative movement states, asset provenance and manifest valid, measured performance within locked budget or explicit acceptable revision, no physics mismatch introduced by visual assets.
+**Acceptance:** the paired specimen and one material decision are recorded; required production imports pass the v0.4 gates; fallback alone does not pass; measured performance stays inside the locked budget or an explicit revision; visual assets introduce no physics mismatch.
 
 ### B3 · P1/P2 — HUD, controls reference and presentation
 
@@ -225,7 +225,7 @@ Dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 →
 **Depends:** C1, B2, scope decision. **Files:** `content/courses/tideglass.ts`, manifest/assets/replays; extend `CourseId` and catalog. Do not add if fallback chosen.
 
 - [ ] Build graybox docks, moving platforms and safe timing lesson; water fall hazard uses existing recovery system. Add `tideglass-main`, `tideglass-secret`, `tideglass-reds`, `tideglass-mastery`.
-- [ ] Prove legal acquisition and returns; add sea-glass/wood kit and audio within budgets. Test touch and low-quality rendering.
+- [ ] Prove legal acquisition and returns. Add an opaque painted sea-glass and timber kit, plus audio, within budget. Test touch on the current mobile render profile. Do not add a quality-mode setting in this package.
 
 **Acceptance:** 4/4 legal crests, main route all modalities, no new physics verb, budget pass. If this package overruns, review scope as a formal change; do not leave incomplete gate.
 
@@ -234,7 +234,7 @@ Dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 →
 **Depends:** C1, B2, scope decision; coordinate with C4 for skill progression, can graybox independently. **Files:** `content/courses/moonwood.ts`, manifest/assets/replays, catalog.
 
 - [ ] Build canopy branches, wall/chain jumps and moving-platform combination; light/readability constraints. Add `moonwood-main`, `moonwood-secret`, `moonwood-reds`, `moonwood-mastery`.
-- [ ] Prove legal routes; polish using shared kits and bounded lighting. Test visibility across devices and reduced quality settings.
+- [ ] Prove legal routes. Polish with shared kits, painted lantern accents, and bounded lighting. No violet-gray gloom and no light per lantern. Test visibility on the current mobile render profile.
 
 **Acceptance:** 4/4 legal crests, main route all modalities, clear safe landings, budget pass.
 
@@ -326,6 +326,6 @@ Suggested tracking labels: `gameplay`, `input`, `physics`, `camera`, `content`, 
 ### Known limitations and approval decisions
 
 - The GitHub source and three intervening commits were reviewed. Current full checkout/build, native runner, browser screenshots, all-eight legal completion and GPU/device profiling have not been verified. Adapted headless checks are limited evidence, not a release gate pass.
-- Full campaign scope, names, narrative, thresholds, target play duration, art direction, assist policies and performance targets are recommendations—not user-approved decisions. Choose scope at M2; ratify budgets after Z2. No dates or delivery guarantee inferred from repository size.
-- No repository edits, branches, issues, tags, CI runs, deployment or release were initiated. This is a planning document. Suggested new paths are illustrative future destinations, not existing files. All current paths are grounded in the audited source.
+- ART-01–ART-06 are approved art-production direction. Campaign scope, device budgets, the Pip sculpt, the D8 Meadow reference, the shading specimen, assist policies, and performance targets remain open. Choose scope at M2. Ratify budgets on reference hardware. No dates or delivery guarantee are inferred from repository size.
+- The original planning pass initiated no implementation. Later documentation, including the art contract, has been added. Suggested paths that are not in the tree remain illustrative. This file does not authorize a merge or a release.
 - Primary evidence: [latest commit](https://github.com/henryperkins/starstep/commit/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab), [input](https://github.com/henryperkins/starstep/blob/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab/src/game/input.ts), [simulation](https://github.com/henryperkins/starstep/blob/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab/src/game/sim.ts), [levels](https://github.com/henryperkins/starstep/blob/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab/src/game/levels.ts), [phase1 tests](https://github.com/henryperkins/starstep/blob/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab/src/game/phase1.test.ts), [phase2 tests](https://github.com/henryperkins/starstep/blob/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab/src/game/phase2.test.ts), [package commands](https://github.com/henryperkins/starstep/blob/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab/package.json), [earlier Actions run](https://github.com/henryperkins/starstep/actions/runs/48298963438).

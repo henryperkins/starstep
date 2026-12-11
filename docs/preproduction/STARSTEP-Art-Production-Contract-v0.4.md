@@ -6,7 +6,7 @@
 
 ## 1. Authority and scope
 
-The GDD defines product and gameplay; milestone documents define scope and gates; approved runtime collision/catalog and recorded design locks define coordinates and behavior. This approved live supplement binds both M2 B2/M2-05–09 and M3-07–09 plus finale presentation to the same acceptance system. The v0.3 Pip JSON/CSV supplies character dimensions and names; the visual bible supplies visual grammar and production seeds. Images are subordinate to these contracts. When a source disagrees with an accepted runtime/design decision, stop and record the discrepancy rather than silently choosing an interpretation.
+The GDD defines product and gameplay; milestone documents define scope and gates; approved runtime collision/catalog and recorded design locks define coordinates and behavior. This approved live supplement binds both M2 B2/M2-05–09 and M3-07–09 plus finale presentation to the same acceptance system. Where the GDD or roadmap states a costume, restoration picture, course material, or shading treatment, this supplement controls. Those two product documents have been aligned to it. The v0.3 Pip JSON/CSV supplies character dimensions and names; the visual bible supplies visual grammar and production seeds. Images are subordinate to these contracts. When a source disagrees with an accepted runtime/design decision, stop and record the discrepancy rather than silently choosing an interpretation.
 
 | Authority | Owns | Does not own |
 |---|---|---|
@@ -17,7 +17,7 @@ The GDD defines product and gameplay; milestone documents define scope and gates
 | M2/M3 milestone docs | Product scope and milestone exit | Competing character or art technical standards |
 | Generated imagery and vector compositions | Inspiration, scene intent, provenance | Authoritative mesh, collider, light rig, finished shader or proof of acceptance |
 
-Retain the three archived v0.3 packages and their hashes as historical evidence. Do not rewrite archive contents in place or update a hash to conceal a modified file. Add a live revision/supplement and update canonical entry points. Keep the duplicated Obsidian milestone files synchronized or replace duplicates with pointers. M2 uses eleven development crest IDs; M3 scope remains undecided. Concepts and isolated technical experiments can proceed now; production integration still requires the relevant milestone gates.
+Retain the three archived v0.3 packages and their hashes as historical evidence. Do not rewrite archive contents in place or update a hash to conceal a modified file. These archived sentences stay in place and lose to this supplement: Visual Bible §07 ("do not choose a new species"; "Pip package v0.2 remains unchanged"), the `hero.pip` order row ("unchanged Pip package"), blueprint shot IDs written without a `GEOM/` or `ART/` namespace, and the Pip package line "Not yet approved: species/proportions." ART-01 approves the fox-like proportions and `pip-palette.json` as direction. The sculpt, skin, clips, and in-engine palette check named in that same package line remain unapproved. Add a live revision/supplement and update canonical entry points. Keep the duplicated Obsidian milestone files synchronized or replace duplicates with pointers. M2 uses eleven development crest IDs; M3 scope remains undecided. Concepts and isolated technical experiments can proceed now; production integration still requires the relevant milestone gates.
 
 ## 2. Approved production decisions and outstanding evidence
 
@@ -201,11 +201,19 @@ The geometry column preserves the 13 captured scenarios and the separately writt
 4. Author/import/approve Pip and reusable kits in small reviewable batches. At hero import, run full production validator and in-engine tests for 27 transforms (26 deform targets and fixed unweighted root), skin, weights, bounds, all 18 usable clips/no root motion, material/texture limits and measured budgets. Certify other required assets at import, including rights, ownership and placement. Procedural fallback is not production certification. Keep gameplay invariant; execute all §5 acceptance gates before M2 sign-off and campaign selection.
 5. Apply §7 to included M3 courses. No new mechanic, renderer rewrite, campaign asset production for omitted courses, GitHub Actions, merge or deployment without separate authorization.
 
-## Primary references (pinned at reviewed branch)
+## Primary references
 
-- [M2 milestone](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/docs/STARSTEP%20%E2%80%94%20M2%20Vertical%20Slice.md) and [M3 milestone](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/docs/STARSTEP%20M3%20Complete%20Campaign.md)
-- [Stage 1 lock](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/docs/superpowers/specs/2026-12-10-m2-stage1-handoff.md), [Stage 6 spec](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/docs/superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md), [readiness ledger](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/docs/verification/m2-candidate-readiness.md)
-- [Visual Bible v0.3](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/docs/preproduction/visual-bible-v0.3/STARSTEP-Visual-Production-Bible.md), [Pip v0.3](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/docs/preproduction/pip-v0.3/Pip-Character-Package.md), [Meadow keyframe](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/docs/preproduction/meadow-rise-keyframe.svg)
-- [Renderer](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/src/game/render.ts), [restoration projection](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/src/game/course-rules.ts#L106-L125), [asset validator](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/scripts/asset-contract-check.mjs#L125-L235).
+Live documents on this branch:
+
+- [M2 milestone](<../STARSTEP — M2 Vertical Slice.md>) and [M3 milestone](<../STARSTEP M3 Complete Campaign.md>)
+- [GDD](../STARSTEP-GDD.md) and [roadmap](../STARSTEP-Roadmap.md)
+- [Stage 1 lock](../superpowers/specs/2026-12-10-m2-stage1-handoff.md), [Stage 6 spec](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md), [readiness ledger](../verification/m2-candidate-readiness.md)
+- [Visual Bible v0.3](visual-bible-v0.3/STARSTEP-Visual-Production-Bible.md) and [Pip v0.3](pip-v0.3/Pip-Character-Package.md), archived text with the overrides in §1
+- [Asset Craft Sheets, issue 0.1](asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.md), a proposed per-asset handbook, not an approved commission
+- [Meadow staging frame](meadow-rise-keyframe.svg), the labeled file, not an older pin
+
+Runtime and validator at the review pin `089f8f7`, unchanged by the art-doc alignment:
+
+- [Renderer](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/src/game/render.ts), [restoration projection](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/src/game/course-rules.ts#L106-L125), [asset validator](https://github.com/henryperkins/starstep/blob/089f8f74b38546278e6c8ee04c13915b29c0dc8f/scripts/asset-contract-check.mjs#L125-L235)
 
 **Evidence boundary:** the user approved ART-01–ART-06 as the corrected live production contract on 2026-12-11. This is approval of direction, precedence and gates, not approval of a finished Pip sculpt, corrected Meadow reference, shader choice, finale timing, measured budget, asset certification, commission, integration or milestone. This pass changes documentation and staging labels only; no image redraw, mesh, shader comparison, actual asset import, hardware profile or gameplay test was executed. Existing D7/D8 and runtime contracts are retained; D8 remains unsatisfied. Next art deliverable: paired in-engine specimen.
