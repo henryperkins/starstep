@@ -1,6 +1,6 @@
 # STARSTEP M2 Stage 6: interface and graybox acceptance
 
-**Status: proposed for review, not authorized for implementation.** Candidate baseline: `9a9eed9a183f24498cb8530301c28de699fded09`. The [Stage 1 lock](2026-12-10-m2-stage1-handoff.md) waives the M1 entry gate for Stages 2-5 only. Start Stage 6 after explicit [M1 acceptance](../../verification/m1-device-matrix.md) and a green clean-checkout M2 gate. Preparing this spec and the [Meadow concept](../../preproduction/meadow-rise-keyframe.svg) does not authorize integration, a geometry freeze, a merge, or a release.
+**Status: proposed for review, not authorized for implementation.** Candidate baseline: `397e2d28dd23b2fdb40f33bd332549712b45886a` (Stages 2-5 plus the background-audio follow-up). The unmodified clean-checkout M2 gate passed 10 of 10 on that baseline on December 11 ([readiness record](../../verification/m2-candidate-readiness.md)). The [Stage 1 lock](2026-12-10-m2-stage1-handoff.md) waives the M1 entry gate for Stages 2-5 only. Start Stage 6 after explicit [M1 acceptance](../../verification/m1-device-matrix.md). Preparing this spec and the [Meadow concept](../../preproduction/meadow-rise-keyframe.svg) does not authorize integration, a geometry freeze, a merge, or a release.
 
 ## Experience and visual direction
 

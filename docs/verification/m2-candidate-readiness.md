@@ -1,6 +1,6 @@
 # M2 candidate readiness
 
-**Candidate:** `9a9eed9a183f24498cb8530301c28de699fded09` (Stages 2-5). **Disposition:** gameplay foundation verified by replay; full local gate blocked. Neither M1 nor the M2 vertical slice is accepted.
+**Candidate:** `397e2d28dd23b2fdb40f33bd332549712b45886a` (Stages 2-5 from `9a9eed9`, the background-audio follow-up `5e9c5d9`, and evidence records). **Disposition:** the unmodified clean local gate passed 10 of 10 on December 11. Neither M1 nor the M2 vertical slice is accepted.
 
 ## Clean local gate
 
@@ -23,6 +23,16 @@ Explicit directory symlinks and NTFS junctions failed the same way from both wor
 
 The clean rerun on `5e9c5d9bf28ea73d67823889c915a85d86d2464b` still passed nine of ten steps (`checkoutUnchanged: true`). Only the two linked-entry tests failed; all eight browser lifecycle scenarios, including the new synthetic hide/suspend/resume regression, passed. The original candidate and both remote refs were left unchanged. [Follow-up summary and logs](../../artifacts/game-qa/5e9c5d9bf28ea73d67823889c915a85d86d2464b-2026-12-11T05-10-57.048Z/summary.json).
 
+### Green rerun where links can be traversed
+
+The unmodified `npm run verify:m1` passed on `397e2d2` on December 11, 2026, 05:42:00-05:46:10 UTC, in a fresh detached clean checkout on the same Windows workstation (10.0.26320, Node 24.15.0, npm 11.13.0). It ran from a different local command runner, where a minimal NTFS junction was readable from PowerShell, Node and `cmd`. The runner recorded `passed: true` and `checkoutUnchanged: true`.
+
+- All 211 script tests passed, including both linked-entry tests. 59 library and 139 game tests passed.
+- All eight M1 browser scenarios passed, including the synthetic background-audio check. The rendered camera passed 14 obstacle cases with zero near-plane violations across 4,902 of 5,460 campaign play ticks. The resource fixture completed 20 transitions and five remounts under software WebGL.
+- No test, fixture, or host protection was changed. Error 448 belongs to the earlier command runners, not the candidate. [Run summary and logs](../../artifacts/game-qa/397e2d28dd23b2fdb40f33bd332549712b45886a-2026-12-11T05-42-00.000Z/summary.json)
+
+An earlier attempt at 05:40 UTC ran inside a worktree whose `node_modules` was held open by a running preview server. It stopped at `npm ci` with `EPERM`, produced no test results, and is superseded. [Aborted attempt](../../artifacts/game-qa/397e2d28dd23b2fdb40f33bd332549712b45886a-2026-12-11T05-40-28.795Z/summary.json)
+
 ## Supplemental M2 evidence
 
 - `npm run camera:m2` passed 26 rendered cases for 13 locked sightlines, the wall-lane sweep, MP04 and MP00B airborne landing checks, restoration disposal, and the crest/save-warning flow. [Camera and crest evidence](../../artifacts/game-qa/m2-camera-9a9eed9/). The rendered camera fixtures do not review the future Stage 6 HUD or prove physical traversal.
@@ -31,5 +41,5 @@ The clean rerun on `5e9c5d9bf28ea73d67823889c915a85d86d2464b` still passed nine 
 
 ## Decisions still open
 
-- [M1 acceptance](m1-device-matrix.md) needs a reviewed candidate, complete corrected reference-device soak, human playthroughs and real background audio validation, and budget ratification. The M1-only backport passed the synthetic lifecycle checks; it did not measure audible output.
-- [Stage 6 interface and graybox spec](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) is ready for review. Implementation remains gated by M1 acceptance and the clean local gate. Geometry freeze and Meadow concept approval are separate Stage 7 entry conditions.
+- [M1 acceptance](m1-device-matrix.md) now targets candidate `c06ff71` (`8cca79b` plus the audio backport), which passed its clean gate. It still needs independent evidence review, a complete corrected reference-device soak, human playthroughs, real background audio validation, and budget ratification. Synthetic lifecycle checks do not measure audible output.
+- [Stage 6 interface and graybox spec](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) is ready for review. The clean local M2 gate is green on `397e2d2`; implementation remains gated by M1 acceptance. Geometry freeze and Meadow concept approval are separate Stage 7 entry conditions.

@@ -38,6 +38,16 @@ The execution environment for this pass could not resolve github.com or registry
 | A4 | WP3 added swept near-plane clipping against `visualSolidBoxes` (bodies plus `1.012×`/`1.02×` caps), close-wall hero hiding under `0.55` world units, and a collider-only airborne landing indicator reusing `this.blob`. Camera unit and rendered checks passed on `8cca79b`. [Camera report](camera-report.md) | Physical-device camera ergonomics. Decorative props without colliders remain a documented camera limitation. |
 | A6 | The native replay acquired and reloaded all eight crests from an empty save on `8cca79b`. | Human playthroughs on keyboard, controller, and touch. |
 
+## M1 candidate update — December 11
+
+The M1 candidate is now `c06ff71c94387912557a25b7dfbd367e0e76e365` on `alpha/m1-acceptance-candidate`. It adds one commit to `8cca79b`: the background-audio suspension backport and its browser check, with no movement, geometry, replay, persistence, or documentation changes. `8cca79b` is unchanged, and the records above are prior-candidate evidence.
+
+- **Passed, 10 of 10 checks** on a fresh clean checkout, December 11, 05:46:25-05:50:15 UTC: 345 tests (205 scripts, 59 library, 81 game), the game gate, production build, and dev, production and M1 browser checks, with `checkoutUnchanged: true`. [Gate summary](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-2026-12-11T05-46-25.004Z/summary.json)
+- **Passed, 8 of 8 M1 browser scenarios**: the seven above plus synthetic background audio. Camera and resource results matched the December 10 run: 14 obstacle cases, zero near-plane violations across 4,902 of 5,460 play ticks, 20 transitions and five remounts. [Browser summary](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-2026-12-11T05-46-25.004Z/m1-browser-summary.json)
+- **Still required on `c06ff71`:** independent evidence review, the corrected 30-minute reference-device soak, human eight-crest playthroughs on keyboard, controller, iOS touch and Android touch, audible background-output checks, and budget ratification. See the [device matrix](m1-device-matrix.md).
+
+The M2 candidate `397e2d2` passed the same unmodified gate 10 of 10 that day. See [M2 candidate readiness](m2-candidate-readiness.md).
+
 ## Legal progression inventory
 
 The native empty-save replay passed on `8cca79b`. It asserts the acquisition ticks, eight coins per red-coin objective, all course transitions, and the durable crest set. [Native test log](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/test.log)
@@ -79,4 +89,4 @@ The campaign trace observed 13 episodes of body/solid intersection with minimum 
 3. Complete the physical-device/visual and performance record in [m1-device-matrix.md](m1-device-matrix.md). Resolve P0/P1 defects and rerun affected replays.
 4. Independently review the exact candidate evidence before asking for explicit M1 acceptance. Keep the prior M0 verified commit available. Deployment and release require separate approval. M2 depends on explicit M1 acceptance.
 
-**M1 acceptance remains pending.** The [M2 implementation plan](../superpowers/plans/2026-12-10-m2-stage2-5-implementation-plan.md) records the exception to the default M2 entry gate. It does not change the [device matrix](m1-device-matrix.md) or the long-session requirements for M1.
+**M1 acceptance remains pending on candidate `c06ff71`.** The [M2 implementation plan](../superpowers/plans/2026-12-10-m2-stage2-5-implementation-plan.md) records the exception to the default M2 entry gate. It does not change the [device matrix](m1-device-matrix.md) or the long-session requirements for M1.
