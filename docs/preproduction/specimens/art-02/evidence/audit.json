@@ -1,0 +1,805 @@
+{
+  "status": "Revised Pip awaits owner review. ART-02 hardware comparison pending. D8 open. M2 incomplete.",
+  "head": "f0d9ede5d9617f40a60834ede5602d7a75ee2ea0",
+  "branch": "main",
+  "baseline": "397e2d28dd23b2fdb40f33bd332549712b45886a",
+  "gameBlobsMatchBaseline": true,
+  "blobCompare": [
+    {
+      "path": "src/game/levels.ts",
+      "head": "ffa084ad920b9ef75d7f93f69e40a3138c37fbf3",
+      "workingTree": "ffa084ad920b9ef75d7f93f69e40a3138c37fbf3",
+      "baseline397e2d2": "ffa084ad920b9ef75d7f93f69e40a3138c37fbf3",
+      "identical": true
+    },
+    {
+      "path": "src/game/sim.ts",
+      "head": "43548c1f22376adcd589f9526bf29a3a1490261f",
+      "workingTree": "43548c1f22376adcd589f9526bf29a3a1490261f",
+      "baseline397e2d2": "43548c1f22376adcd589f9526bf29a3a1490261f",
+      "identical": true
+    },
+    {
+      "path": "src/game/render.ts",
+      "head": "da512dc100dd525c6e8c3e533fefb5c3ab2e847e",
+      "workingTree": "da512dc100dd525c6e8c3e533fefb5c3ab2e847e",
+      "baseline397e2d2": "da512dc100dd525c6e8c3e533fefb5c3ab2e847e",
+      "identical": true
+    },
+    {
+      "path": "src/game/view-clip.ts",
+      "head": "2e06fed3ce099a2eb4e2745ba088905088e323be",
+      "workingTree": "2e06fed3ce099a2eb4e2745ba088905088e323be",
+      "baseline397e2d2": "2e06fed3ce099a2eb4e2745ba088905088e323be",
+      "identical": true
+    },
+    {
+      "path": "src/game/course-rules.ts",
+      "head": "4e7397a24c817af4afa69e5141b85231ea46ffd0",
+      "workingTree": "4e7397a24c817af4afa69e5141b85231ea46ffd0",
+      "baseline397e2d2": "4e7397a24c817af4afa69e5141b85231ea46ffd0",
+      "identical": true
+    }
+  ],
+  "stage6ImplementationOnHead": false,
+  "stage6Tip": "2ffdf5b is henryperkins-glowing-sniffle; a36eb82 is the later graybox branch tip and is not required to be an ancestor",
+  "stage6GrayboxAncestor": false,
+  "solidCount": 21,
+  "solidsAgreeWithKf02": true,
+  "solidsAgreeWithArchivedSchedule": true,
+  "solidFindings": [
+    {
+      "id": "M00",
+      "index": 0,
+      "mat": "grass",
+      "min": [
+        -12,
+        -4,
+        -5
+      ],
+      "max": [
+        12,
+        0,
+        21
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M01",
+      "index": 1,
+      "mat": "grass",
+      "min": [
+        -6,
+        -1.1500000000000001,
+        -6
+      ],
+      "max": [
+        6,
+        1.05,
+        2
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M02",
+      "index": 2,
+      "mat": "grass",
+      "min": [
+        -5,
+        -0.4500000000000002,
+        -13
+      ],
+      "max": [
+        5,
+        2.15,
+        -5
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M03",
+      "index": 3,
+      "mat": "grass",
+      "min": [
+        -6,
+        0.6000000000000001,
+        -20.6
+      ],
+      "max": [
+        6,
+        3.4,
+        -12.600000000000001
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M04",
+      "index": 4,
+      "mat": "grass",
+      "min": [
+        7.199999999999999,
+        -1.25,
+        -7
+      ],
+      "max": [
+        13.2,
+        0.15,
+        4
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M05",
+      "index": 5,
+      "mat": "grass",
+      "min": [
+        8.7,
+        -1.25,
+        -16
+      ],
+      "max": [
+        13.7,
+        0.15,
+        -6
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M06",
+      "index": 6,
+      "mat": "sand",
+      "min": [
+        8.6,
+        -1.05,
+        -21
+      ],
+      "max": [
+        13.799999999999999,
+        0.45,
+        -15.799999999999999
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M07",
+      "index": 7,
+      "mat": "wood",
+      "min": [
+        -9.2,
+        1.1,
+        12.8
+      ],
+      "max": [
+        -6.8,
+        1.5,
+        15.2
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M08",
+      "index": 8,
+      "mat": "wood",
+      "min": [
+        -10.450000000000001,
+        2,
+        10.15
+      ],
+      "max": [
+        -8.15,
+        2.4,
+        12.450000000000001
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M09",
+      "index": 9,
+      "mat": "wood",
+      "min": [
+        -9.65,
+        2.8000000000000003,
+        7.35
+      ],
+      "max": [
+        -7.35,
+        3.2,
+        9.65
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M10",
+      "index": 10,
+      "mat": "wood",
+      "min": [
+        -7.5,
+        3.5,
+        4.699999999999999
+      ],
+      "max": [
+        -5.300000000000001,
+        3.9,
+        6.9
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M11",
+      "index": 11,
+      "mat": "wood",
+      "min": [
+        -5.1,
+        4.1499999999999995,
+        2.1
+      ],
+      "max": [
+        -2.9,
+        4.55,
+        4.300000000000001
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M12",
+      "index": 12,
+      "mat": "wood",
+      "min": [
+        -2.6,
+        4.6499999999999995,
+        -0.5000000000000001
+      ],
+      "max": [
+        -0.3999999999999999,
+        5.05,
+        1.7000000000000002
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M13",
+      "index": 13,
+      "mat": "wood",
+      "min": [
+        0.3500000000000001,
+        3.9,
+        -3.35
+      ],
+      "max": [
+        2.65,
+        4.3,
+        -1.0500000000000003
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "M14",
+      "index": 14,
+      "mat": "wood",
+      "min": [
+        3.3999999999999995,
+        1.8000000000000003,
+        6.8
+      ],
+      "max": [
+        5.8,
+        2.2,
+        9.2
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "existing"
+    },
+    {
+      "id": "MP00",
+      "index": 15,
+      "mat": "grass",
+      "min": [
+        12,
+        -4,
+        4
+      ],
+      "max": [
+        17.5,
+        0,
+        21
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "proposed"
+    },
+    {
+      "id": "MP00B",
+      "index": 16,
+      "mat": "grass",
+      "min": [
+        13.2,
+        -4,
+        0
+      ],
+      "max": [
+        17.5,
+        0,
+        4
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "proposed"
+    },
+    {
+      "id": "MP01",
+      "index": 17,
+      "mat": "wood",
+      "min": [
+        13.8,
+        0.4,
+        16.5
+      ],
+      "max": [
+        16.8,
+        0.75,
+        19.5
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "proposed"
+    },
+    {
+      "id": "MP02",
+      "index": 18,
+      "mat": "wood",
+      "min": [
+        13.8,
+        1.15,
+        13.2
+      ],
+      "max": [
+        16.8,
+        1.5,
+        16.2
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "proposed"
+    },
+    {
+      "id": "MP03",
+      "index": 19,
+      "mat": "wood",
+      "min": [
+        13.8,
+        1.9,
+        9.9
+      ],
+      "max": [
+        16.8,
+        2.25,
+        12.9
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "proposed"
+    },
+    {
+      "id": "MP04",
+      "index": 20,
+      "mat": "wood",
+      "min": [
+        13.8,
+        1.9,
+        2.9000000000000004
+      ],
+      "max": [
+        16.8,
+        2.25,
+        7.9
+      ],
+      "matchesKf02": true,
+      "matchesArchivedSchedule": true,
+      "archivedStatus": "proposed"
+    }
+  ],
+  "annex": {
+    "mp00": {
+      "index": 15,
+      "mat": "grass",
+      "min": [
+        12,
+        -4,
+        4
+      ],
+      "max": [
+        17.5,
+        0,
+        21
+      ]
+    },
+    "mp00b": {
+      "index": 16,
+      "mat": "grass",
+      "min": [
+        13.2,
+        -4,
+        0
+      ],
+      "max": [
+        17.5,
+        0,
+        4
+      ]
+    },
+    "seamX": 12
+  },
+  "launchDeck": {
+    "id": "MP03",
+    "min": [
+      13.8,
+      1.9,
+      9.9
+    ],
+    "max": [
+      16.8,
+      2.25,
+      12.9
+    ]
+  },
+  "landingDeck": {
+    "id": "MP04",
+    "min": [
+      13.8,
+      1.9,
+      2.9000000000000004
+    ],
+    "max": [
+      16.8,
+      2.25,
+      7.9
+    ],
+    "gapFromMp03": 2
+  },
+  "catchApron": {
+    "id": "MP00B",
+    "min": [
+      13.2,
+      -4,
+      0
+    ],
+    "max": [
+      17.5,
+      0,
+      4
+    ]
+  },
+  "launchStripe": {
+    "prop": {
+      "k": "marker",
+      "kind": "stripe",
+      "x": 15.3,
+      "y": 2.265,
+      "z": 9.84
+    },
+    "stripePastEdge": {
+      "edgeZ": 9.9,
+      "stripeMinZ": 9.78,
+      "stripeMaxZ": 9.9,
+      "centerPastEdge": 0.0600000000000005,
+      "paintedSpanInGap": 0.120000000000001,
+      "bodyExtendsIntoGap": true
+    },
+    "disposition": "Keep z=9.84. Reopen only for human graybox evidence of false footing or late-jump timing."
+  },
+  "camera": [
+    {
+      "id": "entry",
+      "width": 1920,
+      "height": 1080,
+      "pos": {
+        "x": 0,
+        "y": 0.58,
+        "z": 18
+      },
+      "look": {
+        "x": 0,
+        "y": 1,
+        "z": 18
+      },
+      "desired": {
+        "x": 0,
+        "y": 2.793029395511871,
+        "z": 23.410641883069914
+      },
+      "clipped": {
+        "x": 0,
+        "y": 2.793029395511871,
+        "z": 23.410641883069914
+      },
+      "unclipped": true,
+      "distance": 5.700000000000002
+    },
+    {
+      "id": "portrait",
+      "width": 390,
+      "height": 844,
+      "pos": {
+        "x": 0,
+        "y": 0.58,
+        "z": 18
+      },
+      "look": {
+        "x": 0,
+        "y": 1,
+        "z": 18
+      },
+      "desired": {
+        "x": 0,
+        "y": 2.793029395511871,
+        "z": 23.410641883069914
+      },
+      "clipped": {
+        "x": 0,
+        "y": 2.793029395511871,
+        "z": 23.410641883069914
+      },
+      "unclipped": true,
+      "distance": 5.700000000000002
+    },
+    {
+      "id": "timber",
+      "width": 1920,
+      "height": 1080,
+      "pos": {
+        "x": 15.3,
+        "y": 2.83,
+        "z": 11
+      },
+      "look": {
+        "x": 15.3,
+        "y": 3.25,
+        "z": 11
+      },
+      "desired": {
+        "x": 15.3,
+        "y": 5.043029395511871,
+        "z": 16.410641883069914
+      },
+      "clipped": {
+        "x": 15.3,
+        "y": 5.043029395511871,
+        "z": 16.410641883069914
+      },
+      "unclipped": true,
+      "distance": 5.700000000000002
+    }
+  ],
+  "framing": {
+    "firstTerraceTop": {
+      "desktop": {
+        "x": 960,
+        "y": 255.50976745459388,
+        "z": 24.66898003361801
+      },
+      "portrait": {
+        "x": 195,
+        "y": 199.67615160340486,
+        "z": 24.66898003361801
+      }
+    },
+    "packageFirstSafeTarget": {
+      "desktop": {
+        "x": 960,
+        "y": 252.73383505439233,
+        "z": 24.65010603998104
+      },
+      "portrait": {
+        "x": 195,
+        "y": 197.50681183880292,
+        "z": 24.65010603998104
+      }
+    },
+    "summit": {
+      "desktop": {
+        "x": 960,
+        "y": 101.95655655402118,
+        "z": 37.82336381797583
+      },
+      "portrait": {
+        "x": 195,
+        "y": 79.6771608625869,
+        "z": 37.82336381797583
+      }
+    },
+    "me1": {
+      "desktop": {
+        "x": 1205.2794780754475,
+        "y": 369.5623134988514,
+        "z": 14.444441361536281
+      },
+      "portrait": {
+        "x": 386.6813699034052,
+        "y": 288.8061042528061,
+        "z": 14.444441361536281
+      }
+    },
+    "coinM1": {
+      "desktop": {
+        "x": 960,
+        "y": 448.32976727877167,
+        "z": 7.598470836164882
+      },
+      "portrait": {
+        "x": 195,
+        "y": 350.3614107252623,
+        "z": 7.598470836164882
+      }
+    },
+    "post": {
+      "desktop": {
+        "x": 960,
+        "y": 533.5540837354623,
+        "z": 7.581635360887259
+      },
+      "portrait": {
+        "x": 195,
+        "y": 416.9626358080835,
+        "z": 7.581635360887259
+      }
+    }
+  },
+  "rewardsFresh": {
+    "stars": [
+      {
+        "id": "meadow-summit",
+        "requiresMastery": false,
+        "reds": 0,
+        "freshMesh": true,
+        "freshRing": true
+      },
+      {
+        "id": "meadow-secret",
+        "requiresMastery": false,
+        "reds": 0,
+        "freshMesh": true,
+        "freshRing": true
+      },
+      {
+        "id": "meadow-reds",
+        "requiresMastery": false,
+        "reds": 8,
+        "freshMesh": false,
+        "freshRing": true
+      },
+      {
+        "id": "meadow-mastery",
+        "requiresMastery": true,
+        "reds": 0,
+        "freshMesh": false,
+        "freshRing": false
+      }
+    ],
+    "returnPortal": false,
+    "note": "Fresh sim: meadow-reds mesh hidden and ring shown; mastery crest and ring hidden; return portal hidden; summit crest shown."
+  },
+  "pip": {
+    "hashes": {
+      "generator": "421df063df700680778f9ce66375920a126294fab63fae0e6abd21a778df40d9",
+      "harness": "a996a08310743bc086360febbfb43ac2abe3238c8a3da2ca4a5da8f09d545c56",
+      "obj": "1457f7af5f62ad33b1192c4faea22c971ce3b8745e43b81d14c4965ce1e07edf",
+      "mtl": "9fa66ecb831d5311a0446d5d29e02bfbb1545d8d27691daf949913b9f9fe3d6d",
+      "glb": "6ef517f0d104d16d1ee8aa1d94432bbcf2869575b240a95e87519582a2e01fdd"
+    },
+    "exportCheck": {
+      "obj": {
+        "groups": 47,
+        "outward": 3358,
+        "headOutward": 196,
+        "torsoOutward": 144,
+        "tail": {
+          "pelvis": [
+            0,
+            -0.18,
+            0
+          ],
+          "capInset": 0.038490366117136056,
+          "sharedBandEdges": 30
+        }
+      },
+      "glb": {
+        "groups": 47,
+        "outward": 3358,
+        "headOutward": 196,
+        "torsoOutward": 144,
+        "tail": {
+          "pelvis": [
+            0,
+            -0.18,
+            0
+          ],
+          "capInset": 0.03849037264206668,
+          "sharedBandEdges": 30
+        }
+      },
+      "expressions": [
+        "neutral",
+        "focused",
+        "hurt",
+        "celebrate"
+      ]
+    },
+    "mrKf02ForwardMaxZ": 0.37211901729331276,
+    "scheduledMuzzleFrontZ": 0.358,
+    "specimenForwardMaxZ": 0.35711901729331275,
+    "specimenBounds": {
+      "min": [
+        -0.37,
+        -0.5800000000000001,
+        -0.5524445678586887
+      ],
+      "max": [
+        0.37,
+        0.7999999999999999,
+        0.35711901729331275
+      ],
+      "size": [
+        0.74,
+        1.38,
+        0.9095635851520014
+      ],
+      "triangles": 2454
+    },
+    "problems": [],
+    "disposition": "Outward faces, continuous tail seated at pelvis and muzzle within the scheduled limit. ART-01 designation pending owner review."
+  },
+  "clearance": {
+    "visualSize": [
+      0.74,
+      1.38,
+      0.9095635851520014
+    ],
+    "aabbSize": [
+      0.64,
+      1.16,
+      0.64
+    ],
+    "sideOverhang": 0.04999999999999999,
+    "heightAboveAabb": 0.21999999999999997,
+    "forwardOfAabb": 0.03711901729331274,
+    "rearOfAabb": 0.23244456785868867,
+    "m01": {
+      "wallX": -6,
+      "sleevePenetration": 0.0500000047683713,
+      "tailSeparation": 0.23200000047683744
+    },
+    "m07UndersideGap": 1.1,
+    "aabbDoesNotFitUnderM07": true,
+    "visualDoesNotFitUnderM07": true
+  },
+  "gameplayGeometryChanged": false
+}

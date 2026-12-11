@@ -1,1 +1,14 @@
 src/routeTree.gen.ts text eol=lf
+
+# Preserve the bytes recorded in the ART-02 capture and its archived evidence.
+/docs/preproduction/specimens/art-02/source/build-pip.mjs text eol=lf
+/docs/preproduction/specimens/art-02/source/pip-specimen.obj text eol=lf
+/docs/preproduction/specimens/art-02/source/pip-specimen.mtl text eol=lf whitespace=-blank-at-eof
+/src/specimen/art02-mount.ts text eol=lf
+/docs/preproduction/specimens/art-02/evidence/reviewed-f0d9ede/held-model/*.mjs text eol=lf
+/docs/preproduction/specimens/art-02/evidence/reviewed-f0d9ede/held-model/*.obj text eol=lf
+/docs/preproduction/specimens/art-02/evidence/reviewed-f0d9ede/held-model/*.mtl text eol=lf whitespace=-blank-at-eof
+/docs/preproduction/specimens/art-02/evidence/reviewed-f0d9ede/held-model/*.json text eol=lf
+/docs/preproduction/specimens/art-02/evidence/MR-KF02-solids.csv -text whitespace=cr-at-eol
+/docs/preproduction/specimens/art-02/**/*.png -text
+/docs/preproduction/specimens/art-02/**/*.glb -text
