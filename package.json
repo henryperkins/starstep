@@ -26,6 +26,8 @@
     "verify:m1": "node scripts/alpha-verify.mjs --m1",
     "camera:m2": "node scripts/alpha-browser.mjs --m2-camera",
     "soak:desktop": "node scripts/desktop-soak/run.mjs",
+    "device:serve": "node scripts/device-harness/server.mjs",
+    "budget:measure": "node scripts/device-harness/budget.mjs",
     "asset:check": "node scripts/asset-contract-check.mjs",
     "replay:check": "node --experimental-strip-types --import ./scripts/game-test-register.mjs scripts/replay-tool.mjs check",
     "replay:inspect": "node --experimental-strip-types --import ./scripts/game-test-register.mjs scripts/replay-tool.mjs inspect",
