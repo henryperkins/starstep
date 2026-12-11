@@ -1,8 +1,10 @@
 # STARSTEP — M2 Vertical Slice Stage 1 Handoff & Design Lock
 
 **Date:** 2026-12-10  
-**Status:** Stage 0 complete (automated evidence recorded below); **Stage 1 ready for decision lock**; **Stage 2 remains blocked pending M1 formal acceptance and Stage 1 gameplay-decision sign-off.**  
-**Spec lineage:** [STARSTEP-Roadmap.md](../../STARSTEP-Roadmap.md) (B1–B3), [STARSTEP-GDD.md](../../STARSTEP-GDD.md), [STARSTEP — M2 Vertical Slice.md](../../obsidian/STARSTEP%20%E2%80%94%20M2%20Vertical%20Slice.md), and the three indexed v0.3 preproduction packages in [docs/preproduction/index.json](../../preproduction/index.json).
+**Status:** Stage 0 complete (clean-checkout integration verified on `tooling/replay-diagnostics` at `7f29a07` reconciled with `main` `4336a44`, original dirty-checkout evidence retained separately); **Stage 1 design locked (`D1`–`D8` approved with explicit return-interaction and same-origin rollback safeguards)**; **Stage 2 implementation remains blocked pending formal M1 acceptance.**  
+**Spec lineage:** [STARSTEP-Roadmap.md](../../STARSTEP-Roadmap.md) (B1–B3), [STARSTEP-GDD.md](../../STARSTEP-GDD.md), [STARSTEP — M2 Vertical Slice.md](../../obsidian/STARSTEP%20%E2%80%94%20M2%20Vertical%20Slice.md), and the three indexed v0.3 preproduction packages in [docs/preproduction/index.json](../../preproduction/index.json).  
+**Implementation plan (Stages 2–5):** [2026-12-10-m2-stage2-5-implementation-plan.md](../plans/2026-12-10-m2-stage2-5-implementation-plan.md) *(gated on M1 formal acceptance)*.  
+**Stage 1 lock record:** `D1`–`D8` approved by Henry Perkins on 2026-12-10. Review amendments approved the same day: coyote-window long-jump launches count (`D1`, `D2`); the run progress that Return or Restart must confirm is limited to red coins toward an unearned reds crest and uncollected Timber Trail qualification (`D5` row 6); Stage 2 moves the Skykeep tree that `KP05` covers; Stage 5 keeps historical replays tick-exact through V1 replay compatibility.
 
 ---
 
@@ -24,15 +26,21 @@ All three v0.3 archives are unpacked under `docs/preproduction/` and indexed wit
 
 ### 1.2 Combined Dual-Overlay Geometry Check (`tooling/replay-diagnostics`)
 
-Reusing the replay/blueprint tooling on `tooling/replay-diagnostics` (base `25843a1`, extended with `validateBlueprintOverlays` in `src/game/course-validation.ts` and multi-overlay CLI handling in `scripts/course-check.mjs`), both v0.3 collision overlays were applied **simultaneously** against the unmodified 5,460-tick eight-crest legal replay (`emberRoute`):
+Reusing the replay/blueprint tooling on `tooling/replay-diagnostics` (dual-overlay commit `9ecf5fa`, reconciled with `main` `4336a44` at `7f29a07c0bc19de19a4b2cb7b6a1063ff94fd209` and pushed to `origin/tooling/replay-diagnostics`), both v0.3 collision overlays were applied **simultaneously** against the unmodified 5,460-tick eight-crest legal replay (`emberRoute`) from a clean checkout (`checkoutDirty: false`):
 
+- **Clean-checkout verification (`7f29a07`, `checkoutDirty: false`):**
+  - `npm run typecheck` (exit `0`), `npm run lint` (exit `0`), `npm run asset:check` (exit `0`, `ok: true`, `findings: []`), `npm test` (exit `0`, **363/363 pass**: 211 scripts including `asset-contract-check.test.mjs`, 59 lib, 93 game including `course-validation.test.ts` and `replay-recording.test.ts`).
+  - `npm run course:check` (0-arg catalog), single-overlay `keep`, single-overlay `meadow`, and combined `keep` + `meadow` all exited `0` with `checkoutDirty: false` and `ok: true`.
 - **Overlays applied together:**
   - `keep`: 8 existing solids pinned (`K00..K07`) + 7 proposed solids (`KP01..KP07`), 0 new intersections.
   - `meadow`: 15 existing solids pinned (`M00..M14`) + 6 proposed solids (`MP00, MP00B, MP01..MP04`), 0 new intersections.
 - **Comparison result:** `ok: true`, `originalReplayUnchanged: true`, `acquisitionsMatch: true`, `terminalSnapshotMatch: true`, `reloadFoundMatch: true`.
 - **All 8 acquisition ticks matched baseline verbatim:** `meadow-summit` (583), `meadow-secret` (1463), `keep-roof` (1941), `meadow-reds` (2682), `clouds-far` (3809), `clouds-reds` (4200), `ember-vault` (5077), `ember-reds` (5389).
 - **Terminal & reloaded state:** `Skykeep / play / health 8 / saveWarning null` at tick 5,460; fresh `Sim` reload preserved all 8 unique crest IDs.
-- **Evidence artifact:** `C:/Users/htper/starstep-replay-diagnostics/artifacts/game-qa/stage0-combined-overlay-report.json`.
+- **Clean-checkout evidence artifacts (`7f29a07`):**
+  - `C:/Users/htper/starstep-replay-diagnostics/artifacts/game-qa/clean-7f29a07/combined-overlay-report.json` (`catalog-report.json`, `skykeep-report.json`, `meadow-report.json` alongside).
+- **Retained original Stage 0 dirty-checkout evidence (`25843a1`, `checkoutDirty: true`):**
+  - Preserved untouched at `C:/Users/htper/starstep-replay-diagnostics/artifacts/game-qa/stage0-combined-overlay-report.json`.
 - **Limitation:** Screens additive static collision geometry only. Does not verify new crests, mastery qualifiers, ranked checkpoints, return portals, rendered WebGL sightlines, or physical devices.
 
 ### 1.3 Asset-Contract Validation (`npm run asset:check`)
@@ -50,15 +58,15 @@ Implemented in [scripts/asset-contract-check.mjs](../../../scripts/asset-contrac
 
 ## 2. Camera Sightline Verification Matrix (13 Named Sightlines · 26 Viewport Cases)
 
-Derived from `docs/preproduction/blueprints-v0.3/data/camera-sightline-evidence.json` (`FOV 52°`, `near 0.12`, `far 240`). Stage 2/6 must reproduce all **26 viewport cases** in the real Three.js renderer with WP3 near-plane SAT checks (`nearRectIntersectsAabb === false`), HUD overlay clearance, and active mobile touch controls:
+Derived from `docs/preproduction/blueprints-v0.3/data/camera-sightline-evidence.json` (`FOV 52°`, `near 0.12`, `far 240`). Stage 2/6 must reproduce all **26 viewport cases** at the recorded `640×360` and `390×844` sizes in the real Three.js renderer (the `1280×800` runtime view stays covered by the M1 campaign camera audit) with WP3 near-plane SAT checks (`nearRectIntersectsAabb === false`), HUD overlay clearance, and active mobile touch controls:
 
-| # | Sightline ID | Scene | Target | Landscape (`640×360` study / `1280×800` runtime) | Portrait (`390×844`) | Stage 2 / Stage 6 Runtime Review Action |
+| # | Sightline ID | Scene | Target | Landscape (`640×360`) | Portrait (`390×844`) | Stage 2 / Stage 6 Runtime Review Action |
 |---:|---|---|---|---|---|---|
 | 1 | `SK-V01` | Skykeep / arrival | Meadow gate center | Clear (`inFrame: true`) | **Outside viewport** (`inFrame: false`) | Verify directional cue `N` at `(0, 0.015, 13.6)` guides players west around fountain `K03` |
 | 2 | `SK-V01B` | Skykeep / west bypass | Meadow gate center | Clear (`inFrame: true`) | Clear (`inFrame: true`) | Verify real renderer + HUD + fountain/arch props keep gate readable on west approach |
 | 3 | `SK-V02` | Skykeep / crate approach | `K05` top center | Clear (`inFrame: true`) | Clear (`inFrame: true`) | Verify crate stack silhouette & landing disc readability |
 | 4 | `SK-V03` | Skykeep / roof approach | `K07` landing center | Clear (`inFrame: true`) | Clear (`inFrame: true`) | Verify overhang clearance & roof landing disc |
-| 5 | `SK-V04` | Skykeep / wall lesson | Wall-lane floor (`KP06`/`KP07`) | Clear (`inFrame: true`) | Clear (`inFrame: true`) | Verify `3.6 u` wall gap clears WP3 near-plane in landscape & portrait |
+| 5 | `SK-V04` | Skykeep / wall lesson | Wall-lane floor (`KP06`/`KP07`) | Clear (`inFrame: true`) | Clear (`inFrame: true`) | Verify the `2.8 u` inner wall gap (`3.6 u` center spacing) clears WP3 near-plane in landscape & portrait |
 | 6 | `SK-V05` | Skykeep / long-jump start | `KP05` landing | Clear (`inFrame: true`) | Clear (`inFrame: true`) | Verify `Y = 0.75` raised pads & start/takeoff/landing markings (`J0..J2`) |
 | 7 | `MR-V01` | Meadow / arrival | First terrace top | Clear (`inFrame: true`) | Clear (`inFrame: true`) | Verify arrival orientation & `C1` early checkpoint visibility |
 | 8 | `MR-V02` | Meadow / first terrace | First safe landing | Clear (`inFrame: true`) | Clear (`inFrame: true`) | Verify terrace step readability & airborne landing disc |
@@ -75,7 +83,7 @@ Derived from `docs/preproduction/blueprints-v0.3/data/camera-sightline-evidence.
 ### 3.1 Subsystem Ownership
 
 - **B1 — World, Gameplay & Lifecycle (`src/game/levels.ts`, `src/game/course-rules.ts`, `src/game/sim.ts`, `src/game/save.ts`):**
-  - Append `KP01..KP07` and `MP00, MP00B, MP01..MP04` without altering the 23 pinned solids.
+  - Append `KP01..KP07` and `MP00, MP00B, MP01..MP04` without altering the 23 pinned solids, and move the Skykeep tree at `(20, 0, 12)`, which `KP05` now covers, to `(22.5, 0, 8)` per the blueprint's `proposedPropRelocations` (art-only; trees have no collision).
   - Add 3 new crests (`keep-courtyard`, `keep-lookout`, `meadow-mastery`) for an 11-crest M2 development catalog (7 in the polished Skykeep + Meadow slice; Ring Isles & Ember Stair preserved as playable regression courses).
   - Remove death coin-halving (`sim.ts`), enforce monotonic checkpoints (`0 → C1 → C2`), ground-launch `long` mastery qualifier (`MP03 → MP04`), practice cues (`KP04→KP05`, `KP06/KP07`), return portal `P` with crest-over-portal tie priority, and read-only `durableFound` projection for the 11 Skykeep facade seals (`facadeZ = -11.88`).
   - Keep crest saves in `starstep-save-v1` (expanded 8 → 11 known IDs, preserving corrupt/future protection); defer `SaveV2` migration to M3 `C2`.
@@ -88,37 +96,41 @@ Derived from `docs/preproduction/blueprints-v0.3/data/camera-sightline-evidence.
   - Store basic settings (`volume`, `reducedMotion`, `sensitivity`) in a separately versioned `starstep-prefs-v1` key.
   - Ship Start/Continue title, ≤ 20% desktop HUD, Course Journal, skippable crest celebration + Continue/Return modal, restart/return confirmation (with Stay / Retry / Return when `saveWarning` is active), ≥ 44 CSS px touch targets, and color-independent cues.
 
-### 3.2 Stage 2–8 Gate Sequence
+### 3.2 Revised Stage 2–8 Gate Sequence
+
+Persistence, objective registration, and shared course-rule contracts are established in **Stage 3** before adding new objectives, restoration states, or course lifecycle interactions in Stages 4–5:
 
 | Stage | Package | Gate to Advance |
 |---:|---|---|
-| **2** | B1 — Geometry only | Append 13 solids (`KP01..KP07`, `MP00..MP04`); untouched 5,460-tick replay matches all 8 ticks; focused `KP04→KP05` & `MP03→MP04` crossing+brake tests pass; 26-case camera captures reviewed |
-| **3** | B1 — Skykeep objectives | `keep-courtyard`, `keep-lookout`, cue `N`, practice cues, 11 facade seals; legal replays `SK-R01..SK-R06` pass; `0/1/3` gate tests pass |
-| **4** | B1 — Meadow & lifecycle | `course-rules.ts` (no coin halving, monotonic `C1`/`C2`, `meadow-mastery` qualifier, return portal `P`); legal replays `MR-R01..MR-R05` pass |
-| **5** | B1/B3 — Persistence & prefs | 11-ID V1 round-trip + `durableFound` + isolated rollback test + `starstep-prefs-v1` reload/denial tests pass |
-| **6** | B3 — UI & graybox sign-off | Journal, Settings, Crest/Return/Confirm flows; all 7 slice + 8 original crests playable on keyboard, controller, and touch; **graybox geometry frozen** |
+| **2** | B1 — Geometry only | Append all 13 solids (`KP01..KP07`, `MP00, MP00B, MP01..MP04`) in order; untouched original 5,460-tick replay (`emberRoute`) matches all 8 acquisition ticks verbatim; seam/clearance & focused `KP04→KP05` / `MP03→MP04` crossing+brake fixtures pass; 26-case WebGL camera checks (`13 sightlines × 2 viewports`) reviewed with WP3 invariants intact; Skykeep tree moved from `(20, 0, 12)` to `(22.5, 0, 8)` and the `SK-V05` capture shows `KP05` clear |
+| **3** | B1/B3 — Persistence & shared rules | Expand `starstep-save-v1` known-ID registry (8 → 11 IDs), add confirmed read-back `durableFound`, enforce same-origin rollback policy + isolated-origin raw backup/restore proof, add separately versioned `starstep-prefs-v1` (`volume`, `reducedMotion`, `sensitivity`), and implement shared `src/game/course-rules.ts` contracts (monotonic ranked checkpoints, grounded `long`-jump attempt/qualification, crest-over-portal tie priority, idempotent transition/confirm state, and no death coin-halving) |
+| **4** | B1 — Skykeep | Add `keep-courtyard` and `keep-lookout`, directional cue `N`, optional non-durable practice feedback (`KP04→KP05`, `KP06/KP07`), read-only 11-seal facade restoration (`facadeZ = -11.88`) derived from `found` vs `durableFound`, and `0/1/3` gate presentation; legal routes `SK-R01..SK-R06` pass |
+| **5** | B1 — Meadow | Wire ranked checkpoints (`0/C1/C2` with validated `0.08 u` contact tolerance), `meadow-mastery` qualification (`MP03→MP04`), no-coin-halving recovery, paused crest celebration with explicit Continue/Return, and return portal `P` with crest-over-portal priority, held-input rejection, idempotent confirmation, and Stay/Retry/Return-with-warning save-denial handling; legal routes `MR-R01..MR-R05` pass; historical M1 replays, the 13-episode collision test and the M1 camera campaign audit stay tick-exact |
+| **6** | B3 — UI & graybox sign-off | Journal, Settings, Crest/Return/Confirm flows; all 11 crests (7 slice + 4 inherited Ring Isles/Ember Stair) playable on keyboard, controller, and touch; **graybox geometry frozen** |
 | **7** | B2 — Art, Pip & audio *(requires Meadow keyframe)* | Authored `pip.glb` & 57 M2 assets pass `npm run asset:check --glb ...`; 20-transition/5-remount resource plateau; hardware benchmarks within ratified GDD §11 budgets |
 | **8** | B3/Exit — Playtest & scope lock | ≥ 15 uncoached first-time players (≥ 5/modality, ≥ 80% first route in ≤ 15 min target); lock **24-crest vs. 16-crest** M3 scope; tag recovery point |
 
+> **Regression replay policy (Stages 2–5):** The historical M1 replay fixtures (`alphaRoute`, `meadowRoute`, `ringRoute`, `emberRoute`, and `roofRoute`, which `meadowRoute` builds on) stay untouched. Their tests, `collision.test.ts` (exactly 13 contact episodes) and the M1 camera campaign audit (4,902 of 5,460 play ticks) stay tick-exact through Stage 5, with `emberRoute` acquisitions at `[583, 1463, 1941, 2682, 3809, 4200, 5077, 5389]`. Stage 5's paused crest celebration and run-progress confirmations would otherwise freeze every historical replay at its first crest, and all 13 collision episodes occur after tick 583. The replay runner therefore applies **V1 replay compatibility** to `manifestVersion: 1` replays only: it continues each celebration on the tick the M1 1.15 s hold expired (69 ticks after the crest) and auto-confirms confirmations raised by recorded pause-menu actions. New M2 behavior is proven by `manifestVersion: 2` replays with explicit Continue, Return and confirm commands. Expected values are never edited to make a gate pass.
+
 ---
 
-## 4. Stage 1 Decision Lock Checklist (Prerequisites for Stage 2)
+## 4. Stage 1 Design Lock & Prerequisites for Stage 2
 
-Stage 2 cannot start until **both** sections below are explicitly checked off:
+Stage 1 decisions (`D1`–`D8`) are **locked** below. **Stage 2 implementation remains closed until Section 4.1 (M1 formal acceptance) is signed off.**
 
-### 4.1 Hard Milestone Gate
+### 4.1 Hard Milestone Gate (Still Blocking Stage 2)
 
-- [ ] **M1 formal acceptance signed off** in [docs/verification/m1-device-matrix.md](../../verification/m1-device-matrix.md) and [docs/verification/roadmap-status.md](../../verification/roadmap-status.md) (physical KBM, physical controller, iOS Safari, Android Chrome human 8-crest runs; completed warmed 30-minute soak; hidden-tab audio suspend resolved; GDD §11 performance budgets ratified; immutable M1 recovery commit/tag retained).
+- [ ] **M1 formal acceptance signed off** in [docs/verification/m1-device-matrix.md](../../verification/m1-device-matrix.md) and [docs/verification/roadmap-status.md](../../verification/roadmap-status.md) — remains open: original 31m desktop soak failed resource assertion (`fail-resource-growth`), corrected warmed soak repeat is incomplete, background-tab `AudioContext.suspend()` is unresolved, human 8-crest playthroughs across physical KBM / physical controller / iOS Safari / Android Chrome and mobile GDD §11 budget ratification are still required, and an immutable M1 recovery commit/tag must be retained.
 
-### 4.2 Gameplay, Persistence & Art-Direction Decisions
+### 4.2 Locked Gameplay, Persistence & Art-Direction Decisions (`D1`–`D8`)
 
-| ID | Decision | Proposed Default (from v0.3 archives) | Disposition |
+| ID | Decision | Locked Contract & Safeguards | Disposition |
 |---|---|---|---|
-| **D1** | Meadow east annex & mastery rule (`MR-01`) | Approve outboard annex (`MP00..MP04` + catch apron `MP00B`) and require one grounded `long`-jump landing `MP03 → MP04` to qualify `meadow-mastery` | [ ] Approved / [ ] Revise |
-| **D2** | Skykeep practice pads (`SK-01`) | Approve `Y = 0.75` pad height (`KP04`/`KP05`) and non-durable action-confirmed practice feedback (`KP04→KP05`, `KP06/KP07`) | [ ] Approved / [ ] Revise |
-| **D3** | Hub gate consequence (`SK-02`) | Preserve `0 / 1 / 3` count thresholds in M2 (explicitly accepting that 3 Skykeep crests can unlock Ember Stair before Meadow Rise; defer route-gated graph to M3 `C1`) | [ ] Approved / [ ] Revise |
-| **D4** | Monotonic checkpoint policy (`MR-02`) | Rank `0 (spawn) < C1 (1) < C2 (2)`, grounded + support-matched within `0.08 u`, no downgrade on revisit, reset on restart/leave | [ ] Approved / [ ] Revise |
-| **D5** | Return portal & celebration priority (`MR-03`) | `crest` event wins same-tick tie over portal `P`; explicit Continue/Return choice; confirmation before losing run progress; Stay / Retry / Return when `saveWarning` is active | [ ] Approved / [ ] Revise |
-| **D6** | Persistence & rollback policy | Keep `starstep-save-v1` (expanded 8 → 11 known IDs + `durableFound` read-back), add separate `starstep-prefs-v1`, retain raw pre-M2/M2 save backups and isolate downgrade testing; defer `SaveV2` to M3 | [ ] Approved / [ ] Revise |
-| **D7** | Pip v0.3 canonical-spec precedence | Technical schedules (`pip-proportion-targets.csv`, `pip-rig-targets.proposed.json`, `pip-palette.json`) supersede concept-art discrepancies (`visual-provenance.json`); keep `buildHero()` fallback | [ ] Approved / [ ] Revise |
-| **D8** | Stage 7 environment art dependency | Track standalone full-resolution Meadow Rise gameplay-scale concept keyframe as a **Stage 7 prerequisite** (not blocking Stage 2–6 grayboxing) | [ ] Approved / [ ] Revise |
+| **D1** | Meadow east annex & mastery (`MR-01`) | Adopt the six annex solids (`MP00`, `MP00B` catch apron, `MP01..MP04` with 5-unit braking deck). Mastery qualification requires actual grounded `long` launch from `MP03` (a launch within the `0.1 s` coyote window after leaving `MP03` counts as launched from `MP03`) and first grounded landing on `MP04` with no intervening damage, respawn, alternative landing, dive, or pound; survives ordinary recovery once earned and resets on course restart or departure; pickup requires qualification and grounded contact on `MP04`. Creative approaches to `MP03` are permitted; no timer or mandatory preliminary platform sequence. | **[x] Approved** *(amended 2026-12-10: coyote launches)* |
+| **D2** | Skykeep practice pads (`SK-01`) | Retain `Y = 0.75` pad height (`KP04`/`KP05`) and optional, non-durable, action-confirmed training feedback (`KP04→KP05`, `KP06/KP07`). Walking around the exercise is permitted and must not trigger long-jump success feedback. A `long` launched within the `0.1 s` coyote window after leaving `KP04` counts as launched from `KP04`. | **[x] Approved** *(amended 2026-12-10: coyote launches)* |
+| **D3** | Temporary `0/1/3` gate thresholds (`SK-02`) | Retain `0 / 1 / 3` count thresholds throughout M2. Three hub crests unlocking Ember Stair before Meadow Rise is an explicitly accepted temporary consequence. Do not introduce intermediate gate rules that would require another migration; final route-dependent gate graph and legacy access migration belong to M3 (`C1`). | **[x] Approved** |
+| **D4** | Monotonic checkpoints (`MR-02`) | Run-scoped monotonic ranks: `Rank 0 (Spawn) < Rank 1 (C1) < Rank 2 (C2)`. Grounded, support-matched activation only; ordinary recovery preserves rank; restarting or leaving resets it. Validate the `0.08 u` contact tolerance against the actual simulation without modifying global collision tolerances. | **[x] Approved** |
+| **D5** | Return portal & celebration (`MR-03`) | Enforce explicit interaction priority: (1) same-tick crest + portal → **crest wins**; (2) during crest celebration → **gameplay stays paused**; (3) **Continue** → resumes exploration; (4) **Return** → explicit transition to Skykeep; (5) unsaved durable progress → **Stay / Retry / Return with warning** (returning with warning preserves earned session progress in memory and must never imply it survives reload/close); (6) unfinished course-run progress → **confirmation before discarding** (run progress means red coins held toward the course's unearned reds crest, or Timber Trail qualification while `meadow-mastery` is uncollected; regular coins, defeated enemies and checkpoint rank never prompt); (7) held interaction input → **cannot trigger a subsequent transition**; (8) repeated confirmation → **idempotent (cannot execute transition twice)**. | **[x] Approved with clarifications** *(amended 2026-12-10: run progress)* |
+| **D6** | Persistence & rollback | Retain `starstep-save-v1` (expanded 8 → 11 known crest IDs + existing `muted` compatibility) and add separate `starstep-prefs-v1` (`volume`, `reducedMotion`, `sensitivity`). Track `found` (earned session progression) separately from `durableFound` (confirmed through storage read-back). **Same-origin rollback safeguard:** an older STARSTEP writer must **never** operate on the same storage origin after M2 introduces new crest IDs; retain exact pre-M2 and M2 raw backups, validate restoration on an isolated origin, and prohibit unsafe same-origin downgrade. `SaveV2` belongs to M3 (`C2`). | **[x] Approved with safeguards** |
+| **D7** | Pip canonical specification precedence | Canonical Pip v0.3 rig, palette, proportions, animation, and collision schedules supersede generated concept artwork (visual reference only, never technical dimensions). Preserve procedural `buildHero()` fallback, simulation-authoritative movement, and WP3 camera behavior. | **[x] Approved** |
+| **D8** | Meadow concept keyframe dependency | Missing standalone full-resolution Meadow gameplay-scale concept keyframe is a **Stage 7 prerequisite only**; complete during preproduction without blocking Stage 2–6 geometry, course rules, persistence, or interface work. | **[x] Approved** |
