@@ -19,6 +19,10 @@ Both `scripts/with-app-env.test.mjs` and `scripts/check-auth-invariant.test.mjs`
 
 Explicit directory symlinks and NTFS junctions failed the same way from both workspace command runners. A minimal junction and its target in the **same temporary directory**, read without using Node or either CLI, produced OS error `448` (`ERROR_UNTRUSTED_MOUNT_POINT`). This identifies the constraint in this environment, not a demonstrated regression in the wrapper or a generic Windows failure. No link assertions, fixtures, or host protections were changed. Repeat both tests and the unmodified clean gate in an approved Windows verification environment that supports directory-link traversal before declaring the gate green.
 
+### Audio lifecycle follow-up
+
+The clean rerun on `5e9c5d9bf28ea73d67823889c915a85d86d2464b` still passed nine of ten steps (`checkoutUnchanged: true`). Only the two linked-entry tests failed; all eight browser lifecycle scenarios, including the new synthetic hide/suspend/resume regression, passed. The original candidate and both remote refs were left unchanged. [Follow-up summary and logs](../../artifacts/game-qa/5e9c5d9bf28ea73d67823889c915a85d86d2464b-2026-12-11T05-10-57.048Z/summary.json).
+
 ## Supplemental M2 evidence
 
 - `npm run camera:m2` passed 26 rendered cases for 13 locked sightlines, the wall-lane sweep, MP04 and MP00B airborne landing checks, restoration disposal, and the crest/save-warning flow. [Camera and crest evidence](../../artifacts/game-qa/m2-camera-9a9eed9/). The rendered camera fixtures do not review the future Stage 6 HUD or prove physical traversal.
@@ -27,5 +31,5 @@ Explicit directory symlinks and NTFS junctions failed the same way from both wor
 
 ## Decisions still open
 
-- [M1 acceptance](m1-device-matrix.md) needs a complete corrected reference-device soak, human playthroughs and real background audio validation, and budget ratification. The pinned M1 audio probe reproduced the missing suspension; it did not measure audible output.
+- [M1 acceptance](m1-device-matrix.md) needs a reviewed candidate, complete corrected reference-device soak, human playthroughs and real background audio validation, and budget ratification. The M1-only backport passed the synthetic lifecycle checks; it did not measure audible output.
 - [Stage 6 interface and graybox spec](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) is ready for review. Implementation remains gated by M1 acceptance and the clean local gate. Geometry freeze and Meadow concept approval are separate Stage 7 entry conditions.
