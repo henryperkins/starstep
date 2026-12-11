@@ -1,0 +1,655 @@
+{
+  "schema": "starstep-preproduction-blueprint/v0.3",
+  "status": "proposal_not_runtime",
+  "sourceCommit": "e50d04c6688f9ff3266243e9a24cc8b002cf8a60",
+  "sourcePath": "src/game/levels.ts",
+  "coordinateConvention": {
+    "units": "world units (not meters)",
+    "axes": "X right, Y up, -Z forward from spawn yaw 0",
+    "solidCenter": "x,z center; top=upper Y; sx,sz,sy full extents",
+    "pointY": "simulation/world coordinate; not assumed ground surface"
+  },
+  "solids": [
+    {
+      "id": "K00",
+      "status": "existing",
+      "sourceSolidIndex": 0,
+      "x": 0,
+      "top": 0,
+      "z": 2,
+      "sx": 48,
+      "sz": 42,
+      "sy": 4,
+      "mat": "grass",
+      "min": [
+        -24.0,
+        -4,
+        -19.0
+      ],
+      "max": [
+        24.0,
+        0,
+        23.0
+      ],
+      "candidateSolidIndex": 0
+    },
+    {
+      "id": "K01",
+      "status": "existing",
+      "sourceSolidIndex": 1,
+      "x": 0,
+      "top": 8,
+      "z": -16,
+      "sx": 26,
+      "sz": 8,
+      "sy": 8,
+      "mat": "stone",
+      "min": [
+        -13.0,
+        0,
+        -20.0
+      ],
+      "max": [
+        13.0,
+        8,
+        -12.0
+      ],
+      "candidateSolidIndex": 1
+    },
+    {
+      "id": "K02",
+      "status": "existing",
+      "sourceSolidIndex": 2,
+      "x": 16.2,
+      "top": 11,
+      "z": -8,
+      "sx": 5.2,
+      "sz": 5.2,
+      "sy": 11,
+      "mat": "stone",
+      "min": [
+        13.6,
+        0,
+        -10.6
+      ],
+      "max": [
+        18.8,
+        11,
+        -5.4
+      ],
+      "candidateSolidIndex": 2
+    },
+    {
+      "id": "K03",
+      "status": "existing",
+      "sourceSolidIndex": 3,
+      "x": 0,
+      "top": 1,
+      "z": 10,
+      "sx": 3.4,
+      "sz": 3.4,
+      "sy": 1,
+      "mat": "stone",
+      "min": [
+        -1.7,
+        0,
+        8.3
+      ],
+      "max": [
+        1.7,
+        1,
+        11.7
+      ],
+      "candidateSolidIndex": 3
+    },
+    {
+      "id": "K04",
+      "status": "existing",
+      "sourceSolidIndex": 4,
+      "x": -16,
+      "top": 1.1,
+      "z": -5.5,
+      "sx": 1.4,
+      "sz": 1.4,
+      "sy": 1.1,
+      "mat": "crate",
+      "min": [
+        -16.7,
+        0.0,
+        -6.2
+      ],
+      "max": [
+        -15.3,
+        1.1,
+        -4.8
+      ],
+      "candidateSolidIndex": 4
+    },
+    {
+      "id": "K05",
+      "status": "existing",
+      "sourceSolidIndex": 5,
+      "x": -16,
+      "top": 2.2,
+      "z": -6.4,
+      "sx": 1.4,
+      "sz": 1.4,
+      "sy": 1.1,
+      "mat": "crate",
+      "min": [
+        -16.7,
+        1.1,
+        -7.1
+      ],
+      "max": [
+        -15.3,
+        2.2,
+        -5.7
+      ],
+      "candidateSolidIndex": 5
+    },
+    {
+      "id": "K06",
+      "status": "existing",
+      "sourceSolidIndex": 6,
+      "x": -15.1,
+      "top": 3.3,
+      "z": -7.5,
+      "sx": 1.4,
+      "sz": 1.4,
+      "sy": 1.1,
+      "mat": "crate",
+      "min": [
+        -15.8,
+        2.2,
+        -8.2
+      ],
+      "max": [
+        -14.4,
+        3.3,
+        -6.8
+      ],
+      "candidateSolidIndex": 6
+    },
+    {
+      "id": "K07",
+      "status": "existing",
+      "sourceSolidIndex": 7,
+      "x": -12.2,
+      "top": 4.15,
+      "z": -11.05,
+      "sx": 4.4,
+      "sz": 2.9,
+      "sy": 0.7,
+      "mat": "stone",
+      "min": [
+        -14.4,
+        3.45,
+        -12.5
+      ],
+      "max": [
+        -10.0,
+        4.15,
+        -9.6
+      ],
+      "candidateSolidIndex": 7
+    },
+    {
+      "id": "KP01",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 14,
+      "top": 0.75,
+      "z": 17,
+      "sx": 3,
+      "sz": 3,
+      "sy": 0.75,
+      "mat": "stone",
+      "min": [
+        12.5,
+        0.0,
+        15.5
+      ],
+      "max": [
+        15.5,
+        0.75,
+        18.5
+      ],
+      "role": "first step",
+      "candidateSolidIndex": 8
+    },
+    {
+      "id": "KP02",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 14,
+      "top": 1.5,
+      "z": 13.8,
+      "sx": 3,
+      "sz": 3,
+      "sy": 1.5,
+      "mat": "stone",
+      "min": [
+        12.5,
+        0.0,
+        12.3
+      ],
+      "max": [
+        15.5,
+        1.5,
+        15.3
+      ],
+      "role": "second step",
+      "candidateSolidIndex": 9
+    },
+    {
+      "id": "KP03",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 14,
+      "top": 2.25,
+      "z": 10.6,
+      "sx": 3,
+      "sz": 3,
+      "sy": 2.25,
+      "mat": "stone",
+      "min": [
+        12.5,
+        0.0,
+        9.1
+      ],
+      "max": [
+        15.5,
+        2.25,
+        12.1
+      ],
+      "role": "lookout",
+      "candidateSolidIndex": 10
+    },
+    {
+      "id": "KP04",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 19.5,
+      "top": 0.75,
+      "z": 17.5,
+      "sx": 3.2,
+      "sz": 3.2,
+      "sy": 0.75,
+      "mat": "wood",
+      "min": [
+        17.9,
+        0.0,
+        15.9
+      ],
+      "max": [
+        21.1,
+        0.75,
+        19.1
+      ],
+      "role": "long-jump launch",
+      "candidateSolidIndex": 11
+    },
+    {
+      "id": "KP05",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 19.5,
+      "top": 0.75,
+      "z": 12.5,
+      "sx": 3.2,
+      "sz": 3.2,
+      "sy": 0.75,
+      "mat": "wood",
+      "min": [
+        17.9,
+        0.0,
+        10.9
+      ],
+      "max": [
+        21.1,
+        0.75,
+        14.1
+      ],
+      "role": "long-jump landing",
+      "candidateSolidIndex": 12
+    },
+    {
+      "id": "KP06",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 18,
+      "top": 2.4,
+      "z": 1.5,
+      "sx": 0.8,
+      "sz": 4,
+      "sy": 2.4,
+      "mat": "stone",
+      "min": [
+        17.6,
+        0.0,
+        -0.5
+      ],
+      "max": [
+        18.4,
+        2.4,
+        3.5
+      ],
+      "role": "wall west",
+      "candidateSolidIndex": 13
+    },
+    {
+      "id": "KP07",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 21.6,
+      "top": 2.4,
+      "z": 1.5,
+      "sx": 0.8,
+      "sz": 4,
+      "sy": 2.4,
+      "mat": "stone",
+      "min": [
+        21.2,
+        0.0,
+        -0.5
+      ],
+      "max": [
+        22.0,
+        2.4,
+        3.5
+      ],
+      "role": "wall east",
+      "candidateSolidIndex": 14
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "S",
+      "name": "spawn",
+      "position": [
+        0,
+        2.1,
+        16
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "G1",
+      "name": "gate / Meadow (0)",
+      "position": [
+        -8,
+        1,
+        -9.2
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "G2",
+      "name": "gate / Ring (1)",
+      "position": [
+        0,
+        1,
+        -9.2
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "G3",
+      "name": "gate / Ember (3)",
+      "position": [
+        8,
+        1,
+        -9.2
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "R",
+      "name": "keep-roof",
+      "position": [
+        -12.2,
+        5.7,
+        -11
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "C",
+      "name": "keep-courtyard",
+      "position": [
+        -9.5,
+        1.5,
+        14.5
+      ],
+      "status": "proposed",
+      "role": "ordinary optional crest",
+      "support": "K00"
+    },
+    {
+      "id": "L",
+      "name": "keep-lookout",
+      "position": [
+        14,
+        3.55,
+        10.6
+      ],
+      "status": "proposed",
+      "role": "ordinary optional crest",
+      "support": "KP03"
+    },
+    {
+      "id": "J0",
+      "name": "long-jump start stripe",
+      "position": [
+        19.5,
+        0.765,
+        17
+      ],
+      "status": "proposed",
+      "role": "non-solid painted cue"
+    },
+    {
+      "id": "J1",
+      "name": "long-jump takeoff stripe",
+      "position": [
+        19.5,
+        0.765,
+        15.84
+      ],
+      "status": "proposed",
+      "role": "non-solid painted cue"
+    },
+    {
+      "id": "J2",
+      "name": "long-jump landing target",
+      "position": [
+        19.5,
+        0.765,
+        12
+      ],
+      "status": "proposed",
+      "role": "non-solid painted cue"
+    },
+    {
+      "id": "W",
+      "name": "wall practice entrance",
+      "position": [
+        19.8,
+        0.02,
+        4.1
+      ],
+      "status": "proposed",
+      "role": "non-solid cue"
+    },
+    {
+      "id": "B",
+      "name": "restoration beacon",
+      "position": [
+        0,
+        6.3,
+        -11.88
+      ],
+      "status": "proposed",
+      "role": "non-solid facade anchor"
+    },
+    {
+      "id": "N",
+      "name": "Meadow direction cue",
+      "position": [
+        0,
+        0.015,
+        13.6
+      ],
+      "status": "proposed",
+      "role": "non-solid ground sign; arrow left to west approach"
+    }
+  ],
+  "regularCoins": [
+    {
+      "id": "k1",
+      "position": [
+        -4,
+        1,
+        12
+      ]
+    },
+    {
+      "id": "k2",
+      "position": [
+        4,
+        1,
+        12
+      ]
+    },
+    {
+      "id": "k3",
+      "position": [
+        0,
+        1.9,
+        10
+      ]
+    },
+    {
+      "id": "k4",
+      "position": [
+        6,
+        1,
+        4
+      ]
+    },
+    {
+      "id": "k5",
+      "position": [
+        -6,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "k6",
+      "position": [
+        -16,
+        2.5,
+        -5.5
+      ]
+    },
+    {
+      "id": "k7",
+      "position": [
+        -15.1,
+        4.1,
+        -7.5
+      ]
+    }
+  ],
+  "redCoins": [],
+  "selectedNonSolidPropMarkers": [
+    {
+      "kind": "tree",
+      "x": -18,
+      "z": 8
+    },
+    {
+      "kind": "tree",
+      "x": -18,
+      "z": 16
+    },
+    {
+      "kind": "tree",
+      "x": 20,
+      "z": 12
+    },
+    {
+      "kind": "tree",
+      "x": 10,
+      "z": 18
+    },
+    {
+      "kind": "bush",
+      "x": -10,
+      "z": 6
+    },
+    {
+      "kind": "bush",
+      "x": 11,
+      "z": 6
+    },
+    {
+      "kind": "bush",
+      "x": -4,
+      "z": 18
+    }
+  ],
+  "proposedPropRelocations": [
+    {
+      "kind": "tree",
+      "fromXZ": [
+        20,
+        12
+      ],
+      "toXZ": [
+        22.5,
+        8
+      ],
+      "requires": "art-only sightline and crown clearance review; no added collision"
+    }
+  ],
+  "notes": [
+    "All source solids and original objectives retained; source array indices are stable. Proposed solids append in the listed order, never reorder original indices.",
+    "Drawing IDs are local authoring handles, not final game content IDs.",
+    "Source-adapted candidate geometry checks are not native, rendered or physical-device validation. New objective and interaction policies are not implemented.",
+    "Y is vertical; negative Z forward at yaw zero; world units, not metres."
+  ],
+  "gates": [
+    {
+      "course": "meadow",
+      "need": 0,
+      "position": [
+        -8,
+        1,
+        -9.2
+      ]
+    },
+    {
+      "course": "clouds",
+      "need": 1,
+      "position": [
+        0,
+        1,
+        -9.2
+      ]
+    },
+    {
+      "course": "ember",
+      "need": 3,
+      "position": [
+        8,
+        1,
+        -9.2
+      ]
+    }
+  ],
+  "killY": -8,
+  "lastVerifiedAutomatedCommit": "939c03fcaa726da34de2800deb1b0ab2cfeaba51"
+}

@@ -1,0 +1,12 @@
+id,name,route,requiredSkills,recovery,evidence
+SK-R01,First arrival,S → bypass K03 west → G1,move/look/interact,None; Meadow open,gate prompt and first-time discovery
+SK-R02,Courtyard Trail,S → k1 → C,move,K00,source-adapted old route unaffected; new crest not tested
+SK-R03,Over the Gate,K04 → K05 → K06 → K07 → R,jump/chain/dive as legal,K00,baseline acquired tick 1941; candidate identical
+SK-R04,Lookout Lesson,KP01 → KP02 → KP03 → L,jump or legal alternate,K00,test all three devices
+SK-R05,Long-jump lesson,KP04 → KP05,run+crouch+jump,K00,focused crossing passed; success trigger unimplemented
+SK-R06,Wall lesson,W → KP06/KP07,jump and alternating wall kicks,K00,not tested
+MR-R01,Top of the Rise,S → C1 → M01 → M02/C2 → M03 → A,move/jump/chain,ranked checkpoint,baseline tick 583; candidate identical
+MR-R02,Behind the Hedge,M00 → M04 → M05 → M06 → B → reverse,move/jump,ranked checkpoint,baseline tick 1463; candidate identical
+MR-R03,Meadow Reds,"M07–M14, any legal order → D",jump/chain/dive,ranked checkpoint,baseline tick 2682; candidate identical
+MR-R04,Timber Trail,M00 → MP00 seam → MP01 → MP02 → MP03 → long → MP04 → M,"jump, long jump",annex ground / apron,focused final crossing passed; complete route and qualifier untested
+MR-R05,Return,A → continue or P → keep S,interact / menu,explicit confirm,portal behavior proposed; baseline pause-hub unaffected

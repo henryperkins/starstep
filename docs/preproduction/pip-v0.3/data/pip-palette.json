@@ -1,0 +1,27 @@
+{
+  "status": "proposed sRGB base colors; canonical over generated art",
+  "colors": {
+    "fur": "#EAB18C",
+    "muzzle": "#F5E7CF",
+    "innerEar": "#D9917C",
+    "cap": "#B74C3D",
+    "cuff": "#E8DDC1",
+    "scarf": "#D9A548",
+    "coat": "#477B70",
+    "coatShadow": "#315D57",
+    "boot": "#352B26",
+    "sole": "#211D1D",
+    "belt": "#73513C",
+    "ink": "#253845",
+    "paper": "#F8F4E9",
+    "tailTeal": "#477B70",
+    "tailCream": "#E8DDC1",
+    "tailTip": "#D9A548"
+  },
+  "tail_bands_base_to_tip": [
+    "tailTeal",
+    "tailCream",
+    "tailTeal",
+    "tailTip"
+  ]
+}

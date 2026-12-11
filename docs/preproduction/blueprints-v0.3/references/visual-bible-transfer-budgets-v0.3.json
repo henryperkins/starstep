@@ -1,0 +1,26 @@
+{
+  "status": "planning allocation only; decimal kB, transfer after compression, not measured",
+  "initial_kB": {
+    "app_shell_and_dependencies": 1100,
+    "hero_model_and_atlas": 350,
+    "shared_gameplay_and_surface_assets": 450,
+    "keep_unique_assets": 500,
+    "ui_fonts_icons": 180,
+    "shared_sfx": 120,
+    "unallocated_reserve": 300
+  },
+  "meadow_uncached_kB": {
+    "terrain_meshes": 700,
+    "structures_meshes": 900,
+    "foliage_meshes": 650,
+    "props_and_landmarks": 350,
+    "course_textures": 750,
+    "course_audio": 300,
+    "reserve": 350
+  },
+  "notes": [
+    "Actual total startup includes JS, CSS, fonts, shared assets, Skykeep and sounds. Measure cold network transfer; revise allocation if app shell already exceeds its allowance.",
+    "Course budget counts uncached course-specific compressed assets once; shared cache reported separately; textures counted only in textures line for Meadow.",
+    "Do not treat conceptual art image file size as shipped game budget."
+  ]
+}

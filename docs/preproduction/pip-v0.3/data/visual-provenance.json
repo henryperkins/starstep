@@ -1,0 +1,84 @@
+{
+  "status": "concept review only",
+  "generated": [
+    {
+      "file": "boards/pip-concept-turnaround.jpg",
+      "kind": "generated concept, not source mesh or runtime",
+      "source": "a_clean_high_quality_3d_character_turnaround_conc.png",
+      "sha256": "ef34fdbf7152f31b82c6187bece99d49faf657ca3de480723e64617656f9ea06",
+      "original_px": [
+        1774,
+        887
+      ],
+      "crop_px": null,
+      "adopt": "Four-view study: proportions, broad cream muzzle, ear attachment, knit cap, coat seams and footwear construction.",
+      "reject": "Different warm tail bands, unmatched boot color in front view, over-detailed fabric, differing views. Use canonical technical sheet/palette; not a precise orthographic mesh."
+    },
+    {
+      "file": "boards/pip-expression-reference.jpg",
+      "kind": "generated concept, not source mesh or runtime",
+      "source": "a_detailed_polished_game_design_character_packag.png",
+      "sha256": "ec8f99059e1836c6a683ae8e3705960a4d8417c8e2e552e6529085d9023a62e2",
+      "original_px": [
+        1536,
+        1024
+      ],
+      "crop_px": [
+        306,
+        350,
+        1172,
+        439
+      ],
+      "adopt": "Neutral, delighted, focused, surprised, worried, blink and wink expression inspiration.",
+      "reject": "Facial anatomy and proportions are suggestions; do not adopt any generated label or numbers."
+    },
+    {
+      "file": "boards/pip-costume-detail.jpg",
+      "kind": "generated concept, not source mesh or runtime",
+      "source": "a_detailed_polished_game_design_character_packag.png",
+      "sha256": "ec8f99059e1836c6a683ae8e3705960a4d8417c8e2e552e6529085d9023a62e2",
+      "original_px": [
+        1536,
+        1024
+      ],
+      "crop_px": [
+        1200,
+        357,
+        1324,
+        554
+      ],
+      "adopt": "Knit cuff, woven scarf, teal fabric and simple fastener surface reference.",
+      "reject": "Strap/pouch/rectangular buckle are not canonical; prefer the single compass fastening. No generated specification text."
+    },
+    {
+      "file": "boards/pip-movement-inspiration.jpg",
+      "kind": "generated concept, not source mesh or runtime",
+      "source": "a_highly_detailed_polished_character_production.png",
+      "sha256": "eb42f4af92672665a1b940a6dae1fe6260d42b4926fe2eccbb8c21f28cd62f8a",
+      "original_px": [
+        1536,
+        1024
+      ],
+      "crop_px": [
+        18,
+        538,
+        1179,
+        600
+      ],
+      "adopt": "Pictorial movement shape inspiration; run, jump, long-jump.",
+      "reject": "Not keyframe authority; use authored articulated boards. No new ledge grab/climb, wrong collider, arbitrary generated specs."
+    }
+  ],
+  "authored_vector_boards": [
+    "pip-material-contract.svg",
+    "pip-orthographic-contract.svg",
+    "pip-pose-lab-01.svg",
+    "pip-pose-lab-02.svg",
+    "pip-pose-lab-03.svg",
+    "pip-pose-lab-04.svg",
+    "pip-readability.svg",
+    "pip-rig-contract.svg"
+  ],
+  "source_identity": "f402edb65b494533f80edca6b19a6d811c4b10f7; renderer and simulation. Art bible v0.3, original Pip package v0.2.",
+  "policy": "Generated artwork is pictorial inspiration, not approved model, skeleton, dimensions, collider, mechanic or performance data. Canonical data and authored specification supersede all generated text and visual discrepancies."
+}

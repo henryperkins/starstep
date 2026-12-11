@@ -1,0 +1,126 @@
+{
+  "Implementation-and-Acceptance.md": {
+    "bytes": 16155,
+    "sha256": "1b77bf0738667b76b5d1bac7801529f5aa4605b57b8e26641df9e979c991346f"
+  },
+  "Meadow-Rise-Blueprint.md": {
+    "bytes": 20401,
+    "sha256": "dbe19d1243e72a9d01b24431f2c14412cba0b8c1f23fc3641b566cda3f99060d"
+  },
+  "README.md": {
+    "bytes": 4634,
+    "sha256": "c8162e6193c60a8f68e210f9a2896ee7ba8b2b359300f1ca66389d7ac742090c"
+  },
+  "STARSTEP-Level-Blueprints.html": {
+    "bytes": 2013438,
+    "sha256": "6c5c393d4a46d90526972576f99a4e66cf67ec7441445139ba19ce6188d376a6"
+  },
+  "Skykeep-Blueprint.md": {
+    "bytes": 14952,
+    "sha256": "228f2c54090f2f3cd60365752ba4cf2ff41dfafc64f16c565c36bf19c2e865e7"
+  },
+  "boards/meadow-long-jump.svg": {
+    "bytes": 4689,
+    "sha256": "3a3ef3bfb6cb164b372f90b704ee1b704519cc8922f3f8074ec59268a8905a84"
+  },
+  "boards/meadow-plan.svg": {
+    "bytes": 26975,
+    "sha256": "5d47ad7ebadb3f66509386568605022fb1951ccf7c3c5fd833bf3eb710825825"
+  },
+  "boards/meadow-sections.svg": {
+    "bytes": 30198,
+    "sha256": "9c367fc0fc8a705f6969f3f7d17f752f5d30a77d9b91371c944e6c6f7fb4ed7f"
+  },
+  "boards/meadow-sightlines.jpg": {
+    "bytes": 622645,
+    "sha256": "5e73e8b61df9e2cb910626974e0cef0f4d572a2eb662fbf836720e9e7ad5bb3c"
+  },
+  "boards/skykeep-long-jump.svg": {
+    "bytes": 4691,
+    "sha256": "d82bb8141d91a3002e84cec4300ed1b26b090e305675323472376f1b25c2b9d9"
+  },
+  "boards/skykeep-plan.svg": {
+    "bytes": 25240,
+    "sha256": "78c80df3b4eef216212b0541c4dab42c75b61efd3513089ec3877ea9bd267430"
+  },
+  "boards/skykeep-restoration.svg": {
+    "bytes": 17001,
+    "sha256": "7e7b4417c3010abe079fe6ff081f74ee2d32e50e226374a2e18d7504381a9895"
+  },
+  "boards/skykeep-sections.svg": {
+    "bytes": 25160,
+    "sha256": "ffe2d9fe62b471758a7b20c05c0967054ccd492e08fb69c5e20985f622efd50c"
+  },
+  "boards/skykeep-sightlines.jpg": {
+    "bytes": 577119,
+    "sha256": "cf8963e1555a2de5e94e43939d233c23976c856c08c6eb1ef41e000ebcc45118"
+  },
+  "data/camera-sightline-evidence.json": {
+    "bytes": 20894,
+    "sha256": "aa888d0df57e03929ef615fa8f04a325110c32e0bd291d54bbff811452ff500e"
+  },
+  "data/geometry-evidence.json": {
+    "bytes": 4112,
+    "sha256": "46a5328c538b9a9f3a81017cb816d10712b37470bd990a1f07e7a98fa8c4496c"
+  },
+  "data/interaction-contracts.proposed.json": {
+    "bytes": 5065,
+    "sha256": "32ff6646e14eeef96325aa0bd8acd8ef6e6e1906f0eaa2f2aa5018fe0d58242e"
+  },
+  "data/meadow-blueprint.json": {
+    "bytes": 15024,
+    "sha256": "0b755f4969ce8755c81c2ca8e9bc20c7fc0d136c4434372524de15098abcccba"
+  },
+  "data/meadow-markers.csv": {
+    "bytes": 704,
+    "sha256": "146266d9dd5b822aad2ddc5204005ba9bcbb7aa00cbee954c74c9d8b5027fa4b"
+  },
+  "data/meadow-solids.csv": {
+    "bytes": 2063,
+    "sha256": "a06bf8d756da592705bcd5847085403c466ece92add83b9839bc71094f46653e"
+  },
+  "data/route-matrix.csv": {
+    "bytes": 1453,
+    "sha256": "95a851f11b2e2e2cb7a654b9b95ea2949415bef9ca72f5046fe0a21b1e2584e3"
+  },
+  "data/skykeep-blueprint.json": {
+    "bytes": 11163,
+    "sha256": "3a45a70ee9c106e154c8b3052969aeed84d4639cb290eef065aae457beea85de"
+  },
+  "data/skykeep-markers.csv": {
+    "bytes": 856,
+    "sha256": "058bb53395093ce35eb4542bb93f3df4a326c2b91c2d970aebf6d08e4ed9abdc"
+  },
+  "data/skykeep-solids.csv": {
+    "bytes": 1478,
+    "sha256": "6795dc080613da2c0afb4e13fa0c78233d8d7ea19122ce0c72a4194f30d5f40d"
+  },
+  "package-index.json": {
+    "bytes": 4236,
+    "sha256": "33b3144647f9db7006116b792036d30094980db6698f80e3fcab19306381f352"
+  },
+  "references/meadow-v0.2.json": {
+    "bytes": 12120,
+    "sha256": "0557efd13f36023529640218f53b6c0cf621c853591f0aed0e72330f5b7ac724"
+  },
+  "references/meadow-v0.2.md": {
+    "bytes": 15025,
+    "sha256": "9868ab6a4fa57e645b99679da6884a1007ae3b41d8c2a7dd11f46a0e9b8592a7"
+  },
+  "references/skykeep-v0.2.json": {
+    "bytes": 8771,
+    "sha256": "5b3be6fecbd73ca5a26d858a8bf08acc4432a3f68dfce9a90a05dd67e9df2449"
+  },
+  "references/skykeep-v0.2.md": {
+    "bytes": 11341,
+    "sha256": "4d117adc4dd88b8950e36c4b7a2ac7b13e0588905659e1808ae0641a30336222"
+  },
+  "references/visual-bible-asset-order-v0.3.csv": {
+    "bytes": 11629,
+    "sha256": "14be4a23dedcc2ac1f143c42c5f6f950d5ed444d83b22eeea44d02ec0b24ca92"
+  },
+  "references/visual-bible-transfer-budgets-v0.3.json": {
+    "bytes": 1006,
+    "sha256": "38440ceb1d65cc0841944ae07d63675d2f6c5af1fae5cdd576dca7fcea18a665"
+  }
+}

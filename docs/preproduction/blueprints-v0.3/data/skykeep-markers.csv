@@ -1,0 +1,14 @@
+id,name,status,x,y,z,role
+S,spawn,existing,0,2.1,16,source anchor
+G1,gate / Meadow (0),existing,-8,1,-9.2,source anchor
+G2,gate / Ring (1),existing,0,1,-9.2,source anchor
+G3,gate / Ember (3),existing,8,1,-9.2,source anchor
+R,keep-roof,existing,-12.2,5.7,-11,source anchor
+C,keep-courtyard,proposed,-9.5,1.5,14.5,ordinary optional crest
+L,keep-lookout,proposed,14,3.55,10.6,ordinary optional crest
+J0,long-jump start stripe,proposed,19.5,0.765,17,non-solid painted cue
+J1,long-jump takeoff stripe,proposed,19.5,0.765,15.84,non-solid painted cue
+J2,long-jump landing target,proposed,19.5,0.765,12,non-solid painted cue
+W,wall practice entrance,proposed,19.8,0.02,4.1,non-solid cue
+B,restoration beacon,proposed,0,6.3,-11.88,non-solid facade anchor
+N,Meadow direction cue,proposed,0,0.015,13.6,non-solid ground sign; arrow left to west approach

@@ -1,0 +1,13 @@
+id,name,status,x,y,z,role
+S,spawn,existing,0,2.2,18,source anchor
+C2,checkpoint,existing,0,3.1,-9,source anchor
+A,meadow-summit,existing,0,5.1,-17.2,source anchor
+B,meadow-secret,existing,11.2,1.9,-19,source anchor
+D,meadow-reds / 8,existing,0,2.3,16.2,source anchor
+C1,early checkpoint,proposed,0,0.95,6.8,center spawn
+P,return portal,proposed,3.5,4.35,-17,interaction anchor
+M,meadow-mastery,proposed,15.3,3.55,6.4,skill-gated optional crest
+J0,mastery start stripe,proposed,15.3,2.265,11,non-solid cue
+J1,mastery takeoff stripe,proposed,15.3,2.265,9.84,non-solid cue
+J2,mastery landing target,proposed,15.3,2.265,5.97,non-solid cue
+J3,brake zone end,proposed,15.3,2.265,3.6,non-solid cue
