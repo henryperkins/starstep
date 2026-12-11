@@ -1,5 +1,5 @@
 import { bindGame } from "@/game/bridge";
-import { audioDebug } from "@/game/audio";
+import { audioDebug, suspendAudioForBackground } from "@/game/audio";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
 import { Input, LookDrag } from "@/game/input";
 import { captureTick, contentFingerprint, createRecorder, type ReplayCommand } from "@/game/replay-recording";
@@ -225,6 +225,7 @@ export class Game {
     const onHide = () => {
       if (document.visibilityState !== "hidden") { interrupt("visible"); return; }
       cancelContext();
+      suspendAudioForBackground();
       const was = this.sim.mode;
       this.sim.pause();
       if (was !== this.sim.mode) recordCommand("pause");

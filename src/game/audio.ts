@@ -2,6 +2,7 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let muted = false;
 let volume = 1;
+let backgroundSuspended = false;
 
 export function setMuted(next: boolean) {
   muted = next;
@@ -27,16 +28,44 @@ export function audioDebug() {
   return { state: ctx?.state ?? "not-created", muted, currentTime: ctx?.currentTime ?? null };
 }
 
-export function unlock() {
+function changeContextState(action: "suspend" | "resume") {
+  if (!ctx || ctx.state === "closed") return;
+  void ctx[action]().catch((error: unknown) => {
+    console.error(`[STARSTEP audio] Could not ${action} audio.`, error);
+  });
+}
+
+export function suspendAudioForBackground() {
+  if (backgroundSuspended) return;
+  backgroundSuspended = true;
+  // Detach the old output so cues queued before hiding cannot play after resume.
+  master?.disconnect();
+  master = null;
+  changeContextState("suspend");
+}
+
+export function resumeAudioFromBackground() {
+  if (backgroundSuspended) unlock({ enteringPlay: true });
+}
+
+export function unlock({ enteringPlay = false } = {}) {
+  if (typeof window === "undefined" || (typeof document !== "undefined" && document.visibilityState === "hidden")) return;
+  if (backgroundSuspended && !enteringPlay) return;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
-  if (!ctx) {
+  if (!ctx || ctx.state === "closed") {
     ctx = new AC();
+    master = null;
+  }
+  if (!master) {
     master = ctx.createGain();
     master.gain.value = muted ? 0 : volume;
     master.connect(ctx.destination);
   }
-  if (ctx.state === "suspended") void ctx.resume();
+  // A rapid hide/show can resume before the queued suspend has taken effect.
+  const needsResume = backgroundSuspended || ctx.state === "suspended";
+  backgroundSuspended = false;
+  if (needsResume) changeContextState("resume");
 }
 
 function tone(freq: number, delay: number, dur: number, type: OscillatorType, gain: number, slideTo?: number) {

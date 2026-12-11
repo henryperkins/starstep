@@ -17,7 +17,7 @@
 
 Both `scripts/with-app-env.test.mjs` and `scripts/check-auth-invariant.test.mjs` are unchanged from `origin/main` as of this run. They call real Node entry points through a linked `scripts` directory. In this verification environment the link is created, but Windows refuses to traverse it. The wrapper test exits with `MODULE_NOT_FOUND`; the auth test sees exit `1` from Node instead of exit `2` from its own unavailable-server diagnostic.
 
-Explicit directory symlinks and NTFS junctions failed the same way. A minimal junction and its target in the **same temporary directory**, read without using Node or either CLI, produced OS error `448` (`ERROR_UNTRUSTED_MOUNT_POINT`). This identifies the constraint in this environment, not a demonstrated regression in the wrapper or a generic Windows failure. No assertions, test files, or host protections were changed. Repeat both tests and the unmodified clean gate in an approved Windows verification environment that supports directory-link traversal before declaring the gate green.
+Explicit directory symlinks and NTFS junctions failed the same way from both workspace command runners. A minimal junction and its target in the **same temporary directory**, read without using Node or either CLI, produced OS error `448` (`ERROR_UNTRUSTED_MOUNT_POINT`). This identifies the constraint in this environment, not a demonstrated regression in the wrapper or a generic Windows failure. No link assertions, fixtures, or host protections were changed. Repeat both tests and the unmodified clean gate in an approved Windows verification environment that supports directory-link traversal before declaring the gate green.
 
 ## Supplemental M2 evidence
 

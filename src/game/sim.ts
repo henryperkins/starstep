@@ -1,4 +1,4 @@
-import { isMuted, setMuted, setVolume, sfx, unlock } from "@/game/audio";
+import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } from "@/game/audio";
 import { M2_CREST_MANIFEST } from "@/game/catalog";
 import {
   beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
@@ -462,7 +462,7 @@ export class Sim {
 
   start() {
     if (this.mode === "play") return;
-    unlock();
+    unlock({ enteringPlay: true });
     this.mode = "play";
     this.bannerT = 2.8;
     this.tipText = this.level.tip;
@@ -474,6 +474,7 @@ export class Sim {
 
   resume() {
     if (!this.pendingConfirm && this.mode === "pause") {
+      resumeAudioFromBackground();
       this.mode = "play";
       this.crestName = null;
       this.pushHud(true);
@@ -509,6 +510,7 @@ export class Sim {
   }
 
   restart() {
+    resumeAudioFromBackground();
     this.mode = "play";
     this.crestName = null;
     this.load(this.level.id, false);
@@ -517,6 +519,7 @@ export class Sim {
   }
 
   hub() {
+    resumeAudioFromBackground();
     this.mode = "play";
     this.load(this.level.returnPortal?.destination ?? "keep", false);
     this.crestName = null;
