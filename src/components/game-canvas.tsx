@@ -4,6 +4,7 @@ import { useHud } from "@/game/store";
 
 export function GameCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const bootAttempt = useHud((hud) => hud.bootAttempt);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -12,10 +13,10 @@ export function GameCanvas() {
       const game = new Game(canvas);
       return () => game.dispose();
     } catch (error) {
-      useHud.setState({ error: error instanceof Error ? error.message : "Could not start the game." });
+      useHud.setState({ ready: false, error: error instanceof Error ? error.message : "Could not start the game.", errorKind: "boot" });
       return;
     }
-  }, []);
+  }, [bootAttempt]);
 
-  return <canvas ref={ref} className="absolute inset-0 h-full w-full touch-none" aria-label="Starstep playfield" tabIndex={-1} />;
+  return <canvas key={bootAttempt} ref={ref} className="absolute inset-0 h-full w-full touch-none" aria-label="Starstep playfield" tabIndex={-1} />;
 }

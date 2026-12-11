@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { before, describe, it, test } from "node:test";
 import { PREFS_KEY } from "@/game/prefs";
+import { captureTick, tickSource } from "@/game/replay-recording";
 import { SAVE_KEY } from "@/game/save";
+import { useHud } from "@/game/store";
 
 type Listener = (event: { code?: string; target?: unknown; preventDefault?: () => void }) => void;
 const bags = new Map<string, Listener[]>();
@@ -62,6 +64,63 @@ function press(code: string) {
 }
 
 describe("session", () => {
+  it("a captured start or resume is inert live and remains inert in playback", () => {
+    const live = new Sim();
+    const playback = new Sim();
+    const input = new Input();
+    try {
+      live.uiCaptured = true;
+      for (const [mode, code] of [["title", "Space"], ["pause", "KeyP"]] as const) {
+        live.mode = playback.mode = mode;
+        input.applyReplayKeys([code]);
+        input.beginFrame();
+        const recorded = captureTick(input, true, true);
+        live.step(1 / 60, true, input);
+        playback.step(1 / 60, true, tickSource(recorded));
+        assert.equal(live.mode, mode);
+        assert.deepEqual(live.replayState(), playback.replayState());
+        input.clearEdges();
+      }
+      live.uiCaptured = false;
+      input.applyReplayKeys([]);
+      input.beginFrame();
+      input.clearEdges();
+      input.applyReplayKeys(["KeyP"]);
+      input.beginFrame();
+      live.step(1 / 60, true, input);
+      assert.equal(live.mode, "play");
+    } finally {
+      input.dispose();
+    }
+  });
+
+  it("relabels a live lesson on device switch without restarting or announcing it", () => {
+    const sim = new Sim();
+    const input = new Input();
+    try {
+      sim.start();
+      assert.match(useHud.getState().tip ?? "", /WASD/);
+      const before = sim.tipT;
+      input.device = "pad";
+      sim.step(1 / 60, true, input);
+      assert.match(useHud.getState().tip ?? "", /left stick/);
+      assert.ok(sim.tipT < before);
+      assert.equal(useHud.getState().announcement, null);
+    } finally {
+      input.dispose();
+    }
+  });
+
+  it("the system motion preference clears shake without rewriting saved preferences", () => {
+    const sim = new Sim();
+    const prefs = { ...sim.prefs };
+    sim.shake = 0.2;
+    sim.setSystemReducedMotion(true);
+    assert.equal(sim.shake, 0);
+    assert.deepEqual(sim.prefs, prefs);
+    assert.equal(useHud.getState().systemReducedMotion, true);
+  });
+
   it("pauses a crest celebration when the tab hides and does not resume by itself", () => {
     const sim = new Sim();
     sim.start();

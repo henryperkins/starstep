@@ -127,7 +127,9 @@ function waitForGame() {
   command(["wait", "--fn", "Boolean(window.__desktopSoak?.snapshot())", "--timeout", "35000"]);
 }
 function startGame() {
-  command(["find", "role", "button", "click", "--name", "Start", "--exact"]);
+  const state = page("window.__desktopSoak.snapshot()");
+  const label = state.saveWarning ? "Play this session" : state.durableFound.length ? "Continue" : "Start";
+  command(["find", "role", "button", "click", "--name", label, "--exact"]);
   return waitForMode("play", "keep", true);
 }
 const screen = (name) => command(["screenshot", join(out, "screenshots", name + ".png")]);

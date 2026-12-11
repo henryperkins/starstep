@@ -145,6 +145,72 @@ export async function m2CameraCheck({ browser, origin, dir }) {
   }
 }
 
+export async function m2CameraHudCheck({ browser, origin, dir }) {
+  const { scenarios } = JSON.parse(readFileSync(evidence, "utf8"));
+  const cases = [];
+  const errors = [];
+  const issues = [];
+  for (const [width, height] of sizes) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    try {
+      await page.addInitScript(() => {
+        localStorage.setItem("starstep-save-v1", JSON.stringify({ v: 1, stars: ["meadow-summit"], muted: false }));
+      });
+      await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "play");
+      const capture = async (scenario, moving) => {
+        const sample = await page.evaluate((target) => {
+          const point = window.__controlsTest.project(target);
+          const surfaces = [...document.querySelectorAll("[data-hud-surface]")].filter((element) => element.getClientRects().length > 0);
+          const covering = surfaces.filter((element) => {
+            const r = element.getBoundingClientRect();
+            return point.visible && point.x >= r.left && point.x <= r.right && point.y >= r.top && point.y <= r.bottom;
+          }).map((element) => element.getAttribute("aria-label") || element.textContent?.trim());
+          return { point, covering, playing: window.__controlsTest.snapshot().mode === "play", touchControls: Boolean(document.querySelector('.touch-controls')?.getClientRects().length) };
+        }, scenario.target);
+        const file = `${scenario.id}-${width}x${height}-hud-${moving ? "moving" : "still"}.png`;
+        await page.screenshot({ path: join(dir, file) });
+        if (!moving && !sample.point.visible) issues.push(`${file}: locked target ${scenario.targetName} is outside the frame`);
+        if (sample.covering.length) issues.push(`${file}: ${scenario.targetName} behind ${sample.covering.join(", ")}`);
+        if (!sample.playing || !sample.touchControls) issues.push(`${file}: real play HUD and touch controls required`);
+        return { file, ...sample };
+      };
+      for (const scenario of scenarios.filter((entry) => entry.viewport[0] === width && entry.viewport[1] === height)) {
+        const [x, y, z] = scenario.playerCenter;
+        await page.evaluate((setup) => window.__controlsTest.pose(setup), {
+          course: scenario.id.startsWith("SK") ? "keep" : "meadow", pos: { x, y, z },
+          camYaw: scenario.yawRad, camPitch: scenario.pitchRad,
+        });
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const still = await capture(scenario, false);
+        const tick = await page.evaluate(() => window.__controlsTest.snapshot().tick);
+        await page.keyboard.down("w");
+        try {
+          await page.waitForFunction((prior) => window.__controlsTest.snapshot().tick >= prior + 20 / 60, tick);
+        } finally {
+          await page.keyboard.up("w");
+        }
+        const moving = await capture(scenario, true);
+        cases.push({ id: scenario.id, viewport: scenario.viewport, target: scenario.targetName, still, moving });
+      }
+    } finally {
+      await context.close();
+    }
+  }
+  const file = join(dir, "m2-camera-hud.json");
+  const passed = cases.length === scenarios.length && !errors.length && !issues.length;
+  writeFileSync(file, JSON.stringify({ passed, scenarios: cases.length, errors, issues, cases }, null, 2) + "\n");
+  assert.equal(cases.length, scenarios.length, "missing HUD camera cases");
+  assert.deepEqual(errors, [], file);
+  assert.deepEqual(issues, [], file);
+  console.log(`M2 camera HUD: ${cases.length * 2} captures with real UI (${file})`);
+}
+
 export async function m2CrestBrowserCheck({ browser, origin, dir }) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.setDefaultTimeout(30000);

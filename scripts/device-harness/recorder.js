@@ -70,12 +70,13 @@
     for (const key of keys) out[key] = n[key] == null ? null : n[key];
     return out;
   };
+  const titleActions = new Set(["Start", "Continue", "Play this session"]);
   const isStart = (element) => {
     const button = element && element.closest && element.closest("button");
-    return Boolean(button && button.textContent.trim() === "Start");
+    return Boolean(button && titleActions.has(button.textContent.trim()));
   };
   const startVisible = () => Array.prototype.some.call(document.querySelectorAll("button"),
-    (b) => b.textContent.trim() === "Start" && b.offsetParent !== null && !b.disabled);
+    (b) => titleActions.has(b.textContent.trim()) && b.offsetParent !== null && !b.disabled);
 
   const onInput = (kind) => (event) => {
     if (!event.isTrusted) return;

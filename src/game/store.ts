@@ -5,8 +5,9 @@ import type { PendingConfirm } from "@/game/course-rules";
 import { DEFAULT_PREFS, type PrefsV1 } from "@/game/prefs";
 
 export type Mode = "title" | "play" | "pause" | "crest";
+export type Announcement = { id: number; text: string };
 
-type Hud = {
+export type Hud = {
   ready: boolean;
   mode: Mode;
   courseId: CourseId;
@@ -25,14 +26,21 @@ type Hud = {
   masteryQualified: boolean;
   reds: number;
   redNeed: number;
+  redsRelevant: boolean;
   prompt: string | null;
   promptLocked: boolean;
   promptDevice: InputDevice;
   crest: string | null;
+  crestId: string | null;
+  crestFoundBefore: number;
+  announcement: Announcement | null;
+  systemReducedMotion: boolean;
   banner: string | null;
   tip: string | null;
   muted: boolean;
   error: string | null;
+  errorKind: "boot" | "graphics" | null;
+  bootAttempt: number;
   saveWarning: string | null;
 };
 
@@ -55,13 +63,20 @@ export const useHud = create<Hud>(() => ({
   masteryQualified: false,
   reds: 0,
   redNeed: 8,
+  redsRelevant: false,
   prompt: null,
   promptLocked: false,
   promptDevice: "key",
   crest: null,
+  crestId: null,
+  crestFoundBefore: 0,
+  announcement: null,
+  systemReducedMotion: false,
   banner: null,
   tip: null,
   muted: false,
   error: null,
+  errorKind: null,
+  bootAttempt: 0,
   saveWarning: null,
 }));

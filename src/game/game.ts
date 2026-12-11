@@ -1,3 +1,4 @@
+import { Vector3 } from "three";
 import { bindGame } from "@/game/bridge";
 import { audioDebug, suspendAudioForBackground } from "@/game/audio";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
@@ -50,16 +51,22 @@ export class Game {
     const query = new URLSearchParams(window.location.search);
     const qaEnabled = diagEnabled(import.meta.env.DEV, window.location.search);
     const mountStartedAt = qaEnabled ? performance.now() : 0;
+    let world: World | undefined;
     try {
-      this.world = new World(canvas);
+      world = new World(canvas);
+      world.load(this.sim);
+      world.sync(this.sim, 0.016);
+      world.render(this.sim);
     } catch (err) {
       this.input.dispose();
-      useHud.setState({ error: err instanceof Error ? err.message : "Couldn’t start the 3D view." });
+      world?.dispose();
       throw err;
     }
-    this.world.load(this.sim);
-    this.world.sync(this.sim, 0.016);
-    this.world.render(this.sim);
+    this.world = world;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => this.sim.setSystemReducedMotion(motion.matches);
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
 
     const titleSubmittedAt = qaEnabled ? performance.now() : null;
     let playEnteredAt: number | null = null;
@@ -204,18 +211,54 @@ export class Game {
       this.sim.pause();
       if (was !== this.sim.mode) recordCommand("pause");
       interrupt("webgl-context-lost");
-      useHud.setState({ error: "The 3D view was interrupted. Waiting for graphics recovery." });
+      useHud.setState({ error: "The 3D view was interrupted. Waiting for graphics recovery.", errorKind: "graphics" });
     };
     const onContextRestored = () => {
       this.contextLost = false;
       interrupt("webgl-context-restored");
       this.sim.snapCam = true;
-      useHud.setState({ error: null });
+      useHud.setState({ error: null, errorKind: null });
     };
     canvas.addEventListener("webglcontextlost", onContextLost);
     canvas.addEventListener("webglcontextrestored", onContextRestored);
 
-    window.__controlsTest = controlsSurface(this.sim, this.input, import.meta.env.DEV);
+    const controls = controlsSurface(this.sim, this.input, import.meta.env.DEV);
+    if (import.meta.env.DEV && qaEnabled) {
+      controls.pose = ({ course, pos, camYaw = 0, camPitch = 0.32, support = -1 }) => {
+        if (this.sim.mode !== "play" || this.sim.pendingConfirm) throw new Error("QA pose requires active play");
+        recorder?.invalidate("QA pose used; this session is not a legal replay");
+        cancelContext();
+        if (this.sim.level.id !== course) {
+          this.sim.load(course, false);
+          this.world.load(this.sim);
+        }
+        const player = this.sim.player;
+        Object.assign(player.pos, pos);
+        Object.assign(player.vel, { x: 0, y: 0, z: 0 });
+        player.yaw = camYaw;
+        player.grounded = true;
+        player.support = support;
+        player.action = "idle";
+        this.sim.camYaw = this.sim.moveYaw = camYaw;
+        this.sim.camPitch = camPitch;
+        this.sim.camManual = 2;
+        this.sim.shake = 0;
+        this.sim.snapCam = true;
+        this.world.sync(this.sim, 1 / 60);
+        this.world.render(this.sim);
+        return this.sim.snapshot();
+      };
+      controls.project = (point) => {
+        const p = new Vector3(...point).project(this.world.camera);
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: r.left + (p.x + 1) * r.width / 2,
+          y: r.top + (1 - p.y) * r.height / 2,
+          visible: Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && Math.abs(p.z) <= 1,
+        };
+      };
+    }
+    window.__controlsTest = controls;
     const frames = diagEnabled(import.meta.env.DEV, window.location.search) ? createFrameLog() : null;
     if (frames) {
       window.__starstepFrames = () => frames.summary();
@@ -308,6 +351,11 @@ export class Game {
         recorder?.invalidate("settings changed during recording; start a fresh recording to use them");
         this.sim.updatePrefs(patch);
       },
+      setUiCapture: (on) => {
+        if (on === this.sim.uiCaptured) return;
+        this.sim.uiCaptured = on;
+        cancelContext();
+      },
     });
 
     const onResize = () => { this.world.resize(); interrupt("resize"); };
@@ -340,7 +388,8 @@ export class Game {
         const mode = this.sim.mode;
         const pending = this.sim.pendingConfirm;
         if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
-        const recorded = recorder?.active() ? captureTick(this.input, first) : null;
+        const captured = this.sim.uiCaptured && (mode === "title" || mode === "pause");
+        const recorded = recorder?.active() ? captureTick(this.input, first, captured) : null;
         const tickStartedAt = trace ? performance.now() : 0;
         this.sim.step(fixed, first, this.input);
         markPlay();
@@ -380,6 +429,7 @@ export class Game {
     this.raf = requestAnimationFrame(loop);
 
     this.disposeExtras = () => {
+      motion.removeEventListener("change", syncMotion);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("blur", onBlur);

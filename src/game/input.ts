@@ -1,4 +1,30 @@
-const GAME_KEYS = new Set([
+export type BindingAction = "jump" | "crouch" | "attack" | "interact" | "pause" | "camReset";
+export type TouchName = BindingAction;
+export type InputDevice = "key" | "pad" | "touch";
+
+export const BINDINGS = {
+  jump: { keys: ["Space"], pad: 0, touch: "Jump" },
+  crouch: { keys: ["ShiftLeft", "ShiftRight", "KeyC"], pad: 2, touch: "Crouch" },
+  attack: { keys: ["KeyF", "KeyK"], pad: 1, touch: "Dive" },
+  interact: { keys: ["KeyG", "Enter"], pad: 3, touch: "Enter" },
+  pause: { keys: ["Escape", "KeyP"], pad: 9, touch: "Pause" },
+  camReset: { keys: ["KeyR"], pad: 8, touch: "Cam" },
+} as const satisfies Record<BindingAction, { keys: readonly [string, ...string[]]; pad: number; touch: string }>;
+
+const padLabels = { 0: "A (✕)", 1: "B (○)", 2: "X (□)", 3: "Y (△)", 8: "View", 9: "Menu" };
+const EDGE_NAMES = Object.keys(BINDINGS) as BindingAction[];
+
+export function bindingLabel(action: BindingAction, device: InputDevice) {
+  const { keys, pad, touch } = BINDINGS[action];
+  if (device === "pad") return padLabels[pad];
+  if (device === "touch") return touch;
+  const [key] = keys;
+  if (key === "ShiftLeft") return "Shift";
+  if (key === "Escape") return "Esc";
+  return key.replace(/^Key/, "");
+}
+
+const GAME_KEYS = new Set<string>([
   "KeyW",
   "KeyA",
   "KeyS",
@@ -7,19 +33,9 @@ const GAME_KEYS = new Set([
   "ArrowDown",
   "ArrowLeft",
   "ArrowRight",
-  "Space",
-  "ShiftLeft",
-  "ShiftRight",
-  "KeyC",
   "KeyQ",
   "KeyE",
-  "KeyR",
-  "KeyF",
-  "KeyK",
-  "KeyP",
-  "KeyG",
-  "Enter",
-  "Escape",
+  ...EDGE_NAMES.flatMap((name) => BINDINGS[name].keys),
 ]);
 
 export type Actions = {
@@ -60,11 +76,6 @@ function emptyHold(): Hold {
   return { jump: false, crouch: false, attack: false, interact: false, pause: false, camReset: false };
 }
 
-export type TouchName = "jump" | "crouch" | "attack" | "interact" | "pause" | "camReset";
-export type InputDevice = "key" | "pad" | "touch";
-
-const EDGE_NAMES: TouchName[] = ["jump", "crouch", "attack", "interact", "pause", "camReset"];
-
 const touchBus = {
   x: 0,
   y: 0,
@@ -98,13 +109,7 @@ export function releaseTouch() {
 }
 
 function edgeButton(code: string): TouchName | null {
-  if (code === "Space") return "jump";
-  if (code === "ShiftLeft" || code === "ShiftRight" || code === "KeyC") return "crouch";
-  if (code === "KeyF" || code === "KeyK") return "attack";
-  if (code === "Enter" || code === "KeyG") return "interact";
-  if (code === "Escape" || code === "KeyP") return "pause";
-  if (code === "KeyR") return "camReset";
-  return null;
+  return EDGE_NAMES.find((name) => BINDINGS[name].keys.some((key) => key === code)) ?? null;
 }
 
 function initialDevice(): InputDevice {
@@ -348,30 +353,23 @@ export class Input {
     this.moveX = mx;
     this.moveY = my;
 
-    const hold: Hold = {
-      jump: set.has("Space") || touchBus.jump || pad.jump,
-      crouch:
-        set.has("ShiftLeft") ||
-        set.has("ShiftRight") ||
-        set.has("KeyC") ||
-        touchBus.crouch ||
-        pad.crouch,
-      attack: set.has("KeyF") || set.has("KeyK") || touchBus.attack || pad.attack || this.click,
-      interact: set.has("Enter") || set.has("KeyG") || touchBus.interact || pad.interact,
-      pause: set.has("Escape") || set.has("KeyP") || touchBus.pause || pad.pause,
-      camReset: set.has("KeyR") || touchBus.camReset || pad.camReset,
-    };
+    const hold = emptyHold();
     const clicked = this.click;
     this.click = false;
     this.camLeft = set.has("KeyQ") || pad.camLeft;
     this.camRight = set.has("KeyE") || pad.camRight;
 
-    for (const name of EDGE_NAMES) this.agg[name].set("key", this.bindingDown(name, set));
+    for (const name of EDGE_NAMES) {
+      const keyDown = this.bindingDown(name, set);
+      hold[name] = keyDown || touchBus[name] || pad[name];
+      this.agg[name].set("key", keyDown);
+    }
     for (const name of EDGE_NAMES) {
       this.agg[name].set("touch", touchBus[name]);
       this.agg[name].set("pad", pad[name]);
     }
     this.agg.attack.set("click", clicked);
+    hold.attack ||= clicked;
     this.hold = hold;
 
     const padActive =
@@ -443,12 +441,7 @@ export class Input {
   }
 
   private bindingDown(name: TouchName, set: Set<string>) {
-    if (name === "jump") return set.has("Space");
-    if (name === "crouch") return set.has("ShiftLeft") || set.has("ShiftRight") || set.has("KeyC");
-    if (name === "attack") return set.has("KeyF") || set.has("KeyK");
-    if (name === "interact") return set.has("Enter") || set.has("KeyG");
-    if (name === "pause") return set.has("Escape") || set.has("KeyP");
-    return set.has("KeyR");
+    return BINDINGS[name].keys.some((key) => set.has(key));
   }
 
   private pollPad() {
@@ -481,12 +474,7 @@ export class Input {
       this.stickLook.x = right.x;
       this.stickLook.y = right.y;
       const b = (i: number) => Boolean(gp.buttons[i]?.pressed);
-      out.jump = out.jump || b(0);
-      out.attack = out.attack || b(1);
-      out.crouch = out.crouch || b(2);
-      out.interact = out.interact || b(3);
-      out.camReset = out.camReset || b(8);
-      out.pause = out.pause || b(9);
+      for (const name of EDGE_NAMES) out[name] = b(BINDINGS[name].pad);
       out.camLeft = out.camLeft || b(14);
       out.camRight = out.camRight || b(15);
       break;
