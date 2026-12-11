@@ -202,6 +202,52 @@ async function contextLossCheck(page, _context, origin, dir) {
   return { contextLost: true, recoveryPaused: true, intentionalResume: true, movementAfterRestore: true };
 }
 
+async function backgroundAudioCheck(page, context, origin) {
+  await context.addInitScript(() => {
+    const createGain = AudioContext.prototype.createGain;
+    window.__qaAudio = () => ({});
+    AudioContext.prototype.createGain = function () {
+      window.__qaAudio = () => ({ state: this.state, time: this.currentTime });
+      return createGain.call(this);
+    };
+  });
+  const waitForAudio = (state) => page.waitForFunction(
+    (expected) => window.__qaAudio().state === expected, state, { timeout: 5000 },
+  );
+  const visibility = (hidden) => page.evaluate((hide) => {
+    // Dispatch the real game listener without relying on headless tab focus.
+    if (hide) Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    else delete document.visibilityState;
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  const audio = () => page.evaluate(() => window.__qaAudio());
+
+  await start(page, origin);
+  await waitForAudio("running");
+  await visibility(true);
+  await mode(page, "pause");
+  await waitForAudio("suspended");
+  const suspended = await audio();
+  await visibility(false);
+  await page.getByRole("button", { name: "Sound on", exact: true }).click();
+  await page.getByRole("button", { name: "Sound off", exact: true }).click();
+  await nextFrames(page);
+  assert.equal((await snapshot(page)).mode, "pause");
+  assert.deepEqual(await audio(), suspended, "showing the page and unmuting must not restart audio");
+  await page.getByRole("button", { name: "Resume", exact: true }).click();
+  await mode(page, "play");
+  await waitForAudio("running");
+
+  await visibility(true);
+  await visibility(false);
+  await page.keyboard.press("Escape");
+  await mode(page, "play");
+  await waitForAudio("running");
+  await nextFrames(page);
+  assert.equal((await audio()).state, "running", "a queued suspension must not outlast a deliberate resume");
+  return { syntheticVisibility: true, clockStopped: true, intentionalResume: true, keyboardResume: true };
+}
+
 async function resourceCheck(page, _context, origin, dir) {
   // Focused renderer/lifecycle fixture. Direct course loads are intentional
   // here, and must never be counted as legal campaign acquisition evidence.
@@ -278,6 +324,7 @@ export async function runM1BrowserChecks({ browser, origin, dir }) {
     ["touch-landscape", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, (page, context, url, output) => touchCheck(page, context, url, output, "landscape")],
     ["controller", { viewport: { width: 1280, height: 800 } }, gamepadCheck],
     ["context-loss", { viewport: { width: 1280, height: 800 } }, contextLossCheck],
+    ["background-audio", { viewport: { width: 1280, height: 800 } }, backgroundAudioCheck],
     ["camera", { viewport: { width: 1280, height: 800 } }, cameraCheck],
     ["resources", { viewport: { width: 800, height: 600 } }, resourceCheck],
   ];

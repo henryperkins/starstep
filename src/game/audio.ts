@@ -1,23 +1,59 @@
 let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
 let muted = false;
+let backgroundSuspended = false;
 
 export function setMuted(next: boolean) {
   muted = next;
+  if (master) master.gain.value = muted ? 0 : 1;
 }
 
 export function isMuted() {
   return muted;
 }
 
-export function unlock() {
+function changeContextState(action: "suspend" | "resume") {
+  if (!ctx || ctx.state === "closed") return;
+  void ctx[action]().catch((error: unknown) => {
+    console.error(`[STARSTEP audio] Could not ${action} audio.`, error);
+  });
+}
+
+export function suspendAudioForBackground() {
+  if (backgroundSuspended) return;
+  backgroundSuspended = true;
+  // Detach the old output so cues queued before hiding cannot play after resume.
+  master?.disconnect();
+  master = null;
+  changeContextState("suspend");
+}
+
+export function resumeAudioFromBackground() {
+  if (backgroundSuspended) unlock({ enteringPlay: true });
+}
+
+export function unlock({ enteringPlay = false } = {}) {
+  if (typeof window === "undefined" || (typeof document !== "undefined" && document.visibilityState === "hidden")) return;
+  if (backgroundSuspended && !enteringPlay) return;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
-  if (!ctx) ctx = new AC();
-  if (ctx.state === "suspended") void ctx.resume();
+  if (!ctx || ctx.state === "closed") {
+    ctx = new AC();
+    master = null;
+  }
+  if (!master) {
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 1;
+    master.connect(ctx.destination);
+  }
+  // A rapid hide/show can resume before the queued suspend has taken effect.
+  const needsResume = backgroundSuspended || ctx.state === "suspended";
+  backgroundSuspended = false;
+  if (needsResume) changeContextState("resume");
 }
 
 function tone(freq: number, delay: number, dur: number, type: OscillatorType, gain: number, slideTo?: number) {
-  if (!ctx || muted) return;
+  if (!ctx || !master || muted) return;
   const t = ctx.currentTime + delay;
   const o = ctx.createOscillator();
   const g = ctx.createGain();
@@ -27,13 +63,13 @@ function tone(freq: number, delay: number, dur: number, type: OscillatorType, ga
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   o.connect(g);
-  g.connect(ctx.destination);
+  g.connect(master);
   o.start(t);
   o.stop(t + dur + 0.02);
 }
 
 function call(from: number, to: number, delay: number, dur: number, gain = 0.1) {
-  if (!ctx || muted) return;
+  if (!ctx || !master || muted) return;
   const t0 = ctx.currentTime + delay;
   const o = ctx.createOscillator();
   const filter = ctx.createBiquadFilter();
@@ -50,14 +86,14 @@ function call(from: number, to: number, delay: number, dur: number, gain = 0.1) 
   g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
   o.connect(filter);
   filter.connect(g);
-  g.connect(ctx.destination);
+  g.connect(master);
   o.start(t0);
   o.stop(t0 + dur + 0.03);
 }
 
 /** A little mouth noise so the call starts like a voice, not a beep. */
 function mouth(delay = 0) {
-  if (!ctx || muted) return;
+  if (!ctx || !master || muted) return;
   const t0 = ctx.currentTime + delay;
   const frames = Math.floor(ctx.sampleRate * 0.05);
   const buf = ctx.createBuffer(1, frames, ctx.sampleRate);
@@ -73,7 +109,7 @@ function mouth(delay = 0) {
   g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.045);
   src.connect(filter);
   filter.connect(g);
-  g.connect(ctx.destination);
+  g.connect(master);
   src.start(t0);
   src.stop(t0 + 0.05);
 }
@@ -125,7 +161,7 @@ export const sfx = {
     tone(90, 0, 0.16, "sine", 0.07, 40);
   },
   land() {
-    if (!ctx || muted) return;
+    if (!ctx || !master || muted) return;
     tone(150, 0, 0.07, "sine", 0.08, 48);
     const t0 = ctx.currentTime;
     const frames = Math.max(1, Math.floor(ctx.sampleRate * 0.05));
@@ -142,7 +178,7 @@ export const sfx = {
     g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.07);
     src.connect(filter);
     filter.connect(g);
-    g.connect(ctx.destination);
+    g.connect(master);
     src.start(t0);
     src.stop(t0 + 0.07);
   },

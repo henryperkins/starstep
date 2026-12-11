@@ -1,3 +1,4 @@
+import { suspendAudioForBackground } from "@/game/audio";
 import { bindGame } from "@/game/bridge";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
 import { Input, LookDrag } from "@/game/input";
@@ -85,6 +86,7 @@ export class Game {
     const onHide = () => {
       if (document.visibilityState !== "hidden") return;
       cancelContext();
+      suspendAudioForBackground();
       this.sim.pause();
     };
     document.addEventListener("visibilitychange", onHide);
