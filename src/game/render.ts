@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { CAMERA_LENS } from "@/game/camera-lens";
 import type { Mat, Prop } from "@/game/levels";
 import { TUNE, type Sim } from "@/game/sim";
 import {
@@ -332,7 +333,7 @@ export class World {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    this.camera = new THREE.PerspectiveCamera(52, 1, 0.12, 240);
+    this.camera = new THREE.PerspectiveCamera(CAMERA_LENS.fov, 1, CAMERA_LENS.near, CAMERA_LENS.far);
     this.scene.add(this.levelRoot);
 
     const hemi = new THREE.HemisphereLight(0xd7f0ff, 0x8d6a42, 1.15);

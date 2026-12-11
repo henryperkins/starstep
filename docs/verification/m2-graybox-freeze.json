@@ -1,0 +1,1276 @@
+{
+  "version": 1,
+  "camera": {
+    "fov": 52,
+    "near": 0.12,
+    "far": 240,
+    "restPitch": 0.32
+  },
+  "courses": [
+    {
+      "id": "keep",
+      "spawn": {
+        "x": 0,
+        "y": 2.1,
+        "z": 16,
+        "yaw": 0
+      },
+      "killY": -8,
+      "solids": [
+        {
+          "index": 0,
+          "min": [
+            -24,
+            -4,
+            -19
+          ],
+          "max": [
+            24,
+            0,
+            23
+          ],
+          "move": null
+        },
+        {
+          "index": 1,
+          "min": [
+            -13,
+            0,
+            -20
+          ],
+          "max": [
+            13,
+            8,
+            -12
+          ],
+          "move": null
+        },
+        {
+          "index": 2,
+          "min": [
+            13.6,
+            0,
+            -10.6
+          ],
+          "max": [
+            18.8,
+            11,
+            -5.4
+          ],
+          "move": null
+        },
+        {
+          "index": 3,
+          "min": [
+            -1.7,
+            0,
+            8.3
+          ],
+          "max": [
+            1.7,
+            1,
+            11.7
+          ],
+          "move": null
+        },
+        {
+          "index": 4,
+          "min": [
+            -16.7,
+            0,
+            -6.2
+          ],
+          "max": [
+            -15.3,
+            1.1,
+            -4.8
+          ],
+          "move": null
+        },
+        {
+          "index": 5,
+          "min": [
+            -16.7,
+            1.1,
+            -7.1000000000000005
+          ],
+          "max": [
+            -15.3,
+            2.2,
+            -5.7
+          ],
+          "move": null
+        },
+        {
+          "index": 6,
+          "min": [
+            -15.799999999999999,
+            2.1999999999999997,
+            -8.2
+          ],
+          "max": [
+            -14.4,
+            3.3,
+            -6.8
+          ],
+          "move": null
+        },
+        {
+          "index": 7,
+          "min": [
+            -14.399999999999999,
+            3.45,
+            -12.5
+          ],
+          "max": [
+            -10,
+            4.15,
+            -9.600000000000001
+          ],
+          "move": null
+        },
+        {
+          "index": 8,
+          "min": [
+            12.5,
+            0,
+            15.5
+          ],
+          "max": [
+            15.5,
+            0.75,
+            18.5
+          ],
+          "move": null
+        },
+        {
+          "index": 9,
+          "min": [
+            12.5,
+            0,
+            12.3
+          ],
+          "max": [
+            15.5,
+            1.5,
+            15.3
+          ],
+          "move": null
+        },
+        {
+          "index": 10,
+          "min": [
+            12.5,
+            0,
+            9.1
+          ],
+          "max": [
+            15.5,
+            2.25,
+            12.1
+          ],
+          "move": null
+        },
+        {
+          "index": 11,
+          "min": [
+            17.9,
+            0,
+            15.9
+          ],
+          "max": [
+            21.1,
+            0.75,
+            19.1
+          ],
+          "move": null
+        },
+        {
+          "index": 12,
+          "min": [
+            17.9,
+            0,
+            10.9
+          ],
+          "max": [
+            21.1,
+            0.75,
+            14.1
+          ],
+          "move": null
+        },
+        {
+          "index": 13,
+          "min": [
+            17.6,
+            0,
+            -0.5
+          ],
+          "max": [
+            18.4,
+            2.4,
+            3.5
+          ],
+          "move": null
+        },
+        {
+          "index": 14,
+          "min": [
+            21.200000000000003,
+            0,
+            -0.5
+          ],
+          "max": [
+            22,
+            2.4,
+            3.5
+          ],
+          "move": null
+        }
+      ],
+      "stars": [
+        {
+          "id": "keep-roof",
+          "x": -12.2,
+          "y": 5.7,
+          "z": -11,
+          "reds": null,
+          "requiredSupportIndex": null
+        },
+        {
+          "id": "keep-courtyard",
+          "x": -9.5,
+          "y": 1.5,
+          "z": 14.5,
+          "reds": null,
+          "requiredSupportIndex": null
+        },
+        {
+          "id": "keep-lookout",
+          "x": 14,
+          "y": 3.55,
+          "z": 10.6,
+          "reds": null,
+          "requiredSupportIndex": null
+        }
+      ],
+      "doors": [
+        {
+          "course": "meadow",
+          "x": -8,
+          "y": 1,
+          "z": -9.2,
+          "need": 0,
+          "label": "Meadow Rise"
+        },
+        {
+          "course": "clouds",
+          "x": 0,
+          "y": 1,
+          "z": -9.2,
+          "need": 1,
+          "label": "Ring Isles"
+        },
+        {
+          "course": "ember",
+          "x": 8,
+          "y": 1,
+          "z": -9.2,
+          "need": 3,
+          "label": "Ember Stair"
+        }
+      ],
+      "checkpoints": [],
+      "returnPortal": null,
+      "cues": [
+        {
+          "id": "keep-meadow-dir",
+          "x": 0,
+          "z": 13.6,
+          "r": 2.8
+        },
+        {
+          "id": "keep-pad-long",
+          "x": 19.5,
+          "z": 17.5,
+          "r": 1.8
+        },
+        {
+          "id": "keep-wall-kick",
+          "x": 19.8,
+          "z": 4.1,
+          "r": 2.2
+        }
+      ],
+      "markers": [
+        {
+          "k": "marker",
+          "kind": "direction",
+          "x": 0,
+          "y": 0.015,
+          "z": 13.6
+        },
+        {
+          "k": "marker",
+          "kind": "stripe",
+          "x": 19.5,
+          "y": 0.765,
+          "z": 17
+        },
+        {
+          "k": "marker",
+          "kind": "stripe",
+          "x": 19.5,
+          "y": 0.765,
+          "z": 15.84
+        },
+        {
+          "k": "marker",
+          "kind": "stripe",
+          "x": 19.5,
+          "y": 0.765,
+          "z": 12
+        },
+        {
+          "k": "marker",
+          "kind": "wall-cue",
+          "x": 19.8,
+          "y": 0.02,
+          "z": 4.1
+        }
+      ]
+    },
+    {
+      "id": "meadow",
+      "spawn": {
+        "x": 0,
+        "y": 2.2,
+        "z": 18,
+        "yaw": 0
+      },
+      "killY": -10,
+      "solids": [
+        {
+          "index": 0,
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ],
+          "move": null
+        },
+        {
+          "index": 1,
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ],
+          "move": null
+        },
+        {
+          "index": 2,
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ],
+          "move": null
+        },
+        {
+          "index": 3,
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ],
+          "move": null
+        },
+        {
+          "index": 4,
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ],
+          "move": null
+        },
+        {
+          "index": 5,
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ],
+          "move": null
+        },
+        {
+          "index": 6,
+          "min": [
+            8.6,
+            -1.05,
+            -21
+          ],
+          "max": [
+            13.799999999999999,
+            0.45,
+            -15.799999999999999
+          ],
+          "move": null
+        },
+        {
+          "index": 7,
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ],
+          "move": null
+        },
+        {
+          "index": 8,
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ],
+          "move": null
+        },
+        {
+          "index": 9,
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ],
+          "move": null
+        },
+        {
+          "index": 10,
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ],
+          "move": null
+        },
+        {
+          "index": 11,
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ],
+          "move": null
+        },
+        {
+          "index": 12,
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ],
+          "move": null
+        },
+        {
+          "index": 13,
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ],
+          "move": null
+        },
+        {
+          "index": 14,
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ],
+          "move": null
+        },
+        {
+          "index": 15,
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ],
+          "move": null
+        },
+        {
+          "index": 16,
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ],
+          "move": null
+        },
+        {
+          "index": 17,
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ],
+          "move": null
+        },
+        {
+          "index": 18,
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ],
+          "move": null
+        },
+        {
+          "index": 19,
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ],
+          "move": null
+        },
+        {
+          "index": 20,
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ],
+          "move": null
+        }
+      ],
+      "stars": [
+        {
+          "id": "meadow-summit",
+          "x": 0,
+          "y": 5.1,
+          "z": -17.2,
+          "reds": null,
+          "requiredSupportIndex": null
+        },
+        {
+          "id": "meadow-secret",
+          "x": 11.2,
+          "y": 1.9,
+          "z": -19,
+          "reds": null,
+          "requiredSupportIndex": null
+        },
+        {
+          "id": "meadow-reds",
+          "x": 0,
+          "y": 2.3,
+          "z": 16.2,
+          "reds": 8,
+          "requiredSupportIndex": null
+        },
+        {
+          "id": "meadow-mastery",
+          "x": 15.3,
+          "y": 3.55,
+          "z": 6.4,
+          "reds": null,
+          "requiredSupportIndex": 20
+        }
+      ],
+      "doors": [],
+      "checkpoints": [
+        {
+          "id": "meadow-c1",
+          "rank": 1,
+          "supportIndex": 0,
+          "x": 0,
+          "y": 0.95,
+          "z": 6.8,
+          "yaw": 0,
+          "r": 2
+        },
+        {
+          "id": "meadow-c2",
+          "rank": 2,
+          "supportIndex": 2,
+          "x": 0,
+          "y": 3.1,
+          "z": -9,
+          "yaw": 0,
+          "r": 3.2
+        }
+      ],
+      "returnPortal": {
+        "anchor": [
+          3.5,
+          4.35,
+          -17
+        ],
+        "base": [
+          3.5,
+          3.4,
+          -17
+        ],
+        "requiredCrest": "meadow-summit",
+        "supportIndex": 3,
+        "radius": 1.85,
+        "verticalTol": 0.75,
+        "destination": "keep"
+      },
+      "cues": [
+        {
+          "id": "meadow-hop",
+          "x": 0,
+          "z": 5.5,
+          "r": 3.2
+        },
+        {
+          "id": "meadow-chain",
+          "x": 0,
+          "z": -4.2,
+          "r": 3
+        },
+        {
+          "id": "meadow-long",
+          "x": -6.2,
+          "z": 14.2,
+          "r": 2.6
+        },
+        {
+          "id": "meadow-back",
+          "x": 3.4,
+          "z": 10.4,
+          "r": 1.6
+        },
+        {
+          "id": "meadow-mastery-cue",
+          "x": 15.3,
+          "z": 11.4,
+          "r": 2.2
+        }
+      ],
+      "markers": [
+        {
+          "k": "marker",
+          "kind": "stripe",
+          "x": 15.3,
+          "y": 2.265,
+          "z": 11
+        },
+        {
+          "k": "marker",
+          "kind": "stripe",
+          "x": 15.3,
+          "y": 2.265,
+          "z": 9.84
+        },
+        {
+          "k": "marker",
+          "kind": "stripe",
+          "x": 15.3,
+          "y": 2.265,
+          "z": 5.97
+        },
+        {
+          "k": "marker",
+          "kind": "stripe",
+          "x": 15.3,
+          "y": 2.265,
+          "z": 3.6
+        }
+      ]
+    },
+    {
+      "id": "clouds",
+      "spawn": {
+        "x": 0,
+        "y": 2.1,
+        "z": 3,
+        "yaw": 0
+      },
+      "killY": -12,
+      "solids": [
+        {
+          "index": 0,
+          "min": [
+            -5,
+            -3,
+            -5
+          ],
+          "max": [
+            5,
+            0,
+            5
+          ],
+          "move": null
+        },
+        {
+          "index": 1,
+          "min": [
+            -3,
+            -1.8000000000000003,
+            -15
+          ],
+          "max": [
+            3,
+            0.4,
+            -9
+          ],
+          "move": null
+        },
+        {
+          "index": 2,
+          "min": [
+            -2.75,
+            -1.2000000000000002,
+            -24.25
+          ],
+          "max": [
+            2.75,
+            1,
+            -18.75
+          ],
+          "move": null
+        },
+        {
+          "index": 3,
+          "min": [
+            -2.5,
+            -0.6000000000000001,
+            -34.5
+          ],
+          "max": [
+            2.5,
+            1.6,
+            -29.5
+          ],
+          "move": null
+        },
+        {
+          "index": 4,
+          "min": [
+            -7.6,
+            -0.8,
+            -28.6
+          ],
+          "max": [
+            -4.4,
+            0.8,
+            -25.4
+          ],
+          "move": null
+        },
+        {
+          "index": 5,
+          "min": [
+            -7.6,
+            -0.40000000000000013,
+            -33.6
+          ],
+          "max": [
+            -4.4,
+            1.2,
+            -30.4
+          ],
+          "move": null
+        },
+        {
+          "index": 6,
+          "min": [
+            -1.7,
+            0.10000000000000009,
+            -39.7
+          ],
+          "max": [
+            1.7,
+            1.3,
+            -36.3
+          ],
+          "move": {
+            "axis": "x",
+            "amp": 3.2,
+            "period": 3.4
+          }
+        },
+        {
+          "index": 7,
+          "min": [
+            -4,
+            -0.20000000000000018,
+            -49
+          ],
+          "max": [
+            4,
+            2.4,
+            -41
+          ],
+          "move": null
+        }
+      ],
+      "stars": [
+        {
+          "id": "clouds-far",
+          "x": 0,
+          "y": 4.1,
+          "z": -45.4,
+          "reds": null,
+          "requiredSupportIndex": null
+        },
+        {
+          "id": "clouds-reds",
+          "x": 0,
+          "y": 2.15,
+          "z": 3.2,
+          "reds": 8,
+          "requiredSupportIndex": null
+        }
+      ],
+      "doors": [],
+      "checkpoints": [
+        {
+          "id": "clouds-c1",
+          "rank": 1,
+          "supportIndex": 3,
+          "x": 0,
+          "y": 2.5,
+          "z": -32,
+          "yaw": 0,
+          "r": 2.4
+        }
+      ],
+      "returnPortal": null,
+      "cues": [
+        {
+          "id": "clouds-gap",
+          "x": 0,
+          "z": -4.2,
+          "r": 2.4
+        },
+        {
+          "id": "clouds-pound",
+          "x": 0,
+          "z": -13.2,
+          "r": 1.5
+        },
+        {
+          "id": "clouds-dive",
+          "x": -1.9,
+          "z": -31.4,
+          "r": 1.4
+        }
+      ],
+      "markers": []
+    },
+    {
+      "id": "ember",
+      "spawn": {
+        "x": 0,
+        "y": 3.3,
+        "z": 2,
+        "yaw": 0
+      },
+      "killY": -8,
+      "solids": [
+        {
+          "index": 0,
+          "min": [
+            -4,
+            -6,
+            -4
+          ],
+          "max": [
+            4,
+            2,
+            4
+          ],
+          "move": null
+        },
+        {
+          "index": 1,
+          "min": [
+            -2.25,
+            -5.9,
+            -12.25
+          ],
+          "max": [
+            2.25,
+            2.1,
+            -7.75
+          ],
+          "move": null
+        },
+        {
+          "index": 2,
+          "min": [
+            3.9,
+            -4.6,
+            -11.1
+          ],
+          "max": [
+            6.1,
+            2.4,
+            -8.9
+          ],
+          "move": null
+        },
+        {
+          "index": 3,
+          "min": [
+            0.20000000000000018,
+            -5.5,
+            -19.5
+          ],
+          "max": [
+            4.2,
+            2.5,
+            -15.5
+          ],
+          "move": null
+        },
+        {
+          "index": 4,
+          "min": [
+            -6.1,
+            -4.2,
+            -18.6
+          ],
+          "max": [
+            -3.9,
+            2.8,
+            -16.4
+          ],
+          "move": null
+        },
+        {
+          "index": 5,
+          "min": [
+            -2.6,
+            -5,
+            -27.1
+          ],
+          "max": [
+            1.6,
+            3,
+            -22.9
+          ],
+          "move": null
+        },
+        {
+          "index": 6,
+          "min": [
+            3.4,
+            -3.6,
+            -26.1
+          ],
+          "max": [
+            5.6,
+            3.4,
+            -23.9
+          ],
+          "move": null
+        },
+        {
+          "index": 7,
+          "min": [
+            -3.2,
+            -4.8,
+            -39.5
+          ],
+          "max": [
+            3.2,
+            3.2,
+            -28.5
+          ],
+          "move": null
+        },
+        {
+          "index": 8,
+          "min": [
+            -3,
+            -5,
+            -40.5
+          ],
+          "max": [
+            -1.7000000000000002,
+            11,
+            -27.5
+          ],
+          "move": null
+        },
+        {
+          "index": 9,
+          "min": [
+            1.7000000000000002,
+            -5,
+            -40.5
+          ],
+          "max": [
+            3,
+            11,
+            -27.5
+          ],
+          "move": null
+        },
+        {
+          "index": 10,
+          "min": [
+            -1.2,
+            5.550000000000001,
+            -34.900000000000006
+          ],
+          "max": [
+            1.2,
+            5.9,
+            -33.5
+          ],
+          "move": null
+        }
+      ],
+      "stars": [
+        {
+          "id": "ember-vault",
+          "x": 0,
+          "y": 7.15,
+          "z": -34.2,
+          "reds": null,
+          "requiredSupportIndex": null
+        },
+        {
+          "id": "ember-reds",
+          "x": 0,
+          "y": 4,
+          "z": 2.4,
+          "reds": 8,
+          "requiredSupportIndex": null
+        }
+      ],
+      "doors": [],
+      "checkpoints": [
+        {
+          "id": "ember-c1",
+          "rank": 1,
+          "supportIndex": 7,
+          "x": 0,
+          "y": 4.2,
+          "z": -30.5,
+          "yaw": 0,
+          "r": 2.2
+        }
+      ],
+      "returnPortal": null,
+      "cues": [
+        {
+          "id": "ember-wall",
+          "x": 0,
+          "z": -28.5,
+          "r": 3
+        }
+      ],
+      "markers": []
+    }
+  ],
+  "restoration": {
+    "facadeZ": -11.88,
+    "beacon": [
+      0,
+      6.3,
+      -11.88
+    ],
+    "rowY": [
+      5,
+      3.9
+    ],
+    "spacingX": 1.15,
+    "tileSize": [
+      0.78,
+      0.78
+    ]
+  },
+  "crestManifest": [
+    "keep-roof",
+    "keep-courtyard",
+    "keep-lookout",
+    "meadow-summit",
+    "meadow-secret",
+    "meadow-reds",
+    "meadow-mastery",
+    "clouds-far",
+    "clouds-reds",
+    "ember-vault",
+    "ember-reds"
+  ],
+  "legalReplays": [
+    {
+      "name": "alphaRoute",
+      "ticks": 1534,
+      "digest": "83bd6ec6"
+    },
+    {
+      "name": "roofRoute",
+      "ticks": 2012,
+      "digest": "7a729468"
+    },
+    {
+      "name": "meadowRoute",
+      "ticks": 2753,
+      "digest": "490f15d1"
+    },
+    {
+      "name": "ringRoute",
+      "ticks": 4271,
+      "digest": "6223c021"
+    },
+    {
+      "name": "emberRoute",
+      "ticks": 5460,
+      "digest": "481ef38f"
+    },
+    {
+      "name": "m2Campaign",
+      "ticks": 6508,
+      "digest": "32f1765d"
+    },
+    {
+      "name": "m2Courtyard",
+      "ticks": 142,
+      "digest": "17b331db"
+    },
+    {
+      "name": "m2Entry",
+      "ticks": 259,
+      "digest": "5262815b"
+    },
+    {
+      "name": "m2LegacyCampaign",
+      "ticks": 5460,
+      "digest": "8f24f9a9"
+    },
+    {
+      "name": "m2LongPractice",
+      "ticks": 383,
+      "digest": "10464b32"
+    },
+    {
+      "name": "m2Lookout",
+      "ticks": 299,
+      "digest": "e98d7476"
+    },
+    {
+      "name": "m2SummitPortal",
+      "ticks": 646,
+      "digest": "caf52f4e"
+    },
+    {
+      "name": "m2TimberTrail",
+      "ticks": 608,
+      "digest": "c26955d5"
+    },
+    {
+      "name": "m2WallPractice",
+      "ticks": 385,
+      "digest": "eb8eb6a8"
+    }
+  ]
+}

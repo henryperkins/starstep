@@ -6,7 +6,9 @@ import { resolve } from "node:path";
 import { platform, release, arch } from "node:os";
 import { QA_DEV_PORT, QA_ID_PATH, QA_PREVIEW_PORT } from "./qa-port.mjs";
 
-const m1 = process.argv.includes("--m1");
+const m2 = process.argv.includes("--m2");
+const m1 = m2 || process.argv.includes("--m1");
+const M2_CHECKS = ["course-check", "freeze-check", "browser-m2-camera", "browser-m2-ui-dev", "browser-m2-ui-production"];
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const root = git("rev-parse", "--show-toplevel");
 process.chdir(root);
@@ -66,16 +68,38 @@ const browser = run("browser-install", npm, ["exec", "--", "playwright", "instal
 run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
 run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
 if (m1) run("browser-m1", process.execPath, ["scripts/alpha-browser.mjs", "--m1-only"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
+if (m2) {
+  // Each M2 browser pass writes its own summary, so give each one its own evidence directory.
+  const browserEnv = (name) => ({ VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha, STARSTEP_QA_DIR: resolve(dir, name) });
+  run("course-check", npm, ["run", "course:check"], installed);
+  run("freeze-check", npm, ["run", "freeze:graybox"], installed);
+  run("browser-m2-camera", process.execPath, ["scripts/alpha-browser.mjs", "--m2-camera"], browser, browserEnv("m2-camera"));
+  run("browser-m2-ui-dev", process.execPath, ["scripts/alpha-browser.mjs", "--m2-ui"], browser, browserEnv("m2-ui-dev"));
+  run("browser-m2-ui-production", process.execPath, ["scripts/alpha-browser.mjs", "--m2-ui", "--production"], browser && built, browserEnv("m2-ui-production"));
+  summary.legalAllCrests = "11-crest input-only replay with reload and the preserved 5,460-tick eight-crest replay run inside the test check";
+  summary.replayTests = [
+    "m2-replay.test.ts: the deterministic M2 campaign earns and reloads all 11 unique crests through real gates",
+    "replay.test.ts: all-eight replay crosses only real gates, acquires every red objective with eight red coins, and returns durably",
+    "replay.test.ts: V1 compatibility preserves all eight 69-tick holds and the 4902 M1 camera play ticks",
+    "replay-recording.test.ts: v2 round-trip of existing legal eight-crest fixture preserves all acquisitions and final save",
+    "graybox-freeze.test.ts: the committed freeze matches the live graybox",
+  ];
+}
 summary.checkoutUnchanged = !git("status", "--porcelain", "--untracked-files=all") && git("rev-parse", "HEAD") === sha;
 summary.finishedAt = new Date().toISOString();
 summary.passed = summary.checkoutUnchanged && summary.checks.every((check) => check.status === "pass");
-const m0Checks = summary.checks.filter((check) => check.name !== "browser-m1");
+const m0Checks = summary.checks.filter((check) => check.name !== "browser-m1" && !M2_CHECKS.includes(check.name));
 summary.milestoneM0 = summary.checkoutUnchanged && m0Checks.every((check) => check.status === "pass")
   ? "local automated M0 checks passed; review artifacts before sign-off"
   : "blocked or failed";
 summary.milestoneM1 = m1 && summary.passed
   ? "automated candidate checks passed; physical-device traversal, camera and long-soak evidence still required"
   : "not accepted; native M1 browser checks and physical-device evidence required";
+if (m2) {
+  summary.milestoneM2Stage6 = summary.passed
+    ? "automated Stage 6 checks passed; human graybox and owner review still required"
+    : "blocked or failed";
+}
 record();
 console.log("Evidence: " + dir);
 process.exitCode = summary.passed ? 0 : 1;
