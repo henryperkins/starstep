@@ -1,6 +1,8 @@
 # M1 human test kit — candidate `c06ff71`
 
-This kit covers the M1 checks that need people and physical hardware: the eight-crest playthroughs on keyboard, controller, iOS touch and Android touch, the audible background-audio check, and mobile frame-time measurements for budget ratification. Record results in the [device matrix](m1-device-matrix.md). Emulated or scripted runs do not count here.
+This kit covers the M1 checks that need people and physical hardware: the eight-crest playthroughs, the audible background-audio check, and mobile frame-time measurements for budget ratification. Record results in the [device matrix](m1-device-matrix.md). Emulated or scripted runs do not count here.
+
+Status on December 11: the owner accepted a short iPhone Safari session as the M1 touch evidence and waived the Android row for M1. The keyboard and mouse run, the physical controller run, and the audible check remain. The touch steps below still apply to later milestones.
 
 ## Serving the candidate
 

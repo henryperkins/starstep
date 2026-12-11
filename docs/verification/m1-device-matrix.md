@@ -14,8 +14,8 @@ For each device record candidate SHA, OS, browser/version, GPU or phone model, v
 |---|---|---|---|---|---|
 | Desktop, keyboard/mouse | Scripted Start passed | Scripted gates, returns and reload passed with replay-earned crests | Scripted mouse look and reset passed in Skykeep | Scripted key movement, pause, restart, return, tab interruption and durable mute passed | Human eight-crest run on a physical keyboard and mouse is pending. [Desktop spot check](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T22-26-29.216Z/desktop-input-audio/summary.json) |
 | Desktop, physical standard controller | Pending | Pending | Pending | Pending | Requires a physical pad with browser `standard` mapping and a tester. The local inventory showed only the synthetic gamepad bus. |
-| Physical iOS Safari touch, portrait/landscape | Pending | Pending | Pending | Pending | Requires a physical iPhone or iPad running Safari and a touch tester. |
-| Physical Android Chrome touch, portrait/landscape | Pending | Pending | Pending | Pending | Requires a physical Android phone or tablet running Chrome and a touch tester. |
+| Physical iOS Safari touch | Touch Start passed; first playable in 1.48 s over home Wi-Fi | Not covered. Meadow Rise gate admission at 0 crests and a pause-menu return only; no crests earned, no reload | Tester reported pass | Pause and return to Skykeep passed; the session ended with the page hidden; storage not exercised | **Accepted by owner decision for M1 on December 11** as a short touch check. This waives the eight-crest touch run, landscape, multitouch cancellation and touch reload checks. Portrait only. [iPhone session](#december-11-iphone-session-on-c06ff71) |
+| Physical Android Chrome touch | Waived | Waived | Waived | Waived | Waived for M1 by owner decision on December 11. iOS Safari is the M1 touch reference. Carry Android to the M4 device matrix. |
 
 For each route record whether the player acquired the actual crest, all 8 red coins where required, deaths/retries, any camera clipping or stuck input, and the return/reload result. Use no debug movement or state injection. Emulated tests may help reproduce issues but are not physical-device evidence.
 
@@ -97,17 +97,23 @@ Measured against the provisional GDD §11 budgets, for ratification:
 
 | GDD §11 metric | Proposed target | Measured on `c06ff71` | Status |
 |---|---|---|---|
-| First interactive title | ≤3 s p75, midrange mobile, 10 Mbps / 100 ms | 1.62 s p75 on the mobile proxy | Proxy within target; physical phone pending |
-| First playable hub | ≤5 s p75, same profile | 2.12 s p75 on the mobile proxy | Proxy within target; physical phone pending |
+| First interactive title | ≤3 s p75, midrange mobile, 10 Mbps / 100 ms | 1.62 s p75 on the mobile proxy; 1.22 s in one iPhone session over home Wi-Fi | Within target |
+| First playable hub | ≤5 s p75, same profile | 2.12 s p75 on the mobile proxy; 1.48 s in one iPhone session over home Wi-Fi | Within target |
 | Desktop frame time | p95 ≤20 ms | 16.8 ms on every course (GTX 1070 soak) | Within target |
-| Mobile frame time | p95 ≤40 ms, at least 30 fps sustained | Not measured | Pending phone sessions with the [test kit](m1-human-test-kit.md) |
-| Course transition | ≤2 s p95 warm, ≤5 s p95 cold | 282 ms warm, 333 ms first load after mount (desktop soak, dev server) | Within target on desktop; mobile pending |
+| Mobile frame time | p95 ≤40 ms, at least 30 fps sustained | iPhone Safari p95 19.3 ms in Skykeep (30 s) and 20.3 ms in Meadow Rise (31 s); one interval over 50 ms | Within target on a short, high-end sample; Ring Isles and Ember Stair not sampled |
+| Course transition | ≤2 s p95 warm, ≤5 s p95 cold | 282 ms warm, 333 ms first load after mount (desktop soak, dev server) | Within target on desktop; not timed on mobile |
 | Initial compressed transfer | ≤3 MB | 326.6 KB, including 66.7 KB of third-party fonts | Within target |
 | Per-course compressed assets | ≤4 MB | 0 bytes; no deferred course assets | Within target |
 | Stability | 30 min, 20 transitions, 5 remounts, no growth, no lost progress | Passed on desktop | Within target on desktop |
 | HUD / CPU | No unnecessary per-tick full React renders; profile render, physics and input response | Soak traces captured but not analyzed | Not assessed |
 
-Ratification still needs a decision on the reference mobile profile (this emulated proxy or a named physical midrange phone), phone frame times, and a HUD/CPU review or an explicit deferral.
+On December 11 the owner chose the reference mobile profiles: the iPhone below for real-device frame times, and the emulated midrange proxy above for cold load. The iPhone is a high-end device, so its frame times are not midrange evidence. Ratification still needs a HUD/CPU review or an explicit deferral.
+
+### December 11 iPhone session on `c06ff71`
+
+One touch session ran through the [device harness](m1-human-test-kit.md) from 07:08:22 to 07:09:29 UTC on the same production build (identical content-hashed game files). The phone was an iPhone with a 402 × 874-point, 3× display (iPhone 16 Pro or iPhone 17 size class; exact model not recorded). It ran Safari 27.3, whose user agent reports a frozen `iPhone OS 18_7`, with WebGL 2 on "Apple GPU" over home Wi-Fi. The title was interactive at 1.22 s and play was grounded 264 ms after the Start tap, so first playable was 1.48 s. The player moved by touch in Skykeep, entered Meadow Rise through its gate at 0 crests, paused, returned to Skykeep through the pause menu, and hid the page after 67 seconds. No crests were earned. Health stayed at 8, no save warning appeared, and the session stayed in portrait. Frame p50/p95/p99 were 17.3/19.3/29.3 ms over 1,798 Skykeep intervals and 17.3/20.3/29.3 ms over 1,860 Meadow Rise intervals; the longest interval was 165 ms, in Skykeep. The tester reported the evaluation as passed. [Session record](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-device-sessions-2026-12-11T07-03-44.448Z/sessions/mxin9psx-fttwla4wun.json)
+
+The owner accepted this short session as the M1 touch evidence and waived the eight-crest touch run with its gate refusal, landscape, multitouch cancellation, interruption-resume and reload checks. The owner also waived the Android Chrome row for M1. Both decisions were made on December 11 and are recorded here as waivers, not as passes of the original checklist.
 
 ## Sign-off
 
@@ -115,7 +121,7 @@ For prior candidate `8cca79b`, the independent review confirmed the native and b
 
 - [ ] Exact candidate local verification, all tests/build/smokes and M1 browser evidence independently reviewed. `c06ff71` passed `verify:m1` and the corrected desktop soak; independent review of their logs, screenshots and soak evidence is pending (completed for prior candidate `8cca79b`).
 - [x] All 8 crests replay-proven in native runner, real gate counts, no duplicates, return/reload. Rerun passed on `c06ff71`.
-- [ ] Mandatory routes completed by humans with keyboard, controller and touch.
+- [ ] Mandatory routes completed by humans with keyboard, controller and touch. Touch is covered by owner waiver: the short iOS Safari session was accepted on December 11 without an eight-crest touch run, and Android is waived for M1. The keyboard and controller eight-crest runs are pending.
 - [ ] Camera and collision limitations reviewed, no known P0/P1 core defects.
 - [x] Automated persistence denial/retry, recovery and interruption verified, and rerun on `c06ff71`. Physical behavior is still tracked in the device rows.
 - [x] Complete the resource soak with the corrected warm-up. Passed on `c06ff71` on December 11, pending independent review.
