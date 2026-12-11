@@ -13,6 +13,8 @@ import {
   type Vec3,
 } from "@/game/view-clip";
 import { disposeOwned, type Disposable } from "@/game/resources";
+import { M2_CREST_MANIFEST, RESTORE_FACADE } from "@/game/catalog";
+import { projectRestoreSeals } from "@/game/course-rules";
 
 const PAL: Record<Mat, { top: string; side: string }> = {
   grass: { top: "#6fbf4a", side: "#8d5a32" },
@@ -297,6 +299,13 @@ export class World {
   private reds: THREE.InstancedMesh | null = null;
   private dummy = new THREE.Object3D();
   private starMeshes: THREE.Mesh[] = [];
+  private starRings: THREE.Mesh[] = [];
+  private returnPortal: THREE.Group | null = null;
+  private restoration: {
+    tiles: { face: THREE.Mesh; outline: THREE.Mesh }[];
+    beacon: THREE.Mesh;
+    finishes: Record<"inactive" | "pending" | "lit", THREE.MeshToonMaterial>;
+  } | null = null;
   private enemyRoots: THREE.Group[] = [];
   private movers: Mover[] = [];
   private camPos = new THREE.Vector3(0, 4, 12);
@@ -610,6 +619,21 @@ export class World {
     }
 
     for (const prop of level.props) this.addProp(prop);
+    if (level.id === "keep") this.addRestoration(sim);
+    if (level.returnPortal) {
+      const portal = new THREE.Group();
+      portal.name = "return-portal";
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 8, 28), this.toon("#fff0a0", "#e0aa36"));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(...level.returnPortal.base);
+      ring.position.y += 0.065;
+      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), this.toon("#60d7cb", "#238c89"));
+      beacon.position.set(...level.returnPortal.anchor);
+      portal.add(ring, beacon);
+      portal.visible = sim.found.has(level.returnPortal.requiredCrest);
+      this.levelRoot.add(portal);
+      this.returnPortal = portal;
+    }
 
     const coinGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.07, 12);
     this.coins = this.coinsMesh(sim.coins.length, coinGeo, "#f0b429", "#c98410");
@@ -629,6 +653,7 @@ export class World {
       ring.rotation.x = Math.PI / 2;
       ring.position.set(s.x, s.y - 0.7, s.z);
       this.levelRoot.add(ring);
+      this.starRings.push(ring);
     });
 
     for (const e of sim.enemies) {
@@ -668,7 +693,24 @@ export class World {
   }
 
   private addProp(prop: Prop) {
-    if (prop.k === "tree") {
+    if (prop.k === "marker") {
+      const { kind, x, y, z } = prop;
+      let geo: THREE.BufferGeometry;
+      if (kind === "direction") {
+        const arrow = new THREE.Shape().moveTo(-0.58, 0.42).lineTo(0.05, 0.3).lineTo(-0.09, 0.12)
+          .lineTo(0.5, -0.32).lineTo(0.29, -0.54).lineTo(-0.27, -0.1).lineTo(-0.43, -0.31).closePath();
+        geo = new THREE.ShapeGeometry(arrow);
+        geo.rotateX(-Math.PI / 2);
+      } else if (kind === "wall-cue") {
+        geo = new THREE.RingGeometry(0.52, 0.66, 4).rotateX(-Math.PI / 2);
+      } else {
+        geo = new THREE.BoxGeometry(1.7, 0.018, 0.12);
+      }
+      const mark = new THREE.Mesh(geo, this.toon(kind === "direction" ? "#f7e8bc" : "#fff2a0"));
+      mark.name = `practice-marker-${kind}`;
+      mark.position.set(x, y, z);
+      this.levelRoot.add(mark);
+    } else if (prop.k === "tree") {
       const s = prop.s ?? 1;
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * s, 0.18 * s, 0.72 * s, 6), this.toon("#7a4e2d"));
       trunk.position.set(prop.x, prop.y + 0.32 * s, prop.z);
@@ -787,6 +829,48 @@ export class World {
     }
   }
 
+  private addRestoration(sim: Sim) {
+    const [width, height] = RESTORE_FACADE.tileSize;
+    const geometry = new THREE.BoxGeometry(width, height, 0.055);
+    const outlineGeometry = new THREE.BoxGeometry(width + 0.11, height + 0.11, 0.025);
+    const finishes = {
+      inactive: this.toon("#6f675e"),
+      pending: this.toon("#ffd890", "#b66d12"),
+      lit: this.toon("#e9b94f", "#9d6a1e"),
+    };
+    const projection = projectRestoreSeals(M2_CREST_MANIFEST, sim.found, sim.durableFound);
+    const root = new THREE.Group();
+    root.name = "crest-restoration";
+    const tiles = projection.seals.map(({ id, x, y, z }) => {
+      const face = new THREE.Mesh(geometry, finishes.inactive);
+      const outline = new THREE.Mesh(outlineGeometry, finishes.pending);
+      face.name = id;
+      outline.name = `pending-${id}`;
+      face.position.set(x, y, z);
+      outline.position.set(x, y, z - 0.035);
+      root.add(outline, face);
+      return { face, outline };
+    });
+    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.49), finishes.inactive);
+    beacon.name = "restoration-beacon";
+    beacon.position.set(...RESTORE_FACADE.beacon);
+    root.add(beacon);
+    this.levelRoot.add(root);
+    this.restoration = { tiles, beacon, finishes };
+    this.syncRestoration(sim);
+  }
+
+  private syncRestoration(sim: Sim) {
+    if (!this.restoration) return;
+    const { tiles, beacon, finishes } = this.restoration;
+    const projection = projectRestoreSeals(M2_CREST_MANIFEST, sim.found, sim.durableFound);
+    for (const [i, seal] of projection.seals.entries()) {
+      tiles[i].face.material = seal.state === "lit" ? finishes.lit : finishes.inactive;
+      tiles[i].outline.visible = seal.state === "pending";
+    }
+    beacon.material = finishes[projection.beacon];
+  }
+
   private sign(label: string, tint: string) {
     const c = document.createElement("canvas");
     c.width = 256;
@@ -894,11 +978,17 @@ export class World {
 
     this.poseCoins(this.coins, sim, false);
     this.poseCoins(this.reds, sim, true);
+    this.syncRestoration(sim);
+    if (this.returnPortal && sim.level.returnPortal) {
+      this.returnPortal.visible = sim.found.has(sim.level.returnPortal.requiredCrest);
+    }
     sim.stars.forEach((s, i) => {
       const mesh = this.starMeshes[i];
       if (!mesh) return;
-      const active = !s.got && (s.reds === 0 || sim.reds >= s.reds);
+      const revealed = !s.requiresMastery || sim.masteryQualified || s.got;
+      const active = revealed && !s.got && (s.reds === 0 || sim.reds >= s.reds);
       mesh.visible = active;
+      this.starRings[i].visible = revealed;
       if (!active) return;
       mesh.position.y = s.y + Math.sin(sim.time * 2 + i) * 0.12;
       mesh.rotation.y = sim.time * 1.4;
@@ -1142,6 +1232,9 @@ export class World {
     this.levelRoot.clear();
     this.movers = [];
     this.starMeshes = [];
+    this.starRings = [];
+    this.returnPortal = null;
+    this.restoration = null;
     this.enemyRoots = [];
     this.coins = null;
     this.reds = null;

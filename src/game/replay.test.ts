@@ -4,7 +4,7 @@ import { alphaRoute } from "@/game/alpha-route";
 import { meadowRoute } from "@/game/meadow-route";
 import { ringRoute } from "@/game/ring-route";
 import { emberRoute } from "@/game/ember-route";
-import { ALL_STARS } from "@/game/levels";
+import { LEGACY_M1_CREST_IDS } from "@/game/catalog";
 import type { Snapshot } from "@/game/diagnostics";
 
 const memory = new Map<string, string>();
@@ -170,7 +170,8 @@ it("all-eight replay crosses only real gates, acquires every red objective with 
     }
     previous = current;
   });
-  const expected = ALL_STARS.map((crest) => crest.id).sort();
+
+  const expected = [...LEGACY_M1_CREST_IDS].sort();
   assert.equal(expected.length, 8);
   assert.deepEqual(snapshot.found, expected);
   assert.deepEqual(acquisitions.map((entry) => entry.id).sort(), expected);
@@ -187,4 +188,48 @@ it("all-eight replay crosses only real gates, acquires every red objective with 
   assert.equal(snapshot.mode, "play");
   assert.equal(snapshot.saveWarning, null);
   assert.deepEqual([...new Sim().found].sort(), expected);
+});
+
+it("V1 compatibility preserves all eight 69-tick holds and the 4902 M1 camera play ticks", () => {
+  const holds: number[] = [];
+  let play = 0;
+  let enteredAt = 0;
+  let firstContinue = 0;
+  runReplay(emberRoute, ({ mode }, tick) => {
+    if (mode === "crest" && enteredAt === 0) enteredAt = tick;
+    if (mode === "play") {
+      play++;
+      if (enteredAt > 0) {
+        if (firstContinue === 0) firstContinue = tick;
+        holds.push(tick - enteredAt);
+        enteredAt = 0;
+      }
+    }
+  });
+  assert.equal(firstContinue, 652);
+  assert.equal(play, 4902);
+  assert.deepEqual(holds, [69, 69, 69, 69, 69, 69, 69, 69]);
+});
+
+it("M2 crest mode holds simulation time and moving platforms until explicit Continue", (t) => {
+  memory.clear();
+  const sim = new Sim();
+  const input = new Input();
+  t.after(() => input.dispose());
+  sim.start();
+  sim.load("clouds", false);
+  Object.assign(sim.player.pos, { x: 0, y: 4.1, z: -45.4 });
+  sim.step(1 / 60, true, input);
+  assert.equal(sim.mode, "crest");
+  const time = sim.time;
+  const platform = sim.solids.find((solid) => solid.move);
+  assert.ok(platform);
+  const offset = platform.ox;
+  for (let i = 0; i < 600; i++) sim.step(1 / 60, true, input);
+  assert.equal(sim.mode, "crest");
+  assert.equal(sim.time, time);
+  assert.equal(platform.ox, offset);
+  assert.equal(sim.continueFromCrest(), true);
+  assert.equal(sim.mode, "play");
+  assert.equal(sim.continueFromCrest(), false);
 });

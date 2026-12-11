@@ -3,8 +3,7 @@ import { SAVE_KEY, Sim } from "@/game/sim";
 
 export type Snapshot = ReturnType<Sim["snapshot"]>;
 
-export type Replay = {
-  manifestVersion: 1;
+type ReplayBase = {
   /** null clears the save before the run. */
   startSave: { v: 1; stars: string[]; muted: boolean } | null;
   /**
@@ -13,10 +12,14 @@ export type Replay = {
    * across seeds as evidence that a seed was applied.
    */
   seed?: number;
-  /** One record per 60 Hz tick, in order. Keys are the keyboard codes held that tick. */
-  tickInputs: { keys: string[]; menu?: "resume" | "restart" | "hub" }[];
   expected: Partial<Snapshot>;
 };
+/** One record per 60 Hz tick. Keys are the keyboard codes held that tick. */
+type ReplayTick = { keys: string[]; menu?: "resume" | "restart" | "hub" };
+export type CrestReplayCommand = "continue" | "return" | "confirm" | "stay" | "retry-save";
+export type ReplayV1 = ReplayBase & { manifestVersion: 1; tickInputs: ReplayTick[] };
+export type ReplayV2 = ReplayBase & { manifestVersion: 2; tickInputs: (ReplayTick & { command?: CrestReplayCommand })[] };
+export type Replay = ReplayV1 | ReplayV2;
 
 export type ReplayResult =
   | { ok: true; snapshot: Snapshot }
@@ -86,26 +89,47 @@ function writeStartSave(save: Replay["startSave"]) {
   if (raw !== want) throw new Error("localStorage did not retain the replay save");
 }
 
+export function applyCrestCommand(sim: Sim, command: CrestReplayCommand): boolean {
+  if (command === "continue") return sim.continueFromCrest();
+  if (command === "return") return sim.returnFromCrest();
+  if (command === "stay") return sim.cancelConfirm();
+  const token = sim.pendingConfirm?.token;
+  if (token === undefined || (command !== "confirm" && command !== "retry-save")) return false;
+  return sim.confirmPending(token, command === "retry-save" ? "retry-save" : "execute");
+}
+
 export function runReplay(replay: Replay, observe?: (snapshot: Snapshot, tick: number, sim: Sim) => void): Snapshot {
-  if (replay.manifestVersion !== 1) {
-    throw new Error(`unsupported replay manifest ${String(replay.manifestVersion)}`);
+  const version: number = replay.manifestVersion;
+  if (version !== 1 && version !== 2) {
+    throw new Error(`unsupported replay manifest ${version}`);
   }
   writeStartSave(replay.startSave);
   const sim = new Sim();
   const input = new Input();
   try {
     let tickNumber = 0;
+    let legacyCrestHold = 0;
     for (const tick of replay.tickInputs) {
       if (tick.menu) {
         if (!sim.pauseAction(tick.menu)) throw new Error("pause menu action outside pause mode");
+        if (version === 1 && sim.pendingConfirm) sim.confirmPending(sim.pendingConfirm.token);
+        input.cancelAll();
+      }
+      if (version === 2 && "command" in tick && tick.command) {
+        if (!applyCrestCommand(sim, tick.command)) throw new Error(`invalid replay command ${tick.command} at tick ${tickNumber + 1}`);
         input.cancelAll();
       }
       const beforeMode = sim.mode;
       const beforeCourse = sim.level.id;
+      const beforeConfirm = sim.pendingConfirm;
       input.applyReplayKeys(tick.keys);
       input.beginFrame();
       sim.step(1 / 60, true, input);
-      if (sim.mode !== beforeMode || sim.level.id !== beforeCourse) input.cancelAll();
+      if (version === 1 && sim.mode === "crest") {
+        if (beforeMode !== "crest") legacyCrestHold = 1.15;
+        else if ((legacyCrestHold -= 1 / 60) <= 0) sim.continueFromCrest();
+      }
+      if (sim.mode !== beforeMode || sim.level.id !== beforeCourse || sim.pendingConfirm !== beforeConfirm) input.cancelAll();
       input.clearEdges();
       tickNumber++;
       observe?.(sim.snapshot(), tickNumber, sim);

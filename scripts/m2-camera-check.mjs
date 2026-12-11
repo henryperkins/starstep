@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { mountCameraFixture } from "./alpha-camera-check.mjs";
+
+const evidence = new URL("../docs/preproduction/blueprints-v0.3/data/camera-sightline-evidence.json", import.meta.url);
+const sightlines = [
+  "SK-V01", "SK-V01B", "SK-V02", "SK-V03", "SK-V04", "SK-V05",
+  "MR-V01", "MR-V02", "MR-V03", "MR-V04", "MR-V05", "MR-V06", "MR-V07",
+];
+const sizes = [[640, 360], [390, 844]];
+const fails = ({ eyeInside, rectHits, heroHideOk }) => eyeInside || rectHits !== 0 || !heroHideOk;
+const compact = ({ eyeInside, rectHits, heroHideOk, dbg }) => ({
+  eyeInside, rectHits, heroHideOk, eyeDist: dbg.eyeDist, landingVisible: dbg.landingVisible, landingY: dbg.landingY,
+});
+
+async function restorationLifecycle(page) {
+  return page.evaluate(() => {
+    const { sim, world, pose } = window.__camQa;
+    const retained = new Map();
+    let disposedGeometries = 0;
+    const landing = { x: 0, y: 0.58, z: 16 };
+    for (let cycle = 0; cycle < 3; cycle++) {
+      sim.found.clear();
+      sim.durableFound.clear();
+      pose({ course: "keep", pos: landing });
+      const facade = world.scene.getObjectByName("crest-restoration");
+      const pending = facade?.getObjectByName("pending-meadow-summit");
+      const face = facade?.getObjectByName("meadow-summit");
+      const beacon = facade?.getObjectByName("restoration-beacon");
+      if (facade?.children.length !== 23 || !pending || !face || !beacon) throw new Error("missing facade/seals");
+      const geometries = new Map();
+      const track = (object) => {
+        if (object.geometry && !geometries.has(object.geometry)) {
+          const tracked = { releases: 0 };
+          geometries.set(object.geometry, tracked);
+          object.geometry.addEventListener("dispose", () => tracked.releases++);
+        }
+        if (object.material && !retained.has(object.material)) {
+          const tracked = { releases: 0 };
+          retained.set(object.material, tracked);
+          object.material.addEventListener("dispose", () => tracked.releases++);
+        }
+      };
+      facade.traverse(track);
+      let markers = 0;
+      world.scene.traverse((object) => {
+        if (object.name.startsWith("practice-marker-")) { markers++; track(object); }
+      });
+      if (markers !== 5) throw new Error("missing Skykeep practice markers");
+      const stone = face.material;
+      if (pending.visible) throw new Error("an unearned seal must be inactive");
+      sim.found.add("meadow-summit");
+      pose({ course: "keep", pos: landing });
+      if (!pending.visible || face.material !== stone) throw new Error("pending seal must not use the durable finish");
+      sim.durableFound.add("meadow-summit");
+      pose({ course: "keep", pos: landing });
+      if (pending.visible || face.material === stone) throw new Error("confirmed seal must use the durable finish");
+      track(face);
+      track(beacon);
+
+      pose({ course: "meadow", pos: { x: 0, y: 0.58, z: 18 } });
+      const returned = world.scene.getObjectByName("return-portal");
+      if (!returned?.visible || facade.parent || [...geometries.values()].some(({ releases }) => releases !== 1)) {
+        throw new Error("level transition did not release the old facade and markers exactly once");
+      }
+      disposedGeometries += geometries.size;
+      if ([...retained.values()].some(({ releases }) => releases !== 0)) throw new Error("shared finish disposed during level transition");
+    }
+    world.dispose();
+    if ([...retained.values()].some(({ releases }) => releases !== 1)) throw new Error("final disposal leaked a shared finish");
+    return { cycles: 3, disposedGeometries, disposedMaterials: retained.size };
+  });
+}
+
+export async function m2CameraCheck({ browser, origin, dir }) {
+  const { scenarios } = JSON.parse(readFileSync(evidence, "utf8"));
+  assert.deepEqual(
+    scenarios.map(({ id, viewport }) => `${id}:${viewport.join("x")}`).sort(),
+    sightlines.flatMap((id) => sizes.map((size) => `${id}:${size.join("x")}`)).sort(),
+  );
+
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  try {
+    await mountCameraFixture(page, origin);
+    async function pose([width, height], setup) {
+      await page.setViewportSize({ width, height });
+      return page.evaluate(({ width, height, setup }) => {
+        window.__camQa.resize(width, height);
+        return window.__camQa.pose(setup);
+      }, { width, height, setup });
+    }
+
+    const cases = [];
+    for (const scenario of scenarios) {
+      const [x, y, z] = scenario.playerCenter;
+      const course = scenario.id.startsWith("SK") ? "keep" : "meadow";
+      const result = await pose(scenario.viewport, {
+        course, pos: { x, y, z }, camYaw: scenario.yawRad, camPitch: scenario.pitchRad,
+      });
+      const file = `${scenario.id}-${scenario.viewport.join("x")}.png`;
+      await page.screenshot({ path: join(dir, file), timeout: 90000 });
+      cases.push({ id: scenario.id, viewport: scenario.viewport, file, ...compact(result) });
+    }
+
+    const wallLane = [];
+    for (const viewport of sizes) {
+      for (let angle = 0; angle < 12; angle++) {
+        const result = await pose(viewport, {
+          course: "keep", pos: { x: 19.8, y: 0.58, z: 1.5 }, camYaw: angle * Math.PI / 6,
+        });
+        wallLane.push({ viewport, angle, ...compact(result) });
+      }
+    }
+    const deck = await pose(sizes[0], { course: "meadow", pos: { x: 15.3, y: 4.4, z: 6 }, grounded: false });
+    const apron = await pose(sizes[1], { course: "meadow", pos: { x: 15.3, y: 3, z: 1.5 }, grounded: false });
+    const report = {
+      scenariosChecked: cases.length,
+      uniqueSightlines: new Set(cases.map(({ id }) => id)).size,
+      violations: cases.filter(fails).length,
+      wallLaneViolations: wallLane.filter(fails).length,
+      mp04LandingOk: !fails(deck) && deck.dbg.landingVisible && Math.abs(deck.dbg.landingY - 2.25) < 1e-4,
+      mp00bLandingOk: !fails(apron) && apron.dbg.landingVisible && apron.dbg.landingY === 0,
+      errors,
+      cases,
+      wallLane,
+      restorationLifecycle: await restorationLifecycle(page),
+    };
+    const file = join(dir, "summary.json");
+    writeFileSync(file, JSON.stringify(report, null, 2) + "\n");
+    assert.equal(report.violations, 0, file);
+    assert.equal(report.wallLaneViolations, 0, file);
+    assert.ok(report.mp04LandingOk && report.mp00bLandingOk, file);
+    assert.deepEqual(errors, [], file);
+    console.log(`M2 camera: ${report.scenariosChecked} cases, ${report.uniqueSightlines} sightlines, 0 violations (${file})`);
+  } finally {
+    try {
+      await page.evaluate(() => window.__camQa?.dispose());
+    } finally {
+      await page.close();
+    }
+  }
+}
+
+export async function m2CrestBrowserCheck({ browser, origin, dir }) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.setDefaultTimeout(30000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  try {
+    await page.addInitScript(() => {
+      const write = Storage.prototype.setItem;
+      window.__m2SaveDenied = true;
+      Storage.prototype.setItem = function (key, raw) {
+        if (key === "starstep-save-v1" && this === localStorage && window.__m2SaveDenied) {
+          throw new DOMException("M2 test denial", "QuotaExceededError");
+        }
+        return write.call(this, key, raw);
+      };
+    });
+    await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "title");
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.waitForFunction(() => {
+      const state = window.__controlsTest?.snapshot();
+      return state?.mode === "play" && state.grounded;
+    });
+    await page.locator('canvas[aria-label="Starstep playfield"]').focus();
+    await page.keyboard.down("w");
+    await page.waitForFunction(() => window.__controlsTest.snapshot().z < 14.95);
+    await page.keyboard.up("w");
+    await page.keyboard.down("Enter");
+    await page.keyboard.down("a");
+    const crest = page.getByRole("dialog", { name: "The Courtyard Trail" });
+    await crest.waitFor();
+    await page.keyboard.up("a");
+
+    const frozen = await page.evaluate(() => window.__controlsTest.snapshot().tick);
+    await page.keyboard.down("Enter");
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.evaluate(() => window.__controlsTest.snapshot().tick), frozen, "held Enter dismissed the crest");
+    await page.keyboard.up("Enter");
+    await page.screenshot({ path: join(dir, "crest-paused.png") });
+
+    const requestReturn = () => crest.getByRole("button", { name: "Return to Skykeep" }).click();
+    await requestReturn();
+    const confirm = page.getByRole("dialog", { name: "Progress not saved" });
+    await confirm.getByRole("button", { name: "Retry save" }).click();
+    assert.equal(await page.evaluate(() => localStorage.getItem("starstep-save-v1")), null);
+    await page.screenshot({ path: join(dir, "crest-return-warning.png") });
+    await confirm.getByRole("button", { name: "Stay" }).click();
+    await crest.waitFor();
+    await page.evaluate(() => { window.__m2SaveDenied = false; });
+    await requestReturn();
+    await confirm.getByRole("button", { name: "Retry save" }).click();
+    await crest.waitFor();
+    await requestReturn();
+    await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "play");
+    const snapshot = await page.evaluate(() => window.__controlsTest.snapshot());
+    assert.deepEqual(snapshot.durableFound, ["keep-courtyard"]);
+    assert.equal(snapshot.saveWarning, null);
+    assert.deepEqual(errors, []);
+    writeFileSync(join(dir, "crest-browser-summary.json"), JSON.stringify({ passed: true, snapshot, errors }, null, 2) + "\n");
+  } catch (error) {
+    const snapshot = await page.evaluate(() => window.__controlsTest?.snapshot());
+    writeFileSync(join(dir, "crest-browser-summary.json"), JSON.stringify({ passed: false, snapshot, errors, error: String(error) }, null, 2) + "\n");
+    throw error;
+  } finally {
+    await page.close();
+  }
+}

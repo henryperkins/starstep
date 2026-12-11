@@ -14,6 +14,8 @@
 
 ## Entry Gate (Hard Prerequisite)
 
+**Implementation exception (December 10, 2026):** Proceed with M2 Stages 2–5 without waiting for M1 formal acceptance. M1 acceptance remains pending in its own records; the M2 exit gates and scope exclusions still apply.
+
 - **DO NOT START STAGE 2** until formal M1 acceptance is signed off in [docs/verification/m1-device-matrix.md](../../verification/m1-device-matrix.md) and [docs/verification/roadmap-status.md](../../verification/roadmap-status.md) (completed warmed 30-minute desktop soak, background-tab `AudioContext.suspend()` fix, human 8-crest playthroughs across physical KBM / physical controller / iOS Safari / Android Chrome, ratified GDD §11 mobile budgets, and an immutable M1 recovery tag/commit).
 - **Reconcile tooling first:** Before Task 1 begins on a dedicated M2 feature worktree, confirm the accepted M1 commit SHA and verify whether `tooling/replay-diagnostics` (`7f29a07`) is merged or cherry-picked so `npm run course:check` and V2 replay verification are available locally.
 - **Hard exclusions for Stages 2–5:** No GitHub Actions / hosted CI, no Stage 7 GLB art/Pip production integration, no `SaveV2` migration (M3 `C2`), no route-gated hub graph (M3 `C1`), no merge to `main`, and no deployment without separate approval.

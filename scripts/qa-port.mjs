@@ -77,6 +77,17 @@ export function assertPortFree(port) {
   });
 }
 
+export function findQaPort() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close((error) => error ? reject(error) : resolve(port));
+    });
+  });
+}
+
 export function candidateMatches(body, id) {
   return typeof body === "string" && body === id;
 }

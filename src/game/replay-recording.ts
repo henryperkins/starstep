@@ -1,12 +1,14 @@
 import type { Actions, Input, InputDevice, TickSource } from "@/game/input";
-import { ALL_STARS, LEVELS } from "@/game/levels";
-import { SAVE_KEY, SaveRepository, type SaveV1 } from "@/game/save";
+import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { LEVELS } from "@/game/levels";
+import { normalizePrefs, PREFS_KEY, type PrefsV1 } from "@/game/prefs";
+import { SAVE_KEY, SaveRepository, type SaveV1, type StorageAccess } from "@/game/save";
 import { Sim, TUNE } from "@/game/sim";
-import type { Snapshot } from "@/game/diagnostics";
+import { applyCrestCommand, type CrestReplayCommand, type Snapshot } from "@/game/diagnostics";
 
 export const MAX_RECORD_EVENTS = 120_000;
 export const MAX_RECORD_BYTES = 80_000_000;
-export type ReplayCommand = "start" | "pause" | "resume" | "restart" | "hub" | "toggleMute" | "retrySave";
+export type ReplayCommand = "start" | "pause" | "resume" | "restart" | "hub" | "toggleMute" | "retrySave" | CrestReplayCommand;
 export type RecordedInput = {
   first: boolean;
   actions: Actions;
@@ -24,6 +26,7 @@ export type Recording = {
   content: string;
   sourceRevision: string | null;
   startSave: SaveV1 | null;
+  startPrefs?: PrefsV1;
   initial: string;
   events: RecordedEvent[];
   expected: Snapshot;
@@ -31,7 +34,10 @@ export type Recording = {
   invalidReason: string | null;
 };
 
-const commands = new Set<ReplayCommand>(["start", "pause", "resume", "restart", "hub", "toggleMute", "retrySave"]);
+const commands = new Set<ReplayCommand>([
+  "start", "pause", "resume", "restart", "hub", "toggleMute", "retrySave",
+  "continue", "return", "confirm", "stay", "retry-save",
+]);
 const boolKeys = [
   "jump", "crouch", "attack", "interact", "pause", "camLeft", "camRight", "camReset",
   "jumpPressed", "jumpReleased", "crouchPressed", "attackPressed", "interactPressed",
@@ -59,9 +65,12 @@ export function contentFingerprint() {
     levels: Object.values(LEVELS).map((level) => ({
       id: level.id, spawn: level.spawn, killY: level.killY, lava: level.lava,
       solids: level.solids.map(({ min, max, move }) => ({ min, max, move })),
-      coins: level.coins, stars: level.stars.map(({ id, x, y, z, reds }) => ({ id, x, y, z, reds })),
+      coins: level.coins,
+      stars: level.stars.map(({ id, x, y, z, reds, requiresMastery, requiredSupportIndex }) =>
+        ({ id, x, y, z, reds, requiresMastery, requiredSupportIndex })),
       enemies: level.enemies, doors: level.doors.map(({ course, x, y, z, need }) => ({ course, x, y, z, need })),
       checkpoints: level.checkpoints,
+      returnPortal: level.returnPortal,
     })),
   });
 }
@@ -87,25 +96,26 @@ export function applyRecordedCommand(sim: Sim, command: ReplayCommand) {
   if (command === "resume" || command === "restart" || command === "hub") return sim.pauseAction(command);
   if (command === "toggleMute") { sim.toggleMute(); return true; }
   if (command === "retrySave") { sim.retrySave(); return true; }
-  return false;
+  if (command === "start" || command === "pause") return false;
+  return applyCrestCommand(sim, command);
 }
 
-type StoragePort = Pick<Storage, "getItem" | "setItem">;
-const knownIds = () => ALL_STARS.map((crest) => crest.id);
+const knownIds: readonly string[] = M2_CREST_MANIFEST;
 
-function readSave(storage: () => StoragePort | undefined): SaveV1 | null {
-  const result = new SaveRepository(knownIds(), storage).load();
+function readSave(storage: StorageAccess): SaveV1 | null {
+  const result = new SaveRepository(knownIds, storage).load();
   if (result.warning) throw new Error(result.warning);
   return result.status === "empty" ? null : { ...result.save, stars: [...result.save.stars].sort() };
 }
 
 function stateHash(sim: Sim) { return replayDigest(sim.replayState()); }
 
-export function createRecorder(sim: Sim, storage: () => StoragePort | undefined, sourceRevision: string | null = null, limit = MAX_RECORD_EVENTS) {
+export function createRecorder(sim: Sim, storage: StorageAccess, sourceRevision: string | null = null, limit = MAX_RECORD_EVENTS) {
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_RECORD_EVENTS) throw new Error("invalid recording limit");
   let invalidReason: string | null = sim.mode === "title" && sim.time === 0 ? null : "recording must begin at initial title";
   let startSave: SaveV1 | null = null;
   try { startSave = readSave(storage); } catch (err) { invalidReason = String(err); }
+  const startPrefs = { ...sim.prefs };
   const initial = stateHash(sim);
   const content = contentFingerprint();
   const events: RecordedEvent[] = [];
@@ -145,7 +155,7 @@ export function createRecorder(sim: Sim, storage: () => StoragePort | undefined,
         if (events.at(-1)?.after !== stateHash(sim)) invalidate("unrecorded state change before export");
       } catch (err) { invalidate(String(err)); }
       sealed = {
-        manifestVersion: 2, tickHz: 60, content, sourceRevision, startSave, initial,
+        manifestVersion: 2, tickHz: 60, content, sourceRevision, startSave, startPrefs, initial,
         events: [...events], expected: sim.snapshot(), saved, invalidReason,
       };
       return structuredClone(sealed);
@@ -169,8 +179,7 @@ function saveValid(value: unknown) {
   const save = obj(value);
   exact(save, ["v", "stars", "muted"]);
   if (save.v !== 1 || typeof save.muted !== "boolean" || !Array.isArray(save.stars)) throw new Error("invalid V1 save");
-  const ids = knownIds();
-  if (save.stars.length > ids.length || save.stars.some((id) => typeof id !== "string" || !ids.includes(id)) || new Set(save.stars).size !== save.stars.length) throw new Error("invalid save crest IDs");
+  if (save.stars.length > knownIds.length || save.stars.some((id) => typeof id !== "string" || !knownIds.includes(id)) || new Set(save.stars).size !== save.stars.length) throw new Error("invalid save crest IDs");
 }
 function vector(value: unknown, limit: number) {
   const v = obj(value);
@@ -181,7 +190,15 @@ function vector(value: unknown, limit: number) {
 /** Validate before creating a simulation, and reject arbitrary extra/mutation fields. */
 export function validateRecording(value: unknown): Recording {
   const r = obj(value);
-  exact(r, ["manifestVersion", "tickHz", "content", "sourceRevision", "startSave", "initial", "events", "expected", "saved", "invalidReason"]);
+  const fields = ["manifestVersion", "tickHz", "content", "sourceRevision", "startSave", "initial", "events", "expected", "saved", "invalidReason"];
+  if ("startPrefs" in r) {
+    fields.push("startPrefs");
+    const data = obj(r.startPrefs);
+    exact(data, ["v", "volume", "sensitivity", "reducedMotion"]);
+    const prefs = normalizePrefs(data);
+    if (!prefs || prefs.volume !== data.volume || prefs.sensitivity !== data.sensitivity) throw new Error("invalid V1 preferences");
+  }
+  exact(r, fields);
   if (r.manifestVersion !== 2 || r.tickHz !== 60 || !hashLike(r.content) || !hashLike(r.initial)) throw new Error("unsupported recording format");
   if (r.invalidReason !== null) throw new Error("recording marked invalid: " + String(r.invalidReason));
   if (r.sourceRevision !== null && (typeof r.sourceRevision !== "string" || !/^[a-f0-9]{40}$/.test(r.sourceRevision))) throw new Error("invalid source revision");
@@ -226,6 +243,7 @@ export function checkRecording(value: unknown, observe?: (sim: Sim, tick: number
     if (r.content !== contentFingerprint()) throw new Error("gameplay content/tuning fingerprint changed");
     const memory = new Map<string, string>();
     if (r.startSave) memory.set(SAVE_KEY, JSON.stringify(r.startSave));
+    if (r.startPrefs) memory.set(PREFS_KEY, JSON.stringify(r.startPrefs));
     const storage = () => ({ getItem: (key: string) => memory.get(key) ?? null, setItem: (key: string, raw: string) => { memory.set(key, raw); } });
     sim = new Sim(storage);
     if (stateHash(sim) !== r.initial) throw new Error("initial state diverged");

@@ -1,3 +1,5 @@
+import type { PrefsPatch } from "@/game/prefs";
+
 export type GameApi = {
   start: () => void;
   resume: () => void;
@@ -6,6 +8,11 @@ export type GameApi = {
   hub: () => void;
   toggleMute: () => void;
   retrySave: () => void;
+  continueFromCrest: () => void;
+  returnFromCrest: () => void;
+  confirmPending: (token: number, choice?: "execute" | "retry-save") => void;
+  cancelConfirm: () => void;
+  updatePrefs: (patch: PrefsPatch) => void;
 };
 
 let api: GameApi | null = null;
@@ -46,4 +53,24 @@ export function requestMute() {
 
 export function requestRetrySave() {
   api?.retrySave();
+}
+
+export function requestContinueFromCrest() {
+  api?.continueFromCrest();
+}
+
+export function requestReturnFromCrest() {
+  api?.returnFromCrest();
+}
+
+export function requestConfirm(token: number, choice?: "execute" | "retry-save") {
+  api?.confirmPending(token, choice);
+}
+
+export function requestCancelConfirm() {
+  api?.cancelConfirm();
+}
+
+export function requestUpdatePrefs(patch: PrefsPatch) {
+  api?.updatePrefs(patch);
 }

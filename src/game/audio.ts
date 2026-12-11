@@ -1,12 +1,25 @@
 let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
 let muted = false;
+let volume = 1;
 
 export function setMuted(next: boolean) {
   muted = next;
+  if (master) master.gain.value = muted ? 0 : volume;
 }
 
 export function isMuted() {
   return muted;
+}
+
+export function setVolume(next: number) {
+  if (!Number.isFinite(next)) throw new RangeError("Volume must be finite.");
+  volume = Math.min(1, Math.max(0, next));
+  if (master) master.gain.value = muted ? 0 : volume;
+}
+
+export function getVolume() {
+  return volume;
 }
 
 /** Read-only QA sample; never unlocks, resumes or creates an AudioContext. */
@@ -17,12 +30,17 @@ export function audioDebug() {
 export function unlock() {
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
-  if (!ctx) ctx = new AC();
+  if (!ctx) {
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : volume;
+    master.connect(ctx.destination);
+  }
   if (ctx.state === "suspended") void ctx.resume();
 }
 
 function tone(freq: number, delay: number, dur: number, type: OscillatorType, gain: number, slideTo?: number) {
-  if (!ctx || muted) return;
+  if (!ctx || !master || muted || volume === 0) return;
   const t = ctx.currentTime + delay;
   const o = ctx.createOscillator();
   const g = ctx.createGain();
@@ -32,13 +50,13 @@ function tone(freq: number, delay: number, dur: number, type: OscillatorType, ga
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   o.connect(g);
-  g.connect(ctx.destination);
+  g.connect(master);
   o.start(t);
   o.stop(t + dur + 0.02);
 }
 
 function call(from: number, to: number, delay: number, dur: number, gain = 0.1) {
-  if (!ctx || muted) return;
+  if (!ctx || !master || muted || volume === 0) return;
   const t0 = ctx.currentTime + delay;
   const o = ctx.createOscillator();
   const filter = ctx.createBiquadFilter();
@@ -55,14 +73,14 @@ function call(from: number, to: number, delay: number, dur: number, gain = 0.1) 
   g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
   o.connect(filter);
   filter.connect(g);
-  g.connect(ctx.destination);
+  g.connect(master);
   o.start(t0);
   o.stop(t0 + dur + 0.03);
 }
 
 /** A little mouth noise so the call starts like a voice, not a beep. */
 function mouth(delay = 0) {
-  if (!ctx || muted) return;
+  if (!ctx || !master || muted || volume === 0) return;
   const t0 = ctx.currentTime + delay;
   const frames = Math.floor(ctx.sampleRate * 0.05);
   const buf = ctx.createBuffer(1, frames, ctx.sampleRate);
@@ -78,7 +96,7 @@ function mouth(delay = 0) {
   g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.045);
   src.connect(filter);
   filter.connect(g);
-  g.connect(ctx.destination);
+  g.connect(master);
   src.start(t0);
   src.stop(t0 + 0.05);
 }
@@ -130,7 +148,7 @@ export const sfx = {
     tone(90, 0, 0.16, "sine", 0.07, 40);
   },
   land() {
-    if (!ctx || muted) return;
+    if (!ctx || !master || muted || volume === 0) return;
     tone(150, 0, 0.07, "sine", 0.08, 48);
     const t0 = ctx.currentTime;
     const frames = Math.max(1, Math.floor(ctx.sampleRate * 0.05));
@@ -147,7 +165,7 @@ export const sfx = {
     g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.07);
     src.connect(filter);
     filter.connect(g);
-    g.connect(ctx.destination);
+    g.connect(master);
     src.start(t0);
     src.stop(t0 + 0.07);
   },

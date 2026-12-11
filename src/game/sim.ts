@@ -1,6 +1,11 @@
-import { isMuted, setMuted, sfx, unlock } from "@/game/audio";
+import { isMuted, setMuted, setVolume, sfx, unlock } from "@/game/audio";
+import { M2_CREST_MANIFEST } from "@/game/catalog";
 import {
-  ALL_STARS,
+  beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
+  hasRunProgress, landLongJumpAttempt, recordWallKick, resolveTickInteraction, spawnIsClear,
+  type ConfirmKind, type LongJumpState, type PendingConfirm,
+} from "@/game/course-rules";
+import {
   LEVELS,
   STAR_MAX,
   type CheckpointDef,
@@ -8,11 +13,13 @@ import {
   type DoorDef,
   type Level,
   type Solid,
+  type StarDef,
 } from "@/game/levels";
 import type { Actions, TickSource, InputDevice } from "@/game/input";
 import { useHud } from "@/game/store";
 
 import { SaveRepository } from "@/game/save";
+import { normalizePrefs, PrefsRepository, type PrefsPatch, type PrefsV1 } from "@/game/prefs";
 export { SAVE_KEY } from "@/game/save";
 
 export const TUNE = {
@@ -70,15 +77,7 @@ export type Aabb = {
 type RuntimeSolid = Solid & { ox: number; oy: number; oz: number; px: number; py: number; pz: number };
 
 export type LiveCoin = { id: string; x: number; y: number; z: number; red: boolean; got: boolean };
-export type LiveStar = {
-  id: string;
-  name: string;
-  x: number;
-  y: number;
-  z: number;
-  reds: number;
-  got: boolean;
-};
+export type LiveStar = StarDef & { reds: number; got: boolean };
 export type LiveEnemy = {
   id: string;
   x: number;
@@ -126,10 +125,12 @@ export class Sim {
   stars: LiveStar[] = [];
   enemies: LiveEnemy[] = [];
   found = new Set<string>();
+  durableFound = new Set<string>();
   reds = 0;
   redNeed = 8;
   redAnnounced = false;
-  checkpoint: CheckpointDef = { x: 0, y: 2, z: 16, yaw: 0, r: 2 };
+  checkpoint: CheckpointDef = { ...LEVELS.keep.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
+  private checkpointTrail: CheckpointDef[] = [];
   camYaw = 0;
   /** Movement basis. Stays put while a look-drag is changing camYaw. */
   moveYaw = 0;
@@ -142,11 +143,24 @@ export class Sim {
   private tipText = "";
   private shownCues = new Set<string>();
   crestName: string | null = null;
-  private crestHold = 0;
   near: DoorDef | null = null;
   fx: Fx[] = [];
   private muted = false;
   private saves: SaveRepository;
+  private preferences: PrefsRepository;
+  prefs: PrefsV1;
+  prefsWarning: string | null;
+  pendingConfirm: PendingConfirm | null = null;
+  private confirmToken = 0;
+  practiceCue: string | null = null;
+  private practiceCueT = 0;
+  private longJump: LongJumpState | null = null;
+  private wallPractice = { lastWall: -1, distinctCount: 0 };
+  coyoteSupport = -1;
+  checkpointRank = 0;
+  get masteryQualified() {
+    return this.level.id === "meadow" && this.longJump?.status === "qualified";
+  }
   private buffer = 0;
   private prevGrounded = false;
   /** False after a wall kick until Pip leaves that wall, so one wall cannot be climbed by mashing. */
@@ -183,12 +197,18 @@ export class Sim {
   };
 
   constructor(storage?: ConstructorParameters<typeof SaveRepository>[1]) {
-    this.saves = new SaveRepository(ALL_STARS.map((crest) => crest.id), storage);
+    this.saves = new SaveRepository(M2_CREST_MANIFEST, storage);
     const loaded = this.saves.load();
     this.found = new Set(loaded.save.stars);
+    if (loaded.warning === null) this.durableFound = new Set(loaded.save.stars);
     this.muted = loaded.save.muted;
     this.saveWarning = loaded.warning;
     setMuted(loaded.save.muted);
+    this.preferences = new PrefsRepository(storage);
+    const settings = this.preferences.load();
+    this.prefs = settings.prefs;
+    this.prefsWarning = settings.warning;
+    setVolume(this.prefs.volume);
     this.load("keep", false);
   }
 
@@ -197,6 +217,7 @@ export class Sim {
     if (result.ok) {
       this.saveWarning = null;
       this.found = new Set(result.save.stars);
+      this.durableFound = new Set(result.save.stars);
       for (const crest of this.stars) if (this.found.has(crest.id)) crest.got = true;
     } else {
       this.saveWarning = result.warning;
@@ -206,6 +227,80 @@ export class Sim {
 
   retrySave() {
     this.persist();
+  }
+
+  updatePrefs(patch: PrefsPatch): boolean {
+    const next = { ...this.prefs, ...patch };
+    const result = this.preferences.save(next);
+    this.prefsWarning = result.ok ? null : result.warning;
+    this.prefs = result.ok ? result.prefs : normalizePrefs(next) ?? this.prefs;
+    setVolume(this.prefs.volume);
+    if (this.prefs.reducedMotion) this.shake = 0;
+    this.pushHud(true);
+    return result.ok;
+  }
+
+  requestConfirm(kind: ConfirmKind): boolean {
+    if (this.pendingConfirm) return true;
+    const runProgress = hasRunProgress({
+      reds: this.reds,
+      redsCrestPending: this.stars.some((crest) => crest.reds > 0 && !this.found.has(crest.id)),
+      masteryQualified: this.masteryQualified,
+      masteryCrestPending: this.level.id === "meadow" && !this.found.has("meadow-mastery"),
+    });
+    const hasUnsavedProgress = kind !== "restart" && this.saveWarning !== null;
+    if (!runProgress && !hasUnsavedProgress) return false;
+    this.pendingConfirm = {
+      kind: hasUnsavedProgress ? "save-warning-return" : kind,
+      token: ++this.confirmToken,
+      hasUnsavedProgress,
+      hasRunProgress: runProgress,
+    };
+    this.pushHud(true);
+    return true;
+  }
+
+  confirmPending(token: number, choice: "execute" | "retry-save" = "execute"): boolean {
+    const pending = this.pendingConfirm;
+    if (!pending || pending.token !== token) return false;
+    if (choice === "retry-save") {
+      if (!pending.hasUnsavedProgress) return false;
+      this.persist();
+      if (this.saveWarning) return false;
+      this.pendingConfirm = pending.hasRunProgress ? {
+        kind: this.mode === "crest" ? "crest-return" : "return-hub",
+        token: ++this.confirmToken,
+        hasUnsavedProgress: false,
+        hasRunProgress: true,
+      } : null;
+      this.pushHud(true);
+      return true;
+    }
+    this.pendingConfirm = null;
+    if (pending.kind === "restart") this.restart();
+    else this.hub();
+    return true;
+  }
+
+  cancelConfirm(): boolean {
+    if (!this.pendingConfirm) return false;
+    this.pendingConfirm = null;
+    this.pushHud(true);
+    return true;
+  }
+
+  continueFromCrest(): boolean {
+    if (this.mode !== "crest" || this.pendingConfirm) return false;
+    this.mode = "play";
+    this.crestName = null;
+    this.pushHud(true);
+    return true;
+  }
+
+  returnFromCrest(): boolean {
+    if (this.mode !== "crest" || this.pendingConfirm) return false;
+    if (!this.requestConfirm("crest-return")) this.hub();
+    return true;
   }
 
   snapshot() {
@@ -226,8 +321,12 @@ export class Sim {
       coins: p.coins,
       reds: this.reds,
       found: [...this.found].sort(),
+      durableFound: [...this.durableFound].sort(),
       muted: this.muted,
       saveWarning: this.saveWarning,
+      pendingConfirm: this.pendingConfirm && { ...this.pendingConfirm },
+      checkpointRank: this.checkpointRank,
+      masteryQualified: this.masteryQualified,
       checkpoint: {
         x: this.checkpoint.x,
         y: this.checkpoint.y,
@@ -253,13 +352,18 @@ export class Sim {
       moveYaw: this.moveYaw,
       camPitch: this.camPitch,
       camManual: this.camManual,
+      prefs: this.prefs,
+      confirmToken: this.confirmToken,
       buffer: this.buffer,
       prevGrounded: this.prevGrounded,
       wallReady: this.wallReady,
       wallLatch: this.wallLatch,
       wallClear: this.wallClear,
-      crestHold: this.crestHold,
+      coyoteSupport: this.coyoteSupport,
+      longJump: this.longJump,
+      wallPractice: this.wallPractice,
       crestName: this.crestName,
+      checkpointTrail: this.checkpointTrail.map(({ id }) => id),
       redNeed: this.redNeed,
       redAnnounced: this.redAnnounced,
       promptDevice: this.promptDevice,
@@ -274,14 +378,17 @@ export class Sim {
   load(id: CourseId, announce = true) {
     const level = LEVELS[id];
     this.level = level;
+    this.pendingConfirm = null;
+    this.near = null;
+    this.longJump = id === "keep" ? createLongJumpState(11, 12, false)
+      : id === "meadow" ? createLongJumpState(19, 20, true) : null;
+    this.wallPractice = { lastWall: -1, distinctCount: 0 };
+    this.practiceCue = null;
+    this.practiceCueT = 0;
     this.solids = level.solids.map((s) => ({ ...s, ox: 0, oy: 0, oz: 0, px: 0, py: 0, pz: 0 }));
     this.coins = level.coins.map((c) => ({ ...c, red: Boolean(c.red), got: false }));
     this.stars = level.stars.map((s) => ({
-      id: s.id,
-      name: s.name,
-      x: s.x,
-      y: s.y,
-      z: s.z,
+      ...s,
       reds: s.reds ?? 0,
       got: this.found.has(s.id),
     }));
@@ -305,13 +412,9 @@ export class Sim {
     this.player.coins = 0;
     this.player.health = 8;
     this.player.invuln = 0;
-    this.checkpoint = {
-      x: level.spawn.x,
-      y: level.spawn.y,
-      z: level.spawn.z,
-      yaw: level.spawn.yaw,
-      r: 2,
-    };
+    this.checkpoint = { ...level.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
+    this.checkpointRank = 0;
+    this.checkpointTrail = [];
     this.placeAt(this.checkpoint);
     this.refreshColliders();
     this.shownCues.clear();
@@ -341,6 +444,7 @@ export class Sim {
     p.chain = 0;
     p.chainT = 0;
     p.coyote = 0;
+    this.coyoteSupport = -1;
     p.crouch = false;
     p.wallX = 0;
     p.wallZ = 0;
@@ -369,7 +473,7 @@ export class Sim {
   }
 
   resume() {
-    if (this.mode === "pause" || this.mode === "crest") {
+    if (!this.pendingConfirm && this.mode === "pause") {
       this.mode = "play";
       this.crestName = null;
       this.pushHud(true);
@@ -380,15 +484,16 @@ export class Sim {
     if (this.mode !== "play" && this.mode !== "crest") return;
     this.mode = "pause";
     this.crestName = null;
-    this.crestHold = 0;
     this.pushHud(true);
   }
 
   pauseAction(action: "resume" | "restart" | "hub") {
-    if (this.mode !== "pause") return false;
+    if (this.mode !== "pause" || this.pendingConfirm) return false;
     if (action === "resume") this.resume();
-    else if (action === "restart") this.restart();
-    else this.hub();
+    else if (!this.requestConfirm(action === "restart" ? "restart" : "return-hub")) {
+      if (action === "restart") this.restart();
+      else this.hub();
+    }
     return true;
   }
 
@@ -405,6 +510,7 @@ export class Sim {
 
   restart() {
     this.mode = "play";
+    this.crestName = null;
     this.load(this.level.id, false);
     this.bannerT = 2.2;
     this.pushHud(true);
@@ -412,7 +518,7 @@ export class Sim {
 
   hub() {
     this.mode = "play";
-    this.load("keep", false);
+    this.load(this.level.returnPortal?.destination ?? "keep", false);
     this.crestName = null;
     this.bannerT = 2.2;
     this.pushHud(true);
@@ -420,17 +526,11 @@ export class Sim {
 
   step(dt: number, first: boolean, input: TickSource) {
     this.promptDevice = input.device;
+    if (this.pendingConfirm) return;
     if (this.mode === "play" || this.mode === "title") this.time += dt;
-    this.shake *= Math.exp(-6 * dt);
+    this.shake = this.prefs.reducedMotion ? 0 : this.shake * Math.exp(-6 * dt);
     if (this.mode !== "play") {
       if (this.mode === "title") this.decorate(dt);
-      if (this.mode === "crest") {
-        this.crestHold -= dt;
-        if (this.crestHold <= 0) {
-          this.mode = "play";
-          this.crestName = null;
-        }
-      }
       if (first && (this.mode === "pause" || this.mode === "title")) {
         const a = input.sample();
         if (this.mode === "pause" && a.pausePressed) this.resume();
@@ -446,6 +546,7 @@ export class Sim {
       return;
     }
     this.stepPlay(dt, first, a, input);
+    if (this.prefs.reducedMotion) this.shake = 0;
     this.pushHud(false);
   }
 
@@ -509,8 +610,8 @@ export class Sim {
     if (first) {
       const look = input.consumeLook();
       if (look.x !== 0 || look.y !== 0) {
-        this.camYaw -= look.x * 0.0042;
-        this.camPitch = clamp(this.camPitch - look.y * 0.003, -0.15, 1.05);
+        this.camYaw -= look.x * 0.0042 * this.prefs.sensitivity;
+        this.camPitch = clamp(this.camPitch - look.y * 0.003 * this.prefs.sensitivity, -0.15, 1.05);
         this.camManual = 0.85;
       }
     }
@@ -524,8 +625,8 @@ export class Sim {
     }
     const stick = input.stickLook;
     if (stick.x !== 0 || stick.y !== 0) {
-      this.camYaw -= stick.x * 1.8 * dt;
-      this.camPitch = clamp(this.camPitch - stick.y * 1.1 * dt, -0.15, 1.05);
+      this.camYaw -= stick.x * 1.8 * dt * this.prefs.sensitivity;
+      this.camPitch = clamp(this.camPitch - stick.y * 1.1 * dt * this.prefs.sensitivity, -0.15, 1.05);
       this.camManual = 0.4;
     }
     if (a.camResetPressed) {
@@ -545,8 +646,10 @@ export class Sim {
     p.invuln = Math.max(0, p.invuln - dt);
     p.wallT = Math.max(0, p.wallT - dt);
     if (p.grounded) p.chainT = Math.max(0, p.chainT - dt);
-    if (p.grounded) p.coyote = TUNE.coyote;
-    else p.coyote = Math.max(0, p.coyote - dt);
+    if (p.grounded) {
+      p.coyote = TUNE.coyote;
+      this.coyoteSupport = p.support;
+    } else p.coyote = Math.max(0, p.coyote - dt);
 
     const mag = Math.min(1, Math.hypot(a.moveX, a.moveY));
     let wx = 0;
@@ -576,6 +679,7 @@ export class Sim {
     }
 
     if (a.crouchPressed && !p.grounded && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
+      if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
       p.action = "pound";
       p.actionT = 0;
       p.vel.x *= 0.15;
@@ -587,6 +691,7 @@ export class Sim {
     if (a.attackPressed && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
       const hs = Math.hypot(p.vel.x, p.vel.z);
       if (hs > 4.6) {
+        if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
         const ix = p.vel.x / hs;
         const iz = p.vel.z / hs;
         p.vel.x = ix * TUNE.diveSpeed;
@@ -645,7 +750,14 @@ export class Sim {
     this.moveY(p.vel.y * dt);
     this.snapGround();
 
-    if (!prevG && p.grounded) this.onLand();
+    if (!prevG && p.grounded) {
+      if (this.longJump) {
+        const landing = landLongJumpAttempt(this.longJump, p.action, p.support);
+        this.longJump = landing.state;
+        if (landing.justQualified) this.showPractice(this.masteryQualified ? "Timber Trail qualified" : "Long-jump practice complete");
+      }
+      this.onLand();
+    }
     this.prevGrounded = p.grounded;
 
     if (this.camManual <= 0 && !input.looking) {
@@ -661,12 +773,27 @@ export class Sim {
     p.runPhase += Math.hypot(p.vel.x, p.vel.z) * dt * 2.1;
     this.bannerT = Math.max(0, this.bannerT - dt);
     this.tipT = Math.max(0, this.tipT - dt);
+    this.practiceCueT = Math.max(0, this.practiceCueT - dt);
+    if (this.practiceCueT === 0) this.practiceCue = null;
     this.touchCues();
 
     this.touchActors();
     this.touchCoins();
-    this.touchStars();
-    this.touchDoors(a);
+    const crestEarnedThisTick = this.touchStars();
+    this.findNearbyDoor();
+    const interaction = resolveTickInteraction({
+      crestEarnedThisTick, mode: this.mode, interactPressed: a.interactPressed, portalEligible: this.portalEligible(),
+      doorEligible: this.near !== null && this.found.size >= this.near.need, transitionLocked: this.pendingConfirm !== null,
+    });
+    if (interaction === "portal") {
+      if (!this.requestConfirm("return-hub")) this.hub();
+      return;
+    }
+    if (interaction === "door" && this.near) {
+      this.load(this.near.course, false);
+      this.bannerT = 2.6;
+      sfx.ui();
+    }
     this.touchCheckpoints();
 
     if (p.pos.y < this.level.killY) {
@@ -750,6 +877,12 @@ export class Sim {
         p.wallT = 0;
         this.wallReady = false;
         this.wallLatch = this.contactWall;
+        if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+        if (this.level.id === "keep") {
+          const practice = recordWallKick(this.wallPractice, this.contactWall, [13, 14]);
+          this.wallPractice = practice.state;
+          if (practice.alternatingSuccess) this.showPractice("Wall-kick practice complete");
+        }
         this.wallClear = 0;
         this.buffer = 0;
         p.grounded = false;
@@ -790,6 +923,7 @@ export class Sim {
       p.vel.y = TUNE.jumpV;
       p.action = "jump";
     }
+    if (this.longJump) this.longJump = beginLongJumpAttempt(this.longJump, p.grounded ? p.support : this.coyoteSupport, p.action);
     p.actionT = 0;
     p.grounded = false;
     p.coyote = 0;
@@ -1026,23 +1160,12 @@ export class Sim {
     }
   }
 
-  private enemyBox(e: LiveEnemy): Aabb {
-    return {
-      minX: e.x - 0.4,
-      maxX: e.x + 0.4,
-      minY: e.y - 0.34,
-      maxY: e.y + 0.34,
-      minZ: e.z - 0.4,
-      maxZ: e.z + 0.4,
-    };
-  }
-
   private touchActors() {
     const p = this.player;
     const body = this.body();
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      const eb = this.enemyBox(e);
+      const eb = enemyBody(e);
       if (!overlap(body, eb)) continue;
       const feet = p.pos.y - TUNE.halfY;
       const stomp = (p.vel.y < -0.4 && feet >= e.y - 0.05) || p.action === "pound" || p.action === "dive";
@@ -1074,6 +1197,7 @@ export class Sim {
   private damage(n: number, kx: number, ky: number, kz: number) {
     const p = this.player;
     if (p.invuln > 0 || this.mode !== "play") return false;
+    if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "damage");
     p.health -= n;
     p.invuln = 1.3;
     p.vel.x = kx;
@@ -1086,7 +1210,6 @@ export class Sim {
     sfx.hurt();
     if (p.health <= 0) {
       p.health = 8;
-      p.coins = Math.max(0, Math.floor(p.coins * 0.5));
       this.respawn();
       return true;
     }
@@ -1094,8 +1217,14 @@ export class Sim {
   }
 
   private respawn() {
+    if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "respawn");
+    this.wallPractice = { lastWall: -1, distinctCount: 0 };
+    this.practiceCue = null;
+    this.practiceCueT = 0;
     this.player.invuln = 1.4;
-    this.placeAt(this.checkpoint);
+    const safe = [...this.checkpointTrail].reverse().find((point) =>
+      spawnIsClear(point, TUNE.halfX, TUNE.halfY, this.colliders, this.enemies));
+    this.placeAt(safe ?? this.level.spawn);
   }
 
   private touchCoins() {
@@ -1131,24 +1260,34 @@ export class Sim {
     for (const s of this.stars) {
       if (s.got) continue;
       if (s.reds > 0 && this.reds < s.reds) continue;
+      if (s.requiresMastery && (!this.masteryQualified || !p.grounded || p.support !== s.requiredSupportIndex)) continue;
       const d = Math.hypot(p.pos.x - s.x, p.pos.y - s.y, p.pos.z - s.z);
       if (d < 1.12) {
         s.got = true;
         this.found.add(s.id);
-        this.persist();
         this.mode = "crest";
         this.crestName = s.name;
-        this.crestHold = 1.15;
+        this.persist();
         this.shake = 0.2;
         sfx.star();
         this.fx.push({ kind: "star", x: s.x, y: s.y, z: s.z });
         this.pushHud(true);
-        return;
+        return true;
       }
     }
+    return false;
   }
 
-  private touchDoors(a: Actions) {
+  private portalEligible() {
+    const portal = this.level.returnPortal;
+    const p = this.player;
+    if (!portal || this.mode !== "play" || !p.grounded || p.support !== portal.supportIndex ||
+      !this.found.has(portal.requiredCrest)) return false;
+    const [x, y, z] = portal.anchor;
+    return Math.hypot(p.pos.x - x, p.pos.z - z) < portal.radius && Math.abs(p.pos.y - y) < portal.verticalTol;
+  }
+
+  private findNearbyDoor() {
     this.near = null;
     const p = this.player;
     let best = 99;
@@ -1158,13 +1297,6 @@ export class Sim {
         best = dist;
         this.near = d;
       }
-    }
-    if (this.near && a.interactPressed && this.found.size >= this.near.need) {
-      const id = this.near.course;
-      this.load(id, false);
-      this.mode = "play";
-      this.bannerT = 2.6;
-      sfx.ui();
     }
   }
 
@@ -1180,18 +1312,30 @@ export class Sim {
     }
   }
 
+  private showPractice(text: string) {
+    this.practiceCue = text;
+    this.practiceCueT = 3;
+    sfx.ready();
+  }
+
   private touchCheckpoints() {
     const p = this.player;
-    for (const c of this.level.checkpoints) {
-      if (Math.hypot(p.pos.x - c.x, p.pos.z - c.z) < c.r && Math.abs(p.pos.y - c.y) < 2.5) {
-        this.checkpoint = c;
-      }
-    }
+    if (this.level.checkpoints.length === 0) return;
+    const { activated } = evaluateCheckpoint({
+      mode: this.mode, grounded: p.grounded, support: p.support, pos: p.pos,
+      halfX: TUNE.halfX, halfY: TUNE.halfY, currentRank: this.checkpointRank,
+      checkpoints: this.level.checkpoints, colliders: this.colliders, enemies: this.enemies,
+    });
+    if (!activated) return;
+    this.checkpoint = activated;
+    this.checkpointRank = activated.rank;
+    this.checkpointTrail.push(activated);
+    this.showPractice("Checkpoint reached");
   }
 
   private pushHud(force: boolean) {
     const hud = useHud.getState();
-    const prompt = this.near
+    const prompt = this.portalEligible() ? "Return to Skykeep" : this.near
       ? this.found.size < this.near.need
         ? `Need ${this.near.need} crests`
         : `Enter ${this.near.label}`
@@ -1208,6 +1352,13 @@ export class Sim {
       coins: this.player.coins,
       stars: this.found.size,
       found,
+      durableFound: [...this.durableFound],
+      prefs: this.prefs,
+      prefsWarning: this.prefsWarning,
+      pendingConfirm: this.pendingConfirm,
+      practiceCue: this.practiceCue,
+      checkpointRank: this.checkpointRank,
+      masteryQualified: this.masteryQualified,
       reds: this.reds,
       redNeed: this.redNeed,
       prompt,
@@ -1235,6 +1386,13 @@ export class Sim {
       hud.courseId === next.courseId &&
       hud.muted === next.muted &&
       hud.saveWarning === next.saveWarning &&
+      hud.durableFound.length === next.durableFound.length &&
+      hud.prefs === next.prefs &&
+      hud.prefsWarning === next.prefsWarning &&
+      hud.pendingConfirm === next.pendingConfirm &&
+      hud.practiceCue === next.practiceCue &&
+      hud.checkpointRank === next.checkpointRank &&
+      hud.masteryQualified === next.masteryQualified &&
       hud.found.length === next.found.length
     ) {
       return;

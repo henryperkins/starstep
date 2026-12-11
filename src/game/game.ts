@@ -176,7 +176,7 @@ export class Game {
       this.input.cancelAll();
     };
     const onDown = (e: PointerEvent) => {
-      if (this.sim.mode !== "play" || this.contextLost) return;
+      if (this.sim.mode !== "play" || this.sim.pendingConfirm || this.contextLost) return;
       if (!this.look.down(e, this.input)) return;
       canvas.setPointerCapture(e.pointerId);
     };
@@ -243,8 +243,8 @@ export class Game {
       },
       resume: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
+        if (!this.sim.pauseAction("resume")) return;
         cancelContext();
-        this.sim.pauseAction("resume");
         recordCommand("resume");
       },
       pause: () => {
@@ -258,21 +258,55 @@ export class Game {
         cancelContext();
         const from = this.sim.level.id;
         const startMs = trace ? performance.now() : 0;
-        this.sim.pauseAction("restart");
+        if (!this.sim.pauseAction("restart")) return;
         recordCommand("restart");
-        loadWorld("restart", from, startMs);
+        if (!this.sim.pendingConfirm) loadWorld("restart", from, startMs);
       },
       hub: () => {
         if (this.contextLost || this.sim.mode !== "pause") return;
         cancelContext();
         const from = this.sim.level.id;
         const startMs = trace ? performance.now() : 0;
-        this.sim.pauseAction("hub");
+        if (!this.sim.pauseAction("hub")) return;
         recordCommand("hub");
-        loadWorld("hub", from, startMs);
+        if (!this.sim.pendingConfirm) loadWorld("hub", from, startMs);
       },
       toggleMute: () => { this.sim.toggleMute(); recordCommand("toggleMute"); },
       retrySave: () => { this.sim.retrySave(); recordCommand("retrySave"); },
+      continueFromCrest: () => {
+        if (this.contextLost || !this.sim.continueFromCrest()) return;
+        cancelContext();
+        recordCommand("continue");
+      },
+      returnFromCrest: () => {
+        if (this.contextLost) return;
+        const from = this.sim.level.id;
+        const startMs = trace ? performance.now() : 0;
+        if (!this.sim.returnFromCrest()) return;
+        cancelContext();
+        recordCommand("return");
+        if (!this.sim.pendingConfirm) loadWorld("hub", from, startMs);
+      },
+      confirmPending: (token, choice = "execute") => {
+        if (this.contextLost) return;
+        const pending = this.sim.pendingConfirm;
+        if (!pending || pending.token !== token) return;
+        const from = this.sim.level.id;
+        const startMs = trace ? performance.now() : 0;
+        if (!this.sim.confirmPending(token, choice)) return;
+        cancelContext();
+        recordCommand(choice === "execute" ? "confirm" : "retry-save");
+        if (choice === "execute") loadWorld(pending.kind === "restart" ? "restart" : "hub", from, startMs);
+      },
+      cancelConfirm: () => {
+        if (!this.sim.cancelConfirm()) return;
+        cancelContext();
+        recordCommand("stay");
+      },
+      updatePrefs: (patch) => {
+        recorder?.invalidate("settings changed during recording; start a fresh recording to use them");
+        this.sim.updatePrefs(patch);
+      },
     });
 
     const onResize = () => { this.world.resize(); interrupt("resize"); };
@@ -303,6 +337,7 @@ export class Game {
       while (acc >= fixed && steps < 4) {
         const before = this.sim.level.id;
         const mode = this.sim.mode;
+        const pending = this.sim.pendingConfirm;
         if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
         const recorded = recorder?.active() ? captureTick(this.input, first) : null;
         const tickStartedAt = trace ? performance.now() : 0;
@@ -312,8 +347,8 @@ export class Game {
         if (recorded) recorder?.tick(recorded);
         trace?.tick(this.sim, ticks);
         const changedCourse = this.sim.level.id !== before;
-        if (mode !== this.sim.mode || changedCourse) cancelContext();
-        if (changedCourse) loadWorld("gate", before, tickStartedAt);
+        if (mode !== this.sim.mode || changedCourse || this.sim.pendingConfirm !== pending) cancelContext();
+        if (changedCourse) loadWorld(this.sim.level.id === "keep" ? "hub" : "gate", before, tickStartedAt);
         first = false;
         this.input.clearEdges();
         acc -= fixed;

@@ -1,6 +1,10 @@
 import { Coins, Home, Pause, RotateCcw, Star, Volume2, VolumeX } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { requestHub, requestMute, requestPause, requestRestart, requestResume, requestRetrySave, requestStart } from "@/game/bridge";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  requestCancelConfirm, requestConfirm, requestContinueFromCrest, requestHub, requestMute, requestPause,
+  requestRestart, requestResume, requestRetrySave, requestReturnFromCrest, requestStart,
+} from "@/game/bridge";
+import type { PendingConfirm } from "@/game/course-rules";
 import { setTouchButton, setTouchMove, releaseTouch, type InputDevice, type TouchName } from "@/game/input";
 import { stepMenu, menuEdges, type PadMenuState } from "@/game/menu";
 import { ALL_STARS, STAR_MAX } from "@/game/levels";
@@ -27,12 +31,13 @@ export function GameOverlay() {
       <div className={`pointer-events-none absolute inset-0 ${hurt ? "hurt-vignette" : ""}`} />
       {hud.mode !== "title" ? <Hud /> : null}
       {hud.mode === "title" ? <Title /> : null}
-      {hud.mode === "pause" ? <PauseCard /> : null}
-      {hud.mode === "crest" ? <CrestCard /> : null}
-      {hud.mode === "play" && hud.prompt ? (
+      {hud.pendingConfirm ? <ConfirmCard pending={hud.pendingConfirm} saveWarning={hud.saveWarning} /> : null}
+      {!hud.pendingConfirm && hud.mode === "pause" ? <PauseCard /> : null}
+      {!hud.pendingConfirm && hud.mode === "crest" ? <CrestCard /> : null}
+      {!hud.pendingConfirm && hud.mode === "play" && hud.prompt ? (
         <DoorPrompt text={hud.prompt} locked={hud.promptLocked} device={hud.promptDevice} />
       ) : null}
-      {hud.mode === "play" ? <TouchLayer key={hud.courseId} /> : null}
+      {!hud.pendingConfirm && hud.mode === "play" ? <TouchLayer key={hud.courseId} /> : null}
     </>
   );
 }
@@ -93,7 +98,7 @@ function Hud() {
             </span>
           ) : null}
         </div>
-        {hud.mode === "play" ? (
+        {hud.mode === "play" && !hud.pendingConfirm ? (
           <button
             type="button"
             aria-label="Pause"
@@ -109,14 +114,14 @@ function Hud() {
           {hud.banner}
         </div>
       ) : null}
-      {hud.saveWarning && hud.mode !== "pause" ? (
+      {hud.saveWarning && hud.mode === "play" && !hud.pendingConfirm ? (
         <p role="status" className="pointer-events-none absolute top-48 right-3 left-3 text-center text-sm font-semibold text-keep-ink md:top-40">
           <span className="rounded-full bg-keep-paper px-3 py-1">{hud.saveWarning}</span>
         </p>
       ) : null}
-      {hud.tip ? (
-        <p className="absolute top-36 right-3 left-3 text-center text-sm font-medium text-keep-ink md:top-28">
-          <span className="rounded-full bg-keep-paper/90 px-3 py-1">{hud.tip}</span>
+      {hud.mode === "play" && (hud.practiceCue || hud.tip) ? (
+        <p role="status" className="absolute top-36 right-3 left-3 text-center text-sm font-medium text-keep-ink md:top-28">
+          <span className="rounded-full bg-keep-paper/90 px-3 py-1">{hud.practiceCue || hud.tip}</span>
         </p>
       ) : null}
     </div>
@@ -145,10 +150,8 @@ function DoorPrompt({ text, locked, device }: { text: string; locked: boolean; d
   );
 }
 
-function PauseCard() {
-  const hud = useHud();
+function useDialogMenu(onEscape?: () => void) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const groups = ["keep", "meadow", "clouds", "ember"] as const;
   useEffect(() => {
     const root = cardRef.current;
     if (!root) return;
@@ -196,23 +199,40 @@ function PauseCard() {
       else document.querySelector<HTMLCanvasElement>('canvas[aria-label="Starstep playfield"]')?.focus();
     };
   }, []);
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape" && onEscape) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.repeat) onEscape();
+      return;
+    }
+    if ((e.key === "Enter" || e.key === " ") && e.repeat) {
+      e.preventDefault();
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Tab") return;
+    const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[data-pause-action]")];
+    const current = list.indexOf(document.activeElement as HTMLButtonElement);
+    const dir = e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey) ? -1 : 1;
+    const next = current < 0 ? (dir === 1 ? 0 : list.length - 1) : stepMenu(current, list.length, dir);
+    e.preventDefault();
+    list[next]?.focus();
+  };
+  return { ref: cardRef, onKeyDown };
+}
+
+function PauseCard() {
+  const hud = useHud();
+  const menu = useDialogMenu();
+  const groups = ["keep", "meadow", "clouds", "ember"] as const;
   return (
     <div className="absolute inset-0 grid place-items-center bg-keep-ink/45 p-4">
       <div
-        ref={cardRef}
+        {...menu}
         role="dialog"
         aria-modal="true"
         aria-label="Paused"
         className="safe-bottom max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-keep-paper p-5 text-keep-ink shadow-lg"
-        onKeyDown={(e) => {
-          if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Tab") return;
-          const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[data-pause-action]")];
-          const current = list.indexOf(document.activeElement as HTMLButtonElement);
-          const dir = e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey) ? -1 : 1;
-          const next = current < 0 ? (dir === 1 ? 0 : list.length - 1) : stepMenu(current, list.length, dir);
-          e.preventDefault();
-          list[next]?.focus();
-        }}
       >
         <h2 className="font-display text-4xl leading-none">Paused</h2>
         <p className="mt-1 text-sm text-keep-muted">
@@ -256,6 +276,7 @@ function PauseCard() {
           </button>
         </div>
         {hud.saveWarning ? <SaveNotice message={hud.saveWarning} pause /> : null}
+        {hud.prefsWarning ? <p role="status" className="mt-3 text-sm">{hud.prefsWarning}</p> : null}
         <ul className="mt-5 space-y-3">
           {groups.map((id) => {
             const stars = ALL_STARS.filter((s) => s.courseId === id);
@@ -285,13 +306,63 @@ function PauseCard() {
 
 function CrestCard() {
   const hud = useHud();
+  const menu = useDialogMenu(requestPause);
   return (
-    <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
-      <div className="crest-pop rounded-3xl bg-keep-ink/85 px-8 py-6 text-center text-keep-paper shadow-lg">
+    <div className="absolute inset-0 z-20 grid place-items-center bg-keep-ink/30 p-4">
+      <div {...menu} role="dialog" aria-modal="true" aria-labelledby="crest-title"
+        className={`${hud.prefs.reducedMotion ? "" : "crest-pop"} max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-keep-ink/95 px-6 py-6 text-center text-keep-paper shadow-lg`}>
         <Star className="mx-auto size-10 text-keep-gold" aria-hidden />
         <p className="mt-2 text-xs font-semibold tracking-[0.22em] text-keep-gold uppercase">Crest</p>
-        <h2 className="font-display text-5xl leading-none">{hud.crest}</h2>
+        <h2 id="crest-title" className="font-display text-5xl leading-none">{hud.crest}</h2>
         {hud.stars >= STAR_MAX ? <p className="mt-3 text-sm text-keep-paper/80">Every crest is home.</p> : null}
+        {hud.saveWarning ? <p role="status" className="mt-3 text-sm">{hud.saveWarning}</p> : null}
+        <div className="mt-5 flex flex-col gap-2">
+          <button type="button" data-pause-action="continue" onClick={requestContinueFromCrest}
+            className="min-h-12 rounded-2xl bg-keep-paper px-4 font-semibold text-keep-ink focus-visible:outline focus-visible:outline-offset-2">
+            Continue
+          </button>
+          <button type="button" data-pause-action="return" onClick={requestReturnFromCrest}
+            className="min-h-12 rounded-2xl bg-keep-paper/15 px-4 font-semibold focus-visible:outline focus-visible:outline-offset-2">
+            Return to Skykeep
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConfirmCard({ pending, saveWarning }: { pending: PendingConfirm; saveWarning: string | null }) {
+  const menu = useDialogMenu(requestCancelConfirm);
+  const saving = pending.kind === "save-warning-return";
+  const title = saving ? "Progress not saved" : pending.kind === "restart" ? "Restart course?" : "Return to Skykeep?";
+  const accept = saving ? "Return with warning" : pending.kind === "restart" ? "Restart course" : "Return to Skykeep";
+  return (
+    <div className="absolute inset-0 z-30 grid place-items-center bg-keep-ink/55 p-4">
+      <div {...menu} role="dialog" aria-modal="true" aria-labelledby="confirm-title"
+        className="max-h-[85dvh] w-full max-w-md overflow-auto rounded-3xl bg-keep-paper p-5 text-keep-ink shadow-lg">
+        <h2 id="confirm-title" className="font-display text-4xl leading-none">{title}</h2>
+        {saving ? (
+          <p role="status" className="mt-2 text-sm">
+            {saveWarning} Unsaved progress stays in this session, but may be lost on reload or close.
+          </p>
+        ) : null}
+        {pending.hasRunProgress ? <p className="mt-2 text-sm">You’ll lose your unfinished red-coin or Timber Trail progress for this run.</p> : null}
+        <div className="mt-4 flex flex-col gap-2">
+          <button type="button" data-pause-action="stay" onClick={requestCancelConfirm}
+            className="min-h-12 rounded-2xl bg-keep-ink px-4 font-semibold text-keep-paper focus-visible:outline focus-visible:outline-offset-2">
+            Stay
+          </button>
+          {saving ? (
+            <button type="button" data-pause-action="retry-save" onClick={() => requestConfirm(pending.token, "retry-save")}
+              className="min-h-12 rounded-2xl bg-keep-ink/10 px-4 font-semibold focus-visible:outline">
+              Retry save
+            </button>
+          ) : null}
+          <button type="button" data-pause-action="confirm" onClick={() => requestConfirm(pending.token)}
+            className="min-h-12 rounded-2xl bg-keep-ink/10 px-4 font-semibold focus-visible:outline">
+            {accept}
+          </button>
+        </div>
       </div>
     </div>
   );

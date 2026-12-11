@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { InputDevice } from "@/game/input";
 import type { CourseId } from "@/game/levels";
+import type { PendingConfirm } from "@/game/course-rules";
+import { DEFAULT_PREFS, type PrefsV1 } from "@/game/prefs";
 
 export type Mode = "title" | "play" | "pause" | "crest";
 
@@ -14,6 +16,13 @@ type Hud = {
   coins: number;
   stars: number;
   found: string[];
+  durableFound: string[];
+  prefs: PrefsV1;
+  prefsWarning: string | null;
+  pendingConfirm: PendingConfirm | null;
+  practiceCue: string | null;
+  checkpointRank: number;
+  masteryQualified: boolean;
   reds: number;
   redNeed: number;
   prompt: string | null;
@@ -37,6 +46,13 @@ export const useHud = create<Hud>(() => ({
   coins: 0,
   stars: 0,
   found: [],
+  durableFound: [],
+  prefs: { ...DEFAULT_PREFS },
+  prefsWarning: null,
+  pendingConfirm: null,
+  practiceCue: null,
+  checkpointRank: 0,
+  masteryQualified: false,
   reds: 0,
   redNeed: 8,
   prompt: null,

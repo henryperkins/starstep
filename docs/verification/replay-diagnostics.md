@@ -58,7 +58,9 @@ npm run course:check -- keep path/to/data/skykeep-blueprint.json
 npm run course:check -- meadow path/to/data/meadow-blueprint.json
 ```
 
-The overlay validator checks the v0.3 static collision schema, unchanged original solid order and bounds, added dimensions, and positive-volume intersections. It executes the original eight-crest replay against the unmodified catalog and then with only the proposed collision solids temporarily installed in process memory. It fails if acquisitions, ticks or final snapshot change. It does not install new crests, mastery rules, checkpoint ranking, returns, props, enemies, or art. Any intentional geometry changes beyond append-only additions require a new reviewed schema/fixture. Future M3 route-specific prerequisites and dynamic movement phases still need explicit validators and replay coverage.
+The overlay validator checks the v0.3 static collision schema, unchanged solid order and bounds, added dimensions, and positive-volume intersections. After the M2 solids ship, the original `existing`/`proposed` labels still refer to the M1 blueprint baseline; the validator also checks the installed suffix. It runs the original eight-crest replay against the runtime catalog and then with only the blueprint solids temporarily installed in process memory. It fails if acquisitions, ticks or the final snapshot change. It does not install new crests, mastery rules, checkpoint ranking, returns, props, enemies, or art. Intentional changes beyond append-only additions require a new reviewed schema/fixture.
+
+`npm run camera:m2` renders each of the 13 Skykeep and Meadow sightlines at both blueprint viewport sizes, checks the WP3 near plane and close-wall hide rule, and probes the practice wall lane and annex landing surfaces. Captures and the JSON report are written under `artifacts/game-qa/m2-camera-<sha>/`.
 
 The M1 browser touch and controller emulations also export and replay their effective control recordings; these remain emulated checks. Reports distinguish the recorded source revision from the checkout revision. The automated QA server supplies its exact candidate SHA.
 

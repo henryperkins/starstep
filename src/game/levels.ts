@@ -1,3 +1,5 @@
+import type { RankedCheckpointDef } from "@/game/course-rules";
+
 export type CourseId = "keep" | "meadow" | "clouds" | "ember";
 
 export type Mat = "grass" | "stone" | "wood" | "cloud" | "brick" | "crate" | "sand" | "roof";
@@ -12,7 +14,10 @@ export type Solid = {
 };
 
 export type CoinDef = { id: string; x: number; y: number; z: number; red?: boolean };
-export type StarDef = { id: string; name: string; x: number; y: number; z: number; reds?: number };
+export type StarDef = {
+  id: string; name: string; x: number; y: number; z: number; reds?: number;
+  requiresMastery?: boolean; requiredSupportIndex?: number;
+};
 export type EnemyDef = {
   id: string;
   x: number;
@@ -30,7 +35,16 @@ export type DoorDef = {
   need: number;
   label: string;
 };
-export type CheckpointDef = { x: number; y: number; z: number; yaw: number; r: number };
+export type CheckpointDef = RankedCheckpointDef;
+export type ReturnPortalDef = {
+  anchor: [number, number, number];
+  base: [number, number, number];
+  requiredCrest: string;
+  supportIndex: number;
+  radius: number;
+  verticalTol: number;
+  destination: CourseId;
+};
 export type Cue = { id: string; text: string; x: number; z: number; r: number };
 export type Spawn = { x: number; y: number; z: number; yaw: number };
 
@@ -44,7 +58,8 @@ export type Prop =
   | { k: "post"; x: number; y: number; z: number }
   | { k: "rock"; x: number; y: number; z: number; s?: number }
   | { k: "wisp"; x: number; y: number; z: number; s?: number }
-  | { k: "halo"; x: number; y: number; z: number; r: number };
+  | { k: "halo"; x: number; y: number; z: number; r: number }
+  | { k: "marker"; kind: "direction" | "stripe" | "wall-cue"; x: number; y: number; z: number };
 
 export type Level = {
   id: CourseId;
@@ -64,6 +79,7 @@ export type Level = {
   doors: DoorDef[];
   checkpoints: CheckpointDef[];
   cues?: Cue[];
+  returnPortal?: ReturnPortalDef;
   props: Prop[];
 };
 
@@ -105,6 +121,13 @@ const keep: Level = {
     plat(-16, 2.2, -6.4, 1.4, 1.4, 1.1, "crate"),
     plat(-15.1, 3.3, -7.5, 1.4, 1.4, 1.1, "crate"),
     plat(-12.2, 4.15, -11.05, 4.4, 2.9, 0.7, "stone"),
+    plat(14, 0.75, 17, 3, 3, 0.75, "stone"),
+    plat(14, 1.5, 13.8, 3, 3, 1.5, "stone"),
+    plat(14, 2.25, 10.6, 3, 3, 2.25, "stone"),
+    plat(19.5, 0.75, 17.5, 3.2, 3.2, 0.75, "wood"),
+    plat(19.5, 0.75, 12.5, 3.2, 3.2, 0.75, "wood"),
+    plat(18, 2.4, 1.5, 0.8, 4, 2.4, "stone"),
+    plat(21.6, 2.4, 1.5, 0.8, 4, 2.4, "stone"),
   ],
   coins: [
     { id: "k1", x: -4, y: 1, z: 12 },
@@ -115,7 +138,11 @@ const keep: Level = {
     { id: "k6", x: -16, y: 2.5, z: -5.5 },
     { id: "k7", x: -15.1, y: 4.1, z: -7.5 },
   ],
-  stars: [{ id: "keep-roof", name: "Over the Gate", x: -12.2, y: 5.7, z: -11 }],
+  stars: [
+    { id: "keep-roof", name: "Over the Gate", x: -12.2, y: 5.7, z: -11 },
+    { id: "keep-courtyard", name: "The Courtyard Trail", x: -9.5, y: 1.5, z: 14.5 },
+    { id: "keep-lookout", name: "Lookout Lesson", x: 14, y: 3.55, z: 10.6 },
+  ],
   enemies: [],
   doors: [
     { course: "meadow", x: -8, y: 1, z: -9.2, need: 0, label: "Meadow Rise" },
@@ -123,6 +150,7 @@ const keep: Level = {
     { course: "ember", x: 8, y: 1, z: -9.2, need: 3, label: "Ember Stair" },
   ],
   checkpoints: [],
+  cues: [{ id: "keep-meadow-dir", text: "Meadow Rise · follow the path left of the fountain.", x: 0, z: 13.6, r: 2.8 }],
   props: [
     { k: "arch", x: -8, y: 0, z: -9.2, tint: "#2f8f62", label: "Meadow" },
     { k: "arch", x: 0, y: 0, z: -9.2, tint: "#79c6ef", label: "Isles" },
@@ -131,12 +159,17 @@ const keep: Level = {
     { k: "tower", x: 16.2, y: 0, z: -8, h: 11, r: 2.55 },
     { k: "tree", x: -18, y: 0, z: 8, s: 1.2 },
     { k: "tree", x: -18, y: 0, z: 16, s: 1 },
-    { k: "tree", x: 20, y: 0, z: 12, s: 1.15 },
+    { k: "tree", x: 22.5, y: 0, z: 8, s: 1.15 },
     { k: "tree", x: 10, y: 0, z: 18, s: 0.9 },
     { k: "bush", x: -10, y: 0, z: 6, s: 1 },
     { k: "bush", x: 11, y: 0, z: 6, s: 0.8 },
     { k: "bush", x: -4, y: 0, z: 18, s: 0.7 },
     { k: "post", x: -12.2, y: 4.15, z: -11 },
+    { k: "marker", kind: "direction", x: 0, y: 0.015, z: 13.6 },
+    { k: "marker", kind: "stripe", x: 19.5, y: 0.765, z: 17 },
+    { k: "marker", kind: "stripe", x: 19.5, y: 0.765, z: 15.84 },
+    { k: "marker", kind: "stripe", x: 19.5, y: 0.765, z: 12 },
+    { k: "marker", kind: "wall-cue", x: 19.8, y: 0.02, z: 4.1 },
   ],
 };
 
@@ -167,6 +200,12 @@ const meadow: Level = {
     plat(-1.5, 5.05, 0.6, 2.2, 2.2, 0.4, "wood"),
     plat(1.5, 4.3, -2.2, 2.3, 2.3, 0.4, "wood"),
     plat(4.6, 2.2, 8, 2.4, 2.4, 0.4, "wood"),
+    plat(14.75, 0, 12.5, 5.5, 17, 4, "grass"),
+    plat(15.35, 0, 2, 4.3, 4, 4, "grass"),
+    plat(15.3, 0.75, 18, 3, 3, 0.35, "wood"),
+    plat(15.3, 1.5, 14.7, 3, 3, 0.35, "wood"),
+    plat(15.3, 2.25, 11.4, 3, 3, 0.35, "wood"),
+    plat(15.3, 2.25, 5.4, 3, 5, 0.35, "wood"),
   ],
   coins: [
     { id: "m1", x: 0, y: 1, z: 16 },
@@ -193,6 +232,7 @@ const meadow: Level = {
     { id: "meadow-summit", name: "Top of the Rise", x: 0, y: 5.1, z: -17.2 },
     { id: "meadow-secret", name: "Behind the Hedge", x: 11.2, y: 1.9, z: -19 },
     { id: "meadow-reds", name: "Meadow Reds", x: 0, y: 2.3, z: 16.2, reds: 8 },
+    { id: "meadow-mastery", name: "Timber Trail", x: 15.3, y: 3.55, z: 6.4, requiresMastery: true, requiredSupportIndex: 20 },
   ],
   enemies: [
     { id: "me1", x: 3.2, z: 9, yTop: 0, range: 2.4, speed: 1.05, axis: "x" },
@@ -201,12 +241,20 @@ const meadow: Level = {
     { id: "me4", x: -6, z: 14, yTop: 0, range: 1.8, speed: 1.25, axis: "z" },
   ],
   doors: [],
-  checkpoints: [{ x: 0, y: 3.1, z: -9, yaw: 0, r: 3.2 }],
+  checkpoints: [
+    { id: "meadow-c1", rank: 1, supportIndex: 0, x: 0, y: 0.95, z: 6.8, yaw: 0, r: 2 },
+    { id: "meadow-c2", rank: 2, supportIndex: 2, x: 0, y: 3.1, z: -9, yaw: 0, r: 3.2 },
+  ],
+  returnPortal: {
+    anchor: [3.5, 4.35, -17], base: [3.5, 3.4, -17], requiredCrest: "meadow-summit",
+    supportIndex: 3, radius: 1.85, verticalTol: 0.75, destination: "keep",
+  },
   cues: [
     { id: "meadow-hop", text: "Jump onto the step.", x: 0, z: 5.5, r: 3.2 },
     { id: "meadow-chain", text: "Jump again the moment you land.", x: 0, z: -4.2, r: 3 },
     { id: "meadow-long", text: "Run, hold Shift, then jump.", x: -6.2, z: 14.2, r: 2.6 },
     { id: "meadow-back", text: "Stand still, hold Shift, then jump. That is a backflip.", x: 3.4, z: 10.4, r: 1.6 },
+    { id: "meadow-mastery-cue", text: "Long jump from the launch stripe to the marked deck.", x: 15.3, z: 11.4, r: 2.2 },
   ],
   props: [
     { k: "tree", x: -9, y: 0, z: 16, s: 1.15 },
@@ -220,6 +268,10 @@ const meadow: Level = {
     { k: "bush", x: 4, y: 0, z: 6, s: 0.7 },
     { k: "bush", x: 8.5, y: 0.15, z: -4, s: 0.9 },
     { k: "post", x: 0, y: 0, z: 16.2 },
+    { k: "marker", kind: "stripe", x: 15.3, y: 2.265, z: 11 },
+    { k: "marker", kind: "stripe", x: 15.3, y: 2.265, z: 9.84 },
+    { k: "marker", kind: "stripe", x: 15.3, y: 2.265, z: 5.97 },
+    { k: "marker", kind: "stripe", x: 15.3, y: 2.265, z: 3.6 },
   ],
 };
 
@@ -269,7 +321,7 @@ const clouds: Level = {
     { id: "ce2", x: 0, z: -12, yTop: 0.4, range: 1.4, speed: 1.2, axis: "x" },
   ],
   doors: [],
-  checkpoints: [{ x: 0, y: 2.5, z: -32, yaw: 0, r: 2.4 }],
+  checkpoints: [{ id: "clouds-c1", rank: 1, supportIndex: 3, x: 0, y: 2.5, z: -32, yaw: 0, r: 2.4 }],
   cues: [
     { id: "clouds-gap", text: "Long jump to the next isle.", x: 0, z: -4.2, r: 2.4 },
     { id: "clouds-pound", text: "In the air, press Shift. That is a pound.", x: 0, z: -13.2, r: 1.5 },
@@ -357,7 +409,7 @@ const ember: Level = {
     { id: "ee2", x: 0, z: -32, yTop: 3.2, range: 1.3, speed: 1, axis: "x" },
   ],
   doors: [],
-  checkpoints: [{ x: 0, y: 4.2, z: -30.5, yaw: 0, r: 2.2 }],
+  checkpoints: [{ id: "ember-c1", rank: 1, supportIndex: 7, x: 0, y: 4.2, z: -30.5, yaw: 0, r: 2.2 }],
   cues: [{ id: "ember-wall", text: "Jump into the wall, then jump again.", x: 0, z: -28.5, r: 3 }],
   props: [
     { k: "lava" },

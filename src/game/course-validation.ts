@@ -102,6 +102,7 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown) {
   const data = record(value);
   if (data.schema !== "starstep-preproduction-blueprint/v0.3" || data.status !== "proposal_not_runtime" || !Array.isArray(data.solids)) throw new Error("unsupported v0.3 blueprint");
   const level = LEVELS[course];
+  const pinned = course === "keep" ? 8 : 15;
   if (level.solids.some((s) => s.move)) throw new Error("static blueprint cannot replace moving-platform metadata");
   if (data.solids.length < level.solids.length || data.solids.length > 1000) throw new Error("invalid solid count");
   const ids = new Set<string>();
@@ -115,18 +116,23 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown) {
     if (!finite(x) || !finite(top) || !finite(z) || !finite(sx) || !finite(sz) || !finite(sy) || sx <= 0 || sz <= 0 || sy <= 0 || typeof mat !== "string" || !mats.has(mat as Mat)) throw new Error("invalid solid dimensions at " + index);
     const computed = plat(x, top, z, sx, sz, sy, mat as Mat);
     if (!triple(s.min) || !triple(s.max) || !same(s.min, computed.min) || !same(s.max, computed.max) || s.candidateSolidIndex !== index) throw new Error("bounds or order mismatch at " + s.id);
-    if (index < level.solids.length) {
-      const prior = level.solids[index];
-      if (s.status !== "existing" || s.sourceSolidIndex !== index || !same(computed.min, prior.min) || !same(computed.max, prior.max) || computed.mat !== prior.mat) throw new Error("existing collision solid changed or reordered: " + s.id);
-    } else if (s.status !== "proposed" || s.sourceSolidIndex !== null) throw new Error("non-append-only solid: " + s.id);
-    else for (const [i, prior] of solids.entries()) if (depth(computed, prior) > 1e-8) findings.push(s.id + " intersects candidate solid " + i);
+    const prior = level.solids[index];
+    if (prior && (!same(computed.min, prior.min) || !same(computed.max, prior.max) || computed.mat !== prior.mat)) {
+      throw new Error("existing collision solid changed or reordered: " + s.id);
+    }
+    if (index < pinned) {
+      if (s.status !== "existing" || s.sourceSolidIndex !== index) throw new Error("invalid baseline solid: " + s.id);
+    } else {
+      if (s.status !== "proposed" || s.sourceSolidIndex !== null) throw new Error("non-append-only solid: " + s.id);
+      for (const [i, previous] of solids.entries()) if (depth(computed, previous) > 1e-8) findings.push(s.id + " intersects candidate solid " + i);
+    }
     solids.push(computed);
   }
   const catalog = { ...LEVELS, [course]: { ...level, solids } };
   const staticChecks = validateCatalog(catalog);
   return {
     ok: !findings.length && staticChecks.ok, course, sourceCommit: typeof data.sourceCommit === "string" ? data.sourceCommit : null,
-    existing: level.solids.length, added: solids.length - level.solids.length, findings, staticChecks, solids,
+    existing: pinned, added: solids.length - pinned, findings, staticChecks, solids,
     limitation: "Only additive collision geometry is screened. Other blueprint fields are not implemented or certified.",
   };
 }

@@ -9,7 +9,7 @@ function writeDataUrlPng(path, dataUrl) {
   writeFileSync(path, Buffer.from(dataUrl.slice(prefix.length), "base64"));
 }
 
-export async function cameraCheck(page, _context, origin, dir) {
+export async function mountCameraFixture(page, origin) {
   const target = origin + "/__starstep-camera-qa?diag=1";
   await page.route(target, (route) =>
     route.fulfill({
@@ -170,6 +170,10 @@ export async function cameraCheck(page, _context, origin, dir) {
     };
   });
 
+}
+
+export async function cameraCheck(page, _context, origin, dir) {
+  await mountCameraFixture(page, origin);
   const screenshots = [];
   const obstacles = [];
 

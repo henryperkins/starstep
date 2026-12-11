@@ -1,9 +1,9 @@
 # STARSTEP — M2 Vertical Slice Stage 1 Handoff & Design Lock
 
 **Date:** 2026-12-10  
-**Status:** Stage 0 complete (clean-checkout integration verified on `tooling/replay-diagnostics` at `7f29a07` reconciled with `main` `4336a44`, original dirty-checkout evidence retained separately); **Stage 1 design locked (`D1`–`D8` approved with explicit return-interaction and same-origin rollback safeguards)**; **Stage 2 implementation remains blocked pending formal M1 acceptance.**  
+**Status:** Stage 0 complete (clean-checkout integration verified on `tooling/replay-diagnostics` at `7f29a07` reconciled with `main` `4336a44`, original dirty-checkout evidence retained separately); **Stage 1 design locked (`D1`–`D8` approved with explicit return-interaction and same-origin rollback safeguards)**. The Stages 2–5 entry gate was waived for implementation; formal M1 acceptance remains pending.\
 **Spec lineage:** [STARSTEP-Roadmap.md](../../STARSTEP-Roadmap.md) (B1–B3), [STARSTEP-GDD.md](../../STARSTEP-GDD.md), [STARSTEP — M2 Vertical Slice.md](../../obsidian/STARSTEP%20%E2%80%94%20M2%20Vertical%20Slice.md), and the three indexed v0.3 preproduction packages in [docs/preproduction/index.json](../../preproduction/index.json).  
-**Implementation plan (Stages 2–5):** [2026-12-10-m2-stage2-5-implementation-plan.md](../plans/2026-12-10-m2-stage2-5-implementation-plan.md) *(gated on M1 formal acceptance)*.  
+**Implementation plan (Stages 2–5):** [2026-12-10-m2-stage2-5-implementation-plan.md](../plans/2026-12-10-m2-stage2-5-implementation-plan.md).\
 **Stage 1 lock record:** `D1`–`D8` approved by Henry Perkins on 2026-12-10. Review amendments approved the same day: coyote-window long-jump launches count (`D1`, `D2`); the run progress that Return or Restart must confirm is limited to red coins toward an unearned reds crest and uncollected Timber Trail qualification (`D5` row 6); Stage 2 moves the Skykeep tree that `KP05` covers; Stage 5 keeps historical replays tick-exact through V1 replay compatibility.
 
 ---
@@ -116,9 +116,9 @@ Persistence, objective registration, and shared course-rule contracts are establ
 
 ## 4. Stage 1 Design Lock & Prerequisites for Stage 2
 
-Stage 1 decisions (`D1`–`D8`) are **locked** below. **Stage 2 implementation remains closed until Section 4.1 (M1 formal acceptance) is signed off.**
+Stage 1 decisions (`D1`–`D8`) are **locked** below. Section 4.1 is the default entry gate. The [Stage 2–5 implementation plan](../plans/2026-12-10-m2-stage2-5-implementation-plan.md#entry-gate-hard-prerequisite) records the exception for this M2 implementation; it is not M1 sign-off.
 
-### 4.1 Hard Milestone Gate (Still Blocking Stage 2)
+### 4.1 M1 Formal Acceptance (Still Pending)
 
 - [ ] **M1 formal acceptance signed off** in [docs/verification/m1-device-matrix.md](../../verification/m1-device-matrix.md) and [docs/verification/roadmap-status.md](../../verification/roadmap-status.md) — remains open: original 31m desktop soak failed resource assertion (`fail-resource-growth`), corrected warmed soak repeat is incomplete, background-tab `AudioContext.suspend()` is unresolved, human 8-crest playthroughs across physical KBM / physical controller / iOS Safari / Android Chrome and mobile GDD §11 budget ratification are still required, and an immutable M1 recovery commit/tag must be retained.
 

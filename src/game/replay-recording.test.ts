@@ -2,17 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Input, setTouchButton, setTouchMove, releaseTouch } from "@/game/input";
 import { Sim } from "@/game/sim";
-import { emberRoute } from "@/game/ember-route";
+import { m2LegacyCampaign } from "@/game/m2-routes";
 import { applyRecordedCommand, captureTick, checkRecording, createRecorder, contentFingerprint, validateRecording, type Recording } from "@/game/replay-recording";
 import { createRouteTrace, createSessionDiagnostics } from "@/game/session-diagnostics";
 import { SAVE_KEY } from "@/game/save";
+import { DEFAULT_PREFS, PREFS_KEY, type PrefsV1 } from "@/game/prefs";
 
 Object.assign(globalThis, {
   window: { addEventListener() {}, removeEventListener() {} },
   document: { addEventListener() {}, removeEventListener() {} },
 });
-function fixture(limit?: number) {
+function fixture(limit?: number, initialPrefs?: PrefsV1) {
   const memory = new Map<string, string>();
+  if (initialPrefs) memory.set(PREFS_KEY, JSON.stringify(initialPrefs));
   const storage = () => ({
     getItem: (key: string) => memory.get(key) ?? null,
     setItem: (key: string, raw: string) => { memory.set(key, raw); },
@@ -86,6 +88,24 @@ test("first altered effective input is identified at the exact event", () => {
   if (!result.ok) assert.equal(result.event, index + 1);
 });
 
+test("a recording replays look sampled with non-default camera sensitivity", () => {
+  const prefs = { ...DEFAULT_PREFS, sensitivity: 1.65 };
+  const f = fixture(undefined, prefs);
+  try {
+    f.command("start");
+    f.input.setLooking(true);
+    f.input.addLook(16, -3);
+    f.input.beginFrame();
+    f.step();
+    const recording = f.recorder.finish();
+    assert.equal(recording.invalidReason, null);
+    assert.deepEqual(recording.startPrefs, prefs);
+    const verified = checkRecording(recording);
+    assert.equal(verified.ok, true, JSON.stringify(verified));
+    assert.equal(checkRecording({ ...recording, startPrefs: DEFAULT_PREFS }).ok, false);
+  } finally { f.dispose(); }
+});
+
 test("reject incompatible content, invalid command, extra mutation fields and invalid recordings", () => {
   const recording = sampleRecording();
   const wrong = structuredClone(recording);
@@ -130,8 +150,9 @@ test("v2 round-trip of existing legal eight-crest fixture preserves all acquisit
     let tick = 0;
     // Test fixture, not evidence of live human input: the actual historical
     // keyboard replay enters the same physical-key binding path.
-    for (const input of emberRoute.tickInputs) {
+    for (const input of m2LegacyCampaign.tickInputs) {
       if (input.menu) f.command(input.menu);
+      if (input.command) f.command(input.command);
       const before = f.sim.mode, course = f.sim.level.id;
       f.input.applyReplayKeys(input.keys);
       f.input.beginFrame();

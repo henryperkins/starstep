@@ -4,7 +4,9 @@ A small 3D platformer. Pip jumps, dives, and brings crests home.
 
 The game is in `src/game`. Courses and lessons are in `src/game/levels.ts`. Movement is in `src/game/sim.ts`. The phone controls and pause card are in `src/components/game-overlay.tsx`.
 
-Crests are saved in the browser on the device that found them.
+Crests are saved in the browser on the device that found them. M2 adds the Courtyard Trail and Lookout Lesson in Skykeep, plus Timber Trail in Meadow Rise. For Timber Trail, run across the marked launch deck and long-jump to the landing deck before picking up the crest.
+
+Crest cards pause play until you continue or return. Meadow Rise's summit portal opens after you earn the summit crest. Its two checkpoints keep the highest rank reached on the current run; falls preserve collected coins and defeated enemies. Skykeep's facade lights a seal only after a crest has been saved and read back. A pending seal is not a promise that the crest will survive reload.
 
 ## Local alpha verification (no hosted CI)
 
@@ -19,3 +21,5 @@ Run `npm run verify:m1` in the same isolated, clean checkout to include the full
 ### Local replay authoring and diagnostics
 
 See [Replay and session diagnostics](docs/verification/replay-diagnostics.md) for opt-in live capture, offline verification, route inspection and hardware soak measurements.
+
+Run `npm run test:game` for the input-only 11-crest M2 campaign and the original eight-crest replay. `npm run camera:m2` adds the Skykeep and Meadow rendered sightline, landing and crest dialog checks. Use the [M2 rollback procedure](docs/verification/m2-rollback-procedure.md) before testing any pre-M2 build with local saves.

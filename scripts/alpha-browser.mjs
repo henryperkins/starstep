@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { chromium } from "playwright";
@@ -8,6 +8,7 @@ import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
 import {
   assertPortFree,
   candidateMatches,
+  findQaPort,
   QA_ID_PATH,
   qaPort,
   qaServerCommand,
@@ -15,11 +16,15 @@ import {
 } from "./qa-port.mjs";
 
 const mode = process.argv.includes("--production") ? "production" : "dev";
-const dir = process.env.STARSTEP_QA_DIR || "artifacts/game-qa";
+const m2Camera = process.argv.includes("--m2-camera");
+const m1Only = process.argv.includes("--m1-only");
+const dir = process.env.STARSTEP_QA_DIR || (m2Camera
+  ? `artifacts/game-qa/m2-camera-${execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim()}`
+  : "artifacts/game-qa");
 mkdirSync(dir, { recursive: true });
 // The live preview owns 8080. A QA run must bind its own port and must not
 // treat another process that already answers there as this candidate.
-const port = Number(process.env.STARSTEP_QA_PORT || qaPort(mode));
+const port = Number(process.env.STARSTEP_QA_PORT || (m2Camera ? await findQaPort() : qaPort(mode)));
 const origin = `http://127.0.0.1:${port}`;
 const candidateId = randomBytes(16).toString("hex");
 await assertPortFree(port);
@@ -65,11 +70,17 @@ try {
     { name: "portrait", width: 390, height: 844, touch: true },
     { name: "landscape", width: 844, height: 390, touch: true },
   ];
-  if (process.argv.includes("--m1-only")) {
+  if (m1Only) {
     assert.equal(mode, "dev", "M1 lifecycle fixture requires the dev server");
     await runM1BrowserChecks({ browser, origin, dir });
   }
-  for (const { name, width, height, touch } of process.argv.includes("--m1-only") ? [] : viewports) {
+  if (m2Camera) {
+    assert.equal(mode, "dev", "M2 sightline fixture requires the dev server");
+    const { m2CameraCheck, m2CrestBrowserCheck } = await import("./m2-camera-check.mjs");
+    await m2CameraCheck({ browser, origin, dir });
+    await m2CrestBrowserCheck({ browser, origin, dir });
+  }
+  for (const { name, width, height, touch } of m1Only || m2Camera ? [] : viewports) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
     const errors = [];

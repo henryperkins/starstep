@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it, test } from "node:test";
+import { PREFS_KEY } from "@/game/prefs";
+import { SAVE_KEY } from "@/game/save";
 
 type Listener = (event: { code?: string; target?: unknown; preventDefault?: () => void }) => void;
 const bags = new Map<string, Listener[]>();
@@ -142,4 +144,81 @@ test("context cancellation releases a camera pointer without an attack", () => {
   } finally {
     input.dispose();
   }
+});
+
+test("earned and confirmed crests separate when storage denies writes, then converge on retry", (t) => {
+  const stored = new Map<string, string>();
+  let deny = true;
+  const access = () => ({
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, raw: string) => { if (deny) throw new Error("quota"); stored.set(key, raw); },
+  });
+  const sim = new Sim(access);
+  const input = new Input();
+  t.after(() => input.dispose());
+  sim.start();
+  Object.assign(sim.player.pos, { x: -12.2, y: 5.7, z: -11 });
+  sim.step(1 / 60, true, input);
+  assert.ok(sim.found.has("keep-roof"));
+  assert.equal(sim.durableFound.has("keep-roof"), false);
+  assert.ok(sim.saveWarning);
+  assert.equal(stored.has(SAVE_KEY), false);
+  deny = false;
+  sim.retrySave();
+  assert.equal(sim.saveWarning, null);
+  assert.ok(sim.durableFound.has("keep-roof"));
+  assert.ok(new Sim(access).durableFound.has("keep-roof"));
+});
+
+test("preferences persist independently, reduce shake, and scale look without claiming failed writes", (t) => {
+  memory.clear();
+  const sim = new Sim();
+  assert.equal(sim.updatePrefs({ volume: 0.4, reducedMotion: true, sensitivity: 1.5 }), true);
+  const reload = new Sim();
+  assert.deepEqual(reload.prefs, { v: 1, volume: 0.4, reducedMotion: true, sensitivity: 1.5 });
+  assert.equal(memory.has(SAVE_KEY), false);
+  assert.ok(memory.has(PREFS_KEY));
+  reload.start();
+  const input = new Input();
+  t.after(() => input.dispose());
+  input.addLook(10, 0);
+  input.setLooking(true);
+  reload.shake = 0.4;
+  reload.step(1 / 60, true, input);
+  assert.equal(reload.shake, 0);
+  assert.ok(Math.abs(reload.camYaw + 0.063) < 1e-8);
+
+  const denied = new Sim(() => undefined);
+  assert.equal(denied.updatePrefs({ volume: 0.2 }), false);
+  assert.ok(denied.prefsWarning);
+  assert.equal(denied.prefs.volume, 0.2);
+  memory.clear();
+});
+
+test("fatal recovery retains regular coins and return confirmation executes at most once", (t) => {
+  memory.clear();
+  const sim = new Sim();
+  sim.start();
+  sim.load("meadow", false);
+  const input = new Input();
+  t.after(() => input.dispose());
+  sim.player.coins = 7;
+  sim.player.health = 2;
+  sim.player.pos.y = sim.level.killY - 1;
+  sim.step(1 / 60, true, input);
+  assert.equal(sim.player.health, 8);
+  assert.equal(sim.player.coins, 7);
+  assert.equal(sim.requestConfirm("return-hub"), false);
+  sim.reds = 2;
+  assert.equal(sim.requestConfirm("return-hub"), true);
+  const pending = sim.pendingConfirm;
+  assert.ok(pending);
+  const observed = sim.snapshot().pendingConfirm;
+  assert.ok(observed);
+  observed.token++;
+  assert.equal(sim.confirmPending(pending.token), true);
+  assert.equal(sim.level.id, "keep");
+  const angle = sim.camYaw = 0.5;
+  assert.equal(sim.confirmPending(pending.token), false);
+  assert.equal(sim.camYaw, angle);
 });
