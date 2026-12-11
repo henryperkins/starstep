@@ -1,35 +1,30 @@
-# Replay/diagnostics tooling — candidate evidence
+# Replay/diagnostics tooling — verified local evidence
 
-Date: 2026-12-10. Development branch: `tooling/replay-diagnostics`, based on `8cca79b118b1c0a1efdb1ca89b26e189375fa1ee` (current main at task start). The base ledger records `verify:m1` passing on `a54a489`; that result does not certify this tooling branch.
+Date: 2026-12-11. Candidate: `130e5a1b7137adb1e9d132a497fefa6aeb952f52` on `tooling/replay-diagnostics`, after merging current `main` at `d209ae9521ecc83fb8690969f4ee09dd36b0e000`. The branch retains the M1 baseline and adds replay, session-diagnostics, and additive-course screening only; it does not change game content or tuning.
 
 ## Implemented
 
 - Version-2 resolved-input recording, accepted UI commands, simulation-state checksums, content fingerprint, isolated-memory verification and save reload checks.
 - Opt-in local recorder, downloadable JSON, bounded route and session telemetry, frame percentiles, transition submission and audio/camera resource samples.
-- CLI inspection and static append-only v0.3 blueprint screen; existing V1 fixtures remain intact.
-- Native regression tests included in test:game and browser round-trip checks wired into local verify:m1. No hosted CI or game content/tuning change.
+- CLI inspection and static append-only v0.3 blueprint screening; existing V1 fixtures remain intact.
+- Native regression tests included in `test:game` and browser round-trip checks wired into local `verify:m1`. No hosted CI or game content/tuning change.
 
-## Executed here
+## Native candidate verification
 
-Direct GitHub and package-registry resolution are unavailable in the execution container. Source reads/writes through the authenticated GitHub connector succeeded. The following checks ran in an adapted JavaScript harness using the actual fetched TypeScript sources with annotations removed, in-memory storage and no-op audio/HUD/browser event adapters. This is not a native Node/npm, Playwright, device, GPU, audio or integration test.
+A clean native Windows checkout of `130e5a1b7137adb1e9d132a497fefa6aeb952f52` passed `npm run verify:m1` on December 11, 2026. Node v24.15.0 and npm 11.13.0 completed all 10 checks: install, typecheck, lint, full tests, game gate, production build, browser install, development smoke, production smoke, and M1 browser checks. The run finished with `passed: true` and `checkoutUnchanged: true`.
 
-At `25970ee256a7c388677430fe90223ff9bd584a6a`, all eight callbacks in replay-recording.test.ts passed in the adapted harness:
-1. Ordered touch taps, analog movement, look and first-tick cadence; commands round-trip and isolated saves.
-2. First altered effective input reported at the exact event.
-3. Incompatible content, illegal command, arbitrary mutation fields, invalid recordings rejected.
-4. Event overflow fails closed; debug injection flag sticky.
-5. External save changes rejected.
-6. Existing V1 campaign converted and checked through V2: all 8 unique crest IDs, 5,460 ticks, persisted/reloaded; 13 overlap episodes in route trace.
-7. Session distributions, discarded time, per-course/resource samples, overflow.
-8. Transition completed/superseded/pending metrics.
+The browser summary passed all seven M1 scenarios under software WebGL: storage denial/retry and future-version preservation, touch portrait/landscape V2 replay round trips, emulated controller replay, context-loss recovery, camera, and resource lifecycle. The camera audit checked 4,902 campaign play ticks with zero violations and reviewed 13 overlap episodes. The resource fixture completed 20 transitions and five remounts with stable course counts. [Gate summary](../../artifacts/game-qa/130e5a1b7137adb1e9d132a497fefa6aeb952f52-2026-12-11T04-06-52.827Z/summary.json) · [M1 browser summary](../../artifacts/game-qa/130e5a1b7137adb1e9d132a497fefa6aeb952f52-2026-12-11T04-06-52.827Z/m1-browser-summary.json)
 
-At `bf4c9c084a8412df6c04ff868bd601f42ab40beb`, all three callbacks in course-validation.test.ts passed in the adapted harness:
-1. Existing catalog: 8 crests, all four areas reachable under optimistic count-only graph, zero static findings.
-2. Duplicate global crest IDs and impossible gate thresholds detected.
-3. Additive blueprint validates; original solid mutation and new intersections rejected.
+This native gate supersedes the earlier adapted-harness limitation for the tooling candidate itself. It is still not physical-device, hardware-performance, or formal M1 acceptance evidence.
 
-The same adapted static screen accepted coordinate schedules reconstructed from the v0.3 blueprint solid tables (Skykeep 8 original + 7 additions, Meadow 15 original + 6 additions). This screen is not execution of the full blueprint JSON CLI or of new objective/checkpoint policies. Previous blueprint-stage adapted replay proof is independent evidence; run the new command on the actual extracted documents.
+## Earlier adapted-harness evidence
 
-## Still required
+Before the native run, the initial implementation environment could not resolve GitHub or the package registry directly. Those source-adapted checks remain useful historical evidence, but are separate from the native gate above.
 
-Run a clean native checkout of this branch through `npm run verify:m1`, review all new browser recording and report artifacts, execute the actual blueprint inputs and exercise the optional export panel on reference hardware. Record the physical-device matrix, performance and 30-minute soak separately. The browser round-trip gate is authored, not executed here. No claim of M1 acceptance, deploy or merge. Source-level testing is not a replacement for the native gate.
+At `25970ee256a7c388677430fe90223ff9bd584a6a`, all eight callbacks in `replay-recording.test.ts` passed in the adapted harness: ordered touch/analog/look capture, commands and isolated saves, first-divergent input detection, invalid-recording rejection, overflow/debug-injection protection, V1-to-V2 campaign verification for 5,460 ticks and 8 unique crests, session metrics, and transition states.
+
+At `bf4c9c084a8412df6c04ff868bd601f42ab40beb`, all three callbacks in `course-validation.test.ts` passed in the adapted harness: the current catalog, impossible gate/duplicate-ID rejection, and additive-blueprint validation with rejection of mutated originals or new intersections. The Stage 0 clean-checkout run at `7f29a07` then executed the actual v0.3 blueprint inputs and recorded matching eight-crest acquisition ticks and terminal/reloaded state.
+
+## Still separate from tooling acceptance
+
+Exercise the optional export panel on reference hardware, retain review of the full screenshots/traces, and continue the physical-device matrix, hardware performance budget, background-audio behavior, and completed 30-minute warmed soak. No claim of formal M1 acceptance, deployment, or physical-device certification follows from this tooling gate.

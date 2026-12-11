@@ -38,9 +38,9 @@ Reusing the replay/blueprint tooling on `tooling/replay-diagnostics` (dual-overl
 - **All 8 acquisition ticks matched baseline verbatim:** `meadow-summit` (583), `meadow-secret` (1463), `keep-roof` (1941), `meadow-reds` (2682), `clouds-far` (3809), `clouds-reds` (4200), `ember-vault` (5077), `ember-reds` (5389).
 - **Terminal & reloaded state:** `Skykeep / play / health 8 / saveWarning null` at tick 5,460; fresh `Sim` reload preserved all 8 unique crest IDs.
 - **Clean-checkout evidence artifacts (`7f29a07`):**
-  - `C:/Users/htper/starstep-replay-diagnostics/artifacts/game-qa/clean-7f29a07/combined-overlay-report.json` (`catalog-report.json`, `skykeep-report.json`, `meadow-report.json` alongside).
+  - `../../../artifacts/game-qa/clean-7f29a07/combined-overlay-report.json` (`catalog-report.json`, `skykeep-report.json`, `meadow-report.json` alongside).
 - **Retained original Stage 0 dirty-checkout evidence (`25843a1`, `checkoutDirty: true`):**
-  - Preserved untouched at `C:/Users/htper/starstep-replay-diagnostics/artifacts/game-qa/stage0-combined-overlay-report.json`.
+  - Preserved untouched at `../../../artifacts/game-qa/stage0-combined-overlay-report.json`.
 - **Limitation:** Screens additive static collision geometry only. Does not verify new crests, mastery qualifiers, ranked checkpoints, return portals, rendered WebGL sightlines, or physical devices.
 
 ### 1.3 Asset-Contract Validation (`npm run asset:check`)
