@@ -3,13 +3,22 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
+import { checkReplay } from "@/game/diagnostics";
 import { freezeManifest } from "@/game/graybox-freeze";
 import { LEVELS } from "@/game/levels";
-import { m2Courtyard } from "@/game/m2-routes";
+import { m2Courtyard, m2TimberTrail } from "@/game/m2-routes";
 import { courseFixture } from "@/game/m2-test-fixture";
-import { HAZARD_TUNE, TUNE } from "@/game/sim";
+import { CONTACT_TUNE, HAZARD_TUNE, MOVEMENT_RULES, TUNE } from "@/game/sim";
 
 const FREEZE = new URL("../../docs/verification/m2-graybox-freeze.json", import.meta.url);
+const storage = new Map<string, string>();
+Object.assign(globalThis, {
+  localStorage: {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => { storage.set(key, value); },
+    removeItem: (key: string) => { storage.delete(key); },
+  },
+});
 
 // A failure here means graybox geometry, camera or a legal route changed. Do not
 // edit the JSON to pass: reopen the affected row in m2-graybox-freeze.md, rerun its
@@ -82,6 +91,29 @@ test("the freeze detects a change to lava damage height", () => {
 
 test("the freeze detects movement tuning changes", () => {
   assertMutation(TUNE, "longSpeed", TUNE.longSpeed + 0.25);
+});
+
+test("the freeze detects a speed threshold that prevents Timber Trail qualification", () => {
+  const baseline = freezeManifest();
+  const original = MOVEMENT_RULES.longJumpMinSpeed;
+  assert.equal(checkReplay(m2TimberTrail).ok, true);
+  try {
+    MOVEMENT_RULES.longJumpMinSpeed = 100;
+    assert.equal(checkReplay(m2TimberTrail).snapshot?.found.includes("meadow-mastery"), false);
+    assert.equal(isDeepStrictEqual(freezeManifest(), baseline), false, "long jump eligibility");
+  } finally {
+    MOVEMENT_RULES.longJumpMinSpeed = original;
+  }
+});
+
+test("the freeze detects jump release and wall rearm tuning changes", () => {
+  assertMutation(MOVEMENT_RULES, "jumpReleaseVelocityScale", 0.75);
+  assertMutation(MOVEMENT_RULES, "jumpReleaseGravityScale", 2);
+  assertMutation(MOVEMENT_RULES, "wallRearmSeconds", 0.25);
+});
+
+test("the freeze detects changed ground contact reach", () => {
+  assertMutation(CONTACT_TUNE, "snapGroundReach", 0.35);
 });
 
 test("the freeze detects a change to the camera lens", () => {

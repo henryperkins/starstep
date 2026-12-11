@@ -10,7 +10,7 @@ import { meadowRoute } from "@/game/meadow-route";
 import { replayDigest } from "@/game/replay-recording";
 import { ringRoute } from "@/game/ring-route";
 import { roofRoute } from "@/game/roof-route";
-import { HAZARD_TUNE, TUNE } from "@/game/sim";
+import { CONTACT_TUNE, HAZARD_TUNE, MOVEMENT_RULES, TUNE } from "@/game/sim";
 
 type Vec3 = [number, number, number];
 type LandmarkKind = "arch" | "fountain" | "tower" | "post" | "halo";
@@ -31,6 +31,8 @@ export type GrayboxFreeze = {
   version: 2;
   camera: typeof CAMERA_LENS & typeof CHASE_CAMERA;
   movement: typeof TUNE;
+  movementRules: typeof MOVEMENT_RULES;
+  contacts: typeof CONTACT_TUNE;
   hazards: typeof HAZARD_TUNE;
   checkpointFeetTolerance: number;
   courses: FrozenCourse[];
@@ -52,6 +54,8 @@ export function freezeManifest(): GrayboxFreeze {
     version: 2,
     camera: { ...CAMERA_LENS, ...CHASE_CAMERA },
     movement: TUNE,
+    movementRules: MOVEMENT_RULES,
+    contacts: CONTACT_TUNE,
     hazards: HAZARD_TUNE,
     checkpointFeetTolerance: CHECKPOINT_FEET_TOLERANCE,
     courses: COURSE_ORDER.map((id) => {

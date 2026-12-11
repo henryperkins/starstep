@@ -144,6 +144,8 @@ async function gamepadCheck(page, context, origin, dir) {
   const set = (value) => page.evaluate((data) => window.__qaPad(data), value);
   await page.goto(origin + "/?diag=1&record=1", { waitUntil: "domcontentloaded", timeout });
   await mode(page, "title");
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-pause-action") === "start", undefined, { timeout });
+  await nextFrames(page);
   await page.evaluate(() => window.__starstepQA.startTrace(true));
   await set({ pressed: [0] });
   await mode(page, "play");

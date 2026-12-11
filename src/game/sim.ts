@@ -53,6 +53,52 @@ export const TUNE = {
   halfY: 0.58,
 };
 
+// Replay recordings already fingerprint TUNE. Keep the additional graybox
+// thresholds separate so extracting them preserves existing recordings.
+export const MOVEMENT_RULES = {
+  directionDeadzone: 0.05,
+  runDeadzone: 0.08,
+  steerDeadzone: 0.12,
+  jumpReleaseVelocityScale: 0.55,
+  jumpReleaseGravityScale: 1.7,
+  longJumpMinSpeed: 4.2,
+  longJumpDirectionMinSpeed: 0.4,
+  diveMinSpeed: 4.6,
+  diveBonkSpeed: 4.5,
+  diveBonkStun: 0.22,
+  wallRearmSeconds: 0.16,
+  wallContactSeconds: 0.14,
+  poundSpeedRetention: 0.15,
+  poundEndlag: 0.14,
+  poundTerminalSlack: 1,
+  slideSeconds: 0.55,
+  slideSpeed: 1.5,
+  slideAcceleration: 8,
+  slideFriction: 1.6,
+  groundTurnRate: 14,
+  airTurnRate: 7,
+  lockedTurnRate: 10,
+};
+
+export const CONTACT_TUNE = {
+  sweepFeetSlack: 0.08,
+  sweepEndSlack: 0.02,
+  resolveIterations: 4,
+  floorResolveMaxRise: 1.2,
+  floorResolveSlack: 0.05,
+  separation: 0.001,
+  wallMinRise: 0.045,
+  ledgeMinRise: 0.04,
+  ledgeGroundSlack: 0.08,
+  ledgeAirMaxRise: 1.15,
+  ledgeSeparation: 0.002,
+  snapMaxRiseSpeed: 0.35,
+  snapGroundReach: 0.22,
+  snapAirReach: 0.28,
+  snapLip: 0.1,
+  snapFeetSlack: 0.04,
+};
+
 export const HAZARD_TUNE = {
   fallDamage: 2,
   lava: { feetHeight: 0.42, damage: 2, knockbackX: 2, knockbackY: 9 },
@@ -702,7 +748,7 @@ export class Sim {
     const mag = Math.min(1, Math.hypot(a.moveX, a.moveY));
     let wx = 0;
     let wz = 0;
-    if (mag > 0.05) {
+    if (mag > MOVEMENT_RULES.directionDeadzone) {
       const inv = 1 / Math.hypot(a.moveX, a.moveY);
       const lx = a.moveX * inv;
       const ly = a.moveY * inv;
@@ -730,15 +776,15 @@ export class Sim {
       if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
       p.action = "pound";
       p.actionT = 0;
-      p.vel.x *= 0.15;
-      p.vel.z *= 0.15;
+      p.vel.x *= MOVEMENT_RULES.poundSpeedRetention;
+      p.vel.z *= MOVEMENT_RULES.poundSpeedRetention;
       p.vel.y = TUNE.poundV;
       sfx.pound();
     }
 
     if (a.attackPressed && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
       const hs = Math.hypot(p.vel.x, p.vel.z);
-      if (hs > 4.6) {
+      if (hs > MOVEMENT_RULES.diveMinSpeed) {
         if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
         const ix = p.vel.x / hs;
         const iz = p.vel.z / hs;
@@ -756,19 +802,19 @@ export class Sim {
 
     const rising = p.vel.y > 0;
     const hold = a.jump && rising && jumpLike;
-    const g = !rising ? TUNE.gFall : hold ? TUNE.gRise : TUNE.gRise * 1.7;
-    if (p.action !== "pound" || p.vel.y > TUNE.poundV + 1) p.vel.y -= g * dt;
+    const g = !rising ? TUNE.gFall : hold ? TUNE.gRise : TUNE.gRise * MOVEMENT_RULES.jumpReleaseGravityScale;
+    if (p.action !== "pound" || p.vel.y > TUNE.poundV + MOVEMENT_RULES.poundTerminalSlack) p.vel.y -= g * dt;
     else p.vel.y = TUNE.poundV;
 
     const target = TUNE.run * mag;
     const steerLock = p.action === "dive" || p.action === "long" || p.action === "pound" || p.stun > 0;
     if (p.grounded && p.endlag <= 0 && p.action !== "pound") {
       if (p.action === "slide") {
-        p.vel.x = approach(p.vel.x, wx * 1.5, 8 * dt);
-        p.vel.z = approach(p.vel.z, wz * 1.5, 8 * dt);
-        p.vel.x *= 1 - 1.6 * dt;
-        p.vel.z *= 1 - 1.6 * dt;
-      } else if (!steerLock && mag > 0.08) {
+        p.vel.x = approach(p.vel.x, wx * MOVEMENT_RULES.slideSpeed, MOVEMENT_RULES.slideAcceleration * dt);
+        p.vel.z = approach(p.vel.z, wz * MOVEMENT_RULES.slideSpeed, MOVEMENT_RULES.slideAcceleration * dt);
+        p.vel.x *= 1 - MOVEMENT_RULES.slideFriction * dt;
+        p.vel.z *= 1 - MOVEMENT_RULES.slideFriction * dt;
+      } else if (!steerLock && mag > MOVEMENT_RULES.runDeadzone) {
         p.vel.x = approach(p.vel.x, wx * target, TUNE.accel * dt);
         p.vel.z = approach(p.vel.z, wz * target, TUNE.accel * dt);
         if (p.action === "idle" || p.action === "run" || p.action === "bonk") p.action = "run";
@@ -777,18 +823,18 @@ export class Sim {
         p.vel.z = approach(p.vel.z, 0, TUNE.friction * dt);
         if (p.action === "run") p.action = "idle";
       }
-    } else if (!p.grounded && p.action !== "pound" && !steerLock && mag > 0.08) {
+    } else if (!p.grounded && p.action !== "pound" && !steerLock && mag > MOVEMENT_RULES.runDeadzone) {
       const rate = p.action === "long" || p.action === "dive" ? 3 : TUNE.airAccel;
       p.vel.x = approach(p.vel.x, wx * TUNE.run * mag, rate * dt);
       p.vel.z = approach(p.vel.z, wz * TUNE.run * mag, rate * dt);
     }
 
-    if (mag > 0.12 && p.stun <= 0 && p.action !== "dive" && p.action !== "slide" && p.action !== "long" && p.action !== "back") {
+    if (mag > MOVEMENT_RULES.steerDeadzone && p.stun <= 0 && p.action !== "dive" && p.action !== "slide" && p.action !== "long" && p.action !== "back") {
       const face = Math.atan2(-wx, -wz);
-      p.yaw = dampAngle(p.yaw, face, p.grounded ? 14 : 7, dt);
+      p.yaw = dampAngle(p.yaw, face, p.grounded ? MOVEMENT_RULES.groundTurnRate : MOVEMENT_RULES.airTurnRate, dt);
     } else if (p.action === "dive" || p.action === "slide" || p.action === "long") {
       const hs = Math.hypot(p.vel.x, p.vel.z);
-      if (hs > 0.4) p.yaw = dampAngle(p.yaw, Math.atan2(-p.vel.x / hs, -p.vel.z / hs), 10, dt);
+      if (hs > 0.4) p.yaw = dampAngle(p.yaw, Math.atan2(-p.vel.x / hs, -p.vel.z / hs), MOVEMENT_RULES.lockedTurnRate, dt);
     }
 
     const prevG = p.grounded;
@@ -809,7 +855,7 @@ export class Sim {
     this.prevGrounded = p.grounded;
 
     if (this.camManual <= 0 && !input.looking) {
-      const steering = mag > 0.12;
+      const steering = mag > MOVEMENT_RULES.steerDeadzone;
       const moving = Math.hypot(p.vel.x, p.vel.z) > CHASE_CAMERA.movingSpeedThreshold && p.grounded;
       if (moving && !steering) {
         const diff = wrap(p.yaw - this.camYaw);
@@ -883,7 +929,7 @@ export class Sim {
         this.buffer = TUNE.buffer;
         this.tryJump(wx, wz);
       } else if (p.vel.y > 0 && this.risingJump()) {
-        p.vel.y *= 0.55;
+        p.vel.y *= MOVEMENT_RULES.jumpReleaseVelocityScale;
       }
     }
     if (!pressed) {
@@ -909,7 +955,7 @@ export class Sim {
     const hit = this.wallHit(p.pos.y - TUNE.halfY);
     if (hit < 0) {
       this.wallClear += dt;
-      if (this.wallClear >= 0.16) {
+      if (this.wallClear >= MOVEMENT_RULES.wallRearmSeconds) {
         this.wallReady = true;
         this.wallLatch = -1;
       }
@@ -951,10 +997,10 @@ export class Sim {
     const speed = Math.hypot(p.vel.x, p.vel.z);
     const fx = -Math.sin(p.yaw);
     const fz = -Math.cos(p.yaw);
-    if (p.crouch && speed > 4.2) {
+    if (p.crouch && speed > MOVEMENT_RULES.longJumpMinSpeed) {
       const s = Math.max(speed, TUNE.longSpeed);
-      const dirx = speed > 0.4 ? p.vel.x / speed : wx || fx;
-      const dirz = speed > 0.4 ? p.vel.z / speed : wz || fz;
+      const dirx = speed > MOVEMENT_RULES.longJumpDirectionMinSpeed ? p.vel.x / speed : wx || fx;
+      const dirz = speed > MOVEMENT_RULES.longJumpDirectionMinSpeed ? p.vel.z / speed : wz || fz;
       const dl = Math.hypot(dirx, dirz) || 1;
       p.vel.x = (dirx / dl) * s;
       p.vel.z = (dirz / dl) * s;
@@ -1002,12 +1048,12 @@ export class Sim {
     if (from === "pound") {
       sfx.pound();
       this.poundAoe();
-      p.endlag = 0.14;
+      p.endlag = MOVEMENT_RULES.poundEndlag;
       p.action = "idle";
     } else if (from === "dive") {
       sfx.land();
       p.action = "slide";
-      p.slideT = 0.55;
+      p.slideT = MOVEMENT_RULES.slideSeconds;
     } else {
       sfx.land();
       if (from === "jump" || from === "wall") {
@@ -1075,7 +1121,7 @@ export class Sim {
       for (let i = 0; i < this.colliders.length; i++) {
         const a = this.colliders[i];
         if (!this.overCenter(a)) continue;
-        if (a.maxY <= oldFeet + 0.08 && a.maxY >= newFeet - 0.02 && a.maxY > bestY) {
+        if (a.maxY <= oldFeet + CONTACT_TUNE.sweepFeetSlack && a.maxY >= newFeet - CONTACT_TUNE.sweepEndSlack && a.maxY > bestY) {
           bestY = a.maxY;
           best = i;
         }
@@ -1088,7 +1134,7 @@ export class Sim {
       }
     }
 
-    for (let n = 0; n < 4; n++) {
+    for (let n = 0; n < CONTACT_TUNE.resolveIterations; n++) {
       const hit = this.overlapsAny();
       if (hit < 0) break;
       const a = this.colliders[hit];
@@ -1096,14 +1142,14 @@ export class Sim {
       const penFloor = a.maxY - b.minY;
       const penCeil = b.maxY - a.minY;
       const rise = a.maxY - b.minY;
-      const onto = delta <= 0 && this.overCenter(a) && rise <= 1.2 && rise >= -0.05;
+      const onto = delta <= 0 && this.overCenter(a) && rise <= CONTACT_TUNE.floorResolveMaxRise && rise >= -CONTACT_TUNE.floorResolveSlack;
       if (onto || (delta <= 0 && penFloor <= penCeil && this.overCenter(a))) {
-        p.pos.y += Math.max(0, penFloor) + 0.001;
+        p.pos.y += Math.max(0, penFloor) + CONTACT_TUNE.separation;
         if (p.vel.y < 0) p.vel.y = 0;
         p.grounded = true;
         p.support = hit;
       } else if (penCeil < penFloor) {
-        p.pos.y -= penCeil + 0.001;
+        p.pos.y -= penCeil + CONTACT_TUNE.separation;
         if (p.vel.y > 0) p.vel.y = 0;
         p.grounded = false;
         p.support = -1;
@@ -1117,7 +1163,7 @@ export class Sim {
     if (delta === 0) return;
     const p = this.player;
     p.pos[axis] += delta;
-    for (let n = 0; n < 4; n++) {
+    for (let n = 0; n < CONTACT_TUNE.resolveIterations; n++) {
       const feet = p.pos.y - TUNE.halfY;
       if (this.wallHit(feet) < 0) return;
       if (this.tryLedge()) return;
@@ -1125,24 +1171,24 @@ export class Sim {
       if (hit < 0) return;
       const a = this.colliders[hit];
       if (axis === "x") {
-        if (delta > 0) p.pos.x = a.minX - TUNE.halfX - 0.001;
-        else p.pos.x = a.maxX + TUNE.halfX + 0.001;
+        if (delta > 0) p.pos.x = a.minX - TUNE.halfX - CONTACT_TUNE.separation;
+        else p.pos.x = a.maxX + TUNE.halfX + CONTACT_TUNE.separation;
         p.vel.x = 0;
         p.wallX = delta > 0 ? -1 : 1;
         p.wallZ = 0;
       } else {
-        if (delta > 0) p.pos.z = a.minZ - TUNE.halfX - 0.001;
-        else p.pos.z = a.maxZ + TUNE.halfX + 0.001;
+        if (delta > 0) p.pos.z = a.minZ - TUNE.halfX - CONTACT_TUNE.separation;
+        else p.pos.z = a.maxZ + TUNE.halfX + CONTACT_TUNE.separation;
         p.vel.z = 0;
         p.wallZ = delta > 0 ? -1 : 1;
         p.wallX = 0;
       }
-      if (!p.grounded && this.wallReady) p.wallT = 0.14;
+      if (!p.grounded && this.wallReady) p.wallT = MOVEMENT_RULES.wallContactSeconds;
       this.contactWall = hit;
       if (p.action === "dive") {
-        p.vel.y = Math.max(p.vel.y, 4.5);
+        p.vel.y = Math.max(p.vel.y, MOVEMENT_RULES.diveBonkSpeed);
         p.action = "bonk";
-        p.stun = 0.22;
+        p.stun = MOVEMENT_RULES.diveBonkStun;
         p.grounded = false;
         this.shake = Math.max(this.shake, 0.08);
       }
@@ -1154,7 +1200,7 @@ export class Sim {
     const b = this.body();
     for (let i = 0; i < this.colliders.length; i++) {
       const a = this.colliders[i];
-      if (a.maxY <= feet + 0.045) continue;
+      if (a.maxY <= feet + CONTACT_TUNE.wallMinRise) continue;
       if (overlap(b, a)) return i;
     }
     return -1;
@@ -1164,7 +1210,7 @@ export class Sim {
   private tryLedge() {
     const p = this.player;
     const feet = p.pos.y - TUNE.halfY;
-    const maxRise = p.grounded || this.prevGrounded ? TUNE.step + 0.08 : 1.15;
+    const maxRise = p.grounded || this.prevGrounded ? TUNE.step + CONTACT_TUNE.ledgeGroundSlack : CONTACT_TUNE.ledgeAirMaxRise;
     const b = this.body();
     let best = -1;
     let bestTop = -Infinity;
@@ -1172,7 +1218,7 @@ export class Sim {
       const a = this.colliders[i];
       if (!overlap(b, a)) continue;
       const rise = a.maxY - feet;
-      if (rise <= maxRise && rise > 0.04 && a.maxY > bestTop) {
+      if (rise <= maxRise && rise > CONTACT_TUNE.ledgeMinRise && a.maxY > bestTop) {
         best = i;
         bestTop = a.maxY;
       }
@@ -1180,7 +1226,7 @@ export class Sim {
     if (best < 0) return false;
     const oldY = p.pos.y;
     const oldVy = p.vel.y;
-    p.pos.y = bestTop + TUNE.halfY + 0.002;
+    p.pos.y = bestTop + TUNE.halfY + CONTACT_TUNE.ledgeSeparation;
     p.vel.y = 0;
     if (this.wallHit(p.pos.y - TUNE.halfY) < 0) {
       p.grounded = true;
@@ -1194,16 +1240,16 @@ export class Sim {
 
   private snapGround() {
     const p = this.player;
-    if (p.vel.y > 0.35) return;
+    if (p.vel.y > CONTACT_TUNE.snapMaxRiseSpeed) return;
     const feet = p.pos.y - TUNE.halfY;
-    const reach = p.grounded || this.prevGrounded ? 0.22 : 0.28;
-    const lip = 0.1;
+    const reach = p.grounded || this.prevGrounded ? CONTACT_TUNE.snapGroundReach : CONTACT_TUNE.snapAirReach;
+    const lip = CONTACT_TUNE.snapLip;
     let best = -1;
     let bestY = -Infinity;
     for (let i = 0; i < this.colliders.length; i++) {
       const a = this.colliders[i];
       if (p.pos.x < a.minX - lip || p.pos.x > a.maxX + lip || p.pos.z < a.minZ - lip || p.pos.z > a.maxZ + lip) continue;
-      if (a.maxY <= feet + 0.04 && feet - a.maxY <= reach && a.maxY > bestY) {
+      if (a.maxY <= feet + CONTACT_TUNE.snapFeetSlack && feet - a.maxY <= reach && a.maxY > bestY) {
         bestY = a.maxY;
         best = i;
       }
