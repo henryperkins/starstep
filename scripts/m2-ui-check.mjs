@@ -209,12 +209,33 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     assert.equal((await snapshot(page)).mode, "title", "held south must not activate Continue");
     assert.equal(await active(page), "Continue", "the removed Retry save action hands focus back to Continue");
     await holdPad(page, []);
+    await page.evaluate(() => {
+      const motion = { rose: false, settled: false };
+      window.__m2ContinueMotion = motion;
+      let firstGroundedTick = null;
+      function observe() {
+        const state = window.__controlsTest.snapshot();
+        if (state.mode === "play") {
+          motion.rose ||= state.vy > 0 || state.action === "jump";
+          if (state.grounded) firstGroundedTick ??= state.tick;
+          if (firstGroundedTick !== null && state.tick - firstGroundedTick >= 12 / 60) {
+            motion.settled = true;
+            return;
+          }
+        }
+        requestAnimationFrame(observe);
+      }
+      requestAnimationFrame(observe);
+    });
     await holdPad(page, [0]);
     await waitMode(page, "play");
-    await frames(page);
+    // Skykeep spawns above the ground. Check the fall and the first landing with south still held.
+    await page.waitForFunction(() => window.__m2ContinueMotion.settled);
     const state = await snapshot(page);
+    assert.equal(await page.evaluate(() => window.__m2ContinueMotion.rose), false, "Continue must not become a gameplay jump");
     assert.deepEqual(state.durableFound, ["keep-roof"]);
-    assert.equal(state.grounded, true, "Continue must not become a gameplay jump");
+    assert.equal(state.grounded, true, "the spawn fall ends on the ground");
+    await holdPad(page, []);
   });
   for (const [kind, raw] of [["corrupt", "not JSON"], ["future", '{"v":7,"test":"unchanged"}']]) {
     await run(`protected-${kind}`, async (page) => {
