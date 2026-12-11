@@ -117,6 +117,8 @@ The owner accepted this short session as the M1 touch evidence and waived the ei
 
 ## Sign-off
 
+The project owner accepted M1 on `c06ff71c94387912557a25b7dfbd367e0e76e365` on December 11, 2026, and approved proceeding with Stage 6. Open evidence items below remain open; only the previously recorded touch waivers apply. This decision does not authorize a main merge or release.
+
 For prior candidate `8cca79b`, the independent review confirmed the native and browser checks, visual overlap review, desktop timing and save evidence, and the final 9-minute-24-second window of stable warmed samples. The original runner's resource verdict remains `fail-resource-growth`. The repeat with two complete warm-up tours per renderer stopped at wrap-up after 20 minutes 12 seconds, with 42 course entries, 41 hub returns, four completed remounts, and zero resource flags in the comparisons it reached. A complete repeat under the corrected comparison remains pending. [Partial repeat disposition](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T23-10-matched/attempt-02/runner-stopped.json) · [Partial repeat events](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T23-10-matched/attempt-02/events.jsonl)
 
 - [ ] Exact candidate local verification, all tests/build/smokes and M1 browser evidence independently reviewed. `c06ff71` passed `verify:m1` and the corrected desktop soak; independent review of their logs, screenshots and soak evidence is pending (completed for prior candidate `8cca79b`).
@@ -127,4 +129,4 @@ For prior candidate `8cca79b`, the independent review confirmed the native and b
 - [x] Complete the resource soak with the corrected warm-up. Passed on `c06ff71` on December 11, pending independent review.
 - [ ] Verify background audio behavior audibly on physical output.
 - [ ] Ratify the measured performance budget.
-- [ ] M1 accepted explicitly; main merge/release remain separate decisions.
+- [x] M1 accepted explicitly; main merge/release remain separate decisions.

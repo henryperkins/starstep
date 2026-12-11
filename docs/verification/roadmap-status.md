@@ -92,4 +92,4 @@ The campaign trace observed 13 episodes of body/solid intersection with minimum 
 3. Complete the physical-device/visual and performance record in [m1-device-matrix.md](m1-device-matrix.md). Resolve P0/P1 defects and rerun affected replays.
 4. Independently review the exact candidate evidence before asking for explicit M1 acceptance. Keep the prior M0 verified commit available. Deployment and release require separate approval. M2 depends on explicit M1 acceptance.
 
-**M1 acceptance remains pending on candidate `c06ff71`.** The [M2 implementation plan](../superpowers/plans/2026-12-10-m2-stage2-5-implementation-plan.md) records the exception to the default M2 entry gate. It does not change the [device matrix](m1-device-matrix.md) or the long-session requirements for M1.
+**The project owner accepted M1 on `c06ff71c94387912557a25b7dfbd367e0e76e365` on December 11, 2026, and approved proceeding with Stage 6.** This is the owner decision, not a pass of the remaining checks. The [device matrix](m1-device-matrix.md) retains open checks and the previously granted touch waivers. Main merge and release remain separate decisions.
