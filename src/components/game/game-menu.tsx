@@ -72,15 +72,18 @@ export function GameMenu({ hud }: { hud: Hud }) {
   const pending = hud.pendingConfirm;
   const title = !pending && hud.mode === "title" && panel === null;
   const crest = !pending && hud.mode === "crest";
+  const reading = !pending && (panel === "journal" || panel === "controls");
   const close = useCallback(() => {
     if (hud.mode !== "title") requestUiCapture(false);
     setPanel(null);
   }, [hud.mode]);
   const open = (next: Panel) => {
-    requestUiCapture(true);
+    if (hud.mode === "pause") requestUiCapture(true);
     setPanel(next);
   };
-  useEffect(() => () => requestUiCapture(false), []);
+  useEffect(() => {
+    if (hud.mode === "pause") return () => requestUiCapture(false);
+  }, [hud.mode]);
   const surface = pending ? `confirm-${pending.token}` : panel ? `${hud.mode}-${panel}` : hud.mode;
   const back = pending ? requestCancelConfirm : panel ? close : crest ? requestPause : hud.mode === "pause" ? requestResume : undefined;
   const menu = useDialogMenu(surface, hud.ready, back);
@@ -95,17 +98,23 @@ export function GameMenu({ hud }: { hud: Hud }) {
         aria-modal={title ? undefined : true}
         aria-labelledby="game-menu-heading"
         data-menu-theme={crest ? "dark" : "light"}
-        className={`game-menu-card pointer-events-auto max-h-full w-full min-w-0 overflow-y-auto rounded-3xl p-4 shadow-lg md:p-6 ${animation} ${
+        className={`game-menu-card pointer-events-auto max-h-full w-full min-w-0 rounded-3xl p-4 shadow-lg md:p-6 ${animation} ${
+          reading ? "flex flex-col overflow-hidden" : "overflow-y-auto"
+        } ${
           crest ? "max-w-md bg-keep-ink text-center text-keep-paper" : "bg-keep-paper text-keep-ink"
         } ${panel === "journal" ? "max-w-2xl" : "max-w-md"}`}
       >
         {pending ? <ConfirmCard hud={hud} pending={pending} /> : panel ? (
           <>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex shrink-0 items-center justify-between gap-2">
               <h2 id="game-menu-heading" className="font-display text-3xl leading-none">{panelTitles[panel]}</h2>
               <MenuAction action="back" onClick={close}>Back</MenuAction>
             </div>
-            {panel === "controls" ? <ControlsPanel /> : panel === "settings" ? <SettingsPanel hud={hud} /> : <JournalPanel hud={hud} />}
+            {panel === "settings" ? <SettingsPanel hud={hud} /> : (
+              <div className="min-h-0 overflow-y-auto overscroll-contain" data-menu-scroll>
+                {panel === "controls" ? <ControlsPanel /> : <JournalPanel hud={hud} />}
+              </div>
+            )}
           </>
         ) : title ? <TitleScreen hud={hud} open={open} />
           : crest ? <CrestCard hud={hud} />

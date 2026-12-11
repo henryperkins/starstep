@@ -1,21 +1,42 @@
-import { useEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
-import { requestUiCapture } from "@/game/bridge";
+import { useEffect, useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { menuEdges, readPadMenu, sliderStep, stepMenu } from "@/game/menu";
 
 function actions(root: HTMLElement) {
   return [...root.querySelectorAll<HTMLElement>("[data-pause-action]:not(:disabled)")];
 }
 
+function scrollPanel(root: HTMLElement, dir: -1 | 1) {
+  const panel = root.querySelector<HTMLElement>("[data-menu-scroll]");
+  if (!panel) return false;
+  panel.scrollBy(0, dir * Math.ceil(panel.clientHeight * 0.8));
+  return true;
+}
+
 export function useDialogMenu(surface: string, enabled: boolean, back: (() => void) | undefined) {
   const ref = useRef<HTMLDivElement>(null);
   const focusBySurface = useRef(new Map<string, string>());
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = ref.current;
     if (!root || !enabled) return;
     const list = actions(root);
     const remembered = focusBySurface.current.get(surface);
     (list.find((item) => item.dataset.pauseAction === remembered) ?? list[0])?.focus();
+  }, [surface, enabled]);
+
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || !enabled || root.contains(document.activeElement)) return;
+    const remembered = focusBySurface.current.get(surface);
+    if (!remembered) return;
+    const list = actions(root);
+    // A successful retry removes the focused action from this surface.
+    if (!list.some((item) => item.dataset.pauseAction === remembered)) list[0]?.focus();
+  });
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !enabled) return;
     let previous: ReturnType<typeof readPadMenu> | null = null;
     let activePad = -1;
     let raf: number;
@@ -33,10 +54,11 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
           const items = actions(root);
           const selected = items.findIndex((item) => item === document.activeElement);
           if (edge.up || edge.down) {
-            items[stepMenu(selected, items.length, edge.up ? -1 : 1)]?.focus();
+            const dir = edge.up ? -1 : 1;
+            if (!scrollPanel(root, dir)) items[stepMenu(selected, items.length, dir)]?.focus();
           } else {
             const focused = items[selected] ?? items[0];
-            if (edge.use && focused?.dataset.pauseAction !== "start" && focused instanceof HTMLButtonElement) {
+            if (edge.use && focused instanceof HTMLButtonElement) {
               focused.click();
             } else if ((edge.left || edge.right) && focused instanceof HTMLInputElement && focused.type === "range") {
               focused.valueAsNumber = sliderStep(focused.valueAsNumber, edge.left ? -1 : 1, {
@@ -62,7 +84,6 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
       const action = event.target.dataset.pauseAction;
       if (!action) return;
       focusBySurface.current.set(surface, action);
-      if (surface === "title") requestUiCapture(action !== "start");
     },
     onClickCapture(event: MouseEvent<HTMLDivElement>) {
       if (event.target instanceof Element) {
@@ -77,6 +98,11 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
         return;
       }
       if ((event.key === "Enter" || event.key === " ") && event.repeat) {
+        event.preventDefault();
+        return;
+      }
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(event.key) &&
+        scrollPanel(event.currentTarget, event.key.endsWith("Up") ? -1 : 1)) {
         event.preventDefault();
         return;
       }

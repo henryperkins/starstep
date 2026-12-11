@@ -1,4 +1,5 @@
 import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } from "@/game/audio";
+import { CHASE_CAMERA } from "@/game/camera-lens";
 import { M2_CREST_MANIFEST } from "@/game/catalog";
 import {
   beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
@@ -50,6 +51,11 @@ export const TUNE = {
   step: 0.55,
   halfX: 0.32,
   halfY: 0.58,
+};
+
+export const HAZARD_TUNE = {
+  fallDamage: 2,
+  lava: { feetHeight: 0.42, damage: 2, knockbackX: 2, knockbackY: 9 },
 };
 
 export type Action =
@@ -136,7 +142,7 @@ export class Sim {
   camYaw = 0;
   /** Movement basis. Stays put while a look-drag is changing camYaw. */
   moveYaw = 0;
-  camPitch = 0.32;
+  camPitch = CHASE_CAMERA.restPitch;
   camManual = 0;
   snapCam = true;
   shake = 0;
@@ -409,8 +415,8 @@ export class Sim {
     this.level = level;
     this.pendingConfirm = null;
     this.near = null;
-    this.longJump = id === "keep" ? createLongJumpState(11, 12, false)
-      : id === "meadow" ? createLongJumpState(19, 20, true) : null;
+    const practice = level.longJump;
+    this.longJump = practice ? createLongJumpState(practice.fromSupport, practice.toSupport, practice.retainAfterRecovery) : null;
     this.wallPractice = { lastWall: -1, distinctCount: 0 };
     this.practiceCue = null;
     this.practiceCueT = 0;
@@ -487,7 +493,7 @@ export class Sim {
     this.contactWall = -1;
     this.camYaw = sp.yaw;
     this.moveYaw = sp.yaw;
-    this.camPitch = 0.32;
+    this.camPitch = CHASE_CAMERA.restPitch;
     this.snapCam = true;
     this.prevGrounded = false;
   }
@@ -650,29 +656,31 @@ export class Sim {
     if (first) {
       const look = input.consumeLook();
       if (look.x !== 0 || look.y !== 0) {
-        this.camYaw -= look.x * 0.0042 * this.prefs.sensitivity;
-        this.camPitch = clamp(this.camPitch - look.y * 0.003 * this.prefs.sensitivity, -0.15, 1.05);
-        this.camManual = 0.85;
+        this.camYaw -= look.x * CHASE_CAMERA.mouseYawScale * this.prefs.sensitivity;
+        this.camPitch = clamp(this.camPitch - look.y * CHASE_CAMERA.mousePitchScale * this.prefs.sensitivity,
+          CHASE_CAMERA.minPitch, CHASE_CAMERA.maxPitch);
+        this.camManual = CHASE_CAMERA.mouseHoldSeconds;
       }
     }
     if (a.camLeft) {
-      this.camYaw += 1.55 * dt;
-      this.camManual = 0.5;
+      this.camYaw += CHASE_CAMERA.keyYawSpeed * dt;
+      this.camManual = CHASE_CAMERA.keyHoldSeconds;
     }
     if (a.camRight) {
-      this.camYaw -= 1.55 * dt;
-      this.camManual = 0.5;
+      this.camYaw -= CHASE_CAMERA.keyYawSpeed * dt;
+      this.camManual = CHASE_CAMERA.keyHoldSeconds;
     }
     const stick = input.stickLook;
     if (stick.x !== 0 || stick.y !== 0) {
-      this.camYaw -= stick.x * 1.8 * dt * this.prefs.sensitivity;
-      this.camPitch = clamp(this.camPitch - stick.y * 1.1 * dt * this.prefs.sensitivity, -0.15, 1.05);
-      this.camManual = 0.4;
+      this.camYaw -= stick.x * CHASE_CAMERA.stickYawSpeed * dt * this.prefs.sensitivity;
+      this.camPitch = clamp(this.camPitch - stick.y * CHASE_CAMERA.stickPitchSpeed * dt * this.prefs.sensitivity,
+        CHASE_CAMERA.minPitch, CHASE_CAMERA.maxPitch);
+      this.camManual = CHASE_CAMERA.stickHoldSeconds;
     }
     if (a.camResetPressed) {
       this.camYaw = p.yaw;
       this.moveYaw = p.yaw;
-      this.camPitch = 0.32;
+      this.camPitch = CHASE_CAMERA.restPitch;
       this.camManual = 0;
     }
     this.camManual = Math.max(0, this.camManual - dt);
@@ -802,12 +810,15 @@ export class Sim {
 
     if (this.camManual <= 0 && !input.looking) {
       const steering = mag > 0.12;
-      const moving = Math.hypot(p.vel.x, p.vel.z) > 0.9 && p.grounded;
+      const moving = Math.hypot(p.vel.x, p.vel.z) > CHASE_CAMERA.movingSpeedThreshold && p.grounded;
       if (moving && !steering) {
         const diff = wrap(p.yaw - this.camYaw);
-        this.camYaw += clamp(diff, -1.2 * dt, 1.2 * dt);
+        this.camYaw += clamp(diff, -CHASE_CAMERA.idleYawSpeed * dt, CHASE_CAMERA.idleYawSpeed * dt);
       }
-      if (!steering) this.camPitch += clamp(0.32 - this.camPitch, -0.45 * dt, 0.45 * dt);
+      if (!steering) {
+        const maxStep = CHASE_CAMERA.idlePitchSpeed * dt;
+        this.camPitch += clamp(CHASE_CAMERA.restPitch - this.camPitch, -maxStep, maxStep);
+      }
     }
 
     p.runPhase += Math.hypot(p.vel.x, p.vel.z) * dt * 2.1;
@@ -841,12 +852,13 @@ export class Sim {
     this.touchCheckpoints();
 
     if (p.pos.y < this.level.killY) {
-      const down = this.damage(2, 0, 0, 0);
+      const down = this.damage(HAZARD_TUNE.fallDamage, 0, 0, 0);
       if (!down) this.respawn();
     }
     if (this.level.lava) {
       const feet = p.pos.y - TUNE.halfY;
-      if (feet < 0.42) this.damage(2, Math.sign(p.pos.x) * 2, 9, 0);
+      const lava = HAZARD_TUNE.lava;
+      if (feet < lava.feetHeight) this.damage(lava.damage, Math.sign(p.pos.x) * lava.knockbackX, lava.knockbackY, 0);
     }
 
     for (const e of this.enemies) {
@@ -922,8 +934,8 @@ export class Sim {
         this.wallReady = false;
         this.wallLatch = this.contactWall;
         if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
-        if (this.level.id === "keep") {
-          const practice = recordWallKick(this.wallPractice, this.contactWall, [13, 14]);
+        if (this.level.wallPracticeSupports) {
+          const practice = recordWallKick(this.wallPractice, this.contactWall, this.level.wallPracticeSupports);
           this.wallPractice = practice.state;
           if (practice.alternatingSuccess) this.showPractice("Wall-kick practice complete");
         }

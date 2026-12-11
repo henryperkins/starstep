@@ -65,6 +65,26 @@ async function installPad(page) {
   });
 }
 
+async function holdPad(page, buttons) {
+  await page.evaluate((pressed) => window.__m2Pad(pressed), buttons);
+  await frames(page);
+}
+
+async function tapPad(page, button) {
+  await holdPad(page, [button]);
+  await holdPad(page, []);
+}
+
+function fullyInView(locator) {
+  return locator.evaluate((element) => new Promise((resolve) => {
+    const observer = new IntersectionObserver(([entry]) => {
+      observer.disconnect();
+      resolve(entry.intersectionRatio >= 0.99);
+    });
+    observer.observe(element);
+  }));
+}
+
 async function checkTargets(page, selector) {
   const result = await page.locator(selector).evaluateAll((elements) => {
     const scoped = elements.filter((element) => element.getClientRects().length > 0);
@@ -105,7 +125,9 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     try {
       const result = await check(page);
       if (mode === "production") {
-        assert.equal(await page.evaluate(() => Boolean(window.__controlsTest?.pose || window.__controlsTest?.project)), false);
+        const exposed = await page.evaluate(() => ["pose", "project", "holdFrame", "landingAnchor"]
+          .filter((name) => typeof window.__controlsTest?.[name] === "function"));
+        assert.deepEqual(exposed, [], "camera fixture hooks are dev-only");
       }
       assert.deepEqual(errors, [], name + ": unexpected browser errors");
       scenarios.push({ name, passed: true, ...result });
@@ -157,6 +179,42 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     assert.deepEqual(state.durableFound, ["keep-roof", "meadow-summit"]);
     assert.equal(state.x, 0);
     assert.equal(state.z, 16);
+  });
+  await run("controller-continue-after-save-recovery", async (page) => {
+    await installPad(page);
+    await page.addInitScript((key) => {
+      localStorage.setItem(key, '{"v":1,"stars":["keep-roof"],"muted":false}');
+      const getItem = Storage.prototype.getItem;
+      window.__m2Readable = false;
+      Storage.prototype.getItem = function (name) {
+        if (this === localStorage && name === key && !window.__m2Readable) {
+          throw new DOMException("M2 test denial", "SecurityError");
+        }
+        return getItem.call(this, name);
+      };
+    }, SAVE);
+    await visit(page);
+    await button(page, "Retry save").waitFor();
+    await frames(page);
+    await tapPad(page, 12); // Up wraps from Play this session to Retry save.
+    assert.equal(await active(page), "Retry save");
+    await tapPad(page, 0);
+    assert.equal(await active(page), "Retry save", "failed retry remains available");
+
+    await page.evaluate(() => { window.__m2Readable = true; });
+    await holdPad(page, [0]);
+    await button(page, "Continue").waitFor();
+    await button(page, "Retry save").waitFor({ state: "hidden" });
+    await frames(page);
+    assert.equal((await snapshot(page)).mode, "title", "held south must not activate Continue");
+    assert.equal(await active(page), "Continue", "the removed Retry save action hands focus back to Continue");
+    await holdPad(page, []);
+    await holdPad(page, [0]);
+    await waitMode(page, "play");
+    await frames(page);
+    const state = await snapshot(page);
+    assert.deepEqual(state.durableFound, ["keep-roof"]);
+    assert.equal(state.grounded, true, "Continue must not become a gameplay jump");
   });
   for (const [kind, raw] of [["corrupt", "not JSON"], ["future", '{"v":7,"test":"unchanged"}']]) {
     await run(`protected-${kind}`, async (page) => {
@@ -233,6 +291,46 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await frames(page);
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Starstep playfield");
   });
+  await run("controller-scrolls-read-only-panels", async (page) => {
+    await installPad(page);
+    await visit(page);
+    await enter(page);
+    await frames(page);
+    await tapPad(page, 9);
+    await dialog(page, "Paused").waitFor();
+    await tapPad(page, 13);
+    assert.equal(await active(page), "Course Journal");
+    await tapPad(page, 0);
+    const journal = dialog(page, "Course Journal");
+    await journal.waitFor();
+    const last = journal.locator('[data-crest-id="ember-reds"]');
+    const first = journal.locator('[data-crest-id="keep-roof"]');
+    assert.equal(await fullyInView(last), false, "Journal must overflow in this viewport");
+    for (let i = 0; i < 12 && !await fullyInView(last); i++) await tapPad(page, 13);
+    assert.equal(await fullyInView(last), true, "D-pad reaches the final Ember objective");
+    assert.equal(await active(page), "Back");
+    assert.equal(await fullyInView(button(journal, "Back")), true, "Back remains visible while reading");
+    await image(page, "controller-journal-final-objective");
+    for (let i = 0; i < 12 && !await fullyInView(first); i++) await tapPad(page, 12);
+    assert.equal(await fullyInView(first), true, "D-pad also scrolls back up");
+    await tapPad(page, 1);
+    await dialog(page, "Paused").waitFor();
+    assert.equal(await active(page), "Course Journal");
+
+    await tapPad(page, 13);
+    await tapPad(page, 13);
+    assert.equal(await active(page), "Controls");
+    await tapPad(page, 0);
+    const controls = dialog(page, "Controls");
+    await controls.waitFor();
+    const finalBinding = controls.getByRole("row", { name: /Reset camera/ });
+    assert.equal(await fullyInView(finalBinding), false, "Controls must overflow in this viewport");
+    for (let i = 0; i < 4 && !await fullyInView(finalBinding); i++) await tapPad(page, 13);
+    assert.equal(await fullyInView(finalBinding), true, "D-pad reaches the last binding");
+    await tapPad(page, 1);
+    await dialog(page, "Paused").waitFor();
+    assert.equal(await active(page), "Controls");
+  }, { viewport: { width: 640, height: 360 } });
   await run("prefs-commit", async (page) => {
     await denyStorage(page);
     await visit(page);
@@ -289,6 +387,41 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await button(page, "Course Journal").click();
     const row = page.locator('[data-crest-id="keep-courtyard"]');
     assert.match(await row.textContent(), /Saved/);
+  });
+  await run("in-play-retry-returns-keyboard-control", async (page) => {
+    await denyStorage(page, { save: true });
+    await visit(page);
+    await enter(page);
+    await walkToCourtyard(page);
+    await button(dialog(page, "The Courtyard Trail"), "Continue exploring").click();
+    await waitMode(page, "play");
+    const retry = button(page, "Retry save");
+    const attempts = () => page.evaluate(() => window.__m2Writes.save);
+    const before = await attempts();
+    await retry.click();
+    assert.equal(await attempts(), before + 1);
+    assert.equal(await retry.isVisible(), true, "the save is still denied");
+
+    const z = (await snapshot(page)).z;
+    await page.keyboard.down("w");
+    try {
+      await page.waitForFunction((start) => window.__controlsTest.snapshot().z < start - 0.35, z, { timeout: 4000 });
+    } finally {
+      await page.keyboard.up("w");
+    }
+
+    await retry.press("Space");
+    await frames(page, 5);
+    assert.equal(await attempts(), before + 2);
+    assert.equal((await snapshot(page)).grounded, true, "Space activates Retry save without jumping");
+    await page.keyboard.down("Space");
+    try {
+      await page.waitForFunction(() => !window.__controlsTest.snapshot().grounded, undefined, { timeout: 4000 });
+    } finally {
+      await page.keyboard.up("Space");
+    }
+    assert.equal(await retry.isVisible(), true);
+    assert.equal(await read(page, SAVE), null);
   });
   await run("pending-reload", async (page) => {
     await denyStorage(page, { save: true });
@@ -384,6 +517,34 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await waitMode(page, "play");
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   if (mode === "dev") {
+    await run("touch-locked-gate-refusal", async (page) => {
+      await visit(page);
+      await enter(page);
+      async function approach(x) {
+        await page.evaluate((gateX) => window.__controlsTest.pose({
+          course: "keep", pos: { x: gateX, y: 0.58, z: -7.8 }, support: 0,
+        }), x);
+      }
+      const live = page.locator("[data-game-announcement]");
+      await approach(0);
+      await page.getByText("Need 1 crest", { exact: true }).waitFor();
+      await button(page, "Enter").tap({ timeout: 4000 });
+      await live.getByText("Ring Isles needs 1 crest", { exact: true }).waitFor({ state: "attached" });
+      assert.equal((await snapshot(page)).course, "keep");
+
+      await page.setViewportSize({ width: 844, height: 390 });
+      await approach(8);
+      await page.getByText("Need 3 crests", { exact: true }).waitFor();
+      await button(page, "Enter").tap({ timeout: 4000 });
+      await live.getByText("Ember Stair needs 3 crests", { exact: true }).waitFor({ state: "attached" });
+      assert.equal((await snapshot(page)).course, "keep");
+
+      await approach(-8);
+      await page.locator(".cue-lane").getByText("Enter Meadow Rise", { exact: false }).waitFor();
+      await button(page, "Enter").tap({ timeout: 4000 });
+      await page.waitForFunction(() => window.__controlsTest.snapshot().course === "meadow");
+    }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
     await run("locked-gate-announcement", async (page) => {
       await visit(page);
       await enter(page);

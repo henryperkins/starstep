@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { CAMERA_LENS } from "@/game/camera-lens";
+import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import type { Mat, Prop } from "@/game/levels";
 import { TUNE, type Sim } from "@/game/sim";
 import {
@@ -1108,12 +1108,12 @@ export class World {
     }
   }
 
-  private cameraFrustum(pad = 0.03): CameraFrustum {
+  private cameraFrustum(): CameraFrustum {
     return {
       fovDeg: this.camera.fov,
       aspect: this.camera.aspect,
       near: this.camera.near,
-      pad,
+      pad: CHASE_CAMERA.nearPlanePad,
     };
   }
 
@@ -1129,22 +1129,22 @@ export class World {
       this.camera.lookAt(this.lastLook);
       return;
     }
-    const look = new THREE.Vector3(p.pos.x, p.pos.y + 0.42, p.pos.z);
+    const look = new THREE.Vector3(p.pos.x, p.pos.y + CHASE_CAMERA.targetOffsetY, p.pos.z);
     this.lastLook.copy(look);
     const fx = -Math.sin(sim.camYaw);
     const fz = -Math.cos(sim.camYaw);
-    const dist = 5.7;
+    const dist = CHASE_CAMERA.distance;
     const horiz = dist * Math.cos(sim.camPitch);
     const vert = dist * Math.sin(sim.camPitch);
     const desired = new THREE.Vector3(look.x - fx * horiz, look.y + vert, look.z - fz * horiz);
     const frustum = this.cameraFrustum();
     const clipped = this.clipCamera(look, desired, frustum);
-    const blocked = clipped.distanceToSquared(desired) > 0.04;
+    const blocked = clipped.distanceToSquared(desired) > CHASE_CAMERA.clipSnapDistanceSquared;
     if (sim.snapCam || blocked) {
       this.camPos.copy(clipped);
       sim.snapCam = false;
     } else {
-      this.camPos.lerp(clipped, 1 - Math.exp(-8 * dt));
+      this.camPos.lerp(clipped, 1 - Math.exp(-CHASE_CAMERA.followResponse * dt));
     }
     const offset = sim.shake > 0.01
       ? { x: (this.random() - 0.5) * sim.shake, y: (this.random() - 0.5) * sim.shake, z: 0 }
@@ -1158,6 +1158,12 @@ export class World {
   private clipCamera(from: THREE.Vector3, to: THREE.Vector3, frustum: CameraFrustum) {
     const p = clipView(from, to, this.camBoxes, frustum);
     return new THREE.Vector3(p.x, p.y, p.z);
+  }
+
+  landingAnchor() {
+    if (!this.blob.visible || this.lastLandingY === null) return null;
+    const { x, y, z } = this.blob.position;
+    return { point: [x, y, z] satisfies [number, number, number], surfaceY: this.lastLandingY };
   }
 
   /** Read-only camera/landing inspection derived directly from Three.js matrices. */

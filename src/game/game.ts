@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { bindGame } from "@/game/bridge";
 import { audioDebug, suspendAudioForBackground } from "@/game/audio";
+import { CHASE_CAMERA } from "@/game/camera-lens";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
 import { Input, LookDrag } from "@/game/input";
 import { captureTick, contentFingerprint, createRecorder, type ReplayCommand } from "@/game/replay-recording";
@@ -48,6 +49,8 @@ export class Game {
   private contextLost = false;
 
   constructor(canvas: HTMLCanvasElement) {
+    // In the browser the title menu owns activation. Headless replays use Sim's title bindings.
+    this.sim.uiCaptured = true;
     const query = new URLSearchParams(window.location.search);
     const qaEnabled = diagEnabled(import.meta.env.DEV, window.location.search);
     const mountStartedAt = qaEnabled ? performance.now() : 0;
@@ -223,8 +226,14 @@ export class Game {
     canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     const controls = controlsSurface(this.sim, this.input, import.meta.env.DEV);
+    let qaFrameHeld = false;
     if (import.meta.env.DEV && qaEnabled) {
-      controls.pose = ({ course, pos, camYaw = 0, camPitch = 0.32, support = -1 }) => {
+      controls.holdFrame = (held) => {
+        qaFrameHeld = held;
+        if (held) recorder?.invalidate("QA frame hold used; this session is not a legal replay");
+      };
+      controls.landingAnchor = () => this.world.landingAnchor();
+      controls.pose = ({ course, pos, camYaw = 0, camPitch = CHASE_CAMERA.restPitch, support = -1 }) => {
         if (this.sim.mode !== "play" || this.sim.pendingConfirm) throw new Error("QA pose requires active play");
         recorder?.invalidate("QA pose used; this session is not a legal replay");
         cancelContext();
@@ -281,6 +290,7 @@ export class Game {
     bindGame({
       start: () => {
         if (this.contextLost || this.sim.mode !== "title") return;
+        this.sim.uiCaptured = false;
         cancelContext();
         this.sim.start();
         recordCommand("start");
@@ -352,6 +362,7 @@ export class Game {
         this.sim.updatePrefs(patch);
       },
       setUiCapture: (on) => {
+        if (this.sim.mode === "title") return;
         if (on === this.sim.uiCaptured) return;
         this.sim.uiCaptured = on;
         cancelContext();
@@ -368,7 +379,7 @@ export class Game {
     let acc = 0;
     const loop = (now: number) => {
       if (this.dead) return;
-      if (this.contextLost || document.visibilityState === "hidden") {
+      if (this.contextLost || qaFrameHeld || document.visibilityState === "hidden") {
         last = now;
         acc = 0;
         this.raf = requestAnimationFrame(loop);

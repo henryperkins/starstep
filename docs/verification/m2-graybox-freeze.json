@@ -1,11 +1,66 @@
 {
-  "version": 1,
+  "version": 2,
   "camera": {
     "fov": 52,
     "near": 0.12,
     "far": 240,
-    "restPitch": 0.32
+    "distance": 5.7,
+    "targetOffsetY": 0.42,
+    "restPitch": 0.32,
+    "minPitch": -0.15,
+    "maxPitch": 1.05,
+    "nearPlanePad": 0.03,
+    "followResponse": 8,
+    "clipSnapDistanceSquared": 0.04,
+    "movingSpeedThreshold": 0.9,
+    "idleYawSpeed": 1.2,
+    "idlePitchSpeed": 0.45,
+    "mouseYawScale": 0.0042,
+    "mousePitchScale": 0.003,
+    "mouseHoldSeconds": 0.85,
+    "keyYawSpeed": 1.55,
+    "keyHoldSeconds": 0.5,
+    "stickYawSpeed": 1.8,
+    "stickPitchSpeed": 1.1,
+    "stickHoldSeconds": 0.4
   },
+  "movement": {
+    "run": 6.5,
+    "accel": 52,
+    "airAccel": 16,
+    "friction": 30,
+    "gRise": 24,
+    "gFall": 40,
+    "jumpV": 9.7,
+    "doubleV": 11.8,
+    "tripleV": 14,
+    "tripleBoost": 2.6,
+    "longV": 7.5,
+    "longSpeed": 12.2,
+    "backV": 13.2,
+    "backSpeed": 4.2,
+    "wallV": 11.4,
+    "wallSpeed": 7.4,
+    "poundV": -26,
+    "diveSpeed": 12.6,
+    "diveV": 3.1,
+    "coyote": 0.1,
+    "buffer": 0.12,
+    "chain": 0.28,
+    "step": 0.55,
+    "halfX": 0.32,
+    "halfY": 0.58
+  },
+  "hazards": {
+    "fallDamage": 2,
+    "lava": {
+      "feetHeight": 0.42,
+      "damage": 2,
+      "knockbackX": 2,
+      "knockbackY": 9
+    }
+  },
+  "checkpointFeetTolerance": 0.08,
   "courses": [
     {
       "id": "keep",
@@ -16,6 +71,16 @@
         "yaw": 0
       },
       "killY": -8,
+      "lava": false,
+      "longJump": {
+        "fromSupport": 11,
+        "toSupport": 12,
+        "retainAfterRecovery": false
+      },
+      "wallPracticeSupports": [
+        13,
+        14
+      ],
       "solids": [
         {
           "index": 0,
@@ -228,6 +293,57 @@
           "move": null
         }
       ],
+      "coins": [
+        {
+          "id": "k1",
+          "x": -4,
+          "y": 1,
+          "z": 12,
+          "red": false
+        },
+        {
+          "id": "k2",
+          "x": 4,
+          "y": 1,
+          "z": 12,
+          "red": false
+        },
+        {
+          "id": "k3",
+          "x": 0,
+          "y": 1.9,
+          "z": 10,
+          "red": false
+        },
+        {
+          "id": "k4",
+          "x": 6,
+          "y": 1,
+          "z": 4,
+          "red": false
+        },
+        {
+          "id": "k5",
+          "x": -6,
+          "y": 1,
+          "z": 3,
+          "red": false
+        },
+        {
+          "id": "k6",
+          "x": -16,
+          "y": 2.5,
+          "z": -5.5,
+          "red": false
+        },
+        {
+          "id": "k7",
+          "x": -15.1,
+          "y": 4.1,
+          "z": -7.5,
+          "red": false
+        }
+      ],
       "stars": [
         {
           "id": "keep-roof",
@@ -235,6 +351,7 @@
           "y": 5.7,
           "z": -11,
           "reds": null,
+          "requiresMastery": false,
           "requiredSupportIndex": null
         },
         {
@@ -243,6 +360,7 @@
           "y": 1.5,
           "z": 14.5,
           "reds": null,
+          "requiresMastery": false,
           "requiredSupportIndex": null
         },
         {
@@ -251,9 +369,11 @@
           "y": 3.55,
           "z": 10.6,
           "reds": null,
+          "requiresMastery": false,
           "requiredSupportIndex": null
         }
       ],
+      "enemies": [],
       "doors": [
         {
           "course": "meadow",
@@ -338,6 +458,44 @@
           "y": 0.02,
           "z": 4.1
         }
+      ],
+      "landmarks": [
+        {
+          "k": "arch",
+          "x": -8,
+          "y": 0,
+          "z": -9.2
+        },
+        {
+          "k": "arch",
+          "x": 0,
+          "y": 0,
+          "z": -9.2
+        },
+        {
+          "k": "arch",
+          "x": 8,
+          "y": 0,
+          "z": -9.2
+        },
+        {
+          "k": "fountain",
+          "x": 0,
+          "y": 1,
+          "z": 10
+        },
+        {
+          "k": "tower",
+          "x": 16.2,
+          "y": 0,
+          "z": -8
+        },
+        {
+          "k": "post",
+          "x": -12.2,
+          "y": 4.15,
+          "z": -11
+        }
       ]
     },
     {
@@ -349,6 +507,13 @@
         "yaw": 0
       },
       "killY": -10,
+      "lava": false,
+      "longJump": {
+        "fromSupport": 19,
+        "toSupport": 20,
+        "retainAfterRecovery": true
+      },
+      "wallPracticeSupports": null,
       "solids": [
         {
           "index": 0,
@@ -645,6 +810,141 @@
           "move": null
         }
       ],
+      "coins": [
+        {
+          "id": "m1",
+          "x": 0,
+          "y": 1,
+          "z": 16,
+          "red": false
+        },
+        {
+          "id": "m2",
+          "x": 0,
+          "y": 1,
+          "z": 13,
+          "red": false
+        },
+        {
+          "id": "m3",
+          "x": 1.5,
+          "y": 1,
+          "z": 10,
+          "red": false
+        },
+        {
+          "id": "m4",
+          "x": -1.5,
+          "y": 1,
+          "z": 7,
+          "red": false
+        },
+        {
+          "id": "m5",
+          "x": 0,
+          "y": 1,
+          "z": 4,
+          "red": false
+        },
+        {
+          "id": "m6",
+          "x": 0,
+          "y": 1.9,
+          "z": -1,
+          "red": false
+        },
+        {
+          "id": "m7",
+          "x": 0,
+          "y": 3,
+          "z": -8,
+          "red": false
+        },
+        {
+          "id": "m8",
+          "x": 0,
+          "y": 4.3,
+          "z": -15,
+          "red": false
+        },
+        {
+          "id": "m9",
+          "x": 6,
+          "y": 1,
+          "z": 12,
+          "red": false
+        },
+        {
+          "id": "m10",
+          "x": 10,
+          "y": 1,
+          "z": -6,
+          "red": false
+        },
+        {
+          "id": "m11",
+          "x": 11,
+          "y": 1.4,
+          "z": -17,
+          "red": false
+        },
+        {
+          "id": "mr1",
+          "x": -8,
+          "y": 2.15,
+          "z": 14,
+          "red": true
+        },
+        {
+          "id": "mr2",
+          "x": -9.3,
+          "y": 3.05,
+          "z": 11.3,
+          "red": true
+        },
+        {
+          "id": "mr3",
+          "x": -8.5,
+          "y": 3.85,
+          "z": 8.5,
+          "red": true
+        },
+        {
+          "id": "mr4",
+          "x": -6.4,
+          "y": 4.55,
+          "z": 5.8,
+          "red": true
+        },
+        {
+          "id": "mr5",
+          "x": -4,
+          "y": 5.2,
+          "z": 3.2,
+          "red": true
+        },
+        {
+          "id": "mr6",
+          "x": -1.5,
+          "y": 5.7,
+          "z": 0.6,
+          "red": true
+        },
+        {
+          "id": "mr7",
+          "x": 1.5,
+          "y": 5,
+          "z": -2.2,
+          "red": true
+        },
+        {
+          "id": "mr8",
+          "x": 4.6,
+          "y": 2.9,
+          "z": 8,
+          "red": true
+        }
+      ],
       "stars": [
         {
           "id": "meadow-summit",
@@ -652,6 +952,7 @@
           "y": 5.1,
           "z": -17.2,
           "reds": null,
+          "requiresMastery": false,
           "requiredSupportIndex": null
         },
         {
@@ -660,6 +961,7 @@
           "y": 1.9,
           "z": -19,
           "reds": null,
+          "requiresMastery": false,
           "requiredSupportIndex": null
         },
         {
@@ -668,6 +970,7 @@
           "y": 2.3,
           "z": 16.2,
           "reds": 8,
+          "requiresMastery": false,
           "requiredSupportIndex": null
         },
         {
@@ -676,7 +979,46 @@
           "y": 3.55,
           "z": 6.4,
           "reds": null,
+          "requiresMastery": true,
           "requiredSupportIndex": 20
+        }
+      ],
+      "enemies": [
+        {
+          "id": "me1",
+          "x": 3.2,
+          "z": 9,
+          "yTop": 0,
+          "range": 2.4,
+          "speed": 1.05,
+          "axis": "x"
+        },
+        {
+          "id": "me2",
+          "x": -4,
+          "z": 4,
+          "yTop": 0,
+          "range": 2.1,
+          "speed": 0.9,
+          "axis": "x"
+        },
+        {
+          "id": "me3",
+          "x": 1.5,
+          "z": -1.2,
+          "yTop": 1.05,
+          "range": 2,
+          "speed": 1.15,
+          "axis": "x"
+        },
+        {
+          "id": "me4",
+          "x": -6,
+          "z": 14,
+          "yTop": 0,
+          "range": 1.8,
+          "speed": 1.25,
+          "axis": "z"
         }
       ],
       "doors": [],
@@ -780,6 +1122,14 @@
           "y": 2.265,
           "z": 3.6
         }
+      ],
+      "landmarks": [
+        {
+          "k": "post",
+          "x": 0,
+          "y": 0,
+          "z": 16.2
+        }
       ]
     },
     {
@@ -791,6 +1141,9 @@
         "yaw": 0
       },
       "killY": -12,
+      "lava": false,
+      "longJump": null,
+      "wallPracticeSupports": null,
       "solids": [
         {
           "index": 0,
@@ -909,6 +1262,106 @@
           "move": null
         }
       ],
+      "coins": [
+        {
+          "id": "c1",
+          "x": 0,
+          "y": 1.1,
+          "z": 1,
+          "red": false
+        },
+        {
+          "id": "c2",
+          "x": 0,
+          "y": 1.1,
+          "z": -3.2,
+          "red": false
+        },
+        {
+          "id": "c3",
+          "x": 0,
+          "y": 1.5,
+          "z": -10,
+          "red": false
+        },
+        {
+          "id": "c4",
+          "x": 0,
+          "y": 2.1,
+          "z": -19.5,
+          "red": false
+        },
+        {
+          "id": "c5",
+          "x": 0,
+          "y": 2.7,
+          "z": -30,
+          "red": false
+        },
+        {
+          "id": "c6",
+          "x": 0,
+          "y": 3.5,
+          "z": -43,
+          "red": false
+        },
+        {
+          "id": "cr1",
+          "x": 0,
+          "y": 1.7,
+          "z": 0,
+          "red": true
+        },
+        {
+          "id": "cr2",
+          "x": 0,
+          "y": 2.1,
+          "z": -12,
+          "red": true
+        },
+        {
+          "id": "cr3",
+          "x": 0,
+          "y": 2.7,
+          "z": -21.5,
+          "red": true
+        },
+        {
+          "id": "cr4",
+          "x": -6,
+          "y": 2.5,
+          "z": -27,
+          "red": true
+        },
+        {
+          "id": "cr5",
+          "x": -6,
+          "y": 2.9,
+          "z": -32,
+          "red": true
+        },
+        {
+          "id": "cr6",
+          "x": 0,
+          "y": 3.3,
+          "z": -32,
+          "red": true
+        },
+        {
+          "id": "cr7",
+          "x": 0,
+          "y": 3.5,
+          "z": -45,
+          "red": true
+        },
+        {
+          "id": "cr8",
+          "x": 2.4,
+          "y": 3.7,
+          "z": -44,
+          "red": true
+        }
+      ],
       "stars": [
         {
           "id": "clouds-far",
@@ -916,6 +1369,7 @@
           "y": 4.1,
           "z": -45.4,
           "reds": null,
+          "requiresMastery": false,
           "requiredSupportIndex": null
         },
         {
@@ -924,7 +1378,28 @@
           "y": 2.15,
           "z": 3.2,
           "reds": 8,
+          "requiresMastery": false,
           "requiredSupportIndex": null
+        }
+      ],
+      "enemies": [
+        {
+          "id": "ce1",
+          "x": 0,
+          "z": 0.4,
+          "yTop": 0,
+          "range": 2,
+          "speed": 1,
+          "axis": "x"
+        },
+        {
+          "id": "ce2",
+          "x": 0,
+          "z": -12,
+          "yTop": 0.4,
+          "range": 1.4,
+          "speed": 1.2,
+          "axis": "x"
         }
       ],
       "doors": [],
@@ -961,7 +1436,63 @@
           "r": 1.4
         }
       ],
-      "markers": []
+      "markers": [],
+      "landmarks": [
+        {
+          "k": "halo",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "k": "halo",
+          "x": 0,
+          "y": 0.4,
+          "z": -12
+        },
+        {
+          "k": "halo",
+          "x": 0,
+          "y": 1,
+          "z": -21.5
+        },
+        {
+          "k": "halo",
+          "x": 0,
+          "y": 1.6,
+          "z": -32
+        },
+        {
+          "k": "halo",
+          "x": -6,
+          "y": 0.8,
+          "z": -27
+        },
+        {
+          "k": "halo",
+          "x": -6,
+          "y": 1.2,
+          "z": -32
+        },
+        {
+          "k": "halo",
+          "x": 0,
+          "y": 2.4,
+          "z": -45
+        },
+        {
+          "k": "post",
+          "x": -2.9,
+          "y": 2.4,
+          "z": -45
+        },
+        {
+          "k": "post",
+          "x": 2.9,
+          "y": 2.4,
+          "z": -45
+        }
+      ]
     },
     {
       "id": "ember",
@@ -972,6 +1503,9 @@
         "yaw": 0
       },
       "killY": -8,
+      "lava": true,
+      "longJump": null,
+      "wallPracticeSupports": null,
       "solids": [
         {
           "index": 0,
@@ -1128,6 +1662,99 @@
           "move": null
         }
       ],
+      "coins": [
+        {
+          "id": "e1",
+          "x": 0,
+          "y": 2.9,
+          "z": -2,
+          "red": false
+        },
+        {
+          "id": "e2",
+          "x": 0,
+          "y": 3,
+          "z": -10,
+          "red": false
+        },
+        {
+          "id": "e3",
+          "x": 2.2,
+          "y": 3.4,
+          "z": -17.5,
+          "red": false
+        },
+        {
+          "id": "e4",
+          "x": -0.5,
+          "y": 3.9,
+          "z": -25,
+          "red": false
+        },
+        {
+          "id": "e5",
+          "x": 0,
+          "y": 4.1,
+          "z": -31,
+          "red": false
+        },
+        {
+          "id": "er1",
+          "x": 0,
+          "y": 3.2,
+          "z": 1.2,
+          "red": true
+        },
+        {
+          "id": "er2",
+          "x": 0,
+          "y": 3.3,
+          "z": -10,
+          "red": true
+        },
+        {
+          "id": "er3",
+          "x": 5,
+          "y": 3.6,
+          "z": -10,
+          "red": true
+        },
+        {
+          "id": "er4",
+          "x": 2.2,
+          "y": 3.7,
+          "z": -17.5,
+          "red": true
+        },
+        {
+          "id": "er5",
+          "x": -5,
+          "y": 4,
+          "z": -17.5,
+          "red": true
+        },
+        {
+          "id": "er6",
+          "x": -0.5,
+          "y": 4.2,
+          "z": -25,
+          "red": true
+        },
+        {
+          "id": "er7",
+          "x": 4.5,
+          "y": 4.6,
+          "z": -25,
+          "red": true
+        },
+        {
+          "id": "er8",
+          "x": 0,
+          "y": 4.5,
+          "z": -32.4,
+          "red": true
+        }
+      ],
       "stars": [
         {
           "id": "ember-vault",
@@ -1135,6 +1762,7 @@
           "y": 7.15,
           "z": -34.2,
           "reds": null,
+          "requiresMastery": false,
           "requiredSupportIndex": null
         },
         {
@@ -1143,7 +1771,28 @@
           "y": 4,
           "z": 2.4,
           "reds": 8,
+          "requiresMastery": false,
           "requiredSupportIndex": null
+        }
+      ],
+      "enemies": [
+        {
+          "id": "ee1",
+          "x": 0,
+          "z": -0.6,
+          "yTop": 2,
+          "range": 1.6,
+          "speed": 1.1,
+          "axis": "x"
+        },
+        {
+          "id": "ee2",
+          "x": 0,
+          "z": -32,
+          "yTop": 3.2,
+          "range": 1.3,
+          "speed": 1,
+          "axis": "x"
         }
       ],
       "doors": [],
@@ -1168,7 +1817,15 @@
           "r": 3
         }
       ],
-      "markers": []
+      "markers": [],
+      "landmarks": [
+        {
+          "k": "post",
+          "x": 0,
+          "y": 2,
+          "z": 2.4
+        }
+      ]
     }
   ],
   "restoration": {
@@ -1205,72 +1862,259 @@
     {
       "name": "alphaRoute",
       "ticks": 1534,
-      "digest": "83bd6ec6"
+      "digest": "83bd6ec6",
+      "manifestVersion": 1,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "found": [
+          "meadow-secret",
+          "meadow-summit"
+        ],
+        "mode": "play",
+        "course": "keep",
+        "saveWarning": null
+      }
     },
     {
       "name": "roofRoute",
       "ticks": 2012,
-      "digest": "7a729468"
+      "digest": "7a729468",
+      "manifestVersion": 1,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "found": [
+          "keep-roof",
+          "meadow-secret",
+          "meadow-summit"
+        ],
+        "course": "keep",
+        "mode": "play",
+        "saveWarning": null
+      }
     },
     {
       "name": "meadowRoute",
       "ticks": 2753,
-      "digest": "490f15d1"
+      "digest": "490f15d1",
+      "manifestVersion": 1,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "found": [
+          "keep-roof",
+          "meadow-reds",
+          "meadow-secret",
+          "meadow-summit"
+        ],
+        "course": "keep",
+        "mode": "play",
+        "saveWarning": null
+      }
     },
     {
       "name": "ringRoute",
       "ticks": 4271,
-      "digest": "6223c021"
+      "digest": "6223c021",
+      "manifestVersion": 1,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "found": [
+          "clouds-far",
+          "clouds-reds",
+          "keep-roof",
+          "meadow-reds",
+          "meadow-secret",
+          "meadow-summit"
+        ],
+        "course": "keep",
+        "mode": "play",
+        "saveWarning": null
+      }
     },
     {
       "name": "emberRoute",
       "ticks": 5460,
-      "digest": "481ef38f"
+      "digest": "481ef38f",
+      "manifestVersion": 1,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "found": [
+          "clouds-far",
+          "clouds-reds",
+          "ember-reds",
+          "ember-vault",
+          "keep-roof",
+          "meadow-reds",
+          "meadow-secret",
+          "meadow-summit"
+        ],
+        "course": "keep",
+        "mode": "play",
+        "saveWarning": null
+      }
     },
     {
       "name": "m2Campaign",
       "ticks": 6508,
-      "digest": "32f1765d"
+      "digest": "32f1765d",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "course": "keep",
+        "mode": "play",
+        "found": [
+          "clouds-far",
+          "clouds-reds",
+          "ember-reds",
+          "ember-vault",
+          "keep-courtyard",
+          "keep-lookout",
+          "keep-roof",
+          "meadow-mastery",
+          "meadow-reds",
+          "meadow-secret",
+          "meadow-summit"
+        ],
+        "saveWarning": null
+      }
     },
     {
       "name": "m2Courtyard",
       "ticks": 142,
-      "digest": "17b331db"
+      "digest": "17b331db",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "course": "keep",
+        "mode": "crest",
+        "found": [
+          "keep-courtyard"
+        ]
+      }
     },
     {
       "name": "m2Entry",
       "ticks": 259,
-      "digest": "5262815b"
+      "digest": "5262815b",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "course": "meadow",
+        "mode": "play",
+        "found": []
+      }
     },
     {
       "name": "m2LegacyCampaign",
       "ticks": 5460,
-      "digest": "8f24f9a9"
+      "digest": "8f24f9a9",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "found": [
+          "clouds-far",
+          "clouds-reds",
+          "ember-reds",
+          "ember-vault",
+          "keep-roof",
+          "meadow-reds",
+          "meadow-secret",
+          "meadow-summit"
+        ],
+        "course": "keep",
+        "mode": "play",
+        "saveWarning": null
+      }
     },
     {
       "name": "m2LongPractice",
       "ticks": 383,
-      "digest": "10464b32"
+      "digest": "10464b32",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "course": "keep",
+        "mode": "play",
+        "found": [],
+        "health": 8
+      }
     },
     {
       "name": "m2Lookout",
       "ticks": 299,
-      "digest": "e98d7476"
+      "digest": "e98d7476",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "course": "keep",
+        "mode": "crest",
+        "found": [
+          "keep-lookout"
+        ]
+      }
     },
     {
       "name": "m2SummitPortal",
       "ticks": 646,
-      "digest": "caf52f4e"
+      "digest": "caf52f4e",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "course": "keep",
+        "mode": "play",
+        "x": 0,
+        "y": 2.1,
+        "z": 16,
+        "found": [
+          "meadow-summit"
+        ],
+        "saveWarning": null,
+        "checkpointRank": 0
+      }
     },
     {
       "name": "m2TimberTrail",
       "ticks": 608,
-      "digest": "c26955d5"
+      "digest": "c26955d5",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "course": "meadow",
+        "mode": "crest",
+        "masteryQualified": true,
+        "support": 20,
+        "found": [
+          "meadow-mastery"
+        ],
+        "saveWarning": null
+      }
     },
     {
       "name": "m2WallPractice",
       "ticks": 385,
-      "digest": "eb8eb6a8"
+      "digest": "eb8eb6a8",
+      "manifestVersion": 2,
+      "seed": null,
+      "startSave": null,
+      "expected": {
+        "course": "keep",
+        "mode": "play",
+        "found": [],
+        "wall": 14,
+        "action": "wall"
+      }
     }
   ]
 }

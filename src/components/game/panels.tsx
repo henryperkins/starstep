@@ -17,7 +17,7 @@ const actionNames: Record<BindingAction, string> = {
 export function ControlsPanel() {
   return (
     <div className="mt-3 space-y-3 text-sm">
-      <p>Move and look with the controls for your device. In menus, use the controller's south button to select and east button to go back.</p>
+      <p>In menus, use the D-pad to move or scroll, the south button to select and the east button to go back.</p>
       <dl className="space-y-1">
         {devices.map((device, i) => (
           <div key={device}>

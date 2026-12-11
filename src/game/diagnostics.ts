@@ -37,6 +37,8 @@ export type ControlsProbe = {
     camYaw?: number; camPitch?: number; support?: number;
   }) => Snapshot;
   project?: (point: [number, number, number]) => { x: number; y: number; visible: boolean };
+  holdFrame?: (held: boolean) => void;
+  landingAnchor?: () => { point: [number, number, number]; surfaceY: number } | null;
 };
 
 export type FrameSummary = { n: number; p50: number; p95: number; max: number };

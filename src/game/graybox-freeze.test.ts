@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { freezeManifest, REST_PITCH } from "@/game/graybox-freeze";
+import { isDeepStrictEqual } from "node:util";
+import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
+import { freezeManifest } from "@/game/graybox-freeze";
+import { LEVELS } from "@/game/levels";
+import { m2Courtyard } from "@/game/m2-routes";
 import { courseFixture } from "@/game/m2-test-fixture";
+import { HAZARD_TUNE, TUNE } from "@/game/sim";
 
 const FREEZE = new URL("../../docs/verification/m2-graybox-freeze.json", import.meta.url);
 
@@ -16,9 +21,9 @@ test("the committed freeze matches the live graybox", () => {
 test("rest pitch is the Sim's spawn pitch", (t) => {
   const f = courseFixture("keep");
   t.after(() => f.input.dispose());
-  assert.equal(f.sim.camPitch, REST_PITCH);
+  assert.equal(f.sim.camPitch, CHASE_CAMERA.restPitch);
   f.sim.load("meadow", false);
-  assert.equal(f.sim.camPitch, REST_PITCH);
+  assert.equal(f.sim.camPitch, CHASE_CAMERA.restPitch);
 });
 
 test("the freeze covers every course, crest and legal route", () => {
@@ -29,4 +34,100 @@ test("the freeze covers every course, crest and legal route", () => {
   const names = freeze.legalReplays.map(({ name }) => name);
   for (const name of ["alphaRoute", "emberRoute", "m2Campaign", "m2LegacyCampaign"]) assert.ok(names.includes(name), name);
   assert.equal(freeze.legalReplays.find(({ name }) => name === "emberRoute")?.ticks, 5460);
+});
+
+function assertMutation<T, K extends keyof T>(subject: T, key: K, value: T[K], protectedField = true) {
+  const baseline = freezeManifest();
+  const original = subject[key];
+  try {
+    subject[key] = value;
+    assert.equal(isDeepStrictEqual(freezeManifest(), baseline), !protectedField, String(key));
+  } finally {
+    subject[key] = original;
+  }
+}
+
+test("the freeze detects a moved ordinary coin", () => {
+  const coin = LEVELS.meadow.coins[0];
+  assertMutation(coin, "x", coin.x + 0.25);
+});
+
+test("the freeze detects a moved red coin", () => {
+  const coin = LEVELS.ember.coins.find(({ red }) => red)!;
+  assertMutation(coin, "y", coin.y + 0.25);
+});
+
+test("the freeze detects an enemy patrol range change", () => {
+  const enemy = LEVELS.meadow.enemies[0];
+  assertMutation(enemy, "range", enemy.range + 0.25);
+});
+
+test("the freeze detects removal of the Timber Trail mastery requirement", () => {
+  const crest = LEVELS.meadow.stars.find(({ id }) => id === "meadow-mastery")!;
+  assertMutation(crest, "requiresMastery", false);
+});
+
+test("the freeze detects a changed mastery landing support", () => {
+  const mastery = LEVELS.meadow.longJump!;
+  assertMutation(mastery, "toSupport", mastery.toSupport - 1);
+});
+
+test("the freeze detects disabled Ember lava", () => {
+  assertMutation(LEVELS.ember, "lava", false);
+});
+
+test("the freeze detects a change to lava damage height", () => {
+  assertMutation(HAZARD_TUNE.lava, "feetHeight", HAZARD_TUNE.lava.feetHeight + 0.25);
+});
+
+test("the freeze detects movement tuning changes", () => {
+  assertMutation(TUNE, "longSpeed", TUNE.longSpeed + 0.25);
+});
+
+test("the freeze detects a change to the camera lens", () => {
+  const lens: { fov: number } = CAMERA_LENS;
+  assertMutation(lens, "fov", lens.fov + 1);
+});
+
+test("the freeze detects a different chase distance", () => {
+  assertMutation(CHASE_CAMERA, "distance", CHASE_CAMERA.distance + 0.25);
+});
+
+test("the freeze detects a shifted camera target", () => {
+  assertMutation(CHASE_CAMERA, "targetOffsetY", CHASE_CAMERA.targetOffsetY + 0.25);
+});
+
+test("the freeze detects moved platform edges", () => {
+  const platform = LEVELS.meadow.solids[0];
+  assertMutation(platform.max, 1, platform.max[1] + 0.25);
+});
+
+test("the freeze detects a moved practice marker", () => {
+  const stripe = LEVELS.meadow.props.find((prop) => prop.k === "marker")!;
+  assertMutation(stripe, "z", stripe.z + 0.25);
+});
+
+test("the freeze detects a moved route landmark", () => {
+  const fountain = LEVELS.keep.props.find((prop) => prop.k === "fountain")!;
+  assertMutation(fountain, "x", fountain.x + 0.25);
+});
+
+test("the freeze detects a changed replay expectation", () => {
+  assertMutation(m2Courtyard.expected, "found", ["keep-roof"]);
+});
+
+test("the freeze detects a changed replay input", () => {
+  assertMutation(m2Courtyard.tickInputs[0], "keys", ["KeyG"]);
+});
+
+test("the freeze detects a changed replay starting save", () => {
+  assertMutation(m2Courtyard, "startSave", { v: 1, stars: ["keep-roof"], muted: false });
+});
+
+test("the freeze permits material and decorative geometry changes", () => {
+  const arch = LEVELS.keep.props.find((prop) => prop.k === "arch")!;
+  const tree = LEVELS.keep.props.find((prop) => prop.k === "tree")!;
+  assertMutation(LEVELS.keep.solids[0], "mat", "wood", false);
+  assertMutation(arch, "tint", "#f6cd6f", false);
+  assertMutation(tree, "x", tree.x + 2, false);
 });

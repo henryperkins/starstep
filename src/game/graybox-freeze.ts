@@ -1,37 +1,44 @@
 import { alphaRoute } from "@/game/alpha-route";
-import { CAMERA_LENS } from "@/game/camera-lens";
+import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { M2_CREST_MANIFEST, RESTORE_FACADE } from "@/game/catalog";
-import type { Replay, ReplayV2 } from "@/game/diagnostics";
+import { CHECKPOINT_FEET_TOLERANCE } from "@/game/course-rules";
+import type { Replay } from "@/game/diagnostics";
 import { emberRoute } from "@/game/ember-route";
-import { COURSE_ORDER, LEVELS, type Prop } from "@/game/levels";
+import { COURSE_ORDER, LEVELS, type Level, type Prop } from "@/game/levels";
 import * as m2Routes from "@/game/m2-routes";
 import { meadowRoute } from "@/game/meadow-route";
 import { replayDigest } from "@/game/replay-recording";
 import { ringRoute } from "@/game/ring-route";
 import { roofRoute } from "@/game/roof-route";
-
-/** The Sim's spawn pitch (`placeAt`). The Stage 7 rest-pitch reference must match it. */
-export const REST_PITCH = 0.32;
+import { HAZARD_TUNE, TUNE } from "@/game/sim";
 
 type Vec3 = [number, number, number];
+type LandmarkKind = "arch" | "fountain" | "tower" | "post" | "halo";
+type FrozenCourse = Pick<Level, "spawn" | "killY" | "lava" | "enemies" | "doors" | "checkpoints"> & {
+  id: Level["id"];
+  longJump: NonNullable<Level["longJump"]> | null;
+  wallPracticeSupports: NonNullable<Level["wallPracticeSupports"]> | null;
+  solids: { index: number; min: Vec3; max: Vec3; move: NonNullable<Level["solids"][number]["move"]> | null }[];
+  coins: { id: string; x: number; y: number; z: number; red: boolean }[];
+  stars: { id: string; x: number; y: number; z: number; reds: number | null; requiresMastery: boolean; requiredSupportIndex: number | null }[];
+  returnPortal: NonNullable<Level["returnPortal"]> | null;
+  cues: { id: string; x: number; z: number; r: number }[];
+  markers: Extract<Prop, { k: "marker" }>[];
+  landmarks: { k: LandmarkKind; x: number; y: number; z: number }[];
+};
+
 export type GrayboxFreeze = {
-  version: 1;
-  camera: { fov: number; near: number; far: number; restPitch: number };
-  courses: {
-    id: string;
-    spawn: { x: number; y: number; z: number; yaw: number };
-    killY: number;
-    solids: { index: number; min: Vec3; max: Vec3; move: { axis: string; amp: number; period: number; phase?: number } | null }[];
-    stars: { id: string; x: number; y: number; z: number; reds: number | null; requiredSupportIndex: number | null }[];
-    doors: { course: string; x: number; y: number; z: number; need: number; label: string }[];
-    checkpoints: { id: string; rank: number; supportIndex: number; x: number; y: number; z: number; yaw: number; r: number }[];
-    returnPortal: unknown;
-    cues: { id: string; x: number; z: number; r: number }[];
-    markers: Extract<Prop, { k: "marker" }>[];
-  }[];
+  version: 2;
+  camera: typeof CAMERA_LENS & typeof CHASE_CAMERA;
+  movement: typeof TUNE;
+  hazards: typeof HAZARD_TUNE;
+  checkpointFeetTolerance: number;
+  courses: FrozenCourse[];
   restoration: typeof RESTORE_FACADE;
   crestManifest: string[];
-  legalReplays: { name: string; ticks: number; digest: string }[];
+  legalReplays: (Pick<Replay, "manifestVersion" | "startSave" | "expected"> & {
+    name: string; ticks: number; digest: string; seed: number | null;
+  })[];
 };
 
 const legacyRoutes: [string, Replay][] = [
@@ -41,30 +48,43 @@ const legacyRoutes: [string, Replay][] = [
 
 /** Ordered geometry, anchors, camera and legal-route identity for the Stage 6 graybox freeze. */
 export function freezeManifest(): GrayboxFreeze {
-  const m2 = Object.entries(m2Routes as Record<string, ReplayV2>);
-  const manifest = {
-    version: 1,
-    camera: { ...CAMERA_LENS, restPitch: REST_PITCH },
+  const manifest: GrayboxFreeze = {
+    version: 2,
+    camera: { ...CAMERA_LENS, ...CHASE_CAMERA },
+    movement: TUNE,
+    hazards: HAZARD_TUNE,
+    checkpointFeetTolerance: CHECKPOINT_FEET_TOLERANCE,
     courses: COURSE_ORDER.map((id) => {
       const level = LEVELS[id];
       return {
         id,
         spawn: level.spawn,
         killY: level.killY,
+        lava: level.lava,
+        longJump: level.longJump ?? null,
+        wallPracticeSupports: level.wallPracticeSupports ?? null,
         solids: level.solids.map(({ min, max, move }, index) => ({ index, min, max, move: move ?? null })),
-        stars: level.stars.map(({ id: star, x, y, z, reds, requiredSupportIndex }) =>
-          ({ id: star, x, y, z, reds: reds ?? null, requiredSupportIndex: requiredSupportIndex ?? null })),
+        coins: level.coins.map(({ id, x, y, z, red }) => ({ id, x, y, z, red: red ?? false })),
+        stars: level.stars.map(({ id, x, y, z, reds, requiresMastery, requiredSupportIndex }) =>
+          ({ id, x, y, z, reds: reds ?? null, requiresMastery: requiresMastery ?? false, requiredSupportIndex: requiredSupportIndex ?? null })),
+        enemies: level.enemies,
         doors: level.doors,
         checkpoints: level.checkpoints,
         returnPortal: level.returnPortal ?? null,
         cues: (level.cues ?? []).map(({ id: cue, x, z, r }) => ({ id: cue, x, z, r })),
-        markers: level.props.filter((prop): prop is Extract<Prop, { k: "marker" }> => prop.k === "marker"),
+        markers: level.props.filter((prop) => prop.k === "marker")
+          .map(({ k, kind, x, y, z }) => ({ k, kind, x, y, z })),
+        landmarks: level.props
+          .filter((prop) => prop.k === "arch" || prop.k === "fountain" || prop.k === "tower" || prop.k === "post" || prop.k === "halo")
+          .map(({ k, x, y, z }) => ({ k, x, y, z })),
       };
     }),
     restoration: RESTORE_FACADE,
     crestManifest: [...M2_CREST_MANIFEST],
-    legalReplays: [...legacyRoutes, ...m2].map(([name, route]) =>
-      ({ name, ticks: route.tickInputs.length, digest: replayDigest(route.tickInputs) })),
+    legalReplays: [...legacyRoutes, ...Object.entries(m2Routes)].map(([name, route]) => ({
+      name, ticks: route.tickInputs.length, digest: replayDigest(route.tickInputs),
+      manifestVersion: route.manifestVersion, seed: route.seed ?? null, startSave: route.startSave, expected: route.expected,
+    })),
   };
   // Normalize to the exact JSON shape that is committed and compared.
   return JSON.parse(JSON.stringify(manifest)) as GrayboxFreeze;

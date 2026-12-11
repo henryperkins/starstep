@@ -1,10 +1,10 @@
 import { Coins, Pause, Star } from "lucide-react";
-import { requestPause, requestRetryBoot, requestRetrySave } from "@/game/bridge";
+import { requestPause, requestRetryBoot } from "@/game/bridge";
 import { contextCue, crestTally, redTracker } from "@/game/hud-model";
 import { HEALTH_MAX } from "@/game/sim";
 import type { Hud } from "@/game/store";
 
-export function HudBar({ hud }: { hud: Hud }) {
+export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void }) {
   const crest = crestTally(hud.found, hud.durableFound);
   const reds = redTracker(hud);
   const playing = hud.mode === "play" && !hud.pendingConfirm;
@@ -39,7 +39,7 @@ export function HudBar({ hud }: { hud: Hud }) {
       {playing && hud.saveWarning && (
         <div data-hud-surface className="pointer-events-auto mt-2 ml-auto flex w-fit max-w-full items-center gap-2 rounded-2xl border border-keep-ink bg-keep-paper p-2 text-xs text-keep-ink shadow-sm">
           <p className="max-w-48 px-1">{hud.saveWarning}</p>
-          <button type="button" className="min-h-11 min-w-11 shrink-0 rounded-xl bg-keep-coral-deep px-3 font-semibold text-keep-paper" onClick={requestRetrySave}>
+          <button type="button" className="min-h-11 min-w-11 shrink-0 rounded-xl bg-keep-coral-deep px-3 font-semibold text-keep-paper" onClick={onRetrySave}>
             Retry save
           </button>
         </div>

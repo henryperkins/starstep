@@ -1,4 +1,4 @@
-import type { RankedCheckpointDef } from "@/game/course-rules";
+import type { LongJumpState, RankedCheckpointDef } from "@/game/course-rules";
 import type { LessonId } from "@/game/lessons";
 
 export type CourseId = "keep" | "meadow" | "clouds" | "ember";
@@ -75,6 +75,8 @@ export type Level = {
   spawn: Spawn;
   killY: number;
   lava: boolean;
+  longJump?: Omit<LongJumpState, "status">;
+  wallPracticeSupports?: readonly [number, number];
   solids: Solid[];
   coins: CoinDef[];
   stars: StarDef[];
@@ -116,6 +118,8 @@ const keep: Level = {
   spawn: { x: 0, y: 2.1, z: 16, yaw: 0 },
   killY: -8,
   lava: false,
+  longJump: { fromSupport: 11, toSupport: 12, retainAfterRecovery: false },
+  wallPracticeSupports: [13, 14],
   solids: [
     plat(0, 0, 2, 48, 42, 4, "grass"),
     plat(0, 8, -16, 26, 8, 8, "stone"),
@@ -192,6 +196,7 @@ const meadow: Level = {
   spawn: { x: 0, y: 2.2, z: 18, yaw: 0 },
   killY: -10,
   lava: false,
+  longJump: { fromSupport: 19, toSupport: 20, retainAfterRecovery: true },
   solids: [
     plat(0, 0, 8, 24, 26, 4, "grass"),
     plat(0, 1.05, -2, 12, 8, 2.2, "grass"),

@@ -20,7 +20,7 @@ export function TouchLayer({ hud }: { hud: Hud }) {
       data-touch-active={hud.promptDevice === "touch"}>
       <Stick />
       <div className="touch-dock touch-actions pointer-events-none absolute grid grid-cols-2 gap-2">
-        {hud.prompt && !hud.promptLocked && <HoldButton name="interact" className="col-start-1 row-start-1" />}
+        {hud.prompt && <HoldButton name="interact" className="col-start-1 row-start-1" />}
         <HoldButton name="camReset" className="col-start-2 row-start-1" />
         <HoldButton name="attack" className="row-start-2" />
         <HoldButton name="crouch" className="row-start-2" />
