@@ -1,8 +1,12 @@
-# STARSTEP Preproduction Packages (v0.3)
+# STARSTEP Preproduction Index — archived v0.3 and live v0.4
 
 Unpacked M2 preproduction reference packages indexed for Stage 0 validation and Stage 1 design lock. All packages are **proposals (`proposal_not_runtime` / `proposed_not_authored`)**; none modify M1 runtime behavior or constitute M1/M2 acceptance.
 
 Machine-readable index: [index.json](index.json).
+
+## Controlling art-production contract (approved direction)
+
+[STARSTEP Art Production Contract v0.4](STARSTEP-Art-Production-Contract-v0.4.md) is the approved live supplement for ART-01–ART-06 (Henry Perkins, 2026-12-11). It supersedes conflicting art requirements in the milestone scopes and older visual references; it does not approve a finished sculpt, Meadow composition, shader choice, asset import, hardware result, milestone, or commission. Runtime collision, camera, Stage 1 D1–D8 and the eventual accepted Stage 6 freeze remain authoritative for gameplay. D7 gives the Pip v0.3 technical schedules precedence over generated images; `pip-palette.json`, not `buildHero()` colors, is the controlling palette. Visual Bible §07 and the archived `hero.pip` order row refer to an older unchanged Pip package; their live override is [Pip v0.3](pip-v0.3/Pip-Character-Package.md) plus v0.4. The v0.3 archives, unpacked contents, hashes and original index package records remain immutable. Use the 57 M2 asset-order IDs as dispositions, not a count of independent files; the six M3 orders remain deferred. The next art deliverable is the paired in-engine four-proxy specimen; production-hero rig/weight/18-clip certification applies at import, not specimen approval.
 
 | Package | Revision | Archive SHA-256 | Bytes | Files | Pinned Source Revision | Unpacked Directory |
 |---|---:|---|---:|---:|---|---|
@@ -17,13 +21,32 @@ Machine-readable index: [index.json](index.json).
 - Reference copies `blueprints-v0.3/references/visual-bible-asset-order-v0.3.csv` and `visual-bible-transfer-budgets-v0.3.json` are byte-for-byte identical to `visual-bible-v0.3/data/`.
 - `pip-v0.3/data/visual-provenance.json` records hashes of upstream source PNGs prior to JPEG export/cropping; generated boards are non-authoritative relative to the CSV/JSON technical contracts.
 
-## Meadow Rise gameplay-scale keyframe
+## Meadow Rise gameplay-scale keyframe — staging only
 
-[MR-KF01: The first terrace](meadow-rise-keyframe.svg) is an original, editable 1920 × 1080 vector concept, separate from the archived v0.3 packages. It uses the grounded Meadow arrival on candidate `9a9eed9` and projects the [locked blueprint solids and markers](blueprints-v0.3/data/meadow-blueprint.json) with the 52° chase camera, 5.7-unit distance, yaw 0 and a slightly shallower player-controlled pitch of 0.22 rad. Pip is drawn to the [v0.3 visual-height target](pip-v0.3/Pip-Character-Package.md), about one quarter of the viewport, with soles on the approach.
+[MR-KF01: The first terrace](meadow-rise-keyframe.svg) is an original, editable 1920 × 1080 vector staging concept, separate from the archived v0.3 packages. Candidate `9a9eed9`, grounded arrival, yaw 0, 52° vertical FOV, intended chase distance 5.7, **non-rest pitch 0.22 rad**. The runtime rest pitch is 0.32 rad (approximately 0.55 world units higher at that distance before clipping). Its cream/ochre tail and coat gradient are non-canonical. Do not use this image as the composition, costume, material, or geometry authority. D8 remains an open Stage 7 prerequisite: reproject/redraw at rest pitch 0.32 using the canonical single-model Pip proxy and actual clipped camera, then explicitly approve the reference. A file existing is not D8 acceptance. Do not use the archived waterfall crop for production.
 
-Review the bright terrace lips, checkpoint flag, silhouette of the summit and dormant return marker, and the different shapes of gold breadcrumbs and red coin pickups. The left timber decks read as an optional route; only the far deck of the separate east annex enters this frame. Review the annex run-up, 2-unit gap, braking deck and catch apron from `MR-V06` in the renderer, not from this image.
+Review the true annex run-up, 2-unit gap, braking deck and catch apron under `GEOM/MR-V06` for camera/geometry and `ART/MR-V08` for production appearance, not from this staging image.
 
-The keyframe proposes material, light and composition, not a screenshot, production asset, or collision change. It is **awaiting art-direction approval** before Stage 7. No decorative rail, tree, foliage or marker adds support or blocks the route. Preserve the approved geometry and check the same landmarks in the actual renderer at both aspect ratios before authoring final Meadow assets.
+## Live shot-ID crosswalk
+
+The 13 captured geometry scenarios × two viewports remain unchanged. `GEOM/SK-V06` is a written return-pose restoration follow-up outside that original audit. The 22 art-shot groups are separately required by v0.4 (including distinct wall-lane `ART/SK-V07a` and practice-pad `ART/SK-V07b` subcases). Use namespaces in every new ticket, manifest and evidence filename; these are related obligations, not pass substitutions.
+
+| Historical geometry ID (use namespace) | Geometry scene | Related art ID(s) | Art obligation / collision warning |
+|---|---|---|---|
+| `GEOM/SK-V01` | Arrival; Meadow gate center (portrait intentionally out of frame) | ART/SK-V01; ART/SK-V06 | Arrival cue/route; arrival HUD and controls |
+| `GEOM/SK-V01B` | West fountain bypass; Meadow gate center | ART/SK-V01; ART/SK-V06 | Bypass and arrival controls |
+| `GEOM/SK-V02` | Crate approach; K05 top | ART/SK-V02 | Crate steps and next landing |
+| `GEOM/SK-V03` | Roof approach; K07 landing | ART/SK-V03 | Roof ledge and feet |
+| `GEOM/SK-V04` | Wall lane; both contact normals | ART/SK-V07a | Wall-lane art; ART/SK-V04 instead means locked/unlocked gates |
+| `GEOM/SK-V05` | Practice long jump; KP05 landing | ART/SK-V07b | Pad launch/landing/recovery and tree clearance; ART/SK-V05 instead means restoration |
+| `GEOM/SK-V06` | Written return-pose restoration follow-up (not in original 26 viewport cases) | ART/SK-V05 | Four restoration captures; ART/SK-V06 instead means arrival HUD/touch |
+| `GEOM/MR-V01` | Arrival; first terrace top | ART/MR-V01 | Entry, enemy and coin trail |
+| `GEOM/MR-V02` | First terrace; first safe landing | ART/MR-V02 | Short/full jump and contact |
+| `GEOM/MR-V03` | Red ascent; M08 landing | ART/MR-V03 | Red branch, color/grayscale |
+| `GEOM/MR-V04` | Hedge branch; M06 safe shelf | ART/MR-V04 | Hedge route and safe return |
+| `GEOM/MR-V05` | Summit return; interaction target | ART/MR-V05 | Summit reward, portal and save state |
+| `GEOM/MR-V06` | Timber Trail launch; MP04 landing/brake/miss/catch apron | ART/MR-V08 | Mastery crossing; ART/MR-V06 instead means recovery/checkpoint |
+| `GEOM/MR-V07` | Recovery checkpoint; summit terrace, fall/respawn | ART/MR-V06 | Recovery/checkpoint; ART/MR-V07 instead means portrait/landscape controls |
 
 ## Validation commands
 

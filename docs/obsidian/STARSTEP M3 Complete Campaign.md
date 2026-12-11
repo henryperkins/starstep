@@ -145,7 +145,7 @@ Migrate `starstep-save-v1` (known crest IDs and mute preference) to `starstep-sa
 | Vault approach | Place a checkpoint before the vault and build a traversable route to the crest. |
 | Optional branches | Reward lateral exploration and combinations of long jumps and wall kicks. |
 
-**Production:** Use terracotta masonry, dark stone, industrial-fantasy structures, warm lighting, and restrained lava effects.
+**Production:** Use terracotta masonry, dark stone, storybook forge masonry structures, warm lighting, and restrained lava effects.
 
 **Acceptance:** Verify acquisition of **The Vault** through actual traversal; reaching a target height is not sufficient. Verify all four legal crests, reliable wall jumps, safe recovery, and human completion on keyboard/mouse, controller, and touch.
 
@@ -183,7 +183,7 @@ Migrate `starstep-save-v1` (known crest IDs and mute preference) to `starstep-sa
 | Elevated circuit | Combine advanced movement techniques. |
 | Grove crown | Mark main-route completion. |
 
-**Production:** Use twilight foliage, warm lanterns, and muted shadows. Every mandatory landing must remain visible at the lowest supported graphics quality.
+**Production:** Use twilight foliage, warm lanterns, and muted shadows. Every mandatory landing must remain visible at the actual documented lowest supported rendering profile (not an assumed future quality setting).
 
 **Acceptance:** Verify four legal crests, readable canopy traversal, and human completion on all supported input methods. The course must not depend on new enemy AI or movement mechanics.
 
@@ -203,6 +203,8 @@ The proposed finale is a **separate, bounded tower course accessed from Skykeep*
 Provide a safe checkpoint between challenge segments. The finale introduces no mandatory boss fight, combat system, or new movement mechanic.
 
 ### Restoration and victory
+
+Use the manifest-driven pending/durable state table and proposed reduced-motion/skippable finale storyboard in [Art Production Contract v0.4](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §6. Gate access remains gameplay-owned; never depict an unsaved finale as durable restoration. No new collision, per-object lights, or replay of completed credits.
 
 Crests gradually restore Skykeep throughout the campaign. The final crest unlocks the last restoration sequence, using the art and lighting standards approved in M2.
 
@@ -248,6 +250,8 @@ The proposed full manifest contains 24 crests. For the reduced campaign, omit **
 
 ## Course production standard
 
+**Controlling art standard:** [Art Production Contract v0.4](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §§5–7. Inherit the accepted M2 material treatment, Pip, asset validation and budgets. After M2 acceptance and 16/24 scope lock, each included course needs frozen gameplay extents, a geometry-anchored keyframe, profiled material specimen, explicit asset-order delta, licensed/certified assets, course-specific ART shot matrix (including actual lowest supported render profile) and separate legal replay and physical acceptance. Conditional courses remain unauthored until selected; six deferred Ring/Ember rows are not a complete kit.
+
 Each new or revised course follows the process established in M2. **Validate traversal before producing final course art.**
 
 | Step | Required output |
@@ -272,11 +276,11 @@ Reuse the M2 Pip rig, animation system, HUD components, materials, props, and au
 | M3-04 | Save V2 | Migration, persistence, and completion state |
 | M3-05 | Ring Isles graybox | Four proven crest routes |
 | M3-06 | Ember Stair graybox | Four proven crest routes |
-| M3-07 | Existing course production | Polished Ring Isles and Ember Stair assets, lighting, and audio |
-| M3-08 | Tideglass Harbor | Complete course production · full campaign only |
-| M3-09 | Moonwood Grove | Complete course production · full campaign only |
+| M3-07 | Existing course production | Ring/Ember geometry-bound asset deltas, specimens, ART/RI-V01–05 and ART/EM-V01–05, import and device proof |
+| M3-08 | Tideglass Harbor | 24-crest only: opaque painted sea-glass/timber kit, ART/TG-V01–04, validated imports and device proof |
+| M3-09 | Moonwood Grove | 24-crest only: canopy and painted amber lantern kit, ART/MW-V01–04, lowest-supported-profile proof |
 | M3-10 | Finale | Capstone traversal, checkpoints, and return |
-| M3-11 | Victory and postgame | Restoration, credits, and continuation |
+| M3-11 | Victory and postgame | Manifest-driven restoration, ART/FN-V02–03, skippable/reduced-motion credits, continue and reload |
 | M3-12 | Campaign integration | UI, journal, gates, and persistence |
 | M3-13 | Campaign verification | Legal replays, human playtests, and performance evidence |
 | M3-14 | Content freeze | Accepted campaign and M4 handoff |
@@ -358,11 +362,11 @@ Broader optimization and compatibility work can continue in M4. Do not defer cra
 - [ ] Ring Isles is fully implemented and accepted.
 - [ ] Ember Stair is fully implemented and accepted.
 - [ ] Tideglass Harbor and Moonwood Grove are complete or formally excluded by scope.
-- [ ] All selected assets are validated and licensed.
+- [ ] All selected assets are validated and licensed; approved v0.4 specimens, per-course material/asset deltas, actual ART shot matrix and lowest supported profile evidence pass.
 
 ### Campaign
 
-- [ ] Finale and restoration are complete.
+- [ ] Finale and restoration pass ART/FN-V01–03, including pending/durable, skip/reduced motion, credits and reload.
 - [ ] All selected crests are legally reachable.
 - [ ] Minimum-victory replay passes.
 - [ ] Red-skipping and mastery-skipping replays both pass.

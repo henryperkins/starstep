@@ -101,5 +101,187 @@
         "Gameplay/progression decisions (annex, mastery qualifier, 0/1/3 hub gate consequence, checkpoint rank, portal priority, V1 rollback) require explicit approval."
       ]
     }
-  ]
+  ],
+  "liveSupplement": {
+    "revision": "0.4",
+    "status": "approved_direction_not_production_acceptance",
+    "approvedBy": "Henry Perkins",
+    "approvedOn": "2026-12-11",
+    "approvedDecisions": [
+      "ART-01",
+      "ART-02",
+      "ART-03",
+      "ART-04",
+      "ART-05",
+      "ART-06"
+    ],
+    "contract": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+    "sourceReviewPin": "089f8f74b38546278e6c8ee04c13915b29c0dc8f",
+    "archivesUnchanged": true,
+    "pip": {
+      "authority": "docs/preproduction/pip-v0.3/data/pip-palette.json",
+      "heroOrderOverride": "Use Pip v0.3 rig, palette, proportions, clip and export schedules plus approved v0.4. Do not sample buildHero fallback. Individual sculpt and single-model reference views remain unapproved."
+    },
+    "meadowKeyframe": {
+      "path": "docs/preproduction/meadow-rise-keyframe.svg",
+      "id": "MR-KF01",
+      "status": "staging_only_non_rest_noncanonical",
+      "pitchRad": 0.22,
+      "restPitchRad": 0.32,
+      "verticalFovDeg": 52,
+      "intendedChaseDistance": 5.7,
+      "canonicalCostume": false,
+      "d8Satisfied": false,
+      "required": "Reproject/redraw at rest pitch with canonical proxy, actual clipped camera and explicit reference approval before Stage 7 Meadow production."
+    },
+    "shotNamespaces": {
+      "geometryCapturedScenarios": 13,
+      "originalViewportCases": 26,
+      "artGroups": 22,
+      "skykeepPracticeSubcases": [
+        "ART/SK-V07a",
+        "ART/SK-V07b"
+      ],
+      "aliases": [
+        {
+          "geometry": "GEOM/SK-V01",
+          "geometryScene": "Arrival; Meadow gate center (portrait intentionally out of frame)",
+          "relatedArt": [
+            "ART/SK-V01",
+            "ART/SK-V06"
+          ],
+          "obligation": "Arrival cue/route; arrival HUD and controls",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/SK-V01B",
+          "geometryScene": "West fountain bypass; Meadow gate center",
+          "relatedArt": [
+            "ART/SK-V01",
+            "ART/SK-V06"
+          ],
+          "obligation": "Bypass and arrival controls",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/SK-V02",
+          "geometryScene": "Crate approach; K05 top",
+          "relatedArt": [
+            "ART/SK-V02"
+          ],
+          "obligation": "Crate steps and next landing",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/SK-V03",
+          "geometryScene": "Roof approach; K07 landing",
+          "relatedArt": [
+            "ART/SK-V03"
+          ],
+          "obligation": "Roof ledge and feet",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/SK-V04",
+          "geometryScene": "Wall lane; both contact normals",
+          "relatedArt": [
+            "ART/SK-V07a"
+          ],
+          "obligation": "Wall-lane art; ART/SK-V04 instead means locked/unlocked gates",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/SK-V05",
+          "geometryScene": "Practice long jump; KP05 landing",
+          "relatedArt": [
+            "ART/SK-V07b"
+          ],
+          "obligation": "Pad launch/landing/recovery and tree clearance; ART/SK-V05 instead means restoration",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/SK-V06",
+          "geometryScene": "Written return-pose restoration follow-up (not in original 26 viewport cases)",
+          "relatedArt": [
+            "ART/SK-V05"
+          ],
+          "obligation": "Four restoration captures; ART/SK-V06 instead means arrival HUD/touch",
+          "originalCaptured": false
+        },
+        {
+          "geometry": "GEOM/MR-V01",
+          "geometryScene": "Arrival; first terrace top",
+          "relatedArt": [
+            "ART/MR-V01"
+          ],
+          "obligation": "Entry, enemy and coin trail",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/MR-V02",
+          "geometryScene": "First terrace; first safe landing",
+          "relatedArt": [
+            "ART/MR-V02"
+          ],
+          "obligation": "Short/full jump and contact",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/MR-V03",
+          "geometryScene": "Red ascent; M08 landing",
+          "relatedArt": [
+            "ART/MR-V03"
+          ],
+          "obligation": "Red branch, color/grayscale",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/MR-V04",
+          "geometryScene": "Hedge branch; M06 safe shelf",
+          "relatedArt": [
+            "ART/MR-V04"
+          ],
+          "obligation": "Hedge route and safe return",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/MR-V05",
+          "geometryScene": "Summit return; interaction target",
+          "relatedArt": [
+            "ART/MR-V05"
+          ],
+          "obligation": "Summit reward, portal and save state",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/MR-V06",
+          "geometryScene": "Timber Trail launch; MP04 landing/brake/miss/catch apron",
+          "relatedArt": [
+            "ART/MR-V08"
+          ],
+          "obligation": "Mastery crossing; ART/MR-V06 instead means recovery/checkpoint",
+          "originalCaptured": true
+        },
+        {
+          "geometry": "GEOM/MR-V07",
+          "geometryScene": "Recovery checkpoint; summit terrace, fall/respawn",
+          "relatedArt": [
+            "ART/MR-V06"
+          ],
+          "obligation": "Recovery/checkpoint; ART/MR-V07 instead means portrait/landscape controls",
+          "originalCaptured": true
+        }
+      ]
+    },
+    "gates": {
+      "nextArtDeliverable": "paired_in_engine_four_proxy_specimen",
+      "specimenApproval": "pending",
+      "productionCertification": "pending_not_authored",
+      "productionHeroFullRigAndClipsRequiredAt": "hero_import",
+      "m1Acceptance": "pending",
+      "stage6Freeze": "pending",
+      "d8": "open",
+      "m3Scope": "undecided"
+    }
+  }
 }

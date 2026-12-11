@@ -109,6 +109,8 @@ Preserve the **0 / 1 / 3 gate thresholds** and test how each new crest contribut
 
 ## B2 — Art, animation, and audio
 
+**Controlling art standard:** [Art Production Contract v0.4](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) (ART-01–ART-06 approved direction, not production sign-off). Follow its canonical Pip v0.3 palette/rig/18 usable clips, material specimen, Stage 6 geometry freeze, D8 rest-camera Meadow reference, import certification, 57-ID disposition inventory and 22 art-shot groups. Generated art and fallback colors are not costume authority. Full asset certification occurs at production import, not proxy specimen review.
+
 ### Art direction
 
 The GDD calls for a handcrafted storybook-miniature look: rounded landforms, painted surfaces, warm materials, and recognizable silhouettes.
@@ -132,7 +134,7 @@ Retain Pip’s cap, scarf, and adventurous silhouette while establishing a reusa
 | Materials | Consistent handcrafted finish |
 | Scale and pivot | Alignment with the existing simulation body and feet |
 | Runtime integration | Animation driven by authoritative simulation state |
-| Fallback | Existing procedural representation available if asset loading fails |
+| Fallback | Procedural representation for failure recovery only; fallback does not satisfy production hero acceptance |
 
 | Animation group | Required coverage |
 | --- | --- |
@@ -144,7 +146,7 @@ Retain Pip’s cap, scarf, and adventurous silhouette while establishing a reusa
 | Wall kick | Contact and departure |
 | Dive and slide | Momentum and recovery |
 | Pound | Descent and impact |
-| Character feedback | Hurt, recovery, celebration |
+| Character feedback | Bonk, hurt, recovery, celebration |
 
 **Simulation owns movement and collision.** Animation represents the resulting state; it must never determine Pip’s trajectory or collision behavior.
 
@@ -160,13 +162,15 @@ Retain Pip’s cap, scarf, and adventurous silhouette while establishing a reusa
 | Vegetation | Trees, hedges, shrubs, small environmental details |
 | Collectibles | Crests, regular coins, visually distinguishable red coins |
 | Enemies | Refined existing enemy archetype with readable movement |
-| Effects | Landing dust, pickup effects, restoration light, restrained motion feedback |
+| Effects | Landing dust, pickup effects, manifest-driven seal/beacon state accents (no per-object lights), restrained motion feedback |
 
 Set model counts, material allocations, and texture resolutions **after integrating and profiling the first approved assets**. The goal is a repeatable process, not an arbitrary asset count.
 
 ### Asset pipeline and runtime
 
 **Production path:** Concept → Blender → GLB → profiling → Three.js integration → validation.
+
+Begin with the four-proxy A/B in-engine specimen in [Art Production Contract v0.4](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §3; certify the actual production rig, weights, usable clips and no root motion at hero import (§5), not at specimen approval. Final meshes fit accepted Stage 6 extents. D8 remains open until a corrected rest-camera Meadow reference is approved; MR-KF01 is staging only.
 
 | Pipeline concern | Required capability |
 | --- | --- |
@@ -236,11 +240,11 @@ The following work packages are proposed as independently reviewable units.
 | M2-02 | Course lifecycle | Return portals, success choices, recovery, and run-state contracts |
 | M2-03 | Skykeep graybox | Practice playground and three legal crest routes |
 | M2-04 | Meadow Rise graybox | Four legal crest routes and first-course onboarding |
-| M2-05 | Asset production foundation | GLB pipeline, manifest, validator, and runtime loader |
-| M2-06 | Pip production | Rigged model and complete animation coverage |
-| M2-07 | Skykeep visual production | Environment kit, lighting, and restoration |
-| M2-08 | Meadow Rise visual production | Terrain, props, landmarks, and lighting |
-| M2-09 | Audio and effects | Shared feedback library and representative music |
+| M2-05 | Asset production foundation | Four-proxy shading specimen, role-based material decision, manifest/loader and independent validator readiness |
+| M2-06 | Pip production | Canonical single-model reference, production hero import/rig/18 usable clips and ART/PIP-V01–07 |
+| M2-07 | Skykeep visual production | Accepted geometry-bound Skykeep kit, ART/SK-V01–07 including V07a/b, state-safe restoration |
+| M2-08 | Meadow Rise visual production | D8-approved rest-camera reference, Meadow kit and ART/MR-V01–08 on frozen extents |
+| M2-09 | Audio and effects | Shared licensed feedback/audio library, motion/audio-off checks and restoration state contract |
 | M2-10 | Interface production | HUD, menus, journal, settings, and celebrations |
 | M2-11 | Integration and optimization | Performance, accessibility, and regression evidence |
 | M2-12 | Playtest and scope decision | Accepted slice and frozen campaign direction |
@@ -292,10 +296,10 @@ Record time to first movement, gate discovery, successful jumps, failures, recov
 
 ### Art and audio
 
-- [ ] The approved art direction is implemented in-game.
-- [ ] Pip’s production model and animations are integrated.
-- [ ] Both environment kits are complete.
-- [ ] Asset manifests, licenses, and validation checks pass.
+- [ ] The four-proxy specimen and material decision are approved; all 22 required art-shot groups (including both SK-V07 subcases) pass on the actual renderer.
+- [ ] Canonical Pip passes production import, 27-transform/26-deform-target rig, weights, all 18 usable clips/no root motion, in-engine contact and fallback regression; fallback alone does not pass.
+- [ ] D8 and Stage 6 geometry freeze are approved; all 57 M2 order IDs have accepted dispositions and required kits are integrated without collision changes.
+- [ ] All required production assets pass import validation, measured transfer/lifecycle evidence and manifest/license/provenance checks.
 - [ ] Movement, reward, and recovery feedback are complete.
 
 ### Interface

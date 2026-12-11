@@ -322,7 +322,7 @@ Optional routes introduce lateral exploration and combinations of long jumps and
 
 ### **Production requirements**
 
-Terracotta masonry, dark stone, industrial-fantasy structures, warm environmental lighting, restrained lava effects and highly legible wall boundaries.
+Terracotta masonry, dark stone, storybook forge masonry structures, warm environmental lighting, restrained lava effects and highly legible wall boundaries.
 
 Lava must differ from safe terrain in texture and luminance, not color alone.
 
@@ -408,7 +408,7 @@ Vertical exploration and combined movement
 | Grove Reds         | `moonwood-reds`    |
 | Canopy Circuit     | `moonwood-mastery` |
 
-Twilight lighting should establish atmosphere without hiding platform boundaries or sacrificing gameplay readability. Every mandatory landing must remain visible at the lowest supported graphics quality.
+Twilight lighting should establish atmosphere without hiding platform boundaries or sacrificing gameplay readability. Every mandatory landing must remain visible at the actual documented lowest supported rendering profile (not an assumed future quality setting).
 
 **Acceptance:** Four legal crests, readable canopy traversal, human completion on all modalities and no reliance on new enemy AI or movement mechanics.
 
@@ -455,6 +455,8 @@ Each challenge stage must have a safe checkpoint before the next segment. The fi
 The finale gate requires all selected ordinary course route crests and the appropriate total crest count.
 
 ## **10. Restoration and victory**
+
+Use the manifest-driven pending/durable state table and proposed reduced-motion/skippable finale storyboard in [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §6. Gate access remains gameplay-owned; never depict an unsaved finale as durable restoration. No new collision, per-object lights, or replay of completed credits.
 
 Conceptual restoration states. The exact restoration model and lighting treatment should inherit M2's approved art system.
 
@@ -505,6 +507,8 @@ All eight original alpha identifiers must remain unchanged.
 
 # **12. Content production standards**
 
+**Controlling art standard:** [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §§5–7. Inherit the accepted M2 material treatment, Pip, asset validation and budgets. After M2 acceptance and 16/24 scope lock, each included course needs frozen gameplay extents, a geometry-anchored keyframe, profiled material specimen, explicit asset-order delta, licensed/certified assets, course-specific ART shot matrix (including actual lowest supported render profile) and separate legal replay and physical acceptance. Conditional courses remain unauthored until selected; six deferred Ring/Ember rows are not a complete kit.
+
 Every new or revised course follows the same production process established in M2.
 
 **Course brief**
@@ -549,11 +553,11 @@ The M2 Pip rig, animation system, HUD components, materials, reusable props and 
 | M3-04 | Save V2                    | Migration, persistence and completion state        |
 | M3-05 | Ring Isles graybox         | Four proven crest routes                           |
 | M3-06 | Ember Stair graybox        | Four proven crest routes                           |
-| M3-07 | Existing course production | Polished Ring and Ember assets, lighting and audio |
-| M3-08 | Tideglass Harbor           | Full-scope course production                       |
-| M3-09 | Moonwood Grove             | Full-scope course production                       |
+| M3-07 | Existing course production | Ring/Ember geometry-bound asset deltas, specimens, ART/RI-V01–05 and ART/EM-V01–05, import and device proof |
+| M3-08 | Tideglass Harbor           | 24-crest only: opaque painted sea-glass/timber kit, ART/TG-V01–04, validated imports and device proof |
+| M3-09 | Moonwood Grove             | 24-crest only: canopy and painted amber lantern kit, ART/MW-V01–04, lowest-supported-profile proof |
 | M3-10 | Finale                     | Capstone traversal, checkpoints and return         |
-| M3-11 | Victory and postgame       | Restoration, credits and continuation              |
+| M3-11 | Victory and postgame       | Manifest-driven restoration, ART/FN-V02–03, skippable/reduced-motion credits, continue and reload |
 | M3-12 | Campaign integration       | Complete UI, journal, gates and persistence        |
 | M3-13 | Campaign verification      | Legal replays, human playtests and performance     |
 | M3-14 | Content freeze             | Accepted campaign and M4 handoff                   |
@@ -691,11 +695,11 @@ Ember Stair fully implemented and accepted
 
 Selected optional courses completed or formally excluded
 
-All selected assets validated and licensed
+All selected assets validated and licensed; approved v0.4 specimens, course material/asset deltas, actual ART shot matrix and lowest supported profile evidence pass
 
 **Campaign**
 
-Finale and restoration complete
+Finale and restoration pass ART/FN-V01–03, including pending/durable, skip/reduced motion, credits and reload
 
 All selected crests legally reachable
 

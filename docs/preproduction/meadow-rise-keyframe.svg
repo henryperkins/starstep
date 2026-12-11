@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc" style="display:block;width:100%;height:100%;background:#273b3d">
-  <title id="title">Meadow Rise - The first terrace</title>
-  <desc id="desc">Gameplay-scale concept. From behind Pip at Meadow Rise arrival, a coin trail leads past a teal checkpoint flag to three sunlit grass terraces and a summit crest. Optional red-coin timber decks rise on the left; the edge of the distant Timber Trail deck is visible on the right.</desc>
-  <metadata>STARSTEP / MR-KF01 / original vector concept, not an engine capture. Candidate 9a9eed9. Grounded arrival (0, 0.58, 18), yaw 0, pitch 0.22 rad, vertical FOV 52 degrees, chase distance 5.7 world units. Pip contact at (960, 723) and visual height 256 pixels at 1920 by 1080. Collision authority: M2 runtime and Meadow blueprint solids.</metadata>
+  <title id="title">MR-KF01 — Meadow Rise: staging only (non-rest pitch, non-canonical Pip)</title>
+  <desc id="desc">Staging-only gameplay-scale concept; non-rest pitch 0.22 rad and non-canonical costume, not composition approval or D8 fulfillment. From behind Pip at Meadow Rise arrival, a coin trail leads past a teal checkpoint flag to three sunlit grass terraces and a summit crest. Optional red-coin timber decks rise on the left; the edge of the distant Timber Trail deck is visible on the right.</desc>
+  <metadata>STARSTEP / MR-KF01 / STAGING ONLY / original vector concept, not an engine capture. Non-rest pitch 0.22 rad (rest 0.32); non-canonical Pip coat and tail. D8 open; replacement rest-camera reference with canonical proxy requires review before Stage 7 Meadow art. Candidate 9a9eed9. Grounded arrival (0, 0.58, 18), yaw 0, pitch 0.22 rad, vertical FOV 52 degrees, chase distance 5.7 world units. Pip contact at (960, 723) and visual height 256 pixels at 1920 by 1080. Collision authority: M2 runtime and Meadow blueprint solids.</metadata>
   <defs>
     <linearGradient id="sky" x2="0" y2="1">
       <stop stop-color="#679fb7"/>
