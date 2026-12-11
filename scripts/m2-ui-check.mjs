@@ -366,8 +366,10 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await walkToCourtyard(page);
     const crest = dialog(page, "The Courtyard Trail");
     const warning = dialog(page, "Progress not saved");
+    const live = page.locator("[data-game-announcement]");
     assert.match(await crest.textContent(), /Not saved yet/);
-    await page.getByText("Crest earned: The Courtyard Trail.", { exact: false }).waitFor({ state: "attached" });
+    await live.getByText("Crest earned: The Courtyard Trail.", { exact: false }).waitFor({ state: "attached" });
+    const failed = await live.textContent();
     await image(page, "desktop-crest");
     await button(crest, "Return to Skykeep").press("Enter");
     await warning.waitFor();
@@ -379,9 +381,11 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await button(warning, "Retry save").click();
     await warning.waitFor();
     assert.equal(await read(page, SAVE), null);
+    assert.equal(await live.textContent(), failed);
     await page.evaluate(() => { window.__m2Writes.denySave = false; });
     await button(warning, "Retry save").click();
     await crest.getByText("1 of 11 crests · Saved", { exact: true }).waitFor();
+    await live.getByText("Progress saved.", { exact: true }).waitFor({ state: "attached", timeout: 5000 });
     await button(crest, "Continue exploring").click();
     await button(page, "Pause").click();
     await button(page, "Course Journal").click();
@@ -422,6 +426,13 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     }
     assert.equal(await retry.isVisible(), true);
     assert.equal(await read(page, SAVE), null);
+    const live = page.locator("[data-game-announcement]");
+    assert.match(await live.textContent(), /Not saved yet/);
+    await page.evaluate(() => { window.__m2Writes.denySave = false; });
+    await retry.click();
+    await live.getByText("Progress saved.", { exact: true }).waitFor({ state: "attached", timeout: 5000 });
+    await retry.waitFor({ state: "hidden" });
+    assert.deepEqual((await snapshot(page)).durableFound, ["keep-courtyard"]);
   });
   await run("pending-reload", async (page) => {
     await denyStorage(page, { save: true });

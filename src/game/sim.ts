@@ -291,15 +291,17 @@ export class Sim {
     this.pushHud(true);
   }
 
-  private persist(announceWarning = true) {
+  private persist(announceResult = true) {
     const result = this.saves.save({ v: 1, stars: [...this.found], muted: this.muted });
     if (result.ok) {
+      const savedPendingProgress = result.save.stars.some((id) => this.found.has(id) && !this.durableFound.has(id));
       this.saveWarning = null;
       this.found = new Set(result.save.stars);
       this.durableFound = new Set(result.save.stars);
       for (const crest of this.stars) if (this.found.has(crest.id)) crest.got = true;
+      if (announceResult && savedPendingProgress) this.announce("Progress saved.");
     } else {
-      if (announceWarning && this.saveWarning === null) this.announce(result.warning);
+      if (announceResult && this.saveWarning === null) this.announce(result.warning);
       this.saveWarning = result.warning;
     }
     this.pushHud(true);

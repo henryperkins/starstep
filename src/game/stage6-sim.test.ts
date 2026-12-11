@@ -70,6 +70,41 @@ test("a crest announces once with its real save state", (t) => {
   assert.equal(denied.sim.announcement?.id, 1, "the save warning is folded into the crest announcement");
 });
 
+test("a save retry announces newly durable progress once", (t) => {
+  const f = courseFixture("keep");
+  t.after(() => f.input.dispose());
+  f.denyWrites(true);
+  Object.assign(f.sim.player.pos, ROOF);
+  f.tick();
+  const failed = useHud.getState().announcement;
+  assert.ok(failed);
+  assert.match(failed.text, /Not saved yet/);
+  assert.equal(f.sim.continueFromCrest(), true);
+
+  f.sim.retrySave();
+  assert.deepEqual(useHud.getState().durableFound, []);
+  assert.equal(useHud.getState().announcement, failed);
+
+  f.denyWrites(false);
+  f.sim.retrySave();
+  const recovered = useHud.getState();
+  assert.deepEqual(recovered.durableFound, ["keep-roof"]);
+  assert.equal(recovered.saveWarning, null);
+  assert.deepEqual(recovered.announcement, { id: failed.id + 1, text: "Progress saved." });
+
+  f.sim.retrySave();
+  assert.equal(useHud.getState().announcement, recovered.announcement);
+});
+
+test("recovering an existing durable crest does not announce newly saved progress", (t) => {
+  const f = courseFixture("keep");
+  t.after(() => f.input.dispose());
+  f.storage.set(SAVE_KEY, JSON.stringify({ v: 1, stars: ["keep-roof"], muted: false }));
+  f.sim.retrySave();
+  assert.deepEqual(useHud.getState().durableFound, ["keep-roof"]);
+  assert.equal(useHud.getState().announcement, null);
+});
+
 test("the first checkpoint announces once; recovery follows the terrace lesson instead of being dropped", (t) => {
   const f = courseFixture("meadow");
   t.after(() => f.input.dispose());

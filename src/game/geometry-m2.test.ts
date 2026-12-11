@@ -87,7 +87,14 @@ test("both long-jump exercises reach the marked deck and allow neutral braking",
       tick(["KeyW", "Space"]);
     }
     assert.equal(sim.player.support, to);
+    if (course === "meadow") {
+      tick([], 6);
+      assert.equal(sim.mode, "crest");
+      assert.equal(sim.continueFromCrest(), true);
+    }
     tick([], 60);
+    assert.equal(sim.mode, "play");
+    assert.equal(Math.hypot(sim.player.vel.x, sim.player.vel.z), 0);
     assert.equal(sim.player.health, 8);
     assert.ok(sim.player.support >= 0);
     if (course === "meadow") {
@@ -103,6 +110,11 @@ test("both long-jump exercises reach the marked deck and allow neutral braking",
   missed.tick([], 60);
   assert.equal(missed.sim.player.health, 8);
   assert.ok([15, 16].includes(missed.sim.player.support));
+  assert.equal(missed.sim.masteryQualified, false);
+  missed.tick(["KeyA"], 45);
+  missed.tick([], 30);
+  assert.equal(missed.sim.player.support, 0);
+  assert.equal(missed.sim.player.health, 8);
 });
 
 test("the annex cannot be auto-stepped from underneath and Meadow spawns clear solids and patrols", (t) => {
