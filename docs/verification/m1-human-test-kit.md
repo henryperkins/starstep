@@ -2,7 +2,7 @@
 
 This kit covers the M1 checks that need people and physical hardware: the eight-crest playthroughs, the audible background-audio check, and mobile frame-time measurements for budget ratification. Record results in the [device matrix](m1-device-matrix.md). Emulated or scripted runs do not count here.
 
-Status on December 11: the owner accepted a short iPhone Safari session as the M1 touch evidence and waived the Android row for M1. The keyboard and mouse run, the physical controller run, and the audible check remain. The touch steps below still apply to later milestones.
+Status on December 11: the owner accepted a short iPhone Safari session as the M1 touch evidence and waived the Android row for M1. Later on December 11 the owner also waived the physical keyboard/mouse and physical controller eight-crest runs and the audible background-audio check for M1, and explicitly accepted M1 on `c06ff71` (see the [device matrix](m1-device-matrix.md#december-11-owner-decisions-independent-review-and-hudcpu-review)). The steps below remain the protocol for later milestones; for M1 they are waived rows, not passes.
 
 ## Serving the candidate
 

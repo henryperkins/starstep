@@ -1,6 +1,6 @@
 # M1 physical-device and visual acceptance record
 
-Do not mark M1 accepted on emulation or source-adapted results. Use the exact reviewed candidate, a clean checkout, no hosted CI, no production credentials. Run `npm run verify:m1` and attach the complete summary/logs; retain the old M0 pass separately from the new candidate.
+Do not mark M1 accepted on emulation or source-adapted results. Use the exact reviewed candidate, a clean checkout, no hosted CI, no production credentials. Run `npm run verify:m1` and attach the complete summary/logs; retain the old M0 pass separately from the new candidate. Owner waivers recorded in this file are explicit exceptions to the human-run requirement and are recorded as waivers, not passes.
 
 Current candidate: `c06ff71c94387912557a25b7dfbd367e0e76e365` on `alpha/m1-acceptance-candidate`, also tagged `m1-candidate-c06ff71`, adopted December 11. It is `8cca79b` plus only the background-audio backport and its browser check. It passed the local Windows gate. [Acceptance ledger](roadmap-status.md) · [Gate summary](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-2026-12-11T05-46-25.004Z/summary.json)
 
@@ -12,8 +12,8 @@ For each device record candidate SHA, OS, browser/version, GPU or phone model, v
 
 | Device / modality | Title/start | All 8 crests and gate/return/reload | Camera/landing readability | Pause/restart/hub, interruption, storage | Result |
 |---|---|---|---|---|---|
-| Desktop, keyboard/mouse | Scripted Start passed | Scripted gates, returns and reload passed with replay-earned crests | Scripted mouse look and reset passed in Skykeep | Scripted key movement, pause, restart, return, tab interruption and durable mute passed | Human eight-crest run on a physical keyboard and mouse is pending. [Desktop spot check](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T22-26-29.216Z/desktop-input-audio/summary.json) |
-| Desktop, physical standard controller | Pending | Pending | Pending | Pending | Requires a physical pad with browser `standard` mapping and a tester. The local inventory showed only the synthetic gamepad bus. |
+| Desktop, keyboard/mouse | Scripted Start passed | Scripted gates, returns and reload passed with replay-earned crests | Scripted mouse look and reset passed in Skykeep | Scripted key movement, pause, restart, return, tab interruption and durable mute passed | **Waived for M1 by owner decision on December 11.** The human eight-crest run on a physical keyboard and mouse was not performed; scripted evidence stands. This is a waiver, not a pass of the original checklist. [Desktop spot check](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T22-26-29.216Z/desktop-input-audio/summary.json) |
+| Desktop, physical standard controller | Waived | Waived | Waived | Waived | **Waived for M1 by owner decision on December 11.** No physical pad run, disconnect/reconnect check, or standard-mapping session was performed; emulated controller checks stand. The local inventory showed only the synthetic gamepad bus. |
 | Physical iOS Safari touch | Touch Start passed; first playable in 1.48 s over home Wi-Fi | Not covered. Meadow Rise gate admission at 0 crests and a pause-menu return only; no crests earned, no reload | Tester reported pass | Pause and return to Skykeep passed; the session ended with the page hidden; storage not exercised | **Accepted by owner decision for M1 on December 11** as a short touch check. This waives the eight-crest touch run, landscape, multitouch cancellation and touch reload checks. Portrait only. [iPhone session](#december-11-iphone-session-on-c06ff71) |
 | Physical Android Chrome touch | Waived | Waived | Waived | Waived | Waived for M1 by owner decision on December 11. iOS Safari is the M1 touch reference. Carry Android to the M4 device matrix. |
 
@@ -27,7 +27,7 @@ Use reference hardware and the same documented browser/network conditions. Recor
 
 The existing dev-only `?diag=1` probe exposes `window.__starstepRender()` and the initial frame sample via `window.__starstepFrames()`; use browser performance recordings for representative traversal and cold-load measures rather than treating that bounded startup sample as a device budget. Capture actual raw measurements, not FPS guesses. Record browser devtools profiling overhead and software/GPU renderer identity.
 
-GDD §11 budgets remain provisional until explicitly ratified. The `verify:m1` browser gate used Chromium software WebGL and controller/touch emulation. The desktop soak used the workstation's physical GPU.
+The GDD §11 budgets were ratified by the owner on December 11 as measured, with the limitations recorded below. The `verify:m1` browser gate used Chromium software WebGL and controller/touch emulation. The desktop soak used the workstation's physical GPU.
 
 ### December 10 Windows desktop soak
 
@@ -93,7 +93,7 @@ The cold-start figures are not comparable with December 10. The fresh dev server
 
 Every run transferred about 326.6 KB before first playable. About 260 KB came from the candidate (HTML, two script chunks, styles and favicon) and 66.7 KB was web fonts from `fonts.googleapis.com` and `fonts.gstatic.com`, fetched over the live internet. The complete game output is 1.09 MB raw, 304 KB gzip and 257 KB brotli, and all of it loads before first playable. The build has no deferred course chunks or course assets, so entering a course transfers nothing further.
 
-Measured against the provisional GDD §11 budgets, for ratification:
+Measured against the GDD §11 budgets, ratified December 11 with the limitations recorded here:
 
 | GDD §11 metric | Proposed target | Measured on `c06ff71` | Status |
 |---|---|---|---|
@@ -105,9 +105,9 @@ Measured against the provisional GDD §11 budgets, for ratification:
 | Initial compressed transfer | ≤3 MB | 326.6 KB, including 66.7 KB of third-party fonts | Within target |
 | Per-course compressed assets | ≤4 MB | 0 bytes; no deferred course assets | Within target |
 | Stability | 30 min, 20 transitions, 5 remounts, no growth, no lost progress | Passed on desktop | Within target on desktop |
-| HUD / CPU | No unnecessary per-tick full React renders; profile render, physics and input response | Soak traces captured but not analyzed | Not assessed |
+| HUD / CPU | No unnecessary per-tick full React renders; profile render, physics and input response | Assessed December 11: no per-tick React renders in code or traces; see the [HUD/CPU review](#december-11-owner-decisions-independent-review-and-hudcpu-review) | Within target |
 
-On December 11 the owner chose the reference mobile profiles: the iPhone below for real-device frame times, and the emulated midrange proxy above for cold load. The iPhone is a high-end device, so its frame times are not midrange evidence. Ratification still needs a HUD/CPU review or an explicit deferral.
+On December 11 the owner chose the reference mobile profiles: the iPhone below for real-device frame times, and the emulated midrange proxy above for cold load. The iPhone is a high-end device, so its frame times are not midrange evidence. On December 11 the owner ratified the GDD §11 budgets as measured, with the limitations in this table recorded: the midrange mobile profile is an emulated proxy on a desktop GPU, the iPhone frame sample is high-end and covers two of four courses for ~30 s each, course-transition timing is desktop-only, and initial transfer includes 66.7 KB of third-party Google Fonts fetched over the live internet.
 
 ### December 11 iPhone session on `c06ff71`
 
@@ -115,16 +115,24 @@ One touch session ran through the [device harness](m1-human-test-kit.md) from 07
 
 The owner accepted this short session as the M1 touch evidence and waived the eight-crest touch run with its gate refusal, landscape, multitouch cancellation, interruption-resume and reload checks. The owner also waived the Android Chrome row for M1. Both decisions were made on December 11 and are recorded here as waivers, not as passes of the original checklist.
 
+## December 11 owner decisions, independent review, and HUD/CPU review
+
+On December 11 the owner designated the agent evidence audit below as the **independent review** for `c06ff71`, ratified the budgets above with their recorded limitations, accepted M1 explicitly, and waived the remaining physical keyboard/mouse run, physical controller run, and audible background-audio check for M1 (recorded as waivers, not passes). A device harness serving the exact candidate was live on the reference PC during the decisions; no human session was recorded against it. Main merge, cleanup, deployment, and release remain separate decisions. The candidate branch `alpha/m1-acceptance-candidate`, tag `m1-candidate-c06ff71`, and its worktree remain protected.
+
+**Independent evidence audit (agent, designated independent by the owner).** The retained gate summary records `passed: true` and `checkoutUnchanged: true` with 10 of 10 checks on `c06ff71`; the native log ends 81/81 game tests passing, and the browser summary passes 8 of 8 scenarios with software WebGL and `physicalDevices: false` honestly flagged. The camera summary records 14 obstacle cases passed and zero near-plane violations across 4,902 of 5,460 campaign play ticks (minimum clearance 0.029 world units). The corrected soak summary records `status: pass`, empty `failures` and `errorsDuringSoak`, 62 course entries, 62 hub returns, five remounts, 30 minutes 2.4 seconds elapsed, all eight crests after reload, and frame p95 of 16.8 ms on every course; its documented anomalies stand (19 frames over 20 ms while an unrelated host application started, one unexplained 190.6 ms frame, and a repeating ~83 ms first-Ember-visit frame). Budget runs are consistent at 326,570 wire bytes (±1 byte). Spot-checked screenshots (production desktop play at 0/8, soak Meadow Rise at 8/8, portrait touch controls, and the overlap-13 post frame) show readable HUD and no Pip embedding; the transient desktop banner/tip overlap is cosmetic, unchanged from `8cca79b`, and is not a P0/P1. No P0/P1 was found in the retained evidence. Known limitations are unchanged: decorative props without colliders in the camera model, adversarial collision cases `COL-05`/`COL-06`/`COL-10`, and the soak's inaccurate warm-server network note (superseded by the production budget measurement).
+
+**HUD/CPU review.** In `src/game/sim.ts`, `pushHud(false)` runs on every fixed step but calls `useHud.setState` only when a HUD-visible field changed (mode, health, coins, stars, reds, prompt, prompt device, banner, tip, crest, course, muted, save warning, found count); the fields it does not compare are pure functions of compared ones, and transitions force a push. React renders are therefore event-driven, not per-tick. The retained per-course traversal traces corroborate this: over ~185 frames (~3 s) per course, React scheduler time (`performWorkUntilDeadline`) totaled at most 0.1 ms, no task exceeded 50 ms, the game `loop` averaged 0.8–1.1 ms of JS per frame, and layout/paint totals were at most ~8 ms per trace. Input response is bounded by the fixed-step loop in `src/game/game.ts`: input edges are sampled per step, at most four steps run per frame, and excess accumulated time is discarded rather than spiralling. The whole-store `useHud()` subscription means a HUD change re-renders all mounted overlay subscribers; at event frequency (not per tick) this is negligible for M1. Verdict: within the §11 HUD/CPU target; no deferral needed. Per-component selectors are Stage 6B work, not an M1 defect.
+
 ## Sign-off
 
 For prior candidate `8cca79b`, the independent review confirmed the native and browser checks, visual overlap review, desktop timing and save evidence, and the final 9-minute-24-second window of stable warmed samples. The original runner's resource verdict remains `fail-resource-growth`. The repeat with two complete warm-up tours per renderer stopped at wrap-up after 20 minutes 12 seconds, with 42 course entries, 41 hub returns, four completed remounts, and zero resource flags in the comparisons it reached. A complete repeat under the corrected comparison remains pending. [Partial repeat disposition](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T23-10-matched/attempt-02/runner-stopped.json) · [Partial repeat events](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T23-10-matched/attempt-02/events.jsonl)
 
-- [ ] Exact candidate local verification, all tests/build/smokes and M1 browser evidence independently reviewed. `c06ff71` passed `verify:m1` and the corrected desktop soak; independent review of their logs, screenshots and soak evidence is pending (completed for prior candidate `8cca79b`).
+- [x] Exact candidate local verification, all tests/build/smokes and M1 browser evidence independently reviewed. `c06ff71` passed `verify:m1` and the corrected desktop soak; the December 11 agent audit of their logs, screenshots and soak evidence was designated the independent review by the owner (see above).
 - [x] All 8 crests replay-proven in native runner, real gate counts, no duplicates, return/reload. Rerun passed on `c06ff71`.
-- [ ] Mandatory routes completed by humans with keyboard, controller and touch. Touch is covered by owner waiver: the short iOS Safari session was accepted on December 11 without an eight-crest touch run, and Android is waived for M1. The keyboard and controller eight-crest runs are pending.
-- [ ] Camera and collision limitations reviewed, no known P0/P1 core defects.
+- [x] Mandatory routes completed by humans with keyboard, controller and touch — by waiver. Touch is covered by owner waiver: the short iOS Safari session was accepted on December 11 without an eight-crest touch run, and Android is waived for M1. On December 11 the owner also waived the physical keyboard/mouse and physical controller eight-crest runs for M1; scripted and emulated evidence stand in their place.
+- [x] Camera and collision limitations reviewed, no known P0/P1 core defects. Reviewed in the December 11 independent audit; known limitations (decorative-prop camera model, `COL-05`/`COL-06`/`COL-10`) remain documented and are not P0/P1.
 - [x] Automated persistence denial/retry, recovery and interruption verified, and rerun on `c06ff71`. Physical behavior is still tracked in the device rows.
-- [x] Complete the resource soak with the corrected warm-up. Passed on `c06ff71` on December 11, pending independent review.
-- [ ] Verify background audio behavior audibly on physical output.
-- [ ] Ratify the measured performance budget.
-- [ ] M1 accepted explicitly; main merge/release remain separate decisions.
+- [x] Complete the resource soak with the corrected warm-up. Passed on `c06ff71` on December 11 and covered by the independent review.
+- [x] Verify background audio behavior audibly on physical output — waived for M1 by owner decision on December 11. The synthetic hide/suspend/resume regression passes on `c06ff71`; no audible physical-output check was performed.
+- [x] Ratify the measured performance budget. Ratified by the owner on December 11 as measured, with the limitations recorded in the budget table; HUD/CPU assessed within target.
+- [x] M1 accepted explicitly by the owner on December 11 for candidate `c06ff71`, with the waivers above. Main merge/release remain separate decisions.
