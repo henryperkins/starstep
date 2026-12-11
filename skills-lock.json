@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "game-feel": {
+      "commit": "38c4a0267b7fc7e454a53186992ba30d209f04ac",
+      "computedHash": "7b028b48ac7ed34951296f0d0265283f097dff0a6165441caae6135c9b9d7a2d",
+      "skillPath": "skills/disciplines/game-feel/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "level-design": {
+      "commit": "38c4a0267b7fc7e454a53186992ba30d209f04ac",
+      "computedHash": "f150b2062dff70863a6efcbf51e2b574acee303aac7f7676e384980db5947b82",
+      "skillPath": "skills/disciplines/level-design/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "subagent-driven-development": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "da0ad5e635b6ff70c2b6dbf25e51ae6ca1cad6beebfc61a791195675468c492e",
+      "skillPath": "skills/subagent-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "threejs-gameplay-systems": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "91af949e5146ae4d36f83cfe3ace62f189821c8efd4fbec083eae4df297fb203",
+      "skillPath": "skills/threejs-gameplay-systems/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
