@@ -4,7 +4,7 @@ Do not mark M1 accepted on emulation or source-adapted results. Use the exact re
 
 Current candidate: `c06ff71c94387912557a25b7dfbd367e0e76e365` on `alpha/m1-acceptance-candidate`, adopted December 11. It is `8cca79b` plus only the background-audio backport and its browser check. It passed the local Windows gate. [Acceptance ledger](roadmap-status.md) · [Gate summary](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-2026-12-11T05-46-25.004Z/summary.json)
 
-Prior candidate `8cca79b118b1c0a1efdb1ca89b26e189375fa1ee` passed its gate on December 10 and is unchanged. Its soak, timing, and spot-check records below are prior-candidate evidence. Repeat the soak, human runs, and audible checks on `c06ff71`. [Prior gate summary](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/summary.json)
+Prior candidate `8cca79b118b1c0a1efdb1ca89b26e189375fa1ee` passed its gate on December 10 and is unchanged. Its soak, timing, and spot-check records below are prior-candidate evidence. The corrected soak has been repeated on `c06ff71` (see December 11 below). Repeat the human runs and audible checks on `c06ff71`. [Prior gate summary](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/summary.json)
 
 ## Reference device records
 
@@ -64,14 +64,61 @@ Run the automated part from this repository with `npm run soak:desktop -- --cand
 
 The [M2 browser run](m2-candidate-readiness.md) passed its short, warmed software-WebGL resource fixture. It did not complete the corrected M1 hardware soak, physical playthroughs, audible checks, or device-budget ratification.
 
+### December 11 corrected desktop soak on `c06ff71`
+
+The corrected protocol **passed** on exact `c06ff71` with runner `089f8f7` (`npm run soak:desktop`). The session ran **30 minutes 2.4 seconds**, from 06:13:05 to 06:43:07 UTC, and covered 62 legal course entries, 62 hub returns, and five in-document remounts. Each of the six renderer lifetimes completed two tours of all four scenes before its warmed comparisons, and no warmed geometry or texture count rose above its first warmed baseline across 52 warmed samples. All eight crests from the pre-soak empty-save replay survived every remount and a full reload. The page recorded no errors. The console showed only the router warning pair at each remount, which December 10 also logged, and the forced context loss and restore. Tab interruption, graphics loss and recovery, audio unlock and mute passed. A 12-entry rehearsal on the same setup passed first and is not soak evidence. [Soak summary](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-desktop-soak-2026-12-11T06-12-39.472Z/desktop-soak-summary.json) · [Event log](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-desktop-soak-2026-12-11T06-12-39.472Z/events.jsonl) · [Raw traversals](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-desktop-soak-2026-12-11T06-12-39.472Z/traversals.jsonl)
+
+The profile matched December 10: the same workstation and driver, Chrome 158.0.8127.108 headless at 1280 × 800, DPR 1, ANGLE Direct3D 11, the Balanced power plan, agent-browser 0.45.0, and the unchanged page helper. The runner differs in two ways. It started a dedicated candidate dev server on loopback with Grok extensions and auth off and no database URL, and it held a Windows keep-awake request for the run.
+
+| Scene | Frame samples | Frame p50 / p95 / p99 (ms) | Max (ms) | Draw calls | Triangles | Geometries | Textures |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Skykeep | 5,998 | 16.7 / 16.8 / 16.8 | 33.4 | 107 | 12,936 | 74 | 19 |
+| Meadow Rise | 26,460 | 16.7 / 16.8 / 16.8 | 20.5 | 149 | 18,548 | 101 | 16 |
+| Ring Isles | 26,406 | 16.7 / 16.8 / 16.8 | 190.6 | 166 | 21,116 | 125 | 16 |
+| Ember Stair | 25,196 | 16.7 / 16.8 / 16.8 | 83.4 | 108 | 15,150 | 64 | 16 |
+
+Transition p50/p95/max were 265.5/332.6/332.6 ms on 18 first loads after mount and 247.0/282.2/282.4 ms on 106 warm transitions, matching December 10. The run captured 1,414 seconds of foreground traversal. Of 84,060 frame intervals, 28 exceeded 20 ms. Nineteen fell between 06:22:42 and 06:22:58 UTC, while an unrelated desktop application started on the host and created a Hyper-V virtual network adapter; the worst was 116.8 ms. Outside that window, one 190.6 ms Ring Isles frame at 06:34:16 UTC has no matching system event, and the 83.4 ms frame on the first Ember visit repeats December 10 (83.3 ms), which suggests a first-visit stall. Skykeep reports 75 geometries at the Start spawn and 74 after every hub return, as on December 10; the warmed comparison uses the hub-return pose.
+
+The cold-start figures are not comparable with December 10. The fresh dev server compiled its server render on the first request (4.6 s to the first HTML byte), so first playable Skykeep took 7.4 s. The summary's network note, which describes a warm server, is inaccurate for this run. Production cold-load measurements follow below.
+
+### December 11 production cold load and transfer on `c06ff71`
+
+`npm run budget:measure` built exact `c06ff71` with the gate's build environment (output digest `95a1a4ee406d…`). It served the build from `vite preview` behind a loopback proxy that compresses with brotli as a static host would, with Grok extensions and auth off. After a discarded warm-up, each of 21 measured runs launched a fresh Chrome 158.0.8127.108 with an empty profile on the GTX 1070 (ANGLE Direct3D 11) and pressed Start as soon as the title was interactive. *Title* is navigation start to the first title-mode frame with an enabled Start button. *First playable* adds the time from the Start click to the first grounded play frame, excluding the automation's reaction time. The mobile proxy emulates a Pixel 7 viewport, touch input and user agent with a 4× CPU slowdown on this desktop GPU; it is not phone evidence. [Budget summary](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-budget-2026-12-11T06-59-39.487Z/budget-summary.json) · [Playable screenshots](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-budget-2026-12-11T06-59-39.487Z/)
+
+| Profile, 7 runs each | Title p50 / p75 (ms) | Start to grounded p75 (ms) | First playable p50 / p75 (ms) |
+|---|---:|---:|---:|
+| Desktop, loopback | 688 / 698 | 276 | 958 / 974 |
+| Desktop, 10 Mbps / 100 ms | 774 / 786 | 290 | 1,057 / 1,064 |
+| Mobile proxy, 10 Mbps / 100 ms, 4× CPU | 1,547 / 1,618 | 486 | 2,016 / 2,121 |
+
+Every run transferred about 326.6 KB before first playable. About 260 KB came from the candidate (HTML, two script chunks, styles and favicon) and 66.7 KB was web fonts from `fonts.googleapis.com` and `fonts.gstatic.com`, fetched over the live internet. The complete game output is 1.09 MB raw, 304 KB gzip and 257 KB brotli, and all of it loads before first playable. The build has no deferred course chunks or course assets, so entering a course transfers nothing further.
+
+Measured against the provisional GDD §11 budgets, for ratification:
+
+| GDD §11 metric | Proposed target | Measured on `c06ff71` | Status |
+|---|---|---|---|
+| First interactive title | ≤3 s p75, midrange mobile, 10 Mbps / 100 ms | 1.62 s p75 on the mobile proxy | Proxy within target; physical phone pending |
+| First playable hub | ≤5 s p75, same profile | 2.12 s p75 on the mobile proxy | Proxy within target; physical phone pending |
+| Desktop frame time | p95 ≤20 ms | 16.8 ms on every course (GTX 1070 soak) | Within target |
+| Mobile frame time | p95 ≤40 ms, at least 30 fps sustained | Not measured | Pending phone sessions with the [test kit](m1-human-test-kit.md) |
+| Course transition | ≤2 s p95 warm, ≤5 s p95 cold | 282 ms warm, 333 ms first load after mount (desktop soak, dev server) | Within target on desktop; mobile pending |
+| Initial compressed transfer | ≤3 MB | 326.6 KB, including 66.7 KB of third-party fonts | Within target |
+| Per-course compressed assets | ≤4 MB | 0 bytes; no deferred course assets | Within target |
+| Stability | 30 min, 20 transitions, 5 remounts, no growth, no lost progress | Passed on desktop | Within target on desktop |
+| HUD / CPU | No unnecessary per-tick full React renders; profile render, physics and input response | Soak traces captured but not analyzed | Not assessed |
+
+Ratification still needs a decision on the reference mobile profile (this emulated proxy or a named physical midrange phone), phone frame times, and a HUD/CPU review or an explicit deferral.
+
 ## Sign-off
 
 For prior candidate `8cca79b`, the independent review confirmed the native and browser checks, visual overlap review, desktop timing and save evidence, and the final 9-minute-24-second window of stable warmed samples. The original runner's resource verdict remains `fail-resource-growth`. The repeat with two complete warm-up tours per renderer stopped at wrap-up after 20 minutes 12 seconds, with 42 course entries, 41 hub returns, four completed remounts, and zero resource flags in the comparisons it reached. A complete repeat under the corrected comparison remains pending. [Partial repeat disposition](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T23-10-matched/attempt-02/runner-stopped.json) · [Partial repeat events](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T23-10-matched/attempt-02/events.jsonl)
 
-- [ ] Exact candidate local verification, all tests/build/smokes and M1 browser evidence independently reviewed. `c06ff71` passed `verify:m1`; independent review of its logs and screenshots is pending (completed for prior candidate `8cca79b`).
+- [ ] Exact candidate local verification, all tests/build/smokes and M1 browser evidence independently reviewed. `c06ff71` passed `verify:m1` and the corrected desktop soak; independent review of their logs, screenshots and soak evidence is pending (completed for prior candidate `8cca79b`).
 - [x] All 8 crests replay-proven in native runner, real gate counts, no duplicates, return/reload. Rerun passed on `c06ff71`.
 - [ ] Mandatory routes completed by humans with keyboard, controller and touch.
 - [ ] Camera and collision limitations reviewed, no known P0/P1 core defects.
 - [x] Automated persistence denial/retry, recovery and interruption verified, and rerun on `c06ff71`. Physical behavior is still tracked in the device rows.
-- [ ] Complete the resource soak with the corrected warm-up, verify background audio behavior, and ratify the measured performance budget.
+- [x] Complete the resource soak with the corrected warm-up. Passed on `c06ff71` on December 11, pending independent review.
+- [ ] Verify background audio behavior audibly on physical output.
+- [ ] Ratify the measured performance budget.
 - [ ] M1 accepted explicitly; main merge/release remain separate decisions.
