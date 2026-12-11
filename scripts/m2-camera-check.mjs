@@ -175,7 +175,16 @@ export async function m2CameraHudCheck({ browser, origin, dir }) {
         }, scenario.target);
         const file = `${scenario.id}-${width}x${height}-hud-${moving ? "moving" : "still"}.png`;
         await page.screenshot({ path: join(dir, file) });
-        if (!moving && !sample.point.visible) issues.push(`${file}: locked target ${scenario.targetName} is outside the frame`);
+        if (!moving) {
+          // The locked evidence decides which targets are mandatory: a target recorded
+          // outside the viewport (SK-V01 portrait) must stay outside, not appear.
+          const drift = Math.hypot(sample.point.x - scenario.projectedPixel[0], sample.point.y - scenario.projectedPixel[1]);
+          if (drift > 0.5) issues.push(`${file}: ${scenario.targetName} projects ${drift.toFixed(2)} px from its locked pixel`);
+          if (scenario.inFrame && !sample.point.visible) issues.push(`${file}: locked target ${scenario.targetName} is outside the frame`);
+          if (!scenario.inFrame && sample.point.visible) issues.push(`${file}: ${scenario.targetName} is locked outside the viewport but now in frame`);
+          sample.lockedInFrame = scenario.inFrame;
+          sample.drift = drift;
+        }
         if (sample.covering.length) issues.push(`${file}: ${scenario.targetName} behind ${sample.covering.join(", ")}`);
         if (!sample.playing || !sample.touchControls) issues.push(`${file}: real play HUD and touch controls required`);
         return { file, ...sample };
@@ -204,7 +213,16 @@ export async function m2CameraHudCheck({ browser, origin, dir }) {
   }
   const file = join(dir, "m2-camera-hud.json");
   const passed = cases.length === scenarios.length && !errors.length && !issues.length;
-  writeFileSync(file, JSON.stringify({ passed, scenarios: cases.length, errors, issues, cases }, null, 2) + "\n");
+  const namedReview = {
+    "GEOM/SK-V01 west-bypass cue": ["SK-V01"], "GEOM/SK-V01B west-bypass cue": ["SK-V01B"],
+    "GEOM/SK-V05 KP05 tree clearance": ["SK-V05"], "GEOM/MR-V02 landing disc": ["MR-V02"],
+    "GEOM/MR-V05 enabled portal and prompt": ["MR-V05"],
+    "GEOM/MR-V06 launch edge, first landing, brake margin, missed-jump catch": ["MR-V06"],
+  };
+  const review = Object.fromEntries(Object.entries(namedReview).map(([name, ids]) => [name, cases
+    .filter(({ id }) => ids.includes(id)).flatMap(({ still, moving }) => [still.file, moving.file])]));
+  const lockedOutside = cases.filter(({ still }) => still.lockedInFrame === false).map(({ still, target }) => ({ file: still.file, target }));
+  writeFileSync(file, JSON.stringify({ passed, scenarios: cases.length, captures: cases.length * 2, errors, issues, lockedOutside, review, cases }, null, 2) + "\n");
   assert.equal(cases.length, scenarios.length, "missing HUD camera cases");
   assert.deepEqual(errors, [], file);
   assert.deepEqual(issues, [], file);

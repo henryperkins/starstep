@@ -20,6 +20,7 @@ const lessons = {
 } satisfies Record<string, (device: InputDevice) => string>;
 
 export type LessonId = keyof typeof lessons;
+export const LESSON_IDS = Object.keys(lessons) as LessonId[];
 
 export function lessonText(id: LessonId, device: InputDevice) {
   return lessons[id](device);

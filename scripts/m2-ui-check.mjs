@@ -176,7 +176,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       const context = HTMLCanvasElement.prototype.getContext;
       window.__m2BlockWebGl = true;
       HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
-        if (window.__m2BlockWebGl && kind === "webgl2") return null;
+        if (window.__m2BlockWebGl && /^(webgl2|webgl|experimental-webgl)$/.test(kind)) return null;
         return context.call(this, kind, ...args);
       };
     });
@@ -195,6 +195,21 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     async function check(panel, parent) {
       await button(page, panel).click();
       await dialog(page, panel).waitFor();
+      if (panel === "Course Journal") {
+        const journal = await dialog(page, panel).evaluate((root) => ({
+          first: root.querySelector("section h3")?.textContent,
+          firstState: root.querySelector("section p")?.textContent,
+          rows: [...root.querySelectorAll("[data-crest-id]")].map((row) => ({ id: row.dataset.crestId, text: row.textContent })),
+          locked: [...root.querySelectorAll("section")].filter((section) => /Locked · needs/.test(section.textContent)).length,
+        }));
+        assert.equal(journal.first, "Skykeep", "Journal opens on the active course");
+        assert.equal(journal.firstState, "Current course");
+        assert.equal(journal.rows.length, 11, "Journal lists every crest");
+        assert.equal(new Set(journal.rows.map(({ id }) => id)).size, 11);
+        for (const row of journal.rows) assert.match(row.text, /Not earned|Earned this session - not saved|Saved/, row.id);
+        assert.equal(journal.locked, 2, "Ring Isles and Ember Stair show their crest requirement");
+        await image(page, "desktop-journal");
+      }
       await frames(page);
       await pad([9]);
       await frames(page, 5);
@@ -280,13 +295,27 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await visit(page);
     await enter(page);
     await walkToCourtyard(page);
-    await button(page, "Return to Skykeep").click();
-    await button(page, "Return with warning").click();
+    // The recorder seals itself at the first storage failure, so count world loads with a trace instead.
+    if (mode === "dev") await page.evaluate(() => window.__starstepQA.startTrace(false));
+    const warning = dialog(page, "Progress not saved");
+    await button(page, "Return to Skykeep").focus();
+    await page.keyboard.down("Enter");
+    await warning.waitFor();
+    await page.keyboard.down("Enter");
+    await page.keyboard.down("Enter");
+    await frames(page, 5);
+    await page.keyboard.up("Enter");
+    assert.equal(await warning.isVisible(), true, "a held Enter must not activate the confirmation's first action");
+    assert.equal((await snapshot(page)).mode, "crest");
+    await button(warning, "Return with warning").click();
     await waitMode(page, "play");
-    assert.deepEqual((await snapshot(page)).durableFound, []);
+    await frames(page, 10);
+    const state = await snapshot(page);
+    assert.deepEqual(state.durableFound, []);
+    assert.equal(state.course, "keep");
     if (mode === "dev") {
-      const confirmations = await page.evaluate(() => window.__starstepQA.finishRecording().events.filter((entry) => entry.command === "confirm").length);
-      assert.equal(confirmations, 1);
+      const hubLoads = await page.evaluate(() => window.__starstepQA.stopTrace().transitions.filter((entry) => entry.reason === "hub").length);
+      assert.equal(hubLoads, 1, "Return with warning loads the hub exactly once");
     }
     await button(page, "Pause").click();
     await button(page, "Course Journal").click();
@@ -297,6 +326,32 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await button(page, "Pause").click();
     await button(page, "Course Journal").click();
     assert.match(await row.textContent(), /Not earned/);
+  });
+  await run("muted-reduced-motion", async (page) => {
+    await page.addInitScript(({ SAVE, PREFS }) => {
+      localStorage.setItem(SAVE, JSON.stringify({ v: 1, stars: [], muted: true }));
+      localStorage.setItem(PREFS, JSON.stringify({ v: 1, volume: 0.5, reducedMotion: true, sensitivity: 1 }));
+    }, { SAVE, PREFS });
+    await denyStorage(page, { save: true });
+    await visit(page);
+    await enter(page);
+    assert.equal((await snapshot(page)).muted, true);
+    await page.locator(".cue-lane").getByText("Move with WASD. Drag the mouse or press Q and E to look.", { exact: true }).waitFor();
+    await image(page, "muted-reduced-cue");
+    await walkToCourtyard(page);
+    const crest = dialog(page, "The Courtyard Trail");
+    assert.match(await crest.textContent(), /1 of 11 crests · Not saved yet/);
+    assert.equal(await crest.evaluate((element) => getComputedStyle(element).animationName), "none", "reward scaling is suppressed");
+    assert.ok(await crest.getByText("Retry save", { exact: true }).count() > 0, "crest card keeps its retry action");
+    await image(page, "muted-reduced-crest");
+    await button(crest, "Continue exploring").click();
+    const chip = page.locator("[data-hud-surface]").filter({ has: button(page, "Retry save") });
+    await chip.waitFor();
+    assert.ok((await chip.textContent()).replace("Retry save", "").trim().length > 0, "save chip keeps its warning text");
+    await page.getByText("Not saved yet", { exact: true }).waitFor();
+    await image(page, "muted-reduced-save-chip");
+    await button(page, "Pause").click();
+    await button(page, "Sound off").waitFor();
   });
   await run("rotate-with-held-touch", async (page) => {
     await visit(page);
@@ -345,8 +400,22 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       await page.keyboard.down("g");
       await frames(page, 5);
       await page.keyboard.up("g");
-      assert.deepEqual(await page.evaluate(() => window.__m2Announcements), ["Ring Isles needs 1 crest"]);
+      const heard = () => page.evaluate(() => window.__m2Announcements.filter(Boolean));
+      assert.deepEqual(await heard(), ["Ring Isles needs 1 crest"]);
       assert.equal((await snapshot(page)).course, "keep");
+
+      await page.evaluate(() => window.__controlsTest.pose({ course: "meadow", pos: { x: 0, y: 0.95, z: 6.8 }, support: 0 }));
+      await page.waitForFunction(() => window.__controlsTest.snapshot().checkpointRank === 1);
+      await page.locator(".cue-lane").getByText("Tap Space to hop. Hold Space to jump higher.", { exact: true }).waitFor();
+      await frames(page, 30);
+      assert.deepEqual(await heard(), ["Ring Isles needs 1 crest", "Checkpoint reached"], "lessons never announce");
+
+      await page.evaluate(() => window.__controlsTest.pose({ course: "keep", pos: { x: -12.2, y: 5.7, z: -11 } }));
+      await waitMode(page, "crest");
+      await frames(page, 10);
+      const all = await heard();
+      assert.equal(all.length, 3, JSON.stringify(all));
+      assert.match(all[2], /^Crest earned: .+\. Saved\.$/);
     });
   }
 

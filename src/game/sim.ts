@@ -145,6 +145,8 @@ export class Sim {
   private tipText = "";
   private tipLesson: LessonId | null = null;
   private queuedCue: Cue | null = null;
+  /** Presentation only: the first-checkpoint recovery lesson waits for the active lesson. */
+  private recoveryPending = false;
   private shownCues = new Set<string>();
   crestName: string | null = null;
   crestId: string | null = null;
@@ -446,6 +448,7 @@ export class Sim {
     this.refreshColliders();
     this.shownCues.clear();
     this.queuedCue = null;
+    this.recoveryPending = false;
     this.tipText = level.tip;
     this.tipLesson = level.arrivalLesson ?? null;
     if (announce && this.mode === "play") this.bannerT = 2.6;
@@ -1353,6 +1356,10 @@ export class Sim {
       this.queuedCue = null;
       return;
     }
+    if (this.recoveryPending && this.tipT === 0) {
+      this.showRecovery();
+      return;
+    }
     const p = this.player;
     for (const c of this.level.cues ?? []) {
       if (this.shownCues.has(c.id)) continue;
@@ -1361,10 +1368,19 @@ export class Sim {
       if (this.tipLesson === "move-look" && this.tipT > 0) {
         this.queuedCue ??= c;
       } else {
+        // An action lesson takes the lane now; an interrupted recovery lesson returns after it.
+        if (this.tipLesson === "recovery" && this.tipT > 0) this.recoveryPending = true;
         this.showCue(c);
       }
       return;
     }
+  }
+
+  private showRecovery() {
+    this.recoveryPending = false;
+    this.tipLesson = "recovery";
+    this.tipText = "";
+    this.tipT = 7;
   }
 
   private showCue(cue: Cue) {
@@ -1394,9 +1410,8 @@ export class Sim {
     this.showPractice("Checkpoint reached");
     this.announce("Checkpoint reached");
     if (this.checkpointTrail.length === 1) {
-      this.tipLesson = "recovery";
-      this.tipText = "";
-      this.tipT = 7;
+      if (this.tipT > 0) this.recoveryPending = true;
+      else this.showRecovery();
     }
   }
 

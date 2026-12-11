@@ -38,7 +38,9 @@ export function ConfirmCard({ hud, pending }: { hud: Hud; pending: PendingConfir
         {hud.saveWarning} Unsaved progress stays in this session, but may be lost on reload or close.
       </p>}
       {losses.map((line) => <p key={line} className="mt-2 text-sm">{line}</p>)}
-      <p className="mt-2 text-sm">Saved crests are kept.</p>
+      <p className="mt-2 text-sm">
+        {saving || restarting ? "Saved crests are kept." : "Saved crests are kept; unsaved progress stays for this session."}
+      </p>
       <div className="mt-4 grid gap-2">
         <MenuAction action="stay" tone="primary" onClick={requestCancelConfirm}>Stay</MenuAction>
         {saving && <MenuAction action="retry-save" onClick={() => requestConfirm(pending.token, "retry-save")}>Retry save</MenuAction>}

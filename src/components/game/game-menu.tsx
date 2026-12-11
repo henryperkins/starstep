@@ -15,6 +15,13 @@ const panelTitles: Record<Panel, string> = { journal: "Course Journal", settings
 
 function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
   const primary = titleAction(hud);
+  // One Start/Continue request per transition; GameMenu remounts when the mode changes.
+  const [requested, setRequested] = useState(false);
+  const start = () => {
+    if (requested) return;
+    setRequested(true);
+    requestStart();
+  };
   return (
     <>
       <p className="text-xs font-semibold tracking-[0.22em] text-keep-teal uppercase">A 3D jump-around</p>
@@ -22,7 +29,7 @@ function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) 
       <p className="mt-2 text-base text-keep-muted">Guide Pip through Skykeep. Chain your jumps, then bring the crests home.</p>
       <MenuAction action="start" tone="primary" className="mt-5 min-h-14 w-full text-lg"
         aria-describedby={primary.detail ? "title-progress" : hud.saveWarning ? "title-save-warning" : undefined}
-        disabled={primary.disabled} onClick={requestStart}>
+        disabled={primary.disabled || requested} onClick={start}>
         {primary.label}
       </MenuAction>
       {!hud.ready && <p role="status" className="mt-2 text-sm font-semibold">Opening Skykeep…</p>}
