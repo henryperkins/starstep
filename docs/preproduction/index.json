@@ -1,0 +1,105 @@
+{
+  "schema": "starstep-preproduction-index/v1",
+  "indexedAt": "2026-12-10",
+  "status": "preproduction_proposals_not_runtime",
+  "note": "Unpacked v0.3 design proposals indexed for M2 Stage 0 tooling and Stage 1 handoff. Neither runtime gameplay nor M1 acceptance is modified by these packages.",
+  "packages": [
+    {
+      "id": "visual-bible-v0.3",
+      "title": "STARSTEP Visual Production Bible",
+      "revision": "0.3",
+      "status": "review_only_not_runtime",
+      "archive": {
+        "path": "docs/preproduction/STARSTEP-Visual-Production-Bible-v0.3-source.zip",
+        "bytes": 3703772,
+        "sha256": "49c4f8e547dec397b227fa6051bf8d18209a723dd40829abfc894ff6db984c1a"
+      },
+      "unpackedDir": "docs/preproduction/visual-bible-v0.3",
+      "unpackedStripPrefix": "starstep-visual-bible-v03/",
+      "fileCount": 22,
+      "pinnedSourceRevision": "f402edb65b494533f80edca6b19a6d811c4b10f7",
+      "pinnedSourceDeclaredIn": "docs/preproduction/visual-bible-v0.3/data/visual-provenance.json#source_commit",
+      "contracts": {
+        "assetOrder": "docs/preproduction/visual-bible-v0.3/data/asset-order.csv",
+        "artProfiles": "docs/preproduction/visual-bible-v0.3/data/art-profiles.proposed.json",
+        "transferBudgets": "docs/preproduction/visual-bible-v0.3/data/transfer-budgets.proposed.json",
+        "visualProvenance": "docs/preproduction/visual-bible-v0.3/data/visual-provenance.json"
+      },
+      "knownGaps": [
+        "Meadow Rise lacks a standalone full-resolution gameplay-scale concept keyframe (boards/meadow-concept-02.jpg is a small crop); dependency for Stage 7 environment art."
+      ]
+    },
+    {
+      "id": "pip-v0.3",
+      "title": "STARSTEP Pip Character Package",
+      "revision": "0.3",
+      "status": "proposed_not_authored",
+      "archive": {
+        "path": "docs/preproduction/STARSTEP-Pip-Character-Package-v0.3-source.zip",
+        "bytes": 1073512,
+        "sha256": "4690bf8c0e58a16c4c8e505113ca763c23ff625356f647972ef772b83a35ba72"
+      },
+      "unpackedDir": "docs/preproduction/pip-v0.3",
+      "unpackedStripPrefix": "",
+      "fileCount": 23,
+      "pinnedSourceRevision": "f402edb65b494533f80edca6b19a6d811c4b10f7",
+      "pinnedSourceDeclaredIn": "docs/preproduction/pip-v0.3/data/visual-provenance.json#source_identity",
+      "contracts": {
+        "assetOrder": "docs/preproduction/pip-v0.3/data/pip-asset-order.proposed.json",
+        "animationContract": "docs/preproduction/pip-v0.3/data/pip-animation-contract.csv",
+        "rigTargets": "docs/preproduction/pip-v0.3/data/pip-rig-targets.proposed.json",
+        "proportionTargets": "docs/preproduction/pip-v0.3/data/pip-proportion-targets.csv",
+        "palette": "docs/preproduction/pip-v0.3/data/pip-palette.json",
+        "poseStudies": "docs/preproduction/pip-v0.3/data/pip-pose-studies.proposed.json",
+        "visualProvenance": "docs/preproduction/pip-v0.3/data/visual-provenance.json"
+      },
+      "knownGaps": [
+        "Sculpt, rigged GLB (public/assets/hero/pip.glb), texture atlas, and baked animation clips are not authored yet."
+      ]
+    },
+    {
+      "id": "blueprints-v0.3",
+      "title": "STARSTEP Skykeep & Meadow Rise Level Blueprints",
+      "revision": "0.3",
+      "status": "proposal_not_runtime",
+      "archive": {
+        "path": "docs/preproduction/STARSTEP-Skykeep-Meadow-Blueprints-v0.3-source.zip",
+        "bytes": 1930044,
+        "sha256": "977bbdc2b5c558a948cff233a2e21d519cea6d91159a75aa54c976a3ad86d7d3"
+      },
+      "unpackedDir": "docs/preproduction/blueprints-v0.3",
+      "unpackedStripPrefix": "",
+      "fileCount": 31,
+      "pinnedSourceRevision": "e50d04c6688f9ff3266243e9a24cc8b002cf8a60",
+      "pinnedSourceDeclaredIn": "docs/preproduction/blueprints-v0.3/data/skykeep-blueprint.json#sourceCommit",
+      "baselineVerifiedRevision": "939c03fcaa726da34de2800deb1b0ab2cfeaba51",
+      "baselineDeclaredIn": "docs/preproduction/blueprints-v0.3/data/interaction-contracts.proposed.json#baseline",
+      "contracts": {
+        "skykeepBlueprint": "docs/preproduction/blueprints-v0.3/data/skykeep-blueprint.json",
+        "meadowBlueprint": "docs/preproduction/blueprints-v0.3/data/meadow-blueprint.json",
+        "interactionContracts": "docs/preproduction/blueprints-v0.3/data/interaction-contracts.proposed.json",
+        "routeMatrix": "docs/preproduction/blueprints-v0.3/data/route-matrix.csv",
+        "cameraSightlines": "docs/preproduction/blueprints-v0.3/data/camera-sightline-evidence.json",
+        "geometryEvidence": "docs/preproduction/blueprints-v0.3/data/geometry-evidence.json",
+        "implementationAndAcceptance": "docs/preproduction/blueprints-v0.3/Implementation-and-Acceptance.md",
+        "packageIndex": "docs/preproduction/blueprints-v0.3/package-index.json"
+      },
+      "crossReferences": {
+        "assetOrderCopy": {
+          "path": "docs/preproduction/blueprints-v0.3/references/visual-bible-asset-order-v0.3.csv",
+          "matches": "docs/preproduction/visual-bible-v0.3/data/asset-order.csv",
+          "sha256": "14be4a23dedcc2ac1f143c42c5f6f950d5ed444d83b22eeea44d02ec0b24ca92"
+        },
+        "transferBudgetsCopy": {
+          "path": "docs/preproduction/blueprints-v0.3/references/visual-bible-transfer-budgets-v0.3.json",
+          "matches": "docs/preproduction/visual-bible-v0.3/data/transfer-budgets.proposed.json",
+          "sha256": "38440ceb1d65cc0841944ae07d63675d2f6c5af1fae5cdd576dca7fcea18a665"
+        }
+      },
+      "knownGaps": [
+        "Pinned prior to WP3 (8cca79b); must rebase against accepted M1 candidate before Stage 2 integration.",
+        "Gameplay/progression decisions (annex, mastery qualifier, 0/1/3 hub gate consequence, checkpoint rank, portal priority, V1 rollback) require explicit approval."
+      ]
+    }
+  ]
+}

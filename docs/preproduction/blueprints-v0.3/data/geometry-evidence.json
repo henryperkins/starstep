@@ -1,0 +1,158 @@
+{
+  "sourceCommit": "e50d04c6688f9ff3266243e9a24cc8b002cf8a60",
+  "method": "Static AABB pair checks and source-adapted exact input simulation in isolated tool execution; TypeScript annotations stripped; memory storage and no-op HUD/audio. Candidate solids appended in data order before fresh replay; no new interaction code or IDs installed. Not npm, browser, hardware or human playtest. Focused long crossings use controlled position/support fixture, not acquisition proof.",
+  "static": [
+    {
+      "area": "Skykeep",
+      "existingUnchanged": 8,
+      "proposedSolids": 7,
+      "newPositiveVolumeOverlapPairs": []
+    },
+    {
+      "area": "Meadow",
+      "existingUnchanged": 15,
+      "proposedSolids": 6,
+      "newPositiveVolumeOverlapPairs": []
+    }
+  ],
+  "spawnAabbChecks": [
+    {
+      "area": "Skykeep",
+      "marker": "S",
+      "center": [
+        0,
+        2.1,
+        16
+      ],
+      "positiveSolidOverlap": []
+    },
+    {
+      "area": "Meadow",
+      "marker": "S",
+      "center": [
+        0,
+        2.2,
+        18
+      ],
+      "positiveSolidOverlap": []
+    },
+    {
+      "area": "Meadow",
+      "marker": "C2",
+      "center": [
+        0,
+        3.1,
+        -9
+      ],
+      "positiveSolidOverlap": []
+    },
+    {
+      "area": "Meadow",
+      "marker": "C1",
+      "center": [
+        0,
+        0.95,
+        6.8
+      ],
+      "positiveSolidOverlap": []
+    }
+  ],
+  "candidateGeometry": {
+    "skykeep": "7 added solids; existing 8 preserved",
+    "meadow": "6 added solids including annex and catch apron; existing 15 preserved"
+  },
+  "rejectedEastCourtyard": {
+    "laneXsTested": [
+      9.6,
+      9.8,
+      10,
+      10.3
+    ],
+    "reason": "old replay lost meadow-secret, clouds-far, clouds-reds and ember-reds; only four original crests obtained",
+    "disposition": "rejected; no proposed production geometry at those coordinates"
+  },
+  "candidateOriginalReplay": {
+    "ticks": 5460,
+    "acquisitions": {
+      "meadow-summit": 583,
+      "meadow-secret": 1463,
+      "keep-roof": 1941,
+      "meadow-reds": 2682,
+      "clouds-far": 3809,
+      "clouds-reds": 4200,
+      "ember-vault": 5077,
+      "ember-reds": 5389
+    },
+    "allEight": true,
+    "matchesOriginalAcquisitionTicks": true,
+    "finalSnapshotMatchesBaseline": true,
+    "finalCourse": "keep",
+    "mode": "play",
+    "health": 8,
+    "saveWarning": null
+  },
+  "focusedCrossings": [
+    {
+      "area": "Skykeep",
+      "startCenter": [
+        19.5,
+        1.33,
+        17
+      ],
+      "runTicks": 14,
+      "launchZ": 15.83722222222222,
+      "launchSpeed": 6.5,
+      "action": "long",
+      "firstGroundedLandingTick": 19,
+      "target": "KP05",
+      "landZ": 11.97388888888889,
+      "velocityZ": -12.2,
+      "stopAfter60NeutralTicks": {
+        "z": 8.433888888888891,
+        "support": "K00",
+        "speed": 0,
+        "health": 8
+      }
+    },
+    {
+      "area": "Meadow",
+      "startCenter": [
+        15.3,
+        2.83,
+        11
+      ],
+      "runTicks": 14,
+      "launchZ": 9.837222222222229,
+      "launchSpeed": 6.5,
+      "action": "long",
+      "firstGroundedLandingTick": 19,
+      "target": "MP04",
+      "landZ": 5.973888888888899,
+      "velocityZ": -12.2,
+      "stopAfter60NeutralTicks": {
+        "z": 3.5938888888888996,
+        "support": "MP04",
+        "speed": 0,
+        "health": 8
+      }
+    }
+  ],
+  "derived": {
+    "oldMP04ToM14EdgeGap": 0.7,
+    "newMP04ToM14EdgeGapX": 8.0,
+    "newMP04ToM14EdgeGapZ": 0,
+    "skykeepLongEdgeGap": 1.8,
+    "meadowLongEdgeGap": 2.0,
+    "meadowTerminalLength": 5,
+    "meadowPostLandingBrakingDisplacement": 2.3799999999999994,
+    "meadowStopCenterClearanceToNorthEdge": 0.6938888888888997,
+    "meadowStopAabbClearanceToNorthEdge": 0.37388888888889965
+  },
+  "notTested": [
+    "new crest acquisition, save and rollback",
+    "route to proposed MP03 from fresh save",
+    "annex seam and camera in actual renderer",
+    "mastery qualifier, checkpoint rank, portal priority, restoration persistence",
+    "native candidate gate, physical input, rendered camera, hardware performance"
+  ]
+}

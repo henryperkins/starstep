@@ -1,0 +1,160 @@
+{
+  "status": "proposal_not_implemented",
+  "sourceCommit": "e50d04c6688f9ff3266243e9a24cc8b002cf8a60",
+  "baseline": "939c03fcaa726da34de2800deb1b0ab2cfeaba51",
+  "progression": {
+    "crestIds": [
+      "keep-roof",
+      "keep-courtyard",
+      "keep-lookout",
+      "meadow-summit",
+      "meadow-secret",
+      "meadow-reds",
+      "meadow-mastery",
+      "clouds-far",
+      "clouds-reds",
+      "ember-vault",
+      "ember-reds"
+    ],
+    "gates": [
+      {
+        "course": "meadow",
+        "count": 0
+      },
+      {
+        "course": "clouds",
+        "count": 1
+      },
+      {
+        "course": "ember",
+        "count": 3
+      }
+    ],
+    "gateCount": "unique known earned IDs, including unsaved session progress; warning stays visible",
+    "reviewDecision": "three hub crests can open Ember before Meadow; preserve M1 count semantics during M2 unless separately approved"
+  },
+  "skykeepPractice": {
+    "longJump": {
+      "fromSupport": "KP04",
+      "toSupport": "KP05",
+      "launchAction": "long",
+      "validAt": "first grounded landing on target after launch",
+      "invalidatedBy": [
+        "different landing",
+        "damage",
+        "respawn",
+        "restart",
+        "return",
+        "action override by dive or pound"
+      ],
+      "persist": false,
+      "reward": "brief practice success cue only",
+      "canWalkAround": true
+    },
+    "wallPractice": {
+      "supports": [
+        "KP06",
+        "KP07"
+      ],
+      "reward": "non-durable feedback on real wall action and distinct contact IDs; no required sequence or new crest"
+    }
+  },
+  "meadowMastery": {
+    "fromSupport": "MP03",
+    "toSupport": "MP04",
+    "launchAction": "long",
+    "requiresGroundedLaunch": true,
+    "allowFirstGroundedLandingOnly": true,
+    "invalidatedBy": [
+      "other landing",
+      "damage",
+      "respawn",
+      "restart",
+      "return",
+      "action override by dive or pound"
+    ],
+    "qualificationLifetime": "current course run; retain after ordinary recovery once earned, clear on restart/leave",
+    "crest": "meadow-mastery",
+    "pickupRadius": 1.12,
+    "pickupRequiresGroundedSupport": "MP04",
+    "triggerOrder": "resolve contacts and qualify before crest collection; explicit marker and action prompt; no secret sequence, no timer",
+    "persist": "crest only via SaveRepository"
+  },
+  "checkpoints": {
+    "policy": "monotonic per run; rank 0 spawn, C1 rank 1, C2 rank 2; no downgrade by revisiting",
+    "trigger": "play, grounded, support matches, feet within 0.08 u of support top, center horizontal distance < radius, rank > current",
+    "spawnSafety": "verify full AABB, support, hazard/patrol phases and camera; fallback to last known safe or course spawn if invalid; actionable error if neither safe",
+    "feedback": "emit once after valid activation; no durable save",
+    "reset": "entry/restart/leave; ordinary recovery retains checkpoint"
+  },
+  "returnPortal": {
+    "anchor": [
+      3.5,
+      4.35,
+      -17
+    ],
+    "base": [
+      3.5,
+      3.4,
+      -17
+    ],
+    "course": "meadow",
+    "requires": "meadow-summit in session earned set; mode play; grounded on M03; horizontal distance <1.85; abs(centerY-anchorY)<0.75; fresh interact",
+    "destination": {
+      "course": "keep",
+      "spawn": [
+        0,
+        2.1,
+        16
+      ],
+      "yaw": 0
+    },
+    "behavior": "crest event wins same tick; clear held/queued context; explicit Continue or Return; confirm if run progress would be lost; save warning offers Stay / Retry / Return with warning; never auto-exit",
+    "pauseHub": "available before/after route crest; same confirmation and warning contract"
+  },
+  "restoreSeals": {
+    "manifestOrder": [
+      "keep-roof",
+      "keep-courtyard",
+      "keep-lookout",
+      "meadow-summit",
+      "meadow-secret",
+      "meadow-reds",
+      "meadow-mastery",
+      "clouds-far",
+      "clouds-reds",
+      "ember-vault",
+      "ember-reds"
+    ],
+    "facadeZ": -11.88,
+    "mount": {
+      "beacon": [
+        0,
+        6.3,
+        -11.88
+      ],
+      "rowY": [
+        5.0,
+        3.9
+      ],
+      "spacingX": 1.15,
+      "tileSize": [
+        0.78,
+        0.78
+      ]
+    },
+    "derive": "read-only projection of found and confirmed readback durableFound",
+    "states": {
+      "inactive": "not earned",
+      "pending": "earned but not confirmed durable, outlined and warning; no completed brass insert",
+      "lit": "confirmed durable; restrained brass insert"
+    },
+    "gates": "use current earned set, independent of durable seal display; no extra progression flag",
+    "max": "layout generated from selected manifest; 11 only in this proposed build"
+  },
+  "persistence": {
+    "format": "V1 for M2",
+    "compatibility": "known IDs expanded; keep unknown/future/corrupt protection; confirmed saved IDs from read-back; separate preferences record if approved",
+    "rollback": "no older writer on same origin with new IDs; retain exact pre-M2 and M2 raw save backup, test downgrade/restore on isolated origin; V2 belongs to M3"
+  }
+}

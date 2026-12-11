@@ -1,0 +1,942 @@
+{
+  "status": "static_design_study_not_runtime",
+  "method": "ray/AABB static desired camera with source first-hit margin when origin outside geometry; projection uses vertical FOV 52°, near 0.12, far 240, actual aspect ratio; depth occlusion tests target center only. No smoothing, shake, escape-origin simulation, actual render, UI, props, or animated character.",
+  "scenarios": [
+    {
+      "id": "SK-V01",
+      "title": "Skykeep / arrival",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        0,
+        0.58,
+        16
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        0.0,
+        2.79303,
+        21.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -8,
+        1.4,
+        -9.2
+      ],
+      "targetName": "Meadow gate center",
+      "projectedPixel": [
+        219.9,
+        76.06
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V01",
+      "title": "Skykeep / arrival",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        0,
+        0.58,
+        16
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        0.0,
+        2.79303,
+        21.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -8,
+        1.4,
+        -9.2
+      ],
+      "targetName": "Meadow gate center",
+      "projectedPixel": [
+        -39.68,
+        178.32
+      ],
+      "inFrame": false,
+      "centerRayOccluder": null,
+      "staticDisposition": "outside viewport",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V01B",
+      "title": "Skykeep / west bypass",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        -5,
+        0.58,
+        12.5
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -5.0,
+        2.79303,
+        17.91064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -8,
+        1.4,
+        -9.2
+      ],
+      "targetName": "Meadow gate center",
+      "projectedPixel": [
+        277.7,
+        78.39
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V01B",
+      "title": "Skykeep / west bypass",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        -5,
+        0.58,
+        12.5
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -5.0,
+        2.79303,
+        17.91064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -8,
+        1.4,
+        -9.2
+      ],
+      "targetName": "Meadow gate center",
+      "projectedPixel": [
+        95.82,
+        183.79
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V02",
+      "title": "Skykeep / crate approach",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        -16,
+        1.68,
+        -5.5
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -16.0,
+        3.89303,
+        -0.08936
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -16,
+        2.26,
+        -6.4
+      ],
+      "targetName": "K05 top center",
+      "projectedPixel": [
+        320.0,
+        155.32
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V02",
+      "title": "Skykeep / crate approach",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        -16,
+        1.68,
+        -5.5
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -16.0,
+        3.89303,
+        -0.08936
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -16,
+        2.26,
+        -6.4
+      ],
+      "targetName": "K05 top center",
+      "projectedPixel": [
+        195.0,
+        364.13
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V03",
+      "title": "Skykeep / roof approach",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        -15.1,
+        3.88,
+        -7.5
+      ],
+      "yawRad": -0.68496,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -18.52301,
+        6.09303,
+        -3.30977
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -12.2,
+        4.21,
+        -11.05
+      ],
+      "targetName": "K07 landing center",
+      "projectedPixel": [
+        320.0,
+        130.33
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V03",
+      "title": "Skykeep / roof approach",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        -15.1,
+        3.88,
+        -7.5
+      ],
+      "yawRad": -0.68496,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -18.52301,
+        6.09303,
+        -3.30977
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -12.2,
+        4.21,
+        -11.05
+      ],
+      "targetName": "K07 landing center",
+      "projectedPixel": [
+        195.0,
+        305.56
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V04",
+      "title": "Skykeep / wall lesson",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        19.8,
+        0.58,
+        3.7
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        19.8,
+        2.79303,
+        9.11064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        19.8,
+        0.08,
+        0.6
+      ],
+      "targetName": "wall-lane floor",
+      "projectedPixel": [
+        320.0,
+        175.79
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V04",
+      "title": "Skykeep / wall lesson",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        19.8,
+        0.58,
+        3.7
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        19.8,
+        2.79303,
+        9.11064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        19.8,
+        0.08,
+        0.6
+      ],
+      "targetName": "wall-lane floor",
+      "projectedPixel": [
+        195.0,
+        412.13
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V05",
+      "title": "Skykeep / long-jump start",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        19.5,
+        1.33,
+        17
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        19.5,
+        3.54303,
+        22.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        19.5,
+        0.81,
+        12.5
+      ],
+      "targetName": "KP05 landing",
+      "projectedPixel": [
+        320.0,
+        161.19
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "SK-V05",
+      "title": "Skykeep / long-jump start",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        19.5,
+        1.33,
+        17
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        19.5,
+        3.54303,
+        22.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        19.5,
+        0.81,
+        12.5
+      ],
+      "targetName": "KP05 landing",
+      "projectedPixel": [
+        195.0,
+        377.9
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V01",
+      "title": "Meadow / arrival",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        0,
+        0.58,
+        18
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        0.0,
+        2.79303,
+        23.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        0,
+        1.11,
+        -2
+      ],
+      "targetName": "first terrace top",
+      "projectedPixel": [
+        320.0,
+        84.24
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V01",
+      "title": "Meadow / arrival",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        0,
+        0.58,
+        18
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        0.0,
+        2.79303,
+        23.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        0,
+        1.11,
+        -2
+      ],
+      "targetName": "first terrace top",
+      "projectedPixel": [
+        195.0,
+        197.51
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V02",
+      "title": "Meadow / first terrace",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        0,
+        0.58,
+        4
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        0.0,
+        2.79303,
+        9.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        0,
+        1.11,
+        -1.0
+      ],
+      "targetName": "first safe landing",
+      "projectedPixel": [
+        320.0,
+        120.55
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V02",
+      "title": "Meadow / first terrace",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        0,
+        0.58,
+        4
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        0.0,
+        2.79303,
+        9.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        0,
+        1.11,
+        -1.0
+      ],
+      "targetName": "first safe landing",
+      "projectedPixel": [
+        195.0,
+        282.62
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V03",
+      "title": "Meadow / red ascent",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        -8,
+        2.08,
+        14
+      ],
+      "yawRad": 0.44872,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -5.65278,
+        4.29303,
+        18.875
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -9.3,
+        2.46,
+        11.3
+      ],
+      "targetName": "M08 landing",
+      "projectedPixel": [
+        320.0,
+        140.98
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V03",
+      "title": "Meadow / red ascent",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        -8,
+        2.08,
+        14
+      ],
+      "yawRad": 0.44872,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -5.65278,
+        4.29303,
+        18.875
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        -9.3,
+        2.46,
+        11.3
+      ],
+      "targetName": "M08 landing",
+      "projectedPixel": [
+        195.0,
+        330.53
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V04",
+      "title": "Meadow / hedge branch",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        11.2,
+        0.73,
+        -11
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        11.2,
+        2.94303,
+        -5.58936
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        11.2,
+        0.51,
+        -18.4
+      ],
+      "targetName": "M06 safe shelf",
+      "projectedPixel": [
+        320.0,
+        130.88
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V04",
+      "title": "Meadow / hedge branch",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        11.2,
+        0.73,
+        -11
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        11.2,
+        2.94303,
+        -5.58936
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        11.2,
+        0.51,
+        -18.4
+      ],
+      "targetName": "M06 safe shelf",
+      "projectedPixel": [
+        195.0,
+        306.85
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V05",
+      "title": "Meadow / summit return",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        0,
+        3.98,
+        -16.5
+      ],
+      "yawRad": -1.4289,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -5.35626,
+        6.19303,
+        -15.73482
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        3.5,
+        4.35,
+        -17
+      ],
+      "targetName": "return interaction",
+      "projectedPixel": [
+        320.0,
+        136.69
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V05",
+      "title": "Meadow / summit return",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        0,
+        3.98,
+        -16.5
+      ],
+      "yawRad": -1.4289,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        -5.35626,
+        6.19303,
+        -15.73482
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        3.5,
+        4.35,
+        -17
+      ],
+      "targetName": "return interaction",
+      "projectedPixel": [
+        195.0,
+        320.45
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V06",
+      "title": "Meadow / mastery launch",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        15.3,
+        2.83,
+        11
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        15.3,
+        5.04303,
+        16.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        15.3,
+        2.31,
+        5.97
+      ],
+      "targetName": "MP04 landing center",
+      "projectedPixel": [
+        320.0,
+        156.36
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V06",
+      "title": "Meadow / mastery launch",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        15.3,
+        2.83,
+        11
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        15.3,
+        5.04303,
+        16.41064
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        15.3,
+        2.31,
+        5.97
+      ],
+      "targetName": "MP04 landing center",
+      "projectedPixel": [
+        195.0,
+        366.57
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V07",
+      "title": "Meadow / recovery checkpoint",
+      "viewport": [
+        640,
+        360
+      ],
+      "playerCenter": [
+        0,
+        2.73,
+        -9
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        0.0,
+        4.94303,
+        -3.58936
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        0,
+        3.46,
+        -16.6
+      ],
+      "targetName": "summit terrace",
+      "projectedPixel": [
+        320.0,
+        102.69
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    },
+    {
+      "id": "MR-V07",
+      "title": "Meadow / recovery checkpoint",
+      "viewport": [
+        390,
+        844
+      ],
+      "playerCenter": [
+        0,
+        2.73,
+        -9
+      ],
+      "yawRad": 0,
+      "pitchRad": 0.32,
+      "cameraEye": [
+        0.0,
+        4.94303,
+        -3.58936
+      ],
+      "cameraDistance": 5.7,
+      "cameraClip": null,
+      "target": [
+        0,
+        3.46,
+        -16.6
+      ],
+      "targetName": "summit terrace",
+      "projectedPixel": [
+        195.0,
+        240.74
+      ],
+      "inFrame": true,
+      "centerRayOccluder": null,
+      "staticDisposition": "center ray clear",
+      "limitations": "collision solids only, stable camera, no smoothing/shake, props, animated mesh, HUD or near-plane surface proof"
+    }
+  ]
+}

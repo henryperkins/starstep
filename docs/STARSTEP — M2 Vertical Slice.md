@@ -1,0 +1,491 @@
+# **STARSTEP — M2: Vertical Slice**
+
+**M2 should deliver a polished, production-quality first chapter of STARSTEP, consisting of Skykeep and Meadow Rise.** It should establish the gameplay experience, artistic identity, asset production pipeline, onboarding, interface and performance standards that every subsequent course will inherit.
+
+M2 is not simply a visual overhaul. It is the milestone at which STARSTEP should begin to feel like a cohesive game rather than a functioning platformer prototype.
+
+This scope expands B1–B3 of the uploaded roadmap and the corresponding sections of the [Game Design Document](https://github.com/henryperkins/starstep/blob/f402edb/docs/STARSTEP-GDD.md?utm_source=chatgpt.com).
+
+Fully polished areas
+
+# **2**
+
+Skykeep and Meadow Rise
+
+Vertical slice crests
+
+# **7**
+
+Three new, four existing
+
+Target first session
+
+# **10–20 min**
+
+Subject to playtesting
+
+Supported input modalities
+
+# **3**
+
+Keyboard, controller, touch
+
+**Entry condition:** M1 must be formally accepted before M2 implementation and asset integration begin. I verified that the current alpha branch remains at `f402edb`, with physical-device and rendered acceptance still outstanding. Scope definition can proceed now.
+
+## **1. Target player experience**
+
+The vertical slice must demonstrate the complete intended gameplay loop, from opening the game for the first time to returning to an visibly changed Skykeep after earning a course crest.
+
+The first-time experience should be understandable without a manual or external coaching. Experienced players should discover optional paths that reward more expressive movement.
+
+# **B1 — World design and gameplay**
+
+## **2. Skykeep — The central hub**
+
+Skykeep becomes the game's recognizable home, movement playground and visual representation of player progression.
+
+Proposed functional hub layout, not a surveyed representation of the current level geometry.
+
+### **Required development**
+
+| Area                | Scope                                                                   |
+| ------------------- | ----------------------------------------------------------------------- |
+| Arrival             | Clear orientation, visible destinations and immediate movement          |
+| Courtyard           | Safe exploration loop with collectible breadcrumbs                      |
+| Movement playground | Jumping, chain jumps, long jumps, backflips and introductory wall kicks |
+| Gate plaza          | Recognizable course entrances and readable unlock requirements          |
+| Roof route          | Refine the existing traversal route without losing its identity         |
+| Lookout             | Safe elevated movement challenge                                        |
+| Restoration         | Visible environmental feedback as crests are collected                  |
+| Return point        | Consistent arrival location after completing a course                   |
+
+Avoid intrusive tutorial panels. Teach movement through geometry, landmarks, collectible placement and short contextual prompts.
+
+### **Skykeep crest inventory**
+
+| Crest               | ID               | Scope                         |
+| ------------------- | ---------------- | ----------------------------- |
+| Over the Gate       | `keep-roof`      | Refine existing route         |
+| The Courtyard Trail | `keep-courtyard` | New exploration objective     |
+| Lookout Lesson      | `keep-lookout`   | New movement lesson objective |
+
+**Acceptance:** A new player can orient themselves, discover Meadow Rise, understand locked gates and recognize meaningful restoration after returning.
+
+## **3. Meadow Rise — First complete course**
+
+Meadow Rise becomes the reference implementation for future STARSTEP courses. It must demonstrate how the game teaches, rewards exploration, manages failure and delivers satisfying completion.
+
+Main route
+
+Exploration
+
+Collection
+
+Mastery
+
+Proposed route structure. Exact geometry is established and tested during grayboxing.
+
+### **Course structure**
+
+| Section               | Purpose                                  |
+| --------------------- | ---------------------------------------- |
+| Arrival meadow        | Safe movement and camera orientation     |
+| First terraces        | Basic jumps and readable landings        |
+| Stepped ascent        | Chain-jump introduction                  |
+| Checkpoint            | Recovery before more demanding traversal |
+| Summit                | Main route completion                    |
+| Hedge path            | Optional exploration                     |
+| Elevated timber trail | Optional movement mastery                |
+| Red-coin loop         | Eight collectibles and accessible altar  |
+| Return portal         | Safe return to Skykeep                   |
+
+### **Meadow crest inventory**
+
+| Crest            | ID               | Type             |
+| ---------------- | ---------------- | ---------------- |
+| Top of the Rise  | `meadow-summit`  | Main route       |
+| Behind the Hedge | `meadow-secret`  | Exploration      |
+| Meadow Reds      | `meadow-reds`    | Collection       |
+| Timber Trail     | `meadow-mastery` | Movement mastery |
+
+Mastery must reward skill, not require a mandatory timer or introduce a new movement mechanic.
+
+### **Level design standards**
+
+Use the verified M1 movement envelopes as the initial geometry constraints.
+
+- Mandatory introductory obstacles should use approximately 70% or less of the reliably repeatable movement envelope.
+- More demanding mandatory obstacles should initially remain within 85%.
+- Optional mastery routes may approach measured limits, provided retries are safe.
+- Every mandatory landing must be visible, understandable and reachable through supported controls.
+
+These percentages are GDD design starting points, not substitutes for playtesting.
+
+## **4. Course lifecycle and progression**
+
+M2 introduces the first complete course lifecycle.
+
+| System            | Required change                                     |
+| ----------------- | --------------------------------------------------- |
+| Course entry      | Clear arrival, restored health and reset run state  |
+| Checkpoint        | Visible activation and safe recovery position       |
+| Damage            | Readable feedback and temporary invulnerability     |
+| Fall recovery     | Fast checkpoint return                              |
+| Death             | Restore health without halving collected coins      |
+| Red coins         | Preserve collection through checkpoint recovery     |
+| Crest acquisition | Immediate persistence and readable celebration      |
+| Route success     | Continue exploring or return to Skykeep             |
+| Return portal     | Physical, contextual return action                  |
+| Restart           | Confirmation before discarding current-run progress |
+| Hub restoration   | Derive visible state from acquired crests           |
+
+**Progression inventory after M2:** eleven crests across the complete playable development build, of which seven belong to the polished vertical slice.
+
+**Skykeep**
+
+3 crests
+
+**Meadow Rise**
+
+4 crests
+
+**Ring Isles**
+
+2 crests
+
+**Ember Stair**
+
+2 crests
+
+8 existing
+
+3 new
+
+Ring Isles and Ember Stair remain playable regression areas, but are not polished content-production targets in M2.
+
+Preserve the existing 0/1/3 gate thresholds. Explicitly test how the three new crests contribute to those counts; the final campaign gate graph belongs to M3.
+
+# **B2 — Art, animation and audio**
+
+## **5. Artistic identity**
+
+The GDD establishes a handcrafted storybook-miniature direction: rounded landforms, painted surfaces, warm materials, recognizable silhouettes and distinct environmental palettes.
+
+**Skykeep**
+
+Parchment limestone, warm brass, grassy courtyards and blue skies.
+
+**Meadow Rise**
+
+Leaf greens, honey-colored timber, soft cream and natural textures.
+
+Illustrative palette proposals derived from the GDD's material direction. Final colors require art-direction approval.
+
+The visual identity must support navigation and movement. Decorative geometry must not be mistaken for collision surfaces, collectibles or safe landings.
+
+## **6. Pip — Production character**
+
+M2 should establish the final character-production standard while retaining Pip's existing identity, including the scarf, cap and adventurous silhouette.
+
+### **Character deliverables**
+
+| Asset                     | Requirement                                                                 |
+| ------------------------- | --------------------------------------------------------------------------- |
+| Character reference sheet | Approved proportions, silhouette, materials and expressions                 |
+| Production model          | Original optimized 3D mesh                                                  |
+| Skeleton                  | Reusable animation rig                                                      |
+| Materials                 | Consistent handcrafted finish                                               |
+| Scale and pivot           | Aligned to existing simulation body and feet                                |
+| Runtime integration       | Animation driven by authoritative simulation state                          |
+| Fallback                  | Existing procedural representation remains available if asset loading fails |
+
+### **Animation inventory**
+
+**Locomotion**
+
+Idle, walk, run
+
+**Jumping**
+
+Takeoff, fall, land
+
+**Chained jumps**
+
+Double and triple
+
+**Long jump**
+
+Extended forward motion
+
+**Backflip**
+
+Rotation and recovery
+
+**Wall kick**
+
+Contact and departure
+
+**Dive and slide**
+
+Momentum and recovery
+
+**Pound**
+
+Descent and impact
+
+**Character feedback**
+
+Hurt, recovery, celebration
+
+Animation must never become the source of movement or collision behavior.
+
+## **7. Environment production kits**
+
+Rather than individually authoring every future environment, M2 must prove a reusable modular asset-production process.
+
+| Kit                  | Required assets                                                                |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Shared terrain       | Ground sections, edges, slopes, platforms                                      |
+| Skykeep architecture | Walls, arches, towers, stairs, roofs, crates                                   |
+| Skykeep landmarks    | Fountain, beacon, restoration elements                                         |
+| Meadow terrain       | Grass terraces, soil sides, elevated ledges                                    |
+| Meadow structures    | Timber platforms, posts, fences, bridges                                       |
+| Vegetation           | Trees, hedges, shrubs and small environmental details                          |
+| Collectibles         | Crests, regular coins and distinguishable red coins                            |
+| Enemies              | Refined existing enemy archetype and readable movement                         |
+| Effects              | Landing dust, pickup effects, restoration light and restrained motion feedback |
+
+The exact number of models, material sets and texture resolutions should be established after the first approved assets are integrated and profiled. Avoid arbitrary asset-count targets.
+
+## **8. Asset pipeline**
+
+Concept
+
+Blender
+
+GLB
+
+Profile
+
+Three.js
+
+Validate
+
+Required production capabilities include stable asset IDs, normalized transforms, collision proxy metadata, animation clip conventions, manifest validation, license tracking, measured compression and runtime resource disposal.
+
+Retain imperative Three.js rendering, the existing TypeScript simulation and the React-based UI. M2 does not require an engine migration.
+
+## **9. Audio direction**
+
+Deliver a cohesive audio sample of the intended game experience: distinct movement cues, landing impacts, damage and recovery feedback, collectible sounds, restoration feedback and an original or appropriately licensed musical identity.
+
+The scope is a shared sound library and representative Skykeep/Meadow audio, not a complete campaign soundtrack.
+
+# **B3 — UI, onboarding and accessibility**
+
+## **10. Interface production scope**
+
+Proposed HUD information architecture. Persistent UI stays at the edges; the center and landing area remain clear.
+
+| Surface           | M2 deliverable                                                    |
+| ----------------- | ----------------------------------------------------------------- |
+| Title             | Thematic Start/Continue experience, controls and settings access  |
+| Loading           | Clear progress and recoverable error presentation                 |
+| HUD               | Health, crests, relevant coins and concise contextual information |
+| Gate prompt       | Device-aware interaction and explicit unlock conditions           |
+| Pause             | Resume, restart, return, controls, journal and settings           |
+| Course journal    | Objective categories, earned crests and exploration hints         |
+| Crest celebration | Short, skippable reward sequence                                  |
+| Course success    | Continue exploring or return                                      |
+| Save feedback     | Persistent, actionable warnings and retry                         |
+| Settings          | Volume, reduced motion/shake and camera sensitivity               |
+| Mobile controls   | Responsive action-based buttons and safe-area positioning         |
+
+### **Accessibility acceptance**
+
+Preserve native keyboard and controller menu navigation, visible focus, meaningful screen-reader status announcements, color-independent collectible identification and visual equivalents for important audio cues. Touch targets should aim for at least 44 CSS pixels.
+
+The desktop persistent HUD should occupy no more than approximately 20% of the viewport, excluding transient overlays.
+
+Advanced remapping, controller dead-zone configuration, touch handedness and comprehensive quality settings remain M4/D1 work.
+
+## **11. Persistence architecture**
+
+There is one important scope dependency in the roadmap: B3 requires persistent settings, but C2 schedules the V2 save migration for M3.
+
+**Proposed resolution:** retain V1 crest progression during M2 and introduce a separately versioned preferences record for new settings. Do not prematurely implement the complete campaign save migration.
+
+New crest IDs must be recognized without erasing existing progress. Establish an explicit backup and rollback procedure, since reverting to an older build that does not recognize the new IDs could otherwise lose newly earned crests on a subsequent save.
+
+# **12. Implementation work packages**
+
+I recommend dividing B1–B3 into smaller, independently reviewable packages.
+
+| ID    | Package                      | Primary deliverable                                                      |
+| ----- | ---------------------------- | ------------------------------------------------------------------------ |
+| M2-01 | Experience specification     | Approved slice layout, objectives, art direction and acceptance criteria |
+| M2-02 | Course lifecycle             | Return portals, success choices, recovery and run-state contracts        |
+| M2-03 | Skykeep graybox              | Practice playground, three legal crest routes                            |
+| M2-04 | Meadow graybox               | Four legal crest routes and first-course onboarding                      |
+| M2-05 | Asset production foundation  | GLB pipeline, manifest, validator and runtime loader                     |
+| M2-06 | Pip production               | Rigged model and complete animation coverage                             |
+| M2-07 | Skykeep visual production    | Environment kit, lighting and restoration                                |
+| M2-08 | Meadow visual production     | Terrain, props, landmarks and lighting                                   |
+| M2-09 | Audio and effects            | Shared feedback library and representative music                         |
+| M2-10 | Interface production         | HUD, menus, journal, settings and celebrations                           |
+| M2-11 | Integration and optimization | Performance, accessibility and regression evidence                       |
+| M2-12 | Playtest and scope decision  | Accepted slice and frozen campaign direction                             |
+
+### **Production dependency structure**
+
+Gameplay grayboxing and asset development can proceed in parallel after approval. Final visual integration depends on stable gameplay geometry.
+
+Do not produce final environment assets before validating the geometry they are intended to represent.
+
+# **13. Performance and playtest acceptance**
+
+## **Performance budgets**
+
+M2 must demonstrate that production-quality assets can coexist with the browser-native runtime.
+
+| Metric                             | Existing provisional GDD target |
+| ---------------------------------- | ------------------------------- |
+| First interactive title, p75       | ≤3 seconds                      |
+| First playable hub, p75            | ≤5 seconds                      |
+| Desktop traversal, p95 frame time  | ≤20 ms                          |
+| Mobile traversal, p95 frame time   | ≤40 ms                          |
+| Warm transition, p95               | ≤2 seconds                      |
+| Cold transition, p95               | ≤5 seconds                      |
+| Initial compressed transfer        | ≤3 MB                           |
+| Per-course compressed asset budget | ≤4 MB                           |
+| Median checkpoint recovery         | Under 3 seconds                 |
+
+These targets must be ratified using the M1 hardware baseline, rather than treating software WebGL measurements as reference-device performance.
+
+## **First-time player study**
+
+The GDD proposes a minimum of five new players per input modality, for at least 15 participants across keyboard/mouse, physical controller and mobile touch.
+
+First movement target
+
+# **30 sec**
+
+First route completion
+
+# **15 min**
+
+### **Target completion rate per modality**
+
+Keyboard and mouse
+
+4 / 5
+
+Physical controller
+
+4 / 5
+
+Mobile touch
+
+4 / 5
+
+Proposed 80% formative success threshold per modality, not observed results or a statistically representative population estimate.
+
+Observe players without coaching. Record time to first movement, gate discovery, successful jumps, failures, recovery, camera complaints, route completion and whether returning to Skykeep communicates progress.
+
+# **14. M2 definition of done**
+
+# **0 / 20**
+
+M2 acceptance requirements
+
+**Gameplay**
+
+All seven Skykeep and Meadow crests legally reachable
+
+All eight original alpha crests remain reachable
+
+Course entry, checkpoint, recovery and return verified
+
+New player onboarding and visible restoration complete
+
+**Art and audio**
+
+Approved artistic identity implemented in-game
+
+Production Pip model and animations integrated
+
+Both environment kits complete
+
+Asset manifests, licenses and validation pass
+
+Movement, reward and recovery feedback complete
+
+**Interface**
+
+Title, HUD, pause and journal complete
+
+Course celebration and return choices complete
+
+Basic settings persist
+
+Keyboard, controller and mobile UI accepted
+
+**Verification**
+
+Native regression and legal replay suites pass
+
+Reference-device performance budgets satisfied or explicitly revised
+
+First-time player study completed
+
+No outstanding P0/P1 defects
+
+**Campaign decision**
+
+16- or 24-crest campaign scope approved
+
+Objective manifest and gate plan frozen
+
+Verified vertical-slice recovery point retained
+
+Copy acceptance checklistPlanning checklist only; actual acceptance requires repository evidence at an exact candidate SHA.
+
+# **15. M2 exit decision: campaign scope**
+
+The vertical slice must provide sufficient evidence to decide how much content STARSTEP can realistically support.
+
+**Full campaign**
+
+# **24 crests**
+
+3 hub crests · 5 courses × 4 · 1 finale · 19 minimum for campaign completion
+
+**Reduced campaign**
+
+# **16 crests**
+
+3 hub crests · 3 courses × 4 · 1 finale · 13 minimum for campaign completion
+
+Skykeep
+
+Meadow
+
+Other courses
+
+Finale
+
+Make this decision using measured asset production effort, device performance, player feedback and the complexity of creating another polished course.
+
+Do not commit to both campaigns simultaneously.
+
+# **16. Explicit exclusions**
+
+M2 does not include Tideglass Harbor, Moonwood Grove, the finale, full Ring Isles or Ember redesigns, V2 campaign migration, multiplayer, cloud saves, new core movement mechanics, a commercial release or a renderer rewrite. GitHub Actions remains excluded.
+
+## **Recommended M2 strategy**
+
+Treat **Skykeep and Meadow Rise as the first complete chapter of the eventual game**, not disposable demonstration levels.
+
+The most important output is a repeatable production standard: a proven course design process, character rig, environment kit, interface system, asset pipeline and measurable quality baseline. M3 should primarily apply those established standards to additional content rather than reinventing them.
+
+This is proposed scope, not approved implementation. The additional work-package boundaries, conceptual layouts, palette choices and separate preferences-record approach are my recommendations. No repository changes or asset production were initiated, and M1 acceptance remains a prerequisite.

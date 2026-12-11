@@ -1,0 +1,64 @@
+id,family,ownership,anchor,contract,budget_group,stage,status
+hero.pip,Character,shared,"Body-center, +Y up, +Z local front; soles -0.58",Existing silhouette and simulation-driven clip contract; refer to unchanged Pip package,initial.hero,M2,proposed_not_authored
+terrain.grass.crown,Surface system,shared,Solid top center,Visible top matches exact solid; decorative skirt below top; scale from dimensions; shared materials,initial.shared,M2,proposed_not_authored
+terrain.soil.skirt,Surface system,shared,Solid top center,Visible top matches exact solid; decorative skirt below top; scale from dimensions; shared materials,initial.shared,M2,proposed_not_authored
+terrain.stone.cap,Surface system,shared,Solid top center,Visible top matches exact solid; decorative skirt below top; scale from dimensions; shared materials,initial.shared,M2,proposed_not_authored
+terrain.stone.face,Surface system,shared,Solid top center,Visible top matches exact solid; decorative skirt below top; scale from dimensions; shared materials,initial.shared,M2,proposed_not_authored
+terrain.wood.deck,Surface system,shared,Solid top center,Visible top matches exact solid; decorative skirt below top; scale from dimensions; shared materials,initial.shared,M2,proposed_not_authored
+terrain.wood.support,Surface system,shared,Solid top center,Visible top matches exact solid; decorative skirt below top; scale from dimensions; shared materials,initial.shared,M2,proposed_not_authored
+prop.keep.wall,Architecture,keep,Bottom center or explicit seam anchor,Fit authoritative AABBs and non-solid props; no new blockers; repeatable seam and material IDs,initial.keep,M2,proposed_not_authored
+prop.keep.arch,Architecture,keep,Bottom center or explicit seam anchor,Fit authoritative AABBs and non-solid props; no new blockers; repeatable seam and material IDs,initial.keep,M2,proposed_not_authored
+prop.keep.tower,Architecture,keep,Bottom center or explicit seam anchor,Fit authoritative AABBs and non-solid props; no new blockers; repeatable seam and material IDs,initial.keep,M2,proposed_not_authored
+prop.keep.roof,Architecture,keep,Bottom center or explicit seam anchor,Fit authoritative AABBs and non-solid props; no new blockers; repeatable seam and material IDs,initial.keep,M2,proposed_not_authored
+prop.keep.stairs,Architecture,keep,Bottom center or explicit seam anchor,Fit authoritative AABBs and non-solid props; no new blockers; repeatable seam and material IDs,initial.keep,M2,proposed_not_authored
+prop.keep.crenellation,Architecture,keep,Bottom center or explicit seam anchor,Fit authoritative AABBs and non-solid props; no new blockers; repeatable seam and material IDs,initial.keep,M2,proposed_not_authored
+prop.keep.window,Architecture,keep,Bottom center or explicit seam anchor,Fit authoritative AABBs and non-solid props; no new blockers; repeatable seam and material IDs,initial.keep,M2,proposed_not_authored
+prop.keep.banner,Architecture,keep,Bottom center or explicit seam anchor,Fit authoritative AABBs and non-solid props; no new blockers; repeatable seam and material IDs,initial.keep,M2,proposed_not_authored
+prop.keep.fountain,Landmarks,keep,World anchor supplied by approved gameplay spec,State comes from gameplay/HUD; durable/pending save distinguished,initial.keep,M2,proposed_not_authored
+prop.keep.beacon,Landmarks,keep,World anchor supplied by approved gameplay spec,State comes from gameplay/HUD; durable/pending save distinguished,initial.keep,M2,proposed_not_authored
+prop.keep.seal.unlit,Landmarks,keep,World anchor supplied by approved gameplay spec,State comes from gameplay/HUD; durable/pending save distinguished,initial.keep,M2,proposed_not_authored
+prop.keep.seal.lit,Landmarks,keep,World anchor supplied by approved gameplay spec,State comes from gameplay/HUD; durable/pending save distinguished,initial.keep,M2,proposed_not_authored
+prop.shared.crate,Shared props,shared,Bottom center / explicit sockets,Crate shell exactly bound to solid where applicable; ornamental props non-solid outside approach cones,initial.shared,M2,proposed_not_authored
+prop.shared.post,Shared props,shared,Bottom center / explicit sockets,Crate shell exactly bound to solid where applicable; ornamental props non-solid outside approach cones,initial.shared,M2,proposed_not_authored
+prop.shared.rail,Shared props,shared,Bottom center / explicit sockets,Crate shell exactly bound to solid where applicable; ornamental props non-solid outside approach cones,initial.shared,M2,proposed_not_authored
+prop.shared.lantern,Shared props,shared,Bottom center / explicit sockets,Crate shell exactly bound to solid where applicable; ornamental props non-solid outside approach cones,initial.shared,M2,proposed_not_authored
+prop.shared.stone.trim,Shared props,shared,Bottom center / explicit sockets,Crate shell exactly bound to solid where applicable; ornamental props non-solid outside approach cones,initial.shared,M2,proposed_not_authored
+prop.meadow.tree.01,Foliage,meadow,Ground-level anchor,"Cluster by silhouette, instancing; no false supports or camera masks",meadow.foliage,M2,proposed_not_authored
+prop.meadow.tree.02,Foliage,meadow,Ground-level anchor,"Cluster by silhouette, instancing; no false supports or camera masks",meadow.foliage,M2,proposed_not_authored
+prop.meadow.tree.03,Foliage,meadow,Ground-level anchor,"Cluster by silhouette, instancing; no false supports or camera masks",meadow.foliage,M2,proposed_not_authored
+prop.meadow.hedge,Foliage,meadow,Ground-level anchor,"Cluster by silhouette, instancing; no false supports or camera masks",meadow.foliage,M2,proposed_not_authored
+prop.meadow.shrub,Foliage,meadow,Ground-level anchor,"Cluster by silhouette, instancing; no false supports or camera masks",meadow.foliage,M2,proposed_not_authored
+prop.meadow.flower.clump,Foliage,meadow,Ground-level anchor,"Cluster by silhouette, instancing; no false supports or camera masks",meadow.foliage,M2,proposed_not_authored
+prop.meadow.rock,Foliage,meadow,Ground-level anchor,"Cluster by silhouette, instancing; no false supports or camera masks",meadow.foliage,M2,proposed_not_authored
+prop.meadow.timber.frame,Course structures,meadow,Bottom center / authored attachment,Timber deck and frames reflect source geometry; marker does not create collision,meadow.structures,M2,proposed_not_authored
+prop.meadow.bridge.trim,Course structures,meadow,Bottom center / authored attachment,Timber deck and frames reflect source geometry; marker does not create collision,meadow.structures,M2,proposed_not_authored
+prop.meadow.orchard.marker,Course structures,meadow,Bottom center / authored attachment,Timber deck and frames reflect source geometry; marker does not create collision,meadow.structures,M2,proposed_not_authored
+prop.meadow.summit.altar,Course structures,meadow,Bottom center / authored attachment,Timber deck and frames reflect source geometry; marker does not create collision,meadow.structures,M2,proposed_not_authored
+pickup.coin,Collectibles,shared,Pickup center from Sim,Round / notched engraved / four-point silhouette; collision radius unchanged,initial.shared,M2,proposed_not_authored
+pickup.coin.red,Collectibles,shared,Pickup center from Sim,Round / notched engraved / four-point silhouette; collision radius unchanged,initial.shared,M2,proposed_not_authored
+pickup.crest,Collectibles,shared,Pickup center from Sim,Round / notched engraved / four-point silhouette; collision radius unchanged,initial.shared,M2,proposed_not_authored
+actor.moss-critter,Enemy,shared,Existing enemy visual root,Current enemy dimensions/AI authoritative; clear face and motion; distinguish from bush,initial.shared,M2,proposed_not_authored
+marker.checkpoint,Navigation,shared,Gameplay-provided anchor,"Independent icon, labels and active/locked state; no fake functionality",initial.shared,M2,proposed_not_authored
+marker.return,Navigation,shared,Gameplay-provided anchor,"Independent icon, labels and active/locked state; no fake functionality",initial.shared,M2,proposed_not_authored
+marker.gate,Navigation,shared,Gameplay-provided anchor,"Independent icon, labels and active/locked state; no fake functionality",initial.shared,M2,proposed_not_authored
+marker.practice,Navigation,shared,Gameplay-provided anchor,"Independent icon, labels and active/locked state; no fake functionality",initial.shared,M2,proposed_not_authored
+fx.landing,Effects,shared,Authoritative event position,"Pooled effects, reduced-motion variants; no extra point lights",initial.shared,M2,proposed_not_authored
+fx.pickup,Effects,shared,Authoritative event position,"Pooled effects, reduced-motion variants; no extra point lights",initial.shared,M2,proposed_not_authored
+fx.crest,Effects,shared,Authoritative event position,"Pooled effects, reduced-motion variants; no extra point lights",initial.shared,M2,proposed_not_authored
+fx.hurt,Effects,shared,Authoritative event position,"Pooled effects, reduced-motion variants; no extra point lights",initial.shared,M2,proposed_not_authored
+fx.checkpoint,Effects,shared,Authoritative event position,"Pooled effects, reduced-motion variants; no extra point lights",initial.shared,M2,proposed_not_authored
+ui.wordmark,Interface,shared,DOM / SVG,One icon language; licensed type; no gameplay-covering frames,initial.ui,M2,proposed_not_authored
+ui.icons,Interface,shared,DOM / SVG,One icon language; licensed type; no gameplay-covering frames,initial.ui,M2,proposed_not_authored
+ui.font,Interface,shared,DOM / SVG,One icon language; licensed type; no gameplay-covering frames,initial.ui,M2,proposed_not_authored
+audio.move,Audio,shared,Event driven,"Original/licensed cues, levels and audio-off equivalent",initial.audio,M2,proposed_not_authored
+audio.interact,Audio,shared,Event driven,"Original/licensed cues, levels and audio-off equivalent",initial.audio,M2,proposed_not_authored
+audio.pickup,Audio,shared,Event driven,"Original/licensed cues, levels and audio-off equivalent",initial.audio,M2,proposed_not_authored
+audio.recovery,Audio,shared,Event driven,"Original/licensed cues, levels and audio-off equivalent",initial.audio,M2,proposed_not_authored
+audio.keep.ambience,Ambience,area,Area scope,"Optional loops, streamed/deferred if needed; do not force autoplay",area.audio,M2,proposed_not_authored
+audio.meadow.ambience,Ambience,area,Area scope,"Optional loops, streamed/deferred if needed; do not force autoplay",area.audio,M2,proposed_not_authored
+terrain.cloud.crown,Future Ring kit,clouds,Solid top or non-solid decorative anchor,Pale safe top / distinct non-solid clouds; moving mesh follows offsets,future,M3 after scope lock,proposed_not_authored
+prop.cloud.wisp,Future Ring kit,clouds,Solid top or non-solid decorative anchor,Pale safe top / distinct non-solid clouds; moving mesh follows offsets,future,M3 after scope lock,proposed_not_authored
+prop.cloud.mover.rim,Future Ring kit,clouds,Solid top or non-solid decorative anchor,Pale safe top / distinct non-solid clouds; moving mesh follows offsets,future,M3 after scope lock,proposed_not_authored
+terrain.ember.basalt,Future Ember kit,ember,Solid top or hazard anchor,Safe treads distinguishable from lava without hue; wall contact truthful,future,M3 after scope lock,proposed_not_authored
+prop.ember.lava.surface,Future Ember kit,ember,Solid top or hazard anchor,Safe treads distinguishable from lava without hue; wall contact truthful,future,M3 after scope lock,proposed_not_authored
+prop.ember.wall.chevron,Future Ember kit,ember,Solid top or hazard anchor,Safe treads distinguishable from lava without hue; wall contact truthful,future,M3 after scope lock,proposed_not_authored

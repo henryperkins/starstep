@@ -1,0 +1,19 @@
+clip,authoritative_selection,playback,preview_timing_not_gameplay,pose_and_exit_contract
+idle,idle and grounded / negligible speed,loop,1.5–2.5 s,Breathing; both soles planted; subtle ear/tail motion.
+walk,grounded idle/run and low speed,loop,0.70 s seed; scale from speed,Alternate contact/pass; scale phase by travelled distance.
+run,grounded run and moving,loop,0.55 s seed; scale from speed,Contact/down/push/flight; avoid skating.
+jump_takeoff,accepted jump transition; not key press,one-shot,2–4 ticks visual lead,Compress then extend; no anticipation delay or additional lock.
+jump_air,jump while airborne; velocity rise/apex/fall,phase,variable; event-driven,"Separate rise and fall pose; cut on early release, landing or damage."
+land,actual support contact with prior airborne state,one-shot,3–6 ticks blend seed,Foot contact exact; interrupt on new jump.
+jump_chain_2,double,phase,"50-tick measured fixture, not fixed","Reach, clear apex; actual support ends."
+jump_chain_3,triple,phase,"60-tick measured fixture, not fixed",Controlled spin beneath root; return to yaw on landing.
+jump_long,long,phase,"19-tick measured fixture, not fixed","Forward stretch, then feet ahead; distinct from dive."
+jump_backflip,back,phase,"56-tick measured fixture, not fixed","Controlled backward rotation and tuck, unfold on contact."
+wall_kick,wall launch / latched wall normal,phase,contact and release event; variable,Foot toward real wall; never hang or climb; mirror to normal.
+ground_pound,pound while airborne; then contact event,phase,variable; actual impact / endlag,Tuck then vertical descent; no fake impact before ground.
+dive,dive,phase,variable; real slide or bonk,"Forward streamlined body, arms independent."
+slide,slide grounded,phase,0.55 s source slide timer; may interrupt,Low contact then regain; no added friction.
+bonk,bonk,one-shot,0.22 s source stun; not required clip length,Recoils only on actual bonk; no false wall hit.
+hurt,hurt / damage event,one-shot,0.32 s source stun; invulnerability separate,Readable tint/pose rather than whole-hero flicker; accessible review.
+recover,respawn / placeAt or checkpoint recovery,one-shot,4–8 ticks visual settle seed,"Clear old mixer tracks, reset visual root to new authoritative position immediately."
+celebrate_crest,mode=crest with actual acquired crest,one-shot,1.15 s baseline crest hold; M2 skip contract pending,"Signature lift/cheer; cannot change mode, counts or saves."

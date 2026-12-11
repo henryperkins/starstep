@@ -1,0 +1,53 @@
+{
+  "id": "hero.pip",
+  "status": "proposed_not_authored",
+  "runtime_path": "public/assets/hero/pip.glb",
+  "source_paths": [
+    "assets/source/hero/pip.blend",
+    "assets/source/hero/pip-atlas.source",
+    "assets/source/hero/pip-animation.source"
+  ],
+  "initial_transfer_budget_decimal_kB": {
+    "geometry_skin_and_container": 100,
+    "atlas_and_optional_data_textures": 140,
+    "animation_tracks": 85,
+    "reserve": 25
+  },
+  "total_ceiling_decimal_kB": 350,
+  "triangles": {
+    "target": 8000,
+    "ceiling": 12000,
+    "minimum_not_required": 6000
+  },
+  "material_slots": {
+    "target": 2,
+    "ceiling": 3
+  },
+  "base_color_atlas_max_px": 1024,
+  "bone_weights_max": 4,
+  "joint_count_proposed": 27,
+  "required_clips": [
+    "idle",
+    "walk",
+    "run",
+    "jump_takeoff",
+    "jump_air",
+    "land",
+    "jump_chain_2",
+    "jump_chain_3",
+    "jump_long",
+    "jump_backflip",
+    "wall_kick",
+    "ground_pound",
+    "dive",
+    "slide",
+    "bonk",
+    "hurt",
+    "recover",
+    "celebrate_crest"
+  ],
+  "optional_lod": "Only after measured hardware need; same contract and silhouettes.",
+  "texture_policy": "sRGB base; linear data; pack and compress only when validated; no mandatory KTX2/Meshopt until prototype tested",
+  "fallback": "procedural buildHero unchanged; separate renderer update branch; dispose owned resources only",
+  "license": "pending provenance and approval before runtime integration"
+}

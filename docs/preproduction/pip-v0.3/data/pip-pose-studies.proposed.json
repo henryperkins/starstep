@@ -1,0 +1,1771 @@
+{
+  "version": "0.3",
+  "status": "illustrative 2D joint studies, not rig keyframes",
+  "angle_convention": "Sagittal projection; limbs angle from down; positive toward local +Z. Torso angle from vertical; head is relative. Air gap in drawing pixels, not game units.",
+  "sequences": [
+    {
+      "name": "Walk",
+      "clips": "walk",
+      "poses": [
+        {
+          "label": "Contact",
+          "torso_lean_deg": 4,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              25,
+              4
+            ],
+            [
+              -20,
+              -10
+            ]
+          ],
+          "arms_deg": [
+            [
+              -24,
+              10
+            ],
+            [
+              25,
+              5
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Passing",
+          "torso_lean_deg": 1,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              0,
+              -8
+            ],
+            [
+              20,
+              -30
+            ]
+          ],
+          "arms_deg": [
+            [
+              5,
+              -5
+            ],
+            [
+              -10,
+              0
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Opposite contact",
+          "torso_lean_deg": 4,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              -20,
+              -10
+            ],
+            [
+              25,
+              4
+            ]
+          ],
+          "arms_deg": [
+            [
+              25,
+              5
+            ],
+            [
+              -24,
+              10
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Passing",
+          "torso_lean_deg": 1,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              20,
+              -30
+            ],
+            [
+              0,
+              -8
+            ]
+          ],
+          "arms_deg": [
+            [
+              -10,
+              0
+            ],
+            [
+              5,
+              -5
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Run",
+      "clips": "run",
+      "poses": [
+        {
+          "label": "Contact",
+          "torso_lean_deg": 14,
+          "head_relative_deg": -8,
+          "legs_deg": [
+            [
+              38,
+              -8
+            ],
+            [
+              -40,
+              -18
+            ]
+          ],
+          "arms_deg": [
+            [
+              -45,
+              10
+            ],
+            [
+              45,
+              20
+            ]
+          ],
+          "tail_deg": -60,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Compression",
+          "torso_lean_deg": 22,
+          "head_relative_deg": -9,
+          "legs_deg": [
+            [
+              20,
+              -40
+            ],
+            [
+              -55,
+              -90
+            ]
+          ],
+          "arms_deg": [
+            [
+              -25,
+              25
+            ],
+            [
+              30,
+              40
+            ]
+          ],
+          "tail_deg": -65,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Push / flight",
+          "torso_lean_deg": 18,
+          "head_relative_deg": -7,
+          "legs_deg": [
+            [
+              -48,
+              -68
+            ],
+            [
+              53,
+              -35
+            ]
+          ],
+          "arms_deg": [
+            [
+              50,
+              65
+            ],
+            [
+              -45,
+              10
+            ]
+          ],
+          "tail_deg": -70,
+          "air_gap_px": 18,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Opposite contact",
+          "torso_lean_deg": 14,
+          "head_relative_deg": -8,
+          "legs_deg": [
+            [
+              -40,
+              -18
+            ],
+            [
+              38,
+              -8
+            ]
+          ],
+          "arms_deg": [
+            [
+              45,
+              20
+            ],
+            [
+              -45,
+              10
+            ]
+          ],
+          "tail_deg": -60,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Jump / land",
+      "clips": "jump_takeoff / jump_air / land",
+      "poses": [
+        {
+          "label": "Buffered / ready",
+          "torso_lean_deg": 12,
+          "head_relative_deg": -8,
+          "legs_deg": [
+            [
+              35,
+              -35
+            ],
+            [
+              35,
+              -35
+            ]
+          ],
+          "arms_deg": [
+            [
+              -25,
+              -60
+            ],
+            [
+              -35,
+              -60
+            ]
+          ],
+          "tail_deg": -30,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Takeoff",
+          "torso_lean_deg": -6,
+          "head_relative_deg": 4,
+          "legs_deg": [
+            [
+              -10,
+              0
+            ],
+            [
+              16,
+              0
+            ]
+          ],
+          "arms_deg": [
+            [
+              115,
+              140
+            ],
+            [
+              75,
+              105
+            ]
+          ],
+          "tail_deg": -55,
+          "air_gap_px": 13,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Airborne",
+          "torso_lean_deg": 6,
+          "head_relative_deg": -4,
+          "legs_deg": [
+            [
+              55,
+              -35
+            ],
+            [
+              -35,
+              -65
+            ]
+          ],
+          "arms_deg": [
+            [
+              70,
+              35
+            ],
+            [
+              -60,
+              -25
+            ]
+          ],
+          "tail_deg": -70,
+          "air_gap_px": 36,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Contact / settle",
+          "torso_lean_deg": 20,
+          "head_relative_deg": -10,
+          "legs_deg": [
+            [
+              42,
+              -42
+            ],
+            [
+              38,
+              -36
+            ]
+          ],
+          "arms_deg": [
+            [
+              40,
+              -30
+            ],
+            [
+              30,
+              -20
+            ]
+          ],
+          "tail_deg": -38,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Second chain",
+      "clips": "jump_chain_2",
+      "poses": [
+        {
+          "label": "Valid landing",
+          "torso_lean_deg": 18,
+          "head_relative_deg": -12,
+          "legs_deg": [
+            [
+              38,
+              -42
+            ],
+            [
+              38,
+              -42
+            ]
+          ],
+          "arms_deg": [
+            [
+              -25,
+              -35
+            ],
+            [
+              -20,
+              -35
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Reach",
+          "torso_lean_deg": -12,
+          "head_relative_deg": 8,
+          "legs_deg": [
+            [
+              10,
+              -5
+            ],
+            [
+              -12,
+              -25
+            ]
+          ],
+          "arms_deg": [
+            [
+              140,
+              150
+            ],
+            [
+              108,
+              155
+            ]
+          ],
+          "tail_deg": -65,
+          "air_gap_px": 22,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "High apex",
+          "torso_lean_deg": 7,
+          "head_relative_deg": -5,
+          "legs_deg": [
+            [
+              50,
+              -50
+            ],
+            [
+              28,
+              -35
+            ]
+          ],
+          "arms_deg": [
+            [
+              85,
+              95
+            ],
+            [
+              65,
+              80
+            ]
+          ],
+          "tail_deg": -65,
+          "air_gap_px": 40,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Land",
+          "torso_lean_deg": 14,
+          "head_relative_deg": -8,
+          "legs_deg": [
+            [
+              25,
+              -34
+            ],
+            [
+              32,
+              -30
+            ]
+          ],
+          "arms_deg": [
+            [
+              45,
+              25
+            ],
+            [
+              70,
+              30
+            ]
+          ],
+          "tail_deg": -38,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Third chain",
+      "clips": "jump_chain_3",
+      "poses": [
+        {
+          "label": "Lift",
+          "torso_lean_deg": 5,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              18,
+              -12
+            ],
+            [
+              -8,
+              -18
+            ]
+          ],
+          "arms_deg": [
+            [
+              130,
+              145
+            ],
+            [
+              125,
+              140
+            ]
+          ],
+          "tail_deg": -65,
+          "air_gap_px": 15,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Spin tuck",
+          "torso_lean_deg": -12,
+          "head_relative_deg": 12,
+          "legs_deg": [
+            [
+              75,
+              -85
+            ],
+            [
+              60,
+              -80
+            ]
+          ],
+          "arms_deg": [
+            [
+              35,
+              80
+            ],
+            [
+              90,
+              30
+            ]
+          ],
+          "tail_deg": -90,
+          "air_gap_px": 36,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Open",
+          "torso_lean_deg": 12,
+          "head_relative_deg": -6,
+          "legs_deg": [
+            [
+              35,
+              -25
+            ],
+            [
+              -27,
+              -30
+            ]
+          ],
+          "arms_deg": [
+            [
+              125,
+              120
+            ],
+            [
+              -100,
+              -100
+            ]
+          ],
+          "tail_deg": -80,
+          "air_gap_px": 30,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Land facing yaw",
+          "torso_lean_deg": 12,
+          "head_relative_deg": -10,
+          "legs_deg": [
+            [
+              34,
+              -35
+            ],
+            [
+              30,
+              -30
+            ]
+          ],
+          "arms_deg": [
+            [
+              35,
+              0
+            ],
+            [
+              -40,
+              -10
+            ]
+          ],
+          "tail_deg": -40,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Long jump",
+      "clips": "jump_long",
+      "poses": [
+        {
+          "label": "Run / crouch",
+          "torso_lean_deg": 34,
+          "head_relative_deg": -18,
+          "legs_deg": [
+            [
+              45,
+              -40
+            ],
+            [
+              -23,
+              -75
+            ]
+          ],
+          "arms_deg": [
+            [
+              -40,
+              -30
+            ],
+            [
+              35,
+              15
+            ]
+          ],
+          "tail_deg": -62,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Launch",
+          "torso_lean_deg": 48,
+          "head_relative_deg": -30,
+          "legs_deg": [
+            [
+              -35,
+              -20
+            ],
+            [
+              35,
+              25
+            ]
+          ],
+          "arms_deg": [
+            [
+              65,
+              50
+            ],
+            [
+              -55,
+              -35
+            ]
+          ],
+          "tail_deg": -100,
+          "air_gap_px": 12,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Reach forward",
+          "torso_lean_deg": 56,
+          "head_relative_deg": -35,
+          "legs_deg": [
+            [
+              45,
+              33
+            ],
+            [
+              -40,
+              -48
+            ]
+          ],
+          "arms_deg": [
+            [
+              20,
+              80
+            ],
+            [
+              -65,
+              -30
+            ]
+          ],
+          "tail_deg": -92,
+          "air_gap_px": 26,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Feet lead landing",
+          "torso_lean_deg": 20,
+          "head_relative_deg": -12,
+          "legs_deg": [
+            [
+              48,
+              -28
+            ],
+            [
+              42,
+              -35
+            ]
+          ],
+          "arms_deg": [
+            [
+              75,
+              20
+            ],
+            [
+              -40,
+              -10
+            ]
+          ],
+          "tail_deg": -50,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Backflip",
+      "clips": "jump_backflip",
+      "poses": [
+        {
+          "label": "Load",
+          "torso_lean_deg": -6,
+          "head_relative_deg": 5,
+          "legs_deg": [
+            [
+              38,
+              -45
+            ],
+            [
+              38,
+              -45
+            ]
+          ],
+          "arms_deg": [
+            [
+              48,
+              5
+            ],
+            [
+              35,
+              5
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Backward launch",
+          "torso_lean_deg": -38,
+          "head_relative_deg": 28,
+          "legs_deg": [
+            [
+              -25,
+              -5
+            ],
+            [
+              -20,
+              -4
+            ]
+          ],
+          "arms_deg": [
+            [
+              145,
+              155
+            ],
+            [
+              140,
+              150
+            ]
+          ],
+          "tail_deg": -50,
+          "air_gap_px": 19,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Inverted tuck",
+          "torso_lean_deg": -155,
+          "head_relative_deg": 18,
+          "legs_deg": [
+            [
+              72,
+              -90
+            ],
+            [
+              72,
+              -90
+            ]
+          ],
+          "arms_deg": [
+            [
+              40,
+              85
+            ],
+            [
+              50,
+              95
+            ]
+          ],
+          "tail_deg": -85,
+          "air_gap_px": 40,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Unfold / contact",
+          "torso_lean_deg": -8,
+          "head_relative_deg": 6,
+          "legs_deg": [
+            [
+              38,
+              -40
+            ],
+            [
+              30,
+              -38
+            ]
+          ],
+          "arms_deg": [
+            [
+              35,
+              25
+            ],
+            [
+              -40,
+              10
+            ]
+          ],
+          "tail_deg": -30,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Wall kick",
+      "clips": "wall_kick",
+      "poses": [
+        {
+          "label": "Approach",
+          "torso_lean_deg": 18,
+          "head_relative_deg": -10,
+          "legs_deg": [
+            [
+              42,
+              -30
+            ],
+            [
+              -25,
+              -45
+            ]
+          ],
+          "arms_deg": [
+            [
+              80,
+              72
+            ],
+            [
+              -50,
+              5
+            ]
+          ],
+          "tail_deg": -70,
+          "air_gap_px": 20,
+          "expression": "neutral",
+          "note": "",
+          "wall": true
+        },
+        {
+          "label": "Plant",
+          "torso_lean_deg": -18,
+          "head_relative_deg": 12,
+          "legs_deg": [
+            [
+              88,
+              90
+            ],
+            [
+              50,
+              -40
+            ]
+          ],
+          "arms_deg": [
+            [
+              48,
+              32
+            ],
+            [
+              -65,
+              -45
+            ]
+          ],
+          "tail_deg": -42,
+          "air_gap_px": 30,
+          "expression": "neutral",
+          "note": "",
+          "wall": true
+        },
+        {
+          "label": "Push away",
+          "torso_lean_deg": -38,
+          "head_relative_deg": 15,
+          "legs_deg": [
+            [
+              78,
+              62
+            ],
+            [
+              12,
+              -48
+            ]
+          ],
+          "arms_deg": [
+            [
+              -35,
+              -70
+            ],
+            [
+              75,
+              55
+            ]
+          ],
+          "tail_deg": -75,
+          "air_gap_px": 39,
+          "expression": "neutral",
+          "note": "",
+          "wall": true
+        },
+        {
+          "label": "Turn / airborne",
+          "torso_lean_deg": -22,
+          "head_relative_deg": 20,
+          "legs_deg": [
+            [
+              35,
+              -45
+            ],
+            [
+              -35,
+              -40
+            ]
+          ],
+          "arms_deg": [
+            [
+              -55,
+              -65
+            ],
+            [
+              90,
+              30
+            ]
+          ],
+          "tail_deg": -80,
+          "air_gap_px": 28,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Dive \u2192 slide",
+      "clips": "dive / slide",
+      "poses": [
+        {
+          "label": "Commit",
+          "torso_lean_deg": 25,
+          "head_relative_deg": -18,
+          "legs_deg": [
+            [
+              -18,
+              -45
+            ],
+            [
+              42,
+              -20
+            ]
+          ],
+          "arms_deg": [
+            [
+              75,
+              35
+            ],
+            [
+              -60,
+              -20
+            ]
+          ],
+          "tail_deg": -50,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Air dive",
+          "torso_lean_deg": 83,
+          "head_relative_deg": -45,
+          "legs_deg": [
+            [
+              -68,
+              -70
+            ],
+            [
+              -48,
+              -60
+            ]
+          ],
+          "arms_deg": [
+            [
+              100,
+              80
+            ],
+            [
+              -80,
+              -60
+            ]
+          ],
+          "tail_deg": -95,
+          "air_gap_px": 29,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Low slide",
+          "torso_lean_deg": 68,
+          "head_relative_deg": -42,
+          "legs_deg": [
+            [
+              80,
+              54
+            ],
+            [
+              60,
+              40
+            ]
+          ],
+          "arms_deg": [
+            [
+              55,
+              0
+            ],
+            [
+              -40,
+              -70
+            ]
+          ],
+          "tail_deg": -87,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Stand / settle",
+          "torso_lean_deg": 24,
+          "head_relative_deg": -12,
+          "legs_deg": [
+            [
+              40,
+              -42
+            ],
+            [
+              30,
+              -38
+            ]
+          ],
+          "arms_deg": [
+            [
+              25,
+              20
+            ],
+            [
+              -40,
+              -15
+            ]
+          ],
+          "tail_deg": -40,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Ground pound",
+      "clips": "ground_pound",
+      "poses": [
+        {
+          "label": "Air tuck",
+          "torso_lean_deg": 5,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              65,
+              -65
+            ],
+            [
+              65,
+              -65
+            ]
+          ],
+          "arms_deg": [
+            [
+              120,
+              135
+            ],
+            [
+              110,
+              130
+            ]
+          ],
+          "tail_deg": -65,
+          "air_gap_px": 37,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Vertical descent",
+          "torso_lean_deg": 0,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              12,
+              -12
+            ],
+            [
+              12,
+              -12
+            ]
+          ],
+          "arms_deg": [
+            [
+              30,
+              20
+            ],
+            [
+              30,
+              20
+            ]
+          ],
+          "tail_deg": -45,
+          "air_gap_px": 19,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Actual impact",
+          "torso_lean_deg": 8,
+          "head_relative_deg": -4,
+          "legs_deg": [
+            [
+              58,
+              -58
+            ],
+            [
+              58,
+              -58
+            ]
+          ],
+          "arms_deg": [
+            [
+              75,
+              15
+            ],
+            [
+              75,
+              15
+            ]
+          ],
+          "tail_deg": -30,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Recover",
+          "torso_lean_deg": 5,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              18,
+              -18
+            ],
+            [
+              18,
+              -18
+            ]
+          ],
+          "arms_deg": [
+            [
+              15,
+              0
+            ],
+            [
+              15,
+              0
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Idle & alert",
+      "clips": "idle",
+      "poses": [
+        {
+          "label": "Neutral",
+          "torso_lean_deg": 0,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "arms_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Breathe",
+          "torso_lean_deg": -2,
+          "head_relative_deg": 3,
+          "legs_deg": [
+            [
+              2,
+              -2
+            ],
+            [
+              2,
+              -2
+            ]
+          ],
+          "arms_deg": [
+            [
+              4,
+              3
+            ],
+            [
+              -4,
+              0
+            ]
+          ],
+          "tail_deg": -28,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Look",
+          "torso_lean_deg": 1,
+          "head_relative_deg": -7,
+          "legs_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "arms_deg": [
+            [
+              10,
+              5
+            ],
+            [
+              -7,
+              3
+            ]
+          ],
+          "tail_deg": -40,
+          "air_gap_px": 0,
+          "expression": "focus",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Settle",
+          "torso_lean_deg": 0,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "arms_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Bonk / hurt",
+      "clips": "bonk / hurt",
+      "poses": [
+        {
+          "label": "Before contact",
+          "torso_lean_deg": 19,
+          "head_relative_deg": -10,
+          "legs_deg": [
+            [
+              35,
+              -35
+            ],
+            [
+              -45,
+              -20
+            ]
+          ],
+          "arms_deg": [
+            [
+              55,
+              70
+            ],
+            [
+              -40,
+              -15
+            ]
+          ],
+          "tail_deg": -55,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": true
+        },
+        {
+          "label": "Bonk recoil",
+          "torso_lean_deg": -33,
+          "head_relative_deg": 23,
+          "legs_deg": [
+            [
+              55,
+              -30
+            ],
+            [
+              20,
+              -30
+            ]
+          ],
+          "arms_deg": [
+            [
+              115,
+              80
+            ],
+            [
+              65,
+              110
+            ]
+          ],
+          "tail_deg": -45,
+          "air_gap_px": 15,
+          "expression": "hurt",
+          "note": "",
+          "wall": true
+        },
+        {
+          "label": "Hurt / regain",
+          "torso_lean_deg": -15,
+          "head_relative_deg": 13,
+          "legs_deg": [
+            [
+              25,
+              -20
+            ],
+            [
+              -12,
+              -18
+            ]
+          ],
+          "arms_deg": [
+            [
+              40,
+              50
+            ],
+            [
+              -50,
+              -30
+            ]
+          ],
+          "tail_deg": -40,
+          "air_gap_px": 10,
+          "expression": "hurt",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Stable",
+          "torso_lean_deg": 4,
+          "head_relative_deg": -2,
+          "legs_deg": [
+            [
+              6,
+              -6
+            ],
+            [
+              6,
+              -6
+            ]
+          ],
+          "arms_deg": [
+            [
+              8,
+              2
+            ],
+            [
+              -6,
+              5
+            ]
+          ],
+          "tail_deg": -30,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Respawn",
+      "clips": "recover",
+      "poses": [
+        {
+          "label": "Last visible",
+          "torso_lean_deg": 8,
+          "head_relative_deg": -4,
+          "legs_deg": [
+            [
+              20,
+              -25
+            ],
+            [
+              -10,
+              -25
+            ]
+          ],
+          "arms_deg": [
+            [
+              45,
+              20
+            ],
+            [
+              -35,
+              -10
+            ]
+          ],
+          "tail_deg": -45,
+          "air_gap_px": 20,
+          "expression": "hurt",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Reset at checkpoint",
+          "torso_lean_deg": 0,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "arms_deg": [
+            [
+              5,
+              0
+            ],
+            [
+              -5,
+              0
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 10,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Land / ready",
+          "torso_lean_deg": 10,
+          "head_relative_deg": -5,
+          "legs_deg": [
+            [
+              32,
+              -32
+            ],
+            [
+              32,
+              -32
+            ]
+          ],
+          "arms_deg": [
+            [
+              30,
+              10
+            ],
+            [
+              30,
+              10
+            ]
+          ],
+          "tail_deg": -30,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Resume",
+          "torso_lean_deg": 0,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "arms_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    },
+    {
+      "name": "Crest celebration",
+      "clips": "celebrate_crest",
+      "poses": [
+        {
+          "label": "Acquisition",
+          "torso_lean_deg": -4,
+          "head_relative_deg": 5,
+          "legs_deg": [
+            [
+              3,
+              -3
+            ],
+            [
+              3,
+              -3
+            ]
+          ],
+          "arms_deg": [
+            [
+              60,
+              90
+            ],
+            [
+              55,
+              75
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "happy",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Signature lift",
+          "torso_lean_deg": -8,
+          "head_relative_deg": 5,
+          "legs_deg": [
+            [
+              10,
+              -10
+            ],
+            [
+              10,
+              -10
+            ]
+          ],
+          "arms_deg": [
+            [
+              152,
+              155
+            ],
+            [
+              125,
+              145
+            ]
+          ],
+          "tail_deg": -50,
+          "air_gap_px": 0,
+          "expression": "happy",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Cheer",
+          "torso_lean_deg": 3,
+          "head_relative_deg": -2,
+          "legs_deg": [
+            [
+              22,
+              -22
+            ],
+            [
+              12,
+              -12
+            ]
+          ],
+          "arms_deg": [
+            [
+              140,
+              110
+            ],
+            [
+              80,
+              100
+            ]
+          ],
+          "tail_deg": -45,
+          "air_gap_px": 0,
+          "expression": "happy",
+          "note": "",
+          "wall": false
+        },
+        {
+          "label": "Settle / skip",
+          "torso_lean_deg": 0,
+          "head_relative_deg": 0,
+          "legs_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "arms_deg": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "tail_deg": -35,
+          "air_gap_px": 0,
+          "expression": "neutral",
+          "note": "",
+          "wall": false
+        }
+      ]
+    }
+  ]
+}

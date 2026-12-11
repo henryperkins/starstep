@@ -1,0 +1,55 @@
+{
+  "status": "proposed tuning seeds, not runtime or measured",
+  "common": {
+    "toneMapping": "NoToneMapping initially",
+    "outputColorSpace": "SRGBColorSpace",
+    "keyDirectionTowardLight": [
+      0.744,
+      0.576,
+      0.336
+    ],
+    "shadowMap": {
+      "desktop": 2048,
+      "mobile": 1024,
+      "type": "PCF"
+    },
+    "pixelRatioCap": {
+      "desktop": 1.7,
+      "mobile": 1.35
+    },
+    "shadowCamera": {
+      "near": 1,
+      "far": 70,
+      "left": -18,
+      "right": 18,
+      "top": 18,
+      "bottom": -18,
+      "bias": -0.00035,
+      "normalBias": 0.04
+    }
+  },
+  "keep": {
+    "skyTop": "#6EB6EF",
+    "skyBottom": "#E5F4C4",
+    "key": "#FFE7B5",
+    "keyIntensity": 1.85,
+    "hemisphereSky": "#ADC9DE",
+    "hemisphereGround": "#8E795E",
+    "hemisphereIntensity": 1.05,
+    "fog": "#DADFCB",
+    "fogNear": 35,
+    "fogFar": 92
+  },
+  "meadow": {
+    "skyTop": "#67B4EE",
+    "skyBottom": "#D7F3B4",
+    "key": "#FFF0C4",
+    "keyIntensity": 1.75,
+    "hemisphereSky": "#B7D4DF",
+    "hemisphereGround": "#7E9067",
+    "hemisphereIntensity": 1.1,
+    "fog": "#D4E2C9",
+    "fogNear": 36,
+    "fogFar": 88
+  }
+}

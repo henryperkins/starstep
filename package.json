@@ -23,7 +23,8 @@
     "verify:game": "node scripts/game-verify.mjs",
     "format": "prettier --write .",
     "verify:alpha": "node scripts/alpha-verify.mjs",
-    "verify:m1": "node scripts/alpha-verify.mjs --m1"
+    "verify:m1": "node scripts/alpha-verify.mjs --m1",
+    "asset:check": "node scripts/asset-contract-check.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",

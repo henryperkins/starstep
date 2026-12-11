@@ -1,0 +1,925 @@
+{
+  "schema": "starstep-preproduction-blueprint/v0.3",
+  "status": "proposal_not_runtime",
+  "sourceCommit": "e50d04c6688f9ff3266243e9a24cc8b002cf8a60",
+  "sourcePath": "src/game/levels.ts",
+  "coordinateConvention": {
+    "units": "world units (not meters)",
+    "axes": "X right, Y up, -Z forward from spawn yaw 0",
+    "solidCenter": "x,z center; top=upper Y; sx,sz,sy full extents",
+    "pointY": "simulation/world coordinate; not assumed ground surface"
+  },
+  "solids": [
+    {
+      "id": "M00",
+      "status": "existing",
+      "sourceSolidIndex": 0,
+      "x": 0,
+      "top": 0,
+      "z": 8,
+      "sx": 24,
+      "sz": 26,
+      "sy": 4,
+      "mat": "grass",
+      "min": [
+        -12.0,
+        -4,
+        -5.0
+      ],
+      "max": [
+        12.0,
+        0,
+        21.0
+      ],
+      "candidateSolidIndex": 0
+    },
+    {
+      "id": "M01",
+      "status": "existing",
+      "sourceSolidIndex": 1,
+      "x": 0,
+      "top": 1.05,
+      "z": -2,
+      "sx": 12,
+      "sz": 8,
+      "sy": 2.2,
+      "mat": "grass",
+      "min": [
+        -6.0,
+        -1.15,
+        -6.0
+      ],
+      "max": [
+        6.0,
+        1.05,
+        2.0
+      ],
+      "candidateSolidIndex": 1
+    },
+    {
+      "id": "M02",
+      "status": "existing",
+      "sourceSolidIndex": 2,
+      "x": 0,
+      "top": 2.15,
+      "z": -9,
+      "sx": 10,
+      "sz": 8,
+      "sy": 2.6,
+      "mat": "grass",
+      "min": [
+        -5.0,
+        -0.45,
+        -13.0
+      ],
+      "max": [
+        5.0,
+        2.15,
+        -5.0
+      ],
+      "candidateSolidIndex": 2
+    },
+    {
+      "id": "M03",
+      "status": "existing",
+      "sourceSolidIndex": 3,
+      "x": 0,
+      "top": 3.4,
+      "z": -16.6,
+      "sx": 12,
+      "sz": 8,
+      "sy": 2.8,
+      "mat": "grass",
+      "min": [
+        -6.0,
+        0.6,
+        -20.6
+      ],
+      "max": [
+        6.0,
+        3.4,
+        -12.6
+      ],
+      "candidateSolidIndex": 3
+    },
+    {
+      "id": "M04",
+      "status": "existing",
+      "sourceSolidIndex": 4,
+      "x": 10.2,
+      "top": 0.15,
+      "z": -1.5,
+      "sx": 6,
+      "sz": 11,
+      "sy": 1.4,
+      "mat": "grass",
+      "min": [
+        7.2,
+        -1.25,
+        -7.0
+      ],
+      "max": [
+        13.2,
+        0.15,
+        4.0
+      ],
+      "candidateSolidIndex": 4
+    },
+    {
+      "id": "M05",
+      "status": "existing",
+      "sourceSolidIndex": 5,
+      "x": 11.2,
+      "top": 0.15,
+      "z": -11,
+      "sx": 5,
+      "sz": 10,
+      "sy": 1.4,
+      "mat": "grass",
+      "min": [
+        8.7,
+        -1.25,
+        -16.0
+      ],
+      "max": [
+        13.7,
+        0.15,
+        -6.0
+      ],
+      "candidateSolidIndex": 5
+    },
+    {
+      "id": "M06",
+      "status": "existing",
+      "sourceSolidIndex": 6,
+      "x": 11.2,
+      "top": 0.45,
+      "z": -18.4,
+      "sx": 5.2,
+      "sz": 5.2,
+      "sy": 1.5,
+      "mat": "sand",
+      "min": [
+        8.6,
+        -1.05,
+        -21.0
+      ],
+      "max": [
+        13.8,
+        0.45,
+        -15.8
+      ],
+      "candidateSolidIndex": 6
+    },
+    {
+      "id": "M07",
+      "status": "existing",
+      "sourceSolidIndex": 7,
+      "x": -8,
+      "top": 1.5,
+      "z": 14,
+      "sx": 2.4,
+      "sz": 2.4,
+      "sy": 0.4,
+      "mat": "wood",
+      "min": [
+        -9.2,
+        1.1,
+        12.8
+      ],
+      "max": [
+        -6.8,
+        1.5,
+        15.2
+      ],
+      "candidateSolidIndex": 7
+    },
+    {
+      "id": "M08",
+      "status": "existing",
+      "sourceSolidIndex": 8,
+      "x": -9.3,
+      "top": 2.4,
+      "z": 11.3,
+      "sx": 2.3,
+      "sz": 2.3,
+      "sy": 0.4,
+      "mat": "wood",
+      "min": [
+        -10.45,
+        2.0,
+        10.15
+      ],
+      "max": [
+        -8.15,
+        2.4,
+        12.45
+      ],
+      "candidateSolidIndex": 8
+    },
+    {
+      "id": "M09",
+      "status": "existing",
+      "sourceSolidIndex": 9,
+      "x": -8.5,
+      "top": 3.2,
+      "z": 8.5,
+      "sx": 2.3,
+      "sz": 2.3,
+      "sy": 0.4,
+      "mat": "wood",
+      "min": [
+        -9.65,
+        2.8,
+        7.35
+      ],
+      "max": [
+        -7.35,
+        3.2,
+        9.65
+      ],
+      "candidateSolidIndex": 9
+    },
+    {
+      "id": "M10",
+      "status": "existing",
+      "sourceSolidIndex": 10,
+      "x": -6.4,
+      "top": 3.9,
+      "z": 5.8,
+      "sx": 2.2,
+      "sz": 2.2,
+      "sy": 0.4,
+      "mat": "wood",
+      "min": [
+        -7.5,
+        3.5,
+        4.7
+      ],
+      "max": [
+        -5.3,
+        3.9,
+        6.9
+      ],
+      "candidateSolidIndex": 10
+    },
+    {
+      "id": "M11",
+      "status": "existing",
+      "sourceSolidIndex": 11,
+      "x": -4,
+      "top": 4.55,
+      "z": 3.2,
+      "sx": 2.2,
+      "sz": 2.2,
+      "sy": 0.4,
+      "mat": "wood",
+      "min": [
+        -5.1,
+        4.15,
+        2.1
+      ],
+      "max": [
+        -2.9,
+        4.55,
+        4.3
+      ],
+      "candidateSolidIndex": 11
+    },
+    {
+      "id": "M12",
+      "status": "existing",
+      "sourceSolidIndex": 12,
+      "x": -1.5,
+      "top": 5.05,
+      "z": 0.6,
+      "sx": 2.2,
+      "sz": 2.2,
+      "sy": 0.4,
+      "mat": "wood",
+      "min": [
+        -2.6,
+        4.65,
+        -0.5
+      ],
+      "max": [
+        -0.4,
+        5.05,
+        1.7
+      ],
+      "candidateSolidIndex": 12
+    },
+    {
+      "id": "M13",
+      "status": "existing",
+      "sourceSolidIndex": 13,
+      "x": 1.5,
+      "top": 4.3,
+      "z": -2.2,
+      "sx": 2.3,
+      "sz": 2.3,
+      "sy": 0.4,
+      "mat": "wood",
+      "min": [
+        0.35,
+        3.9,
+        -3.35
+      ],
+      "max": [
+        2.65,
+        4.3,
+        -1.05
+      ],
+      "candidateSolidIndex": 13
+    },
+    {
+      "id": "M14",
+      "status": "existing",
+      "sourceSolidIndex": 14,
+      "x": 4.6,
+      "top": 2.2,
+      "z": 8,
+      "sx": 2.4,
+      "sz": 2.4,
+      "sy": 0.4,
+      "mat": "wood",
+      "min": [
+        3.4,
+        1.8,
+        6.8
+      ],
+      "max": [
+        5.8,
+        2.2,
+        9.2
+      ],
+      "candidateSolidIndex": 14
+    },
+    {
+      "id": "MP00",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 14.75,
+      "top": 0,
+      "z": 12.5,
+      "sx": 5.5,
+      "sz": 17,
+      "sy": 4,
+      "mat": "grass",
+      "min": [
+        12.0,
+        -4,
+        4.0
+      ],
+      "max": [
+        17.5,
+        0,
+        21.0
+      ],
+      "role": "east annex / safe ground",
+      "candidateSolidIndex": 15
+    },
+    {
+      "id": "MP00B",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 15.35,
+      "top": 0,
+      "z": 2,
+      "sx": 4.3,
+      "sz": 4,
+      "sy": 4,
+      "mat": "grass",
+      "min": [
+        13.2,
+        -4,
+        0.0
+      ],
+      "max": [
+        17.5,
+        0,
+        4.0
+      ],
+      "role": "terminal catch apron",
+      "candidateSolidIndex": 16
+    },
+    {
+      "id": "MP01",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 15.3,
+      "top": 0.75,
+      "z": 18,
+      "sx": 3,
+      "sz": 3,
+      "sy": 0.35,
+      "mat": "wood",
+      "min": [
+        13.8,
+        0.4,
+        16.5
+      ],
+      "max": [
+        16.8,
+        0.75,
+        19.5
+      ],
+      "role": "mastery first deck",
+      "candidateSolidIndex": 17
+    },
+    {
+      "id": "MP02",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 15.3,
+      "top": 1.5,
+      "z": 14.7,
+      "sx": 3,
+      "sz": 3,
+      "sy": 0.35,
+      "mat": "wood",
+      "min": [
+        13.8,
+        1.15,
+        13.2
+      ],
+      "max": [
+        16.8,
+        1.5,
+        16.2
+      ],
+      "role": "mastery second deck",
+      "candidateSolidIndex": 18
+    },
+    {
+      "id": "MP03",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 15.3,
+      "top": 2.25,
+      "z": 11.4,
+      "sx": 3,
+      "sz": 3,
+      "sy": 0.35,
+      "mat": "wood",
+      "min": [
+        13.8,
+        1.9,
+        9.9
+      ],
+      "max": [
+        16.8,
+        2.25,
+        12.9
+      ],
+      "role": "mastery launch deck",
+      "candidateSolidIndex": 19
+    },
+    {
+      "id": "MP04",
+      "status": "proposed",
+      "sourceSolidIndex": null,
+      "x": 15.3,
+      "top": 2.25,
+      "z": 5.4,
+      "sx": 3,
+      "sz": 5,
+      "sy": 0.35,
+      "mat": "wood",
+      "min": [
+        13.8,
+        1.9,
+        2.9
+      ],
+      "max": [
+        16.8,
+        2.25,
+        7.9
+      ],
+      "role": "extended terminal landing deck",
+      "candidateSolidIndex": 20
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "S",
+      "name": "spawn",
+      "position": [
+        0,
+        2.2,
+        18
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "C2",
+      "name": "checkpoint",
+      "position": [
+        0,
+        3.1,
+        -9
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "A",
+      "name": "meadow-summit",
+      "position": [
+        0,
+        5.1,
+        -17.2
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "B",
+      "name": "meadow-secret",
+      "position": [
+        11.2,
+        1.9,
+        -19
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "D",
+      "name": "meadow-reds / 8",
+      "position": [
+        0,
+        2.3,
+        16.2
+      ],
+      "status": "existing"
+    },
+    {
+      "id": "C1",
+      "name": "early checkpoint",
+      "position": [
+        0,
+        0.95,
+        6.8
+      ],
+      "status": "proposed",
+      "role": "center spawn",
+      "support": "M00",
+      "radius": 2
+    },
+    {
+      "id": "P",
+      "name": "return portal",
+      "position": [
+        3.5,
+        4.35,
+        -17
+      ],
+      "status": "proposed",
+      "role": "interaction anchor",
+      "support": "M03",
+      "radius": 1.85,
+      "base": [
+        3.5,
+        3.4,
+        -17
+      ]
+    },
+    {
+      "id": "M",
+      "name": "meadow-mastery",
+      "position": [
+        15.3,
+        3.55,
+        6.4
+      ],
+      "status": "proposed",
+      "role": "skill-gated optional crest",
+      "support": "MP04"
+    },
+    {
+      "id": "J0",
+      "name": "mastery start stripe",
+      "position": [
+        15.3,
+        2.265,
+        11
+      ],
+      "status": "proposed",
+      "role": "non-solid cue"
+    },
+    {
+      "id": "J1",
+      "name": "mastery takeoff stripe",
+      "position": [
+        15.3,
+        2.265,
+        9.84
+      ],
+      "status": "proposed",
+      "role": "non-solid cue"
+    },
+    {
+      "id": "J2",
+      "name": "mastery landing target",
+      "position": [
+        15.3,
+        2.265,
+        5.97
+      ],
+      "status": "proposed",
+      "role": "non-solid cue"
+    },
+    {
+      "id": "J3",
+      "name": "brake zone end",
+      "position": [
+        15.3,
+        2.265,
+        3.6
+      ],
+      "status": "proposed",
+      "role": "non-solid cue"
+    }
+  ],
+  "regularCoins": [
+    {
+      "id": "m1",
+      "position": [
+        0,
+        1,
+        16
+      ]
+    },
+    {
+      "id": "m2",
+      "position": [
+        0,
+        1,
+        13
+      ]
+    },
+    {
+      "id": "m3",
+      "position": [
+        1.5,
+        1,
+        10
+      ]
+    },
+    {
+      "id": "m4",
+      "position": [
+        -1.5,
+        1,
+        7
+      ]
+    },
+    {
+      "id": "m5",
+      "position": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "id": "m6",
+      "position": [
+        0,
+        1.9,
+        -1
+      ]
+    },
+    {
+      "id": "m7",
+      "position": [
+        0,
+        3,
+        -8
+      ]
+    },
+    {
+      "id": "m8",
+      "position": [
+        0,
+        4.3,
+        -15
+      ]
+    },
+    {
+      "id": "m9",
+      "position": [
+        6,
+        1,
+        12
+      ]
+    },
+    {
+      "id": "m10",
+      "position": [
+        10,
+        1,
+        -6
+      ]
+    },
+    {
+      "id": "m11",
+      "position": [
+        11,
+        1.4,
+        -17
+      ]
+    }
+  ],
+  "redCoins": [
+    {
+      "id": "mr1",
+      "position": [
+        -8,
+        2.15,
+        14
+      ]
+    },
+    {
+      "id": "mr2",
+      "position": [
+        -9.3,
+        3.05,
+        11.3
+      ]
+    },
+    {
+      "id": "mr3",
+      "position": [
+        -8.5,
+        3.85,
+        8.5
+      ]
+    },
+    {
+      "id": "mr4",
+      "position": [
+        -6.4,
+        4.55,
+        5.8
+      ]
+    },
+    {
+      "id": "mr5",
+      "position": [
+        -4,
+        5.2,
+        3.2
+      ]
+    },
+    {
+      "id": "mr6",
+      "position": [
+        -1.5,
+        5.7,
+        0.6
+      ]
+    },
+    {
+      "id": "mr7",
+      "position": [
+        1.5,
+        5,
+        -2.2
+      ]
+    },
+    {
+      "id": "mr8",
+      "position": [
+        4.6,
+        2.9,
+        8
+      ]
+    }
+  ],
+  "selectedNonSolidPropMarkers": [
+    {
+      "kind": "tree",
+      "x": -9,
+      "z": 16
+    },
+    {
+      "kind": "tree",
+      "x": 9,
+      "z": 15
+    },
+    {
+      "kind": "tree",
+      "x": -10,
+      "z": 6
+    },
+    {
+      "kind": "tree",
+      "x": 8,
+      "z": 2
+    },
+    {
+      "kind": "tree",
+      "x": 7.2,
+      "z": -8
+    },
+    {
+      "kind": "tree",
+      "x": 7.4,
+      "z": -14
+    },
+    {
+      "kind": "tree",
+      "x": -6,
+      "z": -19
+    },
+    {
+      "kind": "bush",
+      "x": -3,
+      "z": 15
+    },
+    {
+      "kind": "bush",
+      "x": 4,
+      "z": 6
+    },
+    {
+      "kind": "bush",
+      "x": 8.5,
+      "z": -4
+    }
+  ],
+  "proposedPropRelocations": [],
+  "notes": [
+    "All source solids and original objectives retained; source array indices are stable. Proposed solids append in the listed order, never reorder original indices.",
+    "Drawing IDs are local authoring handles, not final game content IDs.",
+    "Source-adapted candidate geometry checks are not native, rendered or physical-device validation. New objective and interaction policies are not implemented.",
+    "Y is vertical; negative Z forward at yaw zero; world units, not metres."
+  ],
+  "checkpoints": [
+    {
+      "id": "C2",
+      "status": "existing_position_new_policy",
+      "position": [
+        0,
+        3.1,
+        -9
+      ],
+      "yaw": 0,
+      "r": 3.2,
+      "rank": 2,
+      "support": "M02"
+    },
+    {
+      "id": "C1",
+      "status": "proposed",
+      "position": [
+        0,
+        0.95,
+        6.8
+      ],
+      "yaw": 0,
+      "r": 2,
+      "rank": 1,
+      "support": "M00"
+    }
+  ],
+  "killY": -10,
+  "enemyPatrols": [
+    {
+      "id": "me1",
+      "x": 3.2,
+      "z": 9,
+      "yTop": 0,
+      "range": 2.4,
+      "speed": 1.05,
+      "axis": "x"
+    },
+    {
+      "id": "me2",
+      "x": -4,
+      "z": 4,
+      "yTop": 0,
+      "range": 2.1,
+      "speed": 0.9,
+      "axis": "x"
+    },
+    {
+      "id": "me3",
+      "x": 1.5,
+      "z": -1.2,
+      "yTop": 1.05,
+      "range": 2,
+      "speed": 1.15,
+      "axis": "x"
+    },
+    {
+      "id": "me4",
+      "x": -6,
+      "z": 14,
+      "yTop": 0,
+      "range": 1.8,
+      "speed": 1.25,
+      "axis": "z"
+    }
+  ],
+  "lastVerifiedAutomatedCommit": "939c03fcaa726da34de2800deb1b0ab2cfeaba51"
+}

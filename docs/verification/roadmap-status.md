@@ -1,6 +1,8 @@
 # M0 / M1 acceptance ledger — December 10, 2026
 
-Baseline: main at `3509f50c7895104df0af33cb49b5bea67347446b`. Historical automated M0 pass: `bf9f7243f35cdf59c249561398bc8016befdaef8` (recorded in `9aca1a6`). Prior automated `verify:m1` pass: `939c03fcaa726da34de2800deb1b0ab2cfeaba51` (recorded in `f402edb`). Latest automated `verify:m1` pass (covering WP1–WP3): `a54a4891f6db9363b50e9fabc1e0ec59bbf8f1fc`. This branch is not merged. The historical M0 pass does not certify the newer candidate; the M1 run does not replace a physical-device sign-off.
+The merged WP3 candidate is `8cca79b118b1c0a1efdb1ca89b26e189375fa1ee`. At the start of verification on December 10, 2026, local `main`, `origin/main`, and GitHub `refs/heads/main` all resolved to that commit. The fast-forward was approved with M1 acceptance pending. The only change from the previous Windows pass on `a54a4891f6db9363b50e9fabc1e0ec59bbf8f1fc` was this ledger. The subsequent seven-note import advanced `main` to `4e0209b328648de6fe41c91117e45d04cbfbdd57`. The verification checkout stayed pinned to `8cca79b`.
+
+The original main baseline was `3509f50c7895104df0af33cb49b5bea67347446b`. The historical M0 pass was `bf9f7243f35cdf59c249561398bc8016befdaef8` (recorded in `9aca1a6`). The earlier M1 Linux pass was `939c03fcaa726da34de2800deb1b0ab2cfeaba51` (recorded in `f402edb`).
 
 ## Execution constraint
 
@@ -16,29 +18,40 @@ All eight original crests now have a single recorded, keyboard-input-only campai
 
 The execution environment for this pass could not resolve github.com or registry.npmjs.org, and did not have a runnable dependency checkout. Authenticated GitHub repository reads/writes succeeded. The adapted harness executed the fetched simulation, input, save and level logic after stripping TypeScript annotations; storage, HUD and audio adapters were substituted. This is deterministic source-level evidence from the earlier adapted harness. The later clean `verify:m1` run on `939c03f` executed the native suite and the emulated browser checks. It is not a physical-device or GPU measurement.
 
+## Merged candidate verification
+
+`npm run verify:m1` exited 0 on a clean Windows checkout of the full candidate SHA in `C:/Users/htper/starstep-wp3`. It ran December 10 from 22:23:25 to 22:28:26 UTC using Node v24.15.0, npm 11.13.0, and Windows 11 Pro Insider Preview x64 (10.0.26320). Playwright 1.64.0 used Chromium 156.0.8078.4 and SwiftShader. The runner verified server identity on dev and production preview and recorded `passed: true` and `checkoutUnchanged: true`. [Gate summary](../../../starstep-wp3/artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/summary.json)
+
+- **Passed, 10 of 10 checks.** Dependency and browser installs, typecheck, lint, 345 tests (205 scripts, 59 library, 81 game), the game gate, production build, and dev, production and M1 browser checks. Dev and production title, play and pause renders were visually checked in desktop, portrait and landscape. [Evidence folder with logs and screenshots](../../../starstep-wp3/artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/)
+- **Passed, 7 of 7 M1 browser scenarios.** Storage denial/retry and future-version preservation, touch cancellation in both orientations, controller and pause-menu recovery, context-loss recovery, rendered camera and resource lifecycle. The rendered camera passed 14 obstacle cases and found zero near-plane violations across 4,902 play ticks out of 5,460. Visual inspection of all 40 frames across 13 overlap sequences agreed with the WP3 visual review. The resource fixture recorded 20 course transitions and five remounts. [Browser summary](../../../starstep-wp3/artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/m1-browser-summary.json) · [Camera summary](../../../starstep-wp3/artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/m1-camera-summary.json)
+- **Desktop soak recorded.** Headless Chrome on the GTX 1070 ran 31 minutes 3.55 seconds and finished 26 course entries, 26 hub returns, and five remounts. Tab and WebGL recovery passed, and all eight saved crests survived reload. The original resource assertion flagged the difference between first visits and repeat visits. Equivalent warmed samples held steady for the last 9 minutes 24 seconds. Background audio handling and human progression remain open. [Soak evidence](m1-device-matrix.md#december-10-windows-desktop-soak) · [Raw run](../../../starstep-wp3/artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-desktop-soak-2026-12-10T22-26-29.216Z/attempt-07/desktop-soak-summary.json)
+- **Open follow-ups.** `src/game/movement.test.ts` still has a trailing blank line. GitHub reported 14 default-branch dependency alerts, including two critical, on the note push. This run's `npm ci` reported 13 npm audit findings, including two critical. [Install log](../../../starstep-wp3/artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/install.log)
+
 | Package | Current evidence | Remaining acceptance |
 |---|---|---|
-| Z1/Z2 | `verify:m1` passed on `939c03f`, including the game gate and emulated browser checks. | Reference-device frame time and load metrics. |
+| Z1/Z2 | `verify:m1` passed on `8cca79b`, including the game gate and emulated browser checks. | Reference-device measurements and performance budget ratification. |
 | A1 | Aggregate input checks passed in that game gate, including 30/60/120/144 Hz tap delivery. | Physical mixed-input, stall and interruption cases. |
-| A2 | Existing menu/pointer protections; emulated multitouch, held-controller menu, and pause/resume passed in the `939c03f` browser run. | Physical controller and touch acceptance. |
-| A5 | Save repository regression plus browser denial, retry, reload, and future-version protection passed on `939c03f`. | Physical-device storage behavior. |
-| A7 | Owned-resource checks, 20 transitions, 5 remounts, and graphics-loss recovery passed under software WebGL on `939c03f`. Resource counts plateaued. | 30-minute real-device soak, audio lifecycle, and hardware resource measurements. |
-| A3 | Movement, recovery, threshold, and campaign replay checks passed in the `939c03f` game gate. WP2 classified all 13 recorded overlaps in simulation ([collision-report.md](collision-report.md)); WP3 rendered and visually inspected all 13 full-span plus neighbor sequences ([camera-report.md](camera-report.md)), confirming brief contacts with no center embedding, camera clip, or multi-frame popping. | Adversarial corner, overhang, and embedded-spawn cases beyond the focused fixtures (`COL-05`, `COL-06`, `COL-10` not claimed). |
-| A4 | WP3 added swept near-plane clipping against `visualSolidBoxes` (bodies plus `1.012×`/`1.02×` caps), close-wall `< 0.55` hero hiding, collider-only airborne landing indicator reusing `this.blob`, expanded unit tests (`camera.test.ts`), and Playwright rendered obstacle + `4,902`-play-tick campaign audit (`0` violations); see [camera-report.md](camera-report.md). | Physical-device camera ergonomics and non-colliding decorative props (documented limitation). No universal camera pass claimed. |
-| A6 | 8/8 acquired from an empty title in the native replay test on `939c03f`. | Human playthroughs on keyboard, controller, and touch. |
+| A2 | Emulated multitouch, held-controller menu, and pause/resume passed on `8cca79b`. | Physical controller and touch acceptance. |
+| A5 | The save repository and browser denial, retry, reload, and future-version protection passed on `8cca79b`. | Physical-device storage behavior. |
+| A7 | Owned-resource checks, 20 fixture transitions, five fixture remounts, and graphics-loss recovery passed under software WebGL on `8cca79b`. | See the measured session and remaining lifecycle checks in the [device matrix](m1-device-matrix.md). |
+| A3 | Movement, recovery, threshold, and campaign replay checks passed on `8cca79b`. WP2 classified all 13 recorded overlaps in simulation ([collision-report.md](collision-report.md)), and WP3 rendered and reviewed all 13 full-span plus neighbor sequences ([camera-report.md](camera-report.md)). | Adversarial overlapping-solid traversal, moving platforms beside walls, and embedded checkpoints (`COL-05`, `COL-06`, `COL-10`). |
+| A4 | WP3 added swept near-plane clipping against `visualSolidBoxes` (bodies plus `1.012×`/`1.02×` caps), close-wall hero hiding under `0.55` world units, and a collider-only airborne landing indicator reusing `this.blob`. Camera unit and rendered checks passed on `8cca79b`. [Camera report](camera-report.md) | Physical-device camera ergonomics. Decorative props without colliders remain a documented camera limitation. |
+| A6 | The native replay acquired and reloaded all eight crests from an empty save on `8cca79b`. | Human playthroughs on keyboard, controller, and touch. |
 
 ## Legal progression inventory
 
-| Crest | Acquired at input tick | Red count at acquisition | Evidence |
-|---|---:|---:|---|
-| Meadow — Top of the Rise (`meadow-summit`) | 583 | 0 | Native replay test passed on `939c03f`; not a browser playthrough |
-| Meadow — Behind the Hedge (`meadow-secret`) | 1463 | 0 | Native replay test passed on `939c03f`; not a browser playthrough |
-| Skykeep — Over the Gate (`keep-roof`) | 1941 | 0 | Native replay test passed on `939c03f`; not a browser playthrough |
-| Meadow — Meadow Reds (`meadow-reds`) | 2682 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
-| Ring Isles — Last Isle (`clouds-far`) | 3809 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
-| Ring Isles — Isle Reds (`clouds-reds`) | 4200 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
-| Ember — The Vault (`ember-vault`) | 5077 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
-| Ember — Ember Reds (`ember-reds`) | 5389 | 8 | Native replay test passed on `939c03f`; not a browser playthrough |
+The native empty-save replay passed on `8cca79b`. It asserts the acquisition ticks, eight coins per red-coin objective, all course transitions, and the durable crest set. [Native test log](../../../starstep-wp3/artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/test.log)
+
+| Crest | Acquired at input tick | Red count at acquisition |
+|---|---:|---:|
+| Meadow — Top of the Rise (`meadow-summit`) | 583 | 0 |
+| Meadow — Behind the Hedge (`meadow-secret`) | 1463 | 0 |
+| Skykeep — Over the Gate (`keep-roof`) | 1941 | 0 |
+| Meadow — Meadow Reds (`meadow-reds`) | 2682 | 8 |
+| Ring Isles — Last Isle (`clouds-far`) | 3809 | 8 |
+| Ring Isles — Isle Reds (`clouds-reds`) | 4200 | 8 |
+| Ember — The Vault (`ember-vault`) | 5077 | 8 |
+| Ember — Ember Reds (`ember-reds`) | 5389 | 8 |
 
 The recorded route enters Meadow at 0, Ring Isles at 4, and Ember at 6 acquired crests (thresholds 0/1/3 preserved). The new focused gate test verifies refusal below each locked threshold and admission at the threshold. All courses return through normal pause-menu actions. Final state: Skykeep/play, eight unique IDs, health 8, no save warning. No teleportation, position, coin count or crest-set injection occurs in the committed campaign replay. Search explored candidate input sequences; only the recorded physical-key states and legitimate menu actions are used during the final replay. Separate focused movement fixtures do use controlled state for isolation and are not legal progression evidence.
 
@@ -61,9 +74,9 @@ The campaign trace observed 13 episodes of body/solid intersection with minimum 
 
 ## Local procedure (no GitHub Actions)
 
-1. Check out the review branch in an isolated clean working tree with Node 22/npm and Playwright Chromium dependencies. Do not use live environment files or production credentials.
+1. Check out the exact candidate in an isolated clean working tree and record Node, npm, OS and the resolved browser versions. Use a local configuration with no production credentials.
 2. Run `npm run verify:m1`. This runs the normal `verify:alpha` steps (including new native movement/replay tests) plus M1 browser checks. Check `artifacts/game-qa/<sha>-<timestamp>/summary.json`, native test/build logs, `m1-browser-summary.json`, `m1-resource-lifecycle.json` and screenshots. Treat any failure or missing evidence as blocked; do not weaken assertions just to pass.
 3. Complete the physical-device/visual and performance record in [m1-device-matrix.md](m1-device-matrix.md). Resolve P0/P1 defects and rerun affected replays.
-4. Review exact candidate evidence and accept M1 explicitly. Keep the prior M0 verified commit available. No merge, deployment, release, M2 art or campaign expansion without the appropriate gate/approval.
+4. Independently review the exact candidate evidence before asking for explicit M1 acceptance. Keep the prior M0 verified commit available. Deployment and release require separate approval. M2 depends on explicit M1 acceptance.
 
-**Status: automated `verify:m1` passed on `a54a489` (Node v24.15.0, npm 11.13.0, win32 10.0.26320 x64, software WebGL), refreshing the prior `939c03f` Linux pass across WP1–WP3.** Install, typecheck, lint, full tests (including all Windows-qualified script tests, lib tests, and 81 game tests), the game gate, production build, dev and production smoke on dedicated ports `8090`/`8091` with per-run `/__starstep-qa-id` identity verification, and all 7 M1 browser checks passed (`passed: true`, `checkoutUnchanged: true`). The M1 browser evidence is emulated: storage denial, retry, reload, and a future-version payload were protected; portrait and landscape touch moved, jumped, cancelled, paused, and resumed; an emulated controller started, moved, suppressed a held activation, navigated the pause menu, and resumed; a lost graphics context paused and movement returned after an intentional resume; the rendered camera suite passed 14 obstacle scenarios (including the Ember `-0.065` portrait→landscape resize with `snapCam === false`, close-wall and post-shake `< 0.55` hero hiding, airborne collider-only landing indicators hidden over void/lava, and Ring Isles/Ember mobile views) plus `0` Three.js matrix near-plane violations across all `4,902` `play` ticks (`5,460` total) and visual inspection of all `13` WP2 overlap sequences (`40` frames, `53` total PNGs); 20 course transitions and 5 remounts kept geometry/texture counts on a plateau. Physical devices and the 30-minute soak remain open. **M1 is not accepted.** No new campaign content, art integration, engine migration, release, merge, or hosted CI.
+**M1 acceptance remains pending. M2 is blocked.** See the [device matrix](m1-device-matrix.md) for physical testing and the long-session record.
