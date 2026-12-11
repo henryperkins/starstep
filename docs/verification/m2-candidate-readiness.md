@@ -32,7 +32,7 @@ What changed after the first Stage 6 commit, `8b0e977`:
 
 1. Owner review of the 52 HUD frames. The agent reviewed the six named shots; see the [camera review](m2-camera-hud-review.md).
 2. Human graybox sessions on this SHA: keyboard and mouse, a physical controller, and iOS Safari and Android Chrome in both orientations, with no open P0/P1. Use the [kit](m2-graybox-test-kit.md) and [matrix](m2-graybox-matrix.md).
-3. Triage of the 32 blocking findings in the qlty report on PR #1. The report needs a signed-in qlty account and has not been read.
+3. **qlty triage (done, decision open).** The hosted report needs a signed-in account, so it was reproduced locally with qlty CLI 0.680.0 (`qlty init -y`, then `qlty check`; the temporary `.qlty/` config was removed). Every finding on the changed files is `prettier:fmt`. With `--no-formatters`, qlty reports **no issues**, and `npm run lint` and GitGuardian are clean. The repo is not Prettier-formatted: **181 of 251** tracked files differ from the project's own `.prettierrc` on an LF checkout, including files untouched by Stage 6. This predates Stage 6 and is a project-wide style decision, not a Stage 6 defect. The owner should either run `npm run format` as its own commit before merge (a new SHA and a full `verify:m2` rerun) or disable the formatter plugin in the qlty project settings. Do not reformat inside the Stage 6 candidate.
 4. Owner sign-off of the freeze SHA, then `npm run freeze:graybox -- --write` and `m2-graybox-freeze.md`. Any defect fix produces a new SHA and requires the affected checks again.
 
 ## Previous candidate — `397e2d2`
