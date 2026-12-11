@@ -1,6 +1,6 @@
 # STARSTEP — M2 Stage 6 Implementation Plan (Interface & Graybox Sign-off)
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Execution approved December 11, 2026:** implement natively in task-sized commits, with replay and browser checkpoints and one independent review of the exact candidate before sign-off.
 
 **Goal:** Deliver M2 Stage 6: production interface over the accepted Stage 2–5 graybox (title/Continue/loading, HUD and movement lessons, Course Journal, Settings, pause/crest/confirmation polish, accessible input and layout). Then produce the automated, rendered and human evidence that freezes graybox geometry for Stage 7.
 
@@ -14,12 +14,12 @@
 
 ## Entry Gate
 
-- **M1:** On 2026-12-11 the owner said to treat M1 as accepted. Record that sentence, with the accepted SHA (`c06ff71`), in [roadmap-status.md](../../verification/roadmap-status.md) and [m1-device-matrix.md](../../verification/m1-device-matrix.md) before Task 1 merges. The spec's Stage 6 start condition is then met.
-- **Spec approval:** Change the spec's status line from "proposed for review, not authorized for implementation" to approved, with date and approver. Do not start Task 1 until that change is committed.
+- **M1:** Owner acceptance of `c06ff71` is recorded in [roadmap-status.md](../../verification/roadmap-status.md) and [m1-device-matrix.md](../../verification/m1-device-matrix.md). Open evidence is not a pass or a new waiver.
+- **Spec approval:** The owner approved Stage 6 implementation on December 11, 2026. Commit the spec and ledger updates before Task 1.
 - **Baseline:** Branch from `main` at `9f1528e`. Gameplay source is identical to the M2 candidate `397e2d2`. Re-run `npm run test:game` (139 tests) and `npm run course:check` (no findings) before Task 1.
 - **Hard exclusions:** No Stage 7 GLB/Pip/kit integration. No remapping, handedness, dead-zone or quality presets. No new storage keys or versions (`starstep-save-v1` and `starstep-prefs-v1` only). No `SaveV2`. No geometry, collider, movement or camera-tuning change (a geometry change reopens its row; see 6H). No GitHub Actions, deployment, or merge to `main` without separate approval.
 
-## Decisions This Plan Makes (owner may veto before Task 1)
+## Approved Interface Decisions
 
 | ID | Decision | Reason |
 |---|---|---|
@@ -28,7 +28,7 @@
 | S6-3 | The save warning gets its own persistent HUD chip with **Retry save** (play mode only). The single cue lane shows prompt over success cue over lesson. | A persistent warning must not hide gate prompts. A hint never replaces the warning because they live in separate slots. |
 | S6-4 | Course transitions stay synchronous (`World.load` runs in the transition frame), so boot is the only loading surface. Any async loader added in Stage 7 must reuse the boot status line ("Opening <course>"). | The spec says no fake progress. |
 | S6-5 | Three palette tokens are added for contrast: `keep-coral-deep #a93a2a`, `keep-teal #176a63`, `keep-bronze #7a4f10`. Text on `keep-coral`, `keep-leaf` or `keep-gold` over paper is removed. | Measured today: paper on coral 3.19, leaf on paper 3.50, gold on paper 1.93 (all below 4.5:1). |
-| S6-6 | `uiCaptured` (Sim field, outside `replayState`) is true while an overlay panel is open, or while a title control other than the primary action has focus. While true, raw input cannot start from title or resume from pause. | A controller press would otherwise start or resume the game under a panel. Replays never set it. |
+| S6-6 | Subpanels capture raw start/resume input. The title primary handles controller activation through only one path, and held activation is not carried through UI transitions. Menu-only input is not recorded as gameplay. | A controller press must not start or resume beneath a panel, or activate both the title button and the simulation. Historical replays do not enter overlay panels. |
 
 ---
 
@@ -307,7 +307,7 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
   - The save warning shows through `SaveNotice` (Retry save).
   - While `!ready`, the primary button is disabled and a `role="status"` line reads `Opening Skykeep…`.
   - The primary button disables itself after one activation until `mode` changes.
-  - Title uses the moved `useDialogMenu` (Task 7 later replaces its signature). The primary button is the first `[data-pause-action]`, so it gets first focus. A `focusin` on any other title action calls `requestUiCapture(true)`. Focus on the primary action, and the title's unmount, call `requestUiCapture(false)`. A pad south press on the focused primary action clicks it while raw input also starts the game; `Game.start` ignores the second request, so the M1 controller scenario is unchanged.
+  - Title uses the moved `useDialogMenu` (Task 7 later replaces its signature). The primary button is the first action, so it gets first focus. A south press on the primary is consumed once, not dispatched both as a dialog click and a raw start. Capture title subpanels and other focused title controls.
 - [ ] **Step 4: Implement the error screen.**
   - For `errorKind === "boot"`: show the real `error` text and a `Try again` button that sets `{ error: null, errorKind: null, bootAttempt: bootAttempt + 1 }`. Storage is never touched.
   - For `"graphics"`: keep the existing wait message and the `Reload game` button.
@@ -441,7 +441,7 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
   2. **Returning save** (seeded `keep-roof` and `meadow-summit`): `Continue` plus `2 of 11 crests saved`. After continuing, the snapshot is at the Skykeep spawn with `found` preserved.
   3. **Protected saves** (corrupt string; `{"v":7}`): `Play this session` plus the warning. The raw save is byte-identical after Play and after `Retry save`.
   4. **Boot failure** (init script makes the first `getContext("webgl2"|"webgl")` return `null`): the error shows `Try again`. Clicking it reaches title with storage unchanged.
-  5. **Menus:** Pause → Course Journal (active course first, 11 rows, status text) → Back focuses `Course Journal`. The same for Settings and Controls. In dev, with Journal open, a pad Menu press keeps `mode === "pause"` (Review Focus 1).
+  5. **Menus:** Pause → Course Journal (active course first, 11 rows, status text) → Back focuses `Course Journal`. The same for Settings and Controls. From Title and Pause, test fresh and held south/Menu while subpanels are open: no start/resume below the panel and no held activation on return (Review Focus 1).
   6. **Prefs:**
      - A volume drag makes one prefs `setItem` call (counted in an init script). ArrowRight makes one write per step.
      - Reload reads the values back with the save key untouched.
@@ -486,7 +486,7 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
 - [ ] **Step 1: Implement.**
   - For each of the 26 scenarios, open the real app at the scenario viewport (a touch context for both sizes), press Start, `pose` to `playerCenter`/`yawRad`/`pitchRad`, wait 2 frames, and screenshot `<id>-<w>x<h>-hud-still.png`.
   - Then hold `W` for 20 frames and screenshot `-hud-moving.png`.
-  - Assert that `project(target)`, when `visible`, lies outside every `[data-hud-surface]`, touch control and cue lane rectangle in both frames.
+  - Require the mandatory targets to be visible at their locked still poses, and assert that visible targets lie outside every HUD, touch control and cue lane rectangle. Record any intentional loss of visibility during the moving frame and review it against the shot's intent; a missing mandatory landing is a failure.
   - Keep the existing 26 fixture cases and WP3 assertions unchanged.
   - Add named captures for review: `SK-V01`/`SK-V01B` (west-bypass cue), `SK-V05` (KP05 tree clearance), `MR-V02` (landing disc), `MR-V05` (enabled portal and prompt), `MR-V06` (launch edge, first landing, brake margin, missed-jump catch).
 - [ ] **Step 2: Run** `npm run camera:m2`. Expected: the original 26 cases pass with zero near-plane violations, and 52 HUD captures show no hidden target. Record the results in `m2-camera-hud.json`.
@@ -501,9 +501,9 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
   - After the existing checks, `--m2` runs `course-check` (`npm run course:check`), `browser-m2-camera` (`alpha-browser.mjs --m2-camera`), `browser-m2-ui-dev` and `browser-m2-ui-production` (when built).
   - `summary.milestoneM2Stage6` reads "automated Stage 6 checks passed; human graybox and owner review still required" only when everything passes.
   - The summary lists the replay test names covering the 11-crest replay with reload and the preserved 5,460-tick replay.
-- [ ] **Step 2: Run** `npm run verify:m2` on a clean, isolated checkout of the candidate SHA. Expected: `passed: true` and `checkoutUnchanged: true`. Logs and screenshots go under `artifacts/game-qa/<sha>-<timestamp>/`.
-- [ ] **Step 3: Record** the SHA, environment and check table in `m2-candidate-readiness.md`. Note the S6-2 controller expectation change in `roadmap-status.md`.
-- [ ] **Step 4: Commit** `M2 Stage 6: verify:m2 runner and candidate evidence record`.
+- [ ] **Step 2: Commit** the verifier and prepare the executable freeze changes (Task 17, steps 1–3) before pinning the runtime candidate.
+- [ ] **Step 3: Run** `npm run verify:m2` on a clean, isolated checkout of the candidate SHA. Expected: `passed: true` and `checkoutUnchanged: true`. Logs and screenshots go under `artifacts/game-qa/<sha>-<timestamp>/`.
+- [ ] **Step 4: Record** the SHA, environment and check table in `m2-candidate-readiness.md`. Note the S6-2 controller expectation change in `roadmap-status.md`. Record these results separately from executable changes.
 
 ### Task 16: Human graybox test kit and record
 
@@ -541,7 +541,7 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
 
 - [ ] **Step 1: Write failing tests.** `"the committed freeze matches the live graybox"` deep-equals `freezeManifest()` against the JSON file. `"rest pitch is the Sim's spawn pitch"` asserts `new Sim().camPitch === 0.32`.
 - [ ] **Step 2: Run** `npm run test:game`. Expected: FAIL (no JSON yet).
-- [ ] **Step 3: Implement.** `scripts/graybox-freeze.mjs --write` writes the JSON. Without `--write` it diffs and exits 1 on any difference.
+- [ ] **Step 3: Implement and commit before the Task 15 candidate is pinned.** `scripts/graybox-freeze.mjs --write` writes the JSON. Without `--write` it diffs and exits 1 on any difference. The candidate can verify a proposed baseline file before owner sign-off; it is not yet an accepted freeze.
 - [ ] **Step 4: Only after the Task 16 owner sign-off,** run `npm run freeze:graybox -- --write`. Then write `m2-graybox-freeze.md`, which records:
   - the signed-off SHA and its approver and date
   - camera settings and known limits (decorative props without colliders)
@@ -555,8 +555,8 @@ assert.equal(effectiveReducedMotion({ ...DEFAULT_PREFS }, true), true);
     - target budgets
     - representative screenshots with and without the HUD from Task 14
     - the statement that four-proxy specimen review and production import certification are reviewed separately
-- [ ] **Step 5: Run** `npm run test:game` and `npm run verify:m2` on the frozen SHA. Expected: PASS.
-- [ ] **Step 6: Commit** `M2 Stage 6: freeze graybox geometry and record Stage 7 handoff`.
+- [ ] **Step 5: Commit records only** as `M2 Stage 6: freeze graybox geometry and record Stage 7 handoff`. Keep the evidence linked to the reviewed runtime SHA. An executable change requires a new candidate and the affected checks.
+- [ ] **Step 6: Run** `npm run test:game` and `npm run verify:m2` on the final records commit. Expected: PASS.
 
 **Reopening rule (from 6H):** A later geometry change fails `graybox-freeze.test.ts`. To proceed, reopen the affected row in `m2-graybox-freeze.md` with a justified diff, rerun the relevant fixtures and human rows, and regenerate with `--write`. Never edit the JSON by hand to make a gate pass.
 
