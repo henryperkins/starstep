@@ -17,6 +17,14 @@ Machine-readable index: [index.json](index.json).
 - Reference copies `blueprints-v0.3/references/visual-bible-asset-order-v0.3.csv` and `visual-bible-transfer-budgets-v0.3.json` are byte-for-byte identical to `visual-bible-v0.3/data/`.
 - `pip-v0.3/data/visual-provenance.json` records hashes of upstream source PNGs prior to JPEG export/cropping; generated boards are non-authoritative relative to the CSV/JSON technical contracts.
 
+## Meadow Rise gameplay-scale keyframe
+
+[MR-KF01: The first terrace](meadow-rise-keyframe.svg) is an original, editable 1920 × 1080 vector concept, separate from the archived v0.3 packages. It uses the grounded Meadow arrival on candidate `9a9eed9` and projects the [locked blueprint solids and markers](blueprints-v0.3/data/meadow-blueprint.json) with the 52° chase camera, 5.7-unit distance, yaw 0 and a slightly shallower player-controlled pitch of 0.22 rad. Pip is drawn to the [v0.3 visual-height target](pip-v0.3/Pip-Character-Package.md), about one quarter of the viewport, with soles on the approach.
+
+Review the bright terrace lips, checkpoint flag, silhouette of the summit and dormant return marker, and the different shapes of gold breadcrumbs and red coin pickups. The left timber decks read as an optional route; only the far deck of the separate east annex enters this frame. Review the annex run-up, 2-unit gap, braking deck and catch apron from `MR-V06` in the renderer, not from this image.
+
+The keyframe proposes material, light and composition, not a screenshot, production asset, or collision change. It is **awaiting art-direction approval** before Stage 7. No decorative rail, tree, foliage or marker adds support or blocks the route. Preserve the approved geometry and check the same landmarks in the actual renderer at both aspect ratios before authoring final Meadow assets.
+
 ## Validation commands
 
 - Asset-contract validator (Stage 0): `npm run asset:check` (`node scripts/asset-contract-check.mjs`)

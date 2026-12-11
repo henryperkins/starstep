@@ -23,3 +23,5 @@ Run `npm run verify:m1` in the same isolated, clean checkout to include the full
 See [Replay and session diagnostics](docs/verification/replay-diagnostics.md) for opt-in live capture, offline verification, route inspection and hardware soak measurements.
 
 Run `npm run test:game` for the input-only 11-crest M2 campaign and the original eight-crest replay. `npm run camera:m2` adds the Skykeep and Meadow rendered sightline, landing and crest dialog checks. Use the [M2 rollback procedure](docs/verification/m2-rollback-procedure.md) before testing any pre-M2 build with local saves.
+
+See the [M2 readiness record](docs/verification/m2-candidate-readiness.md), [proposed Stage 6 interface spec](docs/superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md), and [Meadow Rise gameplay-scale concept](docs/preproduction/meadow-rise-keyframe.svg). These are review materials, not milestone approval.
