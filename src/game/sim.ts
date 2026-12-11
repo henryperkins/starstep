@@ -10,16 +10,18 @@ import {
   STAR_MAX,
   type CheckpointDef,
   type CourseId,
+  type Cue,
   type DoorDef,
   type Level,
   type Solid,
   type StarDef,
 } from "@/game/levels";
 import type { Actions, TickSource, InputDevice } from "@/game/input";
-import { useHud } from "@/game/store";
+import { lessonText, type LessonId } from "@/game/lessons";
+import { useHud, type Announcement } from "@/game/store";
 
 import { SaveRepository } from "@/game/save";
-import { normalizePrefs, PrefsRepository, type PrefsPatch, type PrefsV1 } from "@/game/prefs";
+import { effectiveReducedMotion, normalizePrefs, PrefsRepository, type PrefsPatch, type PrefsV1 } from "@/game/prefs";
 export { SAVE_KEY } from "@/game/save";
 
 export const TUNE = {
@@ -141,8 +143,15 @@ export class Sim {
   bannerT = 0;
   tipT = 0;
   private tipText = "";
+  private tipLesson: LessonId | null = null;
+  private queuedCue: Cue | null = null;
   private shownCues = new Set<string>();
   crestName: string | null = null;
+  crestId: string | null = null;
+  crestFoundBefore = 0;
+  announcement: Announcement | null = null;
+  uiCaptured = false;
+  private systemReducedMotion = false;
   near: DoorDef | null = null;
   fx: Fx[] = [];
   private muted = false;
@@ -160,6 +169,12 @@ export class Sim {
   checkpointRank = 0;
   get masteryQualified() {
     return this.level.id === "meadow" && this.longJump?.status === "qualified";
+  }
+  get redsCrestPending() {
+    return this.stars.some((crest) => crest.reds > 0 && !this.found.has(crest.id));
+  }
+  private get reducedMotion() {
+    return effectiveReducedMotion(this.prefs, this.systemReducedMotion);
   }
   private buffer = 0;
   private prevGrounded = false;
@@ -212,7 +227,17 @@ export class Sim {
     this.load("keep", false);
   }
 
-  private persist() {
+  private announce(text: string) {
+    this.announcement = { id: (this.announcement?.id ?? 0) + 1, text };
+  }
+
+  setSystemReducedMotion(reduced: boolean) {
+    this.systemReducedMotion = reduced;
+    if (this.reducedMotion) this.shake = 0;
+    this.pushHud(true);
+  }
+
+  private persist(announceWarning = true) {
     const result = this.saves.save({ v: 1, stars: [...this.found], muted: this.muted });
     if (result.ok) {
       this.saveWarning = null;
@@ -220,6 +245,7 @@ export class Sim {
       this.durableFound = new Set(result.save.stars);
       for (const crest of this.stars) if (this.found.has(crest.id)) crest.got = true;
     } else {
+      if (announceWarning && this.saveWarning === null) this.announce(result.warning);
       this.saveWarning = result.warning;
     }
     this.pushHud(true);
@@ -235,7 +261,7 @@ export class Sim {
     this.prefsWarning = result.ok ? null : result.warning;
     this.prefs = result.ok ? result.prefs : normalizePrefs(next) ?? this.prefs;
     setVolume(this.prefs.volume);
-    if (this.prefs.reducedMotion) this.shake = 0;
+    if (this.reducedMotion) this.shake = 0;
     this.pushHud(true);
     return result.ok;
   }
@@ -244,7 +270,7 @@ export class Sim {
     if (this.pendingConfirm) return true;
     const runProgress = hasRunProgress({
       reds: this.reds,
-      redsCrestPending: this.stars.some((crest) => crest.reds > 0 && !this.found.has(crest.id)),
+      redsCrestPending: this.redsCrestPending,
       masteryQualified: this.masteryQualified,
       masteryCrestPending: this.level.id === "meadow" && !this.found.has("meadow-mastery"),
     });
@@ -293,6 +319,7 @@ export class Sim {
     if (this.mode !== "crest" || this.pendingConfirm) return false;
     this.mode = "play";
     this.crestName = null;
+    this.crestId = null;
     this.pushHud(true);
     return true;
   }
@@ -418,9 +445,11 @@ export class Sim {
     this.placeAt(this.checkpoint);
     this.refreshColliders();
     this.shownCues.clear();
+    this.queuedCue = null;
     this.tipText = level.tip;
+    this.tipLesson = level.arrivalLesson ?? null;
     if (announce && this.mode === "play") this.bannerT = 2.6;
-    if (this.mode === "play" && level.tip) this.tipT = 5;
+    this.tipT = this.mode === "play" ? (this.tipLesson ? 2 : this.tipText ? 5 : 0) : 0;
     this.pushHud(true);
   }
 
@@ -466,7 +495,8 @@ export class Sim {
     this.mode = "play";
     this.bannerT = 2.8;
     this.tipText = this.level.tip;
-    this.tipT = this.level.tip ? 5 : 0;
+    this.tipLesson = this.level.arrivalLesson ?? null;
+    this.tipT = this.tipLesson ? 2 : this.tipText ? 5 : 0;
     this.snapCam = true;
     sfx.ui();
     this.pushHud(true);
@@ -477,6 +507,7 @@ export class Sim {
       resumeAudioFromBackground();
       this.mode = "play";
       this.crestName = null;
+      this.crestId = null;
       this.pushHud(true);
     }
   }
@@ -485,6 +516,7 @@ export class Sim {
     if (this.mode !== "play" && this.mode !== "crest") return;
     this.mode = "pause";
     this.crestName = null;
+    this.crestId = null;
     this.pushHud(true);
   }
 
@@ -513,6 +545,7 @@ export class Sim {
     resumeAudioFromBackground();
     this.mode = "play";
     this.crestName = null;
+    this.crestId = null;
     this.load(this.level.id, false);
     this.bannerT = 2.2;
     this.pushHud(true);
@@ -523,6 +556,7 @@ export class Sim {
     this.mode = "play";
     this.load(this.level.returnPortal?.destination ?? "keep", false);
     this.crestName = null;
+    this.crestId = null;
     this.bannerT = 2.2;
     this.pushHud(true);
   }
@@ -531,10 +565,10 @@ export class Sim {
     this.promptDevice = input.device;
     if (this.pendingConfirm) return;
     if (this.mode === "play" || this.mode === "title") this.time += dt;
-    this.shake = this.prefs.reducedMotion ? 0 : this.shake * Math.exp(-6 * dt);
+    this.shake = this.reducedMotion ? 0 : this.shake * Math.exp(-6 * dt);
     if (this.mode !== "play") {
       if (this.mode === "title") this.decorate(dt);
-      if (first && (this.mode === "pause" || this.mode === "title")) {
+      if (first && !this.uiCaptured && (this.mode === "pause" || this.mode === "title")) {
         const a = input.sample();
         if (this.mode === "pause" && a.pausePressed) this.resume();
         if (this.mode === "title" && (a.jumpPressed || a.interactPressed)) this.start();
@@ -549,7 +583,7 @@ export class Sim {
       return;
     }
     this.stepPlay(dt, first, a, input);
-    if (this.prefs.reducedMotion) this.shake = 0;
+    if (this.reducedMotion) this.shake = 0;
     this.pushHud(false);
   }
 
@@ -796,6 +830,10 @@ export class Sim {
       this.load(this.near.course, false);
       this.bannerT = 2.6;
       sfx.ui();
+    }
+    if (interaction === "none" && a.interactPressed && this.near && this.found.size < this.near.need) {
+      const { label, need } = this.near;
+      this.announce(`${label} needs ${need} ${need === 1 ? "crest" : "crests"}`);
     }
     this.touchCheckpoints();
 
@@ -1267,10 +1305,16 @@ export class Sim {
       const d = Math.hypot(p.pos.x - s.x, p.pos.y - s.y, p.pos.z - s.z);
       if (d < 1.12) {
         s.got = true;
+        this.crestFoundBefore = this.found.size;
         this.found.add(s.id);
         this.mode = "crest";
         this.crestName = s.name;
-        this.persist();
+        this.crestId = s.id;
+        const priorWarning = this.saveWarning;
+        this.persist(false);
+        const saveState = this.durableFound.has(s.id) ? "Saved." : "Not saved yet.";
+        const warning = this.saveWarning && this.saveWarning !== priorWarning ? ` ${this.saveWarning}` : "";
+        this.announce(`Crest earned: ${s.name}. ${saveState}${warning}`);
         this.shake = 0.2;
         sfx.star();
         this.fx.push({ kind: "star", x: s.x, y: s.y, z: s.z });
@@ -1304,15 +1348,29 @@ export class Sim {
   }
 
   private touchCues() {
+    if (this.queuedCue && this.tipT === 0) {
+      this.showCue(this.queuedCue);
+      this.queuedCue = null;
+      return;
+    }
     const p = this.player;
     for (const c of this.level.cues ?? []) {
       if (this.shownCues.has(c.id)) continue;
       if (Math.hypot(p.pos.x - c.x, p.pos.z - c.z) > c.r) continue;
       this.shownCues.add(c.id);
-      this.tipText = c.text;
-      this.tipT = 4.5;
+      if (this.tipLesson === "move-look" && this.tipT > 0) {
+        this.queuedCue ??= c;
+      } else {
+        this.showCue(c);
+      }
       return;
     }
+  }
+
+  private showCue(cue: Cue) {
+    this.tipText = cue.text ?? "";
+    this.tipLesson = cue.lesson ?? null;
+    this.tipT = 4.5;
   }
 
   private showPractice(text: string) {
@@ -1334,16 +1392,24 @@ export class Sim {
     this.checkpointRank = activated.rank;
     this.checkpointTrail.push(activated);
     this.showPractice("Checkpoint reached");
+    this.announce("Checkpoint reached");
+    if (this.checkpointTrail.length === 1) {
+      this.tipLesson = "recovery";
+      this.tipText = "";
+      this.tipT = 7;
+    }
   }
 
   private pushHud(force: boolean) {
     const hud = useHud.getState();
-    const prompt = this.portalEligible() ? "Return to Skykeep" : this.near
+    const portal = this.portalEligible();
+    const prompt = portal ? "Return to Skykeep" : this.near
       ? this.found.size < this.near.need
-        ? `Need ${this.near.need} crests`
+        ? `Need ${this.near.need} ${this.near.need === 1 ? "crest" : "crests"}`
         : `Enter ${this.near.label}`
       : null;
-    const locked = Boolean(this.near && this.found.size < this.near.need);
+    const locked = Boolean(!portal && this.near && this.found.size < this.near.need);
+    const tip = this.tipLesson ? lessonText(this.tipLesson, this.promptDevice) : this.tipText;
     const found = [...this.found];
     const next = {
       ready: true,
@@ -1364,12 +1430,17 @@ export class Sim {
       masteryQualified: this.masteryQualified,
       reds: this.reds,
       redNeed: this.redNeed,
+      redsRelevant: this.redsCrestPending,
       prompt,
       promptLocked: locked,
       promptDevice: this.promptDevice,
       crest: this.crestName,
+      crestId: this.crestId,
+      crestFoundBefore: this.crestFoundBefore,
+      announcement: this.announcement,
+      systemReducedMotion: this.systemReducedMotion,
       banner: this.bannerT > 0 ? this.level.name : null,
-      tip: this.tipT > 0 && this.mode === "play" && this.tipText ? this.tipText : null,
+      tip: this.tipT > 0 && this.mode === "play" && tip ? tip : null,
       muted: this.muted,
       error: hud.error,
       saveWarning: this.saveWarning,
@@ -1381,11 +1452,14 @@ export class Sim {
       hud.coins === next.coins &&
       hud.stars === next.stars &&
       hud.reds === next.reds &&
+      hud.redsRelevant === next.redsRelevant &&
       hud.prompt === next.prompt &&
       hud.promptDevice === next.promptDevice &&
       hud.banner === next.banner &&
       hud.tip === next.tip &&
       hud.crest === next.crest &&
+      hud.crestId === next.crestId &&
+      hud.announcement === next.announcement &&
       hud.courseId === next.courseId &&
       hud.muted === next.muted &&
       hud.saveWarning === next.saveWarning &&

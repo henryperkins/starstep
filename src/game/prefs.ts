@@ -4,6 +4,14 @@ export const PREFS_KEY = "starstep-prefs-v1";
 export type PrefsV1 = { v: 1; volume: number; reducedMotion: boolean; sensitivity: number };
 export type PrefsPatch = Partial<Omit<PrefsV1, "v">>;
 export const DEFAULT_PREFS: Readonly<PrefsV1> = { v: 1, volume: 1, reducedMotion: false, sensitivity: 1 };
+export const PREF_RANGES = {
+  volume: { min: 0, max: 1, step: 0.05 },
+  sensitivity: { min: 0.4, max: 2, step: 0.1 },
+} as const;
+
+export function effectiveReducedMotion(prefs: PrefsV1, system: boolean) {
+  return prefs.reducedMotion || system;
+}
 
 type LoadResult = { prefs: PrefsV1; status: LoadStatus; warning: string | null };
 type WriteResult = { ok: true; prefs: PrefsV1 } | { ok: false; warning: string };

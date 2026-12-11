@@ -17,10 +17,11 @@ import {
 
 const mode = process.argv.includes("--production") ? "production" : "dev";
 const m2Camera = process.argv.includes("--m2-camera");
+const m2Ui = process.argv.includes("--m2-ui");
 const m1Only = process.argv.includes("--m1-only");
 const dir = process.env.STARSTEP_QA_DIR || (m2Camera
   ? `artifacts/game-qa/m2-camera-${execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim()}`
-  : "artifacts/game-qa");
+  : m2Ui ? `artifacts/game-qa/m2-ui-${mode}` : "artifacts/game-qa");
 mkdirSync(dir, { recursive: true });
 // The live preview owns 8080. A QA run must bind its own port and must not
 // treat another process that already answers there as this candidate.
@@ -76,11 +77,16 @@ try {
   }
   if (m2Camera) {
     assert.equal(mode, "dev", "M2 sightline fixture requires the dev server");
-    const { m2CameraCheck, m2CrestBrowserCheck } = await import("./m2-camera-check.mjs");
+    const { m2CameraCheck, m2CameraHudCheck, m2CrestBrowserCheck } = await import("./m2-camera-check.mjs");
     await m2CameraCheck({ browser, origin, dir });
     await m2CrestBrowserCheck({ browser, origin, dir });
+    await m2CameraHudCheck({ browser, origin, dir });
   }
-  for (const { name, width, height, touch } of m1Only || m2Camera ? [] : viewports) {
+  if (m2Ui) {
+    const { runM2UiChecks } = await import("./m2-ui-check.mjs");
+    await runM2UiChecks({ browser, origin, dir, mode });
+  }
+  for (const { name, width, height, touch } of m1Only || m2Camera || m2Ui ? [] : viewports) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
     const errors = [];
@@ -91,7 +97,7 @@ try {
       await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "title", undefined, { timeout: 90000 });
       assert.equal(await page.locator("canvas").count(), 1);
       if (mode === "production") {
-        assert.equal(await page.evaluate(() => "setKeys" in window.__controlsTest || "setSteer" in window.__controlsTest || "__starstepFrames" in window || "__starstepQA" in window), false);
+        assert.equal(await page.evaluate(() => ["setKeys", "setSteer", "pose", "project"].some((name) => name in window.__controlsTest) || "__starstepFrames" in window || "__starstepQA" in window), false);
       }
       if (mode === "dev") {
         assert.ok(await page.evaluate(() => window.__starstepQA?.status().recording !== null && Boolean(window.__starstepQA)));

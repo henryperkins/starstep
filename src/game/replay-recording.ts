@@ -75,9 +75,15 @@ export function contentFingerprint() {
   });
 }
 
-export function captureTick(input: Input, first: boolean): RecordedInput {
+export function captureTick(input: Input, first: boolean, uiCaptured = false): RecordedInput {
+  const actions = input.sample();
+  if (uiCaptured) {
+    // Replay receives the input the simulation could act on, not modal activation.
+    actions.jumpPressed = actions.jumpReleased = actions.interactPressed = actions.pausePressed = false;
+    actions.jumpSeq = [];
+  }
   return {
-    first, actions: input.sample(), device: input.device, looking: input.looking,
+    first, actions, device: input.device, looking: input.looking,
     look: first ? input.peekLook() : { x: 0, y: 0 }, stickLook: { ...input.stickLook },
   };
 }
