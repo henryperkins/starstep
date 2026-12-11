@@ -1,5 +1,42 @@
 # M2 candidate readiness
 
+## Stage 6 candidate — `eda59bf`
+
+**Candidate:** `eda59bf0fb8b2b41f54caaf6cf87fdb9a8c5d1ed`, the Stage 6 interface on Draft PR #1 (`8b0e977` plus `da95233`, `00ac40f` and `eda59bf`). **Disposition:** the automated Stage 6 gate passed 15 of 15. Human graybox testing, owner review, and the geometry freeze are **not done**. M1 was accepted on `c06ff71`. The M2 vertical slice is not accepted, and this record authorizes no merge, release, or Stage 7 work.
+
+`npm run verify:m2` ran unmodified on December 11, 2026, 09:55:08-10:06:54 UTC. It used a fresh detached checkout at `C:\Users\htper\starstep-worktrees\m2-candidate-eda59bf` on Windows x64 10.0.26320, Node 24.15.0, npm 11.13.0, cached Playwright Chromium, and software WebGL. The runner recorded `passed: true`, `checkoutUnchanged: true`, and `milestoneM2Stage6: "automated Stage 6 checks passed; human graybox and owner review still required"`. Logs and screenshots are local artifacts, not checked in, under `artifacts/game-qa/eda59bf0fb8b2b41f54caaf6cf87fdb9a8c5d1ed-2026-12-11T09-55-08.212Z/` in that checkout.
+
+| Check | Result |
+| --- | --- |
+| Install, typecheck, lint, production build | Passed. |
+| `npm test` | 435 passed: 213 script, 59 library and 163 game tests. These include all 11 crests by input-only replay with reload; the 5,460-tick eight-crest replay with its acquisition ticks; the 4,902-tick M1 camera audit; the 13 contact episodes; and the freeze comparison. |
+| `verify:game` | Passed. |
+| Alpha browser smokes (dev and production) and the eight M1 browser scenarios | Passed. The M1 controller scenario now expects `Course Journal` after D-pad down from `Resume` (S6-2). |
+| `course:check` | Passed: 11 crests, all four courses reachable, no findings. |
+| `freeze:graybox` (diff only) | Unchanged against the proposed baseline. 4 courses, 14 legal replays. |
+| `camera:m2` | 26 fixture cases for 13 sightlines with 0 near-plane violations. 52 real-HUD captures with no hidden target; live projections are within 0.0053 px of the locked pixels. [Review](m2-camera-hud-review.md) |
+| `ui:m2` dev | 17 of 17 scenarios. HUD area is 4.92% at 1280 × 800 and 5.46% at 1280 × 720, measured with the save warning, reds tracker, `Not saved yet` and a lesson showing. |
+| `ui:m2` production | 16 of 16 scenarios; the posed announcement scenario is dev only. HUD area is 3.06% and 3.40%. Dev-only `pose`/`project` hooks are absent. |
+
+What changed after the first Stage 6 commit, `8b0e977`:
+
+- The title button activates once per transition. The return confirmation says unsaved progress stays for the session.
+- The first-checkpoint recovery lesson waits behind the Meadow first-terrace lesson instead of being overwritten. This is presentation-only and outside `replayState()`.
+- New tests cover announcements, the merged-save gate count, replay-field exclusion, and the queued start.
+- `ui:m2` now blocks both WebGL kinds, checks all 11 Journal rows, the muted/reduced-motion run, checkpoint and crest announcements, and a held Enter. It counts hub loads with a trace.
+- The camera HUD checker follows the locked in-frame disposition. SK-V01 at 390 × 844 is locked outside the viewport.
+
+**`docs/verification/m2-graybox-freeze.json` is a proposed baseline, not an accepted freeze.** It is regenerated and signed only after the [human graybox matrix](m2-graybox-matrix.md) and owner review.
+
+### Still required before the freeze
+
+1. Owner review of the 52 HUD frames. The agent reviewed the six named shots; see the [camera review](m2-camera-hud-review.md).
+2. Human graybox sessions on this SHA: keyboard and mouse, a physical controller, and iOS Safari and Android Chrome in both orientations, with no open P0/P1. Use the [kit](m2-graybox-test-kit.md) and [matrix](m2-graybox-matrix.md).
+3. Triage of the 32 blocking findings in the qlty report on PR #1. The report needs a signed-in qlty account and has not been read.
+4. Owner sign-off of the freeze SHA, then `npm run freeze:graybox -- --write` and `m2-graybox-freeze.md`. Any defect fix produces a new SHA and requires the affected checks again.
+
+## Previous candidate — `397e2d2`
+
 **Candidate:** `397e2d28dd23b2fdb40f33bd332549712b45886a` (Stages 2-5 from `9a9eed9`, the background-audio follow-up `5e9c5d9`, and evidence records). **Disposition:** the unmodified clean local gate passed 10 of 10 on December 11. Neither M1 nor the M2 vertical slice is accepted.
 
 ## Clean local gate
@@ -42,4 +79,4 @@ An earlier attempt at 05:40 UTC ran inside a worktree whose `node_modules` was h
 ## Decisions still open
 
 - [M1 acceptance](m1-device-matrix.md) now targets candidate `c06ff71` (`8cca79b` plus the audio backport), which passed its clean gate. It still needs independent evidence review, a complete corrected reference-device soak, human playthroughs, real background audio validation, and budget ratification. Synthetic lifecycle checks do not measure audible output.
-- [Stage 6 interface and graybox spec](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) is ready for review. The clean local M2 gate is green on `397e2d2`; implementation remains gated by M1 acceptance. Geometry freeze and a corrected rest-pitch Meadow reference are separate Stage 7 entry conditions. D8 remains open. MR-KF01 is not that reference.
+- *Superseded:* the [Stage 6 spec](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) was approved and implementation was authorized after M1 acceptance on December 11. See the Stage 6 candidate above. The geometry freeze and a corrected rest-pitch Meadow reference remain separate Stage 7 entry conditions. D8 remains open. MR-KF01 is not that reference.

@@ -51,6 +51,12 @@ The M1 candidate is now `c06ff71c94387912557a25b7dfbd367e0e76e365` on `alpha/m1-
 
 The M2 candidate `397e2d2` passed the same unmodified gate 10 of 10 that day. See [M2 candidate readiness](m2-candidate-readiness.md).
 
+## M2 Stage 6 update — December 11
+
+- **Automated Stage 6 gate passed, 15 of 15**, on `eda59bf0fb8b2b41f54caaf6cf87fdb9a8c5d1ed` in a fresh clean checkout (`checkoutUnchanged: true`). The gate covered 435 tests, the M1 browser checks, `course:check`, the freeze diff, `camera:m2` (26 cases, 52 HUD captures), and `ui:m2` in dev and production. See [M2 candidate readiness](m2-candidate-readiness.md).
+- **S6-2 controller expectation changed deliberately.** Pause now follows the spec order: Resume, Course Journal, Settings, Controls, Restart course, Return to Skykeep (outside the hub), Sound. The M1 controller scenario's "D-pad down from Resume" target is therefore `Course Journal`, not `Restart course`. This is a UI order change, not a weakened assertion.
+- **Still required:** owner review of the HUD frames, the [human graybox matrix](m2-graybox-matrix.md), qlty triage, and owner sign-off before the geometry freeze. Stage 7, merge, and release are not authorized.
+
 ## Legal progression inventory
 
 The native empty-save replay passed on `8cca79b`. It asserts the acquisition ticks, eight coins per red-coin objective, all course transitions, and the durable crest set. [Native test log](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/test.log)
