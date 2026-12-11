@@ -1485,6 +1485,8 @@ export class Sim {
       : null;
     const locked = Boolean(!portal && this.near && this.found.size < this.near.need);
     const tip = this.tipLesson ? lessonText(this.tipLesson, this.promptDevice) : this.tipText;
+    const showTip = this.tipT > 0 && this.mode === "play" &&
+      (this.tipLesson !== "timber-trail" || this.player.grounded);
     const found = [...this.found];
     const next = {
       ready: true,
@@ -1515,7 +1517,7 @@ export class Sim {
       announcement: this.announcement,
       systemReducedMotion: this.systemReducedMotion,
       banner: this.bannerT > 0 ? this.level.name : null,
-      tip: this.tipT > 0 && this.mode === "play" && tip ? tip : null,
+      tip: showTip && tip ? tip : null,
       muted: this.muted,
       error: hud.error,
       saveWarning: this.saveWarning,
