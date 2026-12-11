@@ -2,7 +2,7 @@
 
 This kit covers the Stage 6 checks that need people and physical hardware: keyboard and mouse, a physical standard controller, physical iOS Safari, and physical Android Chrome, with each phone in both orientations. Record results in the [graybox matrix](m2-graybox-matrix.md). Emulated, scripted, or fixture-posed runs do not count here.
 
-**Candidate:** use only the SHA that passed `npm run verify:m2`, as recorded in [M2 candidate readiness](m2-candidate-readiness.md). A defect fix creates a new SHA, so it requires the automated gate and the affected rows again.
+**Candidate** — use the remediated SHA from the passing local `npm run verify:m2` summary. A defect fix creates a new SHA, so it requires the automated gate and the affected rows again. [M2 candidate readiness](m2-candidate-readiness.md)
 
 Out of scope: Stage 8 recruitment, the 24-vs-16 campaign decision, audio sign-off, and budget ratification.
 
@@ -45,7 +45,7 @@ Gate thresholds are Meadow Rise 0, Ring Isles 1, and Ember Stair 3 crests. The e
 | Ember Stair | The Vault · Ember Reds (8 red coins) |
 
 1. **Title:** a fresh save shows `Start` with no crest count. Open Controls and Settings from the title, then go `Back`.
-2. **Gates:** with 0 crests, interact at the Ring Isles gate. It must refuse, and the prompt reads `Need 1 crest`. With fewer than 3 crests, Ember Stair must refuse. Each gate must admit the tester once its threshold is met.
+2. **Gates:** with 0 crests, interact at the Ring Isles gate. It must refuse, and the prompt reads `Need 1 crest`. With fewer than 3 crests, Ember Stair must refuse. On touch, use the `Enter` button to attempt both locked gates. Each gate must admit the tester once its threshold is met.
 3. **All eleven objectives with legal input**, with no injected fixtures. The red counter must show `n/8` while a red objective is pursued, including `0/8`.
 4. **Meadow checkpoints:** reach both C1 and C2 (`Checkpoint reached`). Fall once after each and confirm recovery at the most recent checkpoint.
 5. **Mastery retry:** fail the Timber Trail crossing at least once, then earn it from the launch stripe.
@@ -56,8 +56,8 @@ Gate thresholds are Meadow Rise 0, Ring Isles 1, and Ember Stair 3 crests. The e
 
 Extra steps per modality:
 
-- **Keyboard and mouse:** physical keyboard and mouse. Use Tab, Enter, Escape and the arrow keys in every menu.
-- **Controller:** a physical Xbox or PlayStation pad, shown with mapping `standard` in the session table. Use the D-pad, south (select) and east (back) in every menu. Hold south through a menu close and confirm nothing else activates. Disconnect and reconnect once during play.
+- **Keyboard and mouse:** physical keyboard and mouse. Use Tab, Enter, Escape and the arrow keys in every menu. In the denied-storage session, click `Retry save` while exploring, then move and jump immediately with the keyboard.
+- **Controller:** a physical Xbox or PlayStation pad, shown with mapping `standard` in the session table. Use the D-pad, south (select) and east (back) in every menu. Scroll the Journal through `Ember Reds` and Controls through `Reset camera` with the D-pad. Press east and verify focus returns to the action that opened the panel. Hold south through a menu close and confirm nothing else activates. Disconnect and reconnect once during play.
 - **iOS Safari and Android Chrome:** play in portrait and landscape, rotating at least once mid-course and once with Pause open. Hold the stick while adding a second finger to jump, then lift both. Nothing may stay held. Every control must be reachable without stretching.
 
 ## Defects

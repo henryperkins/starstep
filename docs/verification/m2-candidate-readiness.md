@@ -1,5 +1,13 @@
 # M2 candidate readiness
 
+## Stage 6 source review follow-up
+
+The source review at `a36eb82` identified defects in save-retry focus, controller navigation, touch gate refusal, and the automated freeze and camera checks. The remediated candidate's exact SHA and gate results are recorded in its local `verify:m2` summary. The `eda59bf` run below is historical.
+
+The [version 2 freeze proposal](m2-graybox-freeze.json) preserves the version 1 values and adds coin and enemy anchors, hazard and mastery configuration, movement and chase-camera tuning, route landmarks, and replay starting conditions and expectations. Material and decorative changes remain available for the art pass. The camera report checks projected target points and landing and contact disc centers against HUD rectangles. Landing footprints still require visual review.
+
+Complete the [human graybox matrix](m2-graybox-matrix.md) on the remediated SHA and obtain the owner's review before signing the freeze.
+
 ## Stage 6 candidate — `eda59bf`
 
 **Candidate:** `eda59bf0fb8b2b41f54caaf6cf87fdb9a8c5d1ed`, the Stage 6 interface on Draft PR #1 (`8b0e977` plus `da95233`, `00ac40f` and `eda59bf`). **Disposition:** the automated Stage 6 gate passed 15 of 15. Human graybox testing, owner review, and the geometry freeze are **not done**. M1 was accepted on `c06ff71`. The M2 vertical slice is not accepted, and this record authorizes no merge, release, or Stage 7 work.
@@ -39,9 +47,11 @@ What changed after the first Stage 6 commit, `8b0e977`:
 
 **Candidate:** `397e2d28dd23b2fdb40f33bd332549712b45886a` (Stages 2-5 from `9a9eed9`, the background-audio follow-up `5e9c5d9`, and evidence records). **Disposition:** the unmodified clean local gate passed 10 of 10 on December 11. Neither M1 nor the M2 vertical slice is accepted.
 
+**Candidate:** `397e2d28dd23b2fdb40f33bd332549712b45886a` (Stages 2-5 from `9a9eed9`, the background-audio follow-up `5e9c5d9`, and evidence records). **Disposition:** the unmodified clean local gate passed 10 of 10 on December 11, and the lost evidence was restored by a green rerun the same day (below). M1 was explicitly accepted by the owner on December 11 (see the [device matrix](m1-device-matrix.md)); the M2 vertical slice is not accepted.
+
 ## Clean local gate
 
-`npm run verify:m1` ran on December 11, 2026, 04:49-04:54 UTC, in an isolated clean Windows x64 checkout (10.0.26320, Node 24.15.0, npm 11.13.0). The runner recorded `checkoutUnchanged: true`, `passed: false`, and exit code `1`. Nine of ten steps passed. [Run summary and logs](../../artifacts/game-qa/9a9eed9a183f24498cb8530301c28de699fded09-2026-12-11T04-49-53.319Z/summary.json) are local artifacts, not checked in.
+`npm run verify:m1` ran on December 11, 2026, 04:49-04:54 UTC, in an isolated clean Windows x64 checkout (10.0.26320, Node 24.15.0, npm 11.13.0). The runner recorded `checkoutUnchanged: true`, `passed: false`, and exit code `1`. Nine of ten steps passed. The run summary and logs (`artifacts/game-qa/9a9eed9a183f24498cb8530301c28de699fded09-2026-12-11T04-49-53.319Z/`) were local artifacts, not checked in, and were deleted in the December 11 worktree cleanup.
 
 | Check | Result |
 | --- | --- |
@@ -58,7 +68,7 @@ Explicit directory symlinks and NTFS junctions failed the same way from both wor
 
 ### Audio lifecycle follow-up
 
-The clean rerun on `5e9c5d9bf28ea73d67823889c915a85d86d2464b` still passed nine of ten steps (`checkoutUnchanged: true`). Only the two linked-entry tests failed; all eight browser lifecycle scenarios, including the new synthetic hide/suspend/resume regression, passed. The original candidate and both remote refs were left unchanged. [Follow-up summary and logs](../../artifacts/game-qa/5e9c5d9bf28ea73d67823889c915a85d86d2464b-2026-12-11T05-10-57.048Z/summary.json).
+The clean rerun on `5e9c5d9bf28ea73d67823889c915a85d86d2464b` still passed nine of ten steps (`checkoutUnchanged: true`). Only the two linked-entry tests failed; all eight browser lifecycle scenarios, including the new synthetic hide/suspend/resume regression, passed. The original candidate and both remote refs were left unchanged. The follow-up summary and logs (`artifacts/game-qa/5e9c5d9bf28ea73d67823889c915a85d86d2464b-2026-12-11T05-10-57.048Z/`) were deleted in the December 11 worktree cleanup.
 
 ### Green rerun where links can be traversed
 
@@ -66,17 +76,17 @@ The unmodified `npm run verify:m1` passed on `397e2d2` on December 11, 2026, 05:
 
 - All 211 script tests passed, including both linked-entry tests. 59 library and 139 game tests passed.
 - All eight M1 browser scenarios passed, including the synthetic background-audio check. The rendered camera passed 14 obstacle cases with zero near-plane violations across 4,902 of 5,460 campaign play ticks. The resource fixture completed 20 transitions and five remounts under software WebGL.
-- No test, fixture, or host protection was changed. Error 448 belongs to the earlier command runners, not the candidate. [Run summary and logs](../../artifacts/game-qa/397e2d28dd23b2fdb40f33bd332549712b45886a-2026-12-11T05-42-00.000Z/summary.json)
+- No test, fixture, or host protection was changed. Error 448 belongs to the earlier command runners, not the candidate. The run summary and logs (`artifacts/game-qa/397e2d28dd23b2fdb40f33bd332549712b45886a-2026-12-11T05-42-00.000Z/`) were deleted in the December 11 worktree cleanup. **Evidence restored:** the unchanged `npm run verify:m1` reran on `397e2d2` on December 11, 08:59–09:04 UTC, again passing 10 of 10 (211 script, 59 library, 139 game tests; all eight browser scenarios) with `checkoutUnchanged: true`, in a fresh detached clean checkout that was removed afterwards. [Restored gate summary](../../artifacts/game-qa/397e2d28dd23b2fdb40f33bd332549712b45886a-2026-12-11T08-59-29.278Z/summary.json)
 
-An earlier attempt at 05:40 UTC ran inside a worktree whose `node_modules` was held open by a running preview server. It stopped at `npm ci` with `EPERM`, produced no test results, and is superseded. [Aborted attempt](../../artifacts/game-qa/397e2d28dd23b2fdb40f33bd332549712b45886a-2026-12-11T05-40-28.795Z/summary.json)
+An earlier attempt at 05:40 UTC ran inside a worktree whose `node_modules` was held open by a running preview server. It stopped at `npm ci` with `EPERM`, produced no test results, and is superseded. Its summary was deleted in the December 11 worktree cleanup.
 
 ## Supplemental M2 evidence
 
-- `npm run camera:m2` passed 26 rendered cases for 13 locked sightlines, the wall-lane sweep, MP04 and MP00B airborne landing checks, restoration disposal, and the crest/save-warning flow. [Camera and crest evidence](../../artifacts/game-qa/m2-camera-9a9eed9/). The rendered camera fixtures do not review the future Stage 6 HUD or prove physical traversal.
+- `npm run camera:m2` passed 26 rendered cases for 13 locked sightlines, the wall-lane sweep, MP04 and MP00B airborne landing checks, restoration disposal, and the crest/save-warning flow. The camera and crest evidence (`artifacts/game-qa/m2-camera-9a9eed9/`) was deleted in the December 11 worktree cleanup. The rendered camera fixtures do not review the future Stage 6 HUD or prove physical traversal.
 - The combined Skykeep/Meadow `course:check` found no static issues and matched the original 5,460-tick replay's acquisition ticks, terminal state, and restored crest set. The camera and combined course checks were run with only documentation/concept changes in the worktree; the full gate above was clean.
 - The asset-contract check passed. The editable [1920 × 1080 Meadow frame](../preproduction/meadow-rise-keyframe.svg) rendered at native and narrow sizes without console errors. That render check is not physical geometry evidence or a runtime asset. The live label is staging only: non-rest pitch 0.22 rad against rest pitch 0.32 rad, and a non-canonical costume. It is not an approvable composition and it does not satisfy D8.
 
-## Decisions still open
+## Decisions recorded December 11
 
-- [M1 acceptance](m1-device-matrix.md) now targets candidate `c06ff71` (`8cca79b` plus the audio backport), which passed its clean gate. It still needs independent evidence review, a complete corrected reference-device soak, human playthroughs, real background audio validation, and budget ratification. Synthetic lifecycle checks do not measure audible output.
-- *Superseded:* the [Stage 6 spec](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) was approved and implementation was authorized after M1 acceptance on December 11. See the Stage 6 candidate above. The geometry freeze and a corrected rest-pitch Meadow reference remain separate Stage 7 entry conditions. D8 remains open. MR-KF01 is not that reference.
+- **M1 accepted.** [M1 acceptance](m1-device-matrix.md) on candidate `c06ff71` (`8cca79b` plus the audio backport) was recorded explicitly by the owner on December 11, after the designated independent evidence review, the HUD/CPU review, and ratification of the §11 budgets with their recorded limitations. Touch, keyboard/mouse, controller, Android, and the audible background-audio check are covered by owner waivers recorded as waivers, not passes. Synthetic lifecycle checks do not measure audible output.
+- **Stage 6 authorized.** Following the recorded M1 acceptance and the restored green gate on `397e2d2`, the owner authorized the [Stage 6 interface and graybox spec](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) for implementation. Geometry freeze and a corrected rest-pitch Meadow reference are separate Stage 7 entry conditions. D8 remains open. MR-KF01 is not that reference. Main merge, cleanup, deployment, and release remain separate decisions.
