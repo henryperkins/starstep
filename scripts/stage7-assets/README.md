@@ -33,7 +33,7 @@ For the complete source audit point `--root` at an **unmodified** reference expo
 node scripts/stage7-assets/inventory.mjs --root ../art-91dd8e9 --review docs/preproduction/stage7/asset-inventory.json --sources ../Assets/reports/reference-index.json --full
 ```
 
-For an isolated renderer check use a signed game export and the later art export. Either path can be `.` when its input files match. Playwright needs Chromium available. Set `STARSTEP_CHROMIUM` to an installed executable when required. The explicit test runner accepts `STARSTEP_GAME` and `STARSTEP_ART` as the corresponding directories.
+For an isolated renderer check use a signed game export and the later art export. Run `npm ci` in the signed game checkout so the bundler can resolve its dependencies. Either path can be `.` when its input files match. Playwright needs Chromium available. Set `STARSTEP_CHROMIUM` to an installed executable when required. The explicit test runner accepts `STARSTEP_GAME` and `STARSTEP_ART` as the corresponding directories.
 
 ```sh
 node scripts/stage7-assets/engine.mjs --game ../game-61adf95 --art ../art-91dd8e9
@@ -62,4 +62,6 @@ Copy the [empty receipt](../../docs/preproduction/stage7/hero-import.template.js
 - Document rights with status `cleared`, license, provenance, credit and supporting record. A hash verifies file identity. The responsible reviewer must establish the rights themselves.
 - Put the actual positive cold network measurement in `transfer.bytes`. The record file contains JSON with `path`, `sha256` and `network_transfer_bytes` for the exact runtime asset. The record’s own byte count describes that JSON file. Keep actual transfer within 350,000 bytes and retain the browser trace for inspection.
 
-The detached proof uses pinned Three.js, the signed simulation and renderer, two fixed Meadow supports and software WebGL. All positive diagnostic meshes exercise animation, contact and disposal. HTTP, digest, decode, clip-set and post-upload contact failures check the procedural fallback against the original pixel hash. The accepted Pip study is checked separately as a static reference. The diagnostic geometry and tracks are synthetic. They establish tool behavior only. The future commissioned file still needs its own import, transformed contacts, animation and interruption review, repeated load and disposal, replay equivalence, owner review and physical testing.
+The detached proof uses pinned Three.js, the signed simulation and renderer, two fixed Meadow supports and software WebGL. All positive diagnostic meshes exercise animation, contact and disposal. HTTP, digest, decode, clip-set and post-upload contact failures check the procedural fallback against the original pixel hash. For both legal root forms, the probe also cancels a pending import, lets decoding finish and checks that the detached resources are released and the fallback frame still matches.
+
+The accepted Pip study is checked separately as a static reference. The diagnostic geometry and tracks are synthetic. They establish tool behavior only. The future commissioned file still needs its own import, transformed contacts, animation and interruption review, repeated load and disposal, replay equivalence, owner review and physical testing.

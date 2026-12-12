@@ -65,7 +65,10 @@ function collect(scene) {
     for (const s of skeletons) if (s.boneTexture) watch(s.boneTexture);
     // Skeleton disposes its own bone texture. Renderer, level and shared paints are borrowed.
     disposeOwned([...skeletons, ...owned]);
-    for (const image of images) image.close();
+    for (const image of images) {
+      image.close();
+      check(image.width === 0 && image.height === 0, "Imported bitmap still live");
+    }
     const exactlyOnce =
       [...counts.values()].every((n) => n === 1) && [...skeletons].every((s) => !s.boneTexture);
     check(exactlyOnce, "Resource was retained or disposed twice");
@@ -189,7 +192,7 @@ export async function runPose({ files, required, solid, at, support, label }) {
     };
     const assertUnchanged = () =>
       check(cameraPose(world, sim) === state, "World, lights, camera or simulation changed");
-    async function attempt(file) {
+    async function attempt(file, signal) {
       const meta = files[file];
       let gltf,
         owned,
@@ -208,6 +211,9 @@ export async function runPose({ files, required, solid, at, support, label }) {
         phase = "decode";
         gltf = await new GLTFLoader().parseAsync(bytes, "");
         owned = collect(gltf.scene);
+        // Parsing can finish after a course change. Release the decoded resources
+        // without ever attaching a cancelled import or hiding the fallback.
+        signal?.throwIfAborted();
         const { meshes, skeletons } = owned;
         phase = "clips";
         const reference = file === "reference.glb";
@@ -259,9 +265,16 @@ export async function runPose({ files, required, solid, at, support, label }) {
         }
         result = stats;
       } catch (error) {
-        if (!meta.expectedFailure || phase !== meta.expectedFailure)
+        const cancelled = signal?.aborted && error === signal.reason;
+        if (!cancelled && phase !== meta.expectedFailure)
           throw Error(file + " / " + phase + " / " + error.message);
-        result = { file, reason: phase, error: error.message, accepted: false };
+        result = {
+          file,
+          reason: cancelled ? "cancelled" : phase,
+          error: error.message,
+          accepted: false,
+          attached: Boolean(gltf?.scene.parent),
+        };
       } finally {
         if (mixer) {
           mixer.stopAllAction();
@@ -284,8 +297,9 @@ export async function runPose({ files, required, solid, at, support, label }) {
         "Original hero or scene failed to recover",
       );
       assertUnchanged();
-      if (meta.expectedFailure) {
-        check(result.reason === meta.expectedFailure, "Unexpected loader success");
+      const expectedFailure = signal?.aborted ? "cancelled" : meta.expectedFailure;
+      if (expectedFailure) {
+        check(result.reason === expectedFailure, "Unexpected loader success");
         return {
           ...result,
           after: restored,
@@ -304,6 +318,15 @@ export async function runPose({ files, required, solid, at, support, label }) {
       const failure = await attempt(file);
       check(equal(failure.resources, warm), "Resource growth after " + file);
       failedLoads.push(failure);
+    }
+    const cancelledLoads = [];
+    for (const file of ["ancestor.glb", "unweighted.glb"]) {
+      const controller = new AbortController();
+      const pending = attempt(file, controller.signal);
+      controller.abort();
+      const cancelled = await pending;
+      check(!cancelled.attached && equal(cancelled.resources, warm), "Stale import retained");
+      cancelledLoads.push(cancelled);
     }
     for (const file of [
       ...Object.keys(files).filter((k) => files[k].form),
@@ -337,6 +360,7 @@ export async function runPose({ files, required, solid, at, support, label }) {
       warmup,
       warm,
       failedLoads,
+      cancelledLoads,
       cycles,
       reference,
       afterDispose,
