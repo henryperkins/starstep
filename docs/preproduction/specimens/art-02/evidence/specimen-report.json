@@ -1,0 +1,4543 @@
+{
+  "status": "Revised working-tree Pip awaits ART-01 review. Toon A retained. Hardware comparison pending. D8 open.",
+  "commit": "f0d9ede5d9617f40a60834ede5602d7a75ee2ea0",
+  "origin": "http://127.0.0.1:58660",
+  "softwareWebGL": true,
+  "hashes": {
+    "generator": "421df063df700680778f9ce66375920a126294fab63fae0e6abd21a778df40d9",
+    "harness": "a996a08310743bc086360febbfb43ac2abe3238c8a3da2ca4a5da8f09d545c56",
+    "obj": "1457f7af5f62ad33b1192c4faea22c971ce3b8745e43b81d14c4965ce1e07edf",
+    "mtl": "9fa66ecb831d5311a0446d5d29e02bfbb1545d8d27691daf949913b9f9fe3d6d",
+    "glb": "6ef517f0d104d16d1ee8aa1d94432bbcf2869575b240a95e87519582a2e01fdd"
+  },
+  "glbBytes": 113132,
+  "objBytes": 106423,
+  "desktop": {
+    "shots": [
+      {
+        "id": "GEOM-MR-V01-arrival-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392168,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 164,
+          "triangles": 14318,
+          "geometries": 104,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-overlay-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392168,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 165,
+          "triangles": 14318,
+          "geometries": 105,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V02-airborne-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 4.113029395511871,
+          "z": 9.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 2.32,
+          "z": 4
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.3004245439216,
+        "orthoCamera": null,
+        "soleWorldY": 1.3199999999999998,
+        "contactPlaneY": 1.3199999999999998,
+        "counts": {
+          "calls": 140,
+          "triangles": 12590,
+          "geometries": 105,
+          "textures": 10
+        }
+      },
+      {
+        "id": "near-wall-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -11.730641883069914,
+          "y": 2.793029395511871,
+          "z": -1.9999999999999998
+        },
+        "look": {
+          "x": -6.32,
+          "y": 1,
+          "z": -2
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "wallClearance": {
+          "wallX": -6,
+          "sleevePenetration": 0.0500000047683713,
+          "tailSeparation": 0.23200000047683744
+        },
+        "counts": {
+          "calls": 152,
+          "triangles": 13210,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "dark-arrival-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142347,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "bright-arrival-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142347,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-launch-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 16.410641883069914
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 11
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392148,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 136,
+          "triangles": 11904,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-landing-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 12.810641883069913
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 7.4
+        },
+        "eyeDist": 5.699999999999999,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392154,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 129,
+          "triangles": 10836,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-brake-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 10.210641883069913
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 4.8
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392142,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 126,
+          "triangles": 10556,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-miss-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.513029395511871,
+          "z": 14.210641883069915
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.7199999999999998,
+          "z": 8.8
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.3004245439215,
+        "orthoCamera": null,
+        "soleWorldY": 2.7199999999999998,
+        "contactPlaneY": 2.7199999999999998,
+        "counts": {
+          "calls": 133,
+          "triangles": 11648,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "proxy-grass-M00-M01-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 3.843029395511871,
+          "z": 3.4106418830699132
+        },
+        "look": {
+          "x": 0,
+          "y": 2.05,
+          "z": -2
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 1.0499999999999998,
+        "contactPlaneY": 1.0499999999999998,
+        "counts": {
+          "calls": 128,
+          "triangles": 10898,
+          "geometries": 111,
+          "textures": 10
+        }
+      },
+      {
+        "id": "proxy-timber-M07-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -8,
+          "y": 4.293029395511871,
+          "z": 19.410641883069914
+        },
+        "look": {
+          "x": -8,
+          "y": 2.5,
+          "z": 14
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 1.5,
+        "contactPlaneY": 1.5,
+        "counts": {
+          "calls": 142,
+          "triangles": 12262,
+          "geometries": 115,
+          "textures": 10
+        }
+      },
+      {
+        "id": "proxy-arch-G1-A",
+        "treatment": "A",
+        "course": "keep",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -8,
+          "y": 2.793029395511871,
+          "z": -0.5893581169300868
+        },
+        "look": {
+          "x": -8,
+          "y": 1,
+          "z": -6
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142336,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 112,
+          "triangles": 8196,
+          "geometries": 70,
+          "textures": 13
+        }
+      },
+      {
+        "id": "ortho-front-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "ortho-profile-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "profile",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 4,
+          "y": 0.58,
+          "z": 18
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "ortho-rear-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "rear",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 14
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "ortho-three-quarter-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "three-quarter",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 2.4,
+          "y": 0.9299999999999999,
+          "z": 20.4
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "expression-neutral-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "expression-focused-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "focused",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 74,
+          "triangles": 5452,
+          "geometries": 55,
+          "textures": 13
+        }
+      },
+      {
+        "id": "expression-hurt-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "hurt",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 72,
+          "triangles": 5388,
+          "geometries": 59,
+          "textures": 13
+        }
+      },
+      {
+        "id": "expression-celebrate-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "celebrate",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5196,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-48-bright-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 210,
+          "height": 210
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 47.89174921687366,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-48-dark-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 210,
+          "height": 210
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 47.89174921687366,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-72-bright-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 316,
+          "height": 316
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 72.06567977396227,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-72-dark-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 316,
+          "height": 316
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 72.06567977396227,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-96-bright-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-96-dark-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-96-meadow-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 150,
+          "triangles": 13516,
+          "geometries": 120,
+          "textures": 13
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-arrival-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392168,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 164,
+          "triangles": 14318,
+          "geometries": 129,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-overlay-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392168,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 165,
+          "triangles": 14318,
+          "geometries": 129,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V02-airborne-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 4.113029395511871,
+          "z": 9.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 2.32,
+          "z": 4
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.3004245439216,
+        "orthoCamera": null,
+        "soleWorldY": 1.3199999999999998,
+        "contactPlaneY": 1.3199999999999998,
+        "counts": {
+          "calls": 140,
+          "triangles": 12590,
+          "geometries": 129,
+          "textures": 14
+        }
+      },
+      {
+        "id": "near-wall-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -11.730641883069914,
+          "y": 2.793029395511871,
+          "z": -1.9999999999999998
+        },
+        "look": {
+          "x": -6.32,
+          "y": 1,
+          "z": -2
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "wallClearance": {
+          "wallX": -6,
+          "sleevePenetration": 0.0500000047683713,
+          "tailSeparation": 0.23200000047683744
+        },
+        "counts": {
+          "calls": 152,
+          "triangles": 13210,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "dark-arrival-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142347,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "bright-arrival-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142347,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-launch-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 16.410641883069914
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 11
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392148,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 136,
+          "triangles": 11904,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-landing-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 12.810641883069913
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 7.4
+        },
+        "eyeDist": 5.699999999999999,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392154,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 129,
+          "triangles": 10836,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-brake-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 10.210641883069913
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 4.8
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392142,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 126,
+          "triangles": 10556,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-miss-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.513029395511871,
+          "z": 14.210641883069915
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.7199999999999998,
+          "z": 8.8
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.3004245439215,
+        "orthoCamera": null,
+        "soleWorldY": 2.7199999999999998,
+        "contactPlaneY": 2.7199999999999998,
+        "counts": {
+          "calls": 133,
+          "triangles": 11648,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "proxy-grass-M00-M01-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 3.843029395511871,
+          "z": 3.4106418830699132
+        },
+        "look": {
+          "x": 0,
+          "y": 2.05,
+          "z": -2
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 1.0499999999999998,
+        "contactPlaneY": 1.0499999999999998,
+        "counts": {
+          "calls": 128,
+          "triangles": 10898,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "proxy-timber-M07-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -8,
+          "y": 4.293029395511871,
+          "z": 19.410641883069914
+        },
+        "look": {
+          "x": -8,
+          "y": 2.5,
+          "z": 14
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 1.5,
+        "contactPlaneY": 1.5,
+        "counts": {
+          "calls": 142,
+          "triangles": 12262,
+          "geometries": 133,
+          "textures": 14
+        }
+      },
+      {
+        "id": "proxy-arch-G1-B",
+        "treatment": "B",
+        "course": "keep",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -8,
+          "y": 2.793029395511871,
+          "z": -0.5893581169300868
+        },
+        "look": {
+          "x": -8,
+          "y": 1,
+          "z": -6
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142336,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 112,
+          "triangles": 8196,
+          "geometries": 82,
+          "textures": 14
+        }
+      },
+      {
+        "id": "ortho-front-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "ortho-profile-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "profile",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 4,
+          "y": 0.58,
+          "z": 18
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "ortho-rear-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "rear",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 14
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "ortho-three-quarter-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "three-quarter",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 2.4,
+          "y": 0.9299999999999999,
+          "z": 20.4
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "expression-neutral-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "expression-focused-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "focused",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 74,
+          "triangles": 5452,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "expression-hurt-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "hurt",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 72,
+          "triangles": 5388,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "expression-celebrate-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "celebrate",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5196,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-48-bright-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 210,
+          "height": 210
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 47.89174921687366,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-48-dark-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 210,
+          "height": 210
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 47.89174921687366,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-72-bright-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 316,
+          "height": 316
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 72.06567977396227,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-72-dark-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 316,
+          "height": 316
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 72.06567977396227,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-96-bright-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-96-dark-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5404,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-96-meadow-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 150,
+          "triangles": 13516,
+          "geometries": 120,
+          "textures": 14
+        }
+      }
+    ],
+    "apron": {
+      "start": {
+        "x": 16.3,
+        "y": 2.83,
+        "z": 11
+      },
+      "hz": 60,
+      "steps": [
+        {
+          "through": 0,
+          "keys": []
+        },
+        {
+          "through": 6,
+          "keys": [
+            "KeyW"
+          ]
+        },
+        {
+          "through": 10,
+          "keys": [
+            "KeyW",
+            "KeyD"
+          ]
+        },
+        {
+          "through": 13,
+          "keys": [
+            "KeyW"
+          ]
+        },
+        {
+          "through": 14,
+          "keys": [
+            "KeyW",
+            "ShiftLeft",
+            "Space"
+          ]
+        },
+        {
+          "through": 106,
+          "keys": []
+        }
+      ],
+      "trace": [
+        {
+          "tick": 0,
+          "action": "idle",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.3,
+            "y": 2.83,
+            "z": 11
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 1,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.3,
+            "y": 2.83,
+            "z": 10.985555555555555
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 2,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.3,
+            "y": 2.83,
+            "z": 10.956666666666667
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 3,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.3,
+            "y": 2.83,
+            "z": 10.913333333333334
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 4,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.3,
+            "y": 2.83,
+            "z": 10.855555555555556
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 5,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.3,
+            "y": 2.83,
+            "z": 10.783333333333333
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 6,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.3,
+            "y": 2.83,
+            "z": 10.696666666666667
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 7,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.314444444444444,
+            "y": 2.83,
+            "z": 10.620063432038124
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 8,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.343333333333334,
+            "y": 2.83,
+            "z": 10.543460197409582
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 9,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.386666666666667,
+            "y": 2.83,
+            "z": 10.466856962781039
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 10,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.444444444444443,
+            "y": 2.83,
+            "z": 10.390253728152496
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 11,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.487777777777776,
+            "y": 2.83,
+            "z": 10.299206049079508
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 12,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.516666666666666,
+            "y": 2.83,
+            "z": 10.193713925562077
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 13,
+          "action": "run",
+          "grounded": true,
+          "support": 19,
+          "pos": {
+            "x": 16.53111111111111,
+            "y": 2.83,
+            "z": 10.085380592228745
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 14,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.55798440086295,
+            "y": 2.9436666666666667,
+            "z": 9.883830919089943
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 15,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.58485769061479,
+            "y": 3.046,
+            "z": 9.682281245951142
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 16,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.61173098036663,
+            "y": 3.137,
+            "z": 9.48073157281234
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 17,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.63860427011847,
+            "y": 3.216666666666667,
+            "z": 9.279181899673539
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 18,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.66547755987031,
+            "y": 3.285,
+            "z": 9.077632226534737
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 19,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.69235084962215,
+            "y": 3.342,
+            "z": 8.876082553395936
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 20,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.719224139373992,
+            "y": 3.3876666666666666,
+            "z": 8.674532880257134
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 21,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.746097429125832,
+            "y": 3.422,
+            "z": 8.472983207118332
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 22,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.772970718877673,
+            "y": 3.4450000000000003,
+            "z": 8.27143353397953
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 23,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.799844008629513,
+            "y": 3.456666666666667,
+            "z": 8.06988386084073
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 24,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.826717298381354,
+            "y": 3.4570000000000003,
+            "z": 7.868334187701927
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 25,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.853590588133194,
+            "y": 3.446,
+            "z": 7.666784514563124
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 26,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.880463877885035,
+            "y": 3.423888888888889,
+            "z": 7.465234841424322
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 27,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.907337167636875,
+            "y": 3.3906666666666667,
+            "z": 7.2636851682855195
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 28,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.934210457388716,
+            "y": 3.3463333333333334,
+            "z": 7.062135495146717
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 29,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.961083747140556,
+            "y": 3.290888888888889,
+            "z": 6.860585822007915
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 30,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 16.987957036892396,
+            "y": 3.2243333333333335,
+            "z": 6.659036148869112
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 31,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.014830326644237,
+            "y": 3.146666666666667,
+            "z": 6.45748647573031
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 32,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.041703616396077,
+            "y": 3.0578888888888893,
+            "z": 6.255936802591507
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 33,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.068576906147918,
+            "y": 2.9580000000000006,
+            "z": 6.054387129452705
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 34,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.09545019589976,
+            "y": 2.847000000000001,
+            "z": 5.852837456313902
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 35,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.1223234856516,
+            "y": 2.7248888888888896,
+            "z": 5.6512877831751
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 36,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.14919677540344,
+            "y": 2.5916666666666672,
+            "z": 5.449738110036297
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 37,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.17607006515528,
+            "y": 2.447333333333334,
+            "z": 5.248188436897495
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 38,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.20294335490712,
+            "y": 2.2918888888888893,
+            "z": 5.0466387637586925
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 39,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.22981664465896,
+            "y": 2.1253333333333337,
+            "z": 4.84508909061989
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 40,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.2566899344108,
+            "y": 1.947666666666667,
+            "z": 4.643539417481088
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 41,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.28356322416264,
+            "y": 1.7588888888888894,
+            "z": 4.441989744342285
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 42,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.310436513914482,
+            "y": 1.5590000000000006,
+            "z": 4.240440071203483
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 43,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.337309803666322,
+            "y": 1.3480000000000008,
+            "z": 4.03889039806468
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 44,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.364183093418163,
+            "y": 1.1258888888888898,
+            "z": 3.8373407249258777
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 45,
+          "action": "long",
+          "grounded": false,
+          "support": -1,
+          "pos": {
+            "x": 17.391056383170003,
+            "y": 0.8926666666666677,
+            "z": 3.6357910517870753
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 46,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.417929672921844,
+            "y": 0.58,
+            "z": 3.434241378648273
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 47,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.43646962934035,
+            "y": 0.58,
+            "z": 3.2410250388428037
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 48,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.446676252425526,
+            "y": 0.58,
+            "z": 3.056142032370668
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 49,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 2.8795923592318653
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 50,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 2.711376019426396
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 51,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 2.5514930129542606
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 52,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 2.3999433398154584
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 53,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 2.2567270000099895
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 54,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 2.121843993537854
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 55,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.9952943203990516
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 56,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.8770779805935827
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 57,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.767194974121447
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 58,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.6656453009826446
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 59,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.5724289611771756
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 60,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.4875459547050398
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 61,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.4109962815662374
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 62,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.3427799417607682
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 63,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.2828969352886326
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 64,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.2313472621498303
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 65,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.1881309223443612
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 66,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.1532479158722255
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 67,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.1266982427334231
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 68,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.108481902927954
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 69,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0985988964558182
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 70,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 71,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 72,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 73,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 74,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 75,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 76,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 77,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 78,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 79,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 80,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 81,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 82,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 83,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 84,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 85,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 86,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 87,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 88,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 89,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 90,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 91,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 92,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 93,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 94,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 95,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 96,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 97,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 98,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 99,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 100,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 101,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 102,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 103,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 104,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 105,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        },
+        {
+          "tick": 106,
+          "action": "idle",
+          "grounded": true,
+          "support": 16,
+          "pos": {
+            "x": 17.448549542177368,
+            "y": 0.58,
+            "z": 1.0970492233170157
+          },
+          "health": 8,
+          "mastery": false
+        }
+      ],
+      "frames": [
+        {
+          "name": "ART-MR-V08-apron-t13-A.png",
+          "tick": 13,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 16.392491749738266,
+            "y": 5.043029395511871,
+            "z": 15.96666654024456
+          },
+          "look": {
+            "x": 16.53111111111111,
+            "y": 3.25,
+            "z": 10.085380592228745
+          },
+          "eyeDist": 6.150097084017891,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t24-A.png",
+          "tick": 24,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 16.64979248072323,
+            "y": 5.441290553391637,
+            "z": 14.47464751828013
+          },
+          "look": {
+            "x": 16.826717298381354,
+            "y": 3.8770000000000002,
+            "z": 7.868334187701927
+          },
+          "eyeDist": 6.7912946592169705,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t41-A.png",
+          "tick": 41,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 17.096342372045033,
+            "y": 4.7822710758284614,
+            "z": 11.243181497966576
+          },
+          "look": {
+            "x": 17.28356322416264,
+            "y": 2.1788888888888893,
+            "z": 4.441989744342285
+          },
+          "eyeDist": 7.284837659708621,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t46-A.png",
+          "tick": 46,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 17.216622507530502,
+            "y": 4.036641684645441,
+            "z": 10.246263991268457
+          },
+          "look": {
+            "x": 17.417929672921844,
+            "y": 1,
+            "z": 3.434241378648273
+          },
+          "eyeDist": 7.460922822989989,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t106-A.png",
+          "tick": 106,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 16.93044052529499,
+            "y": 2.299114755756878,
+            "z": 4.982866849934828
+          },
+          "look": {
+            "x": 17.448549542177368,
+            "y": 1,
+            "z": 1.0970492233170157
+          },
+          "eyeDist": 4.129856502269027,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t13-B.png",
+          "tick": 13,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 16.392491749738266,
+            "y": 5.043029395511871,
+            "z": 15.96666654024456
+          },
+          "look": {
+            "x": 16.53111111111111,
+            "y": 3.25,
+            "z": 10.085380592228745
+          },
+          "eyeDist": 6.150097084017891,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t24-B.png",
+          "tick": 24,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 16.64979248072323,
+            "y": 5.441290553391637,
+            "z": 14.47464751828013
+          },
+          "look": {
+            "x": 16.826717298381354,
+            "y": 3.8770000000000002,
+            "z": 7.868334187701927
+          },
+          "eyeDist": 6.7912946592169705,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t41-B.png",
+          "tick": 41,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 17.096342372045033,
+            "y": 4.7822710758284614,
+            "z": 11.243181497966576
+          },
+          "look": {
+            "x": 17.28356322416264,
+            "y": 2.1788888888888893,
+            "z": 4.441989744342285
+          },
+          "eyeDist": 7.284837659708621,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t46-B.png",
+          "tick": 46,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 17.216622507530502,
+            "y": 4.036641684645441,
+            "z": 10.246263991268457
+          },
+          "look": {
+            "x": 17.417929672921844,
+            "y": 1,
+            "z": 3.434241378648273
+          },
+          "eyeDist": 7.460922822989989,
+          "fov": 52,
+          "heroVisible": true
+        },
+        {
+          "name": "ART-MR-V08-apron-t106-B.png",
+          "tick": 106,
+          "width": 1280,
+          "height": 800,
+          "eye": {
+            "x": 16.93044052529499,
+            "y": 2.299114755756878,
+            "z": 4.982866849934828
+          },
+          "look": {
+            "x": 17.448549542177368,
+            "y": 1,
+            "z": 1.0970492233170157
+          },
+          "eyeDist": 4.129856502269027,
+          "fov": 52,
+          "heroVisible": true
+        }
+      ]
+    },
+    "frames": {
+      "cpuSubmissionMs": {
+        "n": 48,
+        "p50": 0.8000000007450581,
+        "p95": 1.199999999254942,
+        "p99": 1.199999999254942
+      },
+      "rafMs": {
+        "n": 29,
+        "p50": 16.700000000000728,
+        "p95": 66.60000000000036,
+        "p99": 66.60000000000036
+      },
+      "note": "Software WebGL timing is a correctness sample, not physical-device performance."
+    },
+    "renderer": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "antialias": true,
+      "shadowMap": [
+        2048,
+        2048
+      ],
+      "output": "sRGB",
+      "toneMapping": "NoToneMapping",
+      "pixelRatio": 1,
+      "devicePixelRatio": 1,
+      "pointerCoarse": false,
+      "innerWidth": 1920,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+    },
+    "materials": {
+      "ownedBeforeDispose": 40,
+      "sharedGradientAliveBeforeDispose": true,
+      "grassTextureShared": true,
+      "soilTextureShared": true,
+      "plankTextureShared": true,
+      "barkTextureShared": true,
+      "stoneTextureShared": true,
+      "worldToonCacheSize": 43,
+      "memoryAfterSpecimenDispose": {
+        "geometries": 106,
+        "textures": 14
+      },
+      "metalness": 0,
+      "roughnessSeeds": {
+        "coat": 0.9,
+        "fur": 0.92,
+        "muzzle": 0.9,
+        "innerEar": 0.9,
+        "cap": 0.88,
+        "cuff": 0.9,
+        "scarf": 0.86,
+        "boot": 0.92,
+        "sole": 0.95,
+        "ink": 0.85,
+        "tailTeal": 0.9,
+        "tailCream": 0.9,
+        "tailTip": 0.86,
+        "grass": 0.72,
+        "soil": 0.88,
+        "plank": 0.85,
+        "bark": 0.9,
+        "stone": 0.9,
+        "leaf": 0.8
+      }
+    },
+    "errors": []
+  },
+  "mobile": {
+    "shots": [
+      {
+        "id": "GEOM-MR-V01-portrait-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "drawingBuffer": {
+          "width": 526,
+          "height": 1139
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.46208530805687204,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 259.75572551437665,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 140,
+          "triangles": 12950,
+          "geometries": 91,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-landscape-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "drawingBuffer": {
+          "width": 1139,
+          "height": 526
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 2.164102564102564,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 119.95742899083594,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 170,
+          "triangles": 14420,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "proxy-grass-portrait-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "drawingBuffer": {
+          "width": 526,
+          "height": 1139
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 3.843029395511871,
+          "z": 3.4106418830699132
+        },
+        "look": {
+          "x": 0,
+          "y": 2.05,
+          "z": -2
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 0.46208530805687204,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 259.7557255143764,
+        "orthoCamera": null,
+        "soleWorldY": 1.0499999999999998,
+        "contactPlaneY": 1.0499999999999998,
+        "counts": {
+          "calls": 107,
+          "triangles": 9988,
+          "geometries": 111,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-portrait-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "drawingBuffer": {
+          "width": 526,
+          "height": 1139
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.46208530805687204,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 259.75572551437665,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 140,
+          "triangles": 12950,
+          "geometries": 111,
+          "textures": 11
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-landscape-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "drawingBuffer": {
+          "width": 1139,
+          "height": 526
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 2.164102564102564,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 119.95742899083594,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 170,
+          "triangles": 14420,
+          "geometries": 111,
+          "textures": 11
+        }
+      },
+      {
+        "id": "proxy-grass-portrait-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "drawingBuffer": {
+          "width": 526,
+          "height": 1139
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 3.843029395511871,
+          "z": 3.4106418830699132
+        },
+        "look": {
+          "x": 0,
+          "y": 2.05,
+          "z": -2
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 0.46208530805687204,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 259.7557255143764,
+        "orthoCamera": null,
+        "soleWorldY": 1.0499999999999998,
+        "contactPlaneY": 1.0499999999999998,
+        "counts": {
+          "calls": 107,
+          "triangles": 9988,
+          "geometries": 111,
+          "textures": 11
+        }
+      }
+    ],
+    "frames": {
+      "cpuSubmissionMs": {
+        "n": 48,
+        "p50": 0.6999999992549419,
+        "p95": 0.9000000022351742,
+        "p99": 1.199999999254942
+      },
+      "rafMs": {
+        "n": 29,
+        "p50": 16.699999999999818,
+        "p95": 100,
+        "p99": 216.70000000000073
+      },
+      "note": "Software WebGL timing is a correctness sample, not physical-device performance."
+    },
+    "renderer": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "antialias": false,
+      "shadowMap": [
+        1024,
+        1024
+      ],
+      "output": "sRGB",
+      "toneMapping": "NoToneMapping",
+      "pixelRatio": 1.35,
+      "devicePixelRatio": 2,
+      "pointerCoarse": true,
+      "innerWidth": 980,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+    },
+    "materials": {
+      "ownedBeforeDispose": 40,
+      "sharedGradientAliveBeforeDispose": true,
+      "grassTextureShared": true,
+      "soilTextureShared": true,
+      "plankTextureShared": true,
+      "barkTextureShared": true,
+      "stoneTextureShared": true,
+      "worldToonCacheSize": 43,
+      "memoryAfterSpecimenDispose": {
+        "geometries": 111,
+        "textures": 11
+      },
+      "metalness": 0,
+      "roughnessSeeds": {
+        "coat": 0.9,
+        "fur": 0.92,
+        "muzzle": 0.9,
+        "innerEar": 0.9,
+        "cap": 0.88,
+        "cuff": 0.9,
+        "scarf": 0.86,
+        "boot": 0.92,
+        "sole": 0.95,
+        "ink": 0.85,
+        "tailTeal": 0.9,
+        "tailCream": 0.9,
+        "tailTip": 0.86,
+        "grass": 0.72,
+        "soil": 0.88,
+        "plank": 0.85,
+        "bark": 0.9,
+        "stone": 0.9,
+        "leaf": 0.8
+      }
+    },
+    "errors": []
+  },
+  "hud": [
+    "HUD-title-desktop.png",
+    "HUD-title-portrait.png",
+    "HUD-title-landscape.png"
+  ],
+  "unavoidableDifferences": [
+    "Treatment B uses MeshStandardMaterial and does not sample the shared toon gradientMap.",
+    "The glTF export stores the matte material factors because glTF has no MeshToonMaterial. The same geometry receives toon in treatment A.",
+    "Grayscale files are a review transform of the rendered pixels, not a renderer pass.",
+    "Collision lines are a specimen overlay, not a shipped feature.",
+    "Orthographic views use a specimen camera after the runtime hero placement. Chase views use the runtime yaw+pi and clip.",
+    "Environment specimen meshes hide the runtime terrain caps for those frames so the exact footprint can be seen. Provisional Meadow frames use candidate terrain.",
+    "Frame times are SwiftShader samples, not physical-device measurements."
+  ]
+}

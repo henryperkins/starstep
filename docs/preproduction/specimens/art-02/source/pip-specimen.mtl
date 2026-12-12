@@ -1,0 +1,92 @@
+# sRGB byte values stored in Kd. Not a certified linear material.
+newmtl coat
+Kd 0.278431 0.482353 0.439216
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl fur
+Kd 0.917647 0.694118 0.549020
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl muzzle
+Kd 0.960784 0.905882 0.811765
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl cap
+Kd 0.717647 0.298039 0.239216
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl cuff
+Kd 0.909804 0.866667 0.756863
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl scarf
+Kd 0.850980 0.647059 0.282353
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl innerEar
+Kd 0.850980 0.568627 0.486275
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl boot
+Kd 0.207843 0.168627 0.149020
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl sole
+Kd 0.129412 0.113725 0.113725
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl ink
+Kd 0.145098 0.219608 0.270588
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl tailTeal
+Kd 0.278431 0.482353 0.439216
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl tailCream
+Kd 0.909804 0.866667 0.756863
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl tailTip
+Kd 0.850980 0.647059 0.282353
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+

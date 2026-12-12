@@ -1,0 +1,16 @@
+{
+  "commit": "f0d9ede5d9617f40a60834ede5602d7a75ee2ea0",
+  "scope": "Owner accepted only provisional framing of these five original captures. Pip was held for revision. D8 remains open.",
+  "originalModel": {
+    "obj": "1ab37fb7857ea6094cd809a4168b614bdf0d37c5af9d7afdf9f9b5d284d964d1",
+    "mtl": "9fa66ecb831d5311a0446d5d29e02bfbb1545d8d27691daf949913b9f9fe3d6d",
+    "glb": "4944bd13ce527a0f7e75e4e7ec5f1f0a4782347447f16c9035174a92b71cbfc5"
+  },
+  "frames": {
+    "GEOM-MR-V01-arrival-A.png": "aaae2e33254c3449c9a5714b7f8787b0ec0887e261b2e286627e203d1008dfae",
+    "GEOM-MR-V01-landscape-A.png": "b01a174a0d8a9014006df77853c30934a064fb2558d0bf9d190b47245bd0d73b",
+    "GEOM-MR-V06-launch-A.png": "99a6274a9ca5daf7c9dd4a04c7a503ece32278a4abcd2de6231961de55b0d1f4",
+    "GEOM-MR-V06-landing-A.png": "881288f363bb7690caddf51d75e3588d884c2c98911b35af22ae9ee9b3a3fa97",
+    "GEOM-MR-V06-brake-A.png": "3fa9ac9918cec27a2f3183f833d69df4d335763f42aff5475d5c896995efb3d3"
+  }
+}

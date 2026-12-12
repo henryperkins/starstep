@@ -31,6 +31,10 @@ Machine-readable index: [index.json](index.json).
 
 Review the true annex run-up, 2-unit gap, braking deck and catch apron under `GEOM/MR-V06` for camera/geometry and `ART/MR-V08` for production appearance, not from this staging image.
 
+## Corrected Pip specimen · ART-01 pending owner review
+
+**Keep treatment A (toon).** The [specimen handoff](specimens/art-02/README.md) records the revised single-model Pip views, the accepted decorative limits and launch stripe placement, and the five original frames accepted only for provisional framing on `f0d9ede`. A corrected paired trial on reference desktop and mobile hardware is required before switching to matte and for full ART-02 acceptance. D8 remains open. After Pip approval and geometry freeze, recapture Meadow on the exact frozen SHA and obtain owner acceptance by filename. M2 remains incomplete.
+
 ## Live shot-ID crosswalk
 
 The 13 captured geometry scenarios × two viewports remain unchanged. `GEOM/SK-V06` is a written return-pose restoration follow-up outside that original audit. The 22 art-shot groups are separately required by v0.4 (including distinct wall-lane `ART/SK-V07a` and practice-pad `ART/SK-V07b` subcases). Use namespaces in every new ticket, manifest and evidence filename; these are related obligations, not pass substitutions.

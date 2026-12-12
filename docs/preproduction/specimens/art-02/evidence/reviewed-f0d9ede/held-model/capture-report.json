@@ -1,0 +1,2899 @@
+{
+  "status": "executed specimen — not accepted, not a geometry freeze, not D8 fulfillment",
+  "commit": "f0d9ede5d9617f40a60834ede5602d7a75ee2ea0",
+  "origin": "http://127.0.0.1:63690",
+  "softwareWebGL": true,
+  "hashes": {
+    "obj": "1ab37fb7857ea6094cd809a4168b614bdf0d37c5af9d7afdf9f9b5d284d964d1",
+    "mtl": "9fa66ecb831d5311a0446d5d29e02bfbb1545d8d27691daf949913b9f9fe3d6d",
+    "glb": "4944bd13ce527a0f7e75e4e7ec5f1f0a4782347447f16c9035174a92b71cbfc5"
+  },
+  "glbBytes": 122252,
+  "objBytes": 130210,
+  "desktop": {
+    "shots": [
+      {
+        "id": "GEOM-MR-V01-arrival-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392168,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 164,
+          "triangles": 15182,
+          "geometries": 104,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-overlay-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392168,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 165,
+          "triangles": 15182,
+          "geometries": 105,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V02-airborne-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 4.113029395511871,
+          "z": 9.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 2.32,
+          "z": 4
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.3004245439216,
+        "orthoCamera": null,
+        "soleWorldY": 1.3199999999999998,
+        "contactPlaneY": 1.3199999999999998,
+        "counts": {
+          "calls": 140,
+          "triangles": 13454,
+          "geometries": 105,
+          "textures": 10
+        }
+      },
+      {
+        "id": "near-wall-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -11.730641883069914,
+          "y": 2.793029395511871,
+          "z": -1.9999999999999998
+        },
+        "look": {
+          "x": -6.32,
+          "y": 1,
+          "z": -2
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 152,
+          "triangles": 14074,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "dark-arrival-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142347,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "bright-arrival-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142347,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-launch-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 16.410641883069914
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 11
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392148,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 136,
+          "triangles": 12768,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-landing-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 12.810641883069913
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 7.4
+        },
+        "eyeDist": 5.699999999999999,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392154,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 129,
+          "triangles": 11700,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-brake-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 10.210641883069913
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 4.8
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392142,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 126,
+          "triangles": 11420,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-miss-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.513029395511871,
+          "z": 14.210641883069915
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.7199999999999998,
+          "z": 8.8
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.3004245439215,
+        "orthoCamera": null,
+        "soleWorldY": 2.7199999999999998,
+        "contactPlaneY": 2.7199999999999998,
+        "counts": {
+          "calls": 133,
+          "triangles": 12512,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "proxy-grass-M00-M01-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 3.843029395511871,
+          "z": 3.4106418830699132
+        },
+        "look": {
+          "x": 0,
+          "y": 2.05,
+          "z": -2
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 1.0499999999999998,
+        "contactPlaneY": 1.0499999999999998,
+        "counts": {
+          "calls": 128,
+          "triangles": 11762,
+          "geometries": 111,
+          "textures": 10
+        }
+      },
+      {
+        "id": "proxy-timber-M07-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -8,
+          "y": 4.293029395511871,
+          "z": 19.410641883069914
+        },
+        "look": {
+          "x": -8,
+          "y": 2.5,
+          "z": 14
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 1.5,
+        "contactPlaneY": 1.5,
+        "counts": {
+          "calls": 142,
+          "triangles": 13126,
+          "geometries": 115,
+          "textures": 10
+        }
+      },
+      {
+        "id": "proxy-arch-G1-A",
+        "treatment": "A",
+        "course": "keep",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -8,
+          "y": 2.793029395511871,
+          "z": -0.5893581169300868
+        },
+        "look": {
+          "x": -8,
+          "y": 1,
+          "z": -6
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142336,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 112,
+          "triangles": 9060,
+          "geometries": 70,
+          "textures": 13
+        }
+      },
+      {
+        "id": "ortho-front-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "ortho-profile-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "profile",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 4,
+          "y": 0.58,
+          "z": 18
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "ortho-rear-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "rear",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 14
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "ortho-three-quarter-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "three-quarter",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 2.4,
+          "y": 0.9299999999999999,
+          "z": 20.4
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "expression-neutral-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 50,
+          "textures": 13
+        }
+      },
+      {
+        "id": "expression-focused-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "focused",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 74,
+          "triangles": 6316,
+          "geometries": 55,
+          "textures": 13
+        }
+      },
+      {
+        "id": "expression-hurt-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "hurt",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 72,
+          "triangles": 6532,
+          "geometries": 59,
+          "textures": 13
+        }
+      },
+      {
+        "id": "expression-celebrate-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "celebrate",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5996,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-48-bright-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 210,
+          "height": 210
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 47.89174921687366,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-48-dark-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 210,
+          "height": 210
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 47.89174921687366,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-72-bright-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 316,
+          "height": 316
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 72.06567977396227,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-72-dark-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 316,
+          "height": 316
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 72.06567977396227,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-96-bright-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-96-dark-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 13
+        }
+      },
+      {
+        "id": "readability-96-meadow-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 150,
+          "triangles": 14380,
+          "geometries": 120,
+          "textures": 13
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-arrival-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392168,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 164,
+          "triangles": 15182,
+          "geometries": 129,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-overlay-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392168,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 165,
+          "triangles": 15182,
+          "geometries": 129,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V02-airborne-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 4.113029395511871,
+          "z": 9.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 2.32,
+          "z": 4
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.3004245439216,
+        "orthoCamera": null,
+        "soleWorldY": 1.3199999999999998,
+        "contactPlaneY": 1.3199999999999998,
+        "counts": {
+          "calls": 140,
+          "triangles": 13454,
+          "geometries": 129,
+          "textures": 14
+        }
+      },
+      {
+        "id": "near-wall-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -11.730641883069914,
+          "y": 2.793029395511871,
+          "z": -1.9999999999999998
+        },
+        "look": {
+          "x": -6.32,
+          "y": 1,
+          "z": -2
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 152,
+          "triangles": 14074,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "dark-arrival-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142347,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "bright-arrival-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142347,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-launch-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 16.410641883069914
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 11
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392148,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 136,
+          "triangles": 12768,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-landing-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 12.810641883069913
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 7.4
+        },
+        "eyeDist": 5.699999999999999,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392154,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 129,
+          "triangles": 11700,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-brake-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.043029395511871,
+          "z": 10.210641883069913
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.25,
+          "z": 4.8
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.30042454392142,
+        "orthoCamera": null,
+        "soleWorldY": 2.25,
+        "contactPlaneY": 2.25,
+        "counts": {
+          "calls": 126,
+          "triangles": 11420,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "GEOM-MR-V06-miss-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "drawingBuffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 15.3,
+          "y": 5.513029395511871,
+          "z": 14.210641883069915
+        },
+        "look": {
+          "x": 15.3,
+          "y": 3.7199999999999998,
+          "z": 8.8
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.7777777777777777,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 246.3004245439215,
+        "orthoCamera": null,
+        "soleWorldY": 2.7199999999999998,
+        "contactPlaneY": 2.7199999999999998,
+        "counts": {
+          "calls": 133,
+          "triangles": 12512,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "proxy-grass-M00-M01-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 3.843029395511871,
+          "z": 3.4106418830699132
+        },
+        "look": {
+          "x": 0,
+          "y": 2.05,
+          "z": -2
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 1.0499999999999998,
+        "contactPlaneY": 1.0499999999999998,
+        "counts": {
+          "calls": 128,
+          "triangles": 11762,
+          "geometries": 131,
+          "textures": 14
+        }
+      },
+      {
+        "id": "proxy-timber-M07-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -8,
+          "y": 4.293029395511871,
+          "z": 19.410641883069914
+        },
+        "look": {
+          "x": -8,
+          "y": 2.5,
+          "z": 14
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.4447589214233,
+        "orthoCamera": null,
+        "soleWorldY": 1.5,
+        "contactPlaneY": 1.5,
+        "counts": {
+          "calls": 142,
+          "triangles": 13126,
+          "geometries": 133,
+          "textures": 14
+        }
+      },
+      {
+        "id": "proxy-arch-G1-B",
+        "treatment": "B",
+        "course": "keep",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "drawingBuffer": {
+          "width": 1280,
+          "height": 800
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": -8,
+          "y": 2.793029395511871,
+          "z": -0.5893581169300868
+        },
+        "look": {
+          "x": -8,
+          "y": 1,
+          "z": -6
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 1.6,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 182.44475892142336,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 112,
+          "triangles": 9060,
+          "geometries": 82,
+          "textures": 14
+        }
+      },
+      {
+        "id": "ortho-front-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "ortho-profile-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "profile",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 4,
+          "y": 0.58,
+          "z": 18
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "ortho-rear-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "rear",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 14
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "ortho-three-quarter-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 900,
+          "height": 1100
+        },
+        "drawingBuffer": {
+          "width": 900,
+          "height": 1100
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "three-quarter",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.8181818181818182,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 2.4,
+          "y": 0.9299999999999999,
+          "z": 20.4
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "expression-neutral-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "expression-focused-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "focused",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 74,
+          "triangles": 6316,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "expression-hurt-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "hurt",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 72,
+          "triangles": 6532,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "expression-celebrate-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 700,
+          "height": 900
+        },
+        "drawingBuffer": {
+          "width": 700,
+          "height": 900
+        },
+        "pixelRatio": 1,
+        "expression": "celebrate",
+        "ortho": "front",
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.7777777777777778,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": null,
+        "orthoCamera": {
+          "x": 0,
+          "y": 0.58,
+          "z": 22
+        },
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 5996,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-48-bright-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 210,
+          "height": 210
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 47.89174921687366,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-48-dark-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 210,
+          "height": 210
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 47.89174921687366,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-72-bright-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 316,
+          "height": 316
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 72.06567977396227,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-72-dark-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 316,
+          "height": 316
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 72.06567977396227,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-96-bright-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "bright",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-96-dark-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "dark",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 70,
+          "triangles": 6268,
+          "geometries": 62,
+          "textures": 14
+        }
+      },
+      {
+        "id": "readability-96-meadow-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 320,
+          "height": 320
+        },
+        "drawingBuffer": {
+          "width": 421,
+          "height": 421
+        },
+        "pixelRatio": 1,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 1,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 96.0115543823991,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 150,
+          "triangles": 14380,
+          "geometries": 120,
+          "textures": 14
+        }
+      }
+    ],
+    "frames": {
+      "cpuSubmissionMs": {
+        "n": 48,
+        "p50": 1.900000000372529,
+        "p95": 5.300000000745058,
+        "p99": 10.5
+      },
+      "rafMs": {
+        "n": 29,
+        "p50": 16.700000000000728,
+        "p95": 83.39999999999782,
+        "p99": 166.70000000000073
+      },
+      "note": "Software WebGL timing is a correctness sample, not physical-device performance."
+    },
+    "renderer": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "antialias": true,
+      "shadowMap": [
+        2048,
+        2048
+      ],
+      "output": "sRGB",
+      "toneMapping": "NoToneMapping",
+      "pixelRatio": 1,
+      "devicePixelRatio": 1,
+      "pointerCoarse": false,
+      "innerWidth": 1920,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+    },
+    "materials": {
+      "ownedBeforeDispose": 40,
+      "sharedGradientAliveBeforeDispose": true,
+      "grassTextureShared": true,
+      "soilTextureShared": true,
+      "plankTextureShared": true,
+      "barkTextureShared": true,
+      "stoneTextureShared": true,
+      "worldToonCacheSize": 43,
+      "memoryAfterSpecimenDispose": {
+        "geometries": 129,
+        "textures": 14
+      },
+      "metalness": 0,
+      "roughnessSeeds": {
+        "coat": 0.9,
+        "fur": 0.92,
+        "muzzle": 0.9,
+        "innerEar": 0.9,
+        "cap": 0.88,
+        "cuff": 0.9,
+        "scarf": 0.86,
+        "boot": 0.92,
+        "sole": 0.95,
+        "ink": 0.85,
+        "tailTeal": 0.9,
+        "tailCream": 0.9,
+        "tailTip": 0.86,
+        "grass": 0.72,
+        "soil": 0.88,
+        "plank": 0.85,
+        "bark": 0.9,
+        "stone": 0.9,
+        "leaf": 0.8
+      }
+    }
+  },
+  "mobile": {
+    "shots": [
+      {
+        "id": "GEOM-MR-V01-portrait-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "drawingBuffer": {
+          "width": 526,
+          "height": 1139
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.46208530805687204,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 259.75572551437665,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 140,
+          "triangles": 13814,
+          "geometries": 91,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-landscape-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "drawingBuffer": {
+          "width": 1139,
+          "height": 526
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 2.164102564102564,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 119.95742899083594,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 170,
+          "triangles": 15284,
+          "geometries": 107,
+          "textures": 10
+        }
+      },
+      {
+        "id": "proxy-grass-portrait-A",
+        "treatment": "A",
+        "course": "meadow",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "drawingBuffer": {
+          "width": 526,
+          "height": 1139
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 3.843029395511871,
+          "z": 3.4106418830699132
+        },
+        "look": {
+          "x": 0,
+          "y": 2.05,
+          "z": -2
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 0.46208530805687204,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 259.7557255143764,
+        "orthoCamera": null,
+        "soleWorldY": 1.0499999999999998,
+        "contactPlaneY": 1.0499999999999998,
+        "counts": {
+          "calls": 107,
+          "triangles": 10852,
+          "geometries": 111,
+          "textures": 10
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-portrait-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "drawingBuffer": {
+          "width": 526,
+          "height": 1139
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 0.46208530805687204,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 259.75572551437665,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 140,
+          "triangles": 13814,
+          "geometries": 111,
+          "textures": 11
+        }
+      },
+      {
+        "id": "GEOM-MR-V01-landscape-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "drawingBuffer": {
+          "width": 1139,
+          "height": 526
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 2.793029395511871,
+          "z": 23.410641883069914
+        },
+        "look": {
+          "x": 0,
+          "y": 1,
+          "z": 18
+        },
+        "eyeDist": 5.700000000000001,
+        "fov": 52,
+        "aspect": 2.164102564102564,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 119.95742899083594,
+        "orthoCamera": null,
+        "soleWorldY": 0,
+        "contactPlaneY": 0,
+        "counts": {
+          "calls": 170,
+          "triangles": 15284,
+          "geometries": 111,
+          "textures": 11
+        }
+      },
+      {
+        "id": "proxy-grass-portrait-B",
+        "treatment": "B",
+        "course": "meadow",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "drawingBuffer": {
+          "width": 526,
+          "height": 1139
+        },
+        "pixelRatio": 1.35,
+        "expression": "neutral",
+        "ortho": null,
+        "background": "course",
+        "eye": {
+          "x": 0,
+          "y": 3.843029395511871,
+          "z": 3.4106418830699132
+        },
+        "look": {
+          "x": 0,
+          "y": 2.05,
+          "z": -2
+        },
+        "eyeDist": 5.7,
+        "fov": 52,
+        "aspect": 0.46208530805687204,
+        "near": 0.12,
+        "heroVisible": true,
+        "landingVisible": true,
+        "measuredCharacterPixels": 259.7557255143764,
+        "orthoCamera": null,
+        "soleWorldY": 1.0499999999999998,
+        "contactPlaneY": 1.0499999999999998,
+        "counts": {
+          "calls": 107,
+          "triangles": 10852,
+          "geometries": 111,
+          "textures": 11
+        }
+      }
+    ],
+    "frames": {
+      "cpuSubmissionMs": {
+        "n": 48,
+        "p50": 2,
+        "p95": 4,
+        "p99": 8.300000000745058
+      },
+      "rafMs": {
+        "n": 29,
+        "p50": 16.699999999999818,
+        "p95": 200,
+        "p99": 3416.5
+      },
+      "note": "Software WebGL timing is a correctness sample, not physical-device performance."
+    },
+    "renderer": {
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "antialias": false,
+      "shadowMap": [
+        1024,
+        1024
+      ],
+      "output": "sRGB",
+      "toneMapping": "NoToneMapping",
+      "pixelRatio": 1.35,
+      "devicePixelRatio": 2,
+      "pointerCoarse": true,
+      "innerWidth": 980,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+    },
+    "materials": {
+      "ownedBeforeDispose": 40,
+      "sharedGradientAliveBeforeDispose": true,
+      "grassTextureShared": true,
+      "soilTextureShared": true,
+      "plankTextureShared": true,
+      "barkTextureShared": true,
+      "stoneTextureShared": true,
+      "worldToonCacheSize": 43,
+      "memoryAfterSpecimenDispose": {
+        "geometries": 111,
+        "textures": 11
+      },
+      "metalness": 0,
+      "roughnessSeeds": {
+        "coat": 0.9,
+        "fur": 0.92,
+        "muzzle": 0.9,
+        "innerEar": 0.9,
+        "cap": 0.88,
+        "cuff": 0.9,
+        "scarf": 0.86,
+        "boot": 0.92,
+        "sole": 0.95,
+        "ink": 0.85,
+        "tailTeal": 0.9,
+        "tailCream": 0.9,
+        "tailTip": 0.86,
+        "grass": 0.72,
+        "soil": 0.88,
+        "plank": 0.85,
+        "bark": 0.9,
+        "stone": 0.9,
+        "leaf": 0.8
+      }
+    }
+  },
+  "hud": [
+    "HUD-title-desktop.png",
+    "HUD-title-portrait.png",
+    "HUD-title-landscape.png"
+  ],
+  "unavoidableDifferences": [
+    "Treatment B uses MeshStandardMaterial and does not sample the shared toon gradientMap.",
+    "The glTF export stores the matte material factors because glTF has no MeshToonMaterial. The same geometry receives toon in treatment A.",
+    "Grayscale files are a review transform of the rendered pixels, not a renderer pass.",
+    "Collision lines are a specimen overlay, not a shipped feature.",
+    "Orthographic views use a specimen camera after the runtime hero placement. Chase views use the runtime yaw+pi and clip.",
+    "Environment specimen meshes hide the runtime terrain caps for those frames so the exact footprint can be seen. D8 frames leave the candidate terrain in place.",
+    "Frame times are SwiftShader samples, not physical-device measurements."
+  ]
+}

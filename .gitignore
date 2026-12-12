@@ -8,3 +8,6 @@ dist
 
 # Generated game verification evidence
 artifacts/game-qa/
+
+# Transient log written by the ART-02 capture harness
+/docs/preproduction/specimens/art-02/evidence/dev-server.log

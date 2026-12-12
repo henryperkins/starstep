@@ -133,7 +133,15 @@
       "intendedChaseDistance": 5.7,
       "canonicalCostume": false,
       "d8Satisfied": false,
-      "required": "Reproject/redraw at rest pitch with canonical proxy, actual clipped camera and explicit reference approval before Stage 7 Meadow production."
+      "required": "After corrected Pip approval and geometry freeze, recapture Meadow on that exact frozen SHA at rest pitch with the actual clipped camera. Obtain owner acceptance of the reference by filename before Stage 7 Meadow production."
+    },
+    "specimen": {
+      "handoff": "docs/preproduction/specimens/art-02/README.md",
+      "captureBase": "f0d9ede5d9617f40a60834ede5602d7a75ee2ea0",
+      "art01ReviewModel": "pending_owner_review",
+      "treatment": "A_toon",
+      "art02HardwareTrial": "pending_paired_reference_desktop_and_mobile",
+      "provisionalFramingOnly": "docs/preproduction/specimens/art-02/evidence/reviewed-f0d9ede/framing.json"
     },
     "shotNamespaces": {
       "geometryCapturedScenarios": 13,
