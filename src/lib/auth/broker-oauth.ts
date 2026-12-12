@@ -17,7 +17,12 @@ export function brokerOAuth({ config }: GenericOAuthOptions) {
     async init(ctx) {
       const result = await oauth.init(ctx);
       for (const provider of result.context.socialProviders) {
-        if (ids.has(provider.id)) provider.callbackPath = `/oauth2/callback/${provider.id}`;
+        if (!ids.has(provider.id)) continue;
+        provider.callbackPath = `/oauth2/callback/${provider.id}`;
+        // The old broker flow took its upstream and prompt only from our configuration.
+        const authorize = provider.createAuthorizationURL.bind(provider);
+        provider.createAuthorizationURL = (data) =>
+          authorize({ ...data, additionalParams: undefined, loginHint: undefined });
       }
       return result;
     },

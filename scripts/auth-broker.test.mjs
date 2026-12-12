@@ -33,22 +33,48 @@ function fixture(profile) {
   });
 }
 
-test("social sign-in uses the registered broker callback in both directions", async () => {
+function cookies(response) {
+  return response.headers
+    .getSetCookie()
+    .map((c) => c.split(";")[0])
+    .join("; ");
+}
+
+const conflictingHints = {
+  provider,
+  callbackURL: back,
+  disableRedirect: true,
+  additionalParams: { idp: "other", prompt: "none" },
+  loginHint: "other@example.test",
+};
+
+function checkBrokerSettings(url) {
+  const params = new URL(url).searchParams;
+  assert.deepEqual(params.getAll("idp"), ["google"]);
+  assert.deepEqual(params.getAll("prompt"), ["login"]);
+  assert.equal(params.has("login_hint"), false);
+  assert.equal(params.get("redirect_uri"), redirect);
+  assert.ok(params.get("state"));
+  assert.equal(params.get("code_challenge_method"), "S256");
+}
+
+test("sign-in cannot override the broker's upstream or login prompt", async () => {
+  const auth = fixture({ sub: "subject-1" });
+  const { url } = await auth.api.signInSocial({ body: conflictingHints });
+  checkBrokerSettings(url);
+});
+
+test("social sign-in preserves the registered callback and linking keeps broker settings", async () => {
   const auth = fixture({ sub: "subject-1" });
   const start = await auth.api.signInSocial({
     body: { provider, callbackURL: back, disableRedirect: true },
     asResponse: true,
   });
   assert.equal(start.status, 200);
-  const params = new URL((await start.json()).url).searchParams;
-  assert.equal(params.get("redirect_uri"), redirect);
-  assert.equal(params.get("idp"), "google");
-  assert.equal(params.get("prompt"), "login");
-  assert.equal(params.get("code_challenge_method"), "S256");
-  const cookie = start.headers
-    .getSetCookie()
-    .map((c) => c.split(";")[0])
-    .join("; ");
+  const { url } = await start.json();
+  checkBrokerSettings(url);
+  const params = new URL(url).searchParams;
+  const cookie = cookies(start);
   const callback = new URL(redirect);
   callback.searchParams.set("state", params.get("state"));
   callback.searchParams.set("code", "fixture");
@@ -61,6 +87,11 @@ test("social sign-in uses the registered broker callback in both directions", as
     accounts.map((a) => [a.providerId, a.accountId]),
     [[provider, "subject-1"]],
   );
+  const link = await auth.api.linkSocialAccount({
+    headers: { cookie: cookies(result) },
+    body: conflictingHints,
+  });
+  checkBrokerSettings(link.url);
 });
 
 test("existing broker identities keep id precedence and accept sub for OIDC profiles", async () => {
