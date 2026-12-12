@@ -1,0 +1,1055 @@
+{
+  "schema": 1,
+  "signedRuntime": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+  "contract": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+  "register": "docs/preproduction/asset-craft-sheets/data/asset-craft-register.proposed.csv",
+  "purpose": "Evidence planning and isolated studies. No production approvals. Owner review is separate from capture coverage.",
+  "protocol": "Capture the renderer, profile, SHA, asset hash, viewport, DPR, save and crest state, course, input, pose, camera, tick and known issues. Pair color and grayscale. Record sequences for movement and check low and default profiles where relevant.",
+  "groups": [
+    {
+      "id": "ART/SK-V01",
+      "cases": [
+        "ART/SK-V01"
+      ]
+    },
+    {
+      "id": "ART/SK-V02",
+      "cases": [
+        "ART/SK-V02"
+      ]
+    },
+    {
+      "id": "ART/SK-V03",
+      "cases": [
+        "ART/SK-V03"
+      ]
+    },
+    {
+      "id": "ART/SK-V04",
+      "cases": [
+        "ART/SK-V04"
+      ]
+    },
+    {
+      "id": "ART/SK-V05",
+      "cases": [
+        "ART/SK-V05"
+      ]
+    },
+    {
+      "id": "ART/SK-V06",
+      "cases": [
+        "ART/SK-V06"
+      ]
+    },
+    {
+      "id": "ART/SK-V07",
+      "cases": [
+        "ART/SK-V07a",
+        "ART/SK-V07b"
+      ]
+    },
+    {
+      "id": "ART/MR-V01",
+      "cases": [
+        "ART/MR-V01"
+      ]
+    },
+    {
+      "id": "ART/MR-V02",
+      "cases": [
+        "ART/MR-V02"
+      ]
+    },
+    {
+      "id": "ART/MR-V03",
+      "cases": [
+        "ART/MR-V03"
+      ]
+    },
+    {
+      "id": "ART/MR-V04",
+      "cases": [
+        "ART/MR-V04"
+      ]
+    },
+    {
+      "id": "ART/MR-V05",
+      "cases": [
+        "ART/MR-V05"
+      ]
+    },
+    {
+      "id": "ART/MR-V06",
+      "cases": [
+        "ART/MR-V06"
+      ]
+    },
+    {
+      "id": "ART/MR-V07",
+      "cases": [
+        "ART/MR-V07"
+      ]
+    },
+    {
+      "id": "ART/MR-V08",
+      "cases": [
+        "ART/MR-V08"
+      ]
+    },
+    {
+      "id": "ART/PIP-V01",
+      "cases": [
+        "ART/PIP-V01"
+      ]
+    },
+    {
+      "id": "ART/PIP-V02",
+      "cases": [
+        "ART/PIP-V02"
+      ]
+    },
+    {
+      "id": "ART/PIP-V03",
+      "cases": [
+        "ART/PIP-V03"
+      ]
+    },
+    {
+      "id": "ART/PIP-V04",
+      "cases": [
+        "ART/PIP-V04"
+      ]
+    },
+    {
+      "id": "ART/PIP-V05",
+      "cases": [
+        "ART/PIP-V05"
+      ]
+    },
+    {
+      "id": "ART/PIP-V06",
+      "cases": [
+        "ART/PIP-V06"
+      ]
+    },
+    {
+      "id": "ART/PIP-V07",
+      "cases": [
+        "ART/PIP-V07"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "ART/SK-V01",
+      "name": "Find Meadow",
+      "owner": "Level art",
+      "route": "SK-R01",
+      "kind": "Context",
+      "source": "docs/verification/m2-camera-hud-review.md",
+      "note": "The west route leads around K03. G1 can start outside the portrait frame.",
+      "collect": "Trace the grounded west bypass to the prompt with the direction cue visible at default and low quality.",
+      "group": "ART/SK-V01",
+      "requirement": "Grounded arrival; directional cue and west route readable, including portrait where gate center may be out of frame. Fail if blocked onboarding.",
+      "assetIds": [
+        "terrain.grass.crown",
+        "prop.keep.wall",
+        "prop.keep.arch",
+        "prop.keep.tower",
+        "prop.keep.crenellation",
+        "prop.keep.window",
+        "prop.keep.banner",
+        "prop.keep.fountain",
+        "prop.meadow.tree.01",
+        "marker.gate",
+        "marker.practice"
+      ],
+      "proposedDeferrals": [
+        "prop.keep.crenellation",
+        "prop.keep.window"
+      ],
+      "coverageGaps": [
+        "M2-G02"
+      ],
+      "geometry": [
+        "GEOM/SK-V01",
+        "GEOM/SK-V01B"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/SK-V02",
+      "name": "Read the crates",
+      "owner": "Level art",
+      "route": "SK-R03",
+      "kind": "Context",
+      "source": "docs/verification/m2-camera-hud-review.md",
+      "note": "K04 to K06 form the climbing line. The top of the next crate must read as support.",
+      "collect": "Follow the ascent beside the wall. Show the next safe top during each approach, jump and landing.",
+      "group": "ART/SK-V02",
+      "requirement": "Crate approach; all intended step edges and next safe landing apparent. Fail false foothold.",
+      "assetIds": [
+        "terrain.stone.cap",
+        "prop.keep.stairs",
+        "prop.shared.crate",
+        "prop.shared.stone.trim"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [
+        "GEOM/SK-V02"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/SK-V03",
+      "name": "Land on the roof",
+      "owner": "Level art",
+      "route": "SK-R03",
+      "kind": "Context",
+      "source": "docs/verification/m2-camera-hud-review.md",
+      "note": "The K07 ledge sits against the facade. The fixed target projection cannot verify foot contact.",
+      "collect": "Capture the final jump, both soles on the edge, pickup and a close camera turn against the wall.",
+      "group": "ART/SK-V03",
+      "requirement": "Roof crest ledge; wall, feet and edge legible. Fail clip/visual support mismatch.",
+      "assetIds": [
+        "terrain.stone.cap",
+        "terrain.stone.face",
+        "prop.keep.wall",
+        "prop.keep.tower",
+        "prop.keep.roof",
+        "prop.keep.stairs",
+        "prop.keep.crenellation",
+        "prop.shared.crate",
+        "prop.shared.post",
+        "prop.shared.stone.trim",
+        "pickup.crest"
+      ],
+      "proposedDeferrals": [
+        "prop.keep.crenellation"
+      ],
+      "coverageGaps": [],
+      "geometry": [
+        "GEOM/SK-V03"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/SK-V04",
+      "name": "Understand the gates",
+      "owner": "Environment and UI",
+      "route": "SK-R01",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/meadow-pass/Meadow.pdf",
+      "note": "Meadow page 2 studies the marker finish. A single arch cannot demonstrate all lock states.",
+      "collect": "Show G1, G2 and G3 at 0, 1 and 3 crests. Test symbols, names and costs without hue and keep the wall solid.",
+      "group": "ART/SK-V04",
+      "requirement": "Locked/unlocked gates; distinct silhouettes, symbols, requirements and names without hue. Fail implied walk-through wall.",
+      "assetIds": [
+        "prop.keep.wall",
+        "prop.keep.arch",
+        "prop.keep.window",
+        "prop.keep.banner",
+        "prop.shared.lantern",
+        "marker.gate",
+        "ui.icons",
+        "audio.interact"
+      ],
+      "proposedDeferrals": [
+        "prop.keep.window",
+        "prop.shared.lantern"
+      ],
+      "coverageGaps": [],
+      "geometry": [],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/SK-V05",
+      "name": "Restore the facade",
+      "owner": "Art and save QA",
+      "route": "SK-R02 + SK-R04",
+      "kind": "Matched study",
+      "source": "docs/preproduction/stage7/skykeep/README.md",
+      "note": "Four matched states, separate signed and inlay views, plus HUD, retry, journal and reload evidence. Portrait HUD overlaps the facade.",
+      "collect": "Review the lost sightlines, pending corners and durable fill on devices. Recheck warning and reload with approved art.",
+      "group": "ART/SK-V05",
+      "requirement": "Four matched return-pose captures: (1) nothing earned; (2) earned but unsaved (pending seal); (3) confirmed durable; (4) return with a denied save, retaining session progress without a false saved seal/label (include previously lit seal if applicable). Fail false durability, lost warning or ambiguous changes; verify beacon remains lit if any other seal is durable.",
+      "assetIds": [
+        "prop.keep.wall",
+        "prop.keep.beacon",
+        "prop.keep.seal.unlit",
+        "prop.keep.seal.lit",
+        "fx.crest"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [
+        "GEOM/SK-V06"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/SK-V06",
+      "name": "Read the arrival HUD",
+      "owner": "UI and touch QA",
+      "route": "SK-R01",
+      "kind": "Study",
+      "source": "docs/preproduction/stage7/skykeep/README.md",
+      "note": "This study covers stationary return with the actual HUD and touch controls. First-time onboarding is separate.",
+      "collect": "Record first arrival through the west bypass on desktop and both phone orientations. Check controls, cue and landing.",
+      "group": "ART/SK-V06",
+      "requirement": "Desktop, portrait, landscape arrival with HUD/touch. Fail hidden approach or controls.",
+      "assetIds": [
+        "prop.keep.arch",
+        "prop.keep.banner",
+        "prop.keep.fountain",
+        "prop.shared.rail",
+        "marker.return",
+        "marker.gate",
+        "ui.wordmark",
+        "ui.icons",
+        "ui.font",
+        "audio.keep.ambience"
+      ],
+      "proposedDeferrals": [
+        "prop.shared.rail"
+      ],
+      "coverageGaps": [
+        "M2-G05"
+      ],
+      "geometry": [
+        "GEOM/SK-V01",
+        "GEOM/SK-V01B"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/SK-V07a",
+      "name": "Turn in the wall lane",
+      "owner": "Movement QA",
+      "route": "SK-R06",
+      "kind": "Context",
+      "source": "docs/verification/m2-camera-hud-review.md",
+      "note": "KP06 and KP07 face one another. A static wall view cannot prove escape.",
+      "collect": "Show both wall contacts, kicks, camera turn, reset and escape. Check that decorative walls never suggest support.",
+      "group": "ART/SK-V07",
+      "requirement": "Two separately required subcases: `ART/SK-V07a` wall lane (both contacts, camera turn/reset/escape, no false wall); `ART/SK-V07b` optional long-jump pad launch/landing/recovery (KP05 tree clearance, honest takeoff and landing). Neither capture can satisfy the other.",
+      "assetIds": [
+        "terrain.stone.cap",
+        "terrain.stone.face",
+        "prop.shared.stone.trim",
+        "marker.practice",
+        "audio.interact"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [
+        "GEOM/SK-V04"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/SK-V07b",
+      "name": "Clear the practice gap",
+      "owner": "Movement QA",
+      "route": "SK-R05",
+      "kind": "Context",
+      "source": "docs/verification/m2-camera-hud-review.md",
+      "note": "The KP05 landing has a tree clearance check separate from the wall lane.",
+      "collect": "Record the KP04 launch stripe, leap, KP05 contact and a deliberate miss with recovery. Check tree clearance.",
+      "group": "ART/SK-V07",
+      "requirement": "Two separately required subcases: `ART/SK-V07a` wall lane (both contacts, camera turn/reset/escape, no false wall); `ART/SK-V07b` optional long-jump pad launch/landing/recovery (KP05 tree clearance, honest takeoff and landing). Neither capture can satisfy the other.",
+      "assetIds": [
+        "terrain.wood.deck",
+        "terrain.wood.support",
+        "prop.meadow.tree.01",
+        "marker.practice",
+        "audio.interact"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [
+        "GEOM/SK-V05"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/MR-V01",
+      "name": "Enter Meadow",
+      "owner": "Level art",
+      "route": "MR-R01",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/meadow-pass/Meadow.pdf",
+      "note": "Meadow pages 1, 3 and 4 show arrival and the post overlap. This map does not include the separately reported signed pair.",
+      "collect": "Attach the signed pair and patrol sequence. Check coin, critter and first terrace, then record D8 by filename.",
+      "group": "ART/MR-V01",
+      "requirement": "Entry, first terrace, actual enemy and breadcrumb. Fail if safe next top or enemy indistinct.",
+      "assetIds": [
+        "terrain.grass.crown",
+        "terrain.soil.skirt",
+        "prop.meadow.tree.01",
+        "prop.meadow.tree.02",
+        "prop.meadow.shrub",
+        "prop.meadow.flower.clump",
+        "prop.meadow.orchard.marker",
+        "pickup.coin",
+        "actor.moss-critter",
+        "marker.checkpoint",
+        "audio.meadow.ambience"
+      ],
+      "proposedDeferrals": [
+        "prop.meadow.flower.clump"
+      ],
+      "coverageGaps": [
+        "M2-G02"
+      ],
+      "geometry": [
+        "GEOM/MR-V01"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/MR-V02",
+      "name": "Read jump height",
+      "owner": "Movement QA",
+      "route": "MR-R01",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/art-02/evidence/GEOM-MR-V02-airborne-A.png",
+      "note": "The archived airborne study supplies a single pose. The two jump arcs still need the same edge.",
+      "collect": "Capture short and full arcs, takeoff, apex, contact and the feet marker against the real platform top.",
+      "group": "ART/MR-V02",
+      "requirement": "Full/short jump and edge with actual feet/contact marker. Fail false contact.",
+      "assetIds": [
+        "terrain.grass.crown",
+        "terrain.soil.skirt",
+        "actor.moss-critter",
+        "fx.landing"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [
+        "M2-G03"
+      ],
+      "geometry": [
+        "GEOM/MR-V02"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/MR-V03",
+      "name": "Follow red pickups",
+      "owner": "Level art",
+      "route": "MR-R03",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/meadow-pass/Meadow.pdf",
+      "note": "Meadow page 2 covers deck paint. The high route needs a moving grayscale comparison.",
+      "collect": "Traverse the timber ascent. Distinguish red and ordinary pickups by shape above grass and wood through the apex.",
+      "group": "ART/MR-V03",
+      "requirement": "Red branch approach and high airborne view; ordinary/red shapes and timber/grass distinguishable in grayscale.",
+      "assetIds": [
+        "terrain.wood.deck",
+        "terrain.wood.support",
+        "prop.shared.post",
+        "prop.meadow.timber.frame",
+        "prop.meadow.bridge.trim",
+        "pickup.coin",
+        "pickup.coin.red",
+        "pickup.crest",
+        "fx.pickup",
+        "audio.pickup"
+      ],
+      "proposedDeferrals": [
+        "prop.meadow.bridge.trim"
+      ],
+      "coverageGaps": [],
+      "geometry": [
+        "GEOM/MR-V03"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/MR-V04",
+      "name": "Find the hedge shelf",
+      "owner": "Environment art",
+      "route": "MR-R02",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/moss-study/Moss.pdf",
+      "note": "Moss page 4 compares ten placements with eight supported centers. Two proposed trees lie west of M05.",
+      "collect": "Show both directions to M06. Compare exclusions, supported foliage, sand and the M03 edge tree without hiding landings.",
+      "group": "ART/MR-V04",
+      "requirement": "Hedge discovery, safe reverse traversal, no collidable-looking vegetation or occluded landing.",
+      "assetIds": [
+        "terrain.soil.skirt",
+        "prop.meadow.tree.01",
+        "prop.meadow.tree.02",
+        "prop.meadow.tree.03",
+        "prop.meadow.hedge",
+        "prop.meadow.shrub",
+        "prop.meadow.rock"
+      ],
+      "proposedDeferrals": [
+        "prop.meadow.rock"
+      ],
+      "coverageGaps": [
+        "M2-G01"
+      ],
+      "geometry": [
+        "GEOM/MR-V04"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/MR-V05",
+      "name": "Read the summit return",
+      "owner": "Art and save QA",
+      "route": "MR-R05",
+      "kind": "Context",
+      "source": "docs/verification/m2-camera-hud-review.md",
+      "note": "The locked camera target lies outside interaction range. The prompt needs a closer observation.",
+      "collect": "Record summit pickup and portal enablement. Compare Continue, Return and a denied write through the next screen.",
+      "group": "ART/MR-V05",
+      "requirement": "Summit crest, enabled portal, Continue/Return and durable/pending feedback. Fail ambiguous destination.",
+      "assetIds": [
+        "prop.shared.post",
+        "prop.shared.lantern",
+        "prop.meadow.tree.03",
+        "prop.meadow.summit.altar",
+        "pickup.crest",
+        "marker.return",
+        "fx.crest",
+        "ui.icons",
+        "audio.pickup"
+      ],
+      "proposedDeferrals": [
+        "prop.shared.lantern"
+      ],
+      "coverageGaps": [],
+      "geometry": [
+        "GEOM/MR-V05"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/MR-V06",
+      "name": "Recover at checkpoints",
+      "owner": "Movement QA",
+      "route": "MR-R01",
+      "kind": "Context",
+      "source": "docs/verification/m2-camera-hud-review.md",
+      "note": "The recovery shot concerns rank and camera settling. Timber Trail has a separate art ID.",
+      "collect": "Fall after C1 and C2. Record cue, respawn and settled camera. Revisit C1 after C2 to test rank protection.",
+      "group": "ART/MR-V06",
+      "requirement": "Fall/recovery, C1/C2 state and camera settle. Fail apparent checkpoint downgrade or lost cue.",
+      "assetIds": [
+        "actor.moss-critter",
+        "marker.checkpoint",
+        "fx.checkpoint",
+        "ui.icons",
+        "audio.interact",
+        "audio.recovery"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [
+        "GEOM/MR-V07"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/MR-V07",
+      "name": "Steer and jump on touch",
+      "owner": "Touch QA",
+      "route": "MR-R01",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/meadow-pass/Meadow.pdf",
+      "note": "Meadow page 3 shows a touch layout. The overlay alone cannot prove two-finger control.",
+      "collect": "Hold steer while jumping and turning. Record physical portrait and landscape at default and low quality.",
+      "group": "ART/MR-V07",
+      "requirement": "Portrait and landscape two-finger action; low/default profile. Fail obscured landing or unreachable controls.",
+      "assetIds": [
+        "ui.icons",
+        "ui.font",
+        "audio.meadow.ambience"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [
+        "M2-G05"
+      ],
+      "geometry": [],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/MR-V08",
+      "name": "Brake on Timber Trail",
+      "owner": "Movement QA",
+      "route": "MR-R04",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/meadow-pass/Meadow.pdf",
+      "note": "Meadow pages 5 and 6 cover launch, contact and the catch. A human braking check remains outstanding.",
+      "collect": "Run through the MP03 stripe and edge to MP04. Record first contact, braking after Continue, a miss and the apron.",
+      "group": "ART/MR-V08",
+      "requirement": "Timber Trail run-up, first grounded landing, brake zone, safe missed jump and catch apron. Fail misleading decking or overshoot cue.",
+      "assetIds": [
+        "terrain.grass.crown",
+        "terrain.soil.skirt",
+        "terrain.wood.deck",
+        "terrain.wood.support",
+        "prop.shared.rail",
+        "prop.meadow.tree.01",
+        "prop.meadow.flower.clump",
+        "prop.meadow.timber.frame",
+        "prop.meadow.bridge.trim",
+        "prop.meadow.orchard.marker",
+        "pickup.crest",
+        "marker.practice"
+      ],
+      "proposedDeferrals": [
+        "prop.shared.rail",
+        "prop.meadow.flower.clump",
+        "prop.meadow.bridge.trim"
+      ],
+      "coverageGaps": [
+        "M2-G03"
+      ],
+      "geometry": [
+        "GEOM/MR-V06"
+      ],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/PIP-V01",
+      "name": "Model and palette",
+      "owner": "Character art",
+      "route": "Studio",
+      "kind": "Reference",
+      "source": "docs/preproduction/specimens/pip-craft/Pip.pdf",
+      "note": "Pip pages 1 and 2 are the approved ART-01 reference. The production mesh still needs review.",
+      "collect": "Match one authored model to the accepted views, palette, four expressions, tail root and neutral sole datum.",
+      "group": "ART/PIP-V01",
+      "requirement": "Single sculpt neutral views, exact contact and canonical materials.",
+      "assetIds": [
+        "hero.pip"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/PIP-V02",
+      "name": "Keep Pip in view",
+      "owner": "Character and camera",
+      "route": "SK-R03",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/pip-craft/Pip.pdf",
+      "note": "Pip page 3 studies screen size. The close-wall transition remains to be shown.",
+      "collect": "Record near, normal and far cameras. Follow the wall clip and recovery in profile and from behind.",
+      "group": "ART/PIP-V02",
+      "requirement": "Near/normal/far clipped gameplay camera; silhouette not hidden except deliberate existing close-wall handling.",
+      "assetIds": [
+        "hero.pip"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/PIP-V03",
+      "name": "Interrupt the actions",
+      "owner": "Animation",
+      "route": "18 clips",
+      "kind": "Contract",
+      "source": "docs/preproduction/pip-v0.3/data/pip-animation-contract.csv",
+      "note": "The animation schedule names 18 clips. The reference model is static.",
+      "collect": "Record each action and transition on the final rig, including cancelled actions, wall kicks, bonk and recovery.",
+      "group": "ART/PIP-V03",
+      "requirement": "All supported movement/contact actions and clip interruptions, including bonk.",
+      "assetIds": [
+        "hero.pip",
+        "fx.landing",
+        "audio.move"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/PIP-V04",
+      "name": "Clear the supports",
+      "owner": "Character and movement",
+      "route": "SK-R03 + SK-R06",
+      "kind": "Context",
+      "source": "docs/preproduction/specimens/pip-craft/README.md",
+      "note": "The static proxy establishes the envelope. Reported wall and slide intersections need a local replay.",
+      "collect": "Check roof steps, both narrow walls, a moving support, overhead clearance and the M07 slide at motion extremes.",
+      "group": "ART/PIP-V04",
+      "requirement": "Narrow walls, roof steps, moving supports, overhead and edge clearance.",
+      "assetIds": [
+        "hero.pip",
+        "terrain.stone.face",
+        "prop.keep.tower",
+        "prop.keep.roof",
+        "prop.shared.crate",
+        "fx.landing"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [
+        "M2-G03"
+      ],
+      "geometry": [],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/PIP-V05",
+      "name": "Read damage and rewards",
+      "owner": "Animation and UI",
+      "route": "SK-R02 + SK-R04",
+      "kind": "Study",
+      "source": "docs/preproduction/stage7/skykeep/README.md",
+      "note": "The return study verifies reward and failed-save feedback. The hurt sequence needs a moving model.",
+      "collect": "Show hurt, invulnerability, recovery and crest interrupts. Record pending, retry and saved states with the final clips.",
+      "group": "ART/PIP-V05",
+      "requirement": "Damage, recovery, invulnerability, crest and save failure; no misleading animation/saved state.",
+      "assetIds": [
+        "hero.pip",
+        "pickup.crest",
+        "actor.moss-critter",
+        "fx.crest",
+        "fx.hurt",
+        "audio.pickup",
+        "audio.recovery"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/PIP-V06",
+      "name": "Check device legibility",
+      "owner": "Device QA",
+      "route": "SK-R01 + MR-R01",
+      "kind": "Plan",
+      "source": "docs/verification/m1-device-matrix.md",
+      "note": "The device matrix defines the review. Emulation cannot close a physical legibility check.",
+      "collect": "Capture desktop, iOS Safari and Android Chrome. Inspect the small hero with both touch layouts and real inputs.",
+      "group": "ART/PIP-V06",
+      "requirement": "Physical desktop, iOS and Android views, touch overlays and small-screen legibility.",
+      "assetIds": [
+        "hero.pip"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [],
+      "geometry": [],
+      "productionApproval": "open"
+    },
+    {
+      "id": "ART/PIP-V07",
+      "name": "Test contrast and motion",
+      "owner": "Accessibility QA",
+      "route": "Multi-course",
+      "kind": "Study",
+      "source": "docs/preproduction/specimens/field-study/Starstep.pdf",
+      "note": "The field book compares color and value. Dark Ember, audio and reduced motion need separate runs.",
+      "collect": "Show sky, grass, limestone and dark Ember in color and gray. Check muted and reduced-motion cues in motion.",
+      "group": "ART/PIP-V07",
+      "requirement": "Bright sky, grass, limestone, dark Ember, grayscale, muted and reduced-motion cues.",
+      "assetIds": [
+        "hero.pip",
+        "fx.hurt",
+        "audio.move",
+        "audio.recovery",
+        "audio.keep.ambience",
+        "audio.meadow.ambience"
+      ],
+      "proposedDeferrals": [],
+      "coverageGaps": [
+        "M2-G02"
+      ],
+      "geometry": [],
+      "productionApproval": "open"
+    }
+  ],
+  "geometry": [
+    {
+      "geometry": "GEOM/SK-V01",
+      "geometryScene": "Arrival; Meadow gate center (portrait intentionally out of frame)",
+      "relatedArt": [
+        "ART/SK-V01",
+        "ART/SK-V06"
+      ],
+      "obligation": "Arrival cue/route; arrival HUD and controls",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/SK-V01-640x360.png",
+        "GEOM/SK-V01-640x360-hud-still.png",
+        "GEOM/SK-V01-640x360-hud-moving.png",
+        "GEOM/SK-V01-390x844.png",
+        "GEOM/SK-V01-390x844-hud-still.png",
+        "GEOM/SK-V01-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/SK-V01B",
+      "geometryScene": "West fountain bypass; Meadow gate center",
+      "relatedArt": [
+        "ART/SK-V01",
+        "ART/SK-V06"
+      ],
+      "obligation": "Bypass and arrival controls",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/SK-V01B-640x360.png",
+        "GEOM/SK-V01B-640x360-hud-still.png",
+        "GEOM/SK-V01B-640x360-hud-moving.png",
+        "GEOM/SK-V01B-390x844.png",
+        "GEOM/SK-V01B-390x844-hud-still.png",
+        "GEOM/SK-V01B-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/SK-V02",
+      "geometryScene": "Crate approach; K05 top",
+      "relatedArt": [
+        "ART/SK-V02"
+      ],
+      "obligation": "Crate steps and next landing",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/SK-V02-640x360.png",
+        "GEOM/SK-V02-640x360-hud-still.png",
+        "GEOM/SK-V02-640x360-hud-moving.png",
+        "GEOM/SK-V02-390x844.png",
+        "GEOM/SK-V02-390x844-hud-still.png",
+        "GEOM/SK-V02-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/SK-V03",
+      "geometryScene": "Roof approach; K07 landing",
+      "relatedArt": [
+        "ART/SK-V03"
+      ],
+      "obligation": "Roof ledge and feet",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/SK-V03-640x360.png",
+        "GEOM/SK-V03-640x360-hud-still.png",
+        "GEOM/SK-V03-640x360-hud-moving.png",
+        "GEOM/SK-V03-390x844.png",
+        "GEOM/SK-V03-390x844-hud-still.png",
+        "GEOM/SK-V03-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/SK-V04",
+      "geometryScene": "Wall lane; both contact normals",
+      "relatedArt": [
+        "ART/SK-V07a"
+      ],
+      "obligation": "Wall-lane art; ART/SK-V04 instead means locked/unlocked gates",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/SK-V04-640x360.png",
+        "GEOM/SK-V04-640x360-hud-still.png",
+        "GEOM/SK-V04-640x360-hud-moving.png",
+        "GEOM/SK-V04-390x844.png",
+        "GEOM/SK-V04-390x844-hud-still.png",
+        "GEOM/SK-V04-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/SK-V05",
+      "geometryScene": "Practice long jump; KP05 landing",
+      "relatedArt": [
+        "ART/SK-V07b"
+      ],
+      "obligation": "Pad launch/landing/recovery and tree clearance; ART/SK-V05 instead means restoration",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/SK-V05-640x360.png",
+        "GEOM/SK-V05-640x360-hud-still.png",
+        "GEOM/SK-V05-640x360-hud-moving.png",
+        "GEOM/SK-V05-390x844.png",
+        "GEOM/SK-V05-390x844-hud-still.png",
+        "GEOM/SK-V05-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/SK-V06",
+      "geometryScene": "Written return-pose restoration follow-up (not in original 26 viewport cases)",
+      "relatedArt": [
+        "ART/SK-V05"
+      ],
+      "obligation": "Four restoration captures; ART/SK-V06 instead means arrival HUD/touch",
+      "originalCaptured": false,
+      "captures": []
+    },
+    {
+      "geometry": "GEOM/MR-V01",
+      "geometryScene": "Arrival; first terrace top",
+      "relatedArt": [
+        "ART/MR-V01"
+      ],
+      "obligation": "Entry, enemy and coin trail",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/MR-V01-640x360.png",
+        "GEOM/MR-V01-640x360-hud-still.png",
+        "GEOM/MR-V01-640x360-hud-moving.png",
+        "GEOM/MR-V01-390x844.png",
+        "GEOM/MR-V01-390x844-hud-still.png",
+        "GEOM/MR-V01-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/MR-V02",
+      "geometryScene": "First terrace; first safe landing",
+      "relatedArt": [
+        "ART/MR-V02"
+      ],
+      "obligation": "Short/full jump and contact",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/MR-V02-640x360.png",
+        "GEOM/MR-V02-640x360-hud-still.png",
+        "GEOM/MR-V02-640x360-hud-moving.png",
+        "GEOM/MR-V02-390x844.png",
+        "GEOM/MR-V02-390x844-hud-still.png",
+        "GEOM/MR-V02-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/MR-V03",
+      "geometryScene": "Red ascent; M08 landing",
+      "relatedArt": [
+        "ART/MR-V03"
+      ],
+      "obligation": "Red branch, color/grayscale",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/MR-V03-640x360.png",
+        "GEOM/MR-V03-640x360-hud-still.png",
+        "GEOM/MR-V03-640x360-hud-moving.png",
+        "GEOM/MR-V03-390x844.png",
+        "GEOM/MR-V03-390x844-hud-still.png",
+        "GEOM/MR-V03-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/MR-V04",
+      "geometryScene": "Hedge branch; M06 safe shelf",
+      "relatedArt": [
+        "ART/MR-V04"
+      ],
+      "obligation": "Hedge route and safe return",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/MR-V04-640x360.png",
+        "GEOM/MR-V04-640x360-hud-still.png",
+        "GEOM/MR-V04-640x360-hud-moving.png",
+        "GEOM/MR-V04-390x844.png",
+        "GEOM/MR-V04-390x844-hud-still.png",
+        "GEOM/MR-V04-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/MR-V05",
+      "geometryScene": "Summit return; interaction target",
+      "relatedArt": [
+        "ART/MR-V05"
+      ],
+      "obligation": "Summit reward, portal and save state",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/MR-V05-640x360.png",
+        "GEOM/MR-V05-640x360-hud-still.png",
+        "GEOM/MR-V05-640x360-hud-moving.png",
+        "GEOM/MR-V05-390x844.png",
+        "GEOM/MR-V05-390x844-hud-still.png",
+        "GEOM/MR-V05-390x844-hud-moving.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/MR-V06",
+      "geometryScene": "Timber Trail launch; MP04 landing/brake/miss/catch apron",
+      "relatedArt": [
+        "ART/MR-V08"
+      ],
+      "obligation": "Mastery crossing; ART/MR-V06 instead means recovery/checkpoint",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/MR-V06-640x360.png",
+        "GEOM/MR-V06-640x360-hud-still.png",
+        "GEOM/MR-V06-640x360-hud-moving.png",
+        "GEOM/MR-V06-390x844.png",
+        "GEOM/MR-V06-390x844-hud-still.png",
+        "GEOM/MR-V06-390x844-hud-moving.png",
+        "GEOM/MR-MP04-640x360-hud-airborne.png",
+        "GEOM/MR-MP04-640x360-hud-contact.png",
+        "GEOM/MR-MP00B-640x360-hud-airborne.png",
+        "GEOM/MR-MP00B-640x360-hud-contact.png",
+        "GEOM/MR-Timber-Trail-640x360-hud-airborne.png",
+        "GEOM/MR-Timber-Trail-640x360-hud-braked.png",
+        "GEOM/MR-MP04-390x844-hud-airborne.png",
+        "GEOM/MR-MP04-390x844-hud-contact.png",
+        "GEOM/MR-MP00B-390x844-hud-airborne.png",
+        "GEOM/MR-MP00B-390x844-hud-contact.png",
+        "GEOM/MR-Timber-Trail-390x844-hud-airborne.png",
+        "GEOM/MR-Timber-Trail-390x844-hud-braked.png"
+      ]
+    },
+    {
+      "geometry": "GEOM/MR-V07",
+      "geometryScene": "Recovery checkpoint; summit terrace, fall/respawn",
+      "relatedArt": [
+        "ART/MR-V06"
+      ],
+      "obligation": "Recovery/checkpoint; ART/MR-V07 instead means portrait/landscape controls",
+      "originalCaptured": true,
+      "captures": [
+        "GEOM/MR-V07-640x360.png",
+        "GEOM/MR-V07-640x360-hud-still.png",
+        "GEOM/MR-V07-640x360-hud-moving.png",
+        "GEOM/MR-V07-390x844.png",
+        "GEOM/MR-V07-390x844-hud-still.png",
+        "GEOM/MR-V07-390x844-hud-moving.png"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "handle": "M2-G01",
+      "name": "Sand shelf material",
+      "proof": "ART/MR-V04; grayscale shelf separation and reverse traversal.",
+      "approval": "open"
+    },
+    {
+      "handle": "M2-G02",
+      "name": "Sky and light profiles",
+      "proof": "ART/SK-V01, ART/MR-V01, and ART/PIP-V07 matched warm/cool, default/mobile, course transitions; no profile leak.",
+      "approval": "open"
+    },
+    {
+      "handle": "M2-G03",
+      "name": "Contact/landing indicator",
+      "proof": "ART/MR-V02, ART/MR-V08, ART/PIP-V04; GEOM camera checks and reduced motion; no misleading landing.",
+      "approval": "open"
+    },
+    {
+      "handle": "M2-G04",
+      "name": "Representative music identity",
+      "proof": "Listening review on desktop and mobile; loop boundary, volume, mute, hidden/resume, rights and transfer.",
+      "approval": "open"
+    },
+    {
+      "handle": "M2-G05",
+      "name": "Gate and HUD state graphics",
+      "proof": "Stage 6 UI capture matrix plus ART/SK-V06 MR-V07; 44px targets, focus, contrast, no hidden landings.",
+      "approval": "open"
+    }
+  ],
+  "audioNote": "M2-G04 requires separate listening, mute, loop, background/resume, rights and transfer evidence. No screenshot satisfies it."
+}

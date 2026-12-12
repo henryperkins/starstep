@@ -1,0 +1,268 @@
+{
+  "shot": "ART/SK-V05",
+  "signed": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+  "freezeSha": "7e2a8e7300d42bd709ac1f6d880debfcf3a3b969608959cabf751ec378f61704",
+  "pipSha": "86d08a71090f9425b5207c2b23a6b5cb1c59f65d79d6a19a2d6eccb99888fc81",
+  "manifestSha256": "433791374df6cabcb50ddfdca74b96d66add46c4989807dc1b24a44f6a0780fd",
+  "findings": [
+    {
+      "profile": "desktop",
+      "key": "empty",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "desktop",
+      "key": "pending",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "desktop",
+      "key": "saved",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "desktop",
+      "key": "denied",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "desktop",
+      "key": "reload",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "portrait",
+      "key": "empty",
+      "occluded": [
+        {
+          "id": "keep-roof",
+          "surface": "Skykeep"
+        }
+      ],
+      "drift": 0
+    },
+    {
+      "profile": "portrait",
+      "key": "pending",
+      "occluded": [
+        {
+          "id": "keep-roof",
+          "surface": "Skykeep"
+        },
+        {
+          "id": "meadow-mastery",
+          "surface": "Progress cannot be saved on this device."
+        },
+        {
+          "id": "clouds-far",
+          "surface": "Progress cannot be saved on this device."
+        },
+        {
+          "id": "clouds-reds",
+          "surface": "Progress cannot be saved on this device."
+        },
+        {
+          "id": "ember-vault",
+          "surface": "Progress cannot be saved on this device."
+        },
+        {
+          "id": "ember-reds",
+          "surface": "Progress cannot be saved on this device."
+        }
+      ],
+      "drift": 0
+    },
+    {
+      "profile": "portrait",
+      "key": "saved",
+      "occluded": [
+        {
+          "id": "keep-roof",
+          "surface": "Skykeep"
+        }
+      ],
+      "drift": 0
+    },
+    {
+      "profile": "portrait",
+      "key": "denied",
+      "occluded": [
+        {
+          "id": "keep-roof",
+          "surface": "Skykeep"
+        },
+        {
+          "id": "meadow-mastery",
+          "surface": "Progress cannot be saved on this device."
+        },
+        {
+          "id": "clouds-far",
+          "surface": "Progress cannot be saved on this device."
+        },
+        {
+          "id": "clouds-reds",
+          "surface": "Progress cannot be saved on this device."
+        },
+        {
+          "id": "ember-vault",
+          "surface": "Progress cannot be saved on this device."
+        },
+        {
+          "id": "ember-reds",
+          "surface": "Progress cannot be saved on this device."
+        }
+      ],
+      "drift": 0
+    },
+    {
+      "profile": "portrait",
+      "key": "reload",
+      "occluded": [
+        {
+          "id": "keep-roof",
+          "surface": "Skykeep"
+        }
+      ],
+      "drift": 0
+    },
+    {
+      "profile": "landscape",
+      "key": "empty",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "landscape",
+      "key": "pending",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "landscape",
+      "key": "saved",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "landscape",
+      "key": "denied",
+      "occluded": [],
+      "drift": 0
+    },
+    {
+      "profile": "landscape",
+      "key": "reload",
+      "occluded": [],
+      "drift": 0
+    }
+  ],
+  "summary": {
+    "cases": 23,
+    "groups": 22,
+    "assets": 57,
+    "links": 146,
+    "geometryViews": 26,
+    "geometryHud": 64,
+    "matchedWorlds": 12,
+    "studyReversions": 12,
+    "journals": 15,
+    "productionApprovals": 0
+  },
+  "geometryHashes": {
+    "GEOM/SK-V01-640x360.png": "74dfbcc495d203f619d619ce47453793a00649edb0c090d14852f7ef314089be",
+    "GEOM/SK-V01-640x360-hud-still.png": "cff6647138e37476c59f6f58f1406745111ba1d923b1554cb8207ca0338392bf",
+    "GEOM/SK-V01-640x360-hud-moving.png": "ccb396e3275b327e470c5461eccb8908f9a95490fb887ed9a42ecb3d20a7d19f",
+    "GEOM/SK-V01-390x844.png": "c1980ac91e93084006870456d6428304c5951491fdfbf8d107216183c6591d16",
+    "GEOM/SK-V01-390x844-hud-still.png": "5b00c8f67332228e5859b0b6bb05bfa763feeea1332a3045d5b173b5a5586ffd",
+    "GEOM/SK-V01-390x844-hud-moving.png": "c961721dba1a649e175dea1f0c7a201b0eebc5f6278b141adb2cbcbcd7d49023",
+    "GEOM/SK-V01B-640x360.png": "c85318de7766960c75e02ea0bb9544ce9b6334f5dd25830b94c47cd8c490c8d7",
+    "GEOM/SK-V01B-640x360-hud-still.png": "1c3f2835593347fe758409a114c9ae78795010774449353ff25cde682feb1246",
+    "GEOM/SK-V01B-640x360-hud-moving.png": "e36f6723b7a05224ec5e609cb9548c3c7f454a1f39c82e267768831b2a5e5760",
+    "GEOM/SK-V01B-390x844.png": "dd4523877c114cfc174ccc5729dd920987cff056f013033e502071d7f60a930a",
+    "GEOM/SK-V01B-390x844-hud-still.png": "8fd52522ee5db47989b43c97aa8c3f6df87ef65ab4c3f7a15759c8ce8345c064",
+    "GEOM/SK-V01B-390x844-hud-moving.png": "ed32388f22aa024f5875778e498dfc0bc8baae99428425fc5138d2f0f7b25c9a",
+    "GEOM/SK-V02-640x360.png": "205c1323fd67f52ff49b6fc04061ceee7ffa6bcca5c8375fb46f74c0e07eb1d3",
+    "GEOM/SK-V02-640x360-hud-still.png": "70a52dfc7f042560adfd1a68531d7fb08437cd7f5c6bb70b2b98161b6deeb96f",
+    "GEOM/SK-V02-640x360-hud-moving.png": "9c46ac6ccd2ac5c2e10ba414153ea67f18fe4c5eda7cc80337c9f7c63e6e3016",
+    "GEOM/SK-V02-390x844.png": "1edea85a4dc5e81296cdf7a65479e7173da62dd12a1c971b61d24281a59012f2",
+    "GEOM/SK-V02-390x844-hud-still.png": "d7348b08df5b17117103f52e799be70fdb58852ea34fd8cae85ac669bd73744e",
+    "GEOM/SK-V02-390x844-hud-moving.png": "2416ba8b903651c4315cd385667c9af35aca9c308d9e03c66b528e626027f862",
+    "GEOM/SK-V03-640x360.png": "d841031ce0660235fda9c43fd93de4216af14906a8152b2675b12b7d7490dc8a",
+    "GEOM/SK-V03-640x360-hud-still.png": "20509b1097e043dc24d9f3200d4830bacb3a20d3517d4e78d4bf7f5ca3b43d49",
+    "GEOM/SK-V03-640x360-hud-moving.png": "8361cfe0dff34278a3347a5cf88fcb41d337b1e25c33e9aa792e1475fb29ae33",
+    "GEOM/SK-V03-390x844.png": "0e3c4ee6386210165f8718e282a3c75b598820d8098d1c18d7c70c35d94ba316",
+    "GEOM/SK-V03-390x844-hud-still.png": "f1be2a8e26acdb0f180461dbd9c4d4cc3fd10becf99c2d435837c94d904896dc",
+    "GEOM/SK-V03-390x844-hud-moving.png": "0eeec42670d3c686a0b40e9617926df87b493e0989ad4bb5742b162fadd45db8",
+    "GEOM/SK-V04-640x360.png": "a3786e53e80a378151be4322a16888b5ae189134b927147fd45e57052dcd487b",
+    "GEOM/SK-V04-640x360-hud-still.png": "460931f3566becd3a9d4329763c1559395ea251b28a8dfe3c53d63a6c4c6ed15",
+    "GEOM/SK-V04-640x360-hud-moving.png": "b3e7c399a59b6b01f95726597dcf5eedd4a3ae3c55be2816e9a7df9a561cd504",
+    "GEOM/SK-V04-390x844.png": "7b48e2560db79d43183b4ee3ec5c56398c82a93bf5e6b86095eefeed3efaf096",
+    "GEOM/SK-V04-390x844-hud-still.png": "5b6fb821bd4106e3735f08341a2990fe7edee29f5cfbbad4ab42de16a1cc30b7",
+    "GEOM/SK-V04-390x844-hud-moving.png": "858ec9540872742a194047201dd752df9fcca7f6d5abcd573629453ff6f17add",
+    "GEOM/SK-V05-640x360.png": "b22e5ba5b9bd13279b9d3c9706248a19b85d7d6054590a41799a7af26b2a659f",
+    "GEOM/SK-V05-640x360-hud-still.png": "8d342586b60621576c3117ee4577d8ae3a67665770aed3c12598f8a180789e52",
+    "GEOM/SK-V05-640x360-hud-moving.png": "279cd49cd22f66aef42a8a8ba42db5fe8998aa887ce571dc736c01b2744b0654",
+    "GEOM/SK-V05-390x844.png": "78409dbb5f1673ee2e19e049d5df7ad42e20cf27d8fb55898eb851e536c374a3",
+    "GEOM/SK-V05-390x844-hud-still.png": "74def06476d2d8060664bd93d2ca3c4554c6c254ff7f7c9d944fd7965f30f26e",
+    "GEOM/SK-V05-390x844-hud-moving.png": "fad8ce1566c328f8a06c772b60f29a547af2de4c10f40688fb47f51cbbc7b1d4",
+    "GEOM/MR-V01-640x360.png": "59c1c49e21f39fb7f798fea2dcf2606d0660f376cc8fa487e9c797b1b8dafa62",
+    "GEOM/MR-V01-640x360-hud-still.png": "b13f1a11d657075fc5ddef800a00bd63e9357cc38b05ed2e8ec41300fdb403dd",
+    "GEOM/MR-V01-640x360-hud-moving.png": "21c19d994f340ca3727beec4d15916f46b8258cb15972a2143ec5ee5cc0aaf19",
+    "GEOM/MR-V01-390x844.png": "a6913a71bf5e139f79cc87b7961f1aa9e7ef2691e7a2b72bb93c9e5a3a78922f",
+    "GEOM/MR-V01-390x844-hud-still.png": "66fe5134a425f4b5806375fced1b493b901c86aa15e4aff79187c46abf124c83",
+    "GEOM/MR-V01-390x844-hud-moving.png": "38d93f1b059c874fecfa8f678f0daf66ea9e065bb95597d7ab8d85622e17b22a",
+    "GEOM/MR-V02-640x360.png": "08f4bd4503221cb9cce4962f39e7b3e937363cd2d0cd97d818fd958e8acc9ff9",
+    "GEOM/MR-V02-640x360-hud-still.png": "2ae6eb5fdfb8ab138cc5ee37431d89727f5074cf3d613363a3490f2d9e5d16d5",
+    "GEOM/MR-V02-640x360-hud-moving.png": "391f43c550ab0b65fc12084dbf06ff2855c7ef35ad6e532d2624a90a2d352819",
+    "GEOM/MR-V02-390x844.png": "92d157c37ddd848adf8f1ffd032835843b5725e435a53f9fb9f078317b0f86b0",
+    "GEOM/MR-V02-390x844-hud-still.png": "3d19a44d87e10c6b6ef34cf6c018cc20e2be57a1468a34f07b11269e58dc946e",
+    "GEOM/MR-V02-390x844-hud-moving.png": "0d8eb9121807a91293b77895b426454821e0b7eb01e48288d5770a92ce0d8d53",
+    "GEOM/MR-V03-640x360.png": "cc2a7fd7fba35479050d6a40f738bb8578d545953f1ff488ef2787fc12920f86",
+    "GEOM/MR-V03-640x360-hud-still.png": "4390fa0d178db76fd6ddc6cb661bb31b4795eb7a4b88e2d68fea5eaf9cf33286",
+    "GEOM/MR-V03-640x360-hud-moving.png": "43f747d39181e79af550d29944c9ac03b4377f9912175a5985fe958137a878de",
+    "GEOM/MR-V03-390x844.png": "3dc1e774ae9b02beccea4bc4e34b191a9670a9c6e9d09478dc7115244655dec5",
+    "GEOM/MR-V03-390x844-hud-still.png": "261da7ecfc2577e0afa73e8a15cb13eb4c1571493df3d069d463bf88c7cba5db",
+    "GEOM/MR-V03-390x844-hud-moving.png": "86da04ca7534ae22690c34ce1ce5c09d6929b23ec12601b607fd69e6b46066d3",
+    "GEOM/MR-V04-640x360.png": "5ce18de46c997023a8baf758ff42195e0121e159bdfb8a0d49d1ad070290a6a0",
+    "GEOM/MR-V04-640x360-hud-still.png": "caf76afc9ee7d9f6642c00e431c5f39c18961ae254e501030fb094878723350b",
+    "GEOM/MR-V04-640x360-hud-moving.png": "680c919e381de8ce084b6a2b7084d1062435c20e6c770dda0cb5e6d0f2f03fbf",
+    "GEOM/MR-V04-390x844.png": "694713ac907cb2ad187ee5e80aa4cb5c19dfcf67e9b0d39d3c926e8622b1dc55",
+    "GEOM/MR-V04-390x844-hud-still.png": "d2d6bd3c5a796cee618b9deadd37f31c8492e1d67c81be592ded201019abaa5b",
+    "GEOM/MR-V04-390x844-hud-moving.png": "27821b3d68b6c2b1e25bbb92a73108e83f66724b7833df830900798d9a637a5f",
+    "GEOM/MR-V05-640x360.png": "4f64d29fbf547512d0de330311cc826e7bb03ee44180ef2822330b59b7272220",
+    "GEOM/MR-V05-640x360-hud-still.png": "f2942ee5197c16afd2c70c106b9df92d972f486d64ee94fd3db48b3dbbefc877",
+    "GEOM/MR-V05-640x360-hud-moving.png": "b698b390a4408df05a051b95f72e933dbd118ac112aef203ab7ee839a1d6f92b",
+    "GEOM/MR-V05-390x844.png": "aa5ad5cf01b8f097fd96b044b37bf2b1d3be6f8cf9f85daf916569bf6548dbb0",
+    "GEOM/MR-V05-390x844-hud-still.png": "d1b412cfebb5b468be09408696a4e27600ca0310229568beb75cf94e5ce785d3",
+    "GEOM/MR-V05-390x844-hud-moving.png": "ef8831f0a64170fa8404e3cc002d792311747825ee91846bed6270fc9f8147e4",
+    "GEOM/MR-V06-640x360.png": "e207ac229c1d814d46b88e27cb6b1f9f405ec664e55fb6932a6d3da8fbfeef8f",
+    "GEOM/MR-V06-640x360-hud-still.png": "55be036f73bbdacdce0e087b4c670d525c90c1d926f94d9ad10d1261685416a9",
+    "GEOM/MR-V06-640x360-hud-moving.png": "0a0da618e648c7d6d273638d662b61bdf7c8d24e56200fafb7ac47887d0e41de",
+    "GEOM/MR-V06-390x844.png": "2304310c94706b6cd3301285d21377cb87867ebfcfee770b2fdc0e401904b38c",
+    "GEOM/MR-V06-390x844-hud-still.png": "bba4dd4bea004fa56a65668ebd472b3b329a6345e1e49411ee831952e5eac5b9",
+    "GEOM/MR-V06-390x844-hud-moving.png": "387c1c8001129c209c20ad19388c7fc01e1739149bc2a4d6df7295edd31212c3",
+    "GEOM/MR-MP04-640x360-hud-airborne.png": "533b6582b32583bfb89f401cbbbcdfa224462379c999f13300cb099d9f98b204",
+    "GEOM/MR-MP04-640x360-hud-contact.png": "58ed9defc55dfa33e20626eeb86f6eaded81ad0b7e37133d795224c9afd1e9ed",
+    "GEOM/MR-MP00B-640x360-hud-airborne.png": "2e83fe26fe69295faa41a8c570ca6398ec76252311f8dcacea998e51180187d9",
+    "GEOM/MR-MP00B-640x360-hud-contact.png": "ceb3b27a4fe7b0afcfc0091c26d65ea0571489f7e65c2804eff2b3ceeca523c9",
+    "GEOM/MR-Timber-Trail-640x360-hud-airborne.png": "2914fb8b1ce4e1ab31e3c6e82dea0d10a7f1035facd47a04fbc742856c8aa7c7",
+    "GEOM/MR-Timber-Trail-640x360-hud-braked.png": "ddd4a0c74bf0ee1631aa0df0ba94024b7241f3dba6a158be5e3e775a07f73af9",
+    "GEOM/MR-MP04-390x844-hud-airborne.png": "bbf27718e05585de23c2cc9d2e9ba046c6b0191f4fb2aeb122c080f900d84dca",
+    "GEOM/MR-MP04-390x844-hud-contact.png": "d6d4deb21f18b2111836d420be7146818dd066e7c4e9078b725b9364ed508485",
+    "GEOM/MR-MP00B-390x844-hud-airborne.png": "4a88c86d4ca0ba04b146c0ea80f73463628e05feae3959c91ed6c7199ac9e206",
+    "GEOM/MR-MP00B-390x844-hud-contact.png": "58f8c2ffcb0d159e836e0e56d8ba74fc5acda033327448e22d7dc261c36811d4",
+    "GEOM/MR-Timber-Trail-390x844-hud-airborne.png": "b7eab75cd17f6e994b3d9b973d90943aac49a1ce6129ba7be30cc8cd45f4b2bc",
+    "GEOM/MR-Timber-Trail-390x844-hud-braked.png": "c1a16914dae2edcdf07daf5b618d61291e275aacd5d120e6347d10afc88a88ee",
+    "GEOM/MR-V07-640x360.png": "58091d211432ad878b9e6dc47b4bc54ac0656fae0ae94206ca4498176569cac6",
+    "GEOM/MR-V07-640x360-hud-still.png": "8b9e99a600b751d1b61df1c06c0bf9bbcea7db58d8408c2d7da99815f5fa0528",
+    "GEOM/MR-V07-640x360-hud-moving.png": "4601519a8478a05fb1816d7c792a708f12d2023ad34d3d62e2228ace4ff3043c",
+    "GEOM/MR-V07-390x844.png": "ea87764ffc6dc64744e198533122901e72ce4fabfa4fe5ac76cd02e6cd91754c",
+    "GEOM/MR-V07-390x844-hud-still.png": "85abfe1975ab512d4d543a1c56d5d890a5978a32d2c957ebdb483ae157d02eda",
+    "GEOM/MR-V07-390x844-hud-moving.png": "8ea38fc8f9774b33910c52d3eae69a8b69d45ec37d49f0c4a12a488fb8699ac8"
+  }
+}

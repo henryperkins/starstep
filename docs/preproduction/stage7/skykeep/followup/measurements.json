@@ -1,0 +1,448 @@
+{
+  "signed": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+  "browser": "156.0.8078.79",
+  "gray": {
+    "desktop": {
+      "sample": 1369,
+      "prior": 331,
+      "revised": 462,
+      "signed": 795
+    },
+    "portrait": {
+      "sample": 841,
+      "prior": 190,
+      "revised": 292,
+      "signed": 527
+    },
+    "landscape": {
+      "sample": 169,
+      "prior": 26,
+      "revised": 61,
+      "signed": 110
+    }
+  },
+  "views": {
+    "empty": {
+      "width": 390,
+      "height": 844,
+      "safeTop": 0,
+      "centers": [
+        1,
+        0
+      ],
+      "intersections": [
+        1,
+        0
+      ],
+      "clearance": 5.08,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        16.2,
+        15.1
+      ],
+      "retry": null,
+      "beaconY": 30.4571810625109
+    },
+    "pending": {
+      "width": 390,
+      "height": 844,
+      "safeTop": 0,
+      "centers": [
+        6,
+        0
+      ],
+      "intersections": [
+        8,
+        0
+      ],
+      "clearance": 5.08,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        22.3,
+        18.8
+      ],
+      "retry": [
+        78.15625,
+        44
+      ],
+      "beaconY": 30.4571810625109
+    },
+    "saved": {
+      "width": 390,
+      "height": 844,
+      "safeTop": 0,
+      "centers": [
+        1,
+        0
+      ],
+      "intersections": [
+        1,
+        0
+      ],
+      "clearance": 5.08,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        16.5,
+        15.4
+      ],
+      "retry": null,
+      "beaconY": 30.4571810625109
+    },
+    "denied": {
+      "width": 390,
+      "height": 844,
+      "safeTop": 0,
+      "centers": [
+        6,
+        0
+      ],
+      "intersections": [
+        8,
+        0
+      ],
+      "clearance": 5.08,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        22.3,
+        18.8
+      ],
+      "retry": [
+        78.15625,
+        44
+      ],
+      "beaconY": 30.4571810625109
+    },
+    "reload": {
+      "width": 390,
+      "height": 844,
+      "safeTop": 0,
+      "centers": [
+        1,
+        0
+      ],
+      "intersections": [
+        1,
+        0
+      ],
+      "clearance": 5.08,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        16.1,
+        15.1
+      ],
+      "retry": null,
+      "beaconY": 30.4571810625109
+    },
+    "320x568": {
+      "width": 320,
+      "height": 568,
+      "safeTop": 0,
+      "centers": [
+        7,
+        0
+      ],
+      "intersections": [
+        10,
+        0
+      ],
+      "clearance": 4.73,
+      "footBlocked": [
+        true,
+        false
+      ],
+      "area": [
+        43.7,
+        34.5
+      ],
+      "retry": [
+        73.515625,
+        44
+      ],
+      "beaconY": 20.497249814580798
+    },
+    "360x800": {
+      "width": 360,
+      "height": 800,
+      "safeTop": 0,
+      "centers": [
+        6,
+        0
+      ],
+      "intersections": [
+        10,
+        0
+      ],
+      "clearance": 5.02,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        25.9,
+        21.5
+      ],
+      "retry": [
+        68,
+        44
+      ],
+      "beaconY": 28.86936593602929
+    },
+    "375x667": {
+      "width": 375,
+      "height": 667,
+      "safeTop": 0,
+      "centers": [
+        3,
+        0
+      ],
+      "intersections": [
+        8,
+        0
+      ],
+      "clearance": 14.98,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        29.8,
+        25.4
+      ],
+      "retry": [
+        80,
+        44
+      ],
+      "beaconY": 24.06983384916442
+    },
+    "393x852": {
+      "width": 393,
+      "height": 852,
+      "safeTop": 47,
+      "centers": [
+        3,
+        0
+      ],
+      "intersections": [
+        6,
+        0
+      ],
+      "clearance": 5.1,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        22.3,
+        18.9
+      ],
+      "retry": [
+        78.765625,
+        44
+      ],
+      "beaconY": 30.745874721871193
+    },
+    "430x932": {
+      "width": 430,
+      "height": 932,
+      "safeTop": 59,
+      "centers": [
+        2,
+        0
+      ],
+      "intersections": [
+        4,
+        0
+      ],
+      "clearance": 13.66,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        18.6,
+        15.9
+      ],
+      "retry": [
+        80,
+        44
+      ],
+      "beaconY": 33.63281131547412
+    },
+    "844x390": {
+      "width": 844,
+      "height": 390,
+      "safeTop": 0,
+      "centers": [
+        0,
+        0
+      ],
+      "intersections": [
+        0,
+        0
+      ],
+      "clearance": 85.03,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        23.7,
+        23.7
+      ],
+      "retry": [
+        80.953125,
+        44
+      ],
+      "beaconY": 14.07381589381428
+    },
+    "390x844": {
+      "width": 390,
+      "height": 844,
+      "safeTop": 0,
+      "centers": [
+        6,
+        0
+      ],
+      "intersections": [
+        8,
+        0
+      ],
+      "clearance": 5.08,
+      "footBlocked": [
+        false,
+        false
+      ],
+      "area": [
+        22.7,
+        19.2
+      ],
+      "retry": [
+        78.15625,
+        44
+      ],
+      "beaconY": 30.4571810625109
+    }
+  },
+  "files": {
+    "finish/desktop/brass-map.png": "3f680d29cc48feb613fcbe86f730abf9d675acc78cd3d73d1da4018e0963323c",
+    "finish/desktop/denied-brass-gray.png": "7acbe605f7ad710501a31a07c470532a4b55931f0c730fd749fb714efef41f94",
+    "finish/desktop/denied-brass.png": "f4d0ffe12bb3c8b3d4f4b3d0b7d328b7edf22ea1c73d1db6e259485c6ecd8617",
+    "finish/desktop/denied-first.png": "55d8aea2d60ab989bd0552de6cb9b495d60235d2ac6d988b7fbd4d1b2016ba23",
+    "finish/desktop/empty-brass-gray.png": "c2a387eea3597224ce67f235a875483cb9ce1459e07fa850d5df6e4627a733bd",
+    "finish/desktop/empty-brass.png": "dc2b10b78fecc4e63e85b67d0b86f68f3a5cc1d766fc0a15c7c107470e84bc18",
+    "finish/desktop/empty-first.png": "dc2b10b78fecc4e63e85b67d0b86f68f3a5cc1d766fc0a15c7c107470e84bc18",
+    "finish/desktop/inactive.png": "149fcea238652a77a347004644f81f6fce300c4017bd0870ffec26927c5fe84e",
+    "finish/desktop/lit.png": "2262c3f6c84fab076f0ed4461c7876e5d0908d43ba4ed1865d5d176fa01e320e",
+    "finish/desktop/pending-brass-gray.png": "c1d7e7c4410b645fc04a274af880c283bd261f6d873d9899d0763d7e55d00309",
+    "finish/desktop/pending-brass.png": "d58e5050b8604ce16e4c3ada0acb7d6e06279553d13f0cbc0e61322be4e44176",
+    "finish/desktop/pending-first.png": "d58e5050b8604ce16e4c3ada0acb7d6e06279553d13f0cbc0e61322be4e44176",
+    "finish/desktop/pending.png": "507dc1532bff9e92f4345294294afe9da67c3f00296dc6563c8f1f4507452194",
+    "finish/desktop/results.json": "8145d95dae35cbfbabd5540a03394461996cb4e83262b1effb0fccd4a7513cb0",
+    "finish/desktop/saved-brass-gray.png": "88f8512bc0590e30d1eacbfda05d8433333897861c7cdc1c4593343943e26578",
+    "finish/desktop/saved-brass.png": "76f5fa46d9a257afafbf5fd646201189b0a2a7f63bdbb27daae96e34a7f51733",
+    "finish/desktop/saved-first.png": "8a57f0347e2d4763145193b8a930d05832b7b20c951ee6d256e5290667fc05dd",
+    "finish/finish.json": "fdd06ed312aacefbdf34ca0e50eabc64ac695b72e887ddb051823df995958d65",
+    "finish/landscape/brass-map.png": "3f680d29cc48feb613fcbe86f730abf9d675acc78cd3d73d1da4018e0963323c",
+    "finish/landscape/denied-brass-gray.png": "1c7ad03ebfe0784736bef76261492909c457655ec34b233c333268ab16a13642",
+    "finish/landscape/denied-brass.png": "b70f17aaf36b5cde3132be4a912edf237bff3d2f5bc1d454ae4d03c37905058e",
+    "finish/landscape/denied-first.png": "29dc938d1c2ed579e6bd89106d67d3babcfa4e134a6a0442460f1c8dc6ea578f",
+    "finish/landscape/empty-brass-gray.png": "ee8e7d0f6b60cfa19ffd7d8b2aa1f49a8a262959595206239f71a269c99819e3",
+    "finish/landscape/empty-brass.png": "4f401594fa81c67294d1fa30ad18a359e42ebeb13c7f2ba1fdef4702af480521",
+    "finish/landscape/empty-first.png": "4f401594fa81c67294d1fa30ad18a359e42ebeb13c7f2ba1fdef4702af480521",
+    "finish/landscape/inactive.png": "149fcea238652a77a347004644f81f6fce300c4017bd0870ffec26927c5fe84e",
+    "finish/landscape/lit.png": "2262c3f6c84fab076f0ed4461c7876e5d0908d43ba4ed1865d5d176fa01e320e",
+    "finish/landscape/pending-brass-gray.png": "7478983fbb6b574d23597a15c80233e8cdeb98d2de06d8116f180243510397f7",
+    "finish/landscape/pending-brass.png": "b01b0927999e0086e48c0fcf20c3a221196aae31b41a8ec567bf693e24068723",
+    "finish/landscape/pending-first.png": "b01b0927999e0086e48c0fcf20c3a221196aae31b41a8ec567bf693e24068723",
+    "finish/landscape/pending.png": "507dc1532bff9e92f4345294294afe9da67c3f00296dc6563c8f1f4507452194",
+    "finish/landscape/results.json": "d4c999037f171eff92c16e0e70bc5888b10d32f6c99d21fb53fa6c1d41336733",
+    "finish/landscape/saved-brass-gray.png": "1eccb63586f3709a29da8c67d84a22ca4c798d3c7c2ac2a1274b876c93813bba",
+    "finish/landscape/saved-brass.png": "a0ff3821d114fcc5100b505af3ecd02776934045452d38fcfd253c53791deb62",
+    "finish/landscape/saved-first.png": "a7887fe374db25647658b58dba3ed10101089342d61fa50cb4a1b840b7f1d488",
+    "finish/portrait/brass-map.png": "3f680d29cc48feb613fcbe86f730abf9d675acc78cd3d73d1da4018e0963323c",
+    "finish/portrait/denied-brass-gray.png": "4738143e39bc5832bc38f9c4be682bc557b88fcd7b0e23104a748de8089f0713",
+    "finish/portrait/denied-brass.png": "380c3672f646101743f02ee0fb5acbe7ddb8778ab98bcbac1ca12c2fede5ba49",
+    "finish/portrait/denied-first.png": "a8b0588b27964fd09779298275960934272c494dce5ecb023005da596bf558ca",
+    "finish/portrait/empty-brass-gray.png": "0827b68e2c76d47aed163f377824a6455bf42d88d414553f8c77be60eaf7b013",
+    "finish/portrait/empty-brass.png": "bfe289c01f17fddb4a2ee270172c4826c44c61d088621bce0fcb83a29db7b422",
+    "finish/portrait/empty-first.png": "bfe289c01f17fddb4a2ee270172c4826c44c61d088621bce0fcb83a29db7b422",
+    "finish/portrait/inactive.png": "149fcea238652a77a347004644f81f6fce300c4017bd0870ffec26927c5fe84e",
+    "finish/portrait/lit.png": "2262c3f6c84fab076f0ed4461c7876e5d0908d43ba4ed1865d5d176fa01e320e",
+    "finish/portrait/pending-brass-gray.png": "6becf90b884a52b8ce58cefb3a02b5f47e21868743a4e203fa9f0085b19d7497",
+    "finish/portrait/pending-brass.png": "b46f8c87f5092f0aaf67923a24c2a5335762085a8ad6d42be03f7b3f0e8724b1",
+    "finish/portrait/pending-first.png": "b46f8c87f5092f0aaf67923a24c2a5335762085a8ad6d42be03f7b3f0e8724b1",
+    "finish/portrait/pending.png": "507dc1532bff9e92f4345294294afe9da67c3f00296dc6563c8f1f4507452194",
+    "finish/portrait/results.json": "d603872eb3f2cab09b2089ef1a3f28f125a9641b5744da0db6e9d11f6c39db39",
+    "finish/portrait/saved-brass-gray.png": "ae2ac940feb536dfdb57263f451e40358f3e94c7fe46b948ba77578bf4f9599d",
+    "finish/portrait/saved-brass.png": "ec5cc629dde10c3d907bf634d8ad342ff4d88108405735e355323b723015246e",
+    "finish/portrait/saved-first.png": "e06910ff7599c7d464e415b3cd8084ce3b8a23ca1ad5a8e73d95cf6407846ce8",
+    "hud/320x568-baseline.png": "8a39e8ea11d88672a2dcdb06528b2d439464883fe4c6ee886c6f53a5e434dab5",
+    "hud/320x568-proposal.png": "177b6ab340ccd4d6834bd1368d3c78ea90ba91a80671ed56b578bcfd79f8ef77",
+    "hud/360x800-baseline.png": "5c1b4e39288e49cca2695689285097a224fd5b636876ab557474897f09e4c058",
+    "hud/360x800-proposal.png": "0692482bb4e300923ee3063f2f96c1cdd078b1a6fed222ef6d9431bbb649ab43",
+    "hud/375x667-baseline.png": "f87facc67f2dcbf889c44bcbfd13e7bc3094a186252ddad6a0731aba12cbf6ea",
+    "hud/375x667-proposal.png": "9668f8ab951b7ebec4e84d53e268128ec1bf72008a04657a75afdeb80b90d4cf",
+    "hud/390x844-baseline.png": "67069efd42034bbfaaf40e9a73ca479ac1752ee7afed84c2c03b8ca1f8eb5218",
+    "hud/390x844-proposal.png": "aad5a05afd186986ba5a3daf65a14559fed108da3c861bfaa3a47e7442f62518",
+    "hud/393x852-baseline.png": "658d88edce56a3a38d2e4328360eeb96b7f181d659a4e28bf74867831ab1a22c",
+    "hud/393x852-proposal.png": "05c8ba1efb4be8be06de5f954f133a3d473c5ead059e0bafeb73d3273f8faa4d",
+    "hud/430x932-baseline.png": "a5f7d98bf565b540f297b9d21255f181400e60abb71a763e914f9495fec0bd31",
+    "hud/430x932-proposal.png": "09d9aefc0363ea2f55d69e9615db8a758bc9de84cd891a5fceda45ef6121678c",
+    "hud/844x390-baseline.png": "b90728b7a21c2c25da02090a8a8a369035c4f201ea84e582e5e5bc031e5b7bdc",
+    "hud/844x390-proposal.png": "b90728b7a21c2c25da02090a8a8a369035c4f201ea84e582e5e5bc031e5b7bdc",
+    "hud/denied-baseline.png": "fbda8cdc247f1871085485f7b1411c183686fea4eddc4f33af327b5576265aff",
+    "hud/denied-combined.png": "e144426f896c5d2203be0083fa7164a66ebb541d91550da8d2d0c65152577385",
+    "hud/denied-failed.png": "c3d23be998a791185b2f9e32dc1b9be89a5d7386d47eb020610db96a8cdcc7b2",
+    "hud/denied-journal.png": "c1fdf4c910d230593769d8a84e0647229bd63660af933f7a0e371cbbc8b98a02",
+    "hud/denied-proposal.png": "a70aca8d8186471143a38c2f3f60da38f5c2cf73dba0940067871ae737e82305",
+    "hud/empty-baseline.png": "4677799c073e688b4abe5d1ee694dba0c812492754fa88adbc272ea152413a90",
+    "hud/empty-combined.png": "b7e57ef345ad73bd380265405a5ace15979c8cba18a05d5a09affa6c467f6725",
+    "hud/empty-proposal.png": "bcc818694dddc9b905c7f78c0f8e51b237391ad11ff3505c52e20fa147e9a218",
+    "hud/hud.json": "b3254726e2f6d1ed1a07db8b30ad058be212f79bd0ef5bc428610d9ab54d59cc",
+    "hud/pending-baseline.png": "ccdf598b791026dc83a0766d2e1ffb12e94583f4b72996064fbde9f37655e189",
+    "hud/pending-combined.png": "824fd06644d17c05ff56f94cbfe181bf03e5bee47bbf2b77623cf03e7daa18d9",
+    "hud/pending-failed.png": "cae132140b18d5c69b41e4b89359828b2329a71111d3499bcfd7ce6a473b71ff",
+    "hud/pending-proposal.png": "96c3eee476f0e43b891c975fb7027550d3d16e2750543c41d663f83ceb1137df",
+    "hud/reload-baseline.png": "9b70292c583ba0bc8ddf84808779c7cb0b58b41976f68208960585e15ffcaea9",
+    "hud/reload-combined.png": "0793fb798ec1c92ef8db725ea71ef85a462672e4df0cc00e8a4f044c1ff16aa5",
+    "hud/reload-journal.png": "c719c5d191b473ed2260dfa32893e09bfc643a00904d03a96ebf5c776e233bea",
+    "hud/reload-proposal.png": "9e5aa6a5c45e9edd6a47014e6042da60e34936c2eb67950d4f7c008556f7522c",
+    "hud/saved-baseline.png": "32435b19d30c89ce0e242bf39144d4e661463e6ab01711b88a7cdb8ddc1b0e25",
+    "hud/saved-combined.png": "937d70f69f9994cba5eaa2ef07c9f20352c22df7b396514ccfec892b0817537a",
+    "hud/saved-proposal.png": "e4b3a3101a0000b1a4efc7914a3bb28b6ea2079fc7c0bc45ea8124263a1b0bf5",
+    "touch/320-jump.png": "1ff29f347ad95080b3cb677a6e3238376ba9c325798e9fb2bb35b652b03474ad",
+    "touch/320-locked.png": "5bf9587b6f93d1a84a924253fc8104b113b6d523556a20b6b8ee6e46b3fbcf50",
+    "touch/320-meadow.png": "0ad4ea4b5c63b62e7acbcc5ecf39dcff5a1c62b6164550fbb9b0517d873f9592",
+    "touch/390-jump.png": "4549b137a50a1d42b6ff710111582e82be9273412edf411bfe7e1b2d8092017b",
+    "touch/390-locked.png": "34b116df407524b2c1b56408feb52ef692ed02271288360dea66c9a5ed08bf21",
+    "touch/390-meadow.png": "909f23dc269c50f5108e512dabfab3924414b26530c8ba5c839994e1feb2137d",
+    "touch/touch.json": "60527e79a2ce90abaa67dee40a8d2df7173bb5a027bc1ccb3cb6488c4abb817d"
+  },
+  "touch": {
+    "320": {
+      "airborneZ": 15.021614583333339,
+      "locked": "Need 1 crest",
+      "open": "Enter · Enter Meadow Rise"
+    },
+    "390": {
+      "airborneZ": 15.106250000000005,
+      "locked": "Need 1 crest",
+      "open": "Enter · Enter Meadow Rise"
+    }
+  }
+}

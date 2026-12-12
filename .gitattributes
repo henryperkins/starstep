@@ -12,3 +12,9 @@ src/routeTree.gen.ts text eol=lf
 /docs/preproduction/specimens/art-02/evidence/MR-KF02-solids.csv -text whitespace=cr-at-eol
 /docs/preproduction/specimens/art-02/**/*.png -text
 /docs/preproduction/specimens/art-02/**/*.glb -text
+
+# Keep the Skykeep capture hashes and generated evidence stable across checkouts.
+/scripts/stage7-skykeep/**/*.mjs text eol=lf
+/docs/preproduction/stage7/skykeep/**/*.json text eol=lf
+/docs/preproduction/stage7/skykeep/**/*.md text eol=lf
+/docs/preproduction/stage7/skykeep/**/*.csv text eol=lf
