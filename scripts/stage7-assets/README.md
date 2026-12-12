@@ -27,21 +27,23 @@ Paths given on the command line are resolved from the working directory. File re
 
 The signed game is `61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961`. The accepted art and plan are at `91dd8e99ec6832765ca0ca5a8c212f3934c07d7e`. The tools can run on the Stage 6 merge at `c65aa28` or with the later approved art present. `pins.json` identifies the required game and project inputs. The earlier tree reports absent later studies as `reference_only`. The checker compares archive bytes separately from checkout line endings. A changed pin is a source review issue.
 
+The inventory accepts the signed root lockfile and the exact [dependency update from PR #3](https://github.com/henryperkins/starstep/pull/3/commits/0bc9b6fd112325cc1be5307dd1cdfdff819e5e4f). The `--full` report labels the lockfile `signed_game` or `reviewed_successor` and records its checkout hash, expected hash and original signed hash. The Lucide binding also checks the entire `lucide-react` 0.510.0 entry. Review any future lockfile change separately. Keep the historical hashes in `pins.json` intact.
+
 For the complete source audit point `--root` at an **unmodified** reference export of `91dd8e9`. The optional direction index includes the original two checker files, so a patched checkout will differ in that audit. Use the live register from the tools checkout. The ordinary inventory command needs no index.
 
 ```sh
 node scripts/stage7-assets/inventory.mjs --root ../art-91dd8e9 --review docs/preproduction/stage7/asset-inventory.json --sources ../Assets/reports/reference-index.json --full
 ```
 
-For an isolated renderer check use a signed game export and the later art export. Run `npm ci` in the signed game checkout so the bundler can resolve its dependencies. Either path can be `.` when its input files match. Playwright needs Chromium available. Set `STARSTEP_CHROMIUM` to an installed executable when required. The explicit test runner accepts `STARSTEP_GAME` and `STARSTEP_ART` as the corresponding directories.
+For the isolated renderer check, use a signed game export and the later art export. The renderer requires the original signed lockfile. Run `npm ci` in the signed game checkout so the bundler can resolve its dependencies. Playwright needs Chromium available. Set `STARSTEP_CHROMIUM` to an installed executable when required.
 
 ```sh
 node scripts/stage7-assets/engine.mjs --game ../game-61adf95 --art ../art-91dd8e9
 node scripts/stage7-assets/sky.mjs --art ../art-91dd8e9
-node --test --test-concurrency=1 "scripts/stage7-assets/*.e2e.mjs"
+STARSTEP_GAME=../game-61adf95 STARSTEP_ART=../art-91dd8e9 node --test --test-concurrency=1 "scripts/stage7-assets/*.e2e.mjs"
 ```
 
-The last command defaults to local game files. Set `STARSTEP_ART` to include the approved Pip in the renderer test and to locate the sky study on earlier trees. The sky check requires the pinned study raster. A different browser or system rasterizer can change the digest. Retain the separate result and investigate it before comparing sizes.
+In PowerShell, set `$env:STARSTEP_GAME` and `$env:STARSTEP_ART` to the two paths before running the test command. The art checkout supplies the approved Pip and the pinned sky raster. A different browser or system rasterizer can change the digest. Retain the separate result and investigate it before comparing sizes.
 
 ## What the validator checks
 
