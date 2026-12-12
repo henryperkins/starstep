@@ -4,6 +4,8 @@
 
 [Review the eight-page study](Skykeep.pdf) · [Browse the 22 groups](art-evidence.md) · [Filter the 23 cases](art-evidence.csv) · [Trace individual asset IDs](asset-links.csv)
 
+The [arrival and gate study](arrival.md) follows the west fountain bypass, compares keyboard and touch replays, and reverses the order of the saved and denied crests.
+
 **Follow-up.** The [portrait HUD and brass review](followup/README.md) ([PDF](followup/Return.pdf)) revisits the overlaps below. The proposed layout clears the wall at six portrait sizes and preserves the existing controls. The new insert improves grayscale separation at all three rendering sizes. The owner waived the human review gate for these two proposals on December 12, 2026. Physical checks were not performed.
 
 **The saved crest survives a failed second save.** The upper row retains Courtyard’s solid insert. Lookout gets pending corners, the beacon stays lit and the journal distinguishes the two. After reloading and choosing Continue, only Courtyard remains. The signed portrait HUD obscures part of the wall. The follow-up tests an alternative layout.

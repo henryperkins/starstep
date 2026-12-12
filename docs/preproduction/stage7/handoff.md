@@ -53,6 +53,8 @@ The proposed work would stop at an isolated Pip export study and three shared sa
 
 The [seal study](skykeep/README.md) compares four matched return states. The [owner waiver](skykeep/followup/README.md) covers human and device review of the portrait HUD and revised saved brass insert only.
 
+In the [arrival and gate study](skykeep/arrival.md), the direction cue appeared 11 ticks after Pip cleared the fountain. Check whether newcomers can find the west path before the cue and read the gate symbols from the return point.
+
 The [proof map](skykeep/art-evidence.md) links 22 ART groups and 23 cases to the original craft proposals. Its five open questions are historical. The owner approved [all five bindings](README.md#five-approved-bindings-outside-the-57) and resolved the seven proposed holds as six deferrals and one removal. The [GEOM crosswalk](../README.md#live-shot-id-crosswalk) covers 13 original sightlines at two sizes. The written return follow-up, `GEOM/SK-V06`, sits outside those 26 captures.
 
 ## Integration and acceptance
