@@ -6,6 +6,8 @@ Machine-readable index: [index.json](index.json).
 
 ## M2 Stage 7 · December 12, 2026
 
+See the [art software guide](art-toolchain.md) for the Windows setup, installed versions and a test render using a copy of the accepted Pip model.
+
 **Start with the [Stage 7 decision handoff](stage7/handoff.md).** The [owner record](stage7/owner-decisions.md) and [asset inventory](stage7/asset-inventory.json) cover 57 M2 orders and five approved bindings. Of those orders, 50 are active, six deferred and one removed. Physical ART-02 trials, material selection, assignments and production release are pending.
 
 The [Skykeep seal study](stage7/skykeep/README.md) compares four return states. The [review waiver](stage7/skykeep/followup/README.md) covers only the proposed portrait HUD and revised saved brass insert. The [M2 evidence map](stage7/skykeep/art-evidence.md) preserves the five questions as originally posed. Use the [approved bindings](stage7/README.md#five-approved-bindings-outside-the-57) for current decisions and outstanding proof.

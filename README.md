@@ -4,6 +4,8 @@ A small 3D platformer. Pip jumps, dives, and brings crests home.
 
 The game is in `src/game`. Courses and lessons are in `src/game/levels.ts`. Movement is in `src/game/sim.ts`. The phone controls and pause card are in `src/components/game-overlay.tsx`.
 
+The [art software guide](docs/preproduction/art-toolchain.md) lists the tools and versions used for modeling, rendering and GLB validation, with a quick check using Pip.
+
 Crests are saved in the browser on the device that found them. M2 adds the Courtyard Trail and Lookout Lesson in Skykeep, plus Timber Trail in Meadow Rise. For Timber Trail, run across the marked launch deck and long-jump to the landing deck before picking up the crest.
 
 Crest cards pause play until you continue or return. Meadow Rise's summit portal opens after you earn the summit crest. Its two checkpoints keep the highest rank reached on the current run; falls preserve collected coins and defeated enemies. Skykeep's facade lights a seal only after a crest has been saved and read back. A pending seal is not a promise that the crest will survive reload.
