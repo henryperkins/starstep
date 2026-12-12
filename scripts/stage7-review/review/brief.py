@@ -14,7 +14,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from pypdf import PdfReader
 from reportlab import rl_config
 from reportlab.lib import colors
-from reportlab.lib.utils import simpleSplit
+from reportlab.lib.utils import ImageReader, simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont as ReportFont
 from reportlab.pdfgen import canvas
@@ -198,7 +198,8 @@ def plate(x, y, w, folder, name):
     shown.add(name)
     iw, ih = struct.unpack(">II", buf[16:24])
     h = w * ih / iw
-    c.drawImage(str(p), x, H - y - h, w, h, mask="auto")
+    # Paths would change the PDF object names when the packet is extracted elsewhere.
+    c.drawImage(ImageReader(io.BytesIO(buf)), x, H - y - h, w, h, mask="auto")
     return y + h
 
 
