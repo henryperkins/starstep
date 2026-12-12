@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Meadow Rise · Starstep Stage 7 decisions</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="page line">
+        <div class="word">
+          <svg viewBox="0 0 42 42" aria-hidden="true">
+            <path fill="#ffc456" d="M21 0l5 15 15 6-15 5-5 16-6-16-15-5 15-6Z" />
+            <circle cx="21" cy="21" r="3" fill="#153e35" /></svg
+          >Starstep
+        </div>
+        <span>Stage 7 <span class="wide"> &nbsp; / &nbsp; December 12, 2026</span></span>
+        <a href="#orders">62 decisions ↓</a>
+      </div>
+    </header>
+    <main class="page">
+      <div class="line title">
+        <div>
+          <p class="eyebrow">Signed game &nbsp; / &nbsp; 61adf95</p>
+          <h1>Meadow Rise</h1>
+        </div>
+        <nav id="chapter" class="group" aria-label="Study">
+          <button value="arrival">Arrival</button><button value="miss">Timber Trail</button>
+        </nav>
+      </div>
+      <div class="workspace">
+        <section aria-label="Frame comparison">
+          <div class="line options">
+            <div class="group" role="group" aria-label="Viewport" id="screen">
+              <button value="desktop">Desktop</button><button value="portrait">Portrait</button
+              ><button value="landscape">Landscape</button>
+            </div>
+            <label><input type="checkbox" id="hud" /> HUD</label>
+          </div>
+          <div id="field">
+            <figure id="frame">
+              <img id="original" alt="Signed graybox" />
+              <img id="study" alt="Accepted Pip with provisional toon A" />
+              <div id="rule" hidden></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                id="split"
+                aria-label="Width of graybox side in percent"
+                hidden
+              />
+            </figure>
+          </div>
+          <div class="line tools">
+            <div class="group" id="mode" role="group" aria-label="Presentation">
+              <button value="original">Graybox</button><button value="split">Split</button
+              ><button value="study">Pip · A</button>
+            </div>
+            <a id="full" target="_blank" rel="noopener">Open PNG</a>
+          </div>
+          <div role="group" aria-label="Simulation tick" id="frames"></div>
+        </section>
+        <aside aria-live="polite">
+          <p class="eyebrow" id="scene"></p>
+          <h2 id="caption"></h2>
+          <p id="meaning"></p>
+          <dl>
+            <div>
+              <dt>Camera distance</dt>
+              <dd id="distance"></dd>
+            </div>
+            <div>
+              <dt id="metric1"></dt>
+              <dd id="value1"></dd>
+            </div>
+            <div>
+              <dt id="metric2"></dt>
+              <dd id="value2"></dd>
+            </div>
+          </dl>
+          <p class="small" id="context"></p>
+          <section class="condition">
+            <h3>D8 is conditional</h3>
+            <p>
+              The owner accepted this file if toon A is selected after physical testing. The final
+              material choice is open.
+            </p>
+            <a id="d8" target="_blank" rel="noopener"></a>
+            <details>
+              <summary>SHA-256</summary>
+              <code id="hash"></code>
+            </details>
+          </section>
+        </aside>
+      </div>
+      <section id="handoff">
+        <h2>What remains open</h2>
+        <div class="cols">
+          <div>
+            <h3>Device testing</h3>
+            <p>
+              Keep physical results pending. Collect six timed exports and a separate touch review.
+              Desktop p95 ≤20 ms. Phone p95 ≤40 ms and sustained ≥30 fps in both orientations.
+            </p>
+            <a href="Starstep-Stage7-Device-Review.zip" download>Download both studies ↓</a>
+          </div>
+          <div>
+            <h3>Meadow footing</h3>
+            <p>
+              Both M05 trees are omitted. M03 stays in place. Half the trunk base rests on the
+              signed shelf. The base overhangs the painted cap by 0.0403 units.
+            </p>
+            <a href="Footing.json">See the footprint data</a>
+          </div>
+          <div>
+            <h3>First batch on hold</h3>
+            <p>
+              Assignments and release remain pending for Pip and the three surface samples. Loading
+              the five grass and timber maps at startup would exceed the shared allowance by 632,738
+              bytes.
+            </p>
+            <a href="Handoff.pdf">Read the decision brief</a>
+          </div>
+        </div>
+      </section>
+      <section id="orders">
+        <p class="eyebrow">Project owner &nbsp; / &nbsp; December 12, 2026</p>
+        <div class="line">
+          <h2>Asset decisions</h2>
+          <a href="Stage7-Decisions.xlsx" download>Download workbook ↓</a>
+        </div>
+        <p>57 orders and five bindings approved. Six M3 orders remain deferred.</p>
+        <div class="filters">
+          <label
+            >Find a decision<input id="search" type="search" placeholder="ID or reason" /></label
+          ><label
+            >Disposition<select id="filter">
+              <option value="">All decisions</option>
+              <option value="author">Author · 20</option>
+              <option value="shared_binding">Reuse · 16</option>
+              <option value="procedural">Procedural · 14</option>
+              <option value="defer">Defer · 6</option>
+              <option value="remove">Remove · 1</option>
+              <option value="bind">Gap binding · 5</option>
+            </select></label
+          ><span id="count" role="status"></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Order or gap</th>
+              <th>Decision</th>
+              <th>Recorded reason</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+    </main>
+    <footer class="page line">
+      <a href="meadow-reference.json">D8 record</a
+      ><a href="Reference/manifest.json">Arrival manifest</a
+      ><a href="Touch/manifest.json">Touch manifest</a
+      ><a href="asset-inventory.json">Full register</a><a href="SHA256SUMS">Checksums</a
+      ><a href="#">Top ↑</a>
+    </footer>
+    <script type="application/json" id="records">
+      {{DATA}}
+    </script>
+    <script>
+      /* VIEWER */
+    </script>
+  </body>
+</html>

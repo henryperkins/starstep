@@ -1,0 +1,157 @@
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseCsv } from "./csv.mjs";
+import { digest, repositoryFile } from "./manifest.mjs";
+
+export const pins = JSON.parse(readFileSync(new URL("pins.json", import.meta.url)));
+export const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const pre = "docs/preproduction/",
+  craft = pre + "asset-craft-sheets/",
+  source = craft + "data/",
+  bible = pre + "visual-bible-v0.3/data/",
+  blue = pre + "blueprints-v0.3/";
+export const livePath = pre + "stage7/asset-inventory.json";
+export const freezePath = "docs/verification/m2-graybox-freeze.json";
+
+function inspectFile(root, path, expected, optional, archive) {
+  const row = { path, expectedSha256: expected, verified: false };
+  if (optional && !existsSync(join(root, path))) return { ...row, availability: "reference_only" };
+  const bytes = readFileSync(repositoryFile(root, path)),
+    hash = digest(bytes);
+  const result = {
+    ...row,
+    sha256: hash,
+    bytes: bytes.length,
+    availability: "local",
+    verified: hash === expected,
+    match: "exact",
+  };
+  // A Windows checkout can legitimately differ from the stored text or ZIP payload by EOL.
+  if (!bytes.includes(0) && (!result.verified || archive)) {
+    const lf = bytes.toString("utf8").replace(/\r\n/g, "\n");
+    if (!result.verified && digest(lf) === expected) {
+      result.verified = true;
+      result.match = "checkout_to_lf";
+    }
+    if (archive) {
+      const normalized = [bytes, Buffer.from(lf), Buffer.from(lf.replace(/\n/g, "\r\n"))];
+      const mode = normalized.findIndex(
+        (b) => b.length === archive.bytes && digest(b) === archive.sha256,
+      );
+      Object.assign(result, {
+        packageSha256: archive.sha256,
+        packageMatch: ["exact", "lf", "crlf"][mode] ?? "different",
+      });
+      result.verified = mode >= 0 && (!expected || result.verified);
+      if (!expected) result.match = result.packageMatch;
+    }
+  }
+  if (!result.verified) result.match = "different";
+  return result;
+}
+
+export function verifyGame(root) {
+  return Object.entries(pins.gameFiles).map(([path, hash]) => inspectFile(root, path, hash, false));
+}
+
+function catalog(root, sourcesPath, checkArchives) {
+  const all = verifyGame(root);
+  for (const [file, hash] of Object.entries(pins.required)) {
+    if (!checkArchives && file.endsWith(".zip")) continue;
+    all.push(inspectFile(root, file, hash, false));
+  }
+  const hasArt = existsSync(join(root, pre + "specimens/pip-craft"));
+  for (const [file, hash] of Object.entries(pins.references))
+    all.push(inspectFile(root, file, hash, !hasArt));
+  const listed = JSON.parse(readFileSync(repositoryFile(root, craft + "package-index.json")));
+  for (const [file, entry] of Object.entries(listed)) {
+    all.push(inspectFile(root, craft + file, null, false, entry));
+  }
+  let referenceAudit = null;
+  if (sourcesPath) {
+    const raw = readFileSync(sourcesPath);
+    if (digest(raw) !== pins.allSourcesSha256)
+      throw Error("Unrecognized Stage 7 direction file index");
+    const index = JSON.parse(raw);
+    const results = Object.entries(index.files).map(([file, entry]) =>
+      inspectFile(root, file, entry.sha256, false),
+    );
+    referenceAudit = {
+      revision: index.revision,
+      total: results.length,
+      preproduction: results.filter((x) => x.path.startsWith(pre)).length,
+      digest: digest(raw),
+      verified: results.filter((x) => x.verified).length,
+      changed: results.filter((x) => !x.verified).map((x) => x.path),
+      boards: index.counts.boards,
+      glyphs: index.counts.glyphs,
+    };
+  }
+  return { provenance: all, referenceAudit };
+}
+
+function plants(levels) {
+  // Decorative positions are outside the serialized freeze. Read only literal entries
+  // in the pinned file. This never executes code from the checkout being inspected.
+  const list = [];
+  for (const [name, next] of [
+    ["keep", "meadow"],
+    ["meadow", "clouds"],
+  ]) {
+    const text = levels.slice(
+      levels.indexOf("const " + name + ": Level"),
+      levels.indexOf("const " + next + ": Level"),
+    );
+    for (const match of text.matchAll(
+      /\{ k: "(tree|bush)", x: ([-.\d]+), y: ([-.\d]+), z: ([-.\d]+), s: ([-.\d]+) \}/g,
+    )) {
+      const [, kind, x, y, z, s] = match;
+      list.push({ course: name, kind, position: [+x, +y, +z], scale: +s });
+    }
+  }
+  return list;
+}
+export function loadInventoryInputs({
+  root = repo,
+  reviewPath,
+  sourcesPath,
+  checkArchives = true,
+} = {}) {
+  const load = (file) => readFileSync(repositoryFile(root, file), "utf8"),
+    json = (file) => JSON.parse(load(file)),
+    csv = (file) => parseCsv(load(file));
+  const review = JSON.parse(readFileSync(reviewPath ?? join(root, livePath), "utf8"));
+  const register = json(source + "asset-craft-register.proposed.json");
+  const blueprints = ["skykeep", "meadow"].flatMap((part, i) =>
+    csv(blue + "data/" + part + "-solids.csv").map((b) => ({
+      ...b,
+      course: i ? "meadow" : "keep",
+    })),
+  );
+  return {
+    root,
+    review,
+    ...catalog(root, sourcesPath, checkArchives),
+    order: csv(bible + "asset-order.csv"),
+    copy: csv(blue + "references/visual-bible-asset-order-v0.3.csv"),
+    reproduced: csv(source + "source-order-v0.3.csv"),
+    orderHash: register.sourceOrderSha256,
+    entries: register.entries,
+    csv: csv(source + "asset-craft-register.proposed.csv"),
+    gaps: json(source + "m2-inventory-gap-register.proposed.json").gaps,
+    budgets: json(bible + "transfer-budgets.proposed.json"),
+    profiles: json(bible + "art-profiles.proposed.json"),
+    contract: load(pre + "STARSTEP-Art-Production-Contract-v0.4.md"),
+    freeze: json(freezePath),
+    blueprints,
+    plants: plants(load("src/game/levels.ts")),
+    pip: json(pre + "pip-v0.3/data/pip-asset-order.proposed.json"),
+    externalLicense: existsSync(join(root, "node_modules/lucide-react/LICENSE"))
+      ? {
+          path: "node_modules/lucide-react/LICENSE",
+          sha256: digest(readFileSync(join(root, "node_modules/lucide-react/LICENSE"))),
+        }
+      : null,
+  };
+}

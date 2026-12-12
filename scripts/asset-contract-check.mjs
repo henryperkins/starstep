@@ -1,10 +1,18 @@
 #!/usr/bin/env node
-// Offline Stage 0 / M2 preproduction asset-contract validator.
-// Pure Node built-ins; never writes runtime assets or modifies gameplay state.
+// Offline Stage 0 and Stage 7 asset-contract validator.
+// Read-only checks. No game integration or runtime writes.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { inspectGlbContract } from "./stage7-assets/glb.mjs";
+import { checkManifest, digest } from "./stage7-assets/manifest.mjs";
+import { standardReport } from "./stage7-assets/standards.mjs";
+import { parseCsv } from "./stage7-assets/csv.mjs";
+import { inventoryReport } from "./stage7-assets/inventory.mjs";
+import { livePath } from "./stage7-assets/catalog.mjs";
+export { inspectGlbContract, parseCsv };
 
 const EXPECTED_CSV_HEADERS = [
   "id",
@@ -65,173 +73,6 @@ function sumValues(record) {
 
 function sameNumbers(a, b) {
   return Array.isArray(a) && a.length === b.length && a.every((v, i) => typeof v === "number" && Math.abs(v - b[i]) <= 1e-8);
-}
-
-export function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = "";
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        field += ch;
-      }
-      continue;
-    }
-    if (ch === '"') {
-      if (field.length !== 0) throw new Error("unexpected quote in CSV field");
-      inQuotes = true;
-    } else if (ch === ",") {
-      row.push(field);
-      field = "";
-    } else if (ch === "\r" || ch === "\n") {
-      if (ch === "\r" && text[i + 1] === "\n") i++;
-      row.push(field);
-      field = "";
-      if (row.some((cell) => cell !== "")) rows.push(row);
-      row = [];
-    } else {
-      field += ch;
-    }
-  }
-  if (inQuotes) throw new Error("unterminated quoted CSV field");
-  if (field !== "" || row.length > 0) {
-    row.push(field);
-    if (row.some((cell) => cell !== "")) rows.push(row);
-  }
-  if (!rows.length) return [];
-  const headers = rows[0].map((h) => h.trim());
-  const records = [];
-  for (let r = 1; r < rows.length; r++) {
-    if (rows[r].length !== headers.length) {
-      throw new Error(`CSV row ${r + 1} has ${rows[r].length} columns, expected ${headers.length}`);
-    }
-    const obj = {};
-    for (let c = 0; c < headers.length; c++) obj[headers[c]] = rows[r][c].trim();
-    records.push(obj);
-  }
-  return records;
-}
-
-export function inspectGlbContract(buffer, { pipAsset, pipRig }) {
-  const findings = [];
-  const add = (location, message) => findings.push({ severity: "error", location, message });
-
-  if (!Buffer.isBuffer(buffer) || buffer.length < 20) {
-    add("glb", "invalid or truncated GLB buffer");
-    return { ok: false, measurements: null, findings };
-  }
-  const magic = buffer.readUInt32LE(0);
-  const version = buffer.readUInt32LE(4);
-  const declaredLength = buffer.readUInt32LE(8);
-  if (magic !== 0x46546c67) add("glb", "invalid GLB magic header");
-  if (version !== 2) add("glb", `unsupported glTF binary version: ${version}`);
-  if (declaredLength !== buffer.length) {
-    add("glb", `GLB header length ${declaredLength} does not match file bytes ${buffer.length}`);
-  }
-  if (findings.length) return { ok: false, measurements: null, findings };
-
-  const chunkLength = buffer.readUInt32LE(12);
-  const chunkType = buffer.readUInt32LE(16);
-  if (chunkType !== 0x4e4f534a || 20 + chunkLength > buffer.length) {
-    add("glb", "missing or truncated glTF JSON chunk");
-    return { ok: false, measurements: null, findings };
-  }
-
-  let gltf;
-  try {
-    gltf = JSON.parse(buffer.subarray(20, 20 + chunkLength).toString("utf8"));
-  } catch (err) {
-    add("glb", `malformed glTF JSON chunk: ${String(err)}`);
-    return { ok: false, measurements: null, findings };
-  }
-
-  const accessors = Array.isArray(gltf.accessors) ? gltf.accessors : [];
-  const meshes = Array.isArray(gltf.meshes) ? gltf.meshes : [];
-  let triangles = 0;
-  for (const mesh of meshes) {
-    for (const prim of mesh.primitives ?? []) {
-      const mode = prim.mode ?? 4;
-      const countAccessor =
-        typeof prim.indices === "number"
-          ? accessors[prim.indices]
-          : typeof prim.attributes?.POSITION === "number"
-            ? accessors[prim.attributes.POSITION]
-            : null;
-      const count = typeof countAccessor?.count === "number" ? countAccessor.count : 0;
-      if (mode === 4) triangles += Math.floor(count / 3);
-      else if (mode === 5 || mode === 6) triangles += Math.max(0, count - 2);
-    }
-  }
-
-  const materials = Array.isArray(gltf.materials) ? gltf.materials.length : 0;
-  const nodes = Array.isArray(gltf.nodes) ? gltf.nodes : [];
-  const skins = Array.isArray(gltf.skins) ? gltf.skins : [];
-  const skinJointIndices = new Set();
-  for (const skin of skins) {
-    for (const idx of skin.joints ?? []) skinJointIndices.add(idx);
-  }
-  const jointNames = new Set(
-    [...skinJointIndices].map((idx) => nodes[idx]?.name).filter((n) => typeof n === "string" && n.length > 0),
-  );
-  const requiredJoints = (pipRig?.joints ?? []).map((j) => j.name);
-  const missingJoints = requiredJoints.filter((name) => !jointNames.has(name));
-
-  const animations = Array.isArray(gltf.animations) ? gltf.animations : [];
-  const clipNames = new Set(animations.map((a) => a?.name).filter((n) => typeof n === "string" && n.length > 0));
-  const requiredClips = pipAsset?.required_clips ?? [];
-  const missingClips = requiredClips.filter((clip) => !clipNames.has(clip));
-
-  const maxBytes = (pipAsset?.total_ceiling_decimal_kB ?? 350) * 1000;
-  if (buffer.length > maxBytes) {
-    add("glb/size", `GLB size ${buffer.length} bytes exceeds ${maxBytes}-byte ceiling`);
-  }
-  const maxTris = pipAsset?.triangles?.ceiling ?? 12000;
-  if (triangles > maxTris) {
-    add("glb/triangles", `triangle count ${triangles} exceeds ${maxTris} ceiling`);
-  }
-  const maxMaterials = pipAsset?.material_slots?.ceiling ?? 3;
-  if (materials > maxMaterials) {
-    add("glb/materials", `material slots ${materials} exceeds ${maxMaterials} ceiling`);
-  }
-  const expectedJointCount = pipAsset?.joint_count_proposed ?? requiredJoints.length;
-  if (jointNames.size !== expectedJointCount || missingJoints.length) {
-    add(
-      "glb/joints",
-      `joint contract mismatch: found ${jointNames.size} named skin joints (expected ${expectedJointCount}); missing required joints: ${missingJoints.join(", ") || "none"}`,
-    );
-  }
-  if (missingClips.length) {
-    add("glb/clips", `missing required clips (${missingClips.length}): ${missingClips.join(", ")}`);
-  }
-
-  return {
-    ok: findings.length === 0,
-    measurements: {
-      bytes: buffer.length,
-      maxBytes,
-      triangles,
-      maxTriangles: maxTris,
-      materials,
-      maxMaterials,
-      joints: jointNames.size,
-      expectedJoints: expectedJointCount,
-      missingJoints,
-      clips: clipNames.size,
-      expectedClips: requiredClips.length,
-      missingClips,
-    },
-    findings,
-  };
 }
 
 export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZips = true } = {}) {
@@ -593,14 +434,21 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
   const targetGlb = glbPath ? resolve(glbPath) : rel(runtimeGlbRel);
   let glbInspection;
   if (existsSync(targetGlb)) {
-    const measured = inspectGlbContract(readFileSync(targetGlb), { pipAsset, pipRig });
-    for (const f of measured.findings) findings.push(f);
-    glbInspection = {
-      status: "measured",
-      path: glbPath ? targetGlb : runtimeGlbRel,
-      ok: measured.ok,
-      measurements: measured.measurements,
-    };
+    try {
+      const bytes = readFileSync(targetGlb);
+      const measured = inspectGlbContract(bytes, { pipAsset, pipRig });
+      for (const f of measured.findings) findings.push(f);
+      glbInspection = {
+        status: "measured",
+        path: glbPath ? targetGlb : runtimeGlbRel,
+        sha256: digest(bytes),
+        ok: measured.ok,
+        measurements: measured.measurements,
+      };
+    } catch (error) {
+      add("glb", "Cannot read the GLB. " + error.message);
+      glbInspection = { status: "unreadable", path: targetGlb, ok: false, measurements: null };
+    }
   } else if (glbPath) {
     add("glb", `explicitly requested GLB not found: ${glbPath}`);
     glbInspection = { status: "missing", path: targetGlb, ok: false, measurements: null };
@@ -655,27 +503,91 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
   };
 }
 
-function runCli() {
+// Static preflight only. Actual loader, fallback, rights and owner sign-off stay distinct.
+export async function validateAssetImport({ production = false, manifestPath = null, reviewPath = null, ...args } = {}) {
+  const report = validateAssetContracts(args);
+  const root = resolve(args.rootDir ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
+  const glb = report.glbInspection;
+  const glbPath = resolve(root, glb.path);
+  const add = (code, message) => report.findings.push({ severity: "error", code, location: "import", message });
+  report.mode = production ? "production_preflight" : "preparation";
+  report.productionCertified = false;
+  let ownerApproval;
+  if (reviewPath || existsSync(join(root, livePath))) {
+    const { ok, summary, variances, entries, findings } = inventoryReport({ root, reviewPath, checkArchives: args.checkArchiveZips });
+    report.stage7 = { ok, summary, variances };
+    report.findings.push(...findings);
+    if (production) ownerApproval = entries?.find((e) => e.id === "hero.pip")?.approval;
+  }
+  if (production && (ownerApproval?.status !== "approved" || ownerApproval.disposition !== "author")) {
+    add("approval", "Production preflight needs an approved author disposition for hero.pip in the live inventory.");
+  }
+  if (glb.status === "measured") {
+    try {
+      const bytes = readFileSync(glbPath);
+      if (digest(bytes) !== glb.sha256) throw new Error("GLB changed during validation");
+      glb.standards = await standardReport(bytes);
+      if (glb.standards.status === "failed" || (production && glb.standards.status !== "passed")) {
+        add("standards", glb.standards.note ?? "Khronos validation failed. See glbInspection.standards.messages.");
+        glb.ok = false;
+      }
+      if (production && ["test-only", "specimen", "proxy"].includes(glb.measurements?.purpose)) {
+        add("specimen", "A diagnostic or reference GLB cannot serve as the production hero.");
+      }
+    } catch (error) {
+      add("reference", error.message);
+      glb.ok = false;
+    }
+  } else if (production || manifestPath) {
+    add("required", "A production receipt requires an authored hero.pip GLB.");
+  }
+  if (manifestPath) {
+    try {
+      const pipAsset = JSON.parse(readFileSync(join(root, "docs/preproduction/pip-v0.3/data/pip-asset-order.proposed.json")));
+      const result = checkManifest({ root, manifestPath, glbPath, pipAsset, ownerApproval });
+      report.manifest = result;
+      report.findings.push(...result.findings);
+      if (result.runtimeSha256 && result.runtimeSha256 !== glb.sha256) add("hash", "Runtime differs from inspected GLB.");
+    } catch (error) {
+      add("manifest", error.message);
+    }
+  } else if (production) {
+    add("manifest", "Supply --manifest with review, provenance, raw bytes and measured network evidence.");
+  }
+  report.ok = !report.findings.some((f) => f.severity === "error");
+  return report;
+}
+
+async function runCli() {
   const args = process.argv.slice(2);
   let rootDir;
   let glbPath = null;
+  let production = false;
+  let manifestPath = null;
+  let reviewPath = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--root" && args[i + 1]) {
       rootDir = args[++i];
     } else if (args[i] === "--glb" && args[i + 1]) {
       glbPath = args[++i];
+    } else if (args[i] === "--manifest" && args[i + 1]) {
+      manifestPath = args[++i];
+    } else if (args[i] === "--review" && args[i + 1]) {
+      reviewPath = args[++i];
+    } else if (args[i] === "--production") {
+      production = true;
     } else {
-      throw new Error("Usage: asset-contract-check.mjs [--root <dir>] [--glb <path>]");
+      throw new Error("Usage: asset-contract-check.mjs [--root <dir>] [--review <path>] [--glb <path>] [--manifest <path>] [--production]");
     }
   }
-  const report = validateAssetContracts({ rootDir, glbPath });
+  const report = await validateAssetImport({ rootDir, glbPath, production, manifestPath, reviewPath });
   console.log(JSON.stringify(report, null, 2));
   process.exitCode = report.ok ? 0 : 1;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   try {
-    runCli();
+    await runCli();
   } catch (err) {
     console.error(String(err));
     process.exitCode = 1;

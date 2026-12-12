@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="trial.css" />
+    <title>Timber Trail · Starstep</title>
+  </head>
+  <body>
+    <main
+      id="stage"
+      class="game-root relative h-dvh w-full overflow-hidden bg-keep-sky text-keep-ink"
+    >
+      <canvas
+        id="play"
+        class="absolute inset-0 h-full w-full touch-none"
+        aria-label="Starstep playfield"
+        tabindex="-1"
+      ></canvas>
+      <div id="overlay"></div>
+    </main>
+    <section id="sheet" aria-label="Timber Trail review">
+      <div class="folio">
+        <header>
+          <svg viewBox="0 0 58 60" width="48" height="48" aria-hidden="true">
+            <path
+              d="M4 34l26-13 24 12v12L28 58 4 46z"
+              fill="#b7784a"
+              stroke="#1a2744"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M4 34l26-13 24 12-26 13z"
+              fill="#f4c98a"
+              stroke="#1a2744"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M28 46v11M13 30l25 11m-16-15 25 10"
+              fill="none"
+              stroke="#1a2744"
+              stroke-width="2"
+            />
+            <path
+              d="M23 2l5 12 13 2-10 8 2 13-10-7-11 7 3-13-10-8 13-2Z"
+              fill="#ffcf55"
+              stroke="#1a2744"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div>
+            <p class="eyebrow">Starstep &nbsp; / &nbsp; Meadow Rise</p>
+            <h1 tabindex="-1">Timber Trail</h1>
+          </div>
+        </header>
+        <p id="status" role="status">Preparing the signed scene…</p>
+        <div id="setup">
+          <p>
+            Watch the short jump, then try it from the same edge. Look for the landing ring, Pip’s
+            feet and the hint.
+          </p>
+          <fieldset>
+            <legend>Presentation</legend>
+            <div class="pair">
+              <label
+                ><input type="radio" name="look" value="A" checked /><span
+                  >Pip · Toon A</span
+                ></label
+              >
+              <label><input type="radio" name="look" value="graybox" /><span>Graybox</span></label>
+            </div>
+          </fieldset>
+          <button id="watch" class="primary" disabled>Watch the miss</button>
+          <label class="line"
+            ><input id="slow" type="checkbox" /> Slow the replay to one fifth speed</label
+          >
+          <button id="playLive" disabled>Try a jump</button>
+          <p class="hint">
+            Tap <strong>Jump</strong> once the deck appears. Release quickly. Pause ends the
+            attempt.
+          </p>
+        </div>
+        <form id="review" hidden>
+          <p id="outcome"></p>
+          <label
+            >When could you see the landing ring?
+            <select name="ring" required>
+              <option value="">Choose an observation</option>
+              <option>Before landing</option>
+              <option>Only on contact</option>
+              <option>After contact</option>
+              <option>Never</option>
+              <option>Unsure</option>
+            </select></label
+          >
+          <label
+            >Did the hint or controls cover Pip’s feet?
+            <select name="feet" required>
+              <option value="">Choose an observation</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Unsure</option>
+            </select></label
+          >
+          <label
+            >Phone model, OS and browser
+            <input
+              name="model"
+              type="text"
+              maxlength="160"
+              autocomplete="off"
+              placeholder="No names or serial numbers"
+              required
+          /></label>
+          <label
+            >Notes <span class="optional">(optional)</span>
+            <input
+              name="note"
+              type="text"
+              maxlength="400"
+              autocomplete="off"
+              placeholder="Camera, controls or anything unexpected"
+          /></label>
+          <button type="submit" class="primary">Save observation</button>
+          <button type="button" id="again">Back to setup</button>
+        </form>
+        <footer>
+          Signed game 61adf95 &nbsp; · &nbsp; Local review only<br />Save one observation per
+          attempt. Nothing is uploaded.
+        </footer>
+      </div>
+    </section>
+    <script src="lab.js"></script>
+  </body>
+</html>

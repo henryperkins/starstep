@@ -1,0 +1,41 @@
+{
+  "schema": "starstep/stage7-meadow-decision/1",
+  "recorded": "2026-12-12",
+  "by": "Project owner",
+  "runtime": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+  "art": "91dd8e99ec6832765ca0ca5a8c212f3934c07d7e",
+  "d8": {
+    "status": "conditional",
+    "filename": "ART-MR-V01-61adf95-rest-A-r2.png",
+    "sha256": "8717400bec81439d276dbbc67c23d234c9fcdea1b8cd7c255c249f357d87432a",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "hud": false,
+    "pose": "grounded rest fixture",
+    "tick": 0,
+    "decision": "Accept ART-MR-V01-61adf95-rest-A-r2.png for D8 if toon A is selected after testing",
+    "effectiveDate": null
+  },
+  "material": {
+    "status": "pending_physical_trials_and_owner_choice",
+    "workingProfile": "A",
+    "selectedProfile": null,
+    "profileStudySha256": "3e407b8a515e30404e8f1c2c2c15338c6e15a9c93dce3a5421059dd180c1c3e6"
+  },
+  "choices": {
+    "profile": "A",
+    "post": 0.58,
+    "ordinaryGold": "stamped",
+    "treesWestOfM05": "omit",
+    "M03": "in place",
+    "sky": "signed procedural",
+    "geometry": "signed"
+  },
+  "batch": {
+    "decision": "Keep assignments and release pending",
+    "assignees": null,
+    "authorized": false
+  }
+}
