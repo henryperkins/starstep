@@ -32,6 +32,13 @@ export type ControlsProbe = {
   snapshot: () => Snapshot;
   setKeys?: (codes: string[]) => void;
   setSteer?: (v: number) => void;
+  pose?: (setup: {
+    course: Snapshot["course"]; pos: { x: number; y: number; z: number };
+    camYaw?: number; camPitch?: number; support?: number;
+  }) => Snapshot;
+  project?: (point: [number, number, number]) => { x: number; y: number; visible: boolean };
+  holdFrame?: (held: boolean) => void;
+  landingAnchor?: () => { point: [number, number, number]; surfaceY: number } | null;
 };
 
 export type FrameSummary = { n: number; p50: number; p95: number; max: number };

@@ -53,6 +53,15 @@ The M1 candidate is now `c06ff71c94387912557a25b7dfbd367e0e76e365` on `alpha/m1-
 
 The M2 candidate `397e2d2` passed the same unmodified gate 10 of 10 that day. See [M2 candidate readiness](m2-candidate-readiness.md).
 
+## M2 Stage 6 update — December 11
+
+- **Automated Stage 6 gate passed, 15 of 15**, on `eda59bf0fb8b2b41f54caaf6cf87fdb9a8c5d1ed` in a fresh clean checkout (`checkoutUnchanged: true`). The gate covered 435 tests, the M1 browser checks, `course:check`, the freeze diff, `camera:m2` (26 cases, 52 HUD captures), and `ui:m2` in dev and production. See [M2 candidate readiness](m2-candidate-readiness.md).
+- **S6-2 controller expectation changed deliberately.** Pause now follows the spec order: Resume, Course Journal, Settings, Controls, Restart course, Return to Skykeep (outside the hub), Sound. The M1 controller scenario's "D-pad down from Resume" target is therefore `Course Journal`, not `Restart course`. This is a UI order change, not a weakened assertion.
+- **Stage 6 source-review follow-up.** The remediated candidate uses the expanded freeze proposal and requires its own clean gate and physical sessions. The geometry freeze requires owner review of the HUD frames and the completed human graybox matrix. [M2 candidate readiness](m2-candidate-readiness.md) · [Human graybox matrix](m2-graybox-matrix.md)
+- **Final Stage 6 gate passed, 15 of 15**, on `61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961` (`453b4e4` merged with `main` at `e251e5d`) on December 12, 05:13–05:26 UTC, with `checkoutUnchanged: true`. The gate covered 458 tests, the M1 browser checks, `course:check`, the freeze diff, `camera:m2` (26 cases, 64 HUD captures), and `ui:m2` (21 scenarios in dev, 19 in production). See [M2 candidate readiness](m2-candidate-readiness.md).
+- **Graybox freeze signed by the owner on December 11**, on that SHA. The remaining human graybox rows, the uncoached measures and the owner's HUD confirmation were waived. They are recorded as waivers, not passes. One partial keyboard-and-mouse session ran, on `31c085f`. An agent reviewed all 64 HUD captures. [Freeze record](m2-graybox-freeze.md) · [Human graybox matrix](m2-graybox-matrix.md) · [Camera review](m2-camera-hud-review.md)
+- **Stage 6 closed and handed off to Stage 7.** The owner authorized merging Draft PR #1 into `main`. Stage 7 may start under the art contract's release order. Final meshes and runtime integration still wait for their own authorization, and D8 remains open. The M2 vertical slice is not accepted. Deployment and release remain separate decisions.
+
 ## Legal progression inventory
 
 The native empty-save replay passed on `8cca79b`. It asserts the acquisition ticks, eight coins per red-coin objective, all course transitions, and the durable crest set. [Native test log](../../artifacts/game-qa/8cca79b118b1c0a1efdb1ca89b26e189375fa1ee-2026-12-10T22-23-24.411Z/test.log)

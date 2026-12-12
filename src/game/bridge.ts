@@ -1,4 +1,5 @@
 import type { PrefsPatch } from "@/game/prefs";
+import { useHud } from "@/game/store";
 
 export type GameApi = {
   start: () => void;
@@ -13,6 +14,7 @@ export type GameApi = {
   confirmPending: (token: number, choice?: "execute" | "retry-save") => void;
   cancelConfirm: () => void;
   updatePrefs: (patch: PrefsPatch) => void;
+  setUiCapture: (on: boolean) => void;
 };
 
 let api: GameApi | null = null;
@@ -73,4 +75,15 @@ export function requestCancelConfirm() {
 
 export function requestUpdatePrefs(patch: PrefsPatch) {
   api?.updatePrefs(patch);
+}
+
+export function requestUiCapture(on: boolean) {
+  api?.setUiCapture(on);
+}
+
+export function requestRetryBoot() {
+  const { errorKind, bootAttempt } = useHud.getState();
+  if (errorKind === "boot") {
+    useHud.setState({ ready: false, error: null, errorKind: null, bootAttempt: bootAttempt + 1 });
+  }
 }

@@ -25,11 +25,12 @@ async function nextFrames(page, count = 3) {
   }), count);
 }
 
-async function start(page, origin, record = false) {
+async function start(page, origin, record = false, expected = "Start", detail = null) {
   await page.goto(origin + "/?diag=1" + (record ? "&record=1" : ""), { waitUntil: "domcontentloaded", timeout });
   await mode(page, "title");
   if (record) await page.evaluate(() => window.__starstepQA.startTrace(true));
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  if (detail) await page.getByText(detail, { exact: true }).waitFor();
+  await page.getByRole("button", { name: expected, exact: true }).click();
   await mode(page, "play");
   await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
 }
@@ -53,7 +54,7 @@ async function storageCheck(page, context, origin, dir) {
       return write.call(this, name, value);
     };
   }, { saveKey: key });
-  await start(page, origin);
+  await start(page, origin, false, "Continue", "1 of 11 crests saved");
   const initial = await page.evaluate((saveKey) => localStorage.getItem(saveKey), key);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await mode(page, "pause");
@@ -143,6 +144,8 @@ async function gamepadCheck(page, context, origin, dir) {
   const set = (value) => page.evaluate((data) => window.__qaPad(data), value);
   await page.goto(origin + "/?diag=1&record=1", { waitUntil: "domcontentloaded", timeout });
   await mode(page, "title");
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-pause-action") === "start", undefined, { timeout });
+  await nextFrames(page);
   await page.evaluate(() => window.__starstepQA.startTrace(true));
   await set({ pressed: [0] });
   await mode(page, "play");
@@ -160,7 +163,7 @@ async function gamepadCheck(page, context, origin, dir) {
   await set({});
   await nextFrames(page);
   await set({ pressed: [13] });
-  await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Restart course", undefined, { timeout });
+  await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Course Journal", undefined, { timeout });
   await screenshot(page, dir, "pad-menu");
   await set({});
   await nextFrames(page);

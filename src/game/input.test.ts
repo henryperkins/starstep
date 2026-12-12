@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Input, setTouchButton, releaseTouch } from "@/game/input";
+import { BINDINGS, Input, setTouchButton, releaseTouch } from "@/game/input";
 
 type Listener = (event: { code: string; target: null; repeat: boolean; preventDefault(): void }) => void;
 const listeners = new Map<string, Set<Listener>>();
@@ -30,6 +30,21 @@ function withInput(fn: (input: Input) => void) {
     releaseTouch();
   }
 }
+test("every keyboard alias produces a hold and a fresh edge", () => withInput((input) => {
+  for (const action of Object.keys(BINDINGS) as (keyof typeof BINDINGS)[]) {
+    for (const code of BINDINGS[action].keys) {
+      key("keydown", code);
+      input.beginFrame();
+      assert.equal(input.sample()[action], true, code);
+      assert.equal(input.sample()[`${action}Pressed`], true, code);
+      input.clearEdges();
+      key("keyup", code);
+      input.beginFrame();
+      assert.equal(input.sample()[action], false, code);
+      input.clearEdges();
+    }
+  }
+}));
 test("keyboard to touch handoff does not emit a logical release", () => withInput((input) => {
   key("keydown", "Space");
   input.beginFrame();

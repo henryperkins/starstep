@@ -1,4 +1,5 @@
-import type { RankedCheckpointDef } from "@/game/course-rules";
+import type { LongJumpState, RankedCheckpointDef } from "@/game/course-rules";
+import type { LessonId } from "@/game/lessons";
 
 export type CourseId = "keep" | "meadow" | "clouds" | "ember";
 
@@ -45,7 +46,8 @@ export type ReturnPortalDef = {
   verticalTol: number;
   destination: CourseId;
 };
-export type Cue = { id: string; text: string; x: number; z: number; r: number };
+export type Cue = { id: string; x: number; z: number; r: number } &
+  ({ text: string; lesson?: never } | { lesson: LessonId; text?: never });
 export type Spawn = { x: number; y: number; z: number; yaw: number };
 
 export type Prop =
@@ -66,12 +68,15 @@ export type Level = {
   name: string;
   subtitle: string;
   tip: string;
+  arrivalLesson?: LessonId;
   skyTop: string;
   skyBottom: string;
   fog: string;
   spawn: Spawn;
   killY: number;
   lava: boolean;
+  longJump?: Omit<LongJumpState, "status">;
+  wallPracticeSupports?: readonly [number, number];
   solids: Solid[];
   coins: CoinDef[];
   stars: StarDef[];
@@ -105,13 +110,16 @@ const keep: Level = {
   id: "keep",
   name: "Skykeep",
   subtitle: "The courtyard",
-  tip: "Stand in a colored arch.",
+  tip: "",
+  arrivalLesson: "move-look",
   skyTop: "#6eb6ef",
   skyBottom: "#e5f4c4",
   fog: "#d3ebbc",
   spawn: { x: 0, y: 2.1, z: 16, yaw: 0 },
   killY: -8,
   lava: false,
+  longJump: { fromSupport: 11, toSupport: 12, retainAfterRecovery: false },
+  wallPracticeSupports: [13, 14],
   solids: [
     plat(0, 0, 2, 48, 42, 4, "grass"),
     plat(0, 8, -16, 26, 8, 8, "stone"),
@@ -150,7 +158,11 @@ const keep: Level = {
     { course: "ember", x: 8, y: 1, z: -9.2, need: 3, label: "Ember Stair" },
   ],
   checkpoints: [],
-  cues: [{ id: "keep-meadow-dir", text: "Meadow Rise · follow the path left of the fountain.", x: 0, z: 13.6, r: 2.8 }],
+  cues: [
+    { id: "keep-meadow-dir", text: "Meadow Rise · follow the path left of the fountain.", x: 0, z: 13.6, r: 2.8 },
+    { id: "keep-pad-long", lesson: "long-jump", x: 19.5, z: 17.5, r: 1.8 },
+    { id: "keep-wall-kick", lesson: "wall-kick", x: 19.8, z: 4.1, r: 2.2 },
+  ],
   props: [
     { k: "arch", x: -8, y: 0, z: -9.2, tint: "#2f8f62", label: "Meadow" },
     { k: "arch", x: 0, y: 0, z: -9.2, tint: "#79c6ef", label: "Isles" },
@@ -184,6 +196,7 @@ const meadow: Level = {
   spawn: { x: 0, y: 2.2, z: 18, yaw: 0 },
   killY: -10,
   lava: false,
+  longJump: { fromSupport: 19, toSupport: 20, retainAfterRecovery: true },
   solids: [
     plat(0, 0, 8, 24, 26, 4, "grass"),
     plat(0, 1.05, -2, 12, 8, 2.2, "grass"),
@@ -250,11 +263,11 @@ const meadow: Level = {
     supportIndex: 3, radius: 1.85, verticalTol: 0.75, destination: "keep",
   },
   cues: [
-    { id: "meadow-hop", text: "Jump onto the step.", x: 0, z: 5.5, r: 3.2 },
-    { id: "meadow-chain", text: "Jump again the moment you land.", x: 0, z: -4.2, r: 3 },
-    { id: "meadow-long", text: "Run, hold Shift, then jump.", x: -6.2, z: 14.2, r: 2.6 },
-    { id: "meadow-back", text: "Stand still, hold Shift, then jump. That is a backflip.", x: 3.4, z: 10.4, r: 1.6 },
-    { id: "meadow-mastery-cue", text: "Long jump from the launch stripe to the marked deck.", x: 15.3, z: 11.4, r: 2.2 },
+    { id: "meadow-hop", lesson: "jump-hold", x: 0, z: 5.5, r: 3.2 },
+    { id: "meadow-chain", lesson: "chain", x: 0, z: -4.2, r: 3 },
+    { id: "meadow-long", lesson: "long-jump", x: -6.2, z: 14.2, r: 2.6 },
+    { id: "meadow-back", lesson: "backflip", x: 3.4, z: 10.4, r: 1.6 },
+    { id: "meadow-mastery-cue", lesson: "timber-trail", x: 15.3, z: 11.4, r: 2.2 },
   ],
   props: [
     { k: "tree", x: -9, y: 0, z: 16, s: 1.15 },
@@ -324,8 +337,8 @@ const clouds: Level = {
   checkpoints: [{ id: "clouds-c1", rank: 1, supportIndex: 3, x: 0, y: 2.5, z: -32, yaw: 0, r: 2.4 }],
   cues: [
     { id: "clouds-gap", text: "Long jump to the next isle.", x: 0, z: -4.2, r: 2.4 },
-    { id: "clouds-pound", text: "In the air, press Shift. That is a pound.", x: 0, z: -13.2, r: 1.5 },
-    { id: "clouds-dive", text: "Run, then press Dive.", x: -1.9, z: -31.4, r: 1.4 },
+    { id: "clouds-pound", lesson: "pound", x: 0, z: -13.2, r: 1.5 },
+    { id: "clouds-dive", lesson: "dive", x: -1.9, z: -31.4, r: 1.4 },
   ],
   props: [
     { k: "halo", x: 0, y: 0, z: 0, r: 3.6 },
@@ -410,7 +423,7 @@ const ember: Level = {
   ],
   doors: [],
   checkpoints: [{ id: "ember-c1", rank: 1, supportIndex: 7, x: 0, y: 4.2, z: -30.5, yaw: 0, r: 2.2 }],
-  cues: [{ id: "ember-wall", text: "Jump into the wall, then jump again.", x: 0, z: -28.5, r: 3 }],
+  cues: [{ id: "ember-wall", lesson: "wall-kick", x: 0, z: -28.5, r: 3 }],
   props: [
     { k: "lava" },
     { k: "post", x: 0, y: 2, z: 2.4 },

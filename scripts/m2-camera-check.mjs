@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { mountCameraFixture } from "./alpha-camera-check.mjs";
 
 const evidence = new URL("../docs/preproduction/blueprints-v0.3/data/camera-sightline-evidence.json", import.meta.url);
@@ -143,6 +144,258 @@ export async function m2CameraCheck({ browser, origin, dir }) {
       await page.close();
     }
   }
+}
+
+const holdFrame = (page, held) => page.evaluate((value) => window.__controlsTest.holdFrame(value), held);
+const settleFrame = (page) => page.evaluate(() =>
+  new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+function measureHud(target) {
+  const probe = window.__controlsTest;
+  const { x, y, z, tick, mode, grounded, support, action } = probe.snapshot();
+  const landing = probe.landingAnchor();
+  const worldPoint = target ?? landing?.point;
+  const point = worldPoint ? probe.project(worldPoint) : null;
+  const surfaces = [...document.querySelectorAll("[data-hud-surface]")]
+    .filter((element) => element.getClientRects().length > 0)
+    .map((element) => ({
+      label: element.getAttribute("aria-label") || element.textContent?.trim(),
+      rect: element.getBoundingClientRect().toJSON(),
+    }));
+  const covering = surfaces.filter(({ rect }) => point?.visible &&
+    point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom)
+    .map(({ label }) => label);
+  return {
+    point, covering, surfaces, landing, state: { x, y, z, tick, mode, grounded, support, action },
+    touchControls: Boolean(document.querySelector(".touch-controls")?.getClientRects().length),
+  };
+}
+
+async function captureHudFrame(page, dir, file, target, issues) {
+  await holdFrame(page, true);
+  await settleFrame(page);
+  const sample = await page.evaluate(measureHud, target);
+  await page.screenshot({ path: join(dir, file) });
+  const stable = isDeepStrictEqual(await page.evaluate(measureHud, target), sample);
+  if (!stable) issues.push(`${file}: scene or HUD changed across the screenshot`);
+  if (sample.state.mode !== "play" || !sample.touchControls) issues.push(`${file}: real play HUD and touch controls required`);
+  return { file, stable, ...sample };
+}
+
+function requireTarget(sample, targetName, inFrame, issues) {
+  if (sample.point?.visible !== inFrame) {
+    issues.push(`${sample.file}: ${targetName} expected ${inFrame ? "inside" : "outside"} the viewport`);
+  }
+  if (sample.covering.length) issues.push(`${sample.file}: ${targetName} behind ${sample.covering.join(", ")}`);
+}
+
+const landingPoses = [
+  { id: "MR-MP04", z: 6, key: "Space", surfaceY: 2.25, support: 20, edgeZ: null },
+  { id: "MR-MP00B", z: 3.6, key: "w", surfaceY: 0, support: 16, edgeZ: 2.9 },
+];
+
+async function enterFreshHudScene(page) {
+  // Clear the previous posed routes' transient cues and jump chain before each case.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "play");
+}
+
+async function captureHudLanding(page, dir, viewport, pose, issues) {
+  const { id, z, key, surfaceY, support, edgeZ } = pose;
+  const name = `${id}-${viewport.join("x")}`;
+  await enterFreshHudScene(page);
+  await page.evaluate((setup) => window.__controlsTest.pose(setup), {
+    course: "meadow", pos: { x: 15.3, y: 2.83, z }, support: 20,
+  });
+  await page.keyboard.down(key);
+  try {
+    await page.waitForFunction(({ top, edge }) => {
+      const probe = window.__controlsTest;
+      const { y, z, g, yv } = probe.getPos();
+      const inFlight = edge === null ? yv > 0 : z < edge && yv < 0;
+      if (g || y < top + 1.25 || !inFlight) return false;
+      probe.holdFrame(true);
+      return true;
+    }, { top: surfaceY, edge: edgeZ });
+  } finally {
+    await page.keyboard.up(key);
+  }
+  const airborne = await captureHudFrame(page, dir, `${name}-hud-airborne.png`, null, issues);
+  requireTarget(airborne, "airborne landing-disc center", true, issues);
+  if (airborne.state.grounded || Math.abs((airborne.landing?.surfaceY ?? Infinity) - surfaceY) > 1e-4) {
+    issues.push(`${airborne.file}: airborne indicator must be on the expected support height ${surfaceY}`);
+  }
+
+  await holdFrame(page, false);
+  await page.waitForFunction(() => {
+    const probe = window.__controlsTest;
+    if (!probe.snapshot().grounded) return false;
+    probe.holdFrame(true);
+    return true;
+  });
+  const contact = await captureHudFrame(page, dir, `${name}-hud-contact.png`, null, issues);
+  requireTarget(contact, "grounded contact-disc center", true, issues);
+  if (!contact.state.grounded || contact.state.support !== support ||
+    Math.abs((contact.landing?.surfaceY ?? Infinity) - surfaceY) > 1e-4) {
+    issues.push(`${contact.file}: contact must be on support ${support} at height ${surfaceY}`);
+  }
+  return { id, viewport, airborne, contact };
+}
+
+async function touchPoint(locator, id) {
+  const box = await locator.boundingBox();
+  assert.ok(box, "Timber Trail touch control needs a visible target");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
+}
+
+async function captureTimberTrail(page, dir, viewport, issues) {
+  const name = `MR-Timber-Trail-${viewport.join("x")}`;
+  await enterFreshHudScene(page);
+  await page.evaluate(() => {
+    const probe = window.__controlsTest;
+    probe.holdFrame(true);
+    probe.pose({ course: "meadow", pos: { x: 15.3, y: 2.83, z: 11 }, support: 19 });
+  });
+  const stick = await touchPoint(page.getByRole("group", { name: "Move joystick" }), 1);
+  const forward = { ...stick, y: stick.y - 32 };
+  const crouch = await touchPoint(page.getByRole("button", { name: "Crouch", exact: true }), 2);
+  const jump = await touchPoint(page.getByRole("button", { name: "Jump", exact: true }), 3);
+  const client = await page.context().newCDPSession(page);
+  let airborne, launchLesson;
+  try {
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [stick] });
+    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [forward] });
+    await holdFrame(page, false);
+    await page.waitForFunction(() => {
+      const probe = window.__controlsTest;
+      const state = probe.snapshot();
+      if (state.support !== 19 || state.z > 10.24 || probe.getSpeed() < 6.4) return false;
+      probe.holdFrame(true);
+      return true;
+    });
+    launchLesson = await page.locator(".cue-lane").textContent();
+    assert.match(launchLesson, /hold Crouch, then press Jump/);
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [forward, crouch, jump] });
+    await holdFrame(page, false);
+    await page.waitForFunction(() => {
+      const probe = window.__controlsTest;
+      const state = probe.snapshot();
+      if (state.grounded || state.action !== "long" || state.z >= 7.9 || probe.landingAnchor()?.surfaceY !== 2.25) return false;
+      probe.holdFrame(true);
+      return true;
+    });
+    airborne = await captureHudFrame(page, dir, `${name}-hud-airborne.png`, null, issues);
+    requireTarget(airborne, "Timber Trail landing-disc center", true, issues);
+  } finally {
+    await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] }).catch(() => {});
+    await client.detach();
+  }
+
+  await holdFrame(page, false);
+  const crest = page.getByRole("dialog", { name: "Timber Trail", exact: true });
+  await crest.waitFor();
+  const contact = await page.evaluate(() => window.__controlsTest.snapshot());
+  assert.equal(contact.support, 20);
+  assert.ok(contact.durableFound.includes("meadow-mastery"));
+  await crest.getByRole("button", { name: "Continue exploring", exact: true }).tap();
+  await page.waitForFunction(() => {
+    const probe = window.__controlsTest;
+    if (probe.snapshot().mode !== "play" || probe.getSpeed() > 0.01) return false;
+    probe.holdFrame(true);
+    return true;
+  });
+  const braked = await captureHudFrame(page, dir, `${name}-hud-braked.png`, null, issues);
+  requireTarget(braked, "Timber Trail contact-disc center", true, issues);
+  if (braked.state.support !== 20 || !braked.state.grounded || braked.state.z <= 2.9 + 0.32) {
+    issues.push(`${braked.file}: neutral braking must stop Pip on the marked deck`);
+  }
+  return { viewport, launchLesson, airborne, braked };
+}
+
+export async function m2CameraHudCheck({ browser, origin, dir }) {
+  const { scenarios } = JSON.parse(readFileSync(evidence, "utf8"));
+  const cases = [];
+  const landings = [];
+  const timberTrail = [];
+  const errors = [];
+  const issues = [];
+  for (const [width, height] of sizes) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    try {
+      await page.addInitScript(() => {
+        localStorage.setItem("starstep-save-v1", JSON.stringify({ v: 1, stars: ["meadow-summit"], muted: false }));
+      });
+      await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "play");
+      for (const scenario of scenarios.filter((entry) => entry.viewport[0] === width && entry.viewport[1] === height)) {
+        const [x, y, z] = scenario.playerCenter;
+        const file = `${scenario.id}-${width}x${height}-hud`;
+        await holdFrame(page, false);
+        await page.evaluate((setup) => window.__controlsTest.pose(setup), {
+          course: scenario.id.startsWith("SK") ? "keep" : "meadow", pos: { x, y, z },
+          camYaw: scenario.yawRad, camPitch: scenario.pitchRad,
+        });
+        await settleFrame(page);
+        const still = await captureHudFrame(page, dir, `${file}-still.png`, scenario.target, issues);
+        // The locked portrait SK-V01 target is deliberately out of frame in both phases.
+        requireTarget(still, scenario.targetName, scenario.inFrame, issues);
+        const [lockedX, lockedY] = scenario.projectedPixel;
+        const drift = Math.hypot(still.point.x - lockedX, still.point.y - lockedY);
+        if (drift > 0.5) issues.push(`${still.file}: ${scenario.targetName} projects ${drift.toFixed(2)} px from its locked pixel`);
+        await page.keyboard.down("w");
+        try {
+          await holdFrame(page, false);
+          await page.waitForFunction((prior) => {
+            const probe = window.__controlsTest;
+            if (probe.snapshot().tick < prior + 20 / 60) return false;
+            probe.holdFrame(true);
+            return true;
+          }, still.state.tick);
+        } finally {
+          await page.keyboard.up("w");
+        }
+        const moving = await captureHudFrame(page, dir, `${file}-moving.png`, scenario.target, issues);
+        requireTarget(moving, scenario.targetName, scenario.inFrame, issues);
+        cases.push({
+          id: scenario.id, viewport: scenario.viewport, target: scenario.targetName,
+          still: { ...still, drift, lockedInFrame: scenario.inFrame }, moving: { ...moving, lockedInFrame: scenario.inFrame },
+        });
+      }
+      for (const pose of landingPoses) landings.push(await captureHudLanding(page, dir, [width, height], pose, issues));
+      timberTrail.push(await captureTimberTrail(page, dir, [width, height], issues));
+    } finally {
+      await context.close();
+    }
+  }
+  const file = join(dir, "m2-camera-hud.json");
+  const captures = (cases.length + landings.length + timberTrail.length) * 2;
+  const passed = cases.length === scenarios.length && landings.length === sizes.length * landingPoses.length &&
+    timberTrail.length === sizes.length && !errors.length && !issues.length;
+  const namedReview = {
+    "GEOM/SK-V01 west-bypass cue": ["SK-V01"], "GEOM/SK-V01B west-bypass cue": ["SK-V01B"],
+    "GEOM/SK-V05 KP05 tree clearance": ["SK-V05"], "GEOM/MR-V02 landing disc": ["MR-V02"],
+    "GEOM/MR-V05 enabled portal and prompt": ["MR-V05"],
+    "GEOM/MR-V06 launch edge, first landing, brake margin, missed-jump catch": ["MR-V06"],
+  };
+  const review = Object.fromEntries(Object.entries(namedReview).map(([name, ids]) => [name, cases
+    .filter(({ id }) => ids.includes(id)).flatMap(({ still, moving }) => [still.file, moving.file])]));
+  const lockedOutside = cases.filter(({ still }) => still.lockedInFrame === false).map(({ still, target }) => ({ file: still.file, target }));
+  writeFileSync(file, JSON.stringify({
+    passed, scenarios: cases.length, captures, errors, issues, lockedOutside, review, cases, landings, timberTrail,
+    scope: "Projects locked target points and landing/contact disc centers against HUD rectangles. Landing footprints require visual review.",
+  }, null, 2) + "\n");
+  assert.equal(cases.length, scenarios.length, "missing HUD camera cases");
+  assert.equal(landings.length, sizes.length * landingPoses.length, "missing HUD landing cases");
+  assert.equal(timberTrail.length, sizes.length, "missing HUD Timber Trail cases");
+  assert.deepEqual(errors, [], file);
+  assert.deepEqual(issues, [], file);
+  console.log(`M2 camera HUD: ${captures} held-frame captures with real UI (${file})`);
 }
 
 export async function m2CrestBrowserCheck({ browser, origin, dir }) {
