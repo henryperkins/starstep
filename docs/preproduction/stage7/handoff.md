@@ -49,6 +49,12 @@ The proposed work would stop at an isolated Pip export study and three shared sa
 
 **Fit and import risk.** The static study reaches 0.0500 units into M01 at the wall and 0.0430 into M07 during the slide. The signed stride lifts the soles 0.0389 at M01 touchdown. Preserve these observations for the later posed checks. The [offline validator](../../../scripts/stage7-assets/README.md) accepted 11 controls and rejected 95 malformed fixtures. The real production hero remains unauthored. A production import needs provenance, a fixed unweighted root, 26 deform targets, correct ancestry and inverse binds, normalized weights, bounds, maps and usable clips without root motion.
 
-The [Skykeep branch](https://github.com/henryperkins/starstep/blob/3929f59126c3b0c18706800da63288d9d91348da/docs/preproduction/stage7/skykeep/README.md) supplies four matched return states and the 22-group proof map with 23 cases. Its two human-review waivers stay confined to those studies. Keep the 13 GEOM sightlines at two sizes separate from ART evidence.
+## Reading the Skykeep evidence
+
+The [seal study](skykeep/README.md) compares four matched return states. The [owner waiver](skykeep/followup/README.md) covers human and device review of the portrait HUD and revised saved brass insert only.
+
+The [proof map](skykeep/art-evidence.md) links 22 ART groups and 23 cases to the original craft proposals. Its five open questions are historical. The owner approved [all five bindings](README.md#five-approved-bindings-outside-the-57) and resolved the seven proposed holds as six deferrals and one removal. The [GEOM crosswalk](../README.md#live-shot-id-crosswalk) covers 13 original sightlines at two sizes. The written return follow-up, `GEOM/SK-V06`, sits outside those 26 captures.
+
+## Integration and acceptance
 
 Production assets, rigging, animation, integration and release require later authorization. Keep full `verify:m2`, art-on versus fallback replays, 20 transitions, five remounts and physical acceptance in the integration plan. The [Stage 8 study](../../STARSTEP%20%E2%80%94%20M2%20Vertical%20Slice.md#first-time-player-study) still needs at least five uncoached newcomers per input type. No participant sessions or recruitment were conducted. M2 acceptance, the 16- versus 24-crest decision and recovery tag remain open.

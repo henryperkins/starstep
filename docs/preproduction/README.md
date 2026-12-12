@@ -1,14 +1,16 @@
 # STARSTEP Preproduction Index — archived v0.3 and live v0.4
 
-Unpacked M2 preproduction reference packages indexed for Stage 0 validation and Stage 1 design lock. All packages are **proposals (`proposal_not_runtime` / `proposed_not_authored`)**; none modify M1 runtime behavior or constitute M1/M2 acceptance.
+The archived v0.3 packages preserve the proposals used for Stage 0 validation and Stage 1 design lock. The live v0.4 contract and dated owner decisions govern Stage 7.
 
 Machine-readable index: [index.json](index.json).
 
-## M2 Stage 7 preparation · Proposed scope
+## M2 Stage 7 · December 12, 2026
 
-The [signed Stage 6 handoff](https://github.com/henryperkins/starstep/blob/c65aa283998f443937c61a754c0e6b4c2b61e35b/docs/verification/m2-graybox-freeze.md#stage-7-handoff) closes Stage 6 with recorded waivers. The [Stage 7 preparation scope](../superpowers/specs/2026-12-12-m2-stage7-preparation.md) ([PDF brief](Stage7-Preparation.pdf)) starts with a matched Meadow arrival on the exact signed runtime `61adf95`. ART-02 hardware evidence, D8 approval and production authorization remain open.
+**Start with the [Stage 7 decision handoff](stage7/handoff.md).** The [owner record](stage7/owner-decisions.md) and [asset inventory](stage7/asset-inventory.json) cover 57 M2 orders and five approved bindings. Of those orders, 50 are active, six deferred and one removed. Physical ART-02 trials, material selection, assignments and production release are pending.
 
-The [Skykeep seal study](stage7/skykeep/README.md) compares four return states on the signed runtime. The [portrait HUD and brass follow-up](stage7/skykeep/followup/README.md) clears the wall at six portrait sizes. On December 12, the owner waived human and physical-device review for these two proposals. The [M2 evidence map](stage7/skykeep/art-evidence.md) tracks 22 groups and all 57 M2 asset IDs. Production acceptance remains open.
+The [Skykeep seal study](stage7/skykeep/README.md) compares four return states. The [review waiver](stage7/skykeep/followup/README.md) covers only the proposed portrait HUD and revised saved brass insert. The [M2 evidence map](stage7/skykeep/art-evidence.md) preserves the five questions as originally posed. Use the [approved bindings](stage7/README.md#five-approved-bindings-outside-the-57) for current decisions and outstanding proof.
+
+The [signed Stage 6 handoff](https://github.com/henryperkins/starstep/blob/c65aa283998f443937c61a754c0e6b4c2b61e35b/docs/verification/m2-graybox-freeze.md#stage-7-handoff) records the freeze at `61adf95` and its waivers. The [preparation scope](../superpowers/specs/2026-12-12-m2-stage7-preparation.md) and [PDF brief](Stage7-Preparation.pdf) describe the original proposal.
 
 ## Controlling art-production contract (approved direction)
 
@@ -29,11 +31,11 @@ The [Skykeep seal study](stage7/skykeep/README.md) compares four return states o
 
 ## Proposed asset craft sheets
 
-[Asset Craft Sheets, issue 0.1](asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.md) is a proposed per-asset production handbook under the approved v0.4 contract. It is not an approved commission, not a geometry freeze, and not part of the hashed v0.3 archives. The source zip is [STARSTEP-Asset-Craft-Sheets-source.zip](STARSTEP-Asset-Craft-Sheets-source.zip) (`9301f9f763244ccfd664eefbc87c9229a7fc73b58e93292ca0e0ffa6a3e966ef`, 219,505 bytes). Unpacked files and their digests are in [asset-craft-sheets/package-index.json](asset-craft-sheets/package-index.json). `data/source-order-v0.3.csv` matches the archived asset order (`14be4a23dedcc2ac1f143c42c5f6f950d5ed444d83b22eeea44d02ec0b24ca92`). Dispositions, complexity seeds, and the seven deferrals remain proposals. The illustrated book is [asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.html](asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.html).
+[Asset Craft Sheets, issue 0.1](asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.md) is a proposed per-asset production handbook under the approved v0.4 contract. It is not an approved commission, not a geometry freeze, and not part of the hashed v0.3 archives. The source zip is [STARSTEP-Asset-Craft-Sheets-source.zip](STARSTEP-Asset-Craft-Sheets-source.zip) (`9301f9f763244ccfd664eefbc87c9229a7fc73b58e93292ca0e0ffa6a3e966ef`, 219,505 bytes). Unpacked files and their digests are in [asset-craft-sheets/package-index.json](asset-craft-sheets/package-index.json). `data/source-order-v0.3.csv` matches the archived asset order (`14be4a23dedcc2ac1f143c42c5f6f950d5ed444d83b22eeea44d02ec0b24ca92`). The [owner record](stage7/owner-decisions.md#asset-scope) resolves the seven proposed holds as six deferrals and one removal. The illustrated book is [asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.html](asset-craft-sheets/STARSTEP-Asset-Craft-Sheets.html).
 
 ## Meadow Rise gameplay-scale keyframe — staging only
 
-[MR-KF01: The first terrace](meadow-rise-keyframe.svg) is an original, editable 1920 × 1080 vector staging concept, separate from the archived v0.3 packages. Candidate `9a9eed9`, grounded arrival, yaw 0, 52° vertical FOV, intended chase distance 5.7, **non-rest pitch 0.22 rad**. The runtime rest pitch is 0.32 rad (approximately 0.55 world units higher at that distance before clipping). Its cream/ochre tail and coat gradient are non-canonical. Do not use this image as the composition, costume, material, or geometry authority. D8 remains an open Stage 7 prerequisite: reproject/redraw at rest pitch 0.32 using the canonical single-model Pip proxy and actual clipped camera, then explicitly approve the reference. A file existing is not D8 acceptance. Do not use the archived waterfall crop for production.
+[MR-KF01: The first terrace](meadow-rise-keyframe.svg) is an original, editable 1920 × 1080 vector staging concept, separate from the archived v0.3 packages. Candidate `9a9eed9`, grounded arrival, yaw 0, 52° vertical FOV, intended chase distance 5.7, **non-rest pitch 0.22 rad**. The runtime rest pitch is 0.32 rad (approximately 0.55 world units higher at that distance before clipping). Its cream/ochre tail and coat gradient are non-canonical. Do not use this image as the composition, costume, material, or geometry authority. The [conditional D8 decision](stage7/owner-decisions.md#conditional-d8-acceptance) concerns the signed rest-frame reference. Keep the archived waterfall crop out of production.
 
 Review the true annex run-up, 2-unit gap, braking deck and catch apron under `GEOM/MR-V06` for camera/geometry and `ART/MR-V08` for production appearance, not from this staging image.
 
@@ -41,7 +43,7 @@ Review the true annex run-up, 2-unit gap, braking deck and catch apron under `GE
 
 **The owner accepted the revised [Pip character reference](specimens/pip-craft/README.md#accepted-reference-files).** Use [pip-craft.glb](specimens/pip-craft/pip-craft.glb) and [review sheets 1–2](specimens/pip-craft/Pip.pdf) for ART-01. The previous ART-02 evidence and field study use the earlier model. Production sculpting, rigging, clips and import remain separate decisions.
 
-**Keep treatment A (toon).** The [specimen handoff](specimens/art-02/README.md) records the revised single-model Pip views, the accepted decorative limits and launch stripe placement, and the five original frames accepted only for provisional framing on `f0d9ede`. A corrected paired trial on reference desktop and mobile hardware is required before switching to matte and for full ART-02 acceptance. D8 remains open. Recapture Meadow with the accepted reference on the signed revision `61adf95` and obtain owner acceptance by filename. M2 remains incomplete.
+**Keep treatment A (toon) provisional.** The [specimen handoff](specimens/art-02/README.md) records the revised single-model Pip views, the accepted decorative limits and launch stripe placement, and the five original frames accepted only for provisional framing on `f0d9ede`. ART-02 still requires the paired desktop and phone trials. [D8 is conditional](stage7/owner-decisions.md#conditional-d8-acceptance) on selecting toon A after testing and matching the approved R2 image digest. A different treatment or file requires a new owner decision.
 
 ## Meadow Rise · Environment and framing review
 
@@ -49,7 +51,7 @@ The [six-page review](specimens/meadow-pass/Meadow.pdf) uses the accepted Pip an
 
 ### Moss critter and foliage
 
-The [field guide](specimens/moss-study/Moss.pdf) compares the original and revised actor, three orchard trees, the shrub and hedge, terrace edges and distant scenery. The [study record](specimens/moss-study/README.md) links the GLBs, input replays and measurements. Page 4 shows the placement issue at two unsupported tree anchors beside M05. Both placements remain open for review. The study leaves gameplay and approval status unchanged.
+The [field guide](specimens/moss-study/Moss.pdf) compares the original and revised actor, three orchard trees, the shrub and hedge, terrace edges and distant scenery. The [study record](specimens/moss-study/README.md) links the GLBs, input replays and measurements. Page 4 shows the placement issue at two unsupported tree anchors beside M05. The [Meadow decision](stage7/owner-decisions.md#meadow-rise-presentation) omits both trees and retains the M03 trunk for a footing check.
 
 ## Live shot-ID crosswalk
 

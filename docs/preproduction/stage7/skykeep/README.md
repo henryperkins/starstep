@@ -60,11 +60,11 @@ The corner treatment increases the area of strong change while a crest is pendin
 
 ## Evidence map
 
-The [machine-readable map](art-evidence.json) joins the live contract and camera aliases to the proposed craft register. Its 146 links cover all 57 M2 IDs, including seven proposed deferrals. The [case table](art-evidence.csv) preserves the requirement, proposed lead, present evidence, scope, next capture, associated asset IDs and open questions. The separate [asset table](asset-links.csv) includes proposed source and runtime paths where available. No owner decision is inferred from coverage.
+The [machine-readable map](art-evidence.json) joins the contract and camera aliases to the original craft proposals. Its 146 links cover all 57 M2 IDs. The [case table](art-evidence.csv) and [asset table](asset-links.csv) preserve the original questions and proposed paths. The [December 12 owner record](../owner-decisions.md#asset-scope) resolved the seven proposed holds as six deferrals and one removal. Use the [decision handoff](../handoff.md) for current status.
 
 - Seven Skykeep groups yield eight cases. ART/SK-V07a tests the wall lane and ART/SK-V07b tests the practice jump. Their camera references are GEOM/SK-V04 and GEOM/SK-V05 respectively.
 - Eight Meadow Rise groups include Timber Trail at ART/MR-V08, associated with GEOM/MR-V06. The separately reported signed Meadow pair requires its own original files and manifest.
-- Seven Pip groups include the approved character reference and open production work. The five inventory questions remain open. M2-G04 needs listening and playback checks.
+- Seven Pip groups include the approved character reference and open production work. The map’s five inventory questions are historical. The owner approved [all five bindings](../README.md#five-approved-bindings-outside-the-57). M2-G04 still needs listening and playback checks.
 - The signed geometry run reproduced 13 sightlines at two sizes with zero violations, plus 52 still or moving HUD frames and 12 landing checks. GEOM/SK-V06 is a written restoration follow-up. It has no original image. The new ART/SK-V05 files are under `ART/`.
 
 ## Read the package
