@@ -157,10 +157,10 @@ export function animationTracks(g, data, skel, active, required) {
     tracks.push({ name: clip.name, duration, channels: targets.size, movingChannels, keys });
   }
   check(
-    required.length === 18 && required.every((n) => names.has(n)),
+    names.size === required.length && required.every((n) => names.has(n)),
     "clip",
     "animations",
-    "Expected every required Pip clip",
+    "Expected exactly the scheduled Pip clips",
   );
   return { tracks, usableClips: tracks.length };
 }

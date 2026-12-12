@@ -98,6 +98,17 @@ test("each rendered material needs the base atlas even when another material has
   assert.ok(result.findings.some((f) => f.code === "texture" && f.location === "glb/materials/1"));
 });
 
+test("rejects an extra clip that the engine would reject at load time", () => {
+  const sample = fixture({
+    edit: ({ json, animation }) => {
+      json.animations.push({ ...animation, name: "unscheduled" });
+    },
+  });
+  const result = check(sample);
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.code === "clip"));
+});
+
 test("an identity root track alongside actual deform animation is harmless", () => {
   const r = check(
     fixture({
