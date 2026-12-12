@@ -40,6 +40,9 @@ test("isolated signed renderer keeps fallback, contact, clips and ownership corr
     for (const c of p.cycles) {
       assert.equal(c.tracks.length, 18);
       assert.ok(c.tracks.every((m) => m.maxVertexDelta > 0 && m.rootError < 1e-6));
+      for (const track of c.tracks) {
+        assert.ok(Math.abs(track.stoppedSoleY - p.ground) < 1e-5, c.file + " / " + track.name);
+      }
       assert.ok(Math.abs(c.worldSoleY - p.ground) < 1e-5);
       assert.equal(c.restored, p.baseline.sha256);
       assert.notEqual(c.imported, p.baseline.sha256);

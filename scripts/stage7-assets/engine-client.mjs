@@ -94,7 +94,7 @@ function vertices(meshes) {
   }
   return points;
 }
-function animate(gltf, meshes, mixer) {
+function animate(gltf, meshes, mixer, ground) {
   const root = gltf.scene.getObjectByName("root");
   check(root && meshes.every((m) => m.isSkinnedMesh), "Missing rig or skin");
   return gltf.animations.map((clip) => {
@@ -116,12 +116,18 @@ function animate(gltf, meshes, mixer) {
       for (let j = 0; j < points.length; j++)
         maxVertexDelta = Math.max(maxVertexDelta, first[j].distanceTo(points[j]));
     }
-    action.stop();
     check(
       maxVertexDelta > 1e-6 && Number.isFinite(maxVertexDelta) && rootError < 1e-6,
       "Invalid or inert clip " + clip.name,
     );
-    return { name: clip.name, duration: clip.duration, maxVertexDelta, rootError };
+    // Interrupt a fresh playback. Many clips already end on their neutral pose.
+    action.reset().play();
+    mixer.setTime(clip.duration / 2);
+    action.stop();
+    gltf.scene.updateMatrixWorld(true);
+    const stoppedSoleY = new T.Box3().setFromPoints(vertices(meshes)).min.y;
+    check(Math.abs(stoppedSoleY - ground) < 1e-5, "Lost contact after stopping " + clip.name);
+    return { name: clip.name, duration: clip.duration, maxVertexDelta, rootError, stoppedSoleY };
   });
 }
 
@@ -257,7 +263,7 @@ export async function runPose({ files, required, solid, at, support, label }) {
         if (!reference) {
           phase = "animate";
           mixer = new T.AnimationMixer(gltf.scene);
-          stats.tracks = animate(gltf, meshes, mixer);
+          stats.tracks = animate(gltf, meshes, mixer, ground);
           const skin = [...skeletons][0];
           stats.form = skin.bones.some((b) => b.name === "root") ? "unweighted-joint" : "ancestor";
           stats.joints = skin.bones.length;
