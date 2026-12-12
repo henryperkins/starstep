@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Starstep • Meadow Rise</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      :root {
+        --pine: #184b42;
+        --ink: #263c40;
+        --gold: #cd9b45;
+        --rust: #ab422d;
+        --cream: #fffaf0;
+        --rule: #c4cbb7;
+      }
+      body {
+        color: var(--ink);
+        font:
+          18px/1.46 "Open Sans",
+          Arial,
+          sans-serif;
+        background: #d8d6c9;
+      }
+      section {
+        background: var(--cream);
+        max-width: 1360px;
+        margin: 24px auto;
+        padding: 34px 50px 28px;
+      }
+      header,
+      footer,
+      .micro,
+      figcaption,
+      button,
+      th {
+        font:
+          bold 13px/1.4 "Open Sans",
+          Arial,
+          sans-serif;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      header,
+      footer,
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--pine);
+        gap: 12px;
+      }
+      header {
+        padding-bottom: 13px;
+        border-bottom: 1px solid var(--rule);
+      }
+      header b {
+        font-size: 17px;
+        letter-spacing: 3px;
+        white-space: nowrap;
+      }
+      header b:before {
+        display: inline-block;
+        content: "";
+        background: var(--rust);
+        width: 23px;
+        height: 23px;
+        vertical-align: -5px;
+        margin-right: 12px;
+        clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 36%);
+      }
+      footer {
+        padding-top: 14px;
+        margin-top: 28px;
+        font-size: 12px;
+        border-top: 1px solid var(--rule);
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          bold 48px/1.07 "URW Bookman",
+          Georgia,
+          serif;
+        color: var(--pine);
+        letter-spacing: -1.3px;
+        margin: 24px 0 17px;
+      }
+      h1 {
+        font-size: 62px;
+      }
+      h3 {
+        font-size: 28px;
+        letter-spacing: -0.6px;
+        margin: 7px 0 10px;
+      }
+      em,
+      .micro,
+      figcaption span {
+        font-style: normal;
+        color: var(--rust);
+      }
+      figcaption {
+        margin-top: 10px;
+        font-size: 12px;
+        letter-spacing: 1px;
+      }
+      figure,
+      article {
+        min-width: 0;
+      }
+      img {
+        display: block;
+        width: 100%;
+      }
+      p {
+        max-width: 75ch;
+      }
+      p + .micro,
+      .note {
+        margin-top: 24px;
+      }
+      .note {
+        padding-top: 15px;
+        border-top: 1px solid var(--rule);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      .cover,
+      .grid,
+      .row,
+      .phones,
+      .samples,
+      .triptych,
+      .details {
+        display: grid;
+        align-items: start;
+        gap: 24px;
+      }
+      .cover {
+        grid-template-columns: 2.52fr 1fr;
+        gap: 32px;
+      }
+      .cover > figure {
+        border-bottom: 3px solid var(--gold);
+        padding-bottom: 13px;
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 21px 27px;
+      }
+      .grid img {
+        aspect-ratio: 16/9;
+        object-fit: cover;
+      }
+      .row {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 19px;
+        font-size: 16px;
+      }
+      .samples {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px 24px;
+      }
+      .samples figcaption {
+        margin: 0 0 7px;
+      }
+      .samples figcaption span {
+        font-size: 11px;
+      }
+      .samples figure {
+        border-top: 1px solid var(--rule);
+        padding-top: 8px;
+      }
+      .swatch {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        font-size: 15px;
+      }
+      .swatch img {
+        width: 94px;
+        height: 94px;
+        object-fit: cover;
+      }
+      .phones {
+        grid-template-columns: repeat(3, 1fr) 1.18fr;
+        gap: 23px;
+      }
+      .phones img {
+        height: 570px;
+        object-fit: contain;
+      }
+      .phones article {
+        font-size: 17px;
+      }
+      .phones figcaption {
+        justify-content: center;
+        letter-spacing: 0.8px;
+      }
+      .phones article div {
+        margin-top: 22px;
+      }
+      .triptych {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .crop {
+        height: 363px;
+        overflow: hidden;
+        position: relative;
+      }
+      .crop img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -40%);
+        width: 120%;
+      }
+      .details {
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 27px;
+        border-top: 1px solid var(--rule);
+        padding-top: 21px;
+        gap: 27px;
+        font-size: 17px;
+      }
+      .details h3 {
+        font-size: 24px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        margin-top: 26px;
+        border-top: 1px solid var(--rule);
+        padding-top: 21px;
+        font-size: 17px;
+      }
+      .stats article {
+        display: flex;
+        align-items: start;
+        gap: 17px;
+      }
+      .stats strong {
+        color: var(--pine);
+        font:
+          bold 39px/1.2 "URW Bookman",
+          Georgia,
+          serif;
+        white-space: nowrap;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 17px;
+      }
+      button {
+        border-radius: 22px;
+        letter-spacing: 0.5px;
+        font-size: 12px;
+        padding: 11px 15px;
+        color: var(--pine);
+        background: transparent;
+        border: 1px solid var(--rule);
+        cursor: pointer;
+      }
+      button[aria-pressed="true"],
+      button:hover {
+        background: var(--pine);
+        color: white;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .mono img {
+        filter: grayscale(1);
+      }
+      .field {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 26px;
+      }
+      .field img {
+        aspect-ratio: 844/390;
+        object-fit: contain;
+      }
+      .field article {
+        font-size: 17px;
+      }
+      .field h3 {
+        font-size: 26px;
+      }
+      @media screen and (max-width: 1140px) {
+        section {
+          margin: 12px auto;
+          padding: 22px;
+        }
+        .cover,
+        .field,
+        .phones {
+          grid-template-columns: 1fr;
+        }
+        .phones {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .phones article {
+          grid-column: 1/-1;
+        }
+        .phones img {
+          height: auto;
+        }
+        .samples {
+          gap: 14px;
+        }
+        .swatch {
+          display: block;
+        }
+        .swatch img {
+          height: 110px;
+          width: 100%;
+          margin-bottom: 10px;
+        }
+        .crop {
+          height: 27vw;
+        }
+        h1,
+        h2 {
+          font-size: clamp(30px, 5vw, 49px);
+        }
+      }
+      @media screen and (max-width: 720px) {
+        body {
+          font-size: 16px;
+        }
+        section {
+          padding: 20px 15px;
+        }
+        header b,
+        header span,
+        footer,
+        figcaption,
+        .micro {
+          font-size: 10px;
+          letter-spacing: 0.5px;
+        }
+        header span,
+        footer span:last-child {
+          text-align: right;
+        }
+        header b:before {
+          width: 17px;
+          height: 17px;
+          vertical-align: -4px;
+          margin-right: 5px;
+        }
+        .grid,
+        .row,
+        .stats,
+        .details {
+          grid-template-columns: 1fr;
+        }
+        .samples {
+          grid-template-columns: 1fr 1fr;
+        }
+        .samples > *:nth-child(1) {
+          order: 1;
+        }
+        .samples > *:nth-child(4) {
+          order: 2;
+        }
+        .samples > *:nth-child(7) {
+          order: 3;
+        }
+        .samples > *:nth-child(2) {
+          order: 4;
+        }
+        .samples > *:nth-child(5) {
+          order: 5;
+        }
+        .samples > *:nth-child(8) {
+          order: 6;
+        }
+        .samples > *:nth-child(3) {
+          order: 7;
+        }
+        .samples > *:nth-child(6) {
+          order: 8;
+        }
+        .samples > *:nth-child(9) {
+          order: 9;
+        }
+        .samples figcaption span {
+          display: none;
+        }
+        .swatch {
+          display: flex;
+          grid-column: 1/-1;
+        }
+        .swatch img {
+          width: 76px;
+          height: 76px;
+        }
+        .phones,
+        .triptych {
+          gap: 6px;
+        }
+        .phones figcaption,
+        .triptych figcaption {
+          font-size: 9px;
+          text-align: center;
+          display: block;
+        }
+        .phones figcaption span,
+        .triptych figcaption span {
+          display: block;
+        }
+        .stats article {
+          display: block;
+        }
+        button {
+          font-size: 11px;
+        }
+      }
+      @page {
+        size: 1360px 1020px;
+        margin: 0;
+      }
+      @media print {
+        body {
+          print-color-adjust: exact;
+        }
+        section {
+          position: relative;
+          height: 1020px;
+          margin: 0;
+          break-after: page;
+        }
+        section:last-of-type {
+          break-after: auto;
+        }
+        footer {
+          position: absolute;
+          left: 50px;
+          right: 50px;
+          bottom: 28px;
+        }
+        nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <header><b>Starstep</b><span>Meadow Rise &nbsp; / &nbsp; Environment study</span></header>
+      <h1>Meadow Rise <em>at ground level</em></h1>
+      <div class="cover">
+        <figure>
+          <img
+            id="lead"
+            data-photo="entry"
+            alt="Pip faces the first terrace across the meadow. The critter stands to the right of the coins."
+          />
+          <figcaption>
+            ART-MR-V01 &nbsp; / &nbsp; Entry<span id="view-label">Toon · tick 305</span>
+          </figcaption>
+          <nav aria-label="Entry view">
+            <button data-view="entry">Toon</button><button data-view="matte">Matte</button
+            ><button data-view="hud">With HUD</button><button data-view="fixed">Fixed pose</button
+            ><button data-view="paint">Rim trial</button><button data-view="gray">Grayscale</button>
+          </nav>
+        </figure>
+        <article>
+          <div class="micro">01 &nbsp; / &nbsp; Accepted character</div>
+          <h3>Pip on the trail</h3>
+          <p>
+            The ribbed cap, short scarf and four tail bands use the accepted ART-01 model. Look for
+            the pale cuffs against the grass.
+          </p>
+          <div class="micro">02 &nbsp; / &nbsp; Reading the route</div>
+          <h3>Follow the coins</h3>
+          <p>
+            The first step runs across the image. A thin green lip separates its safe top from the
+            darker soil. The gold ring near Pip marks the red-coin reward. The crest on the skyline
+            is the summit.
+          </p>
+          <p class="note">
+            This frame follows the recorded path through Skykeep, then holds still for half a second
+            after touchdown. The camera follows the game’s normal settling motion.
+          </p>
+        </article>
+      </div>
+      <div class="stats">
+        <article>
+          <strong>52°</strong>
+          <p>
+            Vertical field of view with the original 0.32 rad rest pitch. No camera or patrol
+            change.
+          </p>
+        </article>
+        <article>
+          <strong>20</strong>
+          <p>
+            Grass and timber solids checked against the ordered Meadow bounds. The sand shelf keeps
+            its game mesh.
+          </p>
+        </article>
+      </div>
+      <footer>
+        <span>Toon retained &nbsp; / &nbsp; Provisional frame</span
+        ><span>01 &nbsp; / &nbsp; 06</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>ART-02 &nbsp; / &nbsp; Painted surfaces</span></header>
+      <h2>Grass, timber <em>and limestone</em></h2>
+      <div class="samples">
+        <figure>
+          <figcaption>First terrace <span>Previous</span></figcaption>
+          <img data-photo="grass0" alt="Earlier grass" />
+        </figure>
+        <figure>
+          <figcaption>Timber deck <span>Previous</span></figcaption>
+          <img data-photo="wood0" alt="Earlier plank surface" />
+        </figure>
+        <figure>
+          <figcaption>Meadow sign <span>Previous</span></figcaption>
+          <img data-photo="stone0" alt="Earlier arch" />
+        </figure>
+        <figure>
+          <figcaption>Grass <span>Revised</span></figcaption>
+          <img data-photo="grass" alt="Softer meadow with wide patches" />
+        </figure>
+        <figure>
+          <figcaption>Timber <span>Revised</span></figcaption>
+          <img data-photo="wood" alt="Honey planks with recessed pins" />
+        </figure>
+        <figure>
+          <figcaption>Limestone <span>Revised</span></figcaption>
+          <img data-photo="stone" alt="Limestone surrounding the sealed leaf sign" />
+        </figure>
+        <div class="swatch">
+          <img data-photo="tileMeadow" alt="Painted turf" />
+          <p>
+            Broader washes and irregular tuft spacing break up the repeated pattern. The edges stay
+            level.
+          </p>
+        </div>
+        <div class="swatch">
+          <img data-photo="tileTimber" alt="Painted wood" />
+          <p>
+            Grain bends around the knots. A light cut edge and darker end grain separate the four
+            flush boards.
+          </p>
+        </div>
+        <div class="swatch">
+          <img data-photo="tileLimestone" alt="Painted stone" />
+          <p>
+            Warm flecks and small chisel marks pick up the bevels. The leaf tablet stays solid
+            against the wall.
+          </p>
+        </div>
+      </div>
+      <nav><button data-gray>Check values in grayscale</button></nav>
+      <p class="note">
+        Both rows use the same camera, light, approved Pip and toon shading. The deck is M07. Only
+        the Meadow destination at G1 receives the stone study.
+      </p>
+      <footer><span>512 × 512 sRGB paint maps</span><span>02 &nbsp; / &nbsp; 06</span></footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>ART-MR-V01 &nbsp; / &nbsp; Portrait framing</span></header>
+      <h2>Where the <em>first critter</em> goes</h2>
+      <nav aria-label="Portrait comparisons" style="margin-bottom: 18px">
+        <button data-strip="patrol" aria-pressed="true">Patrol and HUD</button>
+        <button data-strip="arrival" aria-pressed="false">First second after touchdown</button>
+      </nav>
+      <div class="phones">
+        <figure>
+          <img data-photo="fixture" alt="The frozen fixture cuts off the critter" />
+          <figcaption>Fixed pose <span>Clipped</span></figcaption>
+        </figure>
+        <figure>
+          <img
+            data-photo="touch"
+            alt="The real entry shows the entire critter with HUD and controls"
+          />
+          <figcaption>Tick 305 <span>In view</span></figcaption>
+        </figure>
+        <figure>
+          <img data-photo="later" alt="The enemy patrol moves to the right beyond the picture" />
+          <figcaption>Tick 365 <span>Moving out</span></figcaption>
+        </figure>
+        <article>
+          <div class="micro">Previous capture</div>
+          <h3>The patrol at rest</h3>
+          <p>
+            The fixed pose places the enemy near the right border before the simulation advances.
+            That is why the earlier still crops it.
+          </p>
+          <div class="micro">Input replay</div>
+          <h3>Through the gate</h3>
+          <p>
+            Pip touches down on tick 275. At tick 305 the first critter fits inside the image, clear
+            of the touch buttons.
+          </p>
+          <div class="micro">Stand still</div>
+          <h3>Leaving the frame</h3>
+          <p id="patrol"></p>
+        </article>
+      </div>
+      <p class="note">
+        Use the played arrival to judge portrait framing. The brief Meadow Rise banner overlaps part
+        of the upper coin trail. The first landing and summit crest remain visible. A different
+        arrival time can put the critter elsewhere on its patrol.
+      </p>
+      <footer>
+        <span>390 × 844 &nbsp; / &nbsp; Emulated touch display</span
+        ><span>03 &nbsp; / &nbsp; 06</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>ART-MR-V01 &nbsp; / &nbsp; First pickup</span></header>
+      <h2>Separating the <em>coin and post</em></h2>
+      <div class="triptych">
+        <figure>
+          <div class="crop">
+            <img data-photo="coinBase" alt="The coin and marker cap overlap" />
+          </div>
+          <figcaption>01 &nbsp; Current <span>0.96 high</span></figcaption>
+        </figure>
+        <figure>
+          <div class="crop">
+            <img data-photo="post" alt="The shortened decorative post clears the coin" />
+          </div>
+          <figcaption>02 &nbsp; Lower post <span>0.58 high</span></figcaption>
+        </figure>
+        <figure>
+          <div class="crop">
+            <img data-photo="rim" alt="An inset mark and rim distinguish coins from the ring" />
+          </div>
+          <figcaption>03 &nbsp; Painted rim <span>Trial only</span></figcaption>
+        </figure>
+      </div>
+      <div class="details">
+        <article>
+          <h3>What blocks the coin</h3>
+          <p>
+            The cap on the red altar covers the bottom of the nearest coin. Pip’s pom also meets the
+            coin at this angle. The gold ring above belongs to a separate reward.
+          </p>
+        </article>
+        <article>
+          <h3>Keep the anchor</h3>
+          <p>
+            Lowering the decorative post clears the bottom of the coin. The added rim helps separate
+            it from the reward ring. Neither treatment moves a pickup or changes its collection
+            radius.
+          </p>
+        </article>
+        <article>
+          <h3>Test the rim in motion</h3>
+          <p>
+            The rim gives the clearest outline. The pom can still touch the coin in projection. On a
+            forward run, the first two coins register on ticks 319 and 347.
+          </p>
+        </article>
+      </div>
+      <div class="stats">
+        <article>
+          <strong>29 px</strong>
+          <p>
+            This gap separates the first coin and the pom at touchdown. The camera is still
+            descending.
+          </p>
+        </article>
+        <article>
+          <strong>8 px</strong>
+          <p>
+            Vertical overlap between the coin and Pip’s projected bounds half a second later, on the
+            390 px portrait display.
+          </p>
+        </article>
+      </div>
+      <nav><button data-gray>Check values in grayscale</button></nav>
+      <footer>
+        <span>Matched detail views &nbsp; / &nbsp; Same tick, same camera</span
+        ><span>04 &nbsp; / &nbsp; 06</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>ART-MR-V08 &nbsp; / &nbsp; Timber Trail</span></header>
+      <h2>Crossing the <em>two-unit gap</em></h2>
+      <div class="grid">
+        <figure>
+          <img data-photo="approach" alt="Pip first lands on MP03" />
+          <figcaption>01 &nbsp; Approach · MP03 <span>566</span></figcaption>
+        </figure>
+        <figure>
+          <img data-photo="launch" alt="Pip begins the long jump from the near deck" />
+          <figcaption>02 &nbsp; Last grounded step <span>585</span></figcaption>
+        </figure>
+        <figure>
+          <img data-photo="air" alt="Pip above the two-unit gap" />
+          <figcaption>03 &nbsp; Airborne <span>596</span></figcaption>
+        </figure>
+        <figure>
+          <img data-photo="contact" alt="Pip reaches the marked landing" />
+          <figcaption>04 &nbsp; First contact · MP04 <span>604</span></figcaption>
+        </figure>
+      </div>
+      <footer>
+        <span>Input replay &nbsp; / &nbsp; 60 ticks per second</span
+        ><span>05 &nbsp; / &nbsp; 06</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>ART-MR-V08 &nbsp; / &nbsp; Recovery and controls</span></header>
+      <h2>Room to <em>stop or miss</em></h2>
+      <div class="field">
+        <figure>
+          <img data-photo="landingHud" alt="Landscape controls over the qualified landing" />
+          <figcaption>Landing with touch controls <span>844 × 390</span></figcaption>
+        </figure>
+        <article>
+          <div class="micro">Long jump &nbsp; / &nbsp; Crest saved</div>
+          <h3>A clean stop</h3>
+          <p>
+            Pip lands at Z = 7.15 and earns Timber Trail on tick 606. After Continue, releasing
+            movement brings him to rest at Z = 5.05. The collision box still has 1.83 units to the
+            far edge.
+          </p>
+          <p class="note">
+            The launch stripe remains 0.06 units beyond the supported edge at its center. It adds no
+            footing. Watch whether players mistake it for extra room to jump.
+          </p>
+        </article>
+      </div>
+      <div class="details">
+        <figure>
+          <img data-photo="brake" alt="Pip stopped on the long deck" />
+          <figcaption>Rest on MP04 <span>629</span></figcaption>
+        </figure>
+        <figure>
+          <img data-photo="miss" alt="Short jump descending into the opening" />
+          <figcaption>Short jump <span>609</span></figcaption>
+        </figure>
+        <figure>
+          <img data-photo="catch" alt="Grass under the missed jump" />
+          <figcaption>Grass catch · MP00 <span>621</span></figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        A tap of Jump without the long-jump input drops Pip onto grass without awarding the crest.
+        The static character shows contact and framing. Physical controls, device costs, the Stage 6
+        freeze and D8 acceptance remain open.
+      </p>
+      <footer>
+        <span>Software WebGL &nbsp; / &nbsp; For review</span><span>06 &nbsp; / &nbsp; 06</span>
+      </footer>
+    </section>
+    <script>
+      const { images, patrol } = /* payload */ {};
+      for (const img of document.querySelectorAll("img[data-photo]"))
+        img.src = images[img.dataset.photo];
+      document.getElementById("patrol").textContent =
+        "The critter first crosses the edge at tick " +
+        patrol.firstCrop +
+        " and fits again at tick " +
+        patrol.firstReturn +
+        ". Following it with the camera would shift attention away from the landing.";
+      const modes = {
+        entry: "Toon",
+        matte: "Matte",
+        gray: "Grayscale",
+        hud: "With HUD",
+        fixed: "Fixed pose",
+        paint: "Rim trial",
+      };
+      const views = document.querySelectorAll("button[data-view]");
+      function select(mode) {
+        const lead = document.getElementById("lead");
+        lead.src = images[mode === "gray" ? "entry" : mode];
+        lead.style.filter = mode === "gray" ? "grayscale(1)" : "none";
+        document.getElementById("view-label").textContent =
+          modes[mode] + (mode === "fixed" ? " · rest camera" : " · tick 305");
+        views.forEach((b) => b.setAttribute("aria-pressed", String(mode === b.dataset.view)));
+      }
+      for (const b of views) b.onclick = () => select(b.dataset.view);
+      select("entry");
+      const strips = document.querySelectorAll("[data-strip]");
+      const clips = [...document.querySelectorAll(".phones figure")].map((fig, i) => {
+        const img = fig.querySelector("img"),
+          label = fig.querySelector("figcaption");
+        const original = [
+          img.dataset.photo,
+          img.alt,
+          label.firstChild.textContent,
+          label.querySelector("span").textContent,
+        ];
+        const arrival = [
+          [
+            "touchdown",
+            "The first coin sits above the pom as Pip touches down",
+            "Tick 275 ",
+            "Touchdown",
+          ],
+          [
+            "coinBase",
+            "The first critter clears the ring as the coin touches the pom",
+            "Tick 305 ",
+            "Half second",
+          ],
+          [
+            "settled",
+            "After a second the critter approaches the right border",
+            "Tick 335 ",
+            "One second",
+          ],
+        ][i];
+        return { img, label, patrol: original, arrival };
+      });
+      for (const button of strips)
+        button.onclick = () => {
+          for (const clip of clips) {
+            const [key, alt, time, detail] = clip[button.dataset.strip];
+            clip.img.src = images[key];
+            clip.img.alt = alt;
+            clip.label.firstChild.textContent = time;
+            clip.label.querySelector("span").textContent = detail;
+          }
+          strips.forEach((el) => el.setAttribute("aria-pressed", String(el === button)));
+        };
+      for (const b of document.querySelectorAll("button[data-gray]")) {
+        b.setAttribute("aria-pressed", "false");
+        b.onclick = () => {
+          const active = b.closest("section").classList.toggle("mono");
+          b.setAttribute("aria-pressed", String(active));
+          b.textContent = active ? "Show color" : "Check values in grayscale";
+        };
+      }
+    </script>
+  </body>
+</html>

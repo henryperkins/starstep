@@ -1,0 +1,4833 @@
+{
+  "head": "7e0440cf85cf88cc1172bd267b23254614b42932",
+  "hashes": {
+    "../pip-craft/pip-craft.glb": "86d08a71090f9425b5207c2b23a6b5cb1c59f65d79d6a19a2d6eccb99888fc81",
+    "field.mjs": "b666234c2bbac9272e1b905c00cefe1f285a980e6870f3ba4c3b311ae8221181",
+    "landscape.mjs": "16e5c32972df5a8c52ae2ba4f443914a79d90e1b297600b57437ea1704ea2a63",
+    "atlas.mjs": "1479a40ace98cff7f731e08ba6fef1d592d1d711fbfb44b384d0d6961ef62d7b",
+    "carvings.mjs": "aeaf36ccfeeb7f118751f1e17bb82fdb8810eaf2b64fab5f5e7687a310f649e6",
+    "../meadow-pass/materials.mjs": "1b30aa7063309ec169bcefc71bd68dd947073772659ce45f4bf385eaefedd528",
+    "../meadow-pass/trails.mjs": "1ba675f9f0456c3ad7481dc042d6a802487cc39757de984f14a97b0c3b489b90",
+    "capture.mjs": "571e4bd29e79d719ba33fb815ab7bd3555613fb886c758a5afd1a211525462f8",
+    "studio.mjs": "5cdf624341a0466e76360062533259dd5668ef3ffd0a16ef6e196b8e249a0ec7",
+    "../field-study/forms.mjs": "783f3ac5825ba613fa8a47409bc66ef3a2cee885244f51f1cbd30bf1a65653fc",
+    "../field-study/paint.mjs": "de0db4c865689775452ceb0336a1db60dd8c87a77dc417efa88a1d57df1a6aec",
+    "../../../../package-lock.json": "e67b2d621f2aaba0a753e053af2ae60dd614faaaa6031a9a838ab950e24895c0",
+    "../../../../src/components/game-overlay.tsx": "dab465d72bf80c28f67a7ed30ce2225f1dc57762421724eab8b64b0b06c2cbcd",
+    "../../../../src/styles.css": "71937759de0d3c9cb52388c5f1294413d18892b4b6a6154aa3f79d0a59ca9ca5",
+    "../../../../src/game/render.ts": "a174f8bf9142a27b17ff5ea0868c2dead76fbd57684289ff23556cef31676df7",
+    "../../../../src/game/view-clip.ts": "269498f829770c7c0108ff0f434de5dd320d039a486511d699323d25c39c1f66",
+    "../../../../src/game/sim.ts": "fc0082955114bf0467bf7dc083a579a1e103f6527d53036f2bf2e121953806f8",
+    "../../../../src/game/course-rules.ts": "32c77b6d5f7fddabeb90e8d3d5e2802a8fe6c5f581dc1c9a11fe5fbe02a488c4",
+    "../../../../src/game/levels.ts": "a8da2e3e40a85d40aae3c84031d09ef6b2545413ef2fde73e048a48e908bfd1f",
+    "../../../../src/game/diagnostics.ts": "0780ba23645499e20107e9344bbd9db789efbf84589ca21f778a3fe0c0a5efac",
+    "../../../../src/game/m2-routes.ts": "39f579b042a5f25d6a829f29195331c47e531d38683f1cb1b0bcaabf95a2cad0"
+  },
+  "outputs": {
+    "Orchard.glb": "b5c3266aa756c3dc834843aa9618caf1ba032c741a9f38f26757e757379e45e5",
+    "MossCritter.glb": "66d34403c6aa3c094f17d09276d942536d43b2ff86842b097358ee7ae2c0b598",
+    "Moss-paint.png": "f8173e0edbae60bf539b99b7c78611c06a6be9d2fe09002d723bea7340c1f33f",
+    "ART-MR-V01-moss-0.png": "3073d8f60b44f80fa66bc4e041138c7938534437ac4d4445d588b457fddb8e0d",
+    "ART-MR-V01-prior-0.png": "2414012d52245f99450d42c132cbcb99e10f5e3f554c6113c647a38f9adea773",
+    "ART-MR-V01-moss-15.png": "0272f2f9b4de4fd54099002b400af83be91a7aa9159fba7c9663da7b906fee47",
+    "ART-MR-V01-prior-15.png": "c78917249ee9465a00f8412984bec03b99453f0b796473d4f6a5e107a85519e3",
+    "ART-MR-V01-moss-30.png": "986708990b509b65de09216f12290c96cde1589d18d4040b15ed722ad6c50b31",
+    "ART-MR-V01-prior-30.png": "1e8df6d74287a768eba09904800a250ee767a6b53f97c185ebda5437c18c4711",
+    "ART-MR-V01-moss-45.png": "a75f9597d584bd582adadc4f3183680e716c1c4c6dccd838c069cf0477a61947",
+    "ART-MR-V01-prior-45.png": "55ec64b6be0bc85182bd4999f1150ef2199597befa9fc7b8bfb09b46f9571be2",
+    "ART-MR-V01-moss-60.png": "b1716068265333f496f89db442f24b98ccda82bdaa76ba47efd42060afd2dc13",
+    "ART-MR-V01-prior-60.png": "7543f395b3c816a548c54cc0c82f54803b0fc2542485ffe0cf83c83b4ea7b963",
+    "ART-MR-V01-moss-75.png": "328377ccb6aa31eddeb1d5eb5d45d288bd79e14150a4fe67037f43f364cc96b2",
+    "ART-MR-V01-prior-75.png": "179d29c334a8a8a3d6f0d9dc59d73d4e8ad4689a3a57d5fba00f09b2cda8b19f",
+    "ART-MR-V01-moss-90.png": "eeb62fdf3a7a984c11a3993ea7495946e82ec4fc719ebf6f3703412f79f82ccb",
+    "ART-MR-V01-prior-90.png": "273c1d58995dc42fa1ee89a4a7f516fd3224a928915233badcf745b9a117907d",
+    "ART-MR-V01-moss-105.png": "010a9630761d3ab944386fa339ddd79a4ec263a75e1376d53413b1d26d7ef462",
+    "ART-MR-V01-prior-105.png": "104464750d3e12a12f700d06c632f434e2f0e3f99a432bcbdac5af76d5835404",
+    "ART-MR-V01-moss-120.png": "4464c913076a16bb4d18b87cfb645cbc126982b3ce704393eea230d10bcf0a8d",
+    "ART-MR-V01-prior-120.png": "673d1ba27a75fab29393f2145f30b689da488463ddcc8993fade7f7f3cd281b9",
+    "ART-MR-V01-moss-135.png": "2e603821d83064a52ae3bc0bc572ed1295881fb04ae367bc3520bfbd55930b4e",
+    "ART-MR-V01-prior-135.png": "58ae6c973b3bee61f0e919b82c5c57c31458e420d0edf87910f3924324fa45fc",
+    "ART-MR-V01-moss-150.png": "aa8618d4b379966ac834ad6d0d00eb3dde6871472000d52ad13c8d37a7ae951b",
+    "ART-MR-V01-prior-150.png": "3cb60cb6a563dfcef80ecbf5d62c611ec5fc46b7b97b6c6dbd6ce271d76f30e3",
+    "ART-MR-V01-moss-165.png": "2b3243b3b469f2506d5d1e8e8390ac33a811b587453e38c155b8850ba757d092",
+    "ART-MR-V01-prior-165.png": "447d728fffe4cc4fb8ae038a3f36ee384f0dee767239167cfa882e0c993a2b08",
+    "ART-MR-V01-moss-180.png": "cd7e44a4ecae906c9627c8e31c55612bb9425e81c6e9ef56dd77586ce3e1d8c1",
+    "ART-MR-V01-prior-180.png": "774730bc47bf8b0cbeb34cf4c26f8d77869aadc05cd0f5bb877f13a46f7c0985",
+    "ART-MR-V01-moss-195.png": "d5025bda0d81bcd567b4caf63865f66bf08dce377702156d2ef118c7e6382bb8",
+    "ART-MR-V01-prior-195.png": "315518e4b99b3ce76c2fe7ef6e0fd02e38fd54297672f13693bf75703f8a3750",
+    "ART-MR-V01-moss-210.png": "6966c1142b0ac1a80453e86bdb3e433cf02c4e88239f1f1ae033f425a82867e9",
+    "ART-MR-V01-prior-210.png": "1b833a7f53aef3d45f092dff9caf2c49718bd08b245eb88a286fee6abb0c0f40",
+    "ART-MR-V01-moss-225.png": "8e4e54cf250056850342cf1145a2e785e29c9637aba60eebbc30194d6ad3a46e",
+    "ART-MR-V01-prior-225.png": "e9bbfcf72c49a327c9dae9b5185bdbfbef5aa9747fbc27279f272ec57f8475af",
+    "ART-MR-V01-moss-240.png": "7515da414bb144140962ac8e3295f062e86fdd18d4df7e6b7c95ffcf6adedc4c",
+    "ART-MR-V01-prior-240.png": "ada3ef441e630b99af9cf1255a5a670c4ce3c850b80cd1669a25eb306e36df0a",
+    "ART-MR-V01-moss-255.png": "695a263026f640dfd33498f6e73e2ef8777f7273c5eefa6876701eb5fc080f1f",
+    "ART-MR-V01-prior-255.png": "83febbde072abb01a040e7085c201166fa26887a67abfc7a1e3572f72439e700",
+    "ART-MR-V01-moss-270.png": "10ba8381f18126359cb6d6ef919acd9a288f50b5363e815f110226658139ca54",
+    "ART-MR-V01-prior-270.png": "dfac013e640519aaaee1640916e1e90bdff3f87787187ce2b14184c4a805bafc",
+    "ART-MR-V01-moss-285.png": "4ab78d499599bc4ece8dd4e3366bb1acae1d49de121a98cbf2cece218adb53be",
+    "ART-MR-V01-prior-285.png": "7195f992c43d1c0bbb435095af09589f2eccd2d7e8ec142e46f8c550a2b3ee8b",
+    "ART-MR-V01-moss-300.png": "84d7a210d8bfcd5f602e403e3670f5259af3aae82d718eba9abf6867b8540dfa",
+    "ART-MR-V01-prior-300.png": "24d3cf831015ee091ca008718f2276b70e1c99f9996a5325b1ba4a62a2b31516",
+    "ART-MR-V01-moss-315.png": "7599818ffd450491336f951f4ea9a378fc9ab8900d99ec25a24ca132304a427e",
+    "ART-MR-V01-prior-315.png": "0310a2b9efa583105a402795a3fe3d7538df2e1bec41ccb0f0b1ab7337c50e29",
+    "ART-MR-V01-moss-330.png": "a725ec3aab01f1409193bd4d689c381075732a733b16d8a56e87f633487bab7a",
+    "ART-MR-V01-prior-330.png": "24c000b1d3430ad4f00538a1301c519a38503fa9ee4efe31b5f7f96c2eadf321",
+    "ART-MR-V01-moss-345.png": "6ba7b53611f58b1011dd58842b2a66658a2fc89bdf1902fd9f53b8d9f0041b63",
+    "ART-MR-V01-prior-345.png": "ec8b2619ab7e03db4c7f98d59f5e6780a69cbd5c7d59d0ece920585de2d5cc31",
+    "ART-MR-V04-orchard.png": "05945bbce56a60870426ee2109da87607220605bbd005dfcb5fd1e45f5669c8f",
+    "ART-MR-V01-scale.png": "1c7a237973517a9c77ad99bab154c734ff1e3f313814d731d08b0cde63c9aa6d",
+    "paint-sod.png": "409ff58f9034d95318876ae0a3fa7d49d869dfbf3d010f8b18502d470e840ff1",
+    "paint-bank.png": "de2cff41a4e028cbc811d12fd4c78459b1d86962635073ee06ffd753fdbadca2",
+    "paint-horizon.png": "5386d8d7ac6f6303536e478c608c4a036c71b48d0ed5b5a1b1157e5821f721f9",
+    "ART-MR-V01-rest-desktop-before.png": "428e8e73e9f2e4660a38347e18b4d5e6aa0ad96eb1306bf81efec3d25262fbd0",
+    "ART-MR-V01-rest-desktop-study.png": "9c212ac50a20e665ee1ff6b1b37194c818b334aadb1bd78af35c300b76eb41b2",
+    "study-portrait-front.png": "b9108768ae3c95eaa0de5020b95bc0186e3b09b2decf94c618015cc9ae4c7cde",
+    "study-portrait-profile.png": "cd346505d9f4ac3fd0ded307e50cd8be99ac6c32a22ff3032d4fc50a4248ee68",
+    "study-portrait-wide.png": "221bc49f7c0f64bbadff790f0b0c07e6fd731886b77bb8476161088b75b2d535",
+    "ART-MR-V01-trail-desktop-before.png": "5cc3bf04fe158ba1db29139470d139a294e635be19664fea39a9b0275fdebe2b",
+    "ART-MR-V01-trail-desktop-study.png": "399fddcff592e3232c3f34850f9dedf3f3746f1bd0958e1f02fa768653a41f41",
+    "ART-MR-V02-edge-desktop-before.png": "6d9e4fd7d2d3072e108a895e7ed396ae776793c7c696dffe87d6d23257a7a887",
+    "ART-MR-V02-edge-desktop-study.png": "16bf51b742ddd69a5a2ddace537d0180b24252c4556d006d24ff9d2560331641",
+    "ART-MR-V04-hedge-desktop-before.png": "3840c7c4abaf7c750dc6705a0b5929645afe868e13f7cfeb27cebd0f0d27170b",
+    "ART-MR-V04-hedge-desktop-all.png": "9863de72dcb8bfff91867492dcc294627cdf8e15eba8af2bc67c661f8610d87f",
+    "ART-MR-V04-hedge-desktop-study.png": "0f4b70d32357b9cf7d2f329d7839adc709bb13c2f0241e7543a2e849135818db",
+    "ART-MR-V04-return-desktop-before.png": "f3cb5c5d7863c2fb2a41e1b665805bbf0810c2d3cc0e70b556a12db4db2812c8",
+    "ART-MR-V04-return-desktop-all.png": "2f6347d59b9b3aca71e4ee2138b99fd48bf9a6e5445a48f09389d73d26b065a8",
+    "ART-MR-V04-return-desktop-study.png": "e4baaeefc191126d348cc28143f459114dac3ce8f3851dbaabf21e12233826a9",
+    "ART-MR-V01-entry-desktop-before.png": "1c64a929dade2f121db884d7dbdb3fdd0cd60437eb12d14726f6222e9984d40e",
+    "ART-MR-V01-entry-desktop-study.png": "51c6a6cb98b64b98f88ae3abbf3a172b5d33094fccc75703d78e18c889afc88e",
+    "ART-MR-V08-585-desktop-study.png": "8bcfada849161fe73b7d79c6b173d1dcb0f9caff2dd2d364b016cfb9c01f408b",
+    "ART-MR-V08-604-desktop-study.png": "6524ba4779a9905c252b2e9a4760f28344fd378ff1cf7e01c6db240961709ee7",
+    "ART-PIP-V05-stomp-339-desktop-study.png": "b822d1f77b76b27babf40d73daf99fd49227583bb80984a7ad8c8fe352c34520",
+    "ART-PIP-V05-stomp-368-desktop-study.png": "325156c648eb9c0df14422dd8d34534e4b9f48097787ef1c6d46c31c723cbc6d",
+    "ART-PIP-V05-stomp-375-desktop-study.png": "d3d8922accb88f3939ece172f89725c847b0d6366937e221a4c9449666754f4a",
+    "ART-PIP-V05-stomp-381-desktop-study.png": "61bd4e0db3bee60897a4b81b03b0fb574b06efb25c0af9591ce59ea3d624c483",
+    "ART-PIP-V05-stomp-423-desktop-study.png": "cf0d1515925960e7bc57439a418f8240142f92c01019280cfb94ff5e118a19d8",
+    "ART-PIP-V05-hurt-372-desktop-study.png": "c2754f680ca02c78c0988440648192dc00d5f18db014dd740772bd5916a4df01",
+    "ART-PIP-V05-hurt-387-desktop-study.png": "f9e0feb8a05a1db4859dd4af70788915609a9c37a3e63da5fe786ef60d467d98",
+    "ART-PIP-V05-hurt-398-desktop-study.png": "2d555eb2e4037ff86de4d358bc9a47f4c418d0899d3a4c76e07fbe98d107d4ca",
+    "ART-MR-V01-entry-desktop-study-HUD.png": "600343684b0f1b54d91bfae5bcae072e6cbaa296000aa64115a34a79eb71812f",
+    "ART-MR-V08-604-desktop-study-HUD.png": "89a5d2b61e2bd5babe1dcc69d08cfc463a804c31acfa7dfcddfdfdd8526e6c5d",
+    "ART-PIP-V05-stomp-375-desktop-study-HUD.png": "52261efaa4b03d89b4707dce838a9deb74a6cef6465a2c547d1769cb9cf6f858",
+    "ART-PIP-V05-hurt-372-desktop-study-HUD.png": "896f18e6cc1a15d2000ec627478471374d2536d0fbfbf8fd5963bb817093154e",
+    "ART-MR-V01-t275-portrait-study.png": "e714631553661f3fc110076e639c1751b4a4ac27f8897030e1abbe20037380dd",
+    "ART-MR-V01-entry-portrait-before.png": "86327fb208f5f0ed4b8ccd540b5a19931b171764281eaf054cfc748b9ee3e6ff",
+    "ART-MR-V01-entry-portrait-study.png": "eab84de1ea234dbff67c9aa49d8e2b95bbd2a0afa6dad6471889c5bbb6b28b79",
+    "ART-MR-V01-t365-portrait-study.png": "7fa78e312396b2b1479d64fa7fb6e1ff599558f0f85ea6631f1427c2130d7533",
+    "ART-MR-V08-585-portrait-study.png": "6f4d33699e1feeb193e44fc5f6f73aca8893c69cf1900093b348effcaceb156f",
+    "ART-MR-V08-604-portrait-study.png": "956a1b185fc944109d739763a30bce5e35aa5407132ecdd06d87a7ae6aa300d4",
+    "ART-MR-V01-entry-portrait-study-HUD.png": "5563a40b37b3d5e6904f685cea5e112310ab0f6e660fc88f4822f90dbb338d32",
+    "ART-MR-V08-604-portrait-study-HUD.png": "21f47e53600d8e820961a6608669c953a175bbe8f7c94ace2c7c03016290f42f",
+    "ART-MR-V01-entry-landscape-before.png": "d7b3b31c71e7944398c23fa479f47c7c546a36ed99e4e0081516af5fdef30059",
+    "ART-MR-V01-entry-landscape-study.png": "962ee17da685c5bbbba7a08c62e6ce7c19853838dfa458bf92014b3400055e81",
+    "ART-MR-V08-585-landscape-study.png": "8d112774337febd6eb558daef29c7a23fa42c916fc712fc39d5b45dc3af62095",
+    "ART-MR-V08-604-landscape-study.png": "a06a6f3ad108d127e6190158c3c9f7771dbf650461f30329d20cba0fd970a4d3",
+    "ART-MR-V01-entry-landscape-study-HUD.png": "252da08b6158592e0e92e9aac294de09331ce3fea7b9881afd55ac243bc536b0",
+    "ART-MR-V08-604-landscape-study-HUD.png": "71a1c170dfa77755ba368a100924ebab0a6222675d73e6359acc0e932ff87dc1",
+    "ART-PIP-V05-stomp-279.jpg": "731b5088c506cd42854ba426e093a63b68e12c6777fe7a2027fbb00f3023a15e",
+    "ART-PIP-V05-stomp-282.jpg": "7c81ca4ca321d6c3da4fd759ded4fd63c51dbb74a9f84b505a6a60a055590157",
+    "ART-PIP-V05-stomp-285.jpg": "c212ccedff9373155156ae38e9873fa3b98aed07310fe9239582c9dd9ac22464",
+    "ART-PIP-V05-stomp-288.jpg": "351b0a43832fed0403e7aa86ca61e4dc16bc46de225fb882cf1716d0fad82e1f",
+    "ART-PIP-V05-stomp-291.jpg": "6744efffc1b5944cdb7e468b75a313e3bcc6a3aa2b35c2768ceb0f33d44d123c",
+    "ART-PIP-V05-stomp-294.jpg": "276fae4843e347e8c7420c11065afbf32a0798e3d1264ca4b948580745fef60c",
+    "ART-PIP-V05-stomp-297.jpg": "56a3c5bdc52b0ae9f2843a6b96c4acf59c099a29c5cfaa2ebb90a916f886b480",
+    "ART-PIP-V05-stomp-300.jpg": "fee9978b205f2689efafa652420eff64dbc2042b818815cdbc4455eb59c38075",
+    "ART-PIP-V05-stomp-303.jpg": "fc60be49fb9f9537657df4987dafc37a90275517b56738480d9142e415d12541",
+    "ART-PIP-V05-stomp-306.jpg": "fec08d166536c66b5271a941d382910aa5cd410fe05de384004818ddb72aaf2a",
+    "ART-PIP-V05-stomp-309.jpg": "ce94ff5bc209b8c6c5a27be4e8bf6a49447dc6c8c51ef104890548c46d6731a3",
+    "ART-PIP-V05-stomp-312.jpg": "a8cb906e3a42fc7b7a0950790da435efa83dab3a2d1373a4bb5e68c2344c90c5",
+    "ART-PIP-V05-stomp-315.jpg": "5684a25ca8399257be524ca65e0f37d12985f1a968e7c1d2489f93913eb25170",
+    "ART-PIP-V05-stomp-318.jpg": "b8d37a84f956adc93256a35eb0665e8783b07f9e1e296be70d24b9f0a34a302a",
+    "ART-PIP-V05-stomp-321.jpg": "e655c41dccc16ca791150d92e7fa2b24f7b7cd3d136c3ab68ef8c2c852296bc0",
+    "ART-PIP-V05-stomp-324.jpg": "72abfeab8ab29dc501ea880bb686c6f153798c0ea5fd2c759899771b26a54926",
+    "ART-PIP-V05-stomp-327.jpg": "09aa1d12be7c633649864234f2ff2979abd7250999c8b450e17aeb36b6043519",
+    "ART-PIP-V05-stomp-330.jpg": "82f621cc23370bff0d97e7f1c328d0b29d4299970b3c9e147895d75244cea206",
+    "ART-PIP-V05-stomp-333.jpg": "a1db9bfe5aba267b202cdd7ee043e35fa3148f525f1076441ee6970478de0db4",
+    "ART-PIP-V05-stomp-336.jpg": "af1542263e875db7693b03ea47c442616dc95022f31d71edd052cee362cf516e",
+    "ART-PIP-V05-stomp-339.jpg": "2f6c500f3e3ca1292fa79eb0014dee6f2b95410386ed4233b194c1f6ddfa3f69",
+    "ART-PIP-V05-stomp-342.jpg": "6d32f1e5a67d368050c3d09cae007cb5a83b683ef62d0be0df91cada3e3299e7",
+    "ART-PIP-V05-stomp-345.jpg": "9ac401d66dea4b7e397f494ae8c88a5ec36e830699b4f195a1cf65296c33a906",
+    "ART-PIP-V05-stomp-348.jpg": "7480e38cd1d864c5bfe86ffdb98fad96eb582e5eeb4eb73106d3325c7f7bfd00",
+    "ART-PIP-V05-stomp-351.jpg": "5ca4e0441a4b7ab8099163ed11ec81dbacd6f7503d26d74ed2f5844f69f7a517",
+    "ART-PIP-V05-stomp-354.jpg": "1b210d05be17da310bcd1e83d08aef8d681caaa8baeddc58aba0a6546b53a8aa",
+    "ART-PIP-V05-stomp-357.jpg": "83795fc84f70f0399981794f76ec73187b2c42738e5a35cdd57cdc235daceed5",
+    "ART-PIP-V05-stomp-360.jpg": "cf69fc819ef34333e2e159f6948c8c16af1ef1519ef8ffa0d5fbcfa098fb71a9",
+    "ART-PIP-V05-stomp-363.jpg": "17d3efeb0c24cbe9886a51a5b493f9f306533dc83ce6e8f6f681b31e40b1c9ab",
+    "ART-PIP-V05-stomp-366.jpg": "dd32be51bb8e1d0f3484996c1ab624ee443873370c58dbf5437444aa9f3c1dbd",
+    "ART-PIP-V05-stomp-369.jpg": "dbabdb8946d8b6d8fab8b370131b82b15ad7358b244f0fc43c33a35c28b69d39",
+    "ART-PIP-V05-stomp-372.jpg": "d1e54e5327c28bbeae5f07690ea448799be950960be3fd09aa21b1ab65335c30",
+    "ART-PIP-V05-stomp-375.jpg": "03d0c3cf45b7daa696bffd7da24420d4f5af820ee85ab70a54a4c0ea0bf55ffa",
+    "ART-PIP-V05-stomp-378.jpg": "5532bf69b5600e5f0913f67508755cd054b1a336628088faf3e2199f6369666d",
+    "ART-PIP-V05-stomp-381.jpg": "6b2fb3d21370b1a4565d553339a6392f0003c1ef05bf7d46fc969be25419e8e3",
+    "ART-PIP-V05-stomp-384.jpg": "2ff4e9171767dde31c548cbc3e630bd30026803c6c1247417b0f3c66c8b418d3",
+    "ART-PIP-V05-stomp-387.jpg": "0167915943feb7b4bd1ee6cf3654e282a314b7187d242647dd6906d141d9bacd",
+    "ART-PIP-V05-stomp-390.jpg": "d98104a283785eae207c81c73d78a86eff6532a4996101e84a4a7d7f7ff3edd7",
+    "ART-PIP-V05-stomp-393.jpg": "114b1c101df12a9040c695d67a2825d58a47ad52f2471f91f1f4ef8ae7995351",
+    "ART-PIP-V05-stomp-396.jpg": "c2baffa53759e55e6b7456fd6b9ea3fdb65b8d830475baf19aee2a84bb83bd1e",
+    "ART-PIP-V05-stomp-399.jpg": "d44d45e1c1c8f7ef256d5f1fdb516e1d1b49aeb86c5a0553fa47f83b423b3d26",
+    "ART-PIP-V05-stomp-402.jpg": "1d2bc872c52dd6b7946b5c8eb7e12993bddf809d6c197123d2c55e45799d40bd",
+    "ART-PIP-V05-stomp-405.jpg": "c1a0f041de7aabd6d6cc4904e25a3cf700bbab5fcfa672dead81cd1b8fd00de5",
+    "ART-PIP-V05-stomp-408.jpg": "be9803bdc7d8a2f183219cd5cc49c34a338ecb6cdfe3e317924ed90d5d5d5291",
+    "ART-PIP-V05-stomp-411.jpg": "a4feac917d5f5532912e147fe4519a508b64ba924f94688fc4bfbc735fbdaaac",
+    "ART-PIP-V05-stomp-414.jpg": "d54b9c356ed98969b71f0f172fb0686271f5d534c5d47af0a57189b76774e6fc",
+    "ART-PIP-V05-stomp-417.jpg": "1b2db56b521a43db73fb417038aba8708817fe02b3556deea325c0bd44419acf",
+    "ART-PIP-V05-stomp-420.jpg": "f0a89a5d860a387ce5ce2c1dde3c28b913cbf5605a38f9eb54a5e03d0d73f33c",
+    "ART-PIP-V05-stomp-423.jpg": "d779e361b1d0efe5801db193c067e0793c6e341b954cef24f3c85c30d3553f1f",
+    "ART-PIP-V05-stomp-426.jpg": "f3b21654512a96d4cd8e7946177a71a6f537e1a9b687343102593f53bb0cbe79",
+    "ART-PIP-V05-stomp-429.jpg": "b897ef71f6570a743f554113262b4171827ccf20c0d4f9177b0b0378acac683f",
+    "ART-PIP-V05-stomp-432.jpg": "d41f53f2c369ec8c1fc297a1d94c7e6cdd4ef6301d49eac2a591f53c3d1da40d",
+    "ART-PIP-V05-stomp-435.jpg": "d790b30e5b1567bf83969caaa922863f2eb88186f1a39800b5bdc50795262887",
+    "ART-PIP-V05-stomp-438.jpg": "1751cce9deb4bafe868f989b86cc8fc04f078943aea79de1108f6dc1ee72c632",
+    "ART-PIP-V05-stomp-441.jpg": "d5a196ed7d39a8169e84e3d71c518e14e03a0110062fc3adf91da2975f3a5cc1",
+    "ART-PIP-V05-stomp-444.jpg": "0396cbd0c40f02349dbbbe7c4e390d36eb30702fa3632906406fb93945dc7aac",
+    "ART-PIP-V05-hurt-279.jpg": "731b5088c506cd42854ba426e093a63b68e12c6777fe7a2027fbb00f3023a15e",
+    "ART-PIP-V05-hurt-282.jpg": "7c81ca4ca321d6c3da4fd759ded4fd63c51dbb74a9f84b505a6a60a055590157",
+    "ART-PIP-V05-hurt-285.jpg": "c212ccedff9373155156ae38e9873fa3b98aed07310fe9239582c9dd9ac22464",
+    "ART-PIP-V05-hurt-288.jpg": "351b0a43832fed0403e7aa86ca61e4dc16bc46de225fb882cf1716d0fad82e1f",
+    "ART-PIP-V05-hurt-291.jpg": "6744efffc1b5944cdb7e468b75a313e3bcc6a3aa2b35c2768ceb0f33d44d123c",
+    "ART-PIP-V05-hurt-294.jpg": "276fae4843e347e8c7420c11065afbf32a0798e3d1264ca4b948580745fef60c",
+    "ART-PIP-V05-hurt-297.jpg": "56a3c5bdc52b0ae9f2843a6b96c4acf59c099a29c5cfaa2ebb90a916f886b480",
+    "ART-PIP-V05-hurt-300.jpg": "fee9978b205f2689efafa652420eff64dbc2042b818815cdbc4455eb59c38075",
+    "ART-PIP-V05-hurt-303.jpg": "fc60be49fb9f9537657df4987dafc37a90275517b56738480d9142e415d12541",
+    "ART-PIP-V05-hurt-306.jpg": "fec08d166536c66b5271a941d382910aa5cd410fe05de384004818ddb72aaf2a",
+    "ART-PIP-V05-hurt-309.jpg": "ce94ff5bc209b8c6c5a27be4e8bf6a49447dc6c8c51ef104890548c46d6731a3",
+    "ART-PIP-V05-hurt-312.jpg": "a8cb906e3a42fc7b7a0950790da435efa83dab3a2d1373a4bb5e68c2344c90c5",
+    "ART-PIP-V05-hurt-315.jpg": "5684a25ca8399257be524ca65e0f37d12985f1a968e7c1d2489f93913eb25170",
+    "ART-PIP-V05-hurt-318.jpg": "b8d37a84f956adc93256a35eb0665e8783b07f9e1e296be70d24b9f0a34a302a",
+    "ART-PIP-V05-hurt-321.jpg": "e655c41dccc16ca791150d92e7fa2b24f7b7cd3d136c3ab68ef8c2c852296bc0",
+    "ART-PIP-V05-hurt-324.jpg": "72abfeab8ab29dc501ea880bb686c6f153798c0ea5fd2c759899771b26a54926",
+    "ART-PIP-V05-hurt-327.jpg": "09aa1d12be7c633649864234f2ff2979abd7250999c8b450e17aeb36b6043519",
+    "ART-PIP-V05-hurt-330.jpg": "82f621cc23370bff0d97e7f1c328d0b29d4299970b3c9e147895d75244cea206",
+    "ART-PIP-V05-hurt-333.jpg": "a1db9bfe5aba267b202cdd7ee043e35fa3148f525f1076441ee6970478de0db4",
+    "ART-PIP-V05-hurt-336.jpg": "af1542263e875db7693b03ea47c442616dc95022f31d71edd052cee362cf516e",
+    "ART-PIP-V05-hurt-339.jpg": "78c1480a595ba8da41be1bc50e19d06f5ecadfbe912f12517b91a793025db617",
+    "ART-PIP-V05-hurt-342.jpg": "143da39675cda2d7465a647c03968c9d6f5a24c181ee1aa501182ef33df9f5f9",
+    "ART-PIP-V05-hurt-345.jpg": "04e4a8dd5ba9ec40da27d2dc846577153fdc5b2c0da49b139681cd01c1b4a4cb",
+    "ART-PIP-V05-hurt-348.jpg": "b28bc9e6f76d262a70ff9cb3e98b36ce3837eef44032a7d1df6688fe9e907291",
+    "ART-PIP-V05-hurt-351.jpg": "ddc889bed6f76c245b96d9f77d3ac1a62cf91007c7d31a0c4287ffdb15f7e1b4",
+    "ART-PIP-V05-hurt-354.jpg": "b66a0dbdd4d8b16faf67b0a0a8f3443c161b6babdc86605ede58d7905101c9db",
+    "ART-PIP-V05-hurt-357.jpg": "dabd686a76962a22ad9b439f1dd2ce9d8b06698acc4913b0c8e95a9a9f9c99ca",
+    "ART-PIP-V05-hurt-360.jpg": "ed888ae58c0f878d48db3810a288d131a18804f7712060435e828815766e52b5",
+    "ART-PIP-V05-hurt-363.jpg": "0ea6d14254958f9414ebde73944be1720be3f52fa8db121b44b83ce9e831ddad",
+    "ART-PIP-V05-hurt-366.jpg": "1c54bf99f28f7ab8d2ec41d7905d48da098e2b481806d6a0aaadb29343592892",
+    "ART-PIP-V05-hurt-369.jpg": "2ec91aec65984e784bbe206638def1940134ef97a1365f840a0d17e31210abcc",
+    "ART-PIP-V05-hurt-372.jpg": "6650999e213cf88052fc57d4a93181790ebb5ff5cc1f4c17eb524562e2f5afd3",
+    "ART-PIP-V05-hurt-375.jpg": "aa977529e02fdfdc45816d559dd7499f687d7ef677b18f68c72b435380e87881",
+    "ART-PIP-V05-hurt-378.jpg": "b00156e233579c0d514c2eced58a47805f1fab87e6fa057bcd1c860d994a5130",
+    "ART-PIP-V05-hurt-381.jpg": "57c9d022aa39fa7318ed0322a63726507b9e2ec20556e941e3f990714601b2e4",
+    "ART-PIP-V05-hurt-384.jpg": "ca9f09f945da04f0d9e954d2405dc876847ab1e53140fd84412ef48d42f4087e",
+    "ART-PIP-V05-hurt-387.jpg": "39e765ed756ebeb36ef603f259d9db3cd2c344301563b3a29c0c46f4be107044",
+    "ART-PIP-V05-hurt-390.jpg": "b58a036403105e6dd88e4174b2d56fb1f0069137934546626d7aa9be657f8b70",
+    "ART-PIP-V05-hurt-393.jpg": "35d59e69f540fb7cfb4a7caa97d4611b88acedbaed9868500922ace6b8031144",
+    "ART-PIP-V05-hurt-396.jpg": "decce9f3acca0b3d05829fd96ec96ed934e8343cb845082f451b838947d4f8b1",
+    "ART-PIP-V05-hurt-399.jpg": "ebd63f4ccd57dec48ad27d49c492f0d3ab635fe7e82c33ffccea246c9bbab384",
+    "ART-PIP-V05-hurt-402.jpg": "65fde60b54a3b8575276aa716f9fc4ac8ec7f9a27deb3d041fd9ab04dfccfe40",
+    "ART-PIP-V05-hurt-405.jpg": "c41d4356f8bfae233b682a0bc941efa007ead4d5edcbe3f31f7ad6166bbcd25c",
+    "ART-PIP-V05-hurt-408.jpg": "7791f8f060af1148561f04450cce47f3cf3a5dd25b8c059154ba535db2a11ab1",
+    "ART-PIP-V05-hurt-411.jpg": "efc8c462e4070ccfe0e70be1c8212174d9ee320d2a9a665c2363f66ba382d5f8",
+    "ART-PIP-V05-hurt-414.jpg": "471f2421d9357c39235570866a1576f446700902e760ea42b807a94f3e5ad898",
+    "ART-PIP-V05-hurt-417.jpg": "b22330e2d2ad3faae8cf507fe09d6cc5036221ab94bef53899df72a3acf0fd4c",
+    "ART-PIP-V05-hurt-420.jpg": "f15e23426c7edcb61a79ed82afc0ab0af69ead4107b83ea0b98c7254bdb97419",
+    "ART-PIP-V05-hurt-423.jpg": "b0b33035052e48daba3c7bfaf15c629ffa86e4c60330492e8fead60917992622",
+    "ART-PIP-V05-hurt-426.jpg": "78365489bff47c635be966f8247210449ba3aaac1849f6737bb9c4d5df993329",
+    "ART-PIP-V05-hurt-429.jpg": "a1fc0ad9b3b6ef2ea6eb5c7b6d6142e161759613b89b94969ab500ed724d81c8",
+    "ART-PIP-V05-hurt-432.jpg": "bcbfcbfeb93c498f302189f0373013c4f979ebbee03a70286fa72245cf8e959c",
+    "ART-PIP-V05-hurt-435.jpg": "3c40a510dab514d4f2f28efbad0866e1b890500a314d44d9c8166528c41860fc",
+    "ART-PIP-V05-hurt-438.jpg": "837dec83488a618d7cac0429255a3b3097fac10c9aa30026afc9b4f59e2ec7b7",
+    "ART-PIP-V05-hurt-441.jpg": "1a40aac5deb28e96ffbdf00f733a60c955b85095b95f6fc9e2258e6ec560fefb",
+    "ART-PIP-V05-hurt-444.jpg": "bd1d8f37ae3da6b875ea96439a36fa1d92d2959d6317ccd972266d3d08d20c5a"
+  },
+  "browser": "156.0.8078.79",
+  "runs": [
+    {
+      "orientation": "desktop",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "buffer": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "ratio": 1,
+      "shadow": [
+        2048,
+        2048
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "three": "187",
+      "anchors": [
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": -9,
+          "y": 0,
+          "z": 16,
+          "s": 1.15,
+          "support": 0,
+          "margin": 3
+        },
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": 8,
+          "y": 0,
+          "z": 2,
+          "s": 1.2,
+          "support": 0,
+          "margin": 4
+        },
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": -6,
+          "y": 3.4,
+          "z": -19,
+          "s": 0.8,
+          "support": 3,
+          "margin": 0
+        },
+        {
+          "k": "tree",
+          "name": "Low",
+          "x": 9,
+          "y": 0,
+          "z": 15,
+          "s": 1.3,
+          "support": 0,
+          "margin": 3
+        },
+        {
+          "k": "tree",
+          "name": "Low",
+          "x": 7.4,
+          "y": 0.15,
+          "z": -14,
+          "s": 1.1,
+          "support": null,
+          "margin": null
+        },
+        {
+          "k": "tree",
+          "name": "Narrow",
+          "x": -10,
+          "y": 0,
+          "z": 6,
+          "s": 1,
+          "support": 0,
+          "margin": 2
+        },
+        {
+          "k": "tree",
+          "name": "Narrow",
+          "x": 7.2,
+          "y": 0.15,
+          "z": -8,
+          "s": 1.25,
+          "support": null,
+          "margin": null
+        },
+        {
+          "k": "bush",
+          "name": "Shrub",
+          "x": -3,
+          "y": 0,
+          "z": 15,
+          "s": 0.8,
+          "support": 0,
+          "margin": 6
+        },
+        {
+          "k": "bush",
+          "name": "Shrub",
+          "x": 4,
+          "y": 0,
+          "z": 6,
+          "s": 0.7,
+          "support": 0,
+          "margin": 8
+        },
+        {
+          "k": "bush",
+          "name": "Hedge",
+          "x": 8.5,
+          "y": 0.15,
+          "z": -4,
+          "s": 0.9,
+          "support": 4,
+          "margin": 1.3000000000000007
+        }
+      ],
+      "samples": 1171,
+      "frames": [
+        {
+          "id": "ART-MR-V01-rest",
+          "eye": {
+            "x": 0,
+            "y": 2.793029395511871,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "before": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 71,
+            "textures": 14
+          },
+          "study": {
+            "calls": 46,
+            "triangles": 36644,
+            "geometries": 77,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V01-trail",
+          "eye": {
+            "x": -0.7043792282002856,
+            "y": 2.793029395511871,
+            "z": 17.200907878767236
+          },
+          "look": {
+            "x": 1.1,
+            "y": 1,
+            "z": 12.1
+          },
+          "eyeDist": 5.699999999999999,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "before": {
+            "calls": 84,
+            "triangles": 29348,
+            "geometries": 77,
+            "textures": 19
+          },
+          "study": {
+            "calls": 44,
+            "triangles": 35912,
+            "geometries": 77,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V02-edge",
+          "eye": {
+            "x": 0.27041938653697295,
+            "y": 2.793029395511871,
+            "z": 10.803879989619986
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 5.4
+          },
+          "eyeDist": 5.699999999999999,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "before": {
+            "calls": 76,
+            "triangles": 28514,
+            "geometries": 77,
+            "textures": 19
+          },
+          "study": {
+            "calls": 40,
+            "triangles": 34856,
+            "geometries": 77,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V04-hedge",
+          "eye": {
+            "x": 8.697477828249212,
+            "y": 3.157963129668013,
+            "z": 5.45771222105129
+          },
+          "look": {
+            "x": 9.6,
+            "y": 1.15,
+            "z": 0.2
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "before": {
+            "calls": 55,
+            "triangles": 26346,
+            "geometries": 77,
+            "textures": 19
+          },
+          "all": {
+            "calls": 39,
+            "triangles": 33184,
+            "geometries": 77,
+            "textures": 19
+          },
+          "study": {
+            "calls": 39,
+            "triangles": 31760,
+            "geometries": 77,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V04-return",
+          "eye": {
+            "x": 12.701572382197048,
+            "y": 3.369684551159308,
+            "z": -13.099796635657132
+          },
+          "look": {
+            "x": 11.1,
+            "y": 1.15,
+            "z": -8.1
+          },
+          "eyeDist": 5.7,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "before": {
+            "calls": 94,
+            "triangles": 29378,
+            "geometries": 83,
+            "textures": 19
+          },
+          "all": {
+            "calls": 46,
+            "triangles": 37060,
+            "geometries": 83,
+            "textures": 19
+          },
+          "study": {
+            "calls": 46,
+            "triangles": 35636,
+            "geometries": 83,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V01-entry",
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 305,
+          "before": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 83,
+            "textures": 19
+          },
+          "study": {
+            "calls": 46,
+            "triangles": 36644,
+            "geometries": 83,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V08-585",
+          "eye": {
+            "x": 15.362372375692974,
+            "y": 5.121231791312281,
+            "z": 16.84178276884874
+          },
+          "look": {
+            "x": 15.750082589906702,
+            "y": 3.25,
+            "z": 11.002450995824503
+          },
+          "eyeDist": 6.144072198670342,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 585,
+          "study": {
+            "calls": 49,
+            "triangles": 33336,
+            "geometries": 84,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V08-604",
+          "eye": {
+            "x": 15.561452533375814,
+            "y": 5.434451847844368,
+            "z": 13.891071622430372
+          },
+          "look": {
+            "x": 16.001022465938412,
+            "y": 3.25,
+            "z": 7.147276081107699
+          },
+          "eyeDist": 7.1023819880605785,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 604,
+          "study": {
+            "calls": 61,
+            "triangles": 33608,
+            "geometries": 85,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-PIP-V05-stomp-339",
+          "eye": {
+            "x": 3.130869509916038,
+            "y": 2.811964298371639,
+            "z": 19.376884016914403
+          },
+          "look": {
+            "x": 3.2173358543987924,
+            "y": 1.1503333333333332,
+            "z": 13.235807182820178
+          },
+          "eyeDist": 6.362493110012072,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 339,
+          "study": {
+            "calls": 54,
+            "triangles": 36332,
+            "geometries": 85,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-PIP-V05-stomp-368",
+          "eye": {
+            "x": 3.2155262855886884,
+            "y": 4.3762940233736005,
+            "z": 16.263710038375244
+          },
+          "look": {
+            "x": 3.2173358543987924,
+            "y": 2.5166666666666657,
+            "z": 10.094140516153535
+          },
+          "eyeDist": 6.443741558278009,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 368,
+          "study": {
+            "calls": 42,
+            "triangles": 35732,
+            "geometries": 85,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-PIP-V05-stomp-375",
+          "eye": {
+            "x": 3.216624258255446,
+            "y": 4.047385553736374,
+            "z": 15.537259764085931
+          },
+          "look": {
+            "x": 3.2173358543987924,
+            "y": 1.7178888888888877,
+            "z": 9.520999999999999
+          },
+          "eyeDist": 6.45150655016826,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 375,
+          "study": {
+            "calls": 45,
+            "triangles": 35912,
+            "geometries": 85,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-PIP-V05-stomp-381",
+          "eye": {
+            "x": 3.217016113640833,
+            "y": 3.898104631160973,
+            "z": 15.203763538197705
+          },
+          "look": {
+            "x": 3.2173358543987924,
+            "y": 2.0478888888888878,
+            "z": 9.520999999999999
+          },
+          "eyeDist": 5.976378487533642,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 381,
+          "study": {
+            "calls": 45,
+            "triangles": 35912,
+            "geometries": 85,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-PIP-V05-stomp-423",
+          "eye": {
+            "x": 3.217334672041045,
+            "y": 2.8076040709745316,
+            "z": 14.932648151864877
+          },
+          "look": {
+            "x": 3.2173358543987924,
+            "y": 1,
+            "z": 9.520999999999999
+          },
+          "eyeDist": 5.705555906043481,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 423,
+          "study": {
+            "calls": 39,
+            "triangles": 33992,
+            "geometries": 85,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-PIP-V05-hurt-372",
+          "eye": {
+            "x": 3.216274277697402,
+            "y": 2.7930314739651196,
+            "z": 15.830628454600129
+          },
+          "look": {
+            "x": 3.2173358543987924,
+            "y": 1,
+            "z": 9.660807182820205
+          },
+          "eyeDist": 6.425080351192712,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 372,
+          "study": {
+            "calls": 41,
+            "triangles": 35720,
+            "geometries": 85,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-PIP-V05-hurt-387",
+          "eye": {
+            "x": 2.690947509773411,
+            "y": 3.18645774129723,
+            "z": 15.89661855725276
+          },
+          "look": {
+            "x": 2.3341519644456916,
+            "y": 1.3922222222222227,
+            "z": 10.873237063896754
+          },
+          "eyeDist": 5.346115018110598,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 387,
+          "study": {
+            "calls": 45,
+            "triangles": 35912,
+            "geometries": 85,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-PIP-V05-hurt-398",
+          "eye": {
+            "x": 2.159267945475916,
+            "y": 2.894605066083306,
+            "z": 16.574791873342924
+          },
+          "look": {
+            "x": 1.9198171118134182,
+            "y": 1,
+            "z": 11.529018976686226
+          },
+          "eyeDist": 5.395061555052502,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 398,
+          "study": {
+            "calls": 53,
+            "triangles": 36296,
+            "geometries": 85,
+            "textures": 19
+          }
+        }
+      ],
+      "routes": {
+        "arrival": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 649,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.816666666666784,
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": []
+        },
+        "crossing": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.763289951803108,
+              "y": 2.9436666666666667,
+              "z": 10.799547052944671,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.895363570767165,
+              "y": 3.4570000000000003,
+              "z": 8.77050762414635,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 604,
+              "x": 16.001022465938412,
+              "y": 2.83,
+              "z": 7.147276081107699,
+              "vz": -12.174236572789871,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 606,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.78480152868137,
+              "vz": -10.440903239456537,
+              "support": 20,
+              "action": "run",
+              "mode": "crest",
+              "masteryQualified": true
+            },
+            {
+              "tick": 609,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.61911980802376,
+              "vz": -9.940903239456537,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 629,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 5.054500448862524,
+              "vz": 0,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            }
+          ],
+          "ticks": 659,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.950000000000124,
+            "x": 16.01509588435262,
+            "y": 2.83,
+            "z": 5.054500448862524,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [
+              "meadow-mastery"
+            ],
+            "durableFound": [
+              "meadow-mastery"
+            ],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": true,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 20,
+            "wall": 17
+          },
+          "pickups": []
+        },
+        "stomp": {
+          "hit": 375,
+          "hidden": 422,
+          "events": [
+            {
+              "t": 323,
+              "action": "run",
+              "health": 8,
+              "x": 3.0509863479227457,
+              "y": 0.58,
+              "z": 14.949013652077252,
+              "me1": {
+                "x": 1.784723920143265,
+                "y": 0.3609466713027519,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 1.3847239201432648,
+                "maxX": 2.184723920143265,
+                "minY": 0.02094667130275185,
+                "maxY": 0.7009466713027519,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 339,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.7303333333333333,
+              "z": 13.235807182820178,
+              "me1": {
+                "x": 2.37550043420187,
+                "y": 0.41766180338905123,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 1.9755004342018703,
+                "maxX": 2.77550043420187,
+                "minY": 0.07766180338905121,
+                "maxY": 0.7576618033890512,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 368,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 2.096666666666666,
+              "z": 10.094140516153535,
+              "me1": {
+                "x": 3.5748146757036667,
+                "y": 0.4120144311193113,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.174814675703667,
+                "maxX": 3.9748146757036666,
+                "minY": 0.07201443111931127,
+                "maxY": 0.7520144311193113,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 372,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 1.706888888888888,
+              "z": 9.660807182820205,
+              "me1": {
+                "x": 3.7396998696116417,
+                "y": 0.39299663817362657,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.339699869611642,
+                "maxX": 4.139699869611642,
+                "minY": 0.05299663817362654,
+                "maxY": 0.7329966381736266,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 375,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 1.2978888888888878,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": 0.3571821223531851,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.016666666666666666
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": 0.01718212235318506,
+                "maxY": 0.6971821223531851,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 381,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 1.6278888888888878,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": 0.21718212235318518,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.11666666666666665
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -0.12281787764681484,
+                "maxY": 0.5571821223531852,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 387,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 1.4921111111111103,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": 0.07718212235318524,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.21666666666666665
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -0.2628178776468148,
+                "maxY": 0.41718212235318525,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 398,
+              "action": "idle",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": -0.17948454431348138,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.39999999999999997
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -0.5194845443134815,
+                "maxY": 0.16051545568651865,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 422,
+              "action": "idle",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": -0.739484544313481,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.8000000000000008
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -1.079484544313481,
+                "maxY": -0.39948454431348096,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 423,
+              "action": "idle",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": -0.7628178776468143,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.8166666666666675
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -1.1028178776468143,
+                "maxY": -0.4228178776468143,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 445,
+              "action": "idle",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": -1.2761512109801485,
+                "z": 9,
+                "alive": false,
+                "deadT": 1.183333333333334
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -1.6161512109801486,
+                "maxY": -0.9361512109801484,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            }
+          ],
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 7.416666666666646,
+            "x": 3.2173358543987924,
+            "y": 0.58,
+            "z": 9.520999999999999,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": 14
+          }
+        },
+        "hurt": {
+          "hit": 372,
+          "hidden": 0,
+          "events": [
+            {
+              "t": 323,
+              "action": "run",
+              "health": 8,
+              "x": 3.0509863479227457,
+              "y": 0.58,
+              "z": 14.949013652077252,
+              "me1": {
+                "x": 1.784723920143265,
+                "y": 0.3609466713027519,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 1.3847239201432648,
+                "maxX": 2.184723920143265,
+                "minY": 0.02094667130275185,
+                "maxY": 0.7009466713027519,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 339,
+              "action": "run",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 13.235807182820178,
+              "me1": {
+                "x": 2.37550043420187,
+                "y": 0.41766180338905123,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 1.9755004342018703,
+                "maxX": 2.77550043420187,
+                "minY": 0.07766180338905121,
+                "maxY": 0.7576618033890512,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 368,
+              "action": "run",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 10.094140516153535,
+              "me1": {
+                "x": 3.5748146757036667,
+                "y": 0.4120144311193113,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.174814675703667,
+                "maxX": 3.9748146757036666,
+                "minY": 0.07201443111931127,
+                "maxY": 0.7520144311193113,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 372,
+              "action": "hurt",
+              "health": 6,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.660807182820205,
+              "me1": {
+                "x": 3.7396998696116417,
+                "y": 0.39299663817362657,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.339699869611642,
+                "maxX": 4.139699869611642,
+                "minY": 0.05299663817362654,
+                "maxY": 0.7329966381736266,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 375,
+              "action": "hurt",
+              "health": 6,
+              "x": 3.0406990764081723,
+              "y": 0.862,
+              "z": 9.903293159035515,
+              "me1": {
+                "x": 3.861672717269946,
+                "y": 0.37381281468425226,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.461672717269946,
+                "maxX": 4.2616727172699465,
+                "minY": 0.033812814684252235,
+                "maxY": 0.7138128146842523,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 381,
+              "action": "hurt",
+              "health": 6,
+              "x": 2.687425520426932,
+              "y": 1.12,
+              "z": 10.388265111466135,
+              "me1": {
+                "x": 4.099817376769646,
+                "y": 0.38705022155643665,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.6998173767696465,
+                "maxX": 4.499817376769647,
+                "minY": 0.04705022155643662,
+                "maxY": 0.7270502215564367,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 387,
+              "action": "hurt",
+              "health": 7,
+              "x": 2.3341519644456916,
+              "y": 0.9722222222222227,
+              "z": 10.873237063896754,
+              "me1": {
+                "x": 4.328050660788607,
+                "y": 0.4151911159277621,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.928050660788607,
+                "maxX": 4.7280506607886075,
+                "minY": 0.07519111592776206,
+                "maxY": 0.7551911159277621,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 398,
+              "action": "idle",
+              "health": 7,
+              "x": 1.9198171118134182,
+              "y": 0.58,
+              "z": 11.529018976686226,
+              "me1": {
+                "x": 4.7124873044768885,
+                "y": 0.3982179755586657,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 4.312487304476888,
+                "maxX": 5.112487304476889,
+                "minY": 0.0582179755586657,
+                "maxY": 0.7382179755586658,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 423,
+              "action": "idle",
+              "health": 7,
+              "x": 1.9198171118134182,
+              "y": 0.58,
+              "z": 11.549009627496433,
+              "me1": {
+                "x": 5.359523970865201,
+                "y": 0.40757140155725907,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 4.959523970865201,
+                "maxX": 5.759523970865201,
+                "minY": 0.06757140155725905,
+                "maxY": 0.7475714015572591,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 445,
+              "action": "idle",
+              "health": 7,
+              "x": 1.9198171118134182,
+              "y": 0.58,
+              "z": 11.549009627496433,
+              "me1": {
+                "x": 5.594698183995092,
+                "y": 0.4198062380286911,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 5.194698183995092,
+                "maxX": 5.994698183995093,
+                "minY": 0.07980623802869108,
+                "maxY": 0.7598062380286912,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            }
+          ],
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 7.416666666666646,
+            "x": 1.9198171118134182,
+            "y": 0.58,
+            "z": 11.549009627496433,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 7,
+            "coins": 1,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          }
+        }
+      },
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "patrol": {
+        "samples": 375,
+        "inside": 375,
+        "entry": {
+          "tick": 305,
+          "left": 1026.6707884623638,
+          "right": 1085.8550230635933,
+          "top": 338.2712941436723,
+          "bottom": 394.16762783641093,
+          "inside": true
+        },
+        "firstCrop": null,
+        "firstReturn": null
+      },
+      "disposed": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "overlays": [
+        "ART-MR-V01-entry-desktop-study",
+        "ART-MR-V08-604-desktop-study",
+        "ART-PIP-V05-stomp-375-desktop-study",
+        "ART-PIP-V05-hurt-372-desktop-study"
+      ]
+    },
+    {
+      "orientation": "portrait",
+      "viewport": [
+        390,
+        844
+      ],
+      "buffer": [
+        526,
+        1139
+      ],
+      "dpr": 2,
+      "ratio": 1.35,
+      "shadow": [
+        1024,
+        1024
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "three": "187",
+      "anchors": [
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": -9,
+          "y": 0,
+          "z": 16,
+          "s": 1.15,
+          "support": 0,
+          "margin": 3
+        },
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": 8,
+          "y": 0,
+          "z": 2,
+          "s": 1.2,
+          "support": 0,
+          "margin": 4
+        },
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": -6,
+          "y": 3.4,
+          "z": -19,
+          "s": 0.8,
+          "support": 3,
+          "margin": 0
+        },
+        {
+          "k": "tree",
+          "name": "Low",
+          "x": 9,
+          "y": 0,
+          "z": 15,
+          "s": 1.3,
+          "support": 0,
+          "margin": 3
+        },
+        {
+          "k": "tree",
+          "name": "Low",
+          "x": 7.4,
+          "y": 0.15,
+          "z": -14,
+          "s": 1.1,
+          "support": null,
+          "margin": null
+        },
+        {
+          "k": "tree",
+          "name": "Narrow",
+          "x": -10,
+          "y": 0,
+          "z": 6,
+          "s": 1,
+          "support": 0,
+          "margin": 2
+        },
+        {
+          "k": "tree",
+          "name": "Narrow",
+          "x": 7.2,
+          "y": 0.15,
+          "z": -8,
+          "s": 1.25,
+          "support": null,
+          "margin": null
+        },
+        {
+          "k": "bush",
+          "name": "Shrub",
+          "x": -3,
+          "y": 0,
+          "z": 15,
+          "s": 0.8,
+          "support": 0,
+          "margin": 6
+        },
+        {
+          "k": "bush",
+          "name": "Shrub",
+          "x": 4,
+          "y": 0,
+          "z": 6,
+          "s": 0.7,
+          "support": 0,
+          "margin": 8
+        },
+        {
+          "k": "bush",
+          "name": "Hedge",
+          "x": 8.5,
+          "y": 0.15,
+          "z": -4,
+          "s": 0.9,
+          "support": 4,
+          "margin": 1.3000000000000007
+        }
+      ],
+      "samples": 792,
+      "frames": [
+        {
+          "id": "ART-MR-V01-t275",
+          "eye": {
+            "x": 0,
+            "y": 3.653261327143364,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 6.026179656875898,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 275,
+          "study": {
+            "calls": 53,
+            "triangles": 35076,
+            "geometries": 21,
+            "textures": 16
+          }
+        },
+        {
+          "id": "ART-MR-V01-entry",
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 305,
+          "before": {
+            "calls": 68,
+            "triangles": 28214,
+            "geometries": 59,
+            "textures": 19
+          },
+          "study": {
+            "calls": 39,
+            "triangles": 34516,
+            "geometries": 59,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V01-t365",
+          "eye": {
+            "x": 0,
+            "y": 2.793034680959533,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700001662627301,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 365,
+          "study": {
+            "calls": 39,
+            "triangles": 34516,
+            "geometries": 59,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V08-585",
+          "eye": {
+            "x": 15.362372375692974,
+            "y": 5.121231791312281,
+            "z": 16.84178276884874
+          },
+          "look": {
+            "x": 15.750082589906702,
+            "y": 3.25,
+            "z": 11.002450995824503
+          },
+          "eyeDist": 6.144072198670342,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 585,
+          "study": {
+            "calls": 44,
+            "triangles": 32220,
+            "geometries": 65,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V08-604",
+          "eye": {
+            "x": 15.561452533375814,
+            "y": 5.434451847844368,
+            "z": 13.891071622430372
+          },
+          "look": {
+            "x": 16.001022465938412,
+            "y": 3.25,
+            "z": 7.147276081107699
+          },
+          "eyeDist": 7.1023819880605785,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 604,
+          "study": {
+            "calls": 57,
+            "triangles": 32876,
+            "geometries": 66,
+            "textures": 19
+          }
+        }
+      ],
+      "routes": {
+        "arrival": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 649,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.816666666666784,
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": []
+        },
+        "crossing": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.763289951803108,
+              "y": 2.9436666666666667,
+              "z": 10.799547052944671,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.895363570767165,
+              "y": 3.4570000000000003,
+              "z": 8.77050762414635,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 604,
+              "x": 16.001022465938412,
+              "y": 2.83,
+              "z": 7.147276081107699,
+              "vz": -12.174236572789871,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 606,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.78480152868137,
+              "vz": -10.440903239456537,
+              "support": 20,
+              "action": "run",
+              "mode": "crest",
+              "masteryQualified": true
+            },
+            {
+              "tick": 609,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.61911980802376,
+              "vz": -9.940903239456537,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 629,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 5.054500448862524,
+              "vz": 0,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            }
+          ],
+          "ticks": 659,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.950000000000124,
+            "x": 16.01509588435262,
+            "y": 2.83,
+            "z": 5.054500448862524,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [
+              "meadow-mastery"
+            ],
+            "durableFound": [
+              "meadow-mastery"
+            ],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": true,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 20,
+            "wall": 17
+          },
+          "pickups": []
+        }
+      },
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "patrol": {
+        "samples": 375,
+        "inside": 179,
+        "entry": {
+          "tick": 305,
+          "left": 247.1019865391066,
+          "right": 293.35336987562283,
+          "top": 264.35275209005505,
+          "bottom": 308.0347017536397,
+          "inside": true
+        },
+        "firstCrop": 351,
+        "firstReturn": 547
+      },
+      "disposed": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "overlays": [
+        "ART-MR-V01-entry-portrait-study",
+        "ART-MR-V08-604-portrait-study"
+      ]
+    },
+    {
+      "orientation": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "buffer": [
+        1139,
+        526
+      ],
+      "dpr": 2,
+      "ratio": 1.35,
+      "shadow": [
+        1024,
+        1024
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "three": "187",
+      "anchors": [
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": -9,
+          "y": 0,
+          "z": 16,
+          "s": 1.15,
+          "support": 0,
+          "margin": 3
+        },
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": 8,
+          "y": 0,
+          "z": 2,
+          "s": 1.2,
+          "support": 0,
+          "margin": 4
+        },
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": -6,
+          "y": 3.4,
+          "z": -19,
+          "s": 0.8,
+          "support": 3,
+          "margin": 0
+        },
+        {
+          "k": "tree",
+          "name": "Low",
+          "x": 9,
+          "y": 0,
+          "z": 15,
+          "s": 1.3,
+          "support": 0,
+          "margin": 3
+        },
+        {
+          "k": "tree",
+          "name": "Low",
+          "x": 7.4,
+          "y": 0.15,
+          "z": -14,
+          "s": 1.1,
+          "support": null,
+          "margin": null
+        },
+        {
+          "k": "tree",
+          "name": "Narrow",
+          "x": -10,
+          "y": 0,
+          "z": 6,
+          "s": 1,
+          "support": 0,
+          "margin": 2
+        },
+        {
+          "k": "tree",
+          "name": "Narrow",
+          "x": 7.2,
+          "y": 0.15,
+          "z": -8,
+          "s": 1.25,
+          "support": null,
+          "margin": null
+        },
+        {
+          "k": "bush",
+          "name": "Shrub",
+          "x": -3,
+          "y": 0,
+          "z": 15,
+          "s": 0.8,
+          "support": 0,
+          "margin": 6
+        },
+        {
+          "k": "bush",
+          "name": "Shrub",
+          "x": 4,
+          "y": 0,
+          "z": 6,
+          "s": 0.7,
+          "support": 0,
+          "margin": 8
+        },
+        {
+          "k": "bush",
+          "name": "Hedge",
+          "x": 8.5,
+          "y": 0.15,
+          "z": -4,
+          "s": 0.9,
+          "support": 4,
+          "margin": 1.3000000000000007
+        }
+      ],
+      "samples": 792,
+      "frames": [
+        {
+          "id": "ART-MR-V01-entry",
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 305,
+          "before": {
+            "calls": 104,
+            "triangles": 30264,
+            "geometries": 74,
+            "textures": 14
+          },
+          "study": {
+            "calls": 46,
+            "triangles": 36644,
+            "geometries": 80,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V08-585",
+          "eye": {
+            "x": 15.362372375692974,
+            "y": 5.121231791312281,
+            "z": 16.84178276884874
+          },
+          "look": {
+            "x": 15.750082589906702,
+            "y": 3.25,
+            "z": 11.002450995824503
+          },
+          "eyeDist": 6.144072198670342,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 585,
+          "study": {
+            "calls": 51,
+            "triangles": 34424,
+            "geometries": 83,
+            "textures": 19
+          }
+        },
+        {
+          "id": "ART-MR-V08-604",
+          "eye": {
+            "x": 15.561452533375814,
+            "y": 5.434451847844368,
+            "z": 13.891071622430372
+          },
+          "look": {
+            "x": 16.001022465938412,
+            "y": 3.25,
+            "z": 7.147276081107699
+          },
+          "eyeDist": 7.1023819880605785,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "tick": 604,
+          "study": {
+            "calls": 62,
+            "triangles": 33992,
+            "geometries": 84,
+            "textures": 19
+          }
+        }
+      ],
+      "routes": {
+        "arrival": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 649,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.816666666666784,
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": []
+        },
+        "crossing": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.763289951803108,
+              "y": 2.9436666666666667,
+              "z": 10.799547052944671,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.895363570767165,
+              "y": 3.4570000000000003,
+              "z": 8.77050762414635,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 604,
+              "x": 16.001022465938412,
+              "y": 2.83,
+              "z": 7.147276081107699,
+              "vz": -12.174236572789871,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 606,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.78480152868137,
+              "vz": -10.440903239456537,
+              "support": 20,
+              "action": "run",
+              "mode": "crest",
+              "masteryQualified": true
+            },
+            {
+              "tick": 609,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.61911980802376,
+              "vz": -9.940903239456537,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 629,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 5.054500448862524,
+              "vz": 0,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            }
+          ],
+          "ticks": 659,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.950000000000124,
+            "x": 16.01509588435262,
+            "y": 2.83,
+            "z": 5.054500448862524,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [
+              "meadow-mastery"
+            ],
+            "durableFound": [
+              "meadow-mastery"
+            ],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": true,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 20,
+            "wall": 17
+          },
+          "pickups": []
+        }
+      },
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "patrol": {
+        "samples": 375,
+        "inside": 375,
+        "entry": {
+          "tick": 305,
+          "left": 446.0755625002981,
+          "right": 467.44764721740864,
+          "top": 122.153522885215,
+          "bottom": 142.3383100520373,
+          "inside": true
+        },
+        "firstCrop": null,
+        "firstReturn": null
+      },
+      "disposed": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "overlays": [
+        "ART-MR-V01-entry-landscape-study",
+        "ART-MR-V08-604-landscape-study"
+      ]
+    },
+    {
+      "orientation": "motion",
+      "viewport": [
+        848,
+        476
+      ],
+      "buffer": [
+        848,
+        476
+      ],
+      "dpr": 1,
+      "ratio": 1,
+      "shadow": [
+        2048,
+        2048
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "three": "187",
+      "anchors": [
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": -9,
+          "y": 0,
+          "z": 16,
+          "s": 1.15,
+          "support": 0,
+          "margin": 3
+        },
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": 8,
+          "y": 0,
+          "z": 2,
+          "s": 1.2,
+          "support": 0,
+          "margin": 4
+        },
+        {
+          "k": "tree",
+          "name": "Tiered",
+          "x": -6,
+          "y": 3.4,
+          "z": -19,
+          "s": 0.8,
+          "support": 3,
+          "margin": 0
+        },
+        {
+          "k": "tree",
+          "name": "Low",
+          "x": 9,
+          "y": 0,
+          "z": 15,
+          "s": 1.3,
+          "support": 0,
+          "margin": 3
+        },
+        {
+          "k": "tree",
+          "name": "Low",
+          "x": 7.4,
+          "y": 0.15,
+          "z": -14,
+          "s": 1.1,
+          "support": null,
+          "margin": null
+        },
+        {
+          "k": "tree",
+          "name": "Narrow",
+          "x": -10,
+          "y": 0,
+          "z": 6,
+          "s": 1,
+          "support": 0,
+          "margin": 2
+        },
+        {
+          "k": "tree",
+          "name": "Narrow",
+          "x": 7.2,
+          "y": 0.15,
+          "z": -8,
+          "s": 1.25,
+          "support": null,
+          "margin": null
+        },
+        {
+          "k": "bush",
+          "name": "Shrub",
+          "x": -3,
+          "y": 0,
+          "z": 15,
+          "s": 0.8,
+          "support": 0,
+          "margin": 6
+        },
+        {
+          "k": "bush",
+          "name": "Shrub",
+          "x": 4,
+          "y": 0,
+          "z": 6,
+          "s": 0.7,
+          "support": 0,
+          "margin": 8
+        },
+        {
+          "k": "bush",
+          "name": "Hedge",
+          "x": 8.5,
+          "y": 0.15,
+          "z": -4,
+          "s": 0.9,
+          "support": 4,
+          "margin": 1.3000000000000007
+        }
+      ],
+      "samples": 374,
+      "frames": [],
+      "routes": {
+        "stomp": {
+          "hit": 375,
+          "hidden": 422,
+          "events": [
+            {
+              "t": 323,
+              "action": "run",
+              "health": 8,
+              "x": 3.0509863479227457,
+              "y": 0.58,
+              "z": 14.949013652077252,
+              "me1": {
+                "x": 1.784723920143265,
+                "y": 0.3609466713027519,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 1.3847239201432648,
+                "maxX": 2.184723920143265,
+                "minY": 0.02094667130275185,
+                "maxY": 0.7009466713027519,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 339,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.7303333333333333,
+              "z": 13.235807182820178,
+              "me1": {
+                "x": 2.37550043420187,
+                "y": 0.41766180338905123,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 1.9755004342018703,
+                "maxX": 2.77550043420187,
+                "minY": 0.07766180338905121,
+                "maxY": 0.7576618033890512,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 368,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 2.096666666666666,
+              "z": 10.094140516153535,
+              "me1": {
+                "x": 3.5748146757036667,
+                "y": 0.4120144311193113,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.174814675703667,
+                "maxX": 3.9748146757036666,
+                "minY": 0.07201443111931127,
+                "maxY": 0.7520144311193113,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 372,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 1.706888888888888,
+              "z": 9.660807182820205,
+              "me1": {
+                "x": 3.7396998696116417,
+                "y": 0.39299663817362657,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.339699869611642,
+                "maxX": 4.139699869611642,
+                "minY": 0.05299663817362654,
+                "maxY": 0.7329966381736266,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 375,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 1.2978888888888878,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": 0.3571821223531851,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.016666666666666666
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": 0.01718212235318506,
+                "maxY": 0.6971821223531851,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 381,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 1.6278888888888878,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": 0.21718212235318518,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.11666666666666665
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -0.12281787764681484,
+                "maxY": 0.5571821223531852,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 387,
+              "action": "jump",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 1.4921111111111103,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": 0.07718212235318524,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.21666666666666665
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -0.2628178776468148,
+                "maxY": 0.41718212235318525,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 398,
+              "action": "idle",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": -0.17948454431348138,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.39999999999999997
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -0.5194845443134815,
+                "maxY": 0.16051545568651865,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 422,
+              "action": "idle",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": -0.739484544313481,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.8000000000000008
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -1.079484544313481,
+                "maxY": -0.39948454431348096,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 423,
+              "action": "idle",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": -0.7628178776468143,
+                "z": 9,
+                "alive": false,
+                "deadT": 0.8166666666666675
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -1.1028178776468143,
+                "maxY": -0.4228178776468143,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 445,
+              "action": "idle",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.520999999999999,
+              "me1": {
+                "x": 3.8212011886100035,
+                "y": -1.2761512109801485,
+                "z": 9,
+                "alive": false,
+                "deadT": 1.183333333333334
+              },
+              "bounds": {
+                "minX": 3.4212011886100036,
+                "maxX": 4.221201188610004,
+                "minY": -1.6161512109801486,
+                "maxY": -0.9361512109801484,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            }
+          ],
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 7.416666666666646,
+            "x": 3.2173358543987924,
+            "y": 0.58,
+            "z": 9.520999999999999,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": 14
+          }
+        },
+        "hurt": {
+          "hit": 372,
+          "hidden": 0,
+          "events": [
+            {
+              "t": 323,
+              "action": "run",
+              "health": 8,
+              "x": 3.0509863479227457,
+              "y": 0.58,
+              "z": 14.949013652077252,
+              "me1": {
+                "x": 1.784723920143265,
+                "y": 0.3609466713027519,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 1.3847239201432648,
+                "maxX": 2.184723920143265,
+                "minY": 0.02094667130275185,
+                "maxY": 0.7009466713027519,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 339,
+              "action": "run",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 13.235807182820178,
+              "me1": {
+                "x": 2.37550043420187,
+                "y": 0.41766180338905123,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 1.9755004342018703,
+                "maxX": 2.77550043420187,
+                "minY": 0.07766180338905121,
+                "maxY": 0.7576618033890512,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 368,
+              "action": "run",
+              "health": 8,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 10.094140516153535,
+              "me1": {
+                "x": 3.5748146757036667,
+                "y": 0.4120144311193113,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.174814675703667,
+                "maxX": 3.9748146757036666,
+                "minY": 0.07201443111931127,
+                "maxY": 0.7520144311193113,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 372,
+              "action": "hurt",
+              "health": 6,
+              "x": 3.2173358543987924,
+              "y": 0.58,
+              "z": 9.660807182820205,
+              "me1": {
+                "x": 3.7396998696116417,
+                "y": 0.39299663817362657,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.339699869611642,
+                "maxX": 4.139699869611642,
+                "minY": 0.05299663817362654,
+                "maxY": 0.7329966381736266,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 375,
+              "action": "hurt",
+              "health": 6,
+              "x": 3.0406990764081723,
+              "y": 0.862,
+              "z": 9.903293159035515,
+              "me1": {
+                "x": 3.861672717269946,
+                "y": 0.37381281468425226,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.461672717269946,
+                "maxX": 4.2616727172699465,
+                "minY": 0.033812814684252235,
+                "maxY": 0.7138128146842523,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 381,
+              "action": "hurt",
+              "health": 6,
+              "x": 2.687425520426932,
+              "y": 1.12,
+              "z": 10.388265111466135,
+              "me1": {
+                "x": 4.099817376769646,
+                "y": 0.38705022155643665,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.6998173767696465,
+                "maxX": 4.499817376769647,
+                "minY": 0.04705022155643662,
+                "maxY": 0.7270502215564367,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 387,
+              "action": "hurt",
+              "health": 7,
+              "x": 2.3341519644456916,
+              "y": 0.9722222222222227,
+              "z": 10.873237063896754,
+              "me1": {
+                "x": 4.328050660788607,
+                "y": 0.4151911159277621,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 3.928050660788607,
+                "maxX": 4.7280506607886075,
+                "minY": 0.07519111592776206,
+                "maxY": 0.7551911159277621,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 398,
+              "action": "idle",
+              "health": 7,
+              "x": 1.9198171118134182,
+              "y": 0.58,
+              "z": 11.529018976686226,
+              "me1": {
+                "x": 4.7124873044768885,
+                "y": 0.3982179755586657,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 4.312487304476888,
+                "maxX": 5.112487304476889,
+                "minY": 0.0582179755586657,
+                "maxY": 0.7382179755586658,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 423,
+              "action": "idle",
+              "health": 7,
+              "x": 1.9198171118134182,
+              "y": 0.58,
+              "z": 11.549009627496433,
+              "me1": {
+                "x": 5.359523970865201,
+                "y": 0.40757140155725907,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 4.959523970865201,
+                "maxX": 5.759523970865201,
+                "minY": 0.06757140155725905,
+                "maxY": 0.7475714015572591,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            },
+            {
+              "t": 445,
+              "action": "idle",
+              "health": 7,
+              "x": 1.9198171118134182,
+              "y": 0.58,
+              "z": 11.549009627496433,
+              "me1": {
+                "x": 5.594698183995092,
+                "y": 0.4198062380286911,
+                "z": 9,
+                "alive": true,
+                "deadT": 0
+              },
+              "bounds": {
+                "minX": 5.194698183995092,
+                "maxX": 5.994698183995093,
+                "minY": 0.07980623802869108,
+                "maxY": 0.7598062380286912,
+                "minZ": 8.6,
+                "maxZ": 9.4
+              }
+            }
+          ],
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 7.416666666666646,
+            "x": 1.9198171118134182,
+            "y": 0.58,
+            "z": 11.549009627496433,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 7,
+            "coins": 1,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          }
+        }
+      },
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "disposed": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "overlays": []
+    }
+  ],
+  "scope": "Moss critter and foliage with the accepted ART-01 reference. Software rendering, no hardware performance claim. Stage 6 and D8 open.",
+  "studio": {
+    "forms": {
+      "MossCritter": {
+        "triangles": 864,
+        "vertices": 484,
+        "box": {
+          "isBox3": true,
+          "min": {
+            "x": -0.3880000114440918,
+            "y": -0.36000001430511475,
+            "z": -0.34599998593330383
+          },
+          "max": {
+            "x": 0.3880000114440918,
+            "y": 0.33000001311302185,
+            "z": 0.3839739263057709
+          }
+        },
+        "size": [
+          0.7760000228881836,
+          0.6900000274181366,
+          0.7299739122390747
+        ],
+        "targets": {
+          "StepLeft": 0,
+          "StepRight": 1
+        }
+      },
+      "Tiered": {
+        "triangles": 356,
+        "vertices": 205,
+        "box": {
+          "isBox3": true,
+          "min": {
+            "x": -0.7166445851325989,
+            "y": 0,
+            "z": -0.7061891555786133
+          },
+          "max": {
+            "x": 0.6768221259117126,
+            "y": 1.7589999437332153,
+            "z": 0.6884992122650146
+          }
+        },
+        "size": [
+          1.3934667110443115,
+          1.7589999437332153,
+          1.394688367843628
+        ]
+      },
+      "Narrow": {
+        "triangles": 356,
+        "vertices": 205,
+        "box": {
+          "isBox3": true,
+          "min": {
+            "x": -0.53272545337677,
+            "y": 0,
+            "z": -0.4937748312950134
+          },
+          "max": {
+            "x": 0.5168546438217163,
+            "y": 1.7580000162124634,
+            "z": 0.5232983231544495
+          }
+        },
+        "size": [
+          1.0495800971984863,
+          1.7580000162124634,
+          1.017073154449463
+        ]
+      },
+      "Low": {
+        "triangles": 356,
+        "vertices": 205,
+        "box": {
+          "isBox3": true,
+          "min": {
+            "x": -0.7094529271125793,
+            "y": 0,
+            "z": -0.671349823474884
+          },
+          "max": {
+            "x": 0.726184606552124,
+            "y": 1.437999963760376,
+            "z": 0.7162939310073853
+          }
+        },
+        "size": [
+          1.4356375336647034,
+          1.437999963760376,
+          1.3876437544822693
+        ]
+      },
+      "Shrub": {
+        "triangles": 112,
+        "vertices": 68,
+        "box": {
+          "isBox3": true,
+          "min": {
+            "x": -0.3566812574863434,
+            "y": 0,
+            "z": -0.2800000011920929
+          },
+          "max": {
+            "x": 0.3571587800979614,
+            "y": 0.4699999988079071,
+            "z": 0.2577373683452606
+          }
+        },
+        "size": [
+          0.7138400375843048,
+          0.4699999988079071,
+          0.5377373695373535
+        ]
+      },
+      "Hedge": {
+        "triangles": 168,
+        "vertices": 102,
+        "box": {
+          "isBox3": true,
+          "min": {
+            "x": -0.36816051602363586,
+            "y": 0,
+            "z": -0.29499998688697815
+          },
+          "max": {
+            "x": 0.36606138944625854,
+            "y": 0.5320000052452087,
+            "z": 0.2533024847507477
+          }
+        },
+        "size": [
+          0.7342219054698944,
+          0.5320000052452087,
+          0.5483024716377258
+        ]
+      }
+    },
+    "Orchard": 167320,
+    "MossCritter": 117848,
+    "disposed": {
+      "geometries": 0,
+      "textures": 0
+    }
+  }
+}

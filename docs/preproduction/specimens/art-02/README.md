@@ -1,12 +1,12 @@
 # ART-01 / ART-02 • Pip specimen handoff
 
-**December 11, 2026 · Keep treatment A (toon). ART-01 is pending owner review. D8 is open. M2 is incomplete.**
+**December 12, 2026 · The owner accepted the subsequent [Pip reference](../pip-craft/README.md) for ART-01.** See the [new Meadow studies](../meadow-pass/README.md) for that model. The December 11 evidence below retains the earlier models. Keep treatment A (toon). D8 is open. M2 is incomplete.
 
-The owner held the first Pip revision. This revision corrects the mesh and regenerates the views from the same model. The owner still needs to decide whether to designate it as the ART-01 review model. Full ART-02 acceptance requires a corrected paired trial on reference desktop and mobile hardware.
+The owner held the first Pip revision. The December 11 revision corrected the mesh and regenerated the views from the same model. Full ART-02 acceptance requires a corrected paired trial on reference desktop and mobile hardware.
 
 **Capture base** — `main` at `f0d9ede5d9617f40a60834ede5602d7a75ee2ea0`. The specimen and its harness were uncommitted when captured. At capture, the working copies and committed blobs of `levels.ts`, `sim.ts`, `render.ts`, `view-clip.ts` and `course-rules.ts` matched `397e2d28dd23b2fdb40f33bd332549712b45886a`. The isolated harness uses the game renderer. The playable game still uses its procedural hero.
 
-## Corrected Pip for owner review
+## Corrected Pip from December 11
 
 | Front +Z | Profile | Rear | Three-quarter |
 |---|---|---|---|
@@ -73,9 +73,9 @@ The 1.70 × 0.018 × 0.12 marker spans Z=9.78–9.90, reaches the MP03 edge at 9
 
 ## Provisional framing on f0d9ede
 
-The owner accepted **exactly five original A frames for framing only**. The [original hashes](evidence/reviewed-f0d9ede/framing.json) identify the held model and the five preserved PNGs. The [held OBJ](evidence/reviewed-f0d9ede/held-model/pip-specimen.obj), [MTL](evidence/reviewed-f0d9ede/held-model/pip-specimen.mtl), [GLB](evidence/reviewed-f0d9ede/held-model/pip-specimen.glb), [generator](evidence/reviewed-f0d9ede/held-model/build-pip.mjs) and [capture report](evidence/reviewed-f0d9ede/held-model/capture-report.json) are archived for inspection. They retain the defects and are not the revised model. The revised captures use the same cameras and poses. They await review.
+The owner accepted **exactly five original A frames for framing only**. The [original hashes](evidence/reviewed-f0d9ede/framing.json) identify the held model and the five preserved PNGs. The [held OBJ](evidence/reviewed-f0d9ede/held-model/pip-specimen.obj), [MTL](evidence/reviewed-f0d9ede/held-model/pip-specimen.mtl), [GLB](evidence/reviewed-f0d9ede/held-model/pip-specimen.glb), [generator](evidence/reviewed-f0d9ede/held-model/build-pip.mjs) and [capture report](evidence/reviewed-f0d9ede/held-model/capture-report.json) are archived for inspection. They retain the defects and are not the revised model. The revised captures use the same cameras and poses. The provisional framing decision covers only the original five.
 
-| Accepted use | Original accepted for framing | Corrected Pip, pending review |
+| Accepted use | Original accepted for framing | December 11 correction |
 |---|---|---|
 | Grounded Meadow entry, first terrace, coins, summit and nearby critter | [GEOM-MR-V01-arrival-A.png](evidence/reviewed-f0d9ede/GEOM-MR-V01-arrival-A.png) | [Arrival](evidence/GEOM-MR-V01-arrival-A.png) |
 | Landscape composition | [GEOM-MR-V01-landscape-A.png](evidence/reviewed-f0d9ede/GEOM-MR-V01-landscape-A.png) | [Landscape](evidence/GEOM-MR-V01-landscape-A.png) |
@@ -104,4 +104,4 @@ A 60 Hz fixture starts at `(16.3, 2.83, 11)` on MP03 and then uses simulation in
 
 ## D8 remains open · M2 remains incomplete
 
-Keep human graybox review, Stage 6 exit and geometry freeze as separate decisions. After the owner approves corrected Pip and freezes geometry, markers and camera limits, **recapture Meadow on that exact frozen SHA**, even if the scene appears identical. Record the asset hash, camera, viewport and quality profile. The owner must explicitly accept the resulting reference by filename to close D8. The five provisional framing decisions grant no production or milestone approval.
+The owner signed the [Stage 6 freeze](https://github.com/henryperkins/starstep/blob/c65aa283998f443937c61a754c0e6b4c2b61e35b/docs/verification/m2-graybox-freeze.md#stage-7-handoff) with recorded waivers. **Recapture Meadow on the signed runtime `61adf95`** using the accepted ART-01 reference. Record the asset hash, camera, viewport and quality profile. The owner must explicitly accept the resulting reference by filename to close D8. The five provisional framing decisions grant no production or milestone approval.

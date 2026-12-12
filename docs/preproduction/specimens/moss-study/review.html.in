@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Starstep • Field notes from Meadow Rise</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      :root {
+        --cream: #fffaf0;
+        --pine: #164c42;
+        --ink: #203e42;
+        --rust: #a5412c;
+        --rule: #c0c8b5;
+        --gold: #dbad55;
+      }
+      body {
+        background: #d5d9ca;
+        color: var(--ink);
+        font:
+          18px/1.48 "Open Sans",
+          Arial,
+          sans-serif;
+      }
+      section {
+        background: var(--cream);
+        margin: 24px auto;
+        max-width: 1360px;
+        padding: 35px 48px;
+      }
+      header,
+      footer,
+      figcaption,
+      button,
+      .kicker,
+      output {
+        font:
+          700 13px/1.4 "Open Sans",
+          Arial,
+          sans-serif;
+        letter-spacing: 1.35px;
+        text-transform: uppercase;
+        color: var(--pine);
+      }
+      header,
+      footer,
+      figcaption {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 9px;
+      }
+      header {
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--rule);
+      }
+      header b {
+        font-size: 18px;
+        letter-spacing: 3.5px;
+        white-space: nowrap;
+      }
+      header b:before {
+        display: inline-block;
+        content: "";
+        background: var(--rust);
+        width: 24px;
+        height: 24px;
+        margin-right: 12px;
+        vertical-align: -5px;
+        clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+      }
+      header span,
+      footer span:last-child,
+      figcaption span {
+        text-align: right;
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          bold 50px/1.1 "URW Bookman",
+          Georgia,
+          serif;
+        letter-spacing: -1.45px;
+        color: var(--pine);
+        margin: 25px 0 18px;
+      }
+      h1 {
+        font-size: 65px;
+      }
+      h3 {
+        font-size: 29px;
+        letter-spacing: -0.6px;
+        margin: 7px 0 10px;
+      }
+      em,
+      figcaption span,
+      .kicker,
+      output {
+        font-style: normal;
+        color: var(--rust);
+      }
+      figcaption {
+        margin: 10px 0 0;
+        font-size: 12px;
+        letter-spacing: 1px;
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+        margin-top: 26px;
+        padding-top: 14px;
+        font-size: 12px;
+      }
+      img,
+      video {
+        display: block;
+        width: 100%;
+      }
+      figure,
+      article,
+      .panel {
+        min-width: 0;
+      }
+      .grid,
+      .cover,
+      .habitat,
+      .arrival,
+      .pair,
+      .three,
+      .four,
+      .step,
+      .note {
+        display: grid;
+        gap: 25px;
+        align-items: start;
+      }
+      .cover {
+        grid-template-columns: 1.55fr 1fr;
+        gap: 34px;
+      }
+      .panel {
+        padding: 22px 0 0;
+        border-top: 3px solid var(--gold);
+      }
+      .pair,
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pair {
+        gap: 12px;
+      }
+      .pair img,
+      .four img {
+        aspect-ratio: 1/1;
+      }
+      .pair figcaption,
+      .four figcaption,
+      .trees figcaption {
+        justify-content: center;
+      }
+      .three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        font-size: 17px;
+      }
+      .four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        max-width: 1010px;
+        margin: 13px auto 0;
+      }
+      .note {
+        grid-template-columns: auto 1fr;
+        margin-top: 20px;
+        padding-top: 17px;
+        border-top: 1px solid var(--rule);
+        align-items: baseline;
+        font-size: 16px;
+        gap: 24px;
+      }
+      .habitat {
+        grid-template-columns: 1.35fr 1fr;
+      }
+      .plants {
+        margin-bottom: 24px;
+      }
+      .plants .kicker {
+        padding: 9px 0;
+        border-top: 1px solid var(--rule);
+      }
+      .plants .trees img {
+        margin: 0 auto;
+        width: 95%;
+      }
+      .plants figcaption {
+        justify-content: space-evenly;
+      }
+      #companions {
+        margin: 5px 0 18px;
+      }
+      .specs {
+        font-size: 16px;
+        padding: 13px 0 0;
+        margin-top: 13px;
+        border-top: 1px solid var(--rule);
+      }
+      .arrival {
+        grid-template-columns: 1fr 291px;
+        gap: 28px;
+      }
+      .arrival .three {
+        padding-top: 20px;
+        margin-top: 21px;
+        border-top: 1px solid var(--rule);
+        font-size: 16px;
+      }
+      .arrival h3,
+      .three h3 {
+        font-size: 25px;
+      }
+      .grid {
+        gap: 21px 25px;
+      }
+      .route img {
+        aspect-ratio: 16/8.65;
+        object-fit: cover;
+      }
+      .step {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-top: 24px;
+      }
+      .step article {
+        font-size: 16px;
+      }
+      .step h3 {
+        font-size: 25px;
+      }
+      nav {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 17px 0;
+      }
+      button {
+        font-size: 12px;
+        background: transparent;
+        border: 1px solid #96a590;
+        padding: 10px 13px;
+        border-radius: 22px;
+        cursor: pointer;
+        letter-spacing: 0.45px;
+      }
+      button[aria-pressed="true"],
+      button:hover {
+        background: var(--pine);
+        color: white;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      video:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+      input {
+        accent-color: var(--pine);
+        width: 100%;
+        cursor: pointer;
+      }
+      output {
+        width: 50px;
+        text-align: right;
+      }
+      #turn {
+        flex: 1 0 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      #turn label {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .mono img {
+        filter: grayscale(1);
+      }
+      video {
+        background: #17453c;
+      }
+      .only-print {
+        display: none;
+      }
+      @media screen and (max-width: 1150px) {
+        section {
+          padding: 26px;
+          margin: 14px auto;
+        }
+        .cover,
+        .habitat,
+        .step {
+          grid-template-columns: 1fr;
+        }
+        .panel .pair {
+          max-width: 640px;
+          margin: auto;
+        }
+        .arrival {
+          grid-template-columns: 1fr 26%;
+        }
+        .arrival .three {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .habitat img {
+          max-width: 700px;
+          margin: auto;
+        }
+        .step img {
+          max-width: 844px;
+        }
+        h1 {
+          font-size: clamp(34px, 5vw, 56px);
+        }
+        h2 {
+          font-size: clamp(29px, 5vw, 46px);
+        }
+        .four {
+          gap: 12px;
+        }
+        .panel .four {
+          max-width: 600px;
+        }
+      }
+      @media screen and (max-width: 720px) {
+        section {
+          padding: 19px 15px;
+        }
+        header,
+        footer,
+        .kicker,
+        figcaption {
+          font-size: 10px;
+          letter-spacing: 0.4px;
+        }
+        header b {
+          font-size: 13px;
+          letter-spacing: 1px;
+        }
+        header b:before {
+          width: 17px;
+          height: 17px;
+          vertical-align: -4px;
+          margin-right: 6px;
+        }
+        body {
+          font-size: 16px;
+        }
+        .cover,
+        .habitat,
+        .arrival,
+        .grid,
+        .three,
+        .step,
+        .note {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        .mobile {
+          max-width: 300px;
+          margin: auto;
+        }
+        .four {
+          gap: 6px;
+        }
+        .four figcaption {
+          font-size: 9px;
+        }
+        h3 {
+          font-size: 24px;
+        }
+        button {
+          font-size: 11px;
+        }
+      }
+      @page {
+        size: 1360px 1110px;
+        margin: 0;
+      }
+      @media print {
+        body {
+          print-color-adjust: exact;
+        }
+        section {
+          height: 1110px;
+          position: relative;
+          margin: 0;
+          break-after: page;
+        }
+        section:last-of-type {
+          break-after: auto;
+        }
+        footer {
+          position: absolute;
+          bottom: 28px;
+          left: 48px;
+          right: 48px;
+        }
+        nav,
+        .screen {
+          display: none !important;
+        }
+        .only-print {
+          display: grid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <header><b>Starstep</b><span>Field notes &nbsp; / &nbsp; Meadow Rise</span></header>
+      <h1>Meet the <em>moss critter</em></h1>
+      <div class="cover">
+        <figure>
+          <img
+            data-art="face"
+            alt="Close view of a round moss critter with curious dark eyes and two marked feet"
+          />
+          <figcaption>At the first terrace <span>Portrait camera</span></figcaption>
+        </figure>
+        <article class="panel">
+          <div class="kicker">Actor study &nbsp; / &nbsp; 01</div>
+          <h3>A seed on the move</h3>
+          <p>
+            Two cream eye rings and a warm bib carry the face at a distance. Small marks on the brow
+            echo the seed shape. The dark feet alternate with the patrol.
+          </p>
+          <div class="pair">
+            <figure>
+              <img data-art="old0" id="old" alt="Original procedural critter" />
+              <figcaption>Original</figcaption>
+            </figure>
+            <figure>
+              <img data-art="new0" id="revised" alt="New moss critter" />
+              <figcaption>Revised</figcaption>
+            </figure>
+          </div>
+          <nav aria-label="Turn both critters">
+            <div id="turn">
+              <label for="angle">Turn</label
+              ><input id="angle" type="range" min="0" max="345" value="0" step="15" /><output
+                for="angle"
+                >0°</output
+              >
+            </div>
+            <button data-angle="0">Front</button><button data-angle="45">¾</button
+            ><button data-angle="90">Profile</button><button data-angle="180">Rear</button>
+          </nav>
+        </article>
+      </div>
+      <div class="four">
+        <figure>
+          <img data-art="new45" alt="Three-quarter angle" />
+          <figcaption>45°</figcaption>
+        </figure>
+        <figure>
+          <img data-art="new90" alt="Right side" />
+          <figcaption>90°</figcaption>
+        </figure>
+        <figure>
+          <img data-art="new180" alt="Rear shell" />
+          <figcaption>180°</figcaption>
+        </figure>
+        <figure>
+          <img data-art="new315" alt="Reverse three-quarter angle" />
+          <figcaption>315°</figcaption>
+        </figure>
+      </div>
+      <footer>
+        <span>One mesh &nbsp; / &nbsp; 864 triangles &nbsp; / &nbsp; One material</span
+        ><span>01 &nbsp; / &nbsp; 05</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>Foliage &nbsp; / &nbsp; Material study</span></header>
+      <h2>Three trees and <em>a leafy disguise</em></h2>
+      <div class="habitat plants">
+        <figure class="trees">
+          <div class="kicker">Orchard silhouettes</div>
+          <img data-art="trees" alt="Tiered tree, slender tree and low double crown" />
+          <figcaption>Tiered <span>Narrow</span> Low</figcaption>
+        </figure>
+        <article>
+          <div class="kicker">Which one moves?</div>
+          <img
+            id="companions"
+            data-art="scale"
+            alt="A shrub, the moss critter and a small hedge at the same scale"
+          />
+          <p>
+            The low shrub and hedge have uneven lobes and dark undersides. Only the critter has a
+            pale center, eye rings and feet. All three sit on the same ground line.
+          </p>
+          <nav><button data-gray>Check in grayscale</button></nav>
+        </article>
+      </div>
+      <div class="grid">
+        <figure>
+          <img data-art="edge0" alt="Previous soil and sod" />
+          <figcaption>First terrace <span>Previous</span></figcaption>
+        </figure>
+        <figure>
+          <img data-art="edge" alt="Carved warm soil below a fine yellow-green top edge" />
+          <figcaption>First terrace <span>Revised</span></figcaption>
+        </figure>
+      </div>
+      <div class="note">
+        <div class="kicker">The landing edge</div>
+        <p>
+          A narrow sunlit band marks the true grass edge. Layered sod and warm streaks in the soil
+          stay below the level top. The same support corners and heights carry Pip in both views.
+        </p>
+      </div>
+      <footer>
+        <span>ART/MR-V02 &nbsp; / &nbsp; Original paint and mesh studies</span
+        ><span>02 &nbsp; / &nbsp; 05</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>ART/MR-V01 &nbsp; / &nbsp; Arrival</span></header>
+      <h2>The first <em>half second</em></h2>
+      <div class="arrival">
+        <article>
+          <figure>
+            <img
+              id="entry"
+              data-art="entry"
+              alt="Pip facing the coin trail, the nearest critter and the first terrace"
+            />
+            <figcaption>Through Skykeep <span id="frame">Study · tick 305</span></figcaption>
+          </figure>
+          <nav aria-label="Compare entry">
+            <button data-view="entry">Study</button><button data-view="prior">Previous</button
+            ><button data-view="hud">With HUD</button><button data-view="rest">Fixed pose</button
+            ><button data-gray>Grayscale</button>
+          </nav>
+          <div class="three">
+            <article>
+              <h3>Follow the trail</h3>
+              <p>
+                The first critter stands just right of the ring. The pale band on the terrace
+                continues behind it. The post and coins retain their previous shapes.
+              </p>
+            </article>
+            <article>
+              <h3>Look beyond the edge</h3>
+              <p>
+                Blue ridges and cloud banks sit on the sky sphere. They have no ground plane. The
+                route, platforms and summit crest keep their positions.
+              </p>
+            </article>
+            <article>
+              <h3>Watch the border</h3>
+              <p id="border"></p>
+            </article>
+          </div>
+        </article>
+        <figure class="mobile">
+          <img id="phone" data-art="phone" alt="Portrait view with the game's touch controls" />
+          <figcaption>390 × 844 <span id="phone-label">Tick 305</span></figcaption>
+          <nav aria-label="Portrait moment">
+            <button data-phone="landing">275</button><button data-phone="phone">305</button
+            ><button data-phone="exit">365</button>
+          </nav>
+        </figure>
+      </div>
+      <footer>
+        <span>Game chase camera &nbsp; / &nbsp; 52° vertical field of view</span
+        ><span>03 &nbsp; / &nbsp; 05</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>ART/MR-V04 &nbsp; / &nbsp; Hedge route</span></header>
+      <h2>Two trees <em>over open air</em></h2>
+      <div class="grid route">
+        <figure>
+          <img data-art="hedgeAll" alt="A pair of overlapping trees hang beyond the shelf" />
+          <figcaption>Looking ahead <span>All anchors</span></figcaption>
+        </figure>
+        <figure>
+          <img data-art="hedge" alt="The revised approach keeps the edge visible" />
+          <figcaption>Looking ahead <span>Two held back</span></figcaption>
+        </figure>
+        <figure>
+          <img data-art="returnAll" alt="A trunk hangs over the gap on the right" />
+          <figcaption>Looking back <span>All anchors</span></figcaption>
+        </figure>
+        <figure>
+          <img data-art="return" alt="The gap on the right is clear of trees" />
+          <figcaption>Looking back <span>Two held back</span></figcaption>
+        </figure>
+      </div>
+      <div class="note">
+        <div class="kicker">Placement review</div>
+        <p>
+          Look left of the distant shelf on the approach and right of Pip on the return. Two trunk
+          centers sit 1.50 and 1.30 units beyond the shelf. Leave them out pending placement review.
+          The right column shows that option with the same camera and geometry.
+        </p>
+      </div>
+      <footer>
+        <span>Posed sightlines &nbsp; / &nbsp; No level edits</span
+        ><span>04 &nbsp; / &nbsp; 05</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>ART/PIP-V05 &nbsp; / &nbsp; Contact and recovery</span></header>
+      <h2>One approach, <em>two outcomes</em></h2>
+      <div class="screen">
+        <video
+          controls
+          playsinline
+          preload="auto"
+          aria-label="Side by side half-speed input replays. On the left Pip jumps. On the right he runs into the critter."
+        ></video>
+      </div>
+      <div class="grid only-print">
+        <figure>
+          <img data-art="hit" alt="The critter flattens under Pip’s jump" />
+          <figcaption>Jump · tick 375 <span>8 health</span></figcaption>
+        </figure>
+        <figure>
+          <img data-art="hurt" alt="Pip takes damage from the side" />
+          <figcaption>Run · tick 372 <span>6 health</span></figcaption>
+        </figure>
+      </div>
+      <div class="three specs">
+        <article>
+          <div class="kicker">01 &nbsp; / &nbsp; Jump</div>
+          <h3>Stomp and rebound</h3>
+          <p>
+            Both replays start from an empty save. The jump lands on tick 375. The critter flattens,
+            shrinks and disappears. Pip rebounds with all eight health points.
+          </p>
+        </article>
+        <article>
+          <div class="kicker">02 &nbsp; / &nbsp; Run</div>
+          <h3>Side contact</h3>
+          <p>
+            Running into the same critter costs two health points on tick 372. Pip flashes briefly
+            as he recovers. The critter continues along its patrol.
+          </p>
+        </article>
+        <article>
+          <div class="kicker">03 &nbsp; / &nbsp; Motion</div>
+          <h3>Read the feet</h3>
+          <p>
+            The new stride follows the game’s existing bob. The game controls contact and defeat.
+            Pip uses the accepted static model throughout this review.
+          </p>
+        </article>
+      </div>
+      <div class="step">
+        <figure>
+          <img
+            data-art="trail"
+            alt="The Timber Trail landing with emulated landscape touch controls"
+          />
+        </figure>
+        <article>
+          <div class="kicker">ART/MR-V08 &nbsp; / &nbsp; Timber Trail</div>
+          <h3>The landing stays clear</h3>
+          <p>
+            The long jump still reaches the deck on tick 604. The touch controls leave the landing
+            visible. The replay earns the crest and stops with 1.83 units beyond Pip’s collision
+            box.
+          </p>
+          <p class="specs">
+            These are software-rendered studies. Physical controls, device performance, the Stage 6
+            freeze and D8 approval remain open.
+          </p>
+        </article>
+      </div>
+      <footer>
+        <span>60 simulation ticks per second &nbsp; / &nbsp; Input replays</span
+        ><span>05 &nbsp; / &nbsp; 05</span>
+      </footer>
+    </section>
+    <script>
+      const { images, patrol, clip } = /* payload */ {};
+      const $ = (s) => document.querySelector(s);
+      for (const img of document.querySelectorAll("[data-art]")) img.src = images[img.dataset.art];
+      const angle = $("#angle");
+      function turn() {
+        $("#old").src = images["old" + angle.value];
+        $("#revised").src = images["new" + angle.value];
+        $("output").textContent = angle.value + "°";
+        document
+          .querySelectorAll("[data-angle]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.angle === angle.value)));
+      }
+      angle.oninput = turn;
+      for (const b of document.querySelectorAll("[data-angle]"))
+        b.onclick = () => {
+          angle.value = b.dataset.angle;
+          turn();
+        };
+      turn();
+      function choose(group, target, label, labels) {
+        const buttons = document.querySelectorAll("[data-" + group + "]");
+        function show(key) {
+          $(target).src = images[key];
+          $(label).textContent = labels[key];
+          buttons.forEach((b) => b.setAttribute("aria-pressed", String(key === b.dataset[group])));
+        }
+        buttons.forEach((b) => (b.onclick = () => show(b.dataset[group])));
+        show(buttons[0].dataset[group]);
+      }
+      choose("view", "#entry", "#frame", {
+        entry: "Study · tick 305",
+        prior: "Previous · tick 305",
+        hud: "With HUD · tick 305",
+        rest: "Fixed rest pose",
+      });
+      choose("phone", "#phone", "#phone-label", {
+        landing: "Tick 275",
+        phone: "Tick 305",
+        exit: "Tick 365",
+      });
+      $('[data-phone="phone"]').click();
+      $("#border").textContent =
+        "The critter fits at touchdown and half a second later. While Pip waits, it first crosses the portrait edge on tick " +
+        patrol.firstCrop +
+        " and fully returns on tick " +
+        patrol.firstReturn +
+        ".";
+      for (const b of document.querySelectorAll("[data-gray]")) {
+        const start = b.textContent;
+        b.setAttribute("aria-pressed", "false");
+        b.onclick = () => {
+          const on = b.closest("section").classList.toggle("mono");
+          b.setAttribute("aria-pressed", String(on));
+          b.textContent = on ? "Show color" : start;
+        };
+      }
+      $("video").src = clip;
+    </script>
+  </body>
+</html>

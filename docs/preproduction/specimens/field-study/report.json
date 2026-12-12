@@ -1,0 +1,1400 @@
+{
+  "head": "7e0440cf85cf88cc1172bd267b23254614b42932",
+  "hashes": {
+    "../art-02/source/pip-specimen.obj": "1457f7af5f62ad33b1192c4faea22c971ce3b8745e43b81d14c4965ce1e07edf",
+    "../art-02/export/pip-specimen.glb": "6ef517f0d104d16d1ee8aa1d94432bbcf2869575b240a95e87519582a2e01fdd",
+    "../../pip-v0.3/data/pip-palette.json": "ab82fe8357c3f9bc4ac571cdd8605006cf6d4ddf4b3c061afa41039c01cbbcc9",
+    "../art-02/evidence/specimen-report.json": "5609c5bf432d4de3c86b2e3a890ff8d1a723d24abecd8f0b0b3350e41ab0d273",
+    "capture.mjs": "dab2a58c9d9f9c85949f1dd7e572c43c6612b1f30e54f3de9017d40f287da9f4",
+    "forms.mjs": "783f3ac5825ba613fa8a47409bc66ef3a2cee885244f51f1cbd30bf1a65653fc",
+    "studio.mjs": "ecbc7fc41d591a5681d7c07151314295008442648625ec0cc8634cdc595d68fa",
+    "paint.mjs": "de0db4c865689775452ceb0336a1db60dd8c87a77dc417efa88a1d57df1a6aec",
+    "../../../../package-lock.json": "e67b2d621f2aaba0a753e053af2ae60dd614faaaa6031a9a838ab950e24895c0",
+    "../../../../src/game/render.ts": "a174f8bf9142a27b17ff5ea0868c2dead76fbd57684289ff23556cef31676df7",
+    "../../../../src/game/sim.ts": "fc0082955114bf0467bf7dc083a579a1e103f6527d53036f2bf2e121953806f8",
+    "../../../../src/game/levels.ts": "a8da2e3e40a85d40aae3c84031d09ef6b2545413ef2fde73e048a48e908bfd1f",
+    "../../../../src/game/view-clip.ts": "269498f829770c7c0108ff0f434de5dd320d039a486511d699323d25c39c1f66",
+    "../../../../src/game/course-rules.ts": "32c77b6d5f7fddabeb90e8d3d5e2802a8fe6c5f581dc1c9a11fe5fbe02a488c4"
+  },
+  "pip": {
+    "obj": {
+      "groups": 47,
+      "outward": 3358,
+      "headOutward": 196,
+      "torsoOutward": 144,
+      "tail": {
+        "pelvis": [
+          0,
+          -0.18,
+          0
+        ],
+        "capInset": 0.038490366117136056,
+        "sharedBandEdges": 30
+      }
+    },
+    "glb": {
+      "groups": 47,
+      "outward": 3358,
+      "headOutward": 196,
+      "torsoOutward": 144,
+      "tail": {
+        "pelvis": [
+          0,
+          -0.18,
+          0
+        ],
+        "capInset": 0.03849037264206668,
+        "sharedBandEdges": 30
+      }
+    },
+    "expressions": [
+      "neutral",
+      "focused",
+      "hurt",
+      "celebrate"
+    ]
+  },
+  "outputs": {
+    "tile-sod.png": "0add15a9114b26934ee98b00930804cafb36a7ba2d80c64ddf4a6b49990d3617",
+    "tile-meadow.png": "19a971398095e652ab3a956a23f5c2c8c0ddcf30a8e135ea449c0d5b4387e36f",
+    "tile-bank.png": "eccc63db8a577084094c1194fa501185c55d200dbc52c3260e4b171db3deb7ad",
+    "tile-grain.png": "78e0bc75c7373b92436d2d2543bf92f0b754dcc5142e54f9aa40a5c7161727a6",
+    "tile-timber.png": "f7de2746a362788df0bcd675634c31d8286e504cac84bb6ab7f75efaba360476",
+    "ART-PIP-V01-000-A.png": "942f42300cd2863099e710deafead2c8fed977dcdf6821296f45c718f2205106",
+    "ART-PIP-V01-015-A.png": "64d17af2071690849ab2df419de54ad07d4c22f159758cec62f2d96a70e82d56",
+    "ART-PIP-V01-030-A.png": "0587abb5d6d8c5b1adb6e5a3e5580ccc49db8d7e291b9a8732f5f98e630f3015",
+    "ART-PIP-V01-045-A.png": "fafb5e9dab6acd9d93b3ffd0146217d48bd7142d54cca47bd638784628680ca8",
+    "ART-PIP-V01-060-A.png": "d16053cde55bc0cbad5a6ed17d01227dd5bb66853086bd82ab962216765b5e36",
+    "ART-PIP-V01-075-A.png": "5ac0ae5759a885bd074ed5342953f6fa597c26f5943ed02ac5ebd2042a7abf7f",
+    "ART-PIP-V01-090-A.png": "c4c65f159c4aaa5400f0f26952e55e584703ff386a19e2d86a728bad3b34c184",
+    "ART-PIP-V01-105-A.png": "1113babe362da0c9da5e72ad1487969fff401ae0defc2e8c3a86e2a0411d3135",
+    "ART-PIP-V01-120-A.png": "1344827dc34ed4c5493c65531094acc7afcf01a5e598d75f2ca8ef78d8f84f4a",
+    "ART-PIP-V01-135-A.png": "b600e71d8ffeec3fbf24e574436902dfbd1a4f7941c906757e1c425472430175",
+    "ART-PIP-V01-150-A.png": "7eb79d954863686c2bed2449dab16ffa967d6536682a7829063b168526c74269",
+    "ART-PIP-V01-165-A.png": "4fd28f53d41f9a3c68905255938589f5656d80e5c6d7fc5eb60fd56ab29077ef",
+    "ART-PIP-V01-180-A.png": "7ef6fffcab259de0753dc0ef1b68f37db7025cfc68f5a6fc9fd672e436074af9",
+    "ART-PIP-V01-195-A.png": "6da58610b44af6ae4138c17eb0dc317453359375fc4729905168a34a24094096",
+    "ART-PIP-V01-210-A.png": "9fbb754a55f703d8b81c66710edb7629655fe57007b450ba67e84c2d75370066",
+    "ART-PIP-V01-225-A.png": "0ef9577b49bf6d541f2904684c21c39812c30f039cfa67f731f52cbd90e8a941",
+    "ART-PIP-V01-240-A.png": "ac244875439a3d8c256b2f53a9a569141453466a0f246f715b9810852893c8f7",
+    "ART-PIP-V01-255-A.png": "fa11a6a25529b057f1c765c2be5aa0bfeaa9ff10fbe1c3e3103b9fe021e12c06",
+    "ART-PIP-V01-270-A.png": "16248c108b23f27703572a8b45ef81d6da3ea324d757d3a38da12be834c0484a",
+    "ART-PIP-V01-285-A.png": "e569970a62926c9965182fb6a4ceb5a53c81ffad5d7d96a180b5b4ce8b13131f",
+    "ART-PIP-V01-300-A.png": "6e245253d6846a0d9a9a1caad67235f614ecb5a00880cfb46fefff8cbc28fbbc",
+    "ART-PIP-V01-315-A.png": "60bd5d1bfa1a67ce969708931130849cd287e7223adef5ef44af6e2a71dfa762",
+    "ART-PIP-V01-330-A.png": "13ecb4f10e1f23e2ce3768cdf66381590c30aa853555f1327704715dafdc4934",
+    "ART-PIP-V01-345-A.png": "396fca32f28b7d34647d27454fc9613c1a3a5296ad30175220ad4b2775387f67",
+    "ART-MR-V01-entry-A.png": "9feb39801ace6e3ff79068b4842e2de2eb6987d8e56e024ad1f1b65439d82d12",
+    "ART-MR-V01-entry-B.png": "e34e4165dfe01bcd5c274efbd552253b374ec7364b8f37a19b1059664546cea8",
+    "ART-MR-V01-entry-edges.png": "4d9675296f5d91d0873a868f09fe1a96aa267bd0a4d5176302a48dceb445c910",
+    "ART-MR-V02-crown-A.png": "fe62af77aa1d1562afb59f9fb2f56ba3f0ccbeedd2cb3b052b264bded585e6ca",
+    "ART-MR-V02-crown-B.png": "fa8a209574e8ffc8e204bd044e883d1d53fd9a9db66b41f32e11557f2cca258e",
+    "ART-MR-V02-crown-edges.png": "d0f1753e27bb51306e25e394eec0d2b04d485509d70ba29b9ec785de7dce09e2",
+    "ART-MR-V02-air-A.png": "70e80c223278e3e8a2680924cb2f05e4a62f7fc830d46ac01c84e5fa0072243b",
+    "ART-MR-V02-air-B.png": "d488372039228dadfe314eb7eec333550f627f996712e290085b6ef58f75e03b",
+    "ART-PIP-V04-wall-A.png": "cbe267a66fba31276c74855e8c330eb77ca6b79c33ce3d08d0103d1c96b07da6",
+    "ART-PIP-V04-wall-B.png": "c8a5b5aa334f2abd08fa4fb720e1d171528c38da8e4f68a4d8d93b31af30ce68",
+    "ART-MR-V03-deck-A.png": "95f4d2fde03afb495447403a2e497493118a39612e8636954c4dbb03c672ff61",
+    "ART-MR-V03-deck-B.png": "b84d6922f91b6c0b55ba60500d2c0bd5e7881a65e9bb933848792627d4af0aaf",
+    "ART-MR-V03-deck-edges.png": "16c75e9b41164b3ed2c572706d4f802fde468334dfe5174e2d98fa63572379cf",
+    "ART-MR-V08-launch-A.png": "70097da88bec8c54746d262654279277f37a59ca2f14402d72b585f12718e2d1",
+    "ART-MR-V08-launch-B.png": "42491f42ff1396f3f99164a67a54887e02423956966d5529e47b734b729de510",
+    "ART-MR-V08-launch-edges.png": "bdbaef54804413f72249fc13cd85f76c33926aa103932e96fe496dee97e97847",
+    "ART-MR-V08-landing-A.png": "69e7960372000f8e9cecda8a352c6bcba42c6ddbfe55a2f16153be154ab2ca68",
+    "ART-MR-V08-landing-B.png": "05b4401c83e18185da546afac28049f05816bab4b5e33eddd50d953b83415210",
+    "ART-MR-V08-brake-A.png": "81243b4c9ee01b348995c0b7ba364986fe1c9fe6c0ad39eb33fc7d5d713e55bd",
+    "ART-MR-V08-brake-B.png": "5a0f88085128b4226939abb50eb78a96bf530bbce0056de363be5fa37f17d71d",
+    "tile-limestone.png": "f0b1ac518104eacbed0551a68ddc99c53df4fabe2464ac2a23ad5e3c1bb364eb",
+    "tile-tablet.png": "43134c6bd3d031d0a1002c0af52f1a6a0250c9b0d0c729c541bf89b3d1b80012",
+    "ART-SK-V04-G1-A.png": "2a4cf05fc09a832e4ab95ba8e7b0bc4ed99aa2af41f95abdb80a5ac4800a707a",
+    "ART-SK-V04-G1-B.png": "e0eb3f3abc6b607ae7f0768fff75c29564c2c7c3e5f0acbd6734963ffee25a20",
+    "ART-MR-V01-portrait-A.png": "b8eca7af48e9aedb0876456882bdd699c62aa8b4b599afc1443a895989060715",
+    "ART-MR-V01-portrait-B.png": "48d3a90609fdd26fff30c8c4744274f9d0abc6234b0a3cd0b391c44a64958014",
+    "ART-MR-V01-landscape-A.png": "b37323382bb0a6b75b3b211801fed7019e64aad306787c49d597a2cf1d258157",
+    "ART-MR-V01-landscape-B.png": "a78df36d9f2dfb40d228de52726c02b3f92fef56f71b2a491f403394d749a0e7"
+  },
+  "runs": [
+    {
+      "course": "meadow",
+      "profile": {
+        "three": "187",
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "dpr": 1,
+        "pixelRatio": 1,
+        "antialias": true,
+        "shadowSize": [
+          2048,
+          2048
+        ],
+        "toneMapping": 0
+      },
+      "orthographic": {
+        "views": [
+          {
+            "name": "ART-PIP-V01-000-A",
+            "degrees": 0
+          },
+          {
+            "name": "ART-PIP-V01-015-A",
+            "degrees": 15
+          },
+          {
+            "name": "ART-PIP-V01-030-A",
+            "degrees": 30
+          },
+          {
+            "name": "ART-PIP-V01-045-A",
+            "degrees": 45
+          },
+          {
+            "name": "ART-PIP-V01-060-A",
+            "degrees": 60
+          },
+          {
+            "name": "ART-PIP-V01-075-A",
+            "degrees": 75
+          },
+          {
+            "name": "ART-PIP-V01-090-A",
+            "degrees": 90
+          },
+          {
+            "name": "ART-PIP-V01-105-A",
+            "degrees": 105
+          },
+          {
+            "name": "ART-PIP-V01-120-A",
+            "degrees": 120
+          },
+          {
+            "name": "ART-PIP-V01-135-A",
+            "degrees": 135
+          },
+          {
+            "name": "ART-PIP-V01-150-A",
+            "degrees": 150
+          },
+          {
+            "name": "ART-PIP-V01-165-A",
+            "degrees": 165
+          },
+          {
+            "name": "ART-PIP-V01-180-A",
+            "degrees": 180
+          },
+          {
+            "name": "ART-PIP-V01-195-A",
+            "degrees": 195
+          },
+          {
+            "name": "ART-PIP-V01-210-A",
+            "degrees": 210
+          },
+          {
+            "name": "ART-PIP-V01-225-A",
+            "degrees": 225
+          },
+          {
+            "name": "ART-PIP-V01-240-A",
+            "degrees": 240
+          },
+          {
+            "name": "ART-PIP-V01-255-A",
+            "degrees": 255
+          },
+          {
+            "name": "ART-PIP-V01-270-A",
+            "degrees": 270
+          },
+          {
+            "name": "ART-PIP-V01-285-A",
+            "degrees": 285
+          },
+          {
+            "name": "ART-PIP-V01-300-A",
+            "degrees": 300
+          },
+          {
+            "name": "ART-PIP-V01-315-A",
+            "degrees": 315
+          },
+          {
+            "name": "ART-PIP-V01-330-A",
+            "degrees": 330
+          },
+          {
+            "name": "ART-PIP-V01-345-A",
+            "degrees": 345
+          }
+        ],
+        "buffer": [
+          720,
+          960
+        ],
+        "height": 1.68,
+        "center": [
+          0,
+          2.31,
+          18
+        ],
+        "radius": 4
+      },
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "recipe": {
+        "sod": {
+          "triangles": 64,
+          "roughnessB": 0.8
+        },
+        "meadow": {
+          "triangles": 16,
+          "roughnessB": 0.72
+        },
+        "bank": {
+          "triangles": 80,
+          "roughnessB": 0.88
+        },
+        "grain": {
+          "triangles": 144,
+          "roughnessB": 0.85
+        },
+        "timber": {
+          "triangles": 360,
+          "roughnessB": 0.85
+        }
+      },
+      "frames": [
+        {
+          "pose": {
+            "name": "ART-MR-V01-entry",
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "w": 1920,
+            "h": 1080,
+            "overlay": true
+          },
+          "eye": {
+            "x": 0,
+            "y": 2.793029395511871,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "sole": 1.6689300497141346e-8,
+          "landingVisible": true,
+          "me1X": 1205.2794780754475,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 166,
+            "triangles": 14686,
+            "geometries": 105,
+            "textures": 13
+          },
+          "B": {
+            "calls": 166,
+            "triangles": 14686,
+            "geometries": 105,
+            "textures": 14
+          }
+        },
+        {
+          "pose": {
+            "name": "ART-MR-V02-crown",
+            "x": 0,
+            "y": 0.58,
+            "z": 5.4,
+            "w": 1920,
+            "h": 1080,
+            "yaw": 0.05,
+            "overlay": true
+          },
+          "eye": {
+            "x": 0.27041938653697295,
+            "y": 2.793029395511871,
+            "z": 10.803879989619986
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 5.4
+          },
+          "eyeDist": 5.699999999999999,
+          "fov": 52,
+          "sole": 1.6689300497141346e-8,
+          "landingVisible": true,
+          "me1X": 2389.165830925014,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 144,
+            "triangles": 13038,
+            "geometries": 105,
+            "textures": 14
+          },
+          "B": {
+            "calls": 144,
+            "triangles": 13038,
+            "geometries": 105,
+            "textures": 14
+          }
+        },
+        {
+          "pose": {
+            "name": "ART-MR-V02-air",
+            "x": 0,
+            "y": 1.9,
+            "z": 4,
+            "w": 1920,
+            "h": 1080,
+            "air": true
+          },
+          "eye": {
+            "x": 0,
+            "y": 4.113029395511871,
+            "z": 9.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 2.32,
+            "z": 4
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "sole": 1.3200000166893004,
+          "landingVisible": true,
+          "me1X": 3216.1036181282143,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 142,
+            "triangles": 12958,
+            "geometries": 105,
+            "textures": 14
+          },
+          "B": {
+            "calls": 142,
+            "triangles": 12958,
+            "geometries": 105,
+            "textures": 14
+          }
+        },
+        {
+          "pose": {
+            "name": "ART-PIP-V04-wall",
+            "x": -6.32,
+            "y": 0.58,
+            "z": -2,
+            "w": 1920,
+            "h": 1080,
+            "yaw": -1.5707963267948966
+          },
+          "eye": {
+            "x": -11.730641883069914,
+            "y": 2.793029395511871,
+            "z": -1.9999999999999998
+          },
+          "look": {
+            "x": -6.32,
+            "y": 1,
+            "z": -2
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "sole": 1.6689300497141346e-8,
+          "landingVisible": true,
+          "me1X": 1775.2877980014798,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 158,
+            "triangles": 13680,
+            "geometries": 109,
+            "textures": 14
+          },
+          "B": {
+            "calls": 158,
+            "triangles": 13680,
+            "geometries": 109,
+            "textures": 14
+          }
+        },
+        {
+          "pose": {
+            "name": "ART-MR-V03-deck",
+            "x": -8,
+            "y": 2.08,
+            "z": 14,
+            "w": 1920,
+            "h": 1080,
+            "yaw": 0.58,
+            "pitch": 0.67,
+            "overlay": true
+          },
+          "eye": {
+            "x": -5.551547700050911,
+            "y": 6.039620126108391,
+            "z": 17.7371340219107
+          },
+          "look": {
+            "x": -8,
+            "y": 2.5,
+            "z": 14
+          },
+          "eyeDist": 5.699999999999999,
+          "fov": 52,
+          "sole": 1.5000000166893006,
+          "landingVisible": true,
+          "me1X": 3399.200258061376,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 123,
+            "triangles": 12128,
+            "geometries": 111,
+            "textures": 14
+          },
+          "B": {
+            "calls": 123,
+            "triangles": 12128,
+            "geometries": 111,
+            "textures": 14
+          }
+        },
+        {
+          "pose": {
+            "name": "ART-MR-V08-launch",
+            "x": 15.3,
+            "y": 2.83,
+            "z": 11,
+            "w": 1920,
+            "h": 1080,
+            "overlay": true
+          },
+          "eye": {
+            "x": 15.3,
+            "y": 5.043029395511871,
+            "z": 16.410641883069914
+          },
+          "look": {
+            "x": 15.3,
+            "y": 3.25,
+            "z": 11
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "sole": 2.2500000166893006,
+          "landingVisible": true,
+          "me1X": -614.6785675645656,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 138,
+            "triangles": 12272,
+            "geometries": 111,
+            "textures": 14
+          },
+          "B": {
+            "calls": 138,
+            "triangles": 12272,
+            "geometries": 111,
+            "textures": 14
+          }
+        },
+        {
+          "pose": {
+            "name": "ART-MR-V08-landing",
+            "x": 15.3,
+            "y": 2.83,
+            "z": 7.4,
+            "w": 1920,
+            "h": 1080
+          },
+          "eye": {
+            "x": 15.3,
+            "y": 5.043029395511871,
+            "z": 12.810641883069913
+          },
+          "look": {
+            "x": 15.3,
+            "y": 3.25,
+            "z": 7.4
+          },
+          "eyeDist": 5.699999999999999,
+          "fov": 52,
+          "sole": 2.2500000166893006,
+          "landingVisible": true,
+          "me1X": -1671.7959345686857,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 131,
+            "triangles": 11204,
+            "geometries": 111,
+            "textures": 14
+          },
+          "B": {
+            "calls": 131,
+            "triangles": 11204,
+            "geometries": 111,
+            "textures": 14
+          }
+        },
+        {
+          "pose": {
+            "name": "ART-MR-V08-brake",
+            "x": 15.3,
+            "y": 2.83,
+            "z": 4.8,
+            "w": 1920,
+            "h": 1080
+          },
+          "eye": {
+            "x": 15.3,
+            "y": 5.043029395511871,
+            "z": 10.210641883069913
+          },
+          "look": {
+            "x": 15.3,
+            "y": 3.25,
+            "z": 4.8
+          },
+          "eyeDist": 5.7,
+          "fov": 52,
+          "sole": 2.2500000166893006,
+          "landingVisible": true,
+          "me1X": -4148.737117838476,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 128,
+            "triangles": 10924,
+            "geometries": 111,
+            "textures": 14
+          },
+          "B": {
+            "calls": 128,
+            "triangles": 10924,
+            "geometries": 111,
+            "textures": 14
+          }
+        }
+      ],
+      "afterDispose": {
+        "geometries": 0,
+        "textures": 0
+      }
+    },
+    {
+      "course": "keep",
+      "profile": {
+        "three": "187",
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "dpr": 1,
+        "pixelRatio": 1,
+        "antialias": true,
+        "shadowSize": [
+          2048,
+          2048
+        ],
+        "toneMapping": 0
+      },
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -24,
+            -4,
+            -19
+          ],
+          "max": [
+            24,
+            0,
+            23
+          ]
+        }
+      ],
+      "recipe": {
+        "sod": {
+          "triangles": 8,
+          "roughnessB": 0.8
+        },
+        "meadow": {
+          "triangles": 2,
+          "roughnessB": 0.72
+        },
+        "bank": {
+          "triangles": 10,
+          "roughnessB": 0.88
+        },
+        "limestone": {
+          "triangles": 672,
+          "roughnessB": 0.9
+        },
+        "tablet": {
+          "triangles": 12,
+          "roughnessB": 0.9
+        }
+      },
+      "frames": [
+        {
+          "pose": {
+            "name": "ART-SK-V04-G1",
+            "x": -8,
+            "y": 0.58,
+            "z": -6,
+            "w": 1920,
+            "h": 1080
+          },
+          "eye": {
+            "x": -8,
+            "y": 2.793029395511871,
+            "z": -0.5893581169300868
+          },
+          "look": {
+            "x": -8,
+            "y": 1,
+            "z": -6
+          },
+          "eyeDist": 5.7,
+          "fov": 52,
+          "sole": 1.6689300497141346e-8,
+          "landingVisible": true,
+          "me1X": null,
+          "buffer": [
+            1920,
+            1080
+          ],
+          "A": {
+            "calls": 111,
+            "triangles": 9480,
+            "geometries": 62,
+            "textures": 13
+          },
+          "B": {
+            "calls": 111,
+            "triangles": 9480,
+            "geometries": 62,
+            "textures": 14
+          }
+        }
+      ],
+      "afterDispose": {
+        "geometries": 0,
+        "textures": 0
+      }
+    },
+    {
+      "course": "meadow",
+      "profile": {
+        "three": "187",
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "dpr": 2,
+        "pixelRatio": 1.35,
+        "antialias": false,
+        "shadowSize": [
+          1024,
+          1024
+        ],
+        "toneMapping": 0
+      },
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "recipe": {
+        "sod": {
+          "triangles": 64,
+          "roughnessB": 0.8
+        },
+        "meadow": {
+          "triangles": 16,
+          "roughnessB": 0.72
+        },
+        "bank": {
+          "triangles": 80,
+          "roughnessB": 0.88
+        },
+        "grain": {
+          "triangles": 144,
+          "roughnessB": 0.85
+        },
+        "timber": {
+          "triangles": 360,
+          "roughnessB": 0.85
+        }
+      },
+      "frames": [
+        {
+          "pose": {
+            "name": "ART-MR-V01-portrait",
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "w": 390,
+            "h": 844
+          },
+          "eye": {
+            "x": 0,
+            "y": 2.793029395511871,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "sole": 1.6689300497141346e-8,
+          "landingVisible": true,
+          "me1X": 386.6813699034051,
+          "buffer": [
+            526,
+            1139
+          ],
+          "A": {
+            "calls": 142,
+            "triangles": 13318,
+            "geometries": 92,
+            "textures": 13
+          },
+          "B": {
+            "calls": 142,
+            "triangles": 13318,
+            "geometries": 92,
+            "textures": 14
+          }
+        },
+        {
+          "pose": {
+            "name": "ART-MR-V01-landscape",
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "w": 844,
+            "h": 390
+          },
+          "eye": {
+            "x": 0,
+            "y": 2.793029395511871,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "sole": 1.6689300497141346e-8,
+          "landingVisible": true,
+          "me1X": 510.5731448605782,
+          "buffer": [
+            1139,
+            526
+          ],
+          "A": {
+            "calls": 172,
+            "triangles": 14788,
+            "geometries": 108,
+            "textures": 14
+          },
+          "B": {
+            "calls": 172,
+            "triangles": 14788,
+            "geometries": 108,
+            "textures": 14
+          }
+        }
+      ],
+      "afterDispose": {
+        "geometries": 0,
+        "textures": 0
+      }
+    }
+  ],
+  "scope": "Unfrozen visual study. Only the proxies change shaders. No hardware timings or acceptance.",
+  "browser": "156.0.8078.79"
+}
