@@ -5,6 +5,8 @@ import { geometry } from "./geometry.mjs";
 import { animationTracks } from "./tracks.mjs";
 
 const list = (a) => (Array.isArray(a) ? a : []);
+// The earlier import rehearsal identified its test meshes only by generator.
+const diagnosticGenerators = new Set(["Starstep importer test only", "Starstep contract fixture"]);
 
 // Count physical buffer-view ranges once. Animation time arrays are often shared.
 // Include headers, JSON, padding and unassigned data in the remaining container bytes.
@@ -121,7 +123,9 @@ function declarations(g, bytes, pipAsset, pipRig, add) {
     clips: clips.size,
     expectedClips: pipAsset.required_clips.length,
     missingClips,
-    purpose: g.asset?.extras?.purpose ?? null,
+    purpose: diagnosticGenerators.has(g.asset?.generator)
+      ? "test-only"
+      : (g.asset?.extras?.purpose ?? null),
   };
 }
 

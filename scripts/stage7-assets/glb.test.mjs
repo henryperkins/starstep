@@ -49,6 +49,20 @@ for (const [name, input, form] of [
     assert.equal(m.purpose, "test-only");
   });
 }
+test("an authored label cannot override either diagnostic generator", () => {
+  for (const generator of ["Starstep importer test only", "Starstep contract fixture", "Other"]) {
+    const sample = fixture({
+      edit: ({ json }) => {
+        json.asset.generator = generator;
+        json.asset.extras.purpose = "authored";
+      },
+    });
+    const result = check(sample);
+    assert.equal(result.ok, true, JSON.stringify(result.findings));
+    assert.equal(result.measurements.purpose, generator === "Other" ? "authored" : "test-only");
+  }
+});
+
 test("an animated parent still needs a weight on referenced geometry", () => {
   const sample = fixture({
     edit: ({ get, attrs }) => {

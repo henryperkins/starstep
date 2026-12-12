@@ -32,7 +32,7 @@ test("an explicit missing GLB has a different status and fails even in preparati
   assert.equal(r.glbInspection.status, "missing");
   assert.equal(r.ok, false);
 });
-function files(t) {
+function files(t, glb = fixture()) {
   const root = mkdtempSync(join(tmpdir(), "import-test-"));
   t.after(() => rmSync(root, { force: true, recursive: true }));
   const put = (path, content) => {
@@ -45,7 +45,6 @@ function files(t) {
       bytes: Buffer.byteLength(content),
     };
   };
-  const glb = fixture();
   const runtime = put(pipAsset.runtime_path, glb);
   const manifest = {
     schema: "starstep-hero-import/v1",
@@ -166,6 +165,26 @@ test("a diagnostic file can exercise the CLI but cannot become a production hero
   assert.ok(strict.findings.some((f) => f.code === "specimen"));
   assert.ok(strict.findings.some((f) => f.code === "approval"));
 });
+for (const rootJoint of [false, true]) {
+  const form = rootJoint ? "unweighted joint" : "ancestor";
+  test("the earlier diagnostic generator blocks production with root as " + form, (t) => {
+    const glb = fixture({
+      rootJoint,
+      edit: ({ json }) => {
+        json.asset.generator = "Starstep importer test only";
+        delete json.asset.extras;
+      },
+    });
+    const f = files(t, glb);
+    f.check();
+    const normal = cli("--glb", f.asset);
+    assert.equal(normal.ok, true, JSON.stringify(normal.findings));
+    const strict = cli("--production", "--glb", f.asset, "--manifest", f.path);
+    assert.equal(strict.ok, false);
+    assert.ok(strict.findings.some((f) => f.code === "specimen"), JSON.stringify(strict.findings));
+    assert.equal(normal.glbInspection.measurements.purpose, "test-only");
+  });
+}
 test("a production receipt must match the named live hero disposition", (t) => {
   const { check } = files(t);
   const a = {
