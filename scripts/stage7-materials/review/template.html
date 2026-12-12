@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Toon or matte? · Starstep material study</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="library" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="leaf" viewBox="0 0 46 46">
+        <path
+          d="M23 1C11 1 3 8 2 21 0 35 9 45 23 45c15 0 22-9 21-23C43 9 36 2 23 1"
+          fill="#b74c3d"
+        />
+        <path
+          d="M23 32C20 23 20 12 36 9c0 12-3 18-10 19l1-4 3-8-5 8-2 8ZM20 31C11 30 9 25 9 18c7 0 11 3 12 11l-7-7z"
+          fill="#fff2ce"
+        />
+        <path d="m9 34 28-1" stroke="#e0ad4c" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 20 20"><path d="M3 10h14M10 3l7 7-7 7" /></symbol>
+      <symbol id="down" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4" /></symbol>
+      <symbol id="pair" viewBox="0 0 20 20">
+        <rect x="1.5" y="4" width="7" height="12" rx="1" />
+        <rect x="11.5" y="4" width="7" height="12" rx="1" />
+      </symbol>
+      <symbol id="swipe" viewBox="0 0 20 20"><path d="M10 2v16M6 4H2v12h4m8 0h4V4h-4" /></symbol>
+      <symbol id="focus" viewBox="0 0 20 20">
+        <circle cx="8.3" cy="8.3" r="5.8" />
+        <path d="m13 13 4.5 4.5M8.3 6v4.6M6 8.3h4.6" />
+      </symbol>
+      <symbol id="desktop" viewBox="0 0 20 20">
+        <rect x="1" y="2.5" width="18" height="12" rx="2" />
+        <path d="M10 14.5v3m-4 0h8" />
+      </symbol>
+      <symbol id="portrait" viewBox="0 0 20 20">
+        <rect x="4.5" y="1.5" width="11" height="17" rx="2" />
+        <path d="M9 15h2" />
+      </symbol>
+      <symbol id="landscape" viewBox="0 0 20 20">
+        <rect x="1.5" y="4.5" width="17" height="11" rx="2" />
+        <path d="M15 9v2" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap brandrow">
+        <a href="#workbench" class="brand"
+          ><svg aria-hidden="true"><use href="#leaf" /></svg>Starstep</a
+        >
+        <span class="brandnote">Stage 7 <span>·</span> Art–02</span>
+        <nav>
+          <a href="#finding">Findings</a><a href="#method">Method</a
+          ><a
+            class="full"
+            href="Trial.pdf"
+            target="_blank"
+            rel="noopener"
+            aria-label="Open the five-page PDF review"
+            >PDF<svg class="icon external" aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="workbench">
+      <div class="mast">
+        <div>
+          <p class="eyebrow" id="breadcrumb">MEADOW RISE &nbsp; / &nbsp; M00</p>
+          <div class="picker">
+            <button class="round" id="prev" aria-label="Previous view">
+              <svg class="icon backwards"><use href="#arrow" /></svg>
+            </button>
+            <label class="pickTitle"
+              ><h1 id="title">Arrival</h1>
+              <svg class="icon"><use href="#down" /></svg>
+              <select id="shot" aria-label="View"></select>
+            </label>
+            <button class="round" id="next" aria-label="Next view">
+              <svg class="icon"><use href="#arrow" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="selectors">
+          <div class="tabs" id="scope" role="group" aria-label="Geometry">
+            <button data-value="signed" aria-pressed="true">Signed geometry</button>
+            <button data-value="fit" aria-pressed="false">Separate study</button>
+          </div>
+          <div class="tabs full" id="profile" role="group" aria-label="Viewport">
+            <button data-value="desktop" aria-pressed="true" aria-label="Desktop">
+              <svg class="icon"><use href="#desktop" /></svg><span>Desktop</span>
+            </button>
+            <button data-value="portrait" aria-pressed="false" aria-label="Portrait">
+              <svg class="icon"><use href="#portrait" /></svg><span>Portrait</span>
+            </button>
+            <button data-value="landscape" aria-pressed="false" aria-label="Landscape">
+              <svg class="icon"><use href="#landscape" /></svg><span>Landscape</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="study" class="flag" hidden>
+        Separate geometry study. Both finishes share the same study meshes and the signed camera,
+        lighting and collision. These pairs do not count toward the signed comparison.
+      </div>
+      <noscript
+        >This local viewer needs JavaScript. The evidence folder also contains each original
+        PNG.</noscript
+      >
+      <section class="comparison" aria-label="Matched frames">
+        <div class="topline">
+          <div>
+            <span class="letter a">A</span><strong>Toon</strong><span class="sub">Signed ramp</span>
+          </div>
+          <div>
+            <span class="letter b">B</span><strong>Matte</strong
+            ><span class="sub">Standard · metalness 0</span>
+          </div>
+        </div>
+        <div id="panes" class="panes">
+          <div class="pane left">
+            <div class="inner">
+              <img id="a" alt="Toon" /><img id="ab" class="wire" hidden alt="" />
+            </div>
+          </div>
+          <div class="pane right">
+            <div class="inner">
+              <img id="b" alt="Matte" /><img id="bb" class="wire" hidden alt="" />
+            </div>
+          </div>
+          <div id="grip" hidden><span>‹&nbsp;›</span></div>
+          <input
+            type="range"
+            value="50"
+            min="0"
+            max="100"
+            id="reveal"
+            hidden
+            aria-label="Percent toon visible"
+          />
+        </div>
+        <div id="oops" class="flag" role="alert" hidden>
+          Image unavailable. Extract the full archive before opening Review.html and keep the visual
+          folder beside it.
+        </div>
+        <div class="controls">
+          <div class="tabs" id="layout" role="group" aria-label="Comparison">
+            <button data-value="pair" aria-pressed="true">
+              <svg class="icon"><use href="#pair" /></svg>Pair
+            </button>
+            <button data-value="wipe" aria-pressed="false">
+              <svg class="icon"><use href="#swipe" /></svg>Wipe
+            </button>
+          </div>
+          <div class="tabs full" id="layer" role="group" aria-label="Evidence">
+            <button data-value="color" aria-pressed="true">Color</button
+            ><button data-value="gray" aria-pressed="false">Grayscale</button
+            ><button data-value="HUD" aria-pressed="false">HUD</button>
+          </div>
+          <div class="tools">
+            <label><input id="bounds" type="checkbox" />Collision</label>
+            <button id="zoom" class="soft" aria-pressed="false">
+              <svg class="icon"><use href="#focus" /></svg>Pip detail
+            </button>
+          </div>
+        </div>
+      </section>
+      <div class="caption">
+        <span id="size"></span>
+        <div class="links full">
+          <a id="rawA" target="_blank" rel="noopener" aria-label="Open the original toon frame"
+            >Toon<svg class="icon external" aria-hidden="true"><use href="#arrow" /></svg></a
+          ><a id="rawB" target="_blank" rel="noopener" aria-label="Open the original matte frame"
+            >Matte<svg class="icon external" aria-hidden="true"><use href="#arrow" /></svg></a
+          ><a id="ids" target="_blank" rel="noopener"
+            >Role mask<svg class="icon external" aria-hidden="true"><use href="#arrow" /></svg></a
+          ><a id="grey" target="_blank" rel="noopener"
+            >Graybox<svg class="icon external" aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+      </div>
+      <div id="key" hidden>
+        <i class="cyan"></i>Solid <i class="pink"></i>Player box <i class="gold"></i>Landing surface
+        <span>Dashed lines show the sides and underside.</span>
+      </div>
+      <section class="annotation" aria-label="Observation">
+        <div aria-live="polite">
+          <h2 id="observe"></h2>
+          <p id="note"></p>
+        </div>
+        <div>
+          <table aria-label="Image measurements" id="values">
+            <thead>
+              <tr>
+                <th>Clean image · 0–255</th>
+                <th>A</th>
+                <th>B</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <details id="tech">
+        <summary>Camera, lighting and pose</summary>
+        <div id="pose" class="spec"></div>
+      </details>
+      <section class="findings" id="finding">
+        <p class="eyebrow">ART–02 &nbsp; / &nbsp; WORKING RECOMMENDATION</p>
+        <h2>Keep toon for the next review.</h2>
+        <p class="lead">
+          Matte gives Pip a stronger outline against bright scenery. Toon keeps the face, scarf and
+          landing edges easier to read in the harder shots. Physical measurements and the owner’s
+          choice are still open.
+        </p>
+        <div class="columns">
+          <article>
+            <b>01</b>
+            <h3>Read the landing</h3>
+            <p>
+              Toon gave the turf lip more contrast against the soil in 25 of 26 measurable views.
+              One tied. The clearest difference on the first terrace is the dark band directly under
+              the grass.
+            </p>
+            <button data-go="crown">See the terrace <span>→</span></button>
+          </article>
+          <article>
+            <b>02</b>
+            <h3>Follow Pip</h3>
+            <p>
+              Matte increased outline contrast in 24 of 36 signed views. Toon led at the wall, on
+              the deck, in flight above M01 and during the M07 slide in every viewport.
+            </p>
+            <button data-go="wall">Check the wall <span>→</span></button>
+          </article>
+          <article>
+            <b>03</b>
+            <h3>Find the entrance</h3>
+            <p>
+              Matte separates the stone from the wall. Toon keeps the leaf and painted lettering
+              brighter. The signed frame stays open. A second study tests the opaque destination
+              sign.
+            </p>
+            <button data-go="fit/gate">See the sealed study <span>→</span></button>
+          </article>
+        </div>
+      </section>
+      <section id="results" aria-label="Signed frame measurements">
+        <p class="eyebrow">12 SIGNED VIEWS &nbsp; / &nbsp; <span id="graphName"></span></p>
+        <div class="chartHeading">
+          <h2>Where each finish stands out</h2>
+          <select aria-label="Measure" id="which">
+            <option value="outline">Pip outline contrast</option>
+            <option value="soil">Turf edge contrast</option>
+            <option value="brightness">Pip brightness</option>
+          </select>
+        </div>
+        <p class="chartNote">
+          Choose a view name to inspect the original pair. Each bar shows the difference on the same
+          0–255 scale. A dash means the seam was outside the sample.
+        </p>
+        <table class="chart">
+          <thead>
+            <tr>
+              <th>View</th>
+              <th>A</th>
+              <th>B</th>
+              <th>
+                <div><span>Higher in A</span><span>Higher in B</span></div>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="plot"></tbody>
+        </table>
+        <p class="chartNote" id="graphFoot"></p>
+      </section>
+      <section id="method">
+        <p class="eyebrow">61adf95 &nbsp; / &nbsp; ART SOURCES 91dd8e9</p>
+        <h2>What stayed fixed</h2>
+        <p>
+          Each pair uses one world, the accepted static Pip, the same painted maps, signed camera
+          and lights, player transform, inputs and save. Only the material classes and their shading
+          parameters change. Every switch back reproduced the first PNG and restored the graybox.
+          Foliage, coins, enemies, sky and effects stay in their signed state.
+        </p>
+        <p>
+          <strong>Read the numbers as visual clues.</strong> Brightness is 8-bit luma. Outline
+          contrast compares Pip’s boundary with nearby scenery. Turf contrast compares the green lip
+          with the soil below it. A missing seam has no score. A higher number means stronger local
+          separation. It cannot decide how readable a face or jump is.
+        </p>
+        <p>
+          <strong>Contact needs a later pose review.</strong> The neutral soles meet the signed
+          surface. The unrigged model reaches 0.050 units into the wall and 0.043 into M07 during
+          the slide, equally in A and B. No physics or pose correction was applied.
+        </p>
+        <p>
+          <strong>Hardware review is open.</strong> Chromium used SwiftShader. The phone views
+          reproduce viewport and touch profiles. Neither represents physical phone performance. Run
+          the device kit on a reference desktop and a phone in both orientations before choosing a
+          shader.
+        </p>
+        <p class="compactOnly">
+          This portable edition contains 15 landscape comparisons. The full archive includes desktop
+          and portrait views, grayscale, the HUD, masks, all source PNGs and the device kit.
+        </p>
+        <div class="links full">
+          <a href="Results.md">Full report</a><a href="reports/visual.csv">Image data</a
+          ><a href="reports/pip-parts.csv">Pip details</a
+          ><a href="reports/frame-times.csv">Frame times</a
+          ><a href="sources/Art-Guide.html">Art guide</a
+          ><a href="sources/pip-craft/Pip.pdf">Pip sheets</a
+          ><a href="Device/README.txt">Device instructions</a>
+        </div>
+      </section>
+      <footer>
+        <span>STARSTEP &nbsp; / &nbsp; STAGE 7 &nbsp; / &nbsp; 12 DEC 2026</span
+        ><a href="#workbench">Back to frames ↑</a>
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      /*DATA*/
+    </script>
+    <script>
+      /*VIEWER*/
+    </script>
+  </body>
+</html>

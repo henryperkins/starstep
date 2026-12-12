@@ -1,0 +1,10 @@
+{
+  "name": "starstep-offline-asset-checks",
+  "private": true,
+  "type": "module",
+  "description": "Offline Khronos validation and embedded JPEG checks for Stage 7.",
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "jpeg-js": "0.4.4"
+  }
+}

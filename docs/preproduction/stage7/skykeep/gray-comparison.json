@@ -1,0 +1,38 @@
+{
+  "desktop": {
+    "signed": {
+      "samplePixels": 1369,
+      "stoneToPending": 0,
+      "pendingToSaved": 795
+    },
+    "study": {
+      "samplePixels": 1369,
+      "stoneToPending": 161,
+      "pendingToSaved": 331
+    }
+  },
+  "portrait": {
+    "signed": {
+      "samplePixels": 841,
+      "stoneToPending": 1,
+      "pendingToSaved": 527
+    },
+    "study": {
+      "samplePixels": 841,
+      "stoneToPending": 107,
+      "pendingToSaved": 190
+    }
+  },
+  "landscape": {
+    "signed": {
+      "samplePixels": 169,
+      "stoneToPending": 0,
+      "pendingToSaved": 110
+    },
+    "study": {
+      "samplePixels": 169,
+      "stoneToPending": 20,
+      "pendingToSaved": 26
+    }
+  }
+}

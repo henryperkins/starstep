@@ -47,7 +47,7 @@ function makeMinimalGlb(gltfJson, paddingBytes = 0) {
   return Buffer.concat([header, jsonHeader, jsonChunk, binHeader, Buffer.alloc(binLen)]);
 }
 
-function makeCompliantPipGlb(overrides = {}) {
+function makeNamesOnlyGlb(overrides = {}) {
   const pipAsset = JSON.parse(
     readFileSync(join(REPO_ROOT, "docs/preproduction/pip-v0.3/data/pip-asset-order.proposed.json"), "utf8"),
   );
@@ -147,7 +147,7 @@ test("rejects Pip animation clip mismatch and rig joint count / cycle errors", (
   }
 });
 
-test("inspectGlbContract passes a compliant synthetic Pip GLB and fails oversized or incomplete GLBs", () => {
+test("inspectGlbContract rejects names without skin or keyframe data and still reports all declaration overages", () => {
   const pipAsset = JSON.parse(
     readFileSync(join(REPO_ROOT, "docs/preproduction/pip-v0.3/data/pip-asset-order.proposed.json"), "utf8"),
   );
@@ -155,15 +155,15 @@ test("inspectGlbContract passes a compliant synthetic Pip GLB and fails oversize
     readFileSync(join(REPO_ROOT, "docs/preproduction/pip-v0.3/data/pip-rig-targets.proposed.json"), "utf8"),
   );
 
-  const okResult = inspectGlbContract(makeCompliantPipGlb(), { pipAsset, pipRig });
-  assert.equal(okResult.ok, true, JSON.stringify(okResult.findings));
+  const okResult = inspectGlbContract(makeNamesOnlyGlb(), { pipAsset, pipRig });
+  assert.equal(okResult.ok, false, "An accessor count and 18 empty clips cannot demonstrate a working GLB");
   assert.equal(okResult.measurements.triangles, 8000);
   assert.equal(okResult.measurements.materials, 2);
   assert.equal(okResult.measurements.joints, 27);
   assert.equal(okResult.measurements.clips, 18);
 
   const badResult = inspectGlbContract(
-    makeCompliantPipGlb({
+    makeNamesOnlyGlb({
       triangleCount: 15000,
       materialCount: 4,
       paddingBytes: 360_000,

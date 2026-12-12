@@ -1,0 +1,109 @@
+/* Skykeep only, attached by the detached review harness. Keep the in-game
+   focus order, live announcements, hit zones, fonts and bottom dock intact. */
+@media (orientation: portrait) {
+  [data-sk-review] {
+    --edge: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --rise: max(12px, env(safe-area-inset-top), var(--trial-safe-top, 0px));
+    --column: min(90px, calc(50vw - 11vh - var(--edge) - 4px));
+    display: grid;
+    grid-template-columns: var(--column) 1fr var(--column);
+    grid-template-rows: auto auto;
+    align-items: start;
+    row-gap: 5px;
+    padding: var(--rise) var(--edge) 0;
+  }
+  [data-sk-review] > :first-child,
+  [data-sk-review] > :first-child > :last-child {
+    display: contents;
+  }
+  [data-sk-part="location"],
+  [data-sk-part="score"] {
+    grid-column: 1;
+    width: 100%;
+    padding: 6px 4px;
+    border-radius: 13px;
+    text-align: center;
+  }
+  [data-sk-part="location"] {
+    grid-row: 1;
+    padding-block: 8px;
+  }
+  [data-sk-part="location"] > p:first-child {
+    font-size: 17px;
+    line-height: 1;
+  }
+  [data-sk-part="location"] > p:nth-child(2) {
+    margin: 2px -2px 0;
+    letter-spacing: -0.12px;
+    line-height: 14px;
+  }
+  [data-sk-part="location"] [role="meter"] {
+    margin: 6px 2px 0;
+    gap: 2px;
+  }
+  [data-sk-part="location"] [role="meter"] span {
+    height: 9px;
+    flex: 1;
+  }
+  [data-sk-part="score"] {
+    grid-row: 2;
+    font-size: 13px;
+    line-height: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-sk-part="score"] > div {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    margin-inline: -1px;
+  }
+  [data-sk-part="score"] > div > span {
+    gap: 2px;
+  }
+  [data-sk-part="score"] > p {
+    margin-inline: -1px;
+    letter-spacing: -0.1px;
+    font-weight: 700;
+    line-height: 14px;
+  }
+  [data-sk-part="pause"] {
+    grid-area: 1 / 3;
+    justify-self: end;
+    margin-right: max(0px, calc(12px - var(--edge)));
+  }
+  [data-sk-part="warning"] {
+    position: absolute;
+    top: calc(var(--rise) + 52px);
+    right: var(--edge);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: var(--column);
+    gap: 7px;
+    padding: 7px 4px 4px;
+    border-radius: 14px;
+    margin: 0;
+    border-color: var(--color-keep-coral-deep);
+    text-align: center;
+    line-height: 15px;
+  }
+  [data-sk-part="warning"] > p {
+    padding: 0;
+    text-wrap: balance;
+  }
+  [data-sk-part="warning"] > button {
+    padding: 2px;
+    border-radius: 10px;
+  }
+}
+/* On short portrait returns, the hint fits above the joystick beside Cam.
+   Leave the shared interaction row free when the gate button is present. */
+@media (orientation: portrait) and (max-height: 650px) {
+  .cue-lane[data-sk-part="hint"][data-touch-active] {
+    right: calc(max(0.75rem, env(safe-area-inset-right)) + 4rem);
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 7.5rem);
+    text-wrap: balance;
+  }
+  body:has(.touch-actions > :nth-child(5)) .cue-lane[data-sk-part="hint"][data-touch-active] {
+    right: calc(max(0.75rem, env(safe-area-inset-right)) + 8.5rem);
+  }
+}

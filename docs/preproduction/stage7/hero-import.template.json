@@ -1,0 +1,55 @@
+{
+  "schema": "starstep-hero-import/v1",
+  "id": "hero.pip",
+  "ownership": "shared",
+  "required": true,
+  "disposition": "author",
+  "status": "not_authored_yet",
+  "geometryRevision": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+  "fallbackActive": null,
+  "approval": {
+    "by": null,
+    "at": null
+  },
+  "rights": {
+    "status": "pending",
+    "license": null,
+    "provenance": null,
+    "credit": null,
+    "record": {
+      "path": null,
+      "sha256": null,
+      "bytes": null
+    }
+  },
+  "sources": [
+    {
+      "path": "assets/source/hero/pip.blend",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "assets/source/hero/pip-atlas.source",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "assets/source/hero/pip-animation.source",
+      "sha256": null,
+      "bytes": null
+    }
+  ],
+  "runtime": {
+    "path": "public/assets/hero/pip.glb",
+    "sha256": null,
+    "bytes": null
+  },
+  "transfer": {
+    "bytes": null,
+    "record": {
+      "path": null,
+      "sha256": null,
+      "bytes": null
+    }
+  }
+}
