@@ -206,6 +206,7 @@ function morphStreams(primitive, pos, data, where) {
 export function geometry(g, data, skel, texture, rig, contract) {
   const box = new Box3(),
     active = new Set(),
+    weighted = new Set(),
     usedMaterials = new Set();
   let maxInfluences = 0,
     drawnTriangles = 0,
@@ -279,6 +280,8 @@ export function geometry(g, data, skel, texture, rig, contract) {
           const point = new Vector3();
           for (const [slot, value] of weights) {
             point.addScaledVector(base.clone().applyMatrix4(skel.bind[slot]), value);
+            // Ancestors can drive a clip without having any skin weights of their own.
+            weighted.add(skel.palette[slot]);
             for (let n = skel.palette[slot]; skel.deform.has(n); n = skel.parents[n]) active.add(n);
           }
           vertices[v] = point;
@@ -317,6 +320,7 @@ export function geometry(g, data, skel, texture, rig, contract) {
   );
   return {
     active,
+    weighted,
     report: {
       bounds,
       maxInfluences,

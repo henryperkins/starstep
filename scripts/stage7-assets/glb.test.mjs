@@ -49,6 +49,35 @@ for (const [name, input, form] of [
     assert.equal(m.purpose, "test-only");
   });
 }
+test("an animated parent still needs a weight on referenced geometry", () => {
+  const sample = fixture({
+    edit: ({ get, attrs }) => {
+      // Move the pelvis triangle to the spine. Pelvis motion still reaches its children.
+      const joints = get(attrs.JOINTS_0);
+      for (let vertex = 0; vertex < 3; vertex++) joints[vertex * 4] = 1;
+    },
+  });
+  const result = check(sample);
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.code === "influence" && f.message.includes("pelvis")));
+});
+
+test("a joint weighted only on vertices outside the index stream is unused", () => {
+  const sample = fixture({
+    rootJoint: true,
+    edit: ({ get, primitive }) => {
+      // Skip the last scarf triangle while retaining its positions and weights.
+      const indices = get(primitive.indices);
+      indices.copy(indices, indices.length - 6, 0, 6);
+    },
+  });
+  const result = check(sample);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.findings.some((f) => f.code === "influence" && f.message.includes("scarf.back.R.02")),
+  );
+});
+
 test("preserves the original 8000-triangle two-material compliance and reports all 18 tracks", () => {
   const r = check(fixture({ rootJoint: true, triangles: 8000, materials: 2 }));
   assert.equal(r.ok, true, JSON.stringify(r.findings));
