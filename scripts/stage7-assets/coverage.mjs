@@ -8,6 +8,20 @@ export const total = (a) => a.reduce((x, y) => x + y, 0);
 const round = (n) => Math.round(n * 1e6) / 1e6;
 const xyz = (a) => a.map(round);
 
+// A future lock review must also preserve the approved icon package and its license.
+function checkLucideBinding({ provenance, review }, assert) {
+  const lock = provenance.find((p) => p.path === "package-lock.json");
+  assert(
+    review.external?.["library.lucide"]?.files?.includes("package-lock.json") &&
+      lock?.lucide?.version === "0.510.0" &&
+      lock.lucide.entrySha256 ===
+        "061d6f1fe2552967662518aacc1059045a5a7fff43c6beea334ce5b7305757a2",
+    "binding",
+    "library.lucide",
+    "The icon binding requires the reviewed lucide-react 0.510.0 lock entry",
+  );
+}
+
 export function compareSources(data, assert) {
   const { order, review, entries, csv, referenceAudit } = data;
   assert(
@@ -25,17 +39,7 @@ export function compareSources(data, assert) {
       f.path,
       "File content differs from its pinned reference",
     );
-  // A future lock review must also preserve the approved icon package and its license.
-  const lock = data.provenance.find((p) => p.path === "package-lock.json");
-  assert(
-    review.external?.["library.lucide"]?.files?.includes("package-lock.json") &&
-      lock?.lucide?.version === "0.510.0" &&
-      lock.lucide.entrySha256 ===
-        "061d6f1fe2552967662518aacc1059045a5a7fff43c6beea334ce5b7305757a2",
-    "binding",
-    "library.lucide",
-    "The icon binding requires the reviewed lucide-react 0.510.0 lock entry",
-  );
+  checkLucideBinding(data, assert);
   if (referenceAudit)
     assert(
       referenceAudit.verified === referenceAudit.total && referenceAudit.revision === pins.art,

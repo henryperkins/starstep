@@ -64,10 +64,14 @@ test("sign-in cannot override the broker's upstream or login prompt", async () =
   checkBrokerSettings(url);
 });
 
-test("social sign-in preserves the registered callback and linking keeps broker settings", async () => {
-  const auth = fixture({ sub: "subject-1" });
+async function completeSignIn(auth) {
   const start = await auth.api.signInSocial({
-    body: { provider, callbackURL: back, disableRedirect: true },
+    body: {
+      provider,
+      callbackURL: back,
+      errorCallbackURL: back + "&auth_error=1",
+      disableRedirect: true,
+    },
     asResponse: true,
   });
   assert.equal(start.status, 200);
@@ -80,6 +84,25 @@ test("social sign-in preserves the registered callback and linking keeps broker 
   callback.searchParams.set("code", "fixture");
   const result = await auth.handler(new Request(callback, { headers: { cookie } }));
   assert.equal(result.status, 302);
+  return result;
+}
+
+test("missing broker subjects fail before an account or session is created", async () => {
+  const auth = fixture({});
+  const result = await completeSignIn(auth);
+  const location = new URL(result.headers.get("location"));
+  assert.equal(location.pathname, "/auth/popup");
+  assert.equal(location.searchParams.get("auth_error"), "1");
+  assert.deepEqual(location.searchParams.getAll("error"), ["unable_to_get_user_info"]);
+  const { adapter } = await auth.$context;
+  for (const model of ["user", "account", "session"]) {
+    assert.deepEqual(await adapter.findMany({ model }), []);
+  }
+});
+
+test("social sign-in preserves the registered callback and linking keeps broker settings", async () => {
+  const auth = fixture({ sub: "subject-1" });
+  const result = await completeSignIn(auth);
   assert.equal(result.headers.get("location"), back);
   const { adapter } = await auth.$context;
   const accounts = await adapter.findMany({ model: "account" });

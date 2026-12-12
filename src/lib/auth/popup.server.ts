@@ -34,21 +34,15 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
   const done = url.searchParams.get("done") === "1";
 
   if (done) {
-    const errored = url.searchParams.has("error");
+    // Better Auth appends its own error code. Keep our fallback flag separate.
+    const errored = url.searchParams.has("auth_error") || url.searchParams.has("error");
     const token = errored ? null : readCookie(request, SESSION_TOKEN_COOKIE);
     const message: PopupMessage = {
       source: "grok-auth-popup",
       token,
-      ...(errored ? { error: url.searchParams.get("error") ?? "sign_in_failed" } : {}),
+      ...(errored ? { error: url.searchParams.get("error") || "sign_in_failed" } : {}),
     };
-    return new Response(completionHtml(message), {
-      status: 200,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-        // Never cache a page that embeds a session token.
-        "cache-control": "no-store",
-      },
-    });
+    return completionResponse(message);
   }
 
   const providerId = url.searchParams.get("providerId")?.trim();
@@ -67,7 +61,7 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
         provider: providerId,
         disableRedirect: true,
         callbackURL: back,
-        errorCallbackURL: `${back}&error=1`,
+        errorCallbackURL: `${back}&auth_error=1`,
       },
       // Forward the preview host so Better Auth derives the correct baseURL /
       // redirect_uri for the dynamic `*.grok-sandbox.com` origin.
@@ -114,6 +108,7 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
 }
 
 function completionResponse(message: PopupMessage): Response {
+  // Never cache a page that embeds a session token.
   return new Response(completionHtml(message), {
     status: 200,
     headers: {
