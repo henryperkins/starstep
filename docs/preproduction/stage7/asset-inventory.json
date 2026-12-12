@@ -95,11 +95,11 @@
       "charge": "initial.hero",
       "review": "Use the accepted sculpt and sheets. Preserve the clasp, four tail bands, equal boots and small pom. A 333,756-byte static proxy leaves just 16,244 raw bytes before skin and clips. Test an optimized export separately.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Keep the approved clasp, four tail bands, boots and pom. Test the export against 350 kB."
       },
       "evidence": {}
     },
@@ -130,11 +130,11 @@
       "charge": "initial.shared",
       "review": "Match the flat top at each signed edge. Compare the existing 1.012× visual cap with a flush study separately. Protect the M01 lip, the MP00 annex and MP00B catch apron.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Fit each crown to its support so the M01 lip and grass catch stay clear."
       },
       "evidence": {}
     },
@@ -167,11 +167,11 @@
       "charge": "initial.shared",
       "review": "Keep the broad dark bank below the grass. Test the return from M05 and both edges of the apron. Charge distinct paint once.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Generate the bank below the crown to preserve the return edge."
       },
       "evidence": {}
     },
@@ -202,11 +202,11 @@
       "charge": "initial.shared",
       "review": "Use the same pale limestone at practice steps, roof and square fountain. Put wear inside the contact edge. M06 requires the separate sand role.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use one limestone finish inside the practice, roof and fountain edges."
       },
       "evidence": {}
     },
@@ -239,11 +239,11 @@
       "charge": "initial.shared",
       "review": "Keep seams shallow and below the top. Check feet and both wall contacts at KP06 and KP07. Preserve their clear gap.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Keep seams below the cap so both wall contacts and the gap stay clear."
       },
       "evidence": {}
     },
@@ -279,11 +279,11 @@
       "charge": "initial.shared",
       "review": "Start at M07, 2.4 × 0.4 × 2.4 in XYZ. Fit the other 13 supports from their boxes. Use recessed pegs, broad plank bands and honest ends. MP04 is five units deep.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Fit one plank design to all 14 decks, including M07 and the deeper MP04."
       },
       "evidence": {}
     },
@@ -321,11 +321,11 @@
       "charge": "reuse",
       "review": "Reuse the underside of the deck. Keep braces above the lower route and inside the signed volume. Introduce no climbable posts.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reuse the deck underside to avoid new posts in the lower route."
       },
       "evidence": {}
     },
@@ -351,11 +351,11 @@
       "charge": "reuse",
       "review": "K01 is a single solid wall. Keep the face at Z −12 legible behind the three destinations. Check seal contrast and the ledge approach.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Cover K01 with the stone kit and keep its single face easy to read behind the gates."
       },
       "evidence": {}
     },
@@ -379,11 +379,11 @@
       "charge": "initial.keep",
       "review": "Keep ground anchors at X −8, 0 and 8 with Z −9.2. Use opaque stone behind the leaf, ring and stair marks. Keep the name and threshold legible in portrait.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use distinct destination symbols over opaque stone at the three door anchors."
       },
       "evidence": {}
     },
@@ -409,11 +409,11 @@
       "charge": "initial.keep",
       "review": "Show the 5.2 × 5.2 square footprint to Y 11. A round turret detail must leave the true corners visible. Preserve wall-lane clearance.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Match the square footprint so players can see the wall lane corners."
       },
       "evidence": {}
     },
@@ -438,11 +438,11 @@
       "charge": "reuse",
       "review": "Bind terracotta paint to an approved region only. Keep the crest landing flat at Y 4.15. No ridge across the landing or portal-like outline.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use an inset finish on the cap to keep the crest landing flat."
       },
       "evidence": {}
     },
@@ -474,11 +474,11 @@
       "charge": "reuse",
       "review": "Keep three crate steps and three stone steps distinct. Preserve the gaps between them. KP04 and KP05 are timber pads and belong to ART/SK-V07b.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reuse crates and stone to distinguish each step without filling the gaps."
       },
       "evidence": {}
     },
@@ -498,11 +498,11 @@
       "charge": "hold",
       "review": "Defer. No signed battlement sockets exist. Teeth above the roof would advertise extra support and could hide the crest.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "defer",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "No battlement sockets exist. Added teeth could suggest a ledge or hide the crest."
       },
       "evidence": {}
     },
@@ -522,11 +522,11 @@
       "charge": "hold",
       "review": "Defer. No window anchor exists. Review a flush paint accent only after the gates and pending seals read clearly.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "defer",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "No window anchor exists. Keep the gates and pending seals clear."
       },
       "evidence": {}
     },
@@ -553,11 +553,11 @@
       "charge": "reuse",
       "review": "Keep the plaque and flag in existing local sockets. Keep names, thresholds and silhouettes clear without cloth simulation.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use existing arch and tower sockets to keep names and silhouettes clear."
       },
       "evidence": {}
     },
@@ -583,11 +583,11 @@
       "charge": "initial.keep",
       "review": "Preserve the 3.4 × 3.4 square rim at Y 1 and the west bypass. Keep the water detail inside. Review the approach with touch controls.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Preserve the square rim and west bypass. Keep water inside the basin."
       },
       "evidence": {}
     },
@@ -610,11 +610,11 @@
       "charge": "initial.keep",
       "review": "Use (0, 6.3, −11.88). Light the beacon only for durable progress. A denied new save must preserve any earlier durable light. No extra light source.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Signal durable progress only. A failed write must preserve earlier saved light."
       },
       "evidence": {}
     },
@@ -637,11 +637,11 @@
       "charge": "initial.keep",
       "review": "Use all eleven IDs, six above five at Y 5 and 3.9. Keep 1.15 spacing and Z −11.88. A pending tile must remain distinguishable in grayscale.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Show the eleven slots and distinguish pending progress even in grayscale."
       },
       "evidence": {}
     },
@@ -666,11 +666,11 @@
       "charge": "reuse",
       "review": "Apply the durable state to the same tile by crest ID. Match the warning and journal at one camera pose through all four save states.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Change the same tile by saved crest ID so it agrees with the journal."
       },
       "evidence": {}
     },
@@ -695,11 +695,11 @@
       "charge": "initial.shared",
       "review": "Instance one 1.4 × 1.1 × 1.4 crate. Keep straps recessed and upper corners legible. Preserve the chain to K07.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Instance one crate with recessed straps to keep the K07 path readable."
       },
       "evidence": {}
     },
@@ -723,11 +723,11 @@
       "charge": "initial.shared",
       "review": "Keep (−12.2, 4.15, −11) and (0, 0, 16.2). Compare the proposed 0.58 height with 0.96 separately to resolve the first coin and hat overlap.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use a 0.58-unit Meadow post. It clears the first coin without moving the anchor."
       },
       "evidence": {}
     },
@@ -747,11 +747,11 @@
       "charge": "hold",
       "review": "Defer. The practice lane and Timber Trail have no rail anchors or rail collision. A rail could imply protection from a fall.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "defer",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "No rail collision or anchors exist. A rail would imply fall protection."
       },
       "evidence": {}
     },
@@ -771,11 +771,11 @@
       "charge": "hold",
       "review": "Defer. No lantern socket exists. Preserve the beacon and reward contrast without added emitters.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "defer",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "No socket exists. An added light would compete with the beacon."
       },
       "evidence": {}
     },
@@ -809,11 +809,11 @@
       "charge": "reuse",
       "review": "Use an inboard seam or atlas region. Avoid a false shelf on the wall lane or a raised lip beside the roof steps.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use an inset stone seam so the wall and roof show no extra footholds."
       },
       "evidence": {}
     },
@@ -840,11 +840,11 @@
       "charge": "startup_review",
       "review": "Four Keep and seven Meadow tree entries exist. Hold both west of M05 for owner review. Check the M03 edge trunk and KP05 clearance. Charge any kit used by Keep on first load.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reuse one tree kit. Omit both unsupported M05 trees and check the M03 base in place."
       },
       "evidence": {}
     },
@@ -873,11 +873,11 @@
       "charge": "reuse",
       "review": "Use the narrow variant only at an existing tree position after a sightline check. Keep both M05 omissions pending. Do not add density.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use the narrow variant only at supported anchors to preserve sightlines."
       },
       "evidence": {}
     },
@@ -902,11 +902,11 @@
       "charge": "reuse",
       "review": "Review the trunk centered on the M03 boundary at (−6, 3.4, −19). A lower silhouette must leave the summit reward and return ring clear.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Keep M03 in place for a footing check. Protect the reward and return ring."
       },
       "evidence": {}
     },
@@ -931,11 +931,11 @@
       "charge": "startup_review",
       "review": "The signed list has bushes and trees but no hedge row. Require placement review before adding a hedge. Test approach and return to M06 without implying a solid barrier.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Give the hedge a distinct form. Review placement before adding any visual barrier."
       },
       "evidence": {}
     },
@@ -962,11 +962,11 @@
       "charge": "reuse",
       "review": "Bind the shrub variant to three existing bushes in each area. Keep faceless foliage low. Charge the shared portion at Keep startup and leave unique Meadow parts uncached.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use low variants of the hedge kit at existing bush anchors in both areas."
       },
       "evidence": {}
     },
@@ -986,11 +986,11 @@
       "charge": "hold",
       "review": "Defer. There are no flower anchors. Extra dots compete with coins, the landing cue and the Timber Trail stripes.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "defer",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "No flower anchors exist. Small accents would compete with coins and landing cues."
       },
       "evidence": {}
     },
@@ -1010,11 +1010,11 @@
       "charge": "hold",
       "review": "Defer. Meadow has no signed rock anchor. A loose rock at the low shelf could be read as a step.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "defer",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "No rock anchor exists. Loose rocks could suggest a step at the shelf."
       },
       "evidence": {}
     },
@@ -1051,11 +1051,11 @@
       "charge": "reuse",
       "review": "Fit the existing deck module to eight red-route and four mastery decks. Avoid a second frame mesh, overhang or obstacle below.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reuse the deck and underside so the lower route stays clear."
       },
       "evidence": {}
     },
@@ -1077,11 +1077,11 @@
       "charge": "hold",
       "review": "Remove as a separate item if approved. There is no bridge. An inboard UV stripe belongs to the deck and must preserve the landing edge.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "remove",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "No bridge exists. Keep any inset paint with the deck and retire the separate trim."
       },
       "evidence": {}
     },
@@ -1107,11 +1107,11 @@
       "charge": "reuse",
       "review": "Bind only the four current mastery stripes. There is no separate orchard gate. Flag Z 9.84 versus the MP03 edge at 9.90 for visual review without moving either.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reuse practice paint on the four stripes. Preserve Z 9.84 and the 9.90 edge."
       },
       "evidence": {}
     },
@@ -1138,11 +1138,11 @@
       "charge": "reuse",
       "review": "Keep M03 grass. Reuse only a flush painted mark there if approved. The existing post at Z 16.2 belongs to the red reward at M00. No new summit step.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Keep the grass summit flat. Reuse flush detailing and keep the reward post at M00."
       },
       "evidence": {}
     },
@@ -1163,11 +1163,11 @@
       "charge": "initial.shared",
       "review": "Preserve seven ordinary coins in Keep and eleven in Meadow. Review the rim and post separately at arrival. Preserve pickup and magnet distances.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use stamped gold for a distinct center and rim. Keep the collection distances."
       },
       "evidence": {}
     },
@@ -1199,11 +1199,11 @@
       "charge": "initial.shared",
       "review": "Eight Meadow reds use the ordinary shape today. Propose a notch plus a shared atlas for grayscale distinction. Keep all eight IDs and existing count logic.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Distinguish all eight reds by shape as well as color. Preserve count logic."
       },
       "evidence": {}
     },
@@ -1224,11 +1224,11 @@
       "charge": "initial.shared",
       "review": "Keep three Keep and four Meadow reward IDs. Test the four-point proposal against the signed five-point star, including the eight-red and mastery conditions.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Give rewards a clear silhouette and retain all seven earn conditions."
       },
       "evidence": {}
     },
@@ -1252,11 +1252,11 @@
       "charge": "initial.shared",
       "review": "Follow the four patrols. Keep the pale bib, bright eyes and feet distinct from foliage. Preserve the stomp band, patrol speeds and body bounds. Check portrait entry.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use the pale bib and bright eyes for patrol clarity. Preserve stomp bounds."
       },
       "evidence": {}
     },
@@ -1280,11 +1280,11 @@
       "charge": "initial.shared",
       "review": "Use the C1 and C2 support tops at Z 6.8 and −9. Keep trigger centers at Y 0.95 and 3.10. The signed game announces rank progress. Post artwork is pending.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Distinguish the two ranks while preserving trigger centers and support heights."
       },
       "evidence": {}
     },
@@ -1308,11 +1308,11 @@
       "charge": "initial.shared",
       "review": "Keep the ring at (3.5, 4.35, −17) and base at Y 3.4. Show after meadow-summit. Preserve the 1.85 radius, Continue and Return behavior.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reveal the ring after the summit crest. Keep the return radius unchanged."
       },
       "evidence": {}
     },
@@ -1340,11 +1340,11 @@
       "charge": "reuse",
       "review": "Bind the requirements 0, 1 and 3 in gate order. Verify names, lock states and symbols at signed door centers, including held input and early Ember.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Pair arch symbols with existing icons to explain all three unlock conditions."
       },
       "evidence": {}
     },
@@ -1373,11 +1373,11 @@
       "charge": "initial.shared",
       "review": "Preserve five Keep and four Meadow marks. Keep cue radii distinct from paint. Test the wall reset, KP05 landing and mastery catch apron with overlays.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Generate cues at the signed marks so paint and trigger radii stay distinct."
       },
       "evidence": {}
     },
@@ -1398,11 +1398,11 @@
       "charge": "initial.shared",
       "review": "Use signed takeoff and touchdown events. Keep the short dust puff separate from the continuous support disc. Inspect reduced motion and the existing 28-particle pool.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Trigger brief dust from contact events. Keep the continuous disc independent."
       },
       "evidence": {}
     },
@@ -1423,11 +1423,11 @@
       "charge": "initial.shared",
       "review": "Use the pickup position once per collection. Check the red count with audio muted. Do not let particles imply an extra collectible.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Trigger one effect per collection to avoid suggesting another pickup."
       },
       "evidence": {}
     },
@@ -1448,11 +1448,11 @@
       "charge": "initial.shared",
       "review": "Use the reward event for feedback. A celebration cannot assert a durable save. Confirm the denied-save warning stays visible.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Celebrate a reward without implying a successful save or covering its warning."
       },
       "evidence": {}
     },
@@ -1473,11 +1473,11 @@
       "charge": "initial.shared",
       "review": "The current invulnerability blink can hide Pip. Review visibility, reduced motion and sound-off cues during recovery. A stomp event has a different meaning.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Distinguish damage from stomps and check Pip’s visibility during recovery."
       },
       "evidence": {}
     },
@@ -1503,11 +1503,11 @@
       "charge": "initial.shared",
       "review": "One announcement per new rank. Lower-rank return must preserve C2. A marker change is proposed. The signed effect queue has no checkpoint particle.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Announce each new rank once. Preserve C2 when revisiting a lower rank."
       },
       "evidence": {}
     },
@@ -1528,11 +1528,11 @@
       "charge": "initial.ui",
       "review": "Propose an original vector mark within the 20 kB seed. Compare title, journal and small-screen lockups. Retain semantic text and visible focus.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use an original scalable mark for title and journal while keeping semantic text."
       },
       "evidence": {}
     },
@@ -1556,11 +1556,11 @@
       "charge": "initial.ui",
       "review": "Reuse Lucide React 0.510.0 for Coins, Pause, Star, Home and volume states. Retain applicable ISC and MIT notices. Check custom gate symbols and the 25 kB seed.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reuse the existing icon set with its notices and check small touch targets."
       },
       "evidence": {}
     },
@@ -1584,11 +1584,11 @@
       "charge": "initial.ui",
       "review": "Baloo 2 and Outfit are requested remotely. Confirm chosen font binaries, licenses, credit, local delivery, fallback, zoom and cold startup before relying on the 135 kB seed.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "shared_binding",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Check Baloo 2 and Outfit files, licenses, fallbacks and startup cost before use."
       },
       "evidence": {}
     },
@@ -1609,11 +1609,11 @@
       "charge": "initial.audio",
       "review": "Preserve jump chain, long, back and wall variants. Listen for contact timing, mute, background suspension and resume. Avoid replaying queued cues.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Drive jump variants from existing actions to match each contact."
       },
       "evidence": {}
     },
@@ -1634,11 +1634,11 @@
       "charge": "initial.audio",
       "review": "Verify the actual UI and ready events. Gate and checkpoint variations need review. Test denied or duplicate input and the visible equivalent with sound off.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Use UI and ready events to avoid duplicate sounds on held or denied input."
       },
       "evidence": {}
     },
@@ -1659,11 +1659,11 @@
       "charge": "initial.audio",
       "review": "Distinguish the eighth red, ordinary pickup and crest without replaying the shared ready cue. Verify count, mute and volume behavior.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Distinguish coins, eighth red and crest without repeating the ready cue."
       },
       "evidence": {}
     },
@@ -1684,11 +1684,11 @@
       "charge": "initial.audio",
       "review": "Check damage and enemy stomp separately. A distinct recovery cue remains proposed. Verify no duplicate sound after respawn or resume.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "procedural",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Separate stomp and damage events so recovery cannot replay a hit."
       },
       "evidence": {}
     },
@@ -1709,11 +1709,11 @@
       "charge": "startup_review",
       "review": "No signed ambience track. Plan an original, licensed loop with the G04 motif. Reallocate any startup fetch explicitly. Check title, mute, hide and course exit.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Compose a loop with the shared motif and account for its first load in Skykeep."
       },
       "evidence": {}
     },
@@ -1734,11 +1734,11 @@
       "charge": "area.audio",
       "review": "Plan a related original loop with a documented score and stems. Choose the codec after hardware testing. Check transitions, cue ducking and clean disposal.",
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "author",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Relate Meadow to Skykeep with the motif. Check loop seams, rights and disposal."
       },
       "evidence": {}
     }
@@ -1758,11 +1758,11 @@
         "ART/MR-V04"
       ],
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "bind",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reuse the crown and skirt generator for M06. Keep the sand distinct and the top flat."
       }
     },
     {
@@ -1793,11 +1793,11 @@
         "accounting": "A hypothetical course-only charge combines the five ART-02 encoded bodies and the level-9 gzip body measured on loopback. The browser reported 269,244 transfer bytes including overhead for the panorama. The signed shader makes no extra image request."
       },
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "bind",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Keep the signed sky, key, fill and fog. The painted panorama adds transfer cost."
       }
     },
     {
@@ -1816,11 +1816,11 @@
         "ART/PIP-V04"
       ],
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "bind",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Tie the procedural disc to true support height independently of landing dust."
       }
     },
     {
@@ -1839,11 +1839,11 @@
         "ART/PIP-V07"
       ],
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "bind",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Carry one original motif in both ambience masters. Document rights for both."
       }
     },
     {
@@ -1866,11 +1866,11 @@
         "ART/MR-V07"
       ],
       "approval": {
-        "status": "pending_review",
-        "disposition": null,
-        "by": null,
-        "at": null,
-        "note": null
+        "status": "approved",
+        "disposition": "bind",
+        "by": "Project owner",
+        "at": "2026-12-12",
+        "note": "Reuse wordmark, fonts, icons and markers for gate, HUD, journal and reward states."
       }
     }
   ],

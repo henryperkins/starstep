@@ -1,6 +1,8 @@
 # Meadow Rise route review
 
-**December 12, 2026 · ART/MR-V04, V08, V01 and V07 · Owner decisions open**
+**December 12, 2026 · ART/MR-V04, V08, V01 and V07 · Capture record**
+
+**Subsequent owner decision, December 12.** [The project owner accepted the M05 omissions, M03 footing check in place, 0.58 post and stamped gold.](owner-decisions.md) Toon A stays provisional. The recommendations and measurements below describe the original study.
 
 Keep the two trees west of the hedge out of the candidate. Shorten the post to 0.58 units and try the stamped gold face. The post clears the view. The stamp gives the coin a distinct edge and center. The most important physical check is the camera on a missed Timber Trail jump.
 

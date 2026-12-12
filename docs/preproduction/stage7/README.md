@@ -1,8 +1,8 @@
 # Stage 7 · Asset decisions
 
-[Review register](asset-inventory.json) · [Import checks and fixtures](../../../scripts/stage7-assets/README.md) · [Blank hero receipt](hero-import.template.json)
+[Review register](asset-inventory.json) · [Import checks and fixtures](../../../scripts/stage7-assets/README.md) · [Blank hero receipt](hero-import.template.json) · [Conditional Meadow reference](meadow-reference.json) · [Capture checks](../../../scripts/stage7-review/README.md)
 
-This is the live review layer for M2-05. It keeps the original orders and craft sheets intact. At handoff, **57 M2 dispositions and five coverage decisions await the owner**. The six Ring Isles and Ember Stair orders stay deferred through the M3 scope decision. A recorded disposition describes how to fulfill an order. Commissioning, integration, import certification and M2 acceptance have separate gates.
+This is the live review layer for M2-05. It keeps the original orders and craft sheets intact. On December 12, 2026 the [project owner approved all 57 dispositions and five gap bindings](owner-decisions.md). The first batch still needs a separate release. The six Ring Isles and Ember Stair orders stay deferred through the M3 scope decision. A recorded disposition describes how to fulfill an order. Commissioning, integration, import certification and M2 acceptance have separate gates.
 
 ## Read the register
 
@@ -14,42 +14,43 @@ node scripts/stage7-assets/inventory.mjs --full
 node scripts/stage7-assets/inventory.mjs --gate
 ```
 
-The first two check preparation. The full JSON joins each row to the [craft register](../asset-craft-sheets/data/asset-craft-register.proposed.csv), [order](../visual-bible-v0.3/data/asset-order.csv), [gap list](../asset-craft-sheets/data/m2-inventory-gap-register.proposed.json), [signed freeze](../../verification/m2-graybox-freeze.md) and [art contract](../STARSTEP-Art-Production-Contract-v0.4.md). It includes placement, material roles, discipline, ownership, asset dependencies, code paths and hashes, rights fields, transfer groups, proof and source differences. A nonzero exit from `--gate` is expected until every owner decision is valid. That command cannot certify a production asset.
+The first two check preparation. The full JSON joins each row to the [craft register](../asset-craft-sheets/data/asset-craft-register.proposed.csv), [order](../visual-bible-v0.3/data/asset-order.csv), [gap list](../asset-craft-sheets/data/m2-inventory-gap-register.proposed.json), [signed freeze](../../verification/m2-graybox-freeze.md) and [art contract](../STARSTEP-Art-Production-Contract-v0.4.md). It includes placement, material roles, discipline, ownership, asset dependencies, code paths and hashes, rights fields, transfer groups, proof and source differences. The `--gate` command now passes with 57 approvals, seven holds among them, and five resolved gaps. That command cannot certify a production asset.
 
-| Proposed treatment | M2 orders | Review focus |
-| --- | ---: | --- |
-| Author | 20 | Work to commission after release. Confirm source, runtime path, rights and allocation. |
-| Reuse | 16 | Review every named target and component, then charge a shared dependency once. |
-| Procedural | 14 | Check the identified implementation and acceptance cases. |
-| Defer or remove | 7 | Record a separate decision and rationale for each item. |
+| Approved treatment | M2 orders | Review focus                                                                           |
+| ------------------ | --------: | -------------------------------------------------------------------------------------- |
+| Author             |        20 | Work to commission after release. Confirm source, runtime path, rights and allocation. |
+| Reuse              |        16 | Review every named target and component, then charge a shared dependency once.         |
+| Procedural         |        14 | Check the identified implementation and acceptance cases.                              |
+| Defer              |         6 | Keep the unplaced props out of M2.                                                     |
+| Remove             |         1 | Retire the separate bridge trim. The inset paint belongs with the deck.                |
 
 The 57 include four sound-effect families and two ambience loops. The [JSON register](../asset-craft-sheets/data/asset-craft-register.proposed.json) adds one clarification absent in the CSV for `prop.keep.stairs`. Keep `ART/SK-V07b` with the timber long-jump pads. `ART/SK-V07a` covers wall contacts. The 22 ART groups therefore have 23 rows. The 13 historical GEOM scenarios and two viewports remain separate.
 
 ## Decisions with visual consequences
 
 - **Pip.** Use the [accepted sculpt and sheets](https://github.com/henryperkins/starstep/blob/91dd8e99ec6832765ca0ca5a8c212f3934c07d7e/docs/preproduction/specimens/pip-craft/README.md) with the [v0.3 palette and rig targets](../pip-v0.3/Pip-Character-Package.md). Retain the clasp, four tail bands, equal boots and small pom. The old illustrated turnaround is inspiration only. Its costume details were rejected. Concept boards are unsuitable as runtime textures. The approved neutral model is a reference. Its 333,756 raw bytes leave 16,244 before skin and clips under the 350,000-byte ceiling.
-- **Ground and contact.** All 15 Skykeep and 21 Meadow supports map to the signed boxes at `61adf95`. Preserve the M00 apron, M01 lip and M07 top. Keep the stripe at Z = 9.84 distinct from the launch edge at 9.90. Review both route directions. Hold the two tree omissions for owner review at 1.50 and 1.30 units west of M05. The third trunk sits on the M03 edge. A matching center does not establish clearance. Review the coin treatment separately.
-- **Six suggested deferrals.** The Keep crenellation and window lack sockets. The shared rail could imply fall protection and the lantern competes with the beacon. Meadow flowers compete with pickups and the rock could suggest a foothold.
-- **One suggested removal.** There is no bridge. Retire `prop.meadow.bridge.trim` as a separate order if approved. Keep inset paint with the deck.
+- **Ground and contact.** All 15 Skykeep and 21 Meadow supports map to the signed boxes at `61adf95`. Preserve the M00 apron, M01 lip and M07 top. Keep the stripe at Z = 9.84 distinct from the launch edge at 9.90. Review both route directions. Omit the two trees at 1.50 and 1.30 units west of M05. The third trunk sits on the M03 edge. A matching center does not establish clearance. Keep the M03 trunk in place for the footing check. Use the 0.58 Meadow post and stamped gold.
+- **Six deferrals.** The Keep crenellation and window lack sockets. The shared rail could imply fall protection and the lantern competes with the beacon. Meadow flowers compete with pickups and the rock could suggest a foothold.
+- **One removal.** There is no bridge. Retire `prop.meadow.bridge.trim` as a separate order. Keep inset paint with the deck.
 - **Charging.** The [allocation table](../visual-bible-v0.3/data/transfer-budgets.proposed.json) budgets 3,000 decimal kB at startup and 4,000 per uncached course. Each row names a group. Never sum the same group allowance across rows. Check foliage and Skykeep ambience against the first actual load. Confirm font and icon licenses for the exact delivered files. Keep A toon as the working treatment until physical ART-02 evidence and the owner decision. D8 requires approval of an exact reference filename.
 
-### Five coverage proposals outside the 57
+### Five approved bindings outside the 57
 
-| Gap | Proposed binding | Outstanding proof |
-| --- | --- | --- |
-| M2-G01 · Sand | Reuse the crown and skirt generator with a separate sand role on M06. | Read the shelf from both directions and in grayscale. |
-| M2-G02 · Environment | Retain the signed two-stop sky, key, hemisphere fill and fog 28–78. | Recheck first-load allocation and profile resets before adopting a painted horizon. |
-| M2-G03 · Landing | Preserve the procedural support disc independently of transient landing dust. | Check real height, misses, void, hazards and reduced motion. |
-| M2-G04 · Music | Include an original shared motif in the two ambience masters. | Record score, stem and performance rights, credit, loop seams, mute and resume. Budget a separate track only after a scope decision. |
-| M2-G05 · Interface | Bind wordmark, font, icons and marker orders to actual gate, HUD, journal and reward states. | Check pending, durable and denied saves, keyboard focus, contrast and 44 px touch targets. |
+| Gap                  | Approved binding                                                                             | Outstanding proof                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| M2-G01 · Sand        | Reuse the crown and skirt generator with a separate sand role on M06.                        | Read the shelf from both directions and in grayscale.                                                                                |
+| M2-G02 · Environment | Retain the signed two-stop sky, key, hemisphere fill and fog 28–78.                          | Recheck first-load allocation and profile resets before adopting a painted horizon.                                                  |
+| M2-G03 · Landing     | Preserve the procedural support disc independently of transient landing dust.                | Check real height, misses, void, hazards and reduced motion.                                                                         |
+| M2-G04 · Music       | Include an original shared motif in the two ambience masters.                                | Record score, stem and performance rights, credit, loop seams, mute and resume. Budget a separate track only after a scope decision. |
+| M2-G05 · Interface   | Bind wordmark, font, icons and marker orders to actual gate, HUD, journal and reward states. | Check pending, durable and denied saves, keyboard focus, contrast and 44 px touch targets.                                           |
 
 Five study maps total 1,081,238 encoded bytes. The painted sky adds 268,944 gzip bytes and 8 MiB of RGBA8 memory before mipmaps. Charging all six as uncached Meadow textures would place them **600,182 bytes over** that 750 kB group. This is a conditional allocation check. First-load attribution, cache reuse and the final asset set remain open. The signed sky makes no panorama request.
 
-## Record a review
+## Review an amendment
 
 Keep `proposal` and `ownership` aligned with the archive. Each `approval` starts with `status: pending_review` and null disposition, reviewer and date. Use `revise` with a note to return an item. For a real decision, set `status` to `approved`, add `by` and an ISO `at` date, and record the explicit disposition. The M2 values are `author`, `shared_binding`, `procedural`, `defer` and `remove`. The gap values are `bind`, `scope_change`, `defer` and `remove`. Give a reason for changes, deferrals and removals. Check dependencies and adjust the binding plan when a decision changes what is available. Only an authored delivery can fulfill `hero.pip`.
 
-The workbook and CSV copies are review aids. In the workbook use the amber cells of **Assets** and **Gaps**. Enter a date as YYYY-MM-DD. For Pending and Revise leave the reviewer and date blank. Export those two sheets separately as comma-delimited UTF-8, or use the two supplied decision CSVs. The importer reads by ID and ignores formula results. It preserves M3 and rejects a changed proposal, missing row or overwrite of a prior approval.
+The archived, unfilled workbook and CSVs document the original proposals. Use the approved export for reconciliation. The workbook and CSV copies are review aids. In the workbook use the amber cells of **Assets** and **Gaps**. Enter a date as YYYY-MM-DD. For Pending and Revise leave the reviewer and date blank. Export those two sheets separately as comma-delimited UTF-8, or use the two supplied decision CSVs. The importer reads by ID and ignores formula results. It preserves M3 and rejects a changed proposal, missing row or overwrite of a prior approval.
 
 ```sh
 node scripts/stage7-assets/review-csv.mjs --assets Assets.csv --gaps Gaps.csv

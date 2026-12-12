@@ -1,0 +1,45 @@
+# Stage 7 owner decisions
+
+**December 12, 2026 · Project owner · M2-05 and Meadow Rise**
+
+The [decision register](asset-inventory.json) records the date, reviewer, disposition and reason on every row. The reviewer is identified by role, as in the approval exchange. The notes summarize the original recommendations and the separate Meadow choices. The archived review prompts remain in the `review` fields.
+
+## Asset scope
+
+The project owner answered **“Approve those 57 dispositions and five gap bindings”** when asked whether to adopt the recommendations in `Asset-Review.xlsx`. That workbook has SHA-256 `9ee45087c40deaa5d103de0cbe9ff6b7914148235ff7a4fbebdba3f4a60895a7`. The [original register at 18917b6](https://github.com/henryperkins/starstep/blob/18917b6451e400c19ee679867a6b8c65370adee3/docs/preproduction/stage7/asset-inventory.json) preserves all proposals before approval.
+
+| Decision   | Count | Scope                                                                                |
+| ---------- | ----: | ------------------------------------------------------------------------------------ |
+| Author     |    20 | Includes Pip, the deck module and both ambience masters.                             |
+| Reuse      |    16 | Bind each row to its listed source and charge it once.                               |
+| Procedural |    14 | Use the listed implementations and verify them at import.                            |
+| Defer      |     6 | Keep crenellation and window, shared rail and lantern, Meadow flower clump and rock. |
+| Remove     |     1 | Retire `prop.meadow.bridge.trim` as a separate order. Preserve the inset deck paint. |
+
+The 50 active orders include the six sound and ambience orders. The owner also accepted all [five bindings](README.md#five-approved-bindings-outside-the-57), covering M06 sand, the signed procedural environment, the independent support disc, the shared musical motif and existing gate and HUD graphics. The five bindings add no new order IDs. The six M3 orders stay deferred.
+
+## Meadow Rise presentation
+
+The owner answered **“Accept those art choices”** separately from D8 and hardware approval. Apply the following to the isolated candidate. Keep the [signed game](../../verification/m2-graybox-freeze.md) and [earlier comparison](meadow-routes.md) intact.
+
+| Choice                                | Reason and boundary                                                                                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Omit the two trees west of M05        | The centers are 1.50 and 1.30 units outside support. Omit the decorations without moving the shelf or changing collision.                           |
+| Keep M03 in place for a footing check | The base of the trunk at (−6, 3.4, −19) reaches 0.112 units past support. The decision leaves clearance unresolved.                                 |
+| Use the 0.58 post at M00              | Keep the base at (0, 0, 16.2). At tick 305 the shorter post blocks zero first-coin rays in the route study, down from 115. The pom still blocks 19. |
+| Use stamped gold                      | Give ordinary coins a readable center and rim. Keep red pickups, reward triggers and collection radii unchanged.                                    |
+| Retain provisional toon A             | Keep the signed sky, light rig, fog and geometry. The painted panorama and flush geometry remain separate comparisons.                              |
+
+## Conditional D8 acceptance
+
+The owner reviewed [the exact reference record](meadow-reference.json) for the signed runtime at `61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961`. The December 12 decision was **“Accept ART-MR-V01-61adf95-rest-A-r2.png for D8 if toon A is selected after testing”**. Its SHA-256 is `8717400bec81439d276dbbc67c23d234c9fcdea1b8cd7c255c249f357d87432a`. The suffix distinguishes this reference from the earlier painted-sky control. Neither a HUD companion nor the legal replay at tick 305 can replace the reference.
+
+**D8 is conditional.** After physical trials, record the owner’s ART-02 decision, supporting evidence and exceptions. If the owner selects A, reproduce and check the same bytes, then record the effective date against that decision. A different treatment or file needs its own filename decision. Preserve this dated record.
+
+The owner also said **“Keep assignments and release pending”** for the proposed Pip export study and three surface samples. No person has been assigned and no work has been commissioned.
+
+## What this closes
+
+Run `node scripts/stage7-assets/inventory.mjs --gate` for the 62 decisions. The approved rows have no production measurements, assignments or validation receipts at this review. A future amendment needs a new owner record. The CSV importer rejects attempts to overwrite accepted decisions.
+
+ART-02 still needs the paired device runs and final material choice. D8 awaits the condition above. Production release requires separate owner authorization. The Skykeep waiver applies only to the two [Skykeep studies](https://github.com/henryperkins/starstep/blob/3929f59126c3b0c18706800da63288d9d91348da/docs/preproduction/stage7/skykeep/README.md).
