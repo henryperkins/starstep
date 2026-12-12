@@ -52,3 +52,18 @@ node scripts/stage7-review/devices.mjs "$stage7/Materials/Device" "$lab/TouchKit
 ```
 
 The reader infers the viewport and study from the measurements. Use one timed file per viewport and geometry in each set. The reader rejects duplicate files, mismatched paired profiles, changed replay endpoints or lights and incomplete observations. It recomputes summaries from raw samples and records both repeats, GPU availability, end-of-window resource counts, transfer, decode and upload. It reports partial sets and software exclusions separately. The operator must confirm hardware, physical input, same-device identity and test conditions. Success means the supplied data could be read. It never records acceptance, a material choice or production permission.
+
+## Review packet
+
+The dated packet is separate from the archived proposals. The three-page brief is a snapshot of the decisions. The interactive reader switches between the two presentations, lets the viewer drag a split across matched frames and searches all 62 approved decisions. It reads the original PNGs from disk and records no new decisions.
+
+For the exported packet keep `Reference/`, `Touch/`, `Inputs/` and `Checks/` together. The inputs mirror the paths used above. The root includes the two decision JSON files from this branch, the workbook, CSVs, `Verification.json`, `Footing.json`, `Software-check.json`, the combined device ZIP and checksums. The inspector output is distinct from the runnable touch kit. The supplied instructions identify the archived original reports.
+
+To regenerate the reader and brief use a copy with those two output files absent. The reader checks the capture against the original signed controls and verifies that a second run reproduced all output hashes. The brief uses Python 3 with ReportLab, fontTools with WOFF2 support and pypdf. It validates the decision, network accounting, asset coverage, touch measurements and embedded image digests.
+
+```sh
+node scripts/stage7-review/review/publish.mjs "$packet"
+python scripts/stage7-review/review/brief.py "$packet" "$packet/Handoff.pdf"
+```
+
+The review files describe the December 12 decision state. Rebuild into a new version for a new decision. Keep the original dated packet and test exports intact.
