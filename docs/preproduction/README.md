@@ -4,9 +4,13 @@ Unpacked M2 preproduction reference packages indexed for Stage 0 validation and 
 
 Machine-readable index: [index.json](index.json).
 
+## M2 Stage 7 preparation · Proposed scope
+
+The [signed Stage 6 handoff](https://github.com/henryperkins/starstep/blob/c65aa283998f443937c61a754c0e6b4c2b61e35b/docs/verification/m2-graybox-freeze.md#stage-7-handoff) closes Stage 6 with recorded waivers. The [Stage 7 preparation scope](../superpowers/specs/2026-12-12-m2-stage7-preparation.md) ([PDF brief](Stage7-Preparation.pdf)) starts with a matched Meadow arrival on the exact signed runtime `61adf95`. ART-02 hardware evidence, D8 approval and production authorization remain open.
+
 ## Controlling art-production contract (approved direction)
 
-[STARSTEP Art Production Contract v0.4](STARSTEP-Art-Production-Contract-v0.4.md) is the approved live supplement for ART-01–ART-06 (Henry Perkins, 2026-12-11). It supersedes conflicting art requirements in the milestone scopes and older visual references; it does not approve a finished sculpt, Meadow composition, shader choice, asset import, hardware result, milestone, or commission. Runtime collision, camera, Stage 1 D1–D8 and the eventual accepted Stage 6 freeze remain authoritative for gameplay. D7 gives the Pip v0.3 technical schedules precedence over generated images; `pip-palette.json`, not `buildHero()` colors, is the controlling palette. Visual Bible §07, the archived `hero.pip` order row, bare blueprint shot IDs, and the Pip package line "Not yet approved: species/proportions" remain in the hashed archives and lose to v0.4. ART-01 approves the fox-like proportions and `pip-palette.json` as direction. The sculpt, skin, clips, and in-engine palette check in that package line remain unapproved. The [GDD](../STARSTEP-GDD.md), [roadmap](../STARSTEP-Roadmap.md), Stage 6 camera names, and readiness label are aligned to this contract. The v0.3 archive bytes, unpacked contents, and recorded hashes remain immutable. The live index carries the current gap notes. Use the 57 M2 asset-order IDs as dispositions, not a count of independent files; the six M3 orders remain deferred. The next art deliverable is the paired in-engine four-proxy specimen; production-hero rig/weight/18-clip certification applies at import, not specimen approval.
+[STARSTEP Art Production Contract v0.4](STARSTEP-Art-Production-Contract-v0.4.md) is the approved live supplement for ART-01–ART-06 (Henry Perkins, 2026-12-11). It supersedes conflicting art requirements in the milestone scopes and older visual references; it does not approve a finished sculpt, Meadow composition, shader choice, asset import, hardware result, milestone, or commission. Runtime collision, camera, Stage 1 D1–D8 and the signed Stage 6 freeze remain authoritative for gameplay. D7 gives the Pip v0.3 technical schedules precedence over generated images; `pip-palette.json`, not `buildHero()` colors, is the controlling palette. Visual Bible §07, the archived `hero.pip` order row, bare blueprint shot IDs, and the Pip package line "Not yet approved: species/proportions" remain in the hashed archives and lose to v0.4. ART-01 approves the fox-like proportions and `pip-palette.json` as direction. The sculpt, skin, clips, and in-engine palette check in that package line remain unapproved. The [GDD](../STARSTEP-GDD.md), [roadmap](../STARSTEP-Roadmap.md), Stage 6 camera names, and readiness label are aligned to this contract. The v0.3 archive bytes, unpacked contents, and recorded hashes remain immutable. The live index carries the current gap notes. Use the 57 M2 asset-order IDs as dispositions, not a count of independent files; the six M3 orders remain deferred. The four-proxy shading trial still needs paired reference-device measurements. Production rig, weights and all 18 clips require certification at import.
 
 | Package | Revision | Archive SHA-256 | Bytes | Files | Pinned Source Revision | Unpacked Directory |
 |---|---:|---|---:|---:|---|---|
@@ -31,9 +35,19 @@ Machine-readable index: [index.json](index.json).
 
 Review the true annex run-up, 2-unit gap, braking deck and catch apron under `GEOM/MR-V06` for camera/geometry and `ART/MR-V08` for production appearance, not from this staging image.
 
-## Corrected Pip specimen · ART-01 pending owner review
+## ART-01 · Pip reference accepted December 12, 2026
 
-**Keep treatment A (toon).** The [specimen handoff](specimens/art-02/README.md) records the revised single-model Pip views, the accepted decorative limits and launch stripe placement, and the five original frames accepted only for provisional framing on `f0d9ede`. A corrected paired trial on reference desktop and mobile hardware is required before switching to matte and for full ART-02 acceptance. D8 remains open. After Pip approval and geometry freeze, recapture Meadow on the exact frozen SHA and obtain owner acceptance by filename. M2 remains incomplete.
+**The owner accepted the revised [Pip character reference](specimens/pip-craft/README.md#accepted-reference-files).** Use [pip-craft.glb](specimens/pip-craft/pip-craft.glb) and [review sheets 1–2](specimens/pip-craft/Pip.pdf) for ART-01. The previous ART-02 evidence and field study use the earlier model. Production sculpting, rigging, clips and import remain separate decisions.
+
+**Keep treatment A (toon).** The [specimen handoff](specimens/art-02/README.md) records the revised single-model Pip views, the accepted decorative limits and launch stripe placement, and the five original frames accepted only for provisional framing on `f0d9ede`. A corrected paired trial on reference desktop and mobile hardware is required before switching to matte and for full ART-02 acceptance. D8 remains open. Recapture Meadow with the accepted reference on the signed revision `61adf95` and obtain owner acceptance by filename. M2 remains incomplete.
+
+## Meadow Rise · Environment and framing review
+
+The [six-page review](specimens/meadow-pass/Meadow.pdf) uses the accepted Pip and shows revised grass, timber and limestone, the portrait patrol, two pickup treatments and a Timber Trail crossing and miss. The [capture guide and measurements](specimens/meadow-pass/README.md) separate the fixed rest camera from the input replay. The playable game is unchanged. The [earlier field study](specimens/field-study/README.md) provides the surface comparison.
+
+### Moss critter and foliage
+
+The [field guide](specimens/moss-study/Moss.pdf) compares the original and revised actor, three orchard trees, the shrub and hedge, terrace edges and distant scenery. The [study record](specimens/moss-study/README.md) links the GLBs, input replays and measurements. Page 4 shows the placement issue at two unsupported tree anchors beside M05. Both placements remain open for review. The study leaves gameplay and approval status unchanged.
 
 ## Live shot-ID crosswalk
 

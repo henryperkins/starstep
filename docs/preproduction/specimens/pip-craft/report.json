@@ -1,0 +1,564 @@
+{
+  "head": "7e0440cf85cf88cc1172bd267b23254614b42932",
+  "sources": {
+    "../../pip-v0.3/data/pip-palette.json": "ab82fe8357c3f9bc4ac571cdd8605006cf6d4ddf4b3c061afa41039c01cbbcc9",
+    "../art-02/export/pip-specimen.glb": "6ef517f0d104d16d1ee8aa1d94432bbcf2869575b240a95e87519582a2e01fdd",
+    "../art-02/evidence/specimen-report.json": "5609c5bf432d4de3c86b2e3a890ff8d1a723d24abecd8f0b0b3350e41ab0d273",
+    "atlas.mjs": "3e80d95035bb707283215a15e01513aa339d8c8abc7683254ff948864b82f2e1",
+    "sculpt.mjs": "e0499d715580db9aaba279c687a9a2ea13e63e97a14b98776c6243a7b821e019",
+    "studio.mjs": "fba91fc8b8b3bb793f6bab07e157bc5da1d1c93d0697de050401e1275fc36e8e",
+    "capture.mjs": "7c498f079caf3f49f73d1f470a24ae42e58141e7f11229566c4a52e5b0f309c5",
+    "../../../../package-lock.json": "e67b2d621f2aaba0a753e053af2ae60dd614faaaa6031a9a838ab950e24895c0",
+    "../../../../src/game/render.ts": "a174f8bf9142a27b17ff5ea0868c2dead76fbd57684289ff23556cef31676df7",
+    "../../../../src/game/sim.ts": "fc0082955114bf0467bf7dc083a579a1e103f6527d53036f2bf2e121953806f8"
+  },
+  "outputs": {
+    "ART-PIP-V01-000.png": "17096b945d0acf06bc7884d8eb1f643241ccdbf39fe8548e9f3f1993544e59da",
+    "ART-PIP-V01-prior-000.png": "dccde804b7e688b8b5970472316b0b52bd1f0146612d6860ea4aef236146641c",
+    "ART-PIP-V01-015.png": "82e47568b185148016fb9f91a254e43385e6459e778b364d42c3ce721be416e0",
+    "ART-PIP-V01-prior-015.png": "cc1d162352ea9ee64d5d876bf1953df46e1a8cd4c8b2b22ec2ccecff9ef414a3",
+    "ART-PIP-V01-030.png": "7c0711f99dc58fcded189f4fbee2c798269afcad87cfc54c3fe572ab2a043527",
+    "ART-PIP-V01-prior-030.png": "3df8898a91b8296e44fe1e96fa10297654a3390723b405e8642fa154400b1b84",
+    "ART-PIP-V01-045.png": "13dd5767a54d23d9f777eacbb67fb79fabf3a1c13ed67ebff041e916502ff256",
+    "ART-PIP-V01-prior-045.png": "7bfb59100494b42576d94fc981bc172ce39467dfd9efce264a0421f1a767b997",
+    "ART-PIP-V01-060.png": "5cb457bdcc4e005ffaaa19fa1dea250ba8130281292d119503c588b96a624e55",
+    "ART-PIP-V01-prior-060.png": "cdadf8fd698f61d775b30c7b705179d4d218096597ad43c95b705a38e289c930",
+    "ART-PIP-V01-075.png": "193ae756ec02c919be8c17e89358ab1cfb3be1158592294a7f7d019108b24bf5",
+    "ART-PIP-V01-prior-075.png": "a88d15a3700eec8047d0238e6adab527a9b0e8be2bb2119b42b552a1b2060916",
+    "ART-PIP-V01-090.png": "b6396a6406e46abb41606eba04f3053954a5972acdca4b9e4ee64ac9ad6e66af",
+    "ART-PIP-V01-prior-090.png": "49c2cdb61e88812f5d6e5efc6f155b07ff1756dd872cfe9be63d68a884d0a892",
+    "ART-PIP-V01-105.png": "78a4f7926332ba65023807f849cd61e0e532c5f63365c6efaa0936a5a3c86b40",
+    "ART-PIP-V01-prior-105.png": "9929eda5013df0695306c825c0ed8148de05181a05e5194bc3da93d2af4b5df9",
+    "ART-PIP-V01-120.png": "9d494d151f24c2bcbc188caeddfc747f58bb6cd22e53f647d26f58ea39a50ecc",
+    "ART-PIP-V01-prior-120.png": "6d72346b0a5c21cc1adc0390ff71ef4ee380ba763e87f3fa85d188a2ed2062e7",
+    "ART-PIP-V01-135.png": "fa77e2c46c70acaf8e98c8e2afb8c1d076e1d6e573bc6663f41d67ac2d4cd432",
+    "ART-PIP-V01-prior-135.png": "70ec1b1d58241b8a659e26885bd26043152c0295c3f0a7188c73ea9483833a52",
+    "ART-PIP-V01-150.png": "a4f6dd2a5a7b4b6c93dbb54b9147e2dfa39a0b9129bac96462170da5236e9e88",
+    "ART-PIP-V01-prior-150.png": "3d74e5615effc575cdaa441a6a35b323e12503932e1a6d7e3b5fb566a2237a4c",
+    "ART-PIP-V01-165.png": "680f9750d91e31698a756fc109e88d3d6e3a3e6dbbd949887c85e4389889c645",
+    "ART-PIP-V01-prior-165.png": "cebce0c4d5c3c7c36e9ac82cbf3a250782744e33c51644e925270e6f38d5dce9",
+    "ART-PIP-V01-180.png": "af8348d70bf1c9a731d6139df56cbeea11a9e3144a1c4037b902b05ada25e84c",
+    "ART-PIP-V01-prior-180.png": "9e906d58688e4708a197022c6d7bdde73cc748a48f88dc402901b1a3998d586d",
+    "ART-PIP-V01-195.png": "7073c3cdb329ecde60b450cef3b721d7847ca9bdf2f578354708cb30c3e65454",
+    "ART-PIP-V01-prior-195.png": "2294bf5ea75fc49c9b79041c4a09321fe861d261ac4bc3b29e1bf2beaf24b4da",
+    "ART-PIP-V01-210.png": "176617ba8cb02a82bf7217de46dea89f494ea3064f6693c6b19f710e38d1b41e",
+    "ART-PIP-V01-prior-210.png": "b4e9b0b4a947816cb61a6e007172be73263ffed79c76d22b61a8c9109203ce34",
+    "ART-PIP-V01-225.png": "543828c0456fc3e5578f685ab2e7e2b1cb40a78c313933a79773de983e3ad83e",
+    "ART-PIP-V01-prior-225.png": "f9d2e5a34f28e93ccdf6fa665d79b57cbaec2bee67b74eb5242d21558bc30155",
+    "ART-PIP-V01-240.png": "5eeb89148f99f5aaa2ced07512519d1134d8c4c158bdeb63d7d870f732b7b11a",
+    "ART-PIP-V01-prior-240.png": "bfaad864e0a8489299abe9e49840e65427dd3c35b1d2d181899b8540590d4736",
+    "ART-PIP-V01-255.png": "b0b1adddac669a80efb8d9f06f6bacfc54a527fc4e360f034419b5fe6b3ce623",
+    "ART-PIP-V01-prior-255.png": "e655f31b276d13cc8937c1a234cc154e29e08c629a4761c3f8696febd5d62375",
+    "ART-PIP-V01-270.png": "b599328432a7ad13ef9d62b0af44a55eccb841671434fdfa07a2e4ebfc14f63b",
+    "ART-PIP-V01-prior-270.png": "fc452407bda6df61b7fb01431f98b3c8957bffca45518768e42bac300da23575",
+    "ART-PIP-V01-285.png": "a8b502abcbe8790bc6e5d519e8d886f6aafe848fb19b5d4d8715356fa89b4d32",
+    "ART-PIP-V01-prior-285.png": "4b5833697579892d3ca58efb95b5b38f0adb968d00c284cb474e19514f19734e",
+    "ART-PIP-V01-300.png": "e6a07151ad805c00f51a5e517562df25b9d64c1506c8ebe0cc9e5a93981b9a01",
+    "ART-PIP-V01-prior-300.png": "0d984a063d3961990717dbaae1db16aa727b411c7da59a75c9c5f27bc50aca5f",
+    "ART-PIP-V01-315.png": "cc3ee20f798ca205cafb4919134d6681240845590aaccc368c0022828fb08b07",
+    "ART-PIP-V01-prior-315.png": "c54cd8ed1691e052bf0a66c655c88db44bddd789bd71f4da264438d1316beb3c",
+    "ART-PIP-V01-330.png": "0759393938e41c654d5f59a4cf6ef736451fb44c4697dd831fcb51b78e059cd2",
+    "ART-PIP-V01-prior-330.png": "59c19c012cee3357bb1eae65e6f479bafc36919367a06841d9a381700dd05ba1",
+    "ART-PIP-V01-345.png": "3b45f14a9f361ee8d1e61ff125094b8afe31e9207f106dd5dd876868c849959a",
+    "ART-PIP-V01-prior-345.png": "06a999e67eebb4eb04ccee692f9f344eb40f322e7f17615f0c95675792d083af",
+    "ART-PIP-expression-focused.png": "7f97f344a195448f1e87a4ca8418eda344a8d180ba1b241135f5fc2a7c052a22",
+    "ART-PIP-expression-hurt.png": "fdb043e9f051200b830c1b03087fe60c5f8135bf9407f69c5cef1194961da618",
+    "ART-PIP-expression-celebrate.png": "c12b03feeae5dad1c7c1f5cb37c9a45205155a3122fb27cd40f3745d5bd04fdc",
+    "ART-PIP-scale-48-bright.png": "b95ec749e86a8001b12ad7fa39ce2d7da49877143cfe1444f8d2dc01b0adcae1",
+    "ART-PIP-scale-48-dark.png": "97142f2eea195c26d313ec45062da3c4decbc1c28b337b7b10a90a3cf58c906b",
+    "ART-PIP-scale-72-bright.png": "9566a8b3450d104160da10c7d292b2fd5e25a6ba533b50a47c5bb4c5c91abf14",
+    "ART-PIP-scale-72-dark.png": "b44cd0c93f67a633476e7cbb0ffd375dc7936e6b74f6435cb3d6cead5057087f",
+    "ART-PIP-scale-96-bright.png": "7f591fd85b4f305b63b90613ee78c62ff49dd98bc5e7fdf16a81f28a1f18bee7",
+    "ART-PIP-scale-96-dark.png": "a24a0c513b49ed8de208e8bbb40fe587c5a9fb9b78c9c05bfc24c628aafae53c",
+    "ART-MR-V01-entry.png": "dc19e27309145cf7442b9815ce8d213c7af908360f82a632bf46e4c37c2228a7",
+    "pip-craft.glb": "86d08a71090f9425b5207c2b23a6b5cb1c59f65d79d6a19a2d6eccb99888fc81",
+    "pip-atlas.png": "4800f6dc8be772fb0dea5ae7414fa6a2172b0bd71a5faa8a84a633f37f87b369"
+  },
+  "browser": "156.0.8078.79",
+  "triangles": 10376,
+  "contact": [
+    18,
+    18
+  ],
+  "vertices": 5649,
+  "box": {
+    "isBox3": true,
+    "min": {
+      "x": -0.3700000047683716,
+      "y": -0.5799999833106995,
+      "z": -0.5507266521453857
+    },
+    "max": {
+      "x": 0.3700000047683716,
+      "y": 0.7994243502616882,
+      "z": 0.35702913999557495
+    }
+  },
+  "bytes": 333756,
+  "parts": [
+    {
+      "name": "skull",
+      "role": "face",
+      "triangles": 1600
+    },
+    {
+      "name": "cheek 0",
+      "role": "muzzle",
+      "triangles": 120
+    },
+    {
+      "name": "cheek 1",
+      "role": "muzzle",
+      "triangles": 100
+    },
+    {
+      "name": "ear",
+      "role": "peach",
+      "triangles": 221
+    },
+    {
+      "name": "pinna",
+      "role": "shell",
+      "triangles": 119
+    },
+    {
+      "name": "cheek 0",
+      "role": "muzzle",
+      "triangles": 120
+    },
+    {
+      "name": "cheek 1",
+      "role": "muzzle",
+      "triangles": 100
+    },
+    {
+      "name": "ear",
+      "role": "peach",
+      "triangles": 221
+    },
+    {
+      "name": "pinna",
+      "role": "shell",
+      "triangles": 119
+    },
+    {
+      "name": "knit crown",
+      "role": "crown",
+      "triangles": 640
+    },
+    {
+      "name": "folded cuff",
+      "role": "brim",
+      "triangles": 672
+    },
+    {
+      "name": "pom",
+      "role": "pom",
+      "triangles": 400
+    },
+    {
+      "name": "eye",
+      "role": "eye",
+      "triangles": 264
+    },
+    {
+      "name": "brow",
+      "role": "boot",
+      "triangles": 108
+    },
+    {
+      "name": "eye",
+      "role": "eyeLeft",
+      "triangles": 264
+    },
+    {
+      "name": "brow",
+      "role": "boot",
+      "triangles": 108
+    },
+    {
+      "name": "nose",
+      "role": "boot",
+      "triangles": 168
+    },
+    {
+      "name": "nose light",
+      "role": "cuff",
+      "triangles": 48
+    },
+    {
+      "name": "cleft",
+      "role": "boot",
+      "triangles": 48
+    },
+    {
+      "name": "mouth",
+      "role": "boot",
+      "triangles": 120
+    },
+    {
+      "name": "mouth",
+      "role": "boot",
+      "triangles": 120
+    },
+    {
+      "name": "coat lining",
+      "role": "rib",
+      "triangles": 192
+    },
+    {
+      "name": "coat shell",
+      "role": "jacket",
+      "triangles": 640
+    },
+    {
+      "name": "sleeve",
+      "role": "sleeve",
+      "triangles": 192
+    },
+    {
+      "name": "sleeve cuff",
+      "role": "rib",
+      "triangles": 144
+    },
+    {
+      "name": "paw",
+      "role": "peach",
+      "triangles": 144
+    },
+    {
+      "name": "thumb",
+      "role": "peach",
+      "triangles": 80
+    },
+    {
+      "name": "leg",
+      "role": "trouser",
+      "triangles": 144
+    },
+    {
+      "name": "outsole",
+      "role": "sole",
+      "triangles": 128
+    },
+    {
+      "name": "boot",
+      "role": "shoe",
+      "triangles": 256
+    },
+    {
+      "name": "gaiter",
+      "role": "rib",
+      "triangles": 160
+    },
+    {
+      "name": "sleeve",
+      "role": "sleeve",
+      "triangles": 192
+    },
+    {
+      "name": "sleeve cuff",
+      "role": "rib",
+      "triangles": 144
+    },
+    {
+      "name": "paw",
+      "role": "peach",
+      "triangles": 144
+    },
+    {
+      "name": "thumb",
+      "role": "peach",
+      "triangles": 80
+    },
+    {
+      "name": "leg",
+      "role": "trouser",
+      "triangles": 144
+    },
+    {
+      "name": "outsole",
+      "role": "sole",
+      "triangles": 128
+    },
+    {
+      "name": "boot",
+      "role": "shoe",
+      "triangles": 256
+    },
+    {
+      "name": "gaiter",
+      "role": "rib",
+      "triangles": 160
+    },
+    {
+      "name": "scarf",
+      "role": "wrap",
+      "triangles": 512
+    },
+    {
+      "name": "scarf end",
+      "role": "streamer",
+      "triangles": 168
+    },
+    {
+      "name": "scarf end",
+      "role": "streamer",
+      "triangles": 168
+    },
+    {
+      "name": "clasp seat",
+      "role": "coatShadow",
+      "triangles": 96
+    },
+    {
+      "name": "compass",
+      "role": "scarf",
+      "triangles": 8
+    },
+    {
+      "name": "tail",
+      "role": "tail",
+      "triangles": 416
+    }
+  ],
+  "regions": {
+    "face": [
+      6,
+      6,
+      588,
+      268
+    ],
+    "eye": [
+      606,
+      6,
+      198,
+      198
+    ],
+    "eyeLeft": [
+      356,
+      732,
+      158,
+      158
+    ],
+    "shell": [
+      816,
+      6,
+      202,
+      198
+    ],
+    "rib": [
+      606,
+      216,
+      412,
+      58
+    ],
+    "crown": [
+      6,
+      286,
+      628,
+      146
+    ],
+    "brim": [
+      6,
+      444,
+      628,
+      66
+    ],
+    "wrap": [
+      646,
+      286,
+      372,
+      96
+    ],
+    "tail": [
+      646,
+      394,
+      372,
+      116
+    ],
+    "jacket": [
+      6,
+      522,
+      612,
+      198
+    ],
+    "sleeve": [
+      630,
+      522,
+      208,
+      198
+    ],
+    "pom": [
+      850,
+      522,
+      168,
+      198
+    ],
+    "shoe": [
+      6,
+      732,
+      338,
+      158
+    ],
+    "peach": [
+      526,
+      732,
+      62,
+      158
+    ],
+    "trouser": [
+      600,
+      732,
+      190,
+      158
+    ],
+    "streamer": [
+      802,
+      732,
+      216,
+      158
+    ],
+    "fur": [
+      6,
+      902,
+      52,
+      116
+    ],
+    "muzzle": [
+      70,
+      902,
+      52,
+      116
+    ],
+    "innerEar": [
+      134,
+      902,
+      52,
+      116
+    ],
+    "cap": [
+      198,
+      902,
+      52,
+      116
+    ],
+    "cuff": [
+      262,
+      902,
+      52,
+      116
+    ],
+    "scarf": [
+      326,
+      902,
+      52,
+      116
+    ],
+    "coat": [
+      390,
+      902,
+      52,
+      116
+    ],
+    "coatShadow": [
+      454,
+      902,
+      52,
+      116
+    ],
+    "boot": [
+      518,
+      902,
+      52,
+      116
+    ],
+    "sole": [
+      582,
+      902,
+      52,
+      116
+    ],
+    "belt": [
+      646,
+      902,
+      52,
+      116
+    ],
+    "ink": [
+      710,
+      902,
+      52,
+      116
+    ],
+    "paper": [
+      774,
+      902,
+      52,
+      116
+    ],
+    "tailTeal": [
+      838,
+      902,
+      52,
+      116
+    ],
+    "tailCream": [
+      902,
+      902,
+      52,
+      116
+    ],
+    "tailTip": [
+      966,
+      902,
+      52,
+      116
+    ]
+  },
+  "renderer": {
+    "three": "187",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "dpr": 1,
+    "shadow": [
+      2048,
+      2048
+    ]
+  },
+  "readability": [
+    {
+      "size": 48,
+      "projected": 47.89174921687366,
+      "buffer": 210
+    },
+    {
+      "size": 72,
+      "projected": 72.06567977396227,
+      "buffer": 316
+    },
+    {
+      "size": 96,
+      "projected": 96.0115543823991,
+      "buffer": 421
+    }
+  ],
+  "entry": {
+    "sole": 1.6689300497141346e-8,
+    "eye": {
+      "x": 0,
+      "y": 2.793029395511871,
+      "z": 23.410641883069914
+    },
+    "look": {
+      "x": 0,
+      "y": 1,
+      "z": 18
+    },
+    "eyeDist": 5.700000000000001,
+    "fov": 52
+  },
+  "disposed": {
+    "geometries": 0,
+    "textures": 0
+  }
+}

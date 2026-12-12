@@ -1,0 +1,4739 @@
+{
+  "head": "7e0440cf85cf88cc1172bd267b23254614b42932",
+  "hashes": {
+    "../pip-craft/pip-craft.glb": "86d08a71090f9425b5207c2b23a6b5cb1c59f65d79d6a19a2d6eccb99888fc81",
+    "materials.mjs": "1b30aa7063309ec169bcefc71bd68dd947073772659ce45f4bf385eaefedd528",
+    "trails.mjs": "1ba675f9f0456c3ad7481dc042d6a802487cc39757de984f14a97b0c3b489b90",
+    "capture.mjs": "1187e9dc7d5bd90b50e4e608ce895e00b67b616de26cb3807bb1e1c63eb1009e",
+    "studio.mjs": "48e9c583d49cc3c14a266e04c889406df2dcb5b566232bc46bd717d594268fbb",
+    "../field-study/forms.mjs": "783f3ac5825ba613fa8a47409bc66ef3a2cee885244f51f1cbd30bf1a65653fc",
+    "../field-study/paint.mjs": "de0db4c865689775452ceb0336a1db60dd8c87a77dc417efa88a1d57df1a6aec",
+    "../../../../package-lock.json": "e67b2d621f2aaba0a753e053af2ae60dd614faaaa6031a9a838ab950e24895c0",
+    "../../../../src/components/game-overlay.tsx": "dab465d72bf80c28f67a7ed30ce2225f1dc57762421724eab8b64b0b06c2cbcd",
+    "../../../../src/styles.css": "71937759de0d3c9cb52388c5f1294413d18892b4b6a6154aa3f79d0a59ca9ca5",
+    "../../../../src/game/render.ts": "a174f8bf9142a27b17ff5ea0868c2dead76fbd57684289ff23556cef31676df7",
+    "../../../../src/game/view-clip.ts": "269498f829770c7c0108ff0f434de5dd320d039a486511d699323d25c39c1f66",
+    "../../../../src/game/sim.ts": "fc0082955114bf0467bf7dc083a579a1e103f6527d53036f2bf2e121953806f8",
+    "../../../../src/game/course-rules.ts": "32c77b6d5f7fddabeb90e8d3d5e2802a8fe6c5f581dc1c9a11fe5fbe02a488c4",
+    "../../../../src/game/levels.ts": "a8da2e3e40a85d40aae3c84031d09ef6b2545413ef2fde73e048a48e908bfd1f",
+    "../../../../src/game/diagnostics.ts": "0780ba23645499e20107e9344bbd9db789efbf84589ca21f778a3fe0c0a5efac",
+    "../../../../src/game/m2-routes.ts": "39f579b042a5f25d6a829f29195331c47e531d38683f1cb1b0bcaabf95a2cad0"
+  },
+  "outputs": {
+    "ART-MR-V01-fixture-portrait-prior.png": "fb93f087a79eaddb4b0470373939dcba2a2075008a3745e2fa45eb70da28acec",
+    "ART-MR-V01-fixture-portrait-A.png": "d2c0b996ec915ee45ea027300171a4c224b26229cdcc1ab2c0cdd7db544a8d21",
+    "ART-MR-V01-fixture-portrait-B.png": "79ff8251eb2a013c615fa06b61cb593a35672f5c84ab597e63ee43c43250250c",
+    "ART-MR-V01-t275-portrait-A.png": "b9c8ad7ee1cd72a76cc4849384e6f1ad2db237a1421b0a16fcda111a4e9c928c",
+    "ART-MR-V01-t305-portrait-A.png": "86327fb208f5f0ed4b8ccd540b5a19931b171764281eaf054cfc748b9ee3e6ff",
+    "ART-MR-V01-t305-portrait-B.png": "fc7d2c74eec113c6a9f2a20a29d21af459aad27ebf68f22045946a91af48d029",
+    "ART-MR-V01-low-post-portrait-A.png": "e63b9ea98915c13da4c240cffa620d68d462dc8dac8d0f31834023fe046a7bbf",
+    "ART-MR-V01-rim-portrait-A.png": "be2f229017a98b134f96b76ff25cc5fbccebb71a2a4b47caa17f22fd18b03897",
+    "ART-MR-V01-t335-portrait-A.png": "e2e1395fad232ae2cf37ea492c15ad3f5aab2e3283389dd1bc3994528870580b",
+    "ART-MR-V01-t365-portrait-A.png": "646722f830b979ac4f4d4e69fa31641a217bac7f47fb9670c707207957d55365",
+    "ART-MR-V08-approach-portrait-A.png": "0df893b61d3f7781b3dc5d65277db51821a79511da6bb72443d0a0799d690557",
+    "ART-MR-V08-launch-portrait-A.png": "94518f7c0862b7a8485c2990e1cad25693b8060697f878590fc79d037336022c",
+    "ART-MR-V08-air-portrait-A.png": "e0b85cb7129c2aba6eb1e4277a0c092e2be514717a0bff29527dc244fa67a78c",
+    "ART-MR-V08-contact-portrait-A.png": "1dbf9a2d3c4f521cd9b586621b82ce53948c169c717f6fa58eeda755681b3f90",
+    "ART-MR-V08-brake-portrait-A.png": "e4841384c96565bc2a8255784e662d3ec806881648c4a5229afc775cb2653cc5",
+    "ART-MR-V08-miss-portrait-A.png": "f2bc69dbbe8dea90b02ca12aac43de0effd98aa9c1279b0308b1604cbb2fe947",
+    "ART-MR-V08-catch-portrait-A.png": "15bbe439b05e426173f9bfabf4c0bb938a89b81db5ee4cb1cea23878e2dc6997",
+    "ART-MR-V01-collected-portrait-A.png": "ac4c6ca60d77437dbc76c371bab22f63e46a1f069e4e1879434dfdb1452df4c6",
+    "ART-MR-V01-t305-portrait-A-HUD.png": "f22d43db35465d652d0ceec9b300d08ba41c113e8e56bf2eb3830bb27f2574cc",
+    "ART-MR-V08-launch-portrait-A-HUD.png": "7f80504cc1b07485fbe7142c1a056fae33a6ec07f9d5df0a513c7221ff094f2e",
+    "ART-MR-V08-contact-portrait-A-HUD.png": "dfe7c8fe4ec59a7f4145e60c7b1dba0951a79ae027c9bf1e9a46d893cf4cf8f1",
+    "ART-MR-V01-collected-portrait-A-HUD.png": "3dd58decec7f77f5a41ccd9efee6781a0d174d1f29d94afe90fdec544024ccb1",
+    "tile-meadow.png": "13d580f8f01f5c88f0639c52d53f1df586937559e7bcfdab2720387d73cb5380",
+    "tile-grain.png": "c246be7563c4eea7388f9ae4fff8b3268cb2d1fa38887f5588cd9024f0e16d68",
+    "tile-timber.png": "0c8ae57715009e92209c1719da6ae52a3542deab6abfea78602f048977a2ad38",
+    "ART-MR-V01-fixture-desktop-prior.png": "c51d318501e35e91e5eafd9dc49969fdfde0e89ec044a18c8f5678beddd364ca",
+    "ART-MR-V01-fixture-desktop-A.png": "428e8e73e9f2e4660a38347e18b4d5e6aa0ad96eb1306bf81efec3d25262fbd0",
+    "ART-MR-V01-fixture-desktop-B.png": "b67fba0235c07f7db22748e582217aa7ac53a86d35084601c88ac383713695b1",
+    "ART-MR-V02-crown-desktop-prior.png": "e451befb156d1b89b91ad356542be50a1cc245ca37e35bd88891ee724df9dac9",
+    "ART-MR-V02-crown-desktop-A.png": "17cd1b6882efb7b37e50516799eb47d997b8d7642428492b2065b8ca80063643",
+    "ART-MR-V02-crown-desktop-B.png": "6e927beb9cc60f2e3388722d22910fc2832821e6ddad71d65de4b027dc7d99bb",
+    "ART-MR-V03-deck-desktop-prior.png": "b07d2ac9ba76eabf55d3b3937a00eb4f8fb69cb5e9e179fd1123369a41343c37",
+    "ART-MR-V03-deck-desktop-A.png": "d488033382d40e91d90f714e80a0739260844c767a39d2771075e24fa3b55e3c",
+    "ART-MR-V03-deck-desktop-B.png": "17b1f22ce9abf43e4c93a84c7e0c86465b873c92b189f79aed9cce26fb974459",
+    "ART-PIP-V04-wall-desktop-prior.png": "c500451d0cbe617f0d15f21f8097f67d584d4cf59198e7fdaaed49511c0ededb",
+    "ART-PIP-V04-wall-desktop-A.png": "93ae02dedb83e5b842dc7330f6c0fa561da2fad696b2b195371f69ae1c7f2c86",
+    "ART-PIP-V04-wall-desktop-B.png": "f1b23067a2fae707b4f4d56069e5a17996b74ee6a296af8d44e3a7ca7a48e7f6",
+    "ART-MR-V01-t275-desktop-A.png": "8ec77868384b99936de9599f7db3a216a220d5e56af86a860f6d5f4015485215",
+    "ART-MR-V01-t305-desktop-A.png": "1c64a929dade2f121db884d7dbdb3fdd0cd60437eb12d14726f6222e9984d40e",
+    "ART-MR-V01-t305-desktop-B.png": "b2209519926d13e3098e5483ee4caf2c96084277719e02052e28611ea1a16ba0",
+    "ART-MR-V01-low-post-desktop-A.png": "3936c3e858f8c0dd85c59d210bdc3de07a861c5c1551addd4cd99a4e7575b2aa",
+    "tile-coin.png": "2270446778d9604416a0f32024a547c0b375b1f1f772022feda21bc11fd23e46",
+    "ART-MR-V01-rim-desktop-A.png": "d187f772fd00225c3f61ee2111641ec9b7ea620db90412ea9aae5bace52db42b",
+    "ART-MR-V01-t335-desktop-A.png": "860ecce23e0e24db9f29bf653a5eabf2f8408092c4486da29b4f680115f2eb4f",
+    "ART-MR-V01-t365-desktop-A.png": "53204d855cbf58828337c6efd1cd745efb491e8f8dd9039e77434b07311ace1b",
+    "ART-MR-V08-approach-desktop-A.png": "94f66f04ea9d7151816061191fd3e07ffac37e6be82b96c047b22f314f97a79b",
+    "ART-MR-V08-launch-desktop-prior.png": "069a7dbcfb6c6cde42f153b7de9e1b90abbee782da3f27198fca6d0c3ae6b829",
+    "ART-MR-V08-launch-desktop-A.png": "2f398e67c99c5284fdf50c10419352f602bda09f894abeae907ac46217970cb2",
+    "ART-MR-V08-launch-desktop-B.png": "c8e2e0d1b8258c6e04f47b5d30e0a3fa2cc99380d2803319e3907d656ec78fe6",
+    "ART-MR-V08-air-desktop-A.png": "164a7b9ab7d1c6e417485c2d30726068d18310c2859d77826a03075cca49da21",
+    "ART-MR-V08-contact-desktop-A.png": "20b7f799ecf84c16af5c72cdf1dd4e83fa9981cc1e83ce21ef64794311e34879",
+    "ART-MR-V08-brake-desktop-A.png": "28caae6817c12d15dd0e102d4dc9afc527dd1c1445977434662cd01e6179abc5",
+    "ART-MR-V08-miss-desktop-A.png": "650035df547ddb4188addf9367f40def54c0b788e2a50179dfd5d3f2d530c2bc",
+    "ART-MR-V08-catch-desktop-A.png": "44840359bb5d3e8b55a7e821f6d3dcaceb1e24f3eecfde688df5da29a750f4f9",
+    "ART-MR-V01-t305-desktop-A-HUD.png": "8dee9f6e97bf0a760ded5430ff3f4c0ce13ab5dc7e148d2ae35bd91f9cd79627",
+    "ART-MR-V08-launch-desktop-A-HUD.png": "69e471131a817bca372933cb8b8bf43f564a27edb53096b16ed7842831f81bdf",
+    "ART-MR-V08-contact-desktop-A-HUD.png": "0a467b41b78892a08d3ee767bcba327ed2c479de617a6219356d080f12fc2e29",
+    "tile-limestone.png": "1648106426b9ba9ed6c97d13987c0ad318a786e732b6974b4bde00bf07e5fd76",
+    "ART-SK-V04-G1-desktop-prior.png": "e1dbf2a8f8c093a705a818a599c18a141c817d8f626620260fa9a0c1ebad092a",
+    "ART-SK-V04-G1-desktop-A.png": "cfa8e245eb79e10d64ab7a07ada303c1993e3abc18c1077c4a8f85966f071ffc",
+    "ART-SK-V04-G1-desktop-B.png": "4d618237b03f224bff33ceb90182face31a0415040dca52f5cfe51ac8d0edee2",
+    "ART-MR-V01-fixture-landscape-prior.png": "6efecb17a1dd81ad0c1181e1b7b727ce07e5c81b8c0079314ccf31d144cc67f6",
+    "ART-MR-V01-fixture-landscape-A.png": "d64a209de1e8020d96242b5b0c5a13c3b7440be2b4deee294c4d50a039b33803",
+    "ART-MR-V01-fixture-landscape-B.png": "de4f039a0605891e25f7aeccda7812e6eb2e70732219e83fa50eea131d803755",
+    "ART-MR-V01-t275-landscape-A.png": "6024a5db3e2546fb88ddc9a3d11afd3134effaac5c0e0aab768294680ce9610d",
+    "ART-MR-V01-t305-landscape-A.png": "550cac70c70164c519e1f9f8fb984df10da9a6d77866382b9448d86c06dd2f43",
+    "ART-MR-V01-t305-landscape-B.png": "b78cc2da70eb81e490014fec1aa453b66471373e40035306e35de899a9c38a8c",
+    "ART-MR-V01-t335-landscape-A.png": "33297b02707e101a202aeeb02a728f4da0a1156ac22d8983e3d26703a302ee3e",
+    "ART-MR-V01-t365-landscape-A.png": "a058b2ae1b8976b890a15eecfc1e141a6336339a9ddb8d57b1c269558bbac4e2",
+    "ART-MR-V08-approach-landscape-A.png": "3b8ed88ef5c9d343e846c82f57490b69562ed1a46230e50419f9563ac107eb9c",
+    "ART-MR-V08-launch-landscape-A.png": "48076c2cc22c66b8a377fa11051babe8ef50d80ec58d39925f6c4a7954c87649",
+    "ART-MR-V08-air-landscape-A.png": "9156acfec6d204c2e603516ca8dac2283b46756d8e3130855bbf8eb51728704d",
+    "ART-MR-V08-contact-landscape-A.png": "f6447a839610adcfcfd7616403d2b0ac8e4103fa83b3b2997990f745563cd572",
+    "ART-MR-V08-brake-landscape-A.png": "33c1a8e1b214eb549564ff86b2a80326a51ca16c6cfd5430b33b7024f236d032",
+    "ART-MR-V08-miss-landscape-A.png": "1f6771ebeb3a0e735c8679a593c9ae6f82bdf4fa02a97ab20632aa99be17162a",
+    "ART-MR-V08-catch-landscape-A.png": "45aee5e0a52f6cd8bc65dfd9ebe61cd8a60b38e0648e05d9b9534febd41d75e4",
+    "ART-MR-V01-t305-landscape-A-HUD.png": "3dedb25ef17a5f2358dea798a5ac41a112171f0cde3b5078c49b0b4fc1cc0aaf",
+    "ART-MR-V08-launch-landscape-A-HUD.png": "06704303358517a196559300f45e9f1c187444fc86d0916f5e5182a43cd221f4",
+    "ART-MR-V08-contact-landscape-A-HUD.png": "6e1da4340da4120290e9d6f8db906b7b3c4282bc1cddf6a948ed48b0908088f7"
+  },
+  "browser": "156.0.8078.79",
+  "runs": [
+    {
+      "course": "meadow",
+      "orientation": "portrait",
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "profile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "buffer": [
+          526,
+          1139
+        ],
+        "dpr": 2,
+        "ratio": 1.35,
+        "shadow": [
+          1024,
+          1024
+        ],
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "three": "187",
+        "antialias": false,
+        "toneMapping": 0
+      },
+      "frames": [
+        {
+          "name": "ART-MR-V01-fixture-portrait",
+          "eye": {
+            "x": 0,
+            "y": 2.793029395511871,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 363.9192075130033,
+              "right": 409.443532293807,
+              "top": 269.0662245324917,
+              "bottom": 311.904234478201
+            },
+            "coin": {
+              "left": 165.26411543305588,
+              "right": 224.73588456694412,
+              "top": 320.3551542169475,
+              "bottom": 379.98654546539905
+            },
+            "player": {
+              "left": 139.64918168026546,
+              "right": 250.35081831973454,
+              "top": 366.57225772866303,
+              "bottom": 562.6673023474724
+            },
+            "gap": -13.414287736736014,
+            "inside": false
+          },
+          "prior": {
+            "calls": 74,
+            "triangles": 28666,
+            "geometries": 58,
+            "textures": 14
+          },
+          "A": {
+            "calls": 74,
+            "triangles": 28794,
+            "geometries": 59,
+            "textures": 17
+          },
+          "B": {
+            "calls": 74,
+            "triangles": 28794,
+            "geometries": 59,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-t275-portrait",
+          "tick": 275,
+          "eye": {
+            "x": 0,
+            "y": 3.653261327143364,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 6.026179656875898,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 221.2661621596422,
+              "right": 266.36817072759925,
+              "top": 195.6377802848476,
+              "bottom": 240.32622691892968
+            },
+            "coin": {
+              "left": 165.97403551242786,
+              "right": 224.02975985119406,
+              "top": 285.71283806951743,
+              "bottom": 343.34915321783103
+            },
+            "player": {
+              "left": 142.45572028918966,
+              "right": 247.54427971081034,
+              "top": 372.00750924329867,
+              "bottom": 546.914940651374
+            },
+            "gap": 28.65835602546764,
+            "inside": true
+          },
+          "A": {
+            "calls": 78,
+            "triangles": 28706,
+            "geometries": 60,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-t305-portrait",
+          "tick": 305,
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 248.11934186502512,
+              "right": 292.5727782100422,
+              "top": 264.60459592535125,
+              "bottom": 308.05393573495775
+            },
+            "coin": {
+              "left": 165.63959367423897,
+              "right": 224.46090733435867,
+              "top": 315.19643117700116,
+              "bottom": 374.2517652823903
+            },
+            "player": {
+              "left": 139.69340520805451,
+              "right": 250.30659479194549,
+              "top": 366.66523312826257,
+              "bottom": 562.3919944307861
+            },
+            "gap": -7.586532154127724,
+            "inside": true
+          },
+          "A": {
+            "calls": 68,
+            "triangles": 28214,
+            "geometries": 60,
+            "textures": 18
+          },
+          "B": {
+            "calls": 68,
+            "triangles": 28214,
+            "geometries": 60,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-low-post-portrait",
+          "tick": 305,
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 248.11934186502512,
+              "right": 292.5727782100422,
+              "top": 264.60459592535125,
+              "bottom": 308.05393573495775
+            },
+            "coin": {
+              "left": 165.63959367423897,
+              "right": 224.46090733435867,
+              "top": 315.19643117700116,
+              "bottom": 374.2517652823903
+            },
+            "player": {
+              "left": 139.69340520805451,
+              "right": 250.30659479194549,
+              "top": 366.66523312826257,
+              "bottom": 562.3919944307861
+            },
+            "gap": -7.586532154127724,
+            "inside": true
+          },
+          "A": {
+            "calls": 68,
+            "triangles": 28214,
+            "geometries": 60,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-rim-portrait",
+          "tick": 305,
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 248.11934186502512,
+              "right": 292.5727782100422,
+              "top": 264.60459592535125,
+              "bottom": 308.05393573495775
+            },
+            "coin": {
+              "left": 165.63959367423897,
+              "right": 224.46090733435867,
+              "top": 315.19643117700116,
+              "bottom": 374.2517652823903
+            },
+            "player": {
+              "left": 139.69340520805451,
+              "right": 250.30659479194549,
+              "top": 366.66523312826257,
+              "bottom": 562.3919944307861
+            },
+            "gap": -7.586532154127724,
+            "inside": true
+          },
+          "A": {
+            "calls": 68,
+            "triangles": 28214,
+            "geometries": 60,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V01-t335-portrait",
+          "tick": 335,
+          "eye": {
+            "x": 0,
+            "y": 2.793317971176262,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.70009078283619,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 305.2063109488007,
+              "right": 351.2659643808595,
+              "top": 265.50414368508507,
+              "bottom": 308.6861181122759
+            },
+            "coin": {
+              "left": 165.97762336265146,
+              "right": 223.8901350337642,
+              "top": 330.7315514966473,
+              "bottom": 388.72526592308094
+            },
+            "player": {
+              "left": 139.64998881927764,
+              "right": 250.35001118072236,
+              "top": 366.57395551452663,
+              "bottom": 562.6622678274956
+            },
+            "gap": -22.15131040855431,
+            "inside": true
+          },
+          "A": {
+            "calls": 68,
+            "triangles": 28214,
+            "geometries": 60,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V01-t365-portrait",
+          "tick": 365,
+          "eye": {
+            "x": 0,
+            "y": 2.793034680959533,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700001662627301,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 379.33714943485825,
+              "right": 424.77539862945616,
+              "top": 265.5071969876635,
+              "bottom": 308.48868450771243
+            },
+            "coin": {
+              "left": 165.36907046995756,
+              "right": 224.59213877666713,
+              "top": 326.77136191369124,
+              "bottom": 386.07791631629806
+            },
+            "player": {
+              "left": 139.64919646257573,
+              "right": 250.35080353742427,
+              "top": 366.5722888229719,
+              "bottom": 562.6672101396973
+            },
+            "gap": -19.50562749332613,
+            "inside": false
+          },
+          "A": {
+            "calls": 62,
+            "triangles": 27770,
+            "geometries": 60,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-approach-portrait",
+          "tick": 566,
+          "eye": {
+            "x": 15.29309879973116,
+            "y": 6.028021491979514,
+            "z": 17.962240499534534
+          },
+          "look": {
+            "x": 15.693788916249892,
+            "y": 3.25,
+            "z": 11.945555555555561
+          },
+          "eyeDist": 6.639160616710454,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 50,
+            "triangles": 26472,
+            "geometries": 66,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-launch-portrait",
+          "tick": 585,
+          "eye": {
+            "x": 15.362372375692974,
+            "y": 5.121231791312281,
+            "z": 16.84178276884874
+          },
+          "look": {
+            "x": 15.750082589906702,
+            "y": 3.25,
+            "z": 11.002450995824503
+          },
+          "eyeDist": 6.144072198670342,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 50,
+            "triangles": 26472,
+            "geometries": 66,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-air-portrait",
+          "tick": 596,
+          "eye": {
+            "x": 15.464316650126111,
+            "y": 5.459331312938795,
+            "z": 15.365656861068487
+          },
+          "look": {
+            "x": 15.895363570767165,
+            "y": 3.8770000000000002,
+            "z": 8.77050762414635
+          },
+          "eyeDist": 6.79599641619795,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 50,
+            "triangles": 26456,
+            "geometries": 66,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-contact-portrait",
+          "tick": 604,
+          "eye": {
+            "x": 15.561452533375814,
+            "y": 5.434451847844368,
+            "z": 13.891071622430372
+          },
+          "look": {
+            "x": 16.001022465938412,
+            "y": 3.25,
+            "z": 7.147276081107699
+          },
+          "eyeDist": 7.1023819880605785,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 62,
+            "triangles": 27104,
+            "geometries": 67,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-brake-portrait",
+          "tick": 629,
+          "eye": {
+            "x": 15.659970100468398,
+            "y": 5.056992997472345,
+            "z": 10.819985700278206
+          },
+          "look": {
+            "x": 16.01509588435262,
+            "y": 3.25,
+            "z": 5.054500448862524
+          },
+          "eyeDist": 6.05245059455963,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 50,
+            "triangles": 26384,
+            "geometries": 67,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-miss-portrait",
+          "tick": 609,
+          "eye": {
+            "x": 15.518717081590534,
+            "y": 4.7205915151131475,
+            "z": 14.552135295887142
+          },
+          "look": {
+            "x": 15.918963610877134,
+            "y": 2.200716666666667,
+            "z": 8.407941562279134
+          },
+          "eyeDist": 6.652900357900083,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 42,
+            "triangles": 26072,
+            "geometries": 67,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-catch-portrait",
+          "tick": 621,
+          "eye": {
+            "x": 15.795005876902604,
+            "y": 1.8119213630274869,
+            "z": 10.665878352108093
+          },
+          "look": {
+            "x": 15.95414715691264,
+            "y": 1,
+            "z": 8.221
+          },
+          "eyeDist": 2.5810796972101477,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 50,
+            "triangles": 26456,
+            "geometries": 67,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V01-collected-portrait",
+          "tick": 324,
+          "eye": {
+            "x": 0,
+            "y": 2.794280302285838,
+            "z": 22.368530934336512
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 16.295555555555545
+          },
+          "eyeDist": 6.332493328417392,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 70,
+            "triangles": 28312,
+            "geometries": 67,
+            "textures": 19
+          }
+        }
+      ],
+      "routes": {
+        "idle": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 649,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.816666666666784,
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": []
+        },
+        "success": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.763289951803108,
+              "y": 2.9436666666666667,
+              "z": 10.799547052944671,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.895363570767165,
+              "y": 3.4570000000000003,
+              "z": 8.77050762414635,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 604,
+              "x": 16.001022465938412,
+              "y": 2.83,
+              "z": 7.147276081107699,
+              "vz": -12.174236572789871,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 606,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.78480152868137,
+              "vz": -10.440903239456537,
+              "support": 20,
+              "action": "run",
+              "mode": "crest",
+              "masteryQualified": true
+            },
+            {
+              "tick": 609,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.61911980802376,
+              "vz": -9.940903239456537,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 629,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 5.054500448862524,
+              "vz": 0,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            }
+          ],
+          "ticks": 659,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.950000000000124,
+            "x": 16.01509588435262,
+            "y": 2.83,
+            "z": 5.054500448862524,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [
+              "meadow-mastery"
+            ],
+            "durableFound": [
+              "meadow-mastery"
+            ],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": true,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 20,
+            "wall": 17
+          },
+          "pickups": []
+        },
+        "miss": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.757119299113803,
+              "y": 2.9803333333333333,
+              "z": 10.894346436093446,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.827486391184816,
+              "y": 3.1845000000000003,
+              "z": 9.813300838782876,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 15.89785348325583,
+              "y": 2.2713333333333336,
+              "z": 8.732255241472306,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 15.918963610877134,
+              "y": 1.7807166666666672,
+              "z": 8.407941562279134,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 614,
+              "x": 15.95414715691264,
+              "y": 0.58,
+              "z": 8.221,
+              "vz": 0,
+              "support": 15,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 15.95414715691264,
+              "y": 0.58,
+              "z": 8.221,
+              "vz": 0,
+              "support": 15,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 654,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.900000000000121,
+            "x": 15.95414715691264,
+            "y": 0.58,
+            "z": 8.221,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 15,
+            "wall": 20
+          },
+          "pickups": []
+        },
+        "coins": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 382,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 6.366666666666649,
+            "x": 0,
+            "y": 0.58,
+            "z": 11.74555555555557,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 2,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": [
+            {
+              "tick": 319,
+              "z": 16.837222222222216,
+              "coins": 1
+            },
+            {
+              "tick": 347,
+              "z": 13.803888888888894,
+              "coins": 2
+            }
+          ]
+        }
+      },
+      "cameraSamples": 1313,
+      "recipe": {
+        "sod": {
+          "triangles": 64,
+          "roughnessB": 0.8
+        },
+        "meadow": {
+          "triangles": 80,
+          "roughnessB": 0.72
+        },
+        "bank": {
+          "triangles": 80,
+          "roughnessB": 0.88
+        },
+        "grain": {
+          "triangles": 144,
+          "roughnessB": 0.85
+        },
+        "timber": {
+          "triangles": 360,
+          "roughnessB": 0.85
+        }
+      },
+      "patrol": {
+        "range": [
+          275,
+          649
+        ],
+        "inside": 180,
+        "firstCrop": 352,
+        "firstReturn": 547,
+        "coinClear": 18,
+        "gapRange": [
+          -24.280528691000598,
+          28.65835602546764
+        ]
+      },
+      "disposed": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "overlays": [
+        "ART-MR-V01-t305-portrait-A",
+        "ART-MR-V08-launch-portrait-A",
+        "ART-MR-V08-contact-portrait-A",
+        "ART-MR-V01-collected-portrait-A"
+      ]
+    },
+    {
+      "course": "meadow",
+      "orientation": "desktop",
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "profile": {
+        "viewport": [
+          1920,
+          1080
+        ],
+        "buffer": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "ratio": 1,
+        "shadow": [
+          2048,
+          2048
+        ],
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "three": "187",
+        "antialias": true,
+        "toneMapping": 0
+      },
+      "frames": [
+        {
+          "name": "ART-MR-V01-fixture-desktop",
+          "eye": {
+            "x": 0,
+            "y": 2.793029395511871,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 1176.1525404194829,
+              "right": 1234.4064157314117,
+              "top": 344.3027517714348,
+              "bottom": 399.11916260243726
+            },
+            "coin": {
+              "left": 921.9493420233416,
+              "right": 998.0506579766585,
+              "top": 409.9331357278475,
+              "bottom": 486.2387074675722
+            },
+            "player": {
+              "left": 889.1719386429936,
+              "right": 1030.8280613570064,
+              "top": 469.0735051504219,
+              "bottom": 720.000813430415
+            },
+            "gap": -17.165202317150317,
+            "inside": true
+          },
+          "prior": {
+            "calls": 98,
+            "triangles": 30034,
+            "geometries": 71,
+            "textures": 14
+          },
+          "A": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 72,
+            "textures": 17
+          },
+          "B": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 72,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V02-crown-desktop",
+          "eye": {
+            "x": 0.27041938653697295,
+            "y": 2.793029395511871,
+            "z": 10.803879989619986
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 5.4
+          },
+          "eyeDist": 5.699999999999999,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "prior": {
+            "calls": 76,
+            "triangles": 28386,
+            "geometries": 72,
+            "textures": 18
+          },
+          "A": {
+            "calls": 76,
+            "triangles": 28514,
+            "geometries": 72,
+            "textures": 18
+          },
+          "B": {
+            "calls": 76,
+            "triangles": 28514,
+            "geometries": 72,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V03-deck-desktop",
+          "eye": {
+            "x": -5.551547700050911,
+            "y": 6.039620126108391,
+            "z": 17.7371340219107
+          },
+          "look": {
+            "x": -8,
+            "y": 2.5,
+            "z": 14
+          },
+          "eyeDist": 5.699999999999999,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 1.5,
+          "prior": {
+            "calls": 55,
+            "triangles": 27476,
+            "geometries": 74,
+            "textures": 18
+          },
+          "A": {
+            "calls": 55,
+            "triangles": 27604,
+            "geometries": 74,
+            "textures": 18
+          },
+          "B": {
+            "calls": 55,
+            "triangles": 27604,
+            "geometries": 74,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-PIP-V04-wall-desktop",
+          "eye": {
+            "x": -11.730641883069914,
+            "y": 2.793029395511871,
+            "z": -1.9999999999999998
+          },
+          "look": {
+            "x": -6.32,
+            "y": 1,
+            "z": -2
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "prior": {
+            "calls": 90,
+            "triangles": 29028,
+            "geometries": 78,
+            "textures": 18
+          },
+          "A": {
+            "calls": 90,
+            "triangles": 29156,
+            "geometries": 78,
+            "textures": 18
+          },
+          "B": {
+            "calls": 90,
+            "triangles": 29156,
+            "geometries": 78,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-t275-desktop",
+          "tick": 275,
+          "eye": {
+            "x": 0,
+            "y": 3.653261327143364,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 6.026179656875898,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 993.6107288298739,
+              "right": 1051.3241995092503,
+              "top": 250.34218330288553,
+              "bottom": 307.5264515076351
+            },
+            "coin": {
+              "left": 922.8577705609266,
+              "right": 997.147086065509,
+              "top": 365.60410558658623,
+              "bottom": 439.3567363450918
+            },
+            "player": {
+              "left": 892.7632439719489,
+              "right": 1027.2367560280513,
+              "top": 476.0285663302874,
+              "bottom": 699.8437629188197
+            },
+            "gap": 36.671829985195586,
+            "inside": true
+          },
+          "A": {
+            "calls": 114,
+            "triangles": 30888,
+            "geometries": 79,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-t305-desktop",
+          "tick": 305,
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 1027.972617552402,
+              "right": 1084.8561616905752,
+              "top": 338.59355876703717,
+              "bottom": 394.1922400399933
+            },
+            "coin": {
+              "left": 922.4298118106375,
+              "right": 997.6987913757197,
+              "top": 403.33192615066497,
+              "bottom": 478.90036315756106
+            },
+            "player": {
+              "left": 889.2285279913493,
+              "right": 1030.7714720086508,
+              "top": 469.19247841057296,
+              "bottom": 719.648523679205
+            },
+            "gap": -9.7078847469881,
+            "inside": true
+          },
+          "A": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 79,
+            "textures": 18
+          },
+          "B": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 79,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-low-post-desktop",
+          "tick": 305,
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 1027.972617552402,
+              "right": 1084.8561616905752,
+              "top": 338.59355876703717,
+              "bottom": 394.1922400399933
+            },
+            "coin": {
+              "left": 922.4298118106375,
+              "right": 997.6987913757197,
+              "top": 403.33192615066497,
+              "bottom": 478.90036315756106
+            },
+            "player": {
+              "left": 889.2285279913493,
+              "right": 1030.7714720086508,
+              "top": 469.19247841057296,
+              "bottom": 719.648523679205
+            },
+            "gap": -9.7078847469881,
+            "inside": true
+          },
+          "A": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 79,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-rim-desktop",
+          "tick": 305,
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 1027.972617552402,
+              "right": 1084.8561616905752,
+              "top": 338.59355876703717,
+              "bottom": 394.1922400399933
+            },
+            "coin": {
+              "left": 922.4298118106375,
+              "right": 997.6987913757197,
+              "top": 403.33192615066497,
+              "bottom": 478.90036315756106
+            },
+            "player": {
+              "left": 889.2285279913493,
+              "right": 1030.7714720086508,
+              "top": 469.19247841057296,
+              "bottom": 719.648523679205
+            },
+            "gap": -9.7078847469881,
+            "inside": true
+          },
+          "A": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 79,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V01-t335-desktop",
+          "tick": 335,
+          "eye": {
+            "x": 0,
+            "y": 2.793317971176262,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.70009078283619,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 1101.022293631167,
+              "right": 1159.9611866484934,
+              "top": 339.7446388387345,
+              "bottom": 395.00119379295967
+            },
+            "coin": {
+              "left": 922.8623616488904,
+              "right": 996.9684192375183,
+              "top": 423.2109900667998,
+              "bottom": 497.42095639446376
+            },
+            "player": {
+              "left": 889.172971474905,
+              "right": 1030.827028525095,
+              "top": 469.075677672617,
+              "bottom": 719.9943711536674
+            },
+            "gap": -28.34527872184674,
+            "inside": true
+          },
+          "A": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 79,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V01-t365-desktop",
+          "tick": 365,
+          "eye": {
+            "x": 0,
+            "y": 2.793034680959533,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700001662627301,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 1195.8816604142735,
+              "right": 1254.0253916111526,
+              "top": 339.7485459083846,
+              "bottom": 394.7485536354614
+            },
+            "coin": {
+              "left": 922.0836446771968,
+              "right": 997.8667178658775,
+              "top": 418.14344889429685,
+              "bottom": 494.03335263222976
+            },
+            "player": {
+              "left": 889.1719575587462,
+              "right": 1030.8280424412537,
+              "top": 469.073544939348,
+              "bottom": 720.0006954394231
+            },
+            "gap": -24.959807692881782,
+            "inside": true
+          },
+          "A": {
+            "calls": 98,
+            "triangles": 30162,
+            "geometries": 79,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-approach-desktop",
+          "tick": 566,
+          "eye": {
+            "x": 15.29309879973116,
+            "y": 6.028021491979514,
+            "z": 17.962240499534534
+          },
+          "look": {
+            "x": 15.693788916249892,
+            "y": 3.25,
+            "z": 11.945555555555561
+          },
+          "eyeDist": 6.639160616710454,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 70,
+            "triangles": 27424,
+            "geometries": 79,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-launch-desktop",
+          "tick": 585,
+          "eye": {
+            "x": 15.362372375692974,
+            "y": 5.121231791312281,
+            "z": 16.84178276884874
+          },
+          "look": {
+            "x": 15.750082589906702,
+            "y": 3.25,
+            "z": 11.002450995824503
+          },
+          "eyeDist": 6.144072198670342,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "prior": {
+            "calls": 70,
+            "triangles": 27296,
+            "geometries": 79,
+            "textures": 19
+          },
+          "A": {
+            "calls": 70,
+            "triangles": 27424,
+            "geometries": 79,
+            "textures": 19
+          },
+          "B": {
+            "calls": 70,
+            "triangles": 27424,
+            "geometries": 79,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-air-desktop",
+          "tick": 596,
+          "eye": {
+            "x": 15.464316650126111,
+            "y": 5.459331312938795,
+            "z": 15.365656861068487
+          },
+          "look": {
+            "x": 15.895363570767165,
+            "y": 3.8770000000000002,
+            "z": 8.77050762414635
+          },
+          "eyeDist": 6.79599641619795,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 70,
+            "triangles": 27408,
+            "geometries": 79,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-contact-desktop",
+          "tick": 604,
+          "eye": {
+            "x": 15.561452533375814,
+            "y": 5.434451847844368,
+            "z": 13.891071622430372
+          },
+          "look": {
+            "x": 16.001022465938412,
+            "y": 3.25,
+            "z": 7.147276081107699
+          },
+          "eyeDist": 7.1023819880605785,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 81,
+            "triangles": 27672,
+            "geometries": 80,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-brake-desktop",
+          "tick": 629,
+          "eye": {
+            "x": 15.659970100468398,
+            "y": 5.056992997472345,
+            "z": 10.819985700278206
+          },
+          "look": {
+            "x": 16.01509588435262,
+            "y": 3.25,
+            "z": 5.054500448862524
+          },
+          "eyeDist": 6.05245059455963,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 69,
+            "triangles": 26952,
+            "geometries": 80,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-miss-desktop",
+          "tick": 609,
+          "eye": {
+            "x": 15.518717081590534,
+            "y": 4.7205915151131475,
+            "z": 14.552135295887142
+          },
+          "look": {
+            "x": 15.918963610877134,
+            "y": 2.200716666666667,
+            "z": 8.407941562279134
+          },
+          "eyeDist": 6.652900357900083,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 61,
+            "triangles": 26640,
+            "geometries": 80,
+            "textures": 19
+          }
+        },
+        {
+          "name": "ART-MR-V08-catch-desktop",
+          "tick": 621,
+          "eye": {
+            "x": 15.795005876902604,
+            "y": 1.8119213630274869,
+            "z": 10.665878352108093
+          },
+          "look": {
+            "x": 15.95414715691264,
+            "y": 1,
+            "z": 8.221
+          },
+          "eyeDist": 2.5810796972101477,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 61,
+            "triangles": 26884,
+            "geometries": 80,
+            "textures": 19
+          }
+        }
+      ],
+      "routes": {
+        "idle": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 649,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.816666666666784,
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": []
+        },
+        "success": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.763289951803108,
+              "y": 2.9436666666666667,
+              "z": 10.799547052944671,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.895363570767165,
+              "y": 3.4570000000000003,
+              "z": 8.77050762414635,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 604,
+              "x": 16.001022465938412,
+              "y": 2.83,
+              "z": 7.147276081107699,
+              "vz": -12.174236572789871,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 606,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.78480152868137,
+              "vz": -10.440903239456537,
+              "support": 20,
+              "action": "run",
+              "mode": "crest",
+              "masteryQualified": true
+            },
+            {
+              "tick": 609,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.61911980802376,
+              "vz": -9.940903239456537,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 629,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 5.054500448862524,
+              "vz": 0,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            }
+          ],
+          "ticks": 659,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.950000000000124,
+            "x": 16.01509588435262,
+            "y": 2.83,
+            "z": 5.054500448862524,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [
+              "meadow-mastery"
+            ],
+            "durableFound": [
+              "meadow-mastery"
+            ],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": true,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 20,
+            "wall": 17
+          },
+          "pickups": []
+        },
+        "miss": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.757119299113803,
+              "y": 2.9803333333333333,
+              "z": 10.894346436093446,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.827486391184816,
+              "y": 3.1845000000000003,
+              "z": 9.813300838782876,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 15.89785348325583,
+              "y": 2.2713333333333336,
+              "z": 8.732255241472306,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 15.918963610877134,
+              "y": 1.7807166666666672,
+              "z": 8.407941562279134,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 614,
+              "x": 15.95414715691264,
+              "y": 0.58,
+              "z": 8.221,
+              "vz": 0,
+              "support": 15,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 15.95414715691264,
+              "y": 0.58,
+              "z": 8.221,
+              "vz": 0,
+              "support": 15,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 654,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.900000000000121,
+            "x": 15.95414715691264,
+            "y": 0.58,
+            "z": 8.221,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 15,
+            "wall": 20
+          },
+          "pickups": []
+        },
+        "coins": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 382,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 6.366666666666649,
+            "x": 0,
+            "y": 0.58,
+            "z": 11.74555555555557,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 2,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": [
+            {
+              "tick": 319,
+              "z": 16.837222222222216,
+              "coins": 1
+            },
+            {
+              "tick": 347,
+              "z": 13.803888888888894,
+              "coins": 2
+            }
+          ]
+        }
+      },
+      "cameraSamples": 1316,
+      "recipe": {
+        "sod": {
+          "triangles": 64,
+          "roughnessB": 0.8
+        },
+        "meadow": {
+          "triangles": 80,
+          "roughnessB": 0.72
+        },
+        "bank": {
+          "triangles": 80,
+          "roughnessB": 0.88
+        },
+        "grain": {
+          "triangles": 144,
+          "roughnessB": 0.85
+        },
+        "timber": {
+          "triangles": 360,
+          "roughnessB": 0.85
+        }
+      },
+      "patrol": {
+        "range": [
+          275,
+          649
+        ],
+        "inside": 375,
+        "firstCrop": null,
+        "firstReturn": null,
+        "coinClear": 18,
+        "gapRange": [
+          -31.069870836825373,
+          36.671829985195586
+        ]
+      },
+      "disposed": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "overlays": [
+        "ART-MR-V01-t305-desktop-A",
+        "ART-MR-V08-launch-desktop-A",
+        "ART-MR-V08-contact-desktop-A"
+      ]
+    },
+    {
+      "course": "keep",
+      "orientation": "desktop",
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -24,
+            -4,
+            -19
+          ],
+          "max": [
+            24,
+            0,
+            23
+          ]
+        }
+      ],
+      "profile": {
+        "viewport": [
+          1920,
+          1080
+        ],
+        "buffer": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "ratio": 1,
+        "shadow": [
+          2048,
+          2048
+        ],
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "three": "187",
+        "antialias": true,
+        "toneMapping": 0
+      },
+      "frames": [
+        {
+          "name": "ART-SK-V04-G1-desktop",
+          "eye": {
+            "x": -8,
+            "y": 2.793029395511871,
+            "z": -0.5893581169300868
+          },
+          "look": {
+            "x": -8,
+            "y": 1,
+            "z": -6
+          },
+          "eyeDist": 5.7,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "prior": {
+            "calls": 43,
+            "triangles": 24828,
+            "geometries": 28,
+            "textures": 14
+          },
+          "A": {
+            "calls": 43,
+            "triangles": 25048,
+            "geometries": 29,
+            "textures": 16
+          },
+          "B": {
+            "calls": 43,
+            "triangles": 25048,
+            "geometries": 29,
+            "textures": 17
+          }
+        }
+      ],
+      "routes": {},
+      "cameraSamples": 1,
+      "recipe": {
+        "sod": {
+          "triangles": 8,
+          "roughnessB": 0.8
+        },
+        "meadow": {
+          "triangles": 112,
+          "roughnessB": 0.72
+        },
+        "bank": {
+          "triangles": 10,
+          "roughnessB": 0.88
+        },
+        "limestone": {
+          "triangles": 672,
+          "roughnessB": 0.9
+        },
+        "tablet": {
+          "triangles": 12,
+          "roughnessB": 0.9
+        }
+      },
+      "disposed": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "overlays": []
+    },
+    {
+      "course": "meadow",
+      "orientation": "landscape",
+      "bounds": [
+        {
+          "index": 0,
+          "mat": "grass",
+          "min": [
+            -12,
+            -4,
+            -5
+          ],
+          "max": [
+            12,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 1,
+          "mat": "grass",
+          "min": [
+            -6,
+            -1.1500000000000001,
+            -6
+          ],
+          "max": [
+            6,
+            1.05,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "mat": "grass",
+          "min": [
+            -5,
+            -0.4500000000000002,
+            -13
+          ],
+          "max": [
+            5,
+            2.15,
+            -5
+          ]
+        },
+        {
+          "index": 3,
+          "mat": "grass",
+          "min": [
+            -6,
+            0.6000000000000001,
+            -20.6
+          ],
+          "max": [
+            6,
+            3.4,
+            -12.600000000000001
+          ]
+        },
+        {
+          "index": 4,
+          "mat": "grass",
+          "min": [
+            7.199999999999999,
+            -1.25,
+            -7
+          ],
+          "max": [
+            13.2,
+            0.15,
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "mat": "grass",
+          "min": [
+            8.7,
+            -1.25,
+            -16
+          ],
+          "max": [
+            13.7,
+            0.15,
+            -6
+          ]
+        },
+        {
+          "index": 7,
+          "mat": "wood",
+          "min": [
+            -9.2,
+            1.1,
+            12.8
+          ],
+          "max": [
+            -6.8,
+            1.5,
+            15.2
+          ]
+        },
+        {
+          "index": 8,
+          "mat": "wood",
+          "min": [
+            -10.450000000000001,
+            2,
+            10.15
+          ],
+          "max": [
+            -8.15,
+            2.4,
+            12.450000000000001
+          ]
+        },
+        {
+          "index": 9,
+          "mat": "wood",
+          "min": [
+            -9.65,
+            2.8000000000000003,
+            7.35
+          ],
+          "max": [
+            -7.35,
+            3.2,
+            9.65
+          ]
+        },
+        {
+          "index": 10,
+          "mat": "wood",
+          "min": [
+            -7.5,
+            3.5,
+            4.699999999999999
+          ],
+          "max": [
+            -5.300000000000001,
+            3.9,
+            6.9
+          ]
+        },
+        {
+          "index": 11,
+          "mat": "wood",
+          "min": [
+            -5.1,
+            4.1499999999999995,
+            2.1
+          ],
+          "max": [
+            -2.9,
+            4.55,
+            4.300000000000001
+          ]
+        },
+        {
+          "index": 12,
+          "mat": "wood",
+          "min": [
+            -2.6,
+            4.6499999999999995,
+            -0.5000000000000001
+          ],
+          "max": [
+            -0.3999999999999999,
+            5.05,
+            1.7000000000000002
+          ]
+        },
+        {
+          "index": 13,
+          "mat": "wood",
+          "min": [
+            0.3500000000000001,
+            3.9,
+            -3.35
+          ],
+          "max": [
+            2.65,
+            4.3,
+            -1.0500000000000003
+          ]
+        },
+        {
+          "index": 14,
+          "mat": "wood",
+          "min": [
+            3.3999999999999995,
+            1.8000000000000003,
+            6.8
+          ],
+          "max": [
+            5.8,
+            2.2,
+            9.2
+          ]
+        },
+        {
+          "index": 15,
+          "mat": "grass",
+          "min": [
+            12,
+            -4,
+            4
+          ],
+          "max": [
+            17.5,
+            0,
+            21
+          ]
+        },
+        {
+          "index": 16,
+          "mat": "grass",
+          "min": [
+            13.2,
+            -4,
+            0
+          ],
+          "max": [
+            17.5,
+            0,
+            4
+          ]
+        },
+        {
+          "index": 17,
+          "mat": "wood",
+          "min": [
+            13.8,
+            0.4,
+            16.5
+          ],
+          "max": [
+            16.8,
+            0.75,
+            19.5
+          ]
+        },
+        {
+          "index": 18,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.15,
+            13.2
+          ],
+          "max": [
+            16.8,
+            1.5,
+            16.2
+          ]
+        },
+        {
+          "index": 19,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            9.9
+          ],
+          "max": [
+            16.8,
+            2.25,
+            12.9
+          ]
+        },
+        {
+          "index": 20,
+          "mat": "wood",
+          "min": [
+            13.8,
+            1.9,
+            2.9000000000000004
+          ],
+          "max": [
+            16.8,
+            2.25,
+            7.9
+          ]
+        }
+      ],
+      "profile": {
+        "viewport": [
+          844,
+          390
+        ],
+        "buffer": [
+          1139,
+          526
+        ],
+        "dpr": 2,
+        "ratio": 1.35,
+        "shadow": [
+          1024,
+          1024
+        ],
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "three": "187",
+        "antialias": false,
+        "toneMapping": 0
+      },
+      "frames": [
+        {
+          "name": "ART-MR-V01-fixture-landscape",
+          "eye": {
+            "x": 0,
+            "y": 2.793029395511871,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700000000000001,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 500.05508404036885,
+              "right": 521.0912056807877,
+              "top": 124.3315492507959,
+              "bottom": 144.12636427310235
+            },
+            "coin": {
+              "left": 408.25948461954005,
+              "right": 435.74051538045995,
+              "top": 148.03141012394494,
+              "bottom": 175.58619991884552
+            },
+            "player": {
+              "left": 396.4232000655255,
+              "right": 447.57679993447454,
+              "top": 169.38765463765236,
+              "bottom": 260.00029373876094
+            },
+            "gap": -6.198545281193162,
+            "inside": true
+          },
+          "prior": {
+            "calls": 104,
+            "triangles": 30136,
+            "geometries": 74,
+            "textures": 14
+          },
+          "A": {
+            "calls": 104,
+            "triangles": 30264,
+            "geometries": 75,
+            "textures": 17
+          },
+          "B": {
+            "calls": 104,
+            "triangles": 30264,
+            "geometries": 75,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-t275-landscape",
+          "tick": 275,
+          "eye": {
+            "x": 0,
+            "y": 3.653261327143364,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 6.026179656875898,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 434.13720763301,
+              "right": 454.9781831561181,
+              "top": 90.40134397048645,
+              "bottom": 111.05121859997935
+            },
+            "coin": {
+              "left": 408.5875282581124,
+              "right": 435.414225523656,
+              "top": 132.02370479515614,
+              "bottom": 158.6565992357276
+            },
+            "player": {
+              "left": 397.72006032320377,
+              "right": 446.27993967679623,
+              "top": 171.89920450815936,
+              "bottom": 252.72135883179604
+            },
+            "gap": 13.242605272431746,
+            "inside": true
+          },
+          "A": {
+            "calls": 121,
+            "triangles": 31010,
+            "geometries": 76,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-t305-landscape",
+          "tick": 305,
+          "eye": {
+            "x": 0,
+            "y": 2.808785092932192,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.704975819339119,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 446.54566744947846,
+              "right": 467.0869472771522,
+              "top": 122.26989622143007,
+              "bottom": 142.34719779221982
+            },
+            "coin": {
+              "left": 408.43298759828576,
+              "right": 435.6134524412321,
+              "top": 145.64763999885125,
+              "bottom": 172.9362422513415
+            },
+            "player": {
+              "left": 396.4436351079873,
+              "right": 447.55636489201277,
+              "top": 169.430617203818,
+              "bottom": 259.8730779952685
+            },
+            "gap": -3.5056250475234947,
+            "inside": true
+          },
+          "A": {
+            "calls": 104,
+            "triangles": 30264,
+            "geometries": 76,
+            "textures": 18
+          },
+          "B": {
+            "calls": 104,
+            "triangles": 30264,
+            "geometries": 76,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-t335-landscape",
+          "tick": 335,
+          "eye": {
+            "x": 0,
+            "y": 2.793317971176262,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.70009078283619,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 472.924717144588,
+              "right": 494.20820628973365,
+              "top": 122.68556402509856,
+              "bottom": 142.639319980791
+            },
+            "coin": {
+              "left": 408.5891861509882,
+              "right": 435.3497069468816,
+              "top": 152.8261908574555,
+              "bottom": 179.62423425355635
+            },
+            "player": {
+              "left": 396.42357303260457,
+              "right": 447.57642696739543,
+              "top": 169.38843915955616,
+              "bottom": 259.99796736104656
+            },
+            "gap": -10.235795094000196,
+            "inside": true
+          },
+          "A": {
+            "calls": 104,
+            "triangles": 30264,
+            "geometries": 76,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V01-t365-landscape",
+          "tick": 365,
+          "eye": {
+            "x": 0,
+            "y": 2.793034680959533,
+            "z": 23.410641883069914
+          },
+          "look": {
+            "x": 0,
+            "y": 1,
+            "z": 18
+          },
+          "eyeDist": 5.700001662627301,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "framing": {
+            "me1": {
+              "left": 507.17948848293213,
+              "right": 528.1758358595829,
+              "top": 122.6869749113611,
+              "bottom": 142.5480888128055
+            },
+            "coin": {
+              "left": 408.3079828000989,
+              "right": 435.67409256267797,
+              "top": 150.99624543405164,
+              "bottom": 178.40093289497187
+            },
+            "player": {
+              "left": 396.4232068962139,
+              "right": 447.5767931037861,
+              "top": 169.38766900587567,
+              "bottom": 260.00025113090277
+            },
+            "gap": -9.013263889096208,
+            "inside": true
+          },
+          "A": {
+            "calls": 104,
+            "triangles": 30264,
+            "geometries": 76,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V08-approach-landscape",
+          "tick": 566,
+          "eye": {
+            "x": 15.29309879973116,
+            "y": 6.028021491979514,
+            "z": 17.962240499534534
+          },
+          "look": {
+            "x": 15.693788916249892,
+            "y": 3.25,
+            "z": 11.945555555555561
+          },
+          "eyeDist": 6.639160616710454,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 79,
+            "triangles": 28212,
+            "geometries": 78,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V08-launch-landscape",
+          "tick": 585,
+          "eye": {
+            "x": 15.362372375692974,
+            "y": 5.121231791312281,
+            "z": 16.84178276884874
+          },
+          "look": {
+            "x": 15.750082589906702,
+            "y": 3.25,
+            "z": 11.002450995824503
+          },
+          "eyeDist": 6.144072198670342,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 79,
+            "triangles": 28212,
+            "geometries": 78,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V08-air-landscape",
+          "tick": 596,
+          "eye": {
+            "x": 15.464316650126111,
+            "y": 5.459331312938795,
+            "z": 15.365656861068487
+          },
+          "look": {
+            "x": 15.895363570767165,
+            "y": 3.8770000000000002,
+            "z": 8.77050762414635
+          },
+          "eyeDist": 6.79599641619795,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 74,
+            "triangles": 27860,
+            "geometries": 78,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V08-contact-landscape",
+          "tick": 604,
+          "eye": {
+            "x": 15.561452533375814,
+            "y": 5.434451847844368,
+            "z": 13.891071622430372
+          },
+          "look": {
+            "x": 16.001022465938412,
+            "y": 3.25,
+            "z": 7.147276081107699
+          },
+          "eyeDist": 7.1023819880605785,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 82,
+            "triangles": 28056,
+            "geometries": 79,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V08-brake-landscape",
+          "tick": 629,
+          "eye": {
+            "x": 15.659970100468398,
+            "y": 5.056992997472345,
+            "z": 10.819985700278206
+          },
+          "look": {
+            "x": 16.01509588435262,
+            "y": 3.25,
+            "z": 5.054500448862524
+          },
+          "eyeDist": 6.05245059455963,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 2.25,
+          "A": {
+            "calls": 69,
+            "triangles": 26952,
+            "geometries": 79,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V08-miss-landscape",
+          "tick": 609,
+          "eye": {
+            "x": 15.518717081590534,
+            "y": 4.7205915151131475,
+            "z": 14.552135295887142
+          },
+          "look": {
+            "x": 15.918963610877134,
+            "y": 2.200716666666667,
+            "z": 8.407941562279134
+          },
+          "eyeDist": 6.652900357900083,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 62,
+            "triangles": 27024,
+            "geometries": 79,
+            "textures": 18
+          }
+        },
+        {
+          "name": "ART-MR-V08-catch-landscape",
+          "tick": 621,
+          "eye": {
+            "x": 15.795005876902604,
+            "y": 1.8119213630274869,
+            "z": 10.665878352108093
+          },
+          "look": {
+            "x": 15.95414715691264,
+            "y": 1,
+            "z": 8.221
+          },
+          "eyeDist": 2.5810796972101477,
+          "fov": 52,
+          "heroVisible": true,
+          "landingVisible": true,
+          "landingY": 0,
+          "A": {
+            "calls": 69,
+            "triangles": 27024,
+            "geometries": 79,
+            "textures": 18
+          }
+        }
+      ],
+      "routes": {
+        "idle": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 649,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.816666666666784,
+            "x": 0,
+            "y": 0.58,
+            "z": 18,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": []
+        },
+        "success": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.763289951803108,
+              "y": 2.9436666666666667,
+              "z": 10.799547052944671,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.895363570767165,
+              "y": 3.4570000000000003,
+              "z": 8.77050762414635,
+              "vz": -12.174236572789871,
+              "support": -1,
+              "action": "long",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 604,
+              "x": 16.001022465938412,
+              "y": 2.83,
+              "z": 7.147276081107699,
+              "vz": -12.174236572789871,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 606,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.78480152868137,
+              "vz": -10.440903239456537,
+              "support": 20,
+              "action": "run",
+              "mode": "crest",
+              "masteryQualified": true
+            },
+            {
+              "tick": 609,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 6.61911980802376,
+              "vz": -9.940903239456537,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            },
+            {
+              "tick": 629,
+              "x": 16.01509588435262,
+              "y": 2.83,
+              "z": 5.054500448862524,
+              "vz": 0,
+              "support": 20,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": true
+            }
+          ],
+          "ticks": 659,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.950000000000124,
+            "x": 16.01509588435262,
+            "y": 2.83,
+            "z": 5.054500448862524,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [
+              "meadow-mastery"
+            ],
+            "durableFound": [
+              "meadow-mastery"
+            ],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": true,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 20,
+            "wall": 17
+          },
+          "pickups": []
+        },
+        "miss": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 399,
+              "x": 12.104444444444416,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 15,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 427,
+              "x": 13.479000000000001,
+              "y": 0.7303333333333333,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 437,
+              "x": 13.723444444444445,
+              "y": 1.33,
+              "z": 18,
+              "vz": 0,
+              "support": 17,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 474,
+              "x": 15.133444444444443,
+              "y": 1.4803333333333333,
+              "z": 17.995555555555555,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 508,
+              "x": 15.372692557485887,
+              "y": 2.08,
+              "z": 15.666666666666664,
+              "vz": -5.6,
+              "support": 18,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 521,
+              "x": 15.377137001930333,
+              "y": 2.2653333333333334,
+              "z": 15.185555555555553,
+              "vz": -0.26666666666666666,
+              "support": -1,
+              "action": "double",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 566,
+              "x": 15.693788916249892,
+              "y": 2.83,
+              "z": 11.945555555555561,
+              "vz": -5.333333333333333,
+              "support": 19,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 585,
+              "x": 15.750082589906702,
+              "y": 2.83,
+              "z": 11.002450995824503,
+              "vz": -6.486273583863458,
+              "support": 19,
+              "action": "run",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 586,
+              "x": 15.757119299113803,
+              "y": 2.9803333333333333,
+              "z": 10.894346436093446,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 596,
+              "x": 15.827486391184816,
+              "y": 3.1845000000000003,
+              "z": 9.813300838782876,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 606,
+              "x": 15.89785348325583,
+              "y": 2.2713333333333336,
+              "z": 8.732255241472306,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 609,
+              "x": 15.918963610877134,
+              "y": 1.7807166666666672,
+              "z": 8.407941562279134,
+              "vz": -6.486273583863458,
+              "support": -1,
+              "action": "jump",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 614,
+              "x": 15.95414715691264,
+              "y": 0.58,
+              "z": 8.221,
+              "vz": 0,
+              "support": 15,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 629,
+              "x": 15.95414715691264,
+              "y": 0.58,
+              "z": 8.221,
+              "vz": 0,
+              "support": 15,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 654,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 10.900000000000121,
+            "x": 15.95414715691264,
+            "y": 0.58,
+            "z": 8.221,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 0,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 15,
+            "wall": 20
+          },
+          "pickups": []
+        },
+        "coins": {
+          "trace": [
+            {
+              "tick": 259,
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "vz": 0,
+              "support": -1,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            },
+            {
+              "tick": 275,
+              "x": 0,
+              "y": 0.58,
+              "z": 18,
+              "vz": 0,
+              "support": 0,
+              "action": "idle",
+              "mode": "play",
+              "masteryQualified": false
+            }
+          ],
+          "ticks": 382,
+          "end": {
+            "mode": "play",
+            "course": "meadow",
+            "tick": 6.366666666666649,
+            "x": 0,
+            "y": 0.58,
+            "z": 11.74555555555557,
+            "vx": 0,
+            "vy": 0,
+            "vz": 0,
+            "grounded": true,
+            "action": "idle",
+            "health": 8,
+            "coins": 2,
+            "reds": 0,
+            "found": [],
+            "durableFound": [],
+            "muted": false,
+            "saveWarning": null,
+            "pendingConfirm": null,
+            "checkpointRank": 0,
+            "masteryQualified": false,
+            "checkpoint": {
+              "x": 0,
+              "y": 2.2,
+              "z": 18,
+              "yaw": 0
+            },
+            "support": 0,
+            "wall": -1
+          },
+          "pickups": [
+            {
+              "tick": 319,
+              "z": 16.837222222222216,
+              "coins": 1
+            },
+            {
+              "tick": 347,
+              "z": 13.803888888888894,
+              "coins": 2
+            }
+          ]
+        }
+      },
+      "cameraSamples": 1313,
+      "recipe": {
+        "sod": {
+          "triangles": 64,
+          "roughnessB": 0.8
+        },
+        "meadow": {
+          "triangles": 80,
+          "roughnessB": 0.72
+        },
+        "bank": {
+          "triangles": 80,
+          "roughnessB": 0.88
+        },
+        "grain": {
+          "triangles": 144,
+          "roughnessB": 0.85
+        },
+        "timber": {
+          "triangles": 360,
+          "roughnessB": 0.85
+        }
+      },
+      "patrol": {
+        "range": [
+          275,
+          649
+        ],
+        "inside": 375,
+        "firstCrop": null,
+        "firstReturn": null,
+        "coinClear": 18,
+        "gapRange": [
+          -11.21967557996473,
+          13.242605272431746
+        ]
+      },
+      "disposed": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "overlays": [
+        "ART-MR-V01-t305-landscape-A",
+        "ART-MR-V08-launch-landscape-A",
+        "ART-MR-V08-contact-landscape-A"
+      ]
+    }
+  ],
+  "scope": "ART-01 reference. Software rendering, no hardware performance claim. Stage 6 and D8 open."
+}

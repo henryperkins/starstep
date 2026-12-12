@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starstep · The Handcrafted Sky Kingdoms</title>
+<style>
+:root {--ink:#253845;--pine:#255349;--fern:#477b70;--red:#a64132;--paper:#faf7ed;--line:#d4d6c9;--gold:#d9a548}
+*{box-sizing:border-box}
+body{background:#203d39;color:var(--ink);font:20px/1.42 'Open Sans',Arial,sans-serif;margin:0}
+section{width:1440px;height:900px;position:relative;background:var(--paper);margin:28px auto;padding:38px 56px;break-after:page}
+section:last-of-type{break-after:auto}
+h1,h2,h3,p,figure{margin:0}
+header,footer,.row,.row2,.caption{display:flex;align-items:center;justify-content:space-between}
+header,.small,footer,b,.caption{font:bold 15px/1.4 'Open Sans',Arial,sans-serif;letter-spacing:1.75px;text-transform:uppercase}
+header{border-bottom:1px solid var(--line);padding-bottom:14px;color:var(--fern)}
+.brand{letter-spacing:4px;color:var(--pine);font-size:19px;display:flex;align-items:center;gap:12px}
+.brand:before{content:"";background:var(--red);width:27px;height:27px;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 36%)}
+footer{position:absolute;bottom:25px;left:56px;right:56px;font-size:13px;color:var(--fern);border-top:1px solid var(--line);padding-top:12px}
+h1,h2,h3{font-family:'URW Bookman',Georgia,serif;line-height:1.08;color:var(--pine);letter-spacing:-1.5px}
+h1{font-size:63px}
+h2{font-size:52px}
+h3{font-size:31px;letter-spacing:-.7px;margin:7px 0 14px}
+h1,h2{margin:26px 0 18px}
+em{color:var(--red);font-style:normal}
+b,.small{color:var(--red)}
+p+p{margin-top:16px}
+img{display:block;width:100%}
+.turn{background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:0 28px 18px;border-bottom:3px solid var(--gold)}
+.turn img{width:281px;margin:auto}
+figcaption{text-align:center;font-weight:bold;font-size:16px}
+.notes{display:grid;gap:40px;grid-template-columns:repeat(2,1fr);margin-top:21px}
+.swatches{display:flex;gap:14px;margin-top:24px}
+.swatches span{flex:1;font-weight:bold;font-size:16px;border-top:25px solid var(--paint);padding-top:6px}
+code{font-size:15px;margin-left:6px;font-weight:400}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);background:white;padding-bottom:19px}
+.face{height:247px;overflow:hidden;position:relative}
+.face img{width:485px;position:absolute;top:-68px;left:50%;transform:translateX(-50%)}
+.stress{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:0}
+.sample{position:relative;display:grid;place-items:center;overflow:hidden;height:134px}
+.sample img{position:absolute;width:auto;top:50%;left:50%;transform:translate(-50%,-54%)}
+.stress figcaption{margin-bottom:9px;color:var(--pine)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.tiles{display:flex;gap:12px;margin-bottom:15px}
+.tiles img{min-width:0;flex:1;height:160px;object-fit:cover}
+.caption{font-size:14px;margin:11px 0;color:var(--pine)}
+.plate{display:grid;grid-template-columns:948px 1fr;gap:36px;align-items:start}
+.plate img{width:100%}
+aside{padding-top:1px}
+aside b{display:block;margin:24px 0 7px}
+aside p{font-size:19px}
+aside b:first-child{margin-top:0}
+aside hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+nav{margin-top:16px;display:flex;gap:10px;align-items:center}
+button{font:700 16px 'Open Sans',Arial,sans-serif;cursor:pointer;padding:11px 16px;background:transparent;color:var(--pine);border:1px solid var(--fern);border-radius:3px}
+button[aria-pressed=true]{color:white;background:var(--pine)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
+input{accent-color:var(--pine);width:190px}
+.gray{filter:grayscale(1)}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.wrap p{font-size:18px}
+.paper{background:white}
+.bottom{position:absolute;bottom:83px;left:56px;right:56px}
+@page{size:1440px 900px;margin:0}
+@media print{*{print-color-adjust:exact}body{background:white}main{zoom:1!important}section{margin:0}nav,.online{display:none}}
+@media screen and (max-width:800px){
+  body{font-size:16px}section{width:100%;height:auto;padding:20px 16px;margin:12px auto}
+  header,footer,header .brand,.caption,b,.small{font-size:11px;letter-spacing:.8px;gap:6px;flex-wrap:wrap}
+  .brand:before{width:16px;height:16px}footer,.bottom{position:static;margin-top:24px;gap:8px}
+  h1,h2{font-size:34px}h3{font-size:25px}aside p,.wrap p{font-size:16px}
+  .notes,.grid,.wrap,.plate{grid-template-columns:100%!important;gap:16px}
+  .row{display:block}.row>div,.row>img{max-width:100%;width:100%!important;margin-bottom:18px}
+  .row>img{width:230px!important;margin:auto auto 16px}
+  .turn,.faces{grid-template-columns:50% 50%;padding:0 4px 12px}
+  .turn img{width:100%}.face{height:165px}.face img{width:320px;top:-44px}
+  .swatches{display:grid;grid-template-columns:1fr 1fr}.swatches span{font-size:14px}
+  .stress{gap:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+  nav{margin:10px 0 16px;flex-wrap:wrap}nav input{width:140px}button{font-size:14px;padding:9px}
+  .tiles{margin-top:12px}.grid p{margin-bottom:16px}figcaption{font-size:14px}
+}
+</style>
+<main>
+<section>
+<div class="row"><h1>Pip <em>the courier</em></h1><nav><label for="angle" class="small">Turn fourth view</label><input id="angle" type="range" min="0" max="345" step="15" value="45"><output for="angle">045°</output></nav></div>
+<div class="turn">
+<figure><img data-id="ART-PIP-V01-000-A" alt="Pip facing forward"><figcaption>Front · +Z</figcaption></figure>
+<figure><img data-id="ART-PIP-V01-090-A" alt="Pip in profile"><figcaption>Profile · +X</figcaption></figure>
+<figure><img data-id="ART-PIP-V01-180-A" alt="Pip from behind"><figcaption>Rear · −Z</figcaption></figure>
+<figure><img id="spin" data-id="ART-PIP-V01-045-A" alt="Pip at the selected viewing angle"><figcaption id="spinText">Three-quarter · 45°</figcaption></figure>
+</div>
+<div class="swatches"></div>
+<div class="notes">
+<p><b>Owner review &nbsp; / &nbsp; ART-01</b><br>Does this corrected model capture Pip’s silhouette and costume? Check the small pom, short scarf, matching boots and the teal, cream, teal and ochre tail.</p>
+<p><b>Model notes</b><br>One scale throughout. The clasp is a placeholder. <strong>Prior turnaround — inspiration only / rejected costume details.</strong></p>
+</div>
+</section>
+
+<section>
+<h2>What survives at a distance?</h2>
+<div class="faces"></div>
+<div class="notes" style="grid-template-columns:740px 1fr;margin-top:36px">
+<div class="stress"></div>
+<aside><b>Chase camera &nbsp; / &nbsp; bright and dark fields</b>
+<h3>Look for the red cap.</h3>
+<p>At 48 pixels the two ears still break the outline. The cream cuffs separate the feet from the coat, but the dark soles nearly disappear into the lower field.</p>
+<p>The same head carries all four expressions. Focus and hurt rely on small changes around the eyes.</p>
+<p style="font-size:15px">Existing ART-02 captures, toon A. Pixel labels refer to the original captures. Page zoom changes their displayed size.</p></aside>
+</div>
+</section>
+
+<section>
+<h2>Grass, timber and stone</h2>
+<div class="grid">
+<article><div class="tiles"><img data-id="tile-meadow" alt="Grass"><img data-id="tile-bank" alt="Soil"></div>
+<b>M00 + M01 &nbsp; / &nbsp; Grass and soil</b>
+<h3>The first step</h3>
+<img data-id="ART-MR-V02-crown-A" alt="Pip at the first terrace">
+<p style="margin-top:16px">A pale cut edge separates the flat grass from the darker bank. The clumps lie in the paint, so every corner still shows where a foot can land.</p></article>
+<article><div class="tiles"><img data-id="tile-timber" alt="Honey wood"><img data-id="tile-grain" alt="End grain"></div>
+<b>M07 &nbsp; / &nbsp; Timber</b>
+<h3>Four boards, one top</h3>
+<img data-id="ART-MR-V03-deck-A" alt="Pip on four pegged boards">
+<p style="margin-top:16px">Knot lines bend around the grain. Pegs sit flush. The dark joists stop short of the edge so the top stays legible against the grass below.</p></article>
+<article><div class="tiles"><img data-id="tile-limestone" alt="Warm limestone"><img data-id="tile-tablet" style="object-fit:contain;background:#213e40" alt="Leaf and terraces"></div>
+<b>G1 &nbsp; / &nbsp; Limestone</b>
+<h3>A sign in stone</h3>
+<img data-id="ART-SK-V04-G1-A" alt="The sealed Meadow Rise arch">
+<p style="margin-top:16px">Two leaves rise above a stack of hills. An opaque tablet fills the arch and names the destination, keeping the wall behind it visibly closed.</p></article>
+</div>
+</section>
+
+<section>
+<h2>One light rig, two finishes</h2>
+<div class="wrap">
+<figure><img data-id="ART-SK-V04-G1-A" alt="Toon gate"><div class="caption">A &nbsp; / &nbsp; Toon <em>Retained</em></div></figure>
+<figure><img data-id="ART-SK-V04-G1-B" alt="Matte gate"><div class="caption">B &nbsp; / &nbsp; Matte <span>Comparison only</span></div></figure>
+</div>
+<div class="notes">
+<div><h3>Look under the arch.</h3><p>Compare the joints at the crown, the leaf against the tablet and the shadow under Pip’s cap. The same geometry, paint, lights and camera serve both treatments.</p></div>
+<div><h3>What changed?</h3><p>Only Pip and the study surfaces change shading. The castle wall, other gates and game objects use their existing materials. This pass covers the Meadow marker alone.</p></div>
+</div>
+<p class="bottom"><b>ART/SK-V04 &nbsp; / &nbsp; G1</b> &nbsp; Software rendering can show differences in form. The desktop and mobile hardware comparison remains open.</p>
+</section>
+
+<section>
+<h2>Meadow Rise <em>at the first footfall</em></h2>
+<div class="plate">
+<figure data-frame="ART-MR-V01-entry"><img alt="Grounded Meadow entry with the first terrace and coin line"></figure>
+<aside>
+<b>ART/MR-V01 &nbsp; / &nbsp; Provisional</b><h3>Follow the coins.</h3>
+<p>The first terrace spans the approach. The higher timber route climbs across the sky. The small star on the center line is the summit crest.</p>
+<p>The gold ring above Pip marks the red-coin reward. The nearby coin overlaps the pom in this view. Both remain at their game positions.</p>
+<hr><b>Grounded rest camera</b><p>Yaw 0 · Pitch 0.32 rad · FOV 52°<br>Eye (0, 2.793, 23.411)<br>Distance 5.7 · No clipping</p>
+</aside>
+</div>
+<p class="bottom"><b>Review limit</b> &nbsp; An isolated material study on the current geometry. Trees, enemies and rewards still use their game models.</p>
+</section>
+
+<section>
+<h2>The route in two orientations</h2>
+<div class="row" style="align-items:start">
+<img data-id="ART-MR-V01-portrait-A" style="width:292px" alt="Portrait entry showing the cropped critter">
+<div style="width:968px"><img data-id="ART-MR-V01-landscape-A" alt="Landscape entry showing the full first enemy">
+<div class="caption">Emulated landscape &nbsp; / &nbsp; 844 × 390 <span>Portrait &nbsp; / &nbsp; 390 × 844</span></div>
+<div class="notes" style="margin-top:20px"><p><b>Keep the wider view for review.</b><br>It shows the first enemy to the right of the coins and the width of the lower step.</p>
+<p><b>Portrait still crops the enemy.</b><br>Its center projects to x = 386.7 of 390. Revisit framing separately before approval. These views omit the controls.</p></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Timber Trail <em>across the gap</em></h2>
+<div class="row" style="align-items:start">
+<div style="width:862px"><figure data-frame="ART-MR-V08-launch"><img alt="Launch deck and the gap"></figure>
+<div class="caption">01 &nbsp; / &nbsp; MP03 launch <span>Two units to MP04</span></div>
+<p>The stripe center at Z = 9.84 sits 0.06 units beyond the deck. Watch whether players read it as extra footing.</p></div>
+<div style="width:435px">
+<img data-id="ART-MR-V08-landing-A" alt="Landing position on MP04"><div class="caption">02 &nbsp; / &nbsp; Landing <span>Z = 7.4</span></div>
+<img data-id="ART-MR-V08-brake-A" style="margin-top:22px" alt="Braking marks on MP04"><div class="caption">03 &nbsp; / &nbsp; Braking <span>Z = 4.8</span></div>
+<p style="font-size:17px">These are three fixed poses. A player still needs to test the crossing and recovery.</p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Where the art meets the course</h2>
+<div class="wrap">
+<figure data-frame="ART-MR-V02-crown"><img alt="Approach to the grass crown"></figure>
+<figure data-frame="ART-MR-V03-deck"><img alt="Timber deck at an oblique viewing angle"></figure>
+</div>
+<div class="notes">
+<p><b>Support</b><br>All four top corners and the outer bounds match on each of the 20 grass or timber solids in Meadow. The sand shelf keeps its original art. No collision or camera changes.</p>
+<p><b>Release order</b><br>Review Pip first. Compare the finishes on reference hardware. Once geometry and camera limits are frozen, recapture Meadow on that revision and review the named frames for D8.</p>
+</div>
+<p class="bottom"><b id="base"></b> &nbsp; Eleven paired views in the isolated game renderer. The playable game still uses its procedural hero.</p>
+</section>
+</main>
+<script>
+const {pictures, colors, head} = /* payload */ {};
+const el=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(3,"0");
+const sections=["ART-01   /   Character study","ART-01   /   Expression and scale","ART-02   /   Painted surfaces","ART-02   /   Material comparison","Meadow Rise   /   Entry","Meadow Rise   /   Framing","ART/MR-V08   /   Timber Trail","Review notes   /   Alignment"];
+document.querySelectorAll("section").forEach((s,i)=>{
+  s.insertAdjacentHTML("afterbegin",'<header><span class="brand">STARSTEP</span>'+sections[i]+'</header>');
+  s.insertAdjacentHTML("beforeend",'<footer><span>The Handcrafted Sky Kingdoms &nbsp; · &nbsp; Visual studies</span><span>For review &nbsp; / &nbsp; 0'+(i+1)+' &nbsp; of &nbsp; 08</span></footer>');
+});
+el("#base").textContent="Source "+head.slice(0,7);
+el(".swatches").innerHTML=["coat","cap","scarf","cuff","fur","muzzle","boot","sole"].map(k=>'<span style="--paint:'+colors[k]+'">'+k.toUpperCase()+' <code>'+colors[k]+'</code></span>').join("");
+el(".faces").innerHTML=["Neutral","Focused","Hurt","Celebrate"].map(label=>'<figure><div class="face"><img alt="'+label+'" data-id="expression-'+label.toLowerCase()+'-A"></div><figcaption>'+label+'</figcaption></figure>').join("");
+el(".stress").innerHTML=[48,72,96].map(n=>'<figure><figcaption>'+n+' px</figcaption>'+["bright","dark"].map(bg=>'<div class="sample" style="background:'+(bg==="dark"?"#10151c":"white")+'"><img alt="'+n+' pixels on '+bg+'" data-id="readability-'+n+'-'+bg+'-A"></div>').join("")+'</figure>').join("");
+document.querySelectorAll("[data-id]").forEach(img=>img.src=pictures[img.dataset.id]);
+el("#angle").oninput=e=>{
+  const n=e.target.value;
+  el("#spin").src=pictures["ART-PIP-V01-"+pad(n)+"-A"];
+  el("output").textContent=pad(n)+"°";
+  el("#spinText").textContent=n==="45"?"Three-quarter · 45°":"Orbit · "+n+"°";
+};
+document.querySelectorAll("[data-frame]").forEach(f=>{
+  const img=f.querySelector("img"), key=f.dataset.frame;
+  const nav=document.createElement("nav");
+  f.append(nav);
+  for(const [id,name] of [["A","A · Toon"],["B","B · Matte"],["edges","Support edges"],["gray","Grayscale"]]){
+    const url=pictures[key+"-"+(id==="gray"?"A":id)];
+    if(!url) continue;
+    const button=document.createElement("button");
+    button.textContent=name;
+    button.setAttribute("aria-pressed","false");
+    button.onclick=()=>{
+      img.src=url;
+      img.classList.toggle("gray",id==="gray");
+      for(const b of nav.children)b.setAttribute("aria-pressed",String(b===button));
+    };
+    nav.append(button);
+    if(id==="A")button.click();
+  }
+});
+function fit(){el("main").style.zoom=innerWidth<=800?1:Math.min(1,document.documentElement.clientWidth/1440);}
+window.addEventListener("resize",fit); fit();
+</script>
+</html>

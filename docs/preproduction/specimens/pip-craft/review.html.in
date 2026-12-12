@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pip • Starstep character review</title>
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #24383c;
+        --pine: #184b42;
+        --red: #aa432e;
+        --cream: #fffaf0;
+        --rule: #c6c9b8;
+        --gold: #d9a548;
+      }
+      body {
+        color: var(--ink);
+        background: #d8d6c9;
+        font:
+          17px/1.48 "Open Sans",
+          Arial,
+          sans-serif;
+      }
+      section {
+        max-width: 1280px;
+        margin: 24px auto;
+        padding: 32px 52px;
+        background: var(--cream);
+      }
+      header,
+      footer,
+      .tag,
+      figcaption,
+      button,
+      nav,
+      output,
+      .tiny {
+        font:
+          bold 13px/1.4 "Open Sans",
+          Arial,
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1.55px;
+      }
+      header,
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        color: var(--pine);
+      }
+      header {
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--rule);
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+        padding-top: 12px;
+        margin-top: 25px;
+        font-size: 12px;
+        letter-spacing: 1.15px;
+      }
+      header b {
+        letter-spacing: 3px;
+        font-size: 17px;
+      }
+      header b:before {
+        display: inline-block;
+        content: "";
+        background: var(--red);
+        width: 22px;
+        height: 22px;
+        vertical-align: -4px;
+        margin-right: 11px;
+        clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 36%);
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          bold 48px/1.11 "URW Bookman",
+          Georgia,
+          serif;
+        letter-spacing: -1.6px;
+        color: var(--pine);
+        margin: 23px 0 18px;
+      }
+      h1 {
+        font-size: 56px;
+      }
+      h3 {
+        font-size: 25px;
+        letter-spacing: -0.5px;
+        margin: 4px 0 8px;
+      }
+      em,
+      .tag,
+      output {
+        color: var(--red);
+        font-style: normal;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 2.22fr 1fr;
+        gap: 34px;
+        align-items: start;
+      }
+      .double,
+      .four,
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+      .four {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      figure,
+      article {
+        min-width: 0;
+      }
+      img {
+        width: 100%;
+        display: block;
+      }
+      .pair {
+        background: var(--cream);
+      }
+      .pair figure + figure {
+        border-left: 1px solid var(--rule);
+      }
+      .pair img {
+        width: 100%;
+        object-fit: contain;
+        height: 480px;
+      }
+      figcaption {
+        text-align: center;
+        margin: 10px auto 0;
+        color: var(--pine);
+        font-size: 13px;
+      }
+      .pair figcaption {
+        margin: 0;
+        padding: 8px 0;
+        border-bottom: 2px solid var(--gold);
+      }
+      article p + .tag {
+        margin-top: 22px;
+      }
+      p {
+        max-width: 68ch;
+      }
+      .note {
+        border-top: 1px solid var(--rule);
+        padding-top: 14px;
+        font-size: 14px;
+        line-height: 1.43;
+        margin-top: 21px;
+      }
+      .tiny {
+        font-size: 11px;
+        color: var(--pine);
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      button {
+        border: 1px solid var(--rule);
+        background: transparent;
+        color: var(--pine);
+        letter-spacing: 0.4px;
+        border-radius: 20px;
+        padding: 10px 16px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--pine);
+      }
+      button[aria-pressed="true"] {
+        background: var(--pine);
+        color: #fff;
+      }
+      input {
+        accent-color: var(--red);
+        width: 170px;
+        cursor: ew-resize;
+        margin: 0 8px;
+      }
+      output {
+        width: 44px;
+      }
+      .spin {
+        display: flex;
+        align-items: center;
+      }
+      .poses img {
+        height: 327px;
+        object-fit: contain;
+      }
+      .expressions {
+        padding-top: 16px;
+        margin-top: 17px;
+        border-top: 1px solid var(--rule);
+      }
+      .expressions img {
+        height: 176px;
+        object-fit: cover;
+        object-position: 50% 17%;
+      }
+      .expressions figcaption {
+        color: var(--red);
+      }
+      .sub {
+        font-size: 15px;
+        margin-top: 21px;
+      }
+      .stress {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin: 14px 0 18px;
+      }
+      .stress > div {
+        height: 128px;
+        position: relative;
+        overflow: hidden;
+        background: #f4f7fb;
+      }
+      .stress > div:nth-child(n + 4) {
+        background: #1c2430;
+      }
+      .stress img {
+        position: absolute;
+        width: auto;
+        max-width: none;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -56%);
+      }
+      .stress span {
+        text-align: center;
+        background: var(--rule);
+        padding: 5px;
+      }
+      .game img {
+        margin-bottom: 14px;
+      }
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+        border-top: 1px solid var(--rule);
+        margin-top: 22px;
+        padding-top: 19px;
+        font-size: 16px;
+      }
+      .stats p {
+        margin-top: 5px;
+      }
+      @media screen and (max-width: 1050px) {
+        section {
+          margin: 10px auto;
+          padding: 24px;
+        }
+        .split {
+          grid-template-columns: 1fr;
+        }
+        article p {
+          max-width: none;
+        }
+        .pair img,
+        .poses img {
+          height: auto;
+        }
+        h1,
+        h2 {
+          font-size: clamp(30px, 6vw, 52px);
+        }
+        .expressions img {
+          height: 16vw;
+        }
+        .stress {
+          max-width: 520px;
+        }
+      }
+      @media screen and (max-width: 670px) {
+        body {
+          font-size: 15px;
+        }
+        section {
+          padding: 18px 14px;
+        }
+        header,
+        footer,
+        header b {
+          font-size: 10px;
+          letter-spacing: 0.6px;
+        }
+        header b {
+          white-space: nowrap;
+        }
+        header b:before {
+          width: 16px;
+          height: 16px;
+          margin-right: 6px;
+        }
+        header span,
+        footer span:last-child {
+          text-align: right;
+        }
+        .four {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .expressions img {
+          height: 32vw;
+        }
+        .stats {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        .double,
+        .four {
+          gap: 8px;
+        }
+        button,
+        figcaption {
+          font-size: 10px;
+          padding: 8px;
+          letter-spacing: 0.4px;
+        }
+        .spin {
+          margin-top: 6px;
+        }
+        .pair figure + figure {
+          border: 0;
+        }
+      }
+      @page {
+        size: 1280px 902px;
+        margin: 0;
+      }
+      @media print {
+        body {
+          print-color-adjust: exact;
+        }
+        nav {
+          display: none;
+        }
+        section {
+          margin: 0;
+          break-after: page;
+          height: 902px;
+          position: relative;
+        }
+        section:last-of-type {
+          break-after: auto;
+        }
+        footer {
+          position: absolute;
+          bottom: 26px;
+          left: 52px;
+          right: 52px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <header><b>Starstep</b><span>Art-01 &nbsp; / &nbsp; Character study</span></header>
+      <h1>Pip, <em>the woodland courier</em></h1>
+      <div class="split">
+        <div>
+          <div class="double pair">
+            <figure>
+              <figcaption>Previous specimen</figcaption>
+              <img id="prior" alt="Pip before the revision" />
+            </figure>
+            <figure>
+              <figcaption>Revised sculpt</figcaption>
+              <img id="revised" alt="Pip with a stitched coat, knit cap and folded scarf" />
+            </figure>
+          </div>
+          <nav aria-label="Rotate both models">
+            <button data-angle="0">Front</button><button data-angle="45">Three-quarter</button>
+            <button data-angle="90">Profile</button><button data-angle="180">Back</button>
+            <label class="spin"
+              ><input
+                aria-label="Turn both models"
+                type="range"
+                min="0"
+                max="345"
+                value="45"
+                step="15"
+              /><output>045°</output></label
+            >
+          </nav>
+        </div>
+        <article>
+          <div class="tag">01 &nbsp; / &nbsp; Expression</div>
+          <h3>A curious face</h3>
+          <p>
+            The eyes catch the light under a curved brim. Swept cream cheeks frame a short muzzle,
+            and the brows lift just above the eyes.
+          </p>
+          <div class="tag">02 &nbsp; / &nbsp; Costume</div>
+          <h3>A coat made by hand</h3>
+          <p>
+            Two rows of ochre stitching follow the open hem. A single compass holds the front
+            together. The same ribbed trim appears on the cap, sleeves and boots.
+          </p>
+          <div class="tag">03 &nbsp; / &nbsp; Silhouette</div>
+          <h3>The view from behind</h3>
+          <p>
+            Two short scarf ends sit on either side of the raised tail. The bands run from teal
+            through cream and teal to an ochre tip.
+          </p>
+          <p class="note">
+            <b>Reference note</b> &nbsp; The early illustrated turnaround is inspiration only /
+            rejected costume details. Both models shown here use the same camera and toon lighting.
+          </p>
+        </article>
+      </div>
+      <footer>
+        <span>For owner review &nbsp; / &nbsp; ART-PIP-V01</span><span>01 &nbsp; / &nbsp; 03</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>Art-01 &nbsp; / &nbsp; Form and expression</span></header>
+      <h2>One sculpt, <em>four views</em></h2>
+      <div class="four poses">
+        <figure>
+          <img data-key="000" alt="Front" />
+          <figcaption>Front · +Z</figcaption>
+        </figure>
+        <figure>
+          <img data-key="090" alt="Profile" />
+          <figcaption>Profile · +X</figcaption>
+        </figure>
+        <figure>
+          <img data-key="180" alt="Back" />
+          <figcaption>Rear · −Z</figcaption>
+        </figure>
+        <figure>
+          <img data-key="045" alt="Three-quarter" />
+          <figcaption>Three-quarter · 45°</figcaption>
+        </figure>
+      </div>
+      <div class="four expressions">
+        <figure>
+          <img data-key="000" alt="Open eyes, small smile" />
+          <figcaption>Neutral</figcaption>
+        </figure>
+        <figure>
+          <img data-key="focused" alt="Brows lean forward" />
+          <figcaption>Focused</figcaption>
+        </figure>
+        <figure>
+          <img data-key="hurt" alt="Eyes wince" />
+          <figcaption>Hurt</figcaption>
+        </figure>
+        <figure>
+          <img data-key="celebrate" alt="Open smile" />
+          <figcaption>Celebrate</figcaption>
+        </figure>
+      </div>
+      <div class="sub">
+        The neutral pose is in the GLB. The other three faces are static studies made with the same
+        head and body. Rigging and animation remain open.
+      </div>
+      <footer>
+        <span>Equal orthographic scale &nbsp; / &nbsp; Front faces +Z</span
+        ><span>02 &nbsp; / &nbsp; 03</span>
+      </footer>
+    </section>
+    <section>
+      <header><b>Starstep</b><span>Meadow Rise &nbsp; / &nbsp; Readability</span></header>
+      <h2>Behind Pip <em>on the trail</em></h2>
+      <div class="split">
+        <figure class="game">
+          <img
+            data-key="entry"
+            alt="Pip at the grounded start of Meadow Rise with a coin directly above the cap"
+          />
+          <div class="tag">ART-MR-V01 &nbsp; / &nbsp; Isolated game capture</div>
+          <p>
+            The coin still overlaps the pom at the starting position. The game’s course, reward
+            positions and rest camera stay fixed for this comparison.
+          </p>
+        </figure>
+        <article>
+          <h3>At a distance</h3>
+          <p>
+            The ears, cap and pale cuffs hold their shape. The dark soles lose contrast against the
+            darker field.
+          </p>
+          <div class="stress">
+            <div><img data-key="48-bright" alt="48 px, bright" /></div>
+            <div><img data-key="72-bright" alt="72 px, bright" /></div>
+            <div><img data-key="96-bright" alt="96 px, bright" /></div>
+            <div><img data-key="48-dark" alt="48 px, dark" /></div>
+            <div><img data-key="72-dark" alt="72 px, dark" /></div>
+            <div><img data-key="96-dark" alt="96 px, dark" /></div>
+            <span class="tiny">48 px</span><span class="tiny">72 px</span
+            ><span class="tiny">96 px</span>
+          </div>
+          <p class="sub">
+            Labels give the measured height from the sole plane to the top of the cap and pom,
+            rounded to the nearest pixel.
+          </p>
+        </article>
+      </div>
+      <div class="stats">
+        <div>
+          <div class="tag">Model</div>
+          <p id="model"></p>
+        </div>
+        <div>
+          <div class="tag">Camera</div>
+          <p>52° vertical field of view, 0.32 rad rest pitch and a 5.7-unit follow distance.</p>
+        </div>
+        <div>
+          <div class="tag">Review status</div>
+          <p>Study only. The playable game still uses the original procedural hero.</p>
+        </div>
+      </div>
+      <footer>
+        <span>Software WebGL &nbsp; / &nbsp; Provisional framing</span
+        ><span>03 &nbsp; / &nbsp; 03</span>
+      </footer>
+    </section>
+    <script>
+      const { images, triangles, bytes } = /* data */ {};
+      const range = document.querySelector("input");
+      const presets = document.querySelectorAll("button");
+      function turn(degrees) {
+        const angle = String(degrees).padStart(3, "0");
+        document.querySelector("#prior").src = images["prior-" + angle];
+        document.querySelector("#revised").src = images[angle];
+        document.querySelector("output").textContent = angle + "°";
+        for (const b of presets)
+          b.setAttribute("aria-pressed", String(b.dataset.angle === String(degrees)));
+        range.value = degrees;
+      }
+      range.addEventListener("input", () => turn(range.value));
+      for (const b of presets) b.addEventListener("click", () => turn(b.dataset.angle));
+      document
+        .querySelectorAll("img[data-key]")
+        .forEach((img) => (img.src = images[img.dataset.key]));
+      document.querySelector("#model").textContent =
+        triangles.toLocaleString("en-US") +
+        " triangles, one material and an 896 × 896 atlas. The static GLB is " +
+        bytes.toLocaleString("en-US") +
+        " bytes.";
+      turn(45);
+    </script>
+  </body>
+</html>
