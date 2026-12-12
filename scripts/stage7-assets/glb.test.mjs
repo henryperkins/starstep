@@ -86,6 +86,18 @@ test("preserves the original 8000-triangle two-material compliance and reports a
   assert.equal(m.tracks[17].name, "celebrate_crest");
   assert.equal(m.tracks[17].duration, 0.5);
 });
+test("each rendered material needs the base atlas even when another material has it", () => {
+  const sample = fixture({
+    materials: 2,
+    edit: ({ json }) => {
+      delete json.materials[1].pbrMetallicRoughness.baseColorTexture;
+    },
+  });
+  const result = check(sample);
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.code === "texture" && f.location === "glb/materials/1"));
+});
+
 test("an identity root track alongside actual deform animation is harmless", () => {
   const r = check(
     fixture({

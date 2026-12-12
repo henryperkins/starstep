@@ -274,12 +274,15 @@ export function textureInfo(g, data, contract) {
       encodedBytes: data.views[image.bufferView].length,
     };
   });
-  requireThat(
-    g.materials?.some((m) => m.pbrMetallicRoughness?.baseColorTexture),
-    "texture",
-    "materials",
-    "Missing the required Pip base-color atlas",
-  );
+  requireThat(g.materials?.length, "texture", "materials", "Missing Pip materials");
+  for (const [i, material] of g.materials.entries()) {
+    requireThat(
+      material.pbrMetallicRoughness?.baseColorTexture,
+      "texture",
+      "materials/" + i,
+      "Missing the required Pip base-color atlas",
+    );
+  }
   requireThat(
     g.materials.some((m) => {
       const alpha = m.pbrMetallicRoughness?.baseColorFactor?.[3] ?? 1;
