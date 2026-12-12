@@ -15,12 +15,16 @@ export const livePath = pre + "stage7/asset-inventory.json";
 export const freezePath = "docs/verification/m2-graybox-freeze.json";
 
 function inspectFile(root, path, expected, optional, archive) {
-  const row = { path, expectedSha256: expected, verified: false };
-  if (optional && !existsSync(join(root, path))) return { ...row, availability: "reference_only" };
-  const bytes = readFileSync(repositoryFile(root, path)),
-    hash = digest(bytes);
+  if (optional && !existsSync(join(root, path)))
+    return { path, expectedSha256: expected, verified: false, availability: "reference_only" };
+  return inspectBytes(path, readFileSync(repositoryFile(root, path)), expected, archive);
+}
+
+function inspectBytes(path, bytes, expected, archive) {
+  const hash = digest(bytes);
   const result = {
-    ...row,
+    path,
+    expectedSha256: expected,
     sha256: hash,
     bytes: bytes.length,
     availability: "local",
@@ -55,8 +59,32 @@ export function verifyGame(root) {
   return Object.entries(pins.gameFiles).map(([path, hash]) => inspectFile(root, path, hash, false));
 }
 
+// PR #3 (0bc9b6f) updates the build tools. Only the inventory can use this successor.
+const reviewedLock = "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803";
+
+function inventoryLock(root, path, signedSha256) {
+  const bytes = readFileSync(repositoryFile(root, path));
+  const original = inspectBytes(path, bytes, signedSha256);
+  const file = original.verified ? original : inspectBytes(path, bytes, reviewedLock);
+  const entry = JSON.parse(bytes).packages?.["node_modules/lucide-react"];
+  return {
+    ...file,
+    signedSha256,
+    source: original.verified
+      ? "signed_game"
+      : file.verified
+        ? "reviewed_successor"
+        : "unrecognized",
+    lucide: entry ? { version: entry.version, entrySha256: digest(JSON.stringify(entry)) } : null,
+  };
+}
+
 function catalog(root, sourcesPath, checkArchives) {
-  const all = verifyGame(root);
+  const all = Object.entries(pins.gameFiles).map(([path, hash]) =>
+    path === "package-lock.json"
+      ? inventoryLock(root, path, hash)
+      : inspectFile(root, path, hash, false),
+  );
   for (const [file, hash] of Object.entries(pins.required)) {
     if (!checkArchives && file.endsWith(".zip")) continue;
     all.push(inspectFile(root, file, hash, false));

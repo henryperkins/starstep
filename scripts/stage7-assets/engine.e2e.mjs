@@ -1,8 +1,27 @@
 // Run explicitly with node --test. Requires local Chromium and WebGL 2.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { join } from "node:path";
+import { livePath, pins, repo } from "./catalog.mjs";
+import { inventoryReport } from "./inventory.mjs";
 import { probe } from "./engine.mjs";
 import { controls } from "./controls.mjs";
+
+test("the signed checkout still supplies the original inventory lock", () => {
+  const report = inventoryReport({
+    root: process.env.STARSTEP_GAME,
+    reviewPath: join(repo, livePath),
+    gate: true,
+  });
+  assert.ok(report.ok, JSON.stringify(report.findings));
+  const lock = report.provenance.find((p) => p.path === "package-lock.json");
+  assert.equal(lock.source, "signed_game");
+  assert.equal(lock.expectedSha256, pins.gameFiles[lock.path]);
+});
+
+test("the isolated renderer rejects the updated tool checkout as a signed source", async () => {
+  await assert.rejects(probe({ game: repo }), /requires the signed game sources/);
+});
 
 test("isolated signed renderer keeps fallback, contact, clips and ownership correct through repeated imports", async () => {
   const r = await probe({ game: process.env.STARSTEP_GAME, art: process.env.STARSTEP_ART });
