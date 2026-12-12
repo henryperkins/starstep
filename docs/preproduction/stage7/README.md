@@ -44,7 +44,14 @@ The 57 include four sound-effect families and two ambience loops. The [JSON regi
 | M2-G04 · Music       | Include an original shared motif in the two ambience masters.                                | Record score, stem and performance rights, credit, loop seams, mute and resume. Budget a separate track only after a scope decision. |
 | M2-G05 · Interface   | Bind wordmark, font, icons and marker orders to actual gate, HUD, journal and reward states. | Check pending, durable and denied saves, keyboard focus, contrast and 44 px touch targets.                                           |
 
-Five study maps total 1,081,238 encoded bytes. The painted sky adds 268,944 gzip bytes and 8 MiB of RGBA8 memory before mipmaps. Charging all six as uncached Meadow textures would place them **600,182 bytes over** that 750 kB group. This is a conditional allocation check. First-load attribution, cache reuse and the final asset set remain open. The signed sky makes no panorama request.
+**Sky budget.** The signed gradient makes no panorama request. The same 2048 × 1024 study image (357,183 PNG bytes) produced two different size measurements.
+
+| Method | Result |
+| --- | --- |
+| Offline Brotli estimate | Compressing the PNG in memory produced 266,639 bytes. This estimate excludes HTTP overhead. |
+| [Local HTTP trial](../../../scripts/stage7-assets/sky.mjs) | The browser measured a 268,944-byte gzip body and 269,244 transfer bytes including overhead at all three viewport sizes. |
+
+The five other study maps total 1,081,238 encoded bytes. Charging those maps and the gzip body to Meadow would exceed the 750,000-byte course texture allowance by **600,182 bytes**. The decoded panorama alone occupies 8 MiB of RGBA8 pixels before mipmaps. First-load attribution, cache reuse and the final asset set remain open.
 
 ## Review an amendment
 
