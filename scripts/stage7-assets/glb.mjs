@@ -148,7 +148,11 @@ export function inspectGlbContract(buffer, { pipAsset, pipRig } = {}) {
       const mesh = geometry(g, data, skel, texture, pipRig, pipAsset);
       for (const node of skel.deform) {
         if (!mesh.weighted.has(node)) {
-          add("influence", "nodes/" + node, g.nodes[node].name + " has no weight on referenced vertices");
+          add(
+            "influence",
+            "glb/nodes/" + node,
+            g.nodes[node].name + " has no weight on referenced vertices",
+          );
         }
       }
       Object.assign(

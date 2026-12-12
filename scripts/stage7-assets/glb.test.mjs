@@ -59,7 +59,8 @@ test("an animated parent still needs a weight on referenced geometry", () => {
   });
   const result = check(sample);
   assert.equal(result.ok, false);
-  assert.ok(result.findings.some((f) => f.code === "influence" && f.message.includes("pelvis")));
+  const issue = result.findings.find((f) => f.code === "influence" && f.message.includes("pelvis"));
+  assert.equal(issue?.location, "glb/nodes/1");
 });
 
 test("a joint weighted only on vertices outside the index stream is unused", () => {
@@ -73,9 +74,10 @@ test("a joint weighted only on vertices outside the index stream is unused", () 
   });
   const result = check(sample);
   assert.equal(result.ok, false);
-  assert.ok(
-    result.findings.some((f) => f.code === "influence" && f.message.includes("scarf.back.R.02")),
+  const issue = result.findings.find(
+    (f) => f.code === "influence" && f.message.includes("scarf.back.R.02"),
   );
+  assert.equal(issue?.location, "glb/nodes/26");
 });
 
 test("preserves the original 8000-triangle two-material compliance and reports all 18 tracks", () => {
