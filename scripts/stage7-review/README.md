@@ -23,3 +23,32 @@ At rest, the actual eye is (0, 2.7930293955, 23.4106418831) with a 5.7-unit dist
 ## Summit footing
 
 The footing check clips the actual seven-vertex trunk outline against the signed support and against the 1.012× visual cap. All three profiles agree. On M03, 50% of the planar base lies on the signed top and 89.14% is within the painted cap. The west edge overhangs the support by 0.1123 and the cap by 0.0403 units. Both M05 bases miss the shelf entirely. Keep M03 in place for review. The diagnostic does not move or resize any tree or surface.
+
+## Timber Trail touch and device checks
+
+See the [December 12 handoff](../../docs/preproduction/stage7/handoff.md) for decisions, risks and outstanding physical work. Use the same signed and art checkouts as above. The original timing kit, [measurement protocol](../stage7-materials/README.md), earlier route studies and signed runtime remain unchanged.
+
+```sh
+node scripts/stage7-review/touch/build.mjs "$signed" "$studies" "$stage7" "$lab/TouchKit"
+node scripts/stage7-review/touch/inspect.mjs "$signed" "$stage7" "$lab/TouchKit" "$lab/Touch"
+node scripts/stage7-review/kit.mjs "$stage7" "$lab/TouchKit" "$lab/Stage7-Device-Review"
+```
+
+Supply the entire original `Materials/Device` folder, `Materials/reports/material-profile.json`, `Meadow/replays/miss.json` and both phone `Meadow/runs/*-miss.json` files in addition to the manifests. Each output directory must be new. The kit packer checks the exact distributed device manifest and touch build. Keep any revision in a new folder and investigate a different bundle hash before distributing it.
+
+The in-memory review advances the signed keyboard replay through tick 577. It feeds forward through the signed touch path from 578 through 585. In a scripted miss it holds forward for one further tick with Jump at 586 and releases at 587. Each of 654 ticks matches the keyboard control after excluding only the device label. A live attempt hands control to the signed HUD at the launch point. It records the actual tap and subsequent inputs separately. The player may land elsewhere. Every attempt starts with a fresh in-memory save and canvas, verifies terrain and camera clearance and disposes resources. No input is written to the playable game.
+
+The inspector uses a software browser and captures the signed touch prompt. It compares 30 consecutive samples from 585 through 614 and the settled view at 629 in portrait and landscape against the archived camera, player, HUD bounds, landing marker and available keyframes. The signed hint changes from Shift and Space to Crouch and Jump. The inspector measures visible marker pixels by rendering with and without the disc and requiring the restored draw to match. It saves both views at 609–614, with the HUD, under `Touch`. Pixel counts and emulated events cannot determine what a human perceived.
+
+### Physical runs
+
+Use [the printed instructions](device.txt) and [session notes](session.md) in the assembled kit. Run `node review.mjs` inside it for loopback or use the computer’s private IPv4 address with `--host` on trusted Wi-Fi. Each study has its own static server. The first serves the unchanged measurement client. The second serves only the untimed touch study. No uploads are accepted.
+
+Save the raw exports in a separate Results folder. From the kit run `node review.mjs check Results --out Review.json`. The same reader works from the checkout.
+
+```sh
+node scripts/stage7-review/devices.mjs "$stage7/Materials/Device" "$lab/TouchKit" \
+  "$lab/Results" --out "$lab/Review.json"
+```
+
+The reader infers the viewport and study from the measurements. Use one timed file per viewport and geometry in each set. The reader rejects duplicate files, mismatched paired profiles, changed replay endpoints or lights and incomplete observations. It recomputes summaries from raw samples and records both repeats, GPU availability, end-of-window resource counts, transfer, decode and upload. It reports partial sets and software exclusions separately. The operator must confirm hardware, physical input, same-device identity and test conditions. Success means the supplied data could be read. It never records acceptance, a material choice or production permission.

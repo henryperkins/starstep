@@ -1,6 +1,6 @@
 # Stage 7 owner decisions
 
-**December 12, 2026 · Project owner · M2-05 and Meadow Rise**
+**December 12, 2026 · Project owner · M2-05 and Meadow Rise** · [Physical checks and batch proposal](handoff.md)
 
 The [decision register](asset-inventory.json) records the date, reviewer, disposition and reason on every row. The reviewer is identified by role, as in the approval exchange. The notes summarize the original recommendations and the separate Meadow choices. The archived review prompts remain in the `review` fields.
 

@@ -1,0 +1,87 @@
+STARSTEP   /   STAGE 7                                       12 December 2026
+Pip and Meadow Rise   ·   Signed 61adf95   ·   Local review
+
+Unzip this folder on a computer with Node.js 22.24 or newer. No account, game
+installation or npm install is needed. Keep Device and Touch together.
+Review one study at a time. Nothing uploads. Use a trusted private network.
+
+1   Host the two studies
+
+    In Windows, open this folder in File Explorer, type powershell in the
+    address bar and press Enter. For this computer only, run
+
+        node review.mjs
+
+    For a phone on the same Wi-Fi, use ipconfig to find the computer’s local
+    wireless IPv4 address. Replace the example with that address and run
+
+        node review.mjs --host 192.168.1.24
+
+    Open the printed addresses in a current WebGL 2 browser. A private
+    address also works on the host computer. Limit firewall access to the
+    trusted private network. Leave the window open. Ctrl+C stops both
+    studies. Choose --port 7347 if the default pair is busy or already
+    has a save. The second study always uses the next port. Keep saves.
+
+2   Materials   /   first address, usually 7327
+
+    Use the reference desktop and one phone. Use the same device label,
+    browser, power mode, refresh rate and zoom for each pair. Close heavy
+    apps. Log conditions in Session.md. Keep the browser visible. Dismiss
+    the keyboard and wait for the size to settle before starting.
+
+    In each row, select Signed surfaces, run A · B · B · A and download the
+    JSON. Then choose Flush surfaces and sealed G1 and repeat. Keep every
+    cold and warm pass. Rotate only between rows, then reload.
+
+                                 Signed surfaces        Separate study
+    Reference desktop                 [ ]                    [ ]
+    Phone portrait                    [ ]                    [ ]
+    Same phone landscape              [ ]                    [ ]
+
+    This unchanged trial uses the accepted Pip and the same signed cameras,
+    lights, inputs and meshes within each pair. It runs without the HUD.
+    See Device/README.txt for timing details. Confirm real GPU acceleration.
+    The two geometry studies are evaluated separately.
+
+3   Timber Trail   /   second address, usually 7328
+
+    On the same phone, repeat in each orientation. Start with Pip · Toon A.
+    Watch the miss once at normal speed. Then choose Try a jump and tap Jump
+    as the deck appears. Release quickly. Look for the ring and the feet,
+    especially when the hint returns. Record what you saw. Save one JSON
+    per attempt. A live tap may briefly catch the launch deck. If it lands
+    elsewhere, keep the attempt and repeat for the grass landing.
+
+    Keep live observations for portrait [ ] and landscape [ ]. Save replays
+    separately. Slow playback and Graybox are optional comparisons. Pause
+    ends a live attempt. Rotation, keyboard input or leaving the tab during
+    playback cancels the attempt. Each attempt uses a fresh in-memory game.
+
+    The approach is scripted through tick 585. Live input starts at the edge.
+    A replay uses signed touch input for the miss and checks the original
+    route. The ring is hard to see near ticks 609–614. The study preserves
+    those six frames even if the browser falls behind. Do not time this page.
+    This is a targeted art review. It cannot count as a Stage 8 session.
+
+4   Check the files
+
+    Copy just the downloaded JSON files to a new folder named Results here.
+    Use one timed export per box and keep extra timed sets in their own
+    folders. Keep observation files with the device evidence. Leave the
+    original files intact. Session.md records the operating conditions.
+
+        node review.mjs check Results --out Review.json
+
+    Partial sets list missing work. Use a new output name for a second
+    report. Keep the report outside Results. Collect the six original timed
+    files, touch observations and operator notes together. Inspect the two
+    repeat p95s, slow segments, GPU timer status and any differences in
+    conditions. A detected software or automated run cannot fill a physical
+    slot. The checker cannot establish hardware identity on its own.
+
+    Reference desktop p95 ≤20 ms. Phone p95 ≤40 ms and sustained ≥30 fps in
+    both orientations. Verify prolonged stability separately. Use the actual
+    game for transfer budgets and thermal acceptance. The owner records the
+    material choice after testing. D8 remains conditional on toon A. The
+    owner kept assignments and release pending.

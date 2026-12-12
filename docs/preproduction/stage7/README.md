@@ -1,6 +1,6 @@
 # Stage 7 · Asset decisions
 
-[Review register](asset-inventory.json) · [Import checks and fixtures](../../../scripts/stage7-assets/README.md) · [Blank hero receipt](hero-import.template.json) · [Conditional Meadow reference](meadow-reference.json) · [Capture checks](../../../scripts/stage7-review/README.md)
+[Review register](asset-inventory.json) · [Import checks and fixtures](../../../scripts/stage7-assets/README.md) · [Blank hero receipt](hero-import.template.json) · [Conditional Meadow reference](meadow-reference.json) · [Capture checks](../../../scripts/stage7-review/README.md) · [Decision handoff](handoff.md)
 
 This is the live review layer for M2-05. It keeps the original orders and craft sheets intact. On December 12, 2026 the [project owner approved all 57 dispositions and five gap bindings](owner-decisions.md). The first batch still needs a separate release. The six Ring Isles and Ember Stair orders stay deferred through the M3 scope decision. A recorded disposition describes how to fulfill an order. Commissioning, integration, import certification and M2 acceptance have separate gates.
 
