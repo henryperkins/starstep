@@ -12,3 +12,13 @@ src/routeTree.gen.ts text eol=lf
 /docs/preproduction/specimens/art-02/evidence/MR-KF02-solids.csv -text whitespace=cr-at-eol
 /docs/preproduction/specimens/art-02/**/*.png -text
 /docs/preproduction/specimens/art-02/**/*.glb -text
+
+# Keep the detached Stage 7 study sources byte-identical to their evidence archives.
+/docs/preproduction/Stage7-Art-Direction.md text eol=lf
+/scripts/stage7-arrival/** text eol=lf
+/scripts/stage7-materials/** text eol=lf
+/scripts/stage7-materials/decision.md whitespace=-blank-at-eof
+/scripts/stage7-materials/device.txt whitespace=-blank-at-eof
+/scripts/stage7-materials/start.txt whitespace=-blank-at-eof
+/scripts/stage7-materials/review/results.in.md whitespace=-blank-at-eof
+/scripts/stage7-meadow/** text eol=lf
