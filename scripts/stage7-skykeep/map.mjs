@@ -208,13 +208,14 @@ export function files(map) {
   ]) {
     md.push("", "## " + name);
     for (const c of map.cases.filter((r) => r.id.startsWith("ART/" + section + "-"))) {
+      const target = relative(evidenceDir, join(root, c.source)).replaceAll("\\", "/");
       md.push(
         "",
         "### " + c.id + " · " + c.name,
         "",
         c.requirement,
         "",
-        "**[" + c.kind + "](" + relative(evidenceDir, join(root, c.source)) + ")** · " + c.note,
+        "**[" + c.kind + "](" + target + ")** · " + c.note,
         "",
         "**Next evidence** · " + c.collect + " Lead role — " + c.owner + ".",
         "",
