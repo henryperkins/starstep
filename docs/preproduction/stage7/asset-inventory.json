@@ -1,0 +1,1903 @@
+{
+  "schema": "starstep-stage7-review/v1",
+  "geometryRevision": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+  "artRevision": "91dd8e99ec6832765ca0ca5a8c212f3934c07d7e",
+  "source": "docs/preproduction/asset-craft-sheets/data/asset-craft-register.proposed.json",
+  "note": "Join each ID to its archived recipe for source and runtime proposals, category, budget group, placement and proof. The evidence defaults apply separately to each row. A null measurement means unavailable. Discipline suggests a reviewer and confers no authority.",
+  "policies": {
+    "body": "Body center. Preserve half extents 0.32, 0.58, 0.32 and soles at −0.58. World applies yaw plus π once.",
+    "solid": "Bind to the signed solid and top plane. No support, collision or route changes.",
+    "inset": "Keep detail inside the signed envelope and away from the contact plane.",
+    "prop": "Cosmetic and non-solid. Use a reviewed ground anchor or socket. No implied support.",
+    "state": "Non-solid and driven by the manifest. Preserve pending and durable save meanings.",
+    "absent": "No approved placement. Hold construction and collision changes.",
+    "pickup": "Use live simulation centers and counts. Preserve magnet, trigger and reward conditions.",
+    "actor": "Use the live actor transform. Preserve patrol, hit, stomp and recovery behavior.",
+    "marker": "Cosmetic cue only. Preserve trigger, support, rank, input and navigation rules.",
+    "effect": "Presentation follows the original event or state. No gameplay writes or collision.",
+    "ui": "DOM or SVG. Preserve labels, focus, hit areas, input ownership and viewport clearance.",
+    "sound": "Follow the existing event once. Respect volume, mute, unlock and background suspension.",
+    "ambient": "Area-owned loop. Respect user activation, mute, background suspension and unload."
+  },
+  "external": {
+    "library.lucide": {
+      "files": [
+        "package-lock.json",
+        "src/components/game/hud.tsx",
+        "src/components/game/game-menu.tsx",
+        "src/components/game/rewards.tsx"
+      ],
+      "basis": "lucide-react 0.510.0 • inspect node_modules/lucide-react/LICENSE and retain the applicable ISC and Feather MIT notices."
+    },
+    "font.baloo2": {
+      "files": [
+        "src/routes/__root.tsx",
+        "src/styles.css"
+      ],
+      "basis": "Baloo 2 • display 600 and 700 requested via Google Fonts. Final binaries and license records pending."
+    },
+    "font.outfit": {
+      "files": [
+        "src/routes/__root.tsx",
+        "src/styles.css"
+      ],
+      "basis": "Outfit • body 400, 500, 600 and 700 requested via Google Fonts. Final binaries and license records pending."
+    },
+    "renderer.environment": {
+      "files": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "basis": "World.skyMat and World.load • course colors, fog and shared lights."
+    },
+    "renderer.contact": {
+      "files": [
+        "src/game/render.ts",
+        "src/game/view-clip.ts"
+      ],
+      "basis": "World.blob and landingSurface • collider-projected contact."
+    }
+  },
+  "evidenceDefaults": {
+    "source_sha256": null,
+    "runtime_sha256": null,
+    "license": null,
+    "credit": null,
+    "raw_bytes": null,
+    "network_transfer_bytes": null,
+    "triangle_count": null,
+    "material_slots": null,
+    "actual_binding": null,
+    "accepted_geometry_sha": null,
+    "capture_refs": [],
+    "validation_status": "pending",
+    "source_path": null,
+    "runtime_path": null,
+    "provenance": null,
+    "rights_record": null,
+    "transfer_record": null
+  },
+  "m2": [
+    {
+      "id": "hero.pip",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Character art",
+      "assignee": null,
+      "targets": [],
+      "component": "ART-01 • Pip v0.3 export",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [],
+      "policy": "body",
+      "charge": "initial.hero",
+      "review": "Use the accepted sculpt and sheets. Preserve the clasp, four tail bands, equal boots and small pom. A 333,756-byte static proxy leaves just 16,244 raw bytes before skin and clips. Test an optimized export separately.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "terrain.grass.crown",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Technical art",
+      "assignee": null,
+      "targets": [],
+      "component": "World.load • grass cap",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K00",
+        "M00",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "MP00",
+        "MP00B"
+      ],
+      "policy": "solid",
+      "charge": "initial.shared",
+      "review": "Match the flat top at each signed edge. Compare the existing 1.012× visual cap with a flush study separately. Protect the M01 lip, the MP00 annex and MP00B catch apron.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "terrain.soil.skirt",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Technical art",
+      "assignee": null,
+      "targets": [
+        "terrain.grass.crown"
+      ],
+      "component": "World.load • side below turf",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K00",
+        "M00",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "MP00",
+        "MP00B"
+      ],
+      "policy": "solid",
+      "charge": "initial.shared",
+      "review": "Keep the broad dark bank below the grass. Test the return from M05 and both edges of the apron. Charge distinct paint once.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "terrain.stone.cap",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Technical art",
+      "assignee": null,
+      "targets": [],
+      "component": "World.load • stone top",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K01",
+        "K02",
+        "K03",
+        "K07",
+        "KP01",
+        "KP02",
+        "KP03",
+        "KP06",
+        "KP07"
+      ],
+      "policy": "solid",
+      "charge": "initial.shared",
+      "review": "Use the same pale limestone at practice steps, roof and square fountain. Put wear inside the contact edge. M06 requires the separate sand role.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "terrain.stone.face",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Technical art",
+      "assignee": null,
+      "targets": [
+        "terrain.stone.cap"
+      ],
+      "component": "World.load • stone side",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K01",
+        "K02",
+        "K03",
+        "K07",
+        "KP01",
+        "KP02",
+        "KP03",
+        "KP06",
+        "KP07"
+      ],
+      "policy": "solid",
+      "charge": "initial.shared",
+      "review": "Keep seams shallow and below the top. Check feet and both wall contacts at KP06 and KP07. Preserve their clear gap.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "terrain.wood.deck",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Technical art",
+      "assignee": null,
+      "targets": [],
+      "component": "Timber kit • top and edge",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "KP04",
+        "KP05",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "MP01",
+        "MP02",
+        "MP03",
+        "MP04"
+      ],
+      "policy": "solid",
+      "charge": "initial.shared",
+      "review": "Start at M07, 2.4 × 0.4 × 2.4 in XYZ. Fit the other 13 supports from their boxes. Use recessed pegs, broad plank bands and honest ends. MP04 is five units deep.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "terrain.wood.support",
+      "proposal": "shared_binding",
+      "ownership": "shared",
+      "discipline": "Technical art",
+      "assignee": null,
+      "targets": [
+        "terrain.wood.deck"
+      ],
+      "component": "Deck • underside socket",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "KP04",
+        "KP05",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "MP01",
+        "MP02",
+        "MP03",
+        "MP04"
+      ],
+      "policy": "inset",
+      "charge": "reuse",
+      "review": "Reuse the underside of the deck. Keep braces above the lower route and inside the signed volume. Introduce no climbable posts.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.wall",
+      "proposal": "shared_binding",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "terrain.stone.face",
+        "terrain.stone.cap"
+      ],
+      "component": "Facade • cap and sides",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K01"
+      ],
+      "policy": "solid",
+      "charge": "reuse",
+      "review": "K01 is a single solid wall. Keep the face at Z −12 legible behind the three destinations. Check seal contrast and the ledge approach.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.arch",
+      "proposal": "author",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "G1–G3 • destination plaque",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K00",
+        "K01"
+      ],
+      "policy": "prop",
+      "charge": "initial.keep",
+      "review": "Keep ground anchors at X −8, 0 and 8 with Z −9.2. Use opaque stone behind the leaf, ring and stair marks. Keep the name and threshold legible in portrait.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.tower",
+      "proposal": "author",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "terrain.stone.cap",
+        "terrain.stone.face"
+      ],
+      "component": "K02 • square crown",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K02"
+      ],
+      "policy": "solid",
+      "charge": "initial.keep",
+      "review": "Show the 5.2 × 5.2 square footprint to Y 11. A round turret detail must leave the true corners visible. Preserve wall-lane clearance.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.roof",
+      "proposal": "shared_binding",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "terrain.stone.cap"
+      ],
+      "component": "K07 • roof paint",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K07"
+      ],
+      "policy": "inset",
+      "charge": "reuse",
+      "review": "Bind terracotta paint to an approved region only. Keep the crest landing flat at Y 4.15. No ridge across the landing or portal-like outline.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.stairs",
+      "proposal": "shared_binding",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "prop.shared.crate",
+        "terrain.stone.cap",
+        "terrain.stone.face"
+      ],
+      "component": "Crate and practice risers",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K04",
+        "K05",
+        "K06",
+        "KP01",
+        "KP02",
+        "KP03"
+      ],
+      "policy": "solid",
+      "charge": "reuse",
+      "review": "Keep three crate steps and three stone steps distinct. Preserve the gaps between them. KP04 and KP05 are timber pads and belong to ART/SK-V07b.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.crenellation",
+      "proposal": "defer_or_remove",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Hold • roof skyline",
+      "implementation": [
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "absent",
+      "charge": "hold",
+      "review": "Defer. No signed battlement sockets exist. Teeth above the roof would advertise extra support and could hide the crest.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.window",
+      "proposal": "defer_or_remove",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Hold • facade opening",
+      "implementation": [
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "absent",
+      "charge": "hold",
+      "review": "Defer. No window anchor exists. Review a flush paint accent only after the gates and pending seals read clearly.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.banner",
+      "proposal": "shared_binding",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "prop.keep.arch",
+        "prop.keep.tower"
+      ],
+      "component": "Arch plaque and tower flag",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K00",
+        "K02"
+      ],
+      "policy": "prop",
+      "charge": "reuse",
+      "review": "Keep the plaque and flag in existing local sockets. Keep names, thresholds and silhouettes clear without cloth simulation.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.fountain",
+      "proposal": "author",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "terrain.stone.cap",
+        "terrain.stone.face"
+      ],
+      "component": "K03 • pool inset",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K03"
+      ],
+      "policy": "solid",
+      "charge": "initial.keep",
+      "review": "Preserve the 3.4 × 3.4 square rim at Y 1 and the west bypass. Keep the water detail inside. Review the approach with touch controls.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.beacon",
+      "proposal": "author",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "RESTORE_FACADE • beacon",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/course-rules.ts"
+      ],
+      "supports": [
+        "K01"
+      ],
+      "policy": "state",
+      "charge": "initial.keep",
+      "review": "Use (0, 6.3, −11.88). Light the beacon only for durable progress. A denied new save must preserve any earlier durable light. No extra light source.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.seal.unlit",
+      "proposal": "author",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Manifest tile • inactive and pending",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/course-rules.ts"
+      ],
+      "supports": [
+        "K01"
+      ],
+      "policy": "state",
+      "charge": "initial.keep",
+      "review": "Use all eleven IDs, six above five at Y 5 and 3.9. Keep 1.15 spacing and Z −11.88. A pending tile must remain distinguishable in grayscale.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.keep.seal.lit",
+      "proposal": "shared_binding",
+      "ownership": "keep",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "prop.keep.seal.unlit"
+      ],
+      "component": "Tile • durable material",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/course-rules.ts"
+      ],
+      "supports": [
+        "K01"
+      ],
+      "policy": "state",
+      "charge": "reuse",
+      "review": "Apply the durable state to the same tile by crest ID. Match the warning and journal at one camera pose through all four save states.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.shared.crate",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "K04–K06 • one crate module",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K04",
+        "K05",
+        "K06"
+      ],
+      "policy": "solid",
+      "charge": "initial.shared",
+      "review": "Instance one 1.4 × 1.1 × 1.4 crate. Keep straps recessed and upper corners legible. Preserve the chain to K07.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.shared.post",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Keep roof and Meadow red altar",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K07",
+        "M00"
+      ],
+      "policy": "prop",
+      "charge": "initial.shared",
+      "review": "Keep (−12.2, 4.15, −11) and (0, 0, 16.2). Compare the proposed 0.58 height with 0.96 separately to resolve the first coin and hat overlap.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.shared.rail",
+      "proposal": "defer_or_remove",
+      "ownership": "shared",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Hold • path boundary",
+      "implementation": [
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "absent",
+      "charge": "hold",
+      "review": "Defer. The practice lane and Timber Trail have no rail anchors or rail collision. A rail could imply protection from a fall.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.shared.lantern",
+      "proposal": "defer_or_remove",
+      "ownership": "shared",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Hold • light fitting",
+      "implementation": [
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "absent",
+      "charge": "hold",
+      "review": "Defer. No lantern socket exists. Preserve the beacon and reward contrast without added emitters.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.shared.stone.trim",
+      "proposal": "shared_binding",
+      "ownership": "shared",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "terrain.stone.cap",
+        "terrain.stone.face"
+      ],
+      "component": "Stone • inset joint band",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K01",
+        "K02",
+        "K03",
+        "K07",
+        "KP01",
+        "KP02",
+        "KP03",
+        "KP06",
+        "KP07"
+      ],
+      "policy": "inset",
+      "charge": "reuse",
+      "review": "Use an inboard seam or atlas region. Avoid a false shelf on the wall lane or a raised lip beside the roof steps.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.tree.01",
+      "proposal": "author",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Tree kit • trunk and canopy",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K00",
+        "M00",
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "policy": "prop",
+      "charge": "startup_review",
+      "review": "Four Keep and seven Meadow tree entries exist. Hold both west of M05 for owner review. Check the M03 edge trunk and KP05 clearance. Charge any kit used by Keep on first load.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.tree.02",
+      "proposal": "shared_binding",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "prop.meadow.tree.01"
+      ],
+      "component": "Tree kit • narrow canopy",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K00",
+        "M00",
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "policy": "prop",
+      "charge": "reuse",
+      "review": "Use the narrow variant only at an existing tree position after a sightline check. Keep both M05 omissions pending. Do not add density.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.tree.03",
+      "proposal": "shared_binding",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "prop.meadow.tree.01"
+      ],
+      "component": "Tree kit • low canopy",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "M03"
+      ],
+      "policy": "prop",
+      "charge": "reuse",
+      "review": "Review the trunk centered on the M03 boundary at (−6, 3.4, −19). A lower silhouette must leave the summit reward and return ring clear.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.hedge",
+      "proposal": "author",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Foliage kit • hedge study",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "M04",
+        "M05",
+        "M06"
+      ],
+      "policy": "prop",
+      "charge": "startup_review",
+      "review": "The signed list has bushes and trees but no hedge row. Require placement review before adding a hedge. Test approach and return to M06 without implying a solid barrier.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.shrub",
+      "proposal": "shared_binding",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "prop.meadow.hedge"
+      ],
+      "component": "Foliage kit • bush variant",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K00",
+        "M00",
+        "M04"
+      ],
+      "policy": "prop",
+      "charge": "reuse",
+      "review": "Bind the shrub variant to three existing bushes in each area. Keep faceless foliage low. Charge the shared portion at Keep startup and leave unique Meadow parts uncached.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.flower.clump",
+      "proposal": "defer_or_remove",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Hold • ground scatter",
+      "implementation": [
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "absent",
+      "charge": "hold",
+      "review": "Defer. There are no flower anchors. Extra dots compete with coins, the landing cue and the Timber Trail stripes.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.rock",
+      "proposal": "defer_or_remove",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [],
+      "component": "Hold • stone scatter",
+      "implementation": [
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "absent",
+      "charge": "hold",
+      "review": "Defer. Meadow has no signed rock anchor. A loose rock at the low shelf could be read as a step.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.timber.frame",
+      "proposal": "shared_binding",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "terrain.wood.support",
+        "terrain.wood.deck"
+      ],
+      "component": "Timber • underside variant",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "MP01",
+        "MP02",
+        "MP03",
+        "MP04"
+      ],
+      "policy": "inset",
+      "charge": "reuse",
+      "review": "Fit the existing deck module to eight red-route and four mastery decks. Avoid a second frame mesh, overhang or obstacle below.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.bridge.trim",
+      "proposal": "defer_or_remove",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "terrain.wood.deck"
+      ],
+      "component": "Hold • edge ornament",
+      "implementation": [
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "absent",
+      "charge": "hold",
+      "review": "Remove as a separate item if approved. There is no bridge. An inboard UV stripe belongs to the deck and must preserve the landing edge.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.orchard.marker",
+      "proposal": "shared_binding",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "marker.practice"
+      ],
+      "component": "Practice • existing stripe cues",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "MP03",
+        "MP04"
+      ],
+      "policy": "marker",
+      "charge": "reuse",
+      "review": "Bind only the four current mastery stripes. There is no separate orchard gate. Flag Z 9.84 versus the MP03 edge at 9.90 for visual review without moving either.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "prop.meadow.summit.altar",
+      "proposal": "shared_binding",
+      "ownership": "meadow",
+      "discipline": "Environment art",
+      "assignee": null,
+      "targets": [
+        "terrain.stone.cap",
+        "prop.shared.post"
+      ],
+      "component": "Summit paint and red post",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "M03",
+        "M00"
+      ],
+      "policy": "marker",
+      "charge": "reuse",
+      "review": "Keep M03 grass. Reuse only a flush painted mark there if approved. The existing post at Z 16.2 belongs to the red reward at M00. No new summit step.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "pickup.coin",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Gameplay art",
+      "assignee": null,
+      "targets": [],
+      "component": "Ordinary coin • instanced rim",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [],
+      "policy": "pickup",
+      "charge": "initial.shared",
+      "review": "Preserve seven ordinary coins in Keep and eleven in Meadow. Review the rim and post separately at arrival. Preserve pickup and magnet distances.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "pickup.coin.red",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Gameplay art",
+      "assignee": null,
+      "targets": [
+        "pickup.coin"
+      ],
+      "component": "Red coin • notched face",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "policy": "pickup",
+      "charge": "initial.shared",
+      "review": "Eight Meadow reds use the ordinary shape today. Propose a notch plus a shared atlas for grayscale distinction. Keep all eight IDs and existing count logic.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "pickup.crest",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Gameplay art",
+      "assignee": null,
+      "targets": [],
+      "component": "Reward • compass silhouette",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [],
+      "policy": "pickup",
+      "charge": "initial.shared",
+      "review": "Keep three Keep and four Meadow reward IDs. Test the four-point proposal against the signed five-point star, including the eight-red and mastery conditions.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "actor.moss-critter",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Character art",
+      "assignee": null,
+      "targets": [],
+      "component": "Enemy • me1 through me4",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [
+        "M00",
+        "M01"
+      ],
+      "policy": "actor",
+      "charge": "initial.shared",
+      "review": "Follow the four patrols. Keep the pale bib, bright eyes and feet distinct from foliage. Preserve the stomp band, patrol speeds and body bounds. Check portrait entry.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "marker.checkpoint",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Gameplay art",
+      "assignee": null,
+      "targets": [],
+      "component": "Checkpoint • rank presentation",
+      "implementation": [
+        "src/game/levels.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [
+        "M00",
+        "M02"
+      ],
+      "policy": "marker",
+      "charge": "initial.shared",
+      "review": "Use the C1 and C2 support tops at Z 6.8 and −9. Keep trigger centers at Y 0.95 and 3.10. The signed game announces rank progress. Post artwork is pending.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "marker.return",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Gameplay art",
+      "assignee": null,
+      "targets": [],
+      "component": "Portal • summit return",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [
+        "M03"
+      ],
+      "policy": "marker",
+      "charge": "initial.shared",
+      "review": "Keep the ring at (3.5, 4.35, −17) and base at Y 3.4. Show after meadow-summit. Preserve the 1.85 radius, Continue and Return behavior.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "marker.gate",
+      "proposal": "shared_binding",
+      "ownership": "shared",
+      "discipline": "Gameplay art",
+      "assignee": null,
+      "targets": [
+        "prop.keep.arch",
+        "ui.icons"
+      ],
+      "component": "Destination plaque • UI glyph",
+      "implementation": [
+        "src/game/levels.ts",
+        "src/game/render.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [
+        "K00",
+        "K01"
+      ],
+      "policy": "marker",
+      "charge": "reuse",
+      "review": "Bind the requirements 0, 1 and 3 in gate order. Verify names, lock states and symbols at signed door centers, including held input and early Ember.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "marker.practice",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Gameplay art",
+      "assignee": null,
+      "targets": [],
+      "component": "World.addProp • direction, stripe, wall-cue",
+      "implementation": [
+        "src/game/render.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [
+        "K00",
+        "KP04",
+        "KP05",
+        "KP06",
+        "KP07",
+        "MP03",
+        "MP04"
+      ],
+      "policy": "marker",
+      "charge": "initial.shared",
+      "review": "Preserve five Keep and four Meadow marks. Keep cue radii distinct from paint. Test the wall reset, KP05 landing and mastery catch apron with overlays.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "fx.landing",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Effects",
+      "assignee": null,
+      "targets": [],
+      "component": "Sim land → World.spawnFx",
+      "implementation": [
+        "src/game/sim.ts",
+        "src/game/render.ts"
+      ],
+      "supports": [],
+      "policy": "effect",
+      "charge": "initial.shared",
+      "review": "Use signed takeoff and touchdown events. Keep the short dust puff separate from the continuous support disc. Inspect reduced motion and the existing 28-particle pool.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "fx.pickup",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Effects",
+      "assignee": null,
+      "targets": [],
+      "component": "Sim coin → World.spawnFx",
+      "implementation": [
+        "src/game/sim.ts",
+        "src/game/render.ts"
+      ],
+      "supports": [],
+      "policy": "effect",
+      "charge": "initial.shared",
+      "review": "Use the pickup position once per collection. Check the red count with audio muted. Do not let particles imply an extra collectible.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "fx.crest",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Effects",
+      "assignee": null,
+      "targets": [],
+      "component": "Sim star → World.spawnFx",
+      "implementation": [
+        "src/game/sim.ts",
+        "src/game/render.ts"
+      ],
+      "supports": [],
+      "policy": "effect",
+      "charge": "initial.shared",
+      "review": "Use the reward event for feedback. A celebration cannot assert a durable save. Confirm the denied-save warning stays visible.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "fx.hurt",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Effects",
+      "assignee": null,
+      "targets": [],
+      "component": "Sim damage → World.sync blink",
+      "implementation": [
+        "src/game/sim.ts",
+        "src/game/render.ts"
+      ],
+      "supports": [],
+      "policy": "effect",
+      "charge": "initial.shared",
+      "review": "The current invulnerability blink can hide Pip. Review visibility, reduced motion and sound-off cues during recovery. A stomp event has a different meaning.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "fx.checkpoint",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Effects",
+      "assignee": null,
+      "targets": [
+        "marker.checkpoint"
+      ],
+      "component": "Sim checkpoint rank → announcement",
+      "implementation": [
+        "src/game/sim.ts",
+        "src/game/course-rules.ts"
+      ],
+      "supports": [
+        "M00",
+        "M02"
+      ],
+      "policy": "effect",
+      "charge": "initial.shared",
+      "review": "One announcement per new rank. Lower-rank return must preserve C2. A marker change is proposed. The signed effect queue has no checkpoint particle.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "ui.wordmark",
+      "proposal": "author",
+      "ownership": "shared",
+      "discipline": "Interface",
+      "assignee": null,
+      "targets": [],
+      "component": "Title • scalable vector",
+      "implementation": [
+        "src/components/game/game-menu.tsx",
+        "src/styles.css"
+      ],
+      "supports": [],
+      "policy": "ui",
+      "charge": "initial.ui",
+      "review": "Propose an original vector mark within the 20 kB seed. Compare title, journal and small-screen lockups. Retain semantic text and visible focus.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "ui.icons",
+      "proposal": "shared_binding",
+      "ownership": "shared",
+      "discipline": "Interface",
+      "assignee": null,
+      "targets": [
+        "library.lucide"
+      ],
+      "component": "Lucide family • named glyphs",
+      "implementation": [
+        "src/components/game/hud.tsx",
+        "src/components/game/game-menu.tsx",
+        "src/components/game/rewards.tsx"
+      ],
+      "supports": [],
+      "policy": "ui",
+      "charge": "initial.ui",
+      "review": "Reuse Lucide React 0.510.0 for Coins, Pause, Star, Home and volume states. Retain applicable ISC and MIT notices. Check custom gate symbols and the 25 kB seed.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "ui.font",
+      "proposal": "shared_binding",
+      "ownership": "shared",
+      "discipline": "Interface",
+      "assignee": null,
+      "targets": [
+        "font.baloo2",
+        "font.outfit"
+      ],
+      "component": "CSS display and body families",
+      "implementation": [
+        "src/styles.css",
+        "src/routes/__root.tsx"
+      ],
+      "supports": [],
+      "policy": "ui",
+      "charge": "initial.ui",
+      "review": "Baloo 2 and Outfit are requested remotely. Confirm chosen font binaries, licenses, credit, local delivery, fallback, zoom and cold startup before relying on the 135 kB seed.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "audio.move",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Audio",
+      "assignee": null,
+      "targets": [],
+      "component": "sfx.jump, dive, pound and land",
+      "implementation": [
+        "src/game/audio.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [],
+      "policy": "sound",
+      "charge": "initial.audio",
+      "review": "Preserve jump chain, long, back and wall variants. Listen for contact timing, mute, background suspension and resume. Avoid replaying queued cues.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "audio.interact",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Audio",
+      "assignee": null,
+      "targets": [],
+      "component": "sfx.ui and ready",
+      "implementation": [
+        "src/game/audio.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [],
+      "policy": "sound",
+      "charge": "initial.audio",
+      "review": "Verify the actual UI and ready events. Gate and checkpoint variations need review. Test denied or duplicate input and the visible equivalent with sound off.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "audio.pickup",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Audio",
+      "assignee": null,
+      "targets": [],
+      "component": "sfx.coin, ready and star",
+      "implementation": [
+        "src/game/audio.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [],
+      "policy": "sound",
+      "charge": "initial.audio",
+      "review": "Distinguish the eighth red, ordinary pickup and crest without replaying the shared ready cue. Verify count, mute and volume behavior.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "audio.recovery",
+      "proposal": "procedural",
+      "ownership": "shared",
+      "discipline": "Audio",
+      "assignee": null,
+      "targets": [],
+      "component": "sfx.hurt and stomp",
+      "implementation": [
+        "src/game/audio.ts",
+        "src/game/sim.ts"
+      ],
+      "supports": [],
+      "policy": "sound",
+      "charge": "initial.audio",
+      "review": "Check damage and enemy stomp separately. A distinct recovery cue remains proposed. Verify no duplicate sound after respawn or resume.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "audio.keep.ambience",
+      "proposal": "author",
+      "ownership": "area",
+      "discipline": "Audio",
+      "assignee": null,
+      "targets": [],
+      "component": "Keep • original loop",
+      "implementation": [
+        "src/game/audio.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "ambient",
+      "charge": "startup_review",
+      "review": "No signed ambience track. Plan an original, licensed loop with the G04 motif. Reallocate any startup fetch explicitly. Check title, mute, hide and course exit.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    },
+    {
+      "id": "audio.meadow.ambience",
+      "proposal": "author",
+      "ownership": "area",
+      "discipline": "Audio",
+      "assignee": null,
+      "targets": [],
+      "component": "Meadow • original loop",
+      "implementation": [
+        "src/game/audio.ts",
+        "src/game/levels.ts"
+      ],
+      "supports": [],
+      "policy": "ambient",
+      "charge": "area.audio",
+      "review": "Plan a related original loop with a documented score and stems. Choose the codec after hardware testing. Check transitions, cue ducking and clean disposal.",
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      },
+      "evidence": {}
+    }
+  ],
+  "gaps": [
+    {
+      "handle": "M2-G01",
+      "targets": [
+        "terrain.grass.crown",
+        "terrain.soil.skirt"
+      ],
+      "component": "M06 • sand cap and side role",
+      "charge": "initial.shared",
+      "recommendation": "Reuse the dimension-bound generator for M06. Keep the existing sand role, flat top at Y 0.45 and 5.2 × 5.2 footprint. Use broad cream ripples in the paint. No extra sculpt.",
+      "risk": "A grass-colored edge could hide the return from the shelf. Check reverse traversal and grayscale at ART/MR-V04.",
+      "proof": [
+        "ART/MR-V04"
+      ],
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      }
+    },
+    {
+      "handle": "M2-G02",
+      "targets": [
+        "renderer.environment"
+      ],
+      "component": "World.load • course sky, fog and key",
+      "charge": "initial.shell",
+      "recommendation": "Retain the signed two-stop sky, one directional key, hemisphere fill and PCF. Keep fog at 28 to 78. The painted horizon stays a study. Reset the course profile at each load.",
+      "risk": "A 2048 × 1024 RGBA8 image uses 8 MiB before mipmaps. Split shared paint correctly and retest first loads before considering a panorama.",
+      "proof": [
+        "ART/SK-V01",
+        "ART/MR-V01",
+        "ART/PIP-V07"
+      ],
+      "sky": {
+        "rasterSha256": "5386d8d7ac6f6303536e478c608c4a036c71b48d0ed5b5a1b1157e5821f721f9",
+        "rawPngBytes": 357183,
+        "localGzipBytes": 268944,
+        "encodedMapBytes": {
+          "meadow": 509543,
+          "sod": 164989,
+          "bank": 217810,
+          "timber": 135027,
+          "grain": 53869
+        },
+        "accounting": "A hypothetical course-only charge combines the five ART-02 encoded bodies and the level-9 gzip body measured on loopback. The browser reported 269,244 transfer bytes including overhead for the panorama. The signed shader makes no extra image request."
+      },
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      }
+    },
+    {
+      "handle": "M2-G03",
+      "targets": [
+        "renderer.contact",
+        "fx.landing"
+      ],
+      "component": "World.sync • projected disc",
+      "charge": "initial.shared",
+      "recommendation": "Keep the support disc as a distinct procedural component alongside the landing effects. Bind to landingSurface and true contact height. Retain the generated 64² gradient.",
+      "risk": "Check airborne, edge, void, hazard and reduced-motion states. The disc must never suggest a safe platform where none exists.",
+      "proof": [
+        "ART/MR-V02",
+        "ART/MR-V08",
+        "ART/PIP-V04"
+      ],
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      }
+    },
+    {
+      "handle": "M2-G04",
+      "targets": [
+        "audio.keep.ambience",
+        "audio.meadow.ambience"
+      ],
+      "component": "Shared original motif • two ambience masters",
+      "charge": "startup_review",
+      "recommendation": "Propose one original motif within the two ambience loops. Supply the score, stems, rights and credit with both masters. Charge the Keep fetch at startup and the Meadow-only loop on entry.",
+      "risk": "The signed SFX contain no finished score. Review both loop seams, mute, ducking, background and resume on hardware. A separate score file would need a new allocation.",
+      "proof": [
+        "ART/SK-V06",
+        "ART/MR-V07",
+        "ART/PIP-V07"
+      ],
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      }
+    },
+    {
+      "handle": "M2-G05",
+      "targets": [
+        "ui.wordmark",
+        "ui.icons",
+        "ui.font",
+        "marker.gate",
+        "marker.practice"
+      ],
+      "component": "Menu, HUD, journal, gates and reward states",
+      "charge": "initial.ui",
+      "recommendation": "Bind the existing wordmark, font, icon and marker orders to each title, gate, journal, HUD and reward state. Reuse the small static reward emblem.",
+      "risk": "Retest saved, pending, locked and muted states with keyboard and touch. Check 44 px targets, focus, contrast and landing visibility. Stage 6 waivers supply no new art evidence.",
+      "proof": [
+        "ART/SK-V04",
+        "ART/SK-V05",
+        "ART/SK-V06",
+        "ART/MR-V07"
+      ],
+      "approval": {
+        "status": "pending_review",
+        "disposition": null,
+        "by": null,
+        "at": null,
+        "note": null
+      }
+    }
+  ],
+  "m3": [
+    {
+      "id": "terrain.cloud.crown",
+      "disposition": "deferred_M3"
+    },
+    {
+      "id": "prop.cloud.wisp",
+      "disposition": "deferred_M3"
+    },
+    {
+      "id": "prop.cloud.mover.rim",
+      "disposition": "deferred_M3"
+    },
+    {
+      "id": "terrain.ember.basalt",
+      "disposition": "deferred_M3"
+    },
+    {
+      "id": "prop.ember.lava.surface",
+      "disposition": "deferred_M3"
+    },
+    {
+      "id": "prop.ember.wall.chevron",
+      "disposition": "deferred_M3"
+    }
+  ]
+}

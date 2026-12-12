@@ -1,0 +1,43 @@
+// Run explicitly with node --test. Requires local Chromium and WebGL 2.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { probe } from "./engine.mjs";
+import { controls } from "./controls.mjs";
+
+test("isolated signed renderer keeps fallback, contact, clips and ownership correct through repeated imports", async () => {
+  const r = await probe({ game: process.env.STARSTEP_GAME, art: process.env.STARSTEP_ART });
+  assert.equal(r.ok, true);
+  assert.equal(r.productionCertified, false);
+  assert.equal(r.poses.length, 2);
+  for (const p of r.poses) {
+    assert.equal(p.baseline.fov, 52);
+    assert.deepEqual(
+      p.failedLoads.map((x) => x.reason),
+      ["http", "hash", "decode", "clips", "place"],
+    );
+    assert.ok(
+      p.failedLoads.every((x) => x.fallbackVisible && x.after === p.baseline.sha256 && !x.accepted),
+    );
+    const postAttach = p.failedLoads.find((x) => x.reason === "place");
+    assert.match(postAttach.error, /Bad world sole/);
+    assert.ok(postAttach.released.exactlyOnce && postAttach.released.skeletons > 0);
+    assert.equal(new Set(p.cycles.map((c) => c.file)).size, controls.length);
+    assert.ok(p.cycles.length > controls.length);
+    for (const c of p.cycles) {
+      assert.equal(c.tracks.length, 18);
+      assert.ok(c.tracks.every((m) => m.maxVertexDelta > 0 && m.rootError < 1e-6));
+      assert.ok(Math.abs(c.worldSoleY - p.ground) < 1e-5);
+      assert.equal(c.restored, p.baseline.sha256);
+      assert.notEqual(c.imported, p.baseline.sha256);
+      assert.ok(c.released.exactlyOnce);
+      assert.deepEqual(c.after, p.warm);
+    }
+    assert.equal(new Set(p.cycles.map((c) => c.form)).size, 2);
+    if (process.env.STARSTEP_ART) {
+      assert.equal(p.reference.clips, 0);
+      assert.equal(p.reference.skins, 0);
+      assert.ok(Math.abs(p.reference.worldSoleY - p.ground) < 1e-5);
+    }
+    assert.deepEqual(p.afterDispose, { geometries: 0, textures: 0 });
+  }
+});

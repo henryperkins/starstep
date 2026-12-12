@@ -1,0 +1,103 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { inspectGlbContract } from "../asset-contract-check.mjs";
+import { fixture, specifications } from "./fixtures.mjs";
+import { invalid } from "./invalid-fixtures.mjs";
+import { controls } from "./controls.mjs";
+
+const spec = specifications();
+const check = (buffer) => inspectGlbContract(buffer, spec);
+test("assigns raw byte contributions once even when 18 clips share one time stream", () => {
+  const buf = fixture();
+  const { rawAllocation } = check(buf).measurements;
+  assert.equal(rawAllocation.animationTracks, 3 * 4 + 18 * 3 * 3 * 4);
+  assert.ok(rawAllocation.embeddedImages > 0);
+  assert.equal(
+    rawAllocation.animationTracks +
+      rawAllocation.embeddedImages +
+      rawAllocation.geometrySkinAndContainer,
+    buf.length,
+  );
+  assert.equal(rawAllocation.networkTransferBytes, null);
+  assert.deepEqual(rawAllocation.planningOverages, []);
+});
+for (const [name, input, form] of [
+  ["fixed ancestor", {}, "ancestor"],
+  ["unweighted root in skin", { rootJoint: true }, "unweighted-joint"],
+  [
+    "reordered skin and normalized integer weights",
+    { rootJoint: true, rootLast: true, packedWeights: true },
+    "unweighted-joint",
+  ],
+]) {
+  test("accepts " + name + " and measures indexed skinned geometry", () => {
+    const r = check(fixture(input)),
+      m = r.measurements;
+    assert.equal(r.ok, true, JSON.stringify(r.findings));
+    assert.equal(m.rootForm, form);
+    assert.equal(m.transforms, 27);
+    assert.equal(m.deformJoints, 26);
+    assert.equal(m.joints, input.rootJoint ? 27 : 26);
+    assert.equal(m.triangles, 26);
+    assert.equal(m.clips, 18);
+    assert.equal(m.usableClips, 18);
+    assert.equal(m.textures[0].width, 2);
+    assert.equal(m.textures[0].colorSpace, "srgb");
+    assert.ok(Math.abs(m.bounds.min[1] + 0.58) < 1e-6);
+    assert.equal(m.maxInfluences, 1);
+    assert.ok(m.maxBindError < 1e-6);
+    assert.equal(m.purpose, "test-only");
+  });
+}
+test("preserves the original 8000-triangle two-material compliance and reports all 18 tracks", () => {
+  const r = check(fixture({ rootJoint: true, triangles: 8000, materials: 2 }));
+  assert.equal(r.ok, true, JSON.stringify(r.findings));
+  const m = r.measurements;
+  assert.deepEqual([m.triangles, m.materials, m.joints, m.clips], [8000, 2, 27, 18]);
+  assert.equal(m.tracks[17].name, "celebrate_crest");
+  assert.equal(m.tracks[17].duration, 0.5);
+});
+test("an identity root track alongside actual deform animation is harmless", () => {
+  const r = check(
+    fixture({
+      edit: ({ animation: a, add }) => {
+        a.channels.push({ target: { node: 0, path: "rotation" }, sampler: 1 });
+        a.samplers.push({
+          input: a.samplers[0].input,
+          output: add("VEC4", new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1])),
+        });
+      },
+    }),
+  );
+  assert.equal(r.ok, true, JSON.stringify(r.findings));
+});
+for (const [name, code, make] of invalid) {
+  test("rejects " + name + " at " + code, () => {
+    const result = check(make());
+    assert.equal(result.ok, false, "unexpected pass for " + name);
+    assert.ok(
+      result.findings.some((f) => f.code === code && f.severity === "error"),
+      JSON.stringify(result.findings.slice(0, 6)),
+    );
+  });
+}
+test("bad metadata never escapes as an uncaught parser exception", () => {
+  for (const edit of [
+    ({ json }) => (json.meshes[0].primitives = null),
+    ({ json }) => (json.nodes[0] = null),
+    ({ json }) => (json.skins[0].joints = {}),
+    ({ json }) => (json.animations[0].channels = [null]),
+    ({ json }) => (json.meshes = [{ primitives: [false] }]),
+    ({ json }) => (json.images = [null]),
+  ])
+    assert.equal(check(fixture({ edit })).ok, false);
+});
+
+for (const [name, opts] of controls.slice(4, -1))
+  test("valid control " + name, () => {
+    const r = check(fixture(opts));
+    assert.ok(r.ok, JSON.stringify(r.findings));
+    if (name === "four-influences") assert.equal(r.measurements.maxInfluences, 4);
+    if (name === "color-and-data") assert.equal(r.measurements.textures[1].colorSpace, "linear");
+    if (name === "face-morph") assert.equal(r.measurements.morphTargets, 1);
+  });
