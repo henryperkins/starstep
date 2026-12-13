@@ -103,6 +103,30 @@
       ]
     }
   ],
+  "approvedAmendment": {
+    "revision": "v0.4.1",
+    "status": "approved",
+    "approvedBy": "Project owner",
+    "approvedOn": "2026-12-13",
+    "ownerDecision": "docs/preproduction/stage7/owner-decisions.md#art-02-amendment-approval",
+    "reviewedProposalSha256": "7f6fc5551a423244f225a6aab321dae1d2be5e4971a826f8006ff9f02f397837",
+    "amendment": "docs/preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md",
+    "gateStructure": [
+      "ART-02A",
+      "ART-02B"
+    ],
+    "parent": "ART-02",
+    "qualificationScope": "Skykeep arrival, western fountain bypass, gate discovery, Meadow entry and affected returns",
+    "requiresBoth": true,
+    "checklists": [
+      "docs/preproduction/stage7/art-02-review.md",
+      "docs/preproduction/stage7/camera-controls-review.md"
+    ],
+    "candidateAudit": "docs/preproduction/stage7/playable-art-audit.md",
+    "sourceDigests": "docs/preproduction/stage7/playable-art-files.csv",
+    "phaseLedger": "docs/preproduction/stage7/phase-acceptance.json",
+    "evidence": "docs/verification/art-02-reconciliation.md"
+  },
   "liveSupplement": {
     "revision": "0.4",
     "status": "approved_direction_not_production_acceptance",
@@ -143,14 +167,17 @@
       "d8Satisfied": false,
       "study": "docs/preproduction/specimens/meadow-pass/README.md",
       "mossAndFoliageStudy": "docs/preproduction/specimens/moss-study/README.md",
-      "required": "Recapture Meadow on the exact signed runtime in stage7Preparation with the accepted ART-01 reference at rest pitch and the actual clipped camera. Obtain owner acceptance by filename before final Meadow production."
+      "conditionalReference": "docs/preproduction/stage7/meadow-reference.json",
+      "required": "If the owner selects toon A after physical testing, verify the exact R2 filename and SHA-256 and record the effective date. A different treatment or file requires a new owner decision before final Meadow production."
     },
     "specimen": {
       "handoff": "docs/preproduction/specimens/art-02/README.md",
       "captureBase": "f0d9ede5d9617f40a60834ede5602d7a75ee2ea0",
       "art01ReviewModel": "accepted_reference_only",
       "treatment": "A_toon",
-      "art02HardwareTrial": "pending_paired_reference_desktop_and_mobile",
+      "treatmentStatus": "provisional",
+      "deviceTrial": "scripts/stage7-materials/README.md",
+      "art02HardwareTrial": "standalone_desktop_exports_verified_four_physical_phone_runs_pending",
       "provisionalFramingOnly": "docs/preproduction/specimens/art-02/evidence/reviewed-f0d9ede/framing.json"
     },
     "shotNamespaces": {
@@ -322,13 +349,18 @@
       "freezeManifestSha256": "7e2a8e7300d42bd709ac1f6d880debfcf3a3b969608959cabf751ec378f61704"
     },
     "gates": {
-      "nextArtDeliverable": "paired_in_engine_four_proxy_specimen",
+      "nextArtDeliverable": "ART-02A_four_physical_phone_runs_and_owner_material_decision",
+      "ART-02": "open",
+      "ART-02A": "open",
+      "ART-02B": "open",
       "specimenApproval": "pending",
-      "productionCertification": "pending_not_authored",
+      "visualAcceptance": "pending_ART-02B_on_selected_profile_with_accepted_camera_and_controls",
+      "productionAuthorization": "pending_general_release_skykeep_only_exception_2026_12_13",
+      "productionCertification": "pending",
       "productionHeroFullRigAndClipsRequiredAt": "hero_import",
       "m1Acceptance": "accepted_with_waivers",
       "stage6Freeze": "signed_with_waivers",
-      "d8": "open",
+      "d8": "conditional",
       "m3Scope": "undecided"
     }
   }

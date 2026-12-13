@@ -111,6 +111,8 @@ Preserve the **0 / 1 / 3 gate thresholds** and test how each new crest contribut
 
 **Controlling art standard:** [Art Production Contract v0.4](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) (ART-01–ART-06 approved direction, not production sign-off). Follow its canonical Pip v0.3 palette/rig/18 usable clips, material specimen, Stage 6 geometry freeze, D8 rest-camera Meadow reference, import certification, 57-ID disposition inventory and 22 art-shot groups. Generated art and fallback colors are not costume authority. Full asset certification occurs at production import, not proxy specimen review.
 
+**Approved ART-02 sequence · Both gates open.** The [v0.4.1 amendment](../preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires both a paired material decision (ART-02A) and owner acceptance of the illustrated Skykeep opening in play (ART-02B). Keep the [December 13 Skykeep verdict](../verification/art-02-reconciliation.md#decision-evidence) specific to its build. Qualify camera and controls separately, then repeat affected views on the accepted configuration. Keep ART-05 authorization, M2-06 hero certification, the playable verdict for each of M2-06 through M2-09, Stage 8 and final M2 acceptance separate. [Phase ledger](../preproduction/stage7/phase-acceptance.json)
+
 ### Art direction
 
 The GDD calls for a handcrafted storybook-miniature look: rounded landforms, painted surfaces, warm materials, and recognizable silhouettes.
@@ -170,7 +172,9 @@ Set model counts, material allocations, and texture resolutions **after integrat
 
 **Production path:** Concept → Blender → GLB → profiling → Three.js integration → validation.
 
-Begin with the four-proxy A/B in-engine specimen in [Art Production Contract v0.4](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §3; certify the actual production rig, weights, usable clips and no root motion at hero import (§5), not at specimen approval. Final meshes fit accepted Stage 6 extents. D8 remains open until a corrected rest-camera Meadow reference is approved; MR-KF01 is staging only.
+Follow the [ART-02 review order](../preproduction/stage7/owner-decisions.md#art-02-amendment-approval). Compare toon A and matte B on the same four subjects on the reference desktop and phone in both orientations. Toon A stays provisional until the owner selects a treatment. The final texture library follows that choice. At hero import, verify the fixed unweighted root, 26 deform targets, skin weights and all 18 usable clips without root motion.
+
+[Meadow D8](../preproduction/stage7/owner-decisions.md#conditional-d8-acceptance) depends on selecting toon A after testing, matching the exact R2 filename and digest and recording the effective date. A different file or treatment needs a new owner decision. MR-KF01 is staging only.
 
 | Pipeline concern | Required capability |
 | --- | --- |
@@ -240,7 +244,7 @@ The following work packages are proposed as independently reviewable units.
 | M2-02 | Course lifecycle | Return portals, success choices, recovery, and run-state contracts |
 | M2-03 | Skykeep graybox | Practice playground and three legal crest routes |
 | M2-04 | Meadow Rise graybox | Four legal crest routes and first-course onboarding |
-| M2-05 | Asset production foundation | Four-proxy shading specimen, role-based material decision, manifest/loader and independent validator readiness |
+| M2-05 | Asset production foundation | ART-02A four-proxy trial and material decision, ART-02B playable Skykeep qualification, manifest/loader and independent validator readiness |
 | M2-06 | Pip production | Canonical single-model reference, production hero import/rig/18 usable clips and ART/PIP-V01–07 |
 | M2-07 | Skykeep visual production | Accepted geometry-bound Skykeep kit, ART/SK-V01–07 including V07a/b, state-safe restoration |
 | M2-08 | Meadow Rise visual production | D8-approved rest-camera reference, Meadow kit and ART/MR-V01–08 on frozen extents |
@@ -296,7 +300,7 @@ Record time to first movement, gate discovery, successful jumps, failures, recov
 
 ### Art and audio
 
-- [ ] The four-proxy specimen and material decision are approved; all 22 required art-shot groups (including both SK-V07 subcases) pass on the actual renderer.
+- [ ] Require separate owner decisions on ART-02A and ART-02B, plus [visual acceptance of the fully illustrated playable build](../preproduction/stage7/owner-decisions.md#playable-art-acceptance). All 22 art-shot groups, including ART/SK-V07a and ART/SK-V07b, pass in the game.
 - [ ] Canonical Pip passes production import, 27-transform/26-deform-target rig, weights, all 18 usable clips/no root motion, in-engine contact and fallback regression; fallback alone does not pass.
 - [ ] D8 and Stage 6 geometry freeze are approved; all 57 M2 order IDs have accepted dispositions and required kits are integrated without collision changes.
 - [ ] All required production assets pass import validation, measured transfer/lifecycle evidence and manifest/license/provenance checks.

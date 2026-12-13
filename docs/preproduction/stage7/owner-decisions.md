@@ -1,5 +1,25 @@
 # Stage 7 owner decisions
 
+## ART-02 amendment approval
+
+**December 13, 2026 · Project owner · Approved as proposed**
+
+> I approve all five decisions as proposed. Record my approval of v0.4.1, update the live documentation and ledger, and keep both ART-02 gates open pending their required evidence.
+
+The [v0.4.1 amendment](../STARSTEP-Art-Production-Amendment-v0.4.1.md) is in force. The owner approved the following five decisions together.
+
+1. **Adopt ART-02A and ART-02B.** Material qualification and playable-art qualification must both pass to close ART-02. Every later art phase still needs a playable review of its own scope.
+2. **Use the Skykeep opening.** Review arrival, the western fountain bypass, gate discovery, Meadow entry and affected returns. Preserve the [earlier visual verdict](../../verification/art-02-reconciliation.md#decision-evidence) only for its identified build.
+3. **Decide camera and controls separately.** Smart Follow, the revised Free Camera behavior and the touch layout remain experimental. Repeat affected art evidence on an accepted configuration. The signed Stage 6 baseline remains authoritative.
+4. **Preserve the production Pip export.** Require the authored GLB, fixed unweighted root, 26 deform targets and 18 usable clips. The playable reference rig remains experimental.
+5. **Continue the general production hold.** Preserve the [24-requirement Skykeep exception](../../verification/art-02-reconciliation.md#decision-evidence) without expanding it. Other authoring, integration, assignments, commissions, budget changes and release need separate authority.
+
+**Both gates are open.** In the [phase ledger](phase-acceptance.json), the amendment decision is separate from all gate verdicts. ART-02A still needs four physical phone runs and the owner’s material decision. Toon A remains provisional. [D8](#conditional-d8-acceptance) remains conditional. ART-02B still needs the selected profile, accepted camera and controls, technical evidence, in-play visual review and explicit owner acceptance. The approval grants no new implementation work, waiver, certification, deployment, M2 acceptance or M3 scope.
+
+The approved proposal was the original `STARSTEP-Art-Production-Amendment-v0.4.1.md` in the local review packet `STARSTEP-ART-02-owner-review.zip`. Its pre-approval document SHA-256 is `7f6fc5551a423244f225a6aab321dae1d2be5e4971a826f8006ff9f02f397837`. The [evidence record](../../verification/art-02-reconciliation.md) describes the review before this decision.
+
+## December 12 register decisions
+
 **December 12, 2026 · Project owner · M2-05 and Meadow Rise** · [Physical checks and batch proposal](handoff.md)
 
 The [decision register](asset-inventory.json) records the date, reviewer, disposition and reason on every row. The reviewer is identified by role, as in the approval exchange. The notes summarize the original recommendations and the separate Meadow choices. The archived review prompts remain in the `review` fields.

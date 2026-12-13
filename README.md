@@ -4,6 +4,8 @@ A small 3D platformer. Pip jumps, dives, and brings crests home.
 
 The game is in `src/game`. Courses and lessons are in `src/game/levels.ts`. Movement is in `src/game/sim.ts`. The phone controls and pause card are in `src/components/game-overlay.tsx`.
 
+The [approved v0.4.1 amendment](docs/preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires material and playable-art qualification. [Both ART-02 gates remain open](docs/preproduction/stage7/phase-acceptance.json).
+
 The [art software guide](docs/preproduction/art-toolchain.md) lists the tools and versions used for modeling, rendering and GLB validation, with a quick check using Pip.
 
 Crests are saved in the browser on the device that found them. M2 adds the Courtyard Trail and Lookout Lesson in Skykeep, plus Timber Trail in Meadow Rise. For Timber Trail, run across the marked launch deck and long-jump to the landing deck before picking up the crest.

@@ -2,6 +2,10 @@
 
 [Review register](asset-inventory.json) · [Import checks and fixtures](../../../scripts/stage7-assets/README.md) · [Blank hero receipt](hero-import.template.json) · [Conditional Meadow reference](meadow-reference.json) · [Capture checks](../../../scripts/stage7-review/README.md) · [Decision handoff](handoff.md)
 
+**December 13 · v0.4.1 approved.** The [five decisions](owner-decisions.md#art-02-amendment-approval) put the [amendment](../STARSTEP-Art-Production-Amendment-v0.4.1.md) in force. Both [ART-02 qualifications](art-02-review.md) are open. The [camera and controls checklist](camera-controls-review.md) covers separate decisions. The [candidate crosswalk](playable-art-audit.md) remains a proposed mapping. Preserve the [Skykeep exception and limited verdict](../../verification/art-02-reconciliation.md#decision-evidence).
+
+The [phase ledger](phase-acceptance.json) separates amendment approval from technical results, visual review and owner acceptance of each gate. A pending gate is open. Use repository-relative or evidence-root paths with SHA-256, the exact candidate and configuration, and the actual cases captured. Enter the reviewer, date, scope and record for any approval or waiver. A changed build needs its own evidence. Production deliveries belong in the order register.
+
 This is the live review layer for M2-05. It keeps the original orders and craft sheets intact. On December 12, 2026 the [project owner approved all 57 dispositions and five gap bindings](owner-decisions.md). The first batch still needs a separate release. The six Ring Isles and Ember Stair orders stay deferred through the M3 scope decision. A recorded disposition describes how to fulfill an order. Commissioning, integration, import certification and M2 acceptance have separate gates.
 
 ## Read the register
