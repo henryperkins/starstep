@@ -52,6 +52,13 @@ export function addSpring(root: T.Group, ramp: T.Texture) {
     c.fillStyle = shine;
     c.fillRect(-384, -384, 768, 768);
   });
+  const disk = new T.CircleGeometry(1.2, 64).rotateX(-Math.PI / 2);
+  const surface = new T.Mesh(disk, new T.MeshToonMaterial({ map: pool, gradientMap: ramp }));
+  surface.name = "spring-water";
+  surface.position.set(0, 0.946, 10);
+  surface.receiveShadow = true;
+  // The detached scene owns the pool even if painting the reflection fails.
+  root.add(surface);
   const foam = paint(512, 512, (c) => {
     c.translate(256, 256);
     for (let i = 0; i < 38; i++) {
@@ -69,18 +76,13 @@ export function addSpring(root: T.Group, ramp: T.Texture) {
       }
     }
   });
-  const disk = new T.CircleGeometry(1.2, 64).rotateX(-Math.PI / 2);
-  const surface = new T.Mesh(disk, new T.MeshToonMaterial({ map: pool, gradientMap: ramp }));
-  surface.name = "spring-water";
-  surface.position.set(0, 0.946, 10);
-  surface.receiveShadow = true;
   const current = new T.Mesh(
     disk,
     new T.MeshBasicMaterial({ map: foam, transparent: true, depthWrite: false }),
   );
   current.name = "spring-reflection";
   current.position.set(0, 0.948, 10);
-  root.add(surface, current);
+  root.add(current);
   return (time: number) => {
     current.rotation.y = 0.14 * time + 0.04 * Math.sin(time * 1.8);
     current.scale.setScalar(0.954 + 0.04 * Math.sin(time * 2.2));

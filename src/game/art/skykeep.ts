@@ -308,6 +308,7 @@ export function addSkykeep(
   ramp: THREE.Texture,
   cache: Finishes,
   canvas: HTMLCanvasElement,
+  registerCover: (parts: THREE.Object3D[]) => void,
 ) {
   const finish: MaterialFactory = (key, options) => {
     const found = cache.get(key);
@@ -348,7 +349,7 @@ export function addSkykeep(
     root.add(arches);
   }
   addGateGarden(root, ramp);
-  const opening = mountOpening(root, ramp, canvas);
+  const opening = mountOpening(root, ramp, canvas, registerCover);
   const restore = addRestoration(root, sim, finish);
   const sync = (state: Sim, _dt: number) => {
     restore(state);
