@@ -32,7 +32,9 @@ Use `ART-MR-V01-61adf95-rest-graybox.png` and `ART-MR-V01-61adf95-rest-A.png` at
 
 ## Next decision · ART-02
 
-Compare toon A with matte B on four subjects. Change only their material treatment. Match topology, maps, white tint on baked color, lights, fog, shadows, lens, input, save state and viewport. Study optional sky, foliage and rewards separately.
+**Approved process · Both gates open.** Under [v0.4.1](STARSTEP-Art-Production-Amendment-v0.4.1.md), ART-02A qualifies one treatment on the four subjects. ART-02B qualifies the [playable Skykeep opening](stage7/art-02-review.md#art-02b). The [earlier visual verdict](../verification/art-02-reconciliation.md#decision-evidence) remains specific to its build. On the selected profile, start in the game, follow the west path through G1 and check the return with the real HUD. Use [accepted camera and controls](stage7/camera-controls-review.md) for the final evidence. Record each decision in the [phase ledger](stage7/phase-acceptance.json).
+
+Follow the [approved order](stage7/owner-decisions.md#art-02-amendment-approval). First compare toon A with matte B on four subjects. Change only their material treatment. Match topology, maps, white tint on baked color, lights, fog, shadows, lens, input, save state and viewport. The [trial](../../scripts/stage7-materials/README.md) keeps the signed geometry and the study with flush caps and an opaque G1 face in separate pairs. Test optional sky, foliage and reward changes separately.
 
 | Subject               | Acceptance question                                                                             |
 | --------------------- | ----------------------------------------------------------------------------------------------- |
@@ -48,9 +50,9 @@ Check color, grayscale, collision overlays, airborne and grounded views, then re
 - **Meadow.** Keep ART/MR-V01 and ART/MR-V07 arrival and touch views distinct from ART/MR-V04 hedge traversal and ART/MR-V08 Timber Trail. The MP03 stripe stays at Z = 9.84, true edge at 9.90. Check landing, braking and the catch apron after the two-unit gap.
 - **Skykeep.** Preserve the square K03 top and west bypass. Use distinct leaf, island ring and stair proposals alongside names and 0/1/3 requirements. For ART/SK-V05 hold one return pose across empty, pending, durable and denied saves. Show brass only for durable IDs. Preserve the warning on denial and keep the beacon lit if any other crest is durable.
 - **Proof map.** Use the [live crosswalk](STARSTEP-Art-Production-Contract-v0.4.md#live-shot-id-crosswalk-mirrored-in-the-preproduction-index). Separate 22 ART groups from 13 GEOM sightlines at two sizes. ART/SK-V07a covers the wall lane and ART/SK-V07b the timber pads. GEOM/MR-V06 maps to ART/MR-V08. GEOM/MR-V07 maps to ART/MR-V06.
-- **Inventory.** The 57 M2 proposals include six sound and ambience entries. Check [five gaps](asset-craft-sheets/data/m2-inventory-gap-register.proposed.json) against existing bindings. Keep the six M3 entries deferred and use the [future families](asset-craft-sheets/data/m3-family-briefs.proposed.json) only for continuity.
+- **Inventory.** Follow the [57 approved M2 dispositions and five bindings](stage7/owner-decisions.md#asset-scope). The 50 active orders include six audio orders. Six M2 props are deferred and the separate bridge trim was removed. The six M3 entries remain deferred separately.
 
-**D8 remains open.** Record the owner’s chosen filename, SHA-256, runtime revision and date after the material decision. Production modeling, rigging, animation and integration need separate authorization.
+**[D8 is conditional](stage7/owner-decisions.md#conditional-d8-acceptance).** If the owner selects toon A after testing, verify `ART-MR-V01-61adf95-rest-A-r2.png` against the recorded SHA-256 and record its effective date. A different treatment or file needs a new owner decision before final Meadow production. Assignments and release remain on hold. ART-02 stays open through the owner’s visual review of the fully illustrated playable build.
 
 [plan]: https://github.com/henryperkins/starstep/blob/91dd8e99ec6832765ca0ca5a8c212f3934c07d7e/docs/superpowers/specs/2026-12-12-m2-stage7-preparation.md
 [index]: https://github.com/henryperkins/starstep/blob/91dd8e99ec6832765ca0ca5a8c212f3934c07d7e/docs/preproduction/README.md

@@ -1,14 +1,18 @@
-# STARSTEP Preproduction Index — archived v0.3 and live v0.4
+# STARSTEP Preproduction Index — archived v0.3 and live v0.4.1
 
-The archived v0.3 packages preserve the proposals used for Stage 0 validation and Stage 1 design lock. The live v0.4 contract and dated owner decisions govern Stage 7.
+The archived v0.3 packages preserve the proposals used for Stage 0 validation and Stage 1 design lock. The [v0.4 contract](STARSTEP-Art-Production-Contract-v0.4.md), its [approved v0.4.1 amendment](STARSTEP-Art-Production-Amendment-v0.4.1.md) and dated owner decisions govern Stage 7.
 
 Machine-readable index: [index.json](index.json).
 
-## M2 Stage 7 · December 12, 2026
+**December 13, 2026 · All five decisions approved.** The [owner record](stage7/owner-decisions.md#art-02-amendment-approval) establishes the review process. **ART-02 remains open.** Both [ART-02A material qualification](stage7/art-02-review.md#art-02a) and [ART-02B playable Skykeep qualification](stage7/art-02-review.md#art-02b) require their own evidence and approval. See the [phase ledger](stage7/phase-acceptance.json), [limited Skykeep verdict](../verification/art-02-reconciliation.md#decision-evidence) and [order crosswalk](stage7/playable-art-audit.md).
+
+## M2 Stage 7 · December 13, 2026
 
 See the [art software guide](art-toolchain.md) for the Windows setup, installed versions and a test render using a copy of the accepted Pip model.
 
 **Start with the [Stage 7 decision handoff](stage7/handoff.md).** The [owner record](stage7/owner-decisions.md) and [asset inventory](stage7/asset-inventory.json) cover 57 M2 orders and five approved bindings. Of those orders, 50 are active, six deferred and one removed. Physical ART-02 trials, material selection, assignments and production release are pending.
+
+**Visual acceptance.** Complete the paired trial, record the material choice, resolve D8 and review the illustrated opening with accepted camera and controls. Obtain separate authorization for any work outside existing scope. Every subsequent art phase requires its own illustrated playable review.
 
 The [Skykeep seal study](stage7/skykeep/README.md) compares four return states. The [review waiver](stage7/skykeep/followup/README.md) covers only the proposed portrait HUD and revised saved brass insert. The [M2 evidence map](stage7/skykeep/art-evidence.md) preserves the five questions as originally posed. Use the [approved bindings](stage7/README.md#five-approved-bindings-outside-the-57) for current decisions and outstanding proof.
 
@@ -16,7 +20,9 @@ The [signed Stage 6 handoff](https://github.com/henryperkins/starstep/blob/c65aa
 
 ## Controlling art-production contract (approved direction)
 
-[STARSTEP Art Production Contract v0.4](STARSTEP-Art-Production-Contract-v0.4.md) is the approved live supplement for ART-01–ART-06 (Henry Perkins, 2026-12-11). It supersedes conflicting art requirements in the milestone scopes and older visual references; it does not approve a finished sculpt, Meadow composition, shader choice, asset import, hardware result, milestone, or commission. Runtime collision, camera, Stage 1 D1–D8 and the signed Stage 6 freeze remain authoritative for gameplay. D7 gives the Pip v0.3 technical schedules precedence over generated images; `pip-palette.json`, not `buildHero()` colors, is the controlling palette. Visual Bible §07, the archived `hero.pip` order row, bare blueprint shot IDs, and the Pip package line "Not yet approved: species/proportions" remain in the hashed archives and lose to v0.4. ART-01 approves the fox-like proportions and `pip-palette.json` as direction. The sculpt, skin, clips, and in-engine palette check in that package line remain unapproved. The [GDD](../STARSTEP-GDD.md), [roadmap](../STARSTEP-Roadmap.md), Stage 6 camera names, and readiness label are aligned to this contract. The v0.3 archive bytes, unpacked contents, and recorded hashes remain immutable. The live index carries the current gap notes. Use the 57 M2 asset-order IDs as dispositions, not a count of independent files; the six M3 orders remain deferred. The four-proxy shading trial still needs paired reference-device measurements. Production rig, weights and all 18 clips require certification at import.
+[Art Production Contract v0.4](STARSTEP-Art-Production-Contract-v0.4.md) sets the standards for ART-01–ART-06. Read its status statements as of December 11 and apply [v0.4.1](STARSTEP-Art-Production-Amendment-v0.4.1.md) to §§3, 5 and 8. The [Stage 6 freeze](../verification/m2-graybox-freeze.md) records the signed gameplay baseline and waivers. Its art handoff predates the [Pip acceptance](specimens/pip-craft/README.md#accepted-reference-files) and [conditional Meadow decision](stage7/owner-decisions.md#conditional-d8-acceptance). Preserve the contract, signed evidence and hashed source packages when later decisions change their status.
+
+Runtime collision, camera, Stage 1 D1–D8 and the signed Stage 6 freeze remain authoritative for gameplay. D7 gives the Pip v0.3 technical schedules precedence over generated images; `pip-palette.json`, not `buildHero()` colors, is the controlling palette. Visual Bible §07, the archived `hero.pip` order row, bare blueprint shot IDs, and the Pip package line "Not yet approved: species/proportions" remain in the hashed archives and lose to v0.4. ART-01 approves the fox-like proportions and `pip-palette.json` as direction. The [GDD](../STARSTEP-GDD.md), [roadmap](../STARSTEP-Roadmap.md), Stage 6 camera names, and readiness label are aligned to this contract. The v0.3 archive bytes, unpacked contents, and recorded hashes remain immutable. The live index carries the current gap notes. Use the 57 M2 asset-order IDs as dispositions, not a count of independent files; the six M3 orders remain deferred. The four-proxy shading trial still needs paired reference-device measurements. Production rig, weights and all 18 clips require certification at import.
 
 | Package | Revision | Archive SHA-256 | Bytes | Files | Pinned Source Revision | Unpacked Directory |
 |---|---:|---|---:|---:|---|---|

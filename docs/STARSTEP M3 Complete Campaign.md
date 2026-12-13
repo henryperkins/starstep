@@ -509,6 +509,8 @@ All eight original alpha identifiers must remain unchanged.
 
 **Controlling art standard:** [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §§5–7. Inherit the accepted M2 material treatment, Pip, asset validation and budgets. After M2 acceptance and 16/24 scope lock, each included course needs frozen gameplay extents, a geometry-anchored keyframe, profiled material specimen, explicit asset-order delta, licensed/certified assets, course-specific ART shot matrix (including actual lowest supported render profile) and separate legal replay and physical acceptance. Conditional courses remain unauthored until selected; six deferred Ring/Ember rows are not a complete kit.
 
+**Inherited art review.** The [approved v0.4.1 amendment](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires a [separate playable record](preproduction/stage7/phase-acceptance.json) for each selected course and for the finale. Include the accepted material, camera and controls, source-to-screen evidence, technical findings and an explicit visual verdict. A Skykeep verdict, an M2 waiver or a profiled specimen cannot close an M3 phase. The 16/24 decision and deferred orders stay open.
+
 Every new or revised course follows the same production process established in M2.
 
 **Course brief**
