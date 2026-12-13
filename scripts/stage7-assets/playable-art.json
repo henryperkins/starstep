@@ -1,6 +1,12 @@
 {
   "src/components/game/dialog-menu.ts": "989cfa4b76c58ea3c03cee4a1ac6264cc632d195fb2846f18dedd292e2cac25b",
-  "src/components/game/panels.tsx": "47492c57eb48ae2ae0e0956695a29da31601421d58a136788a748958787eccc8",
+  "src/components/game-overlay.tsx": "2a21b0dbcc492d9846b7647ca2fad025f0e83573c3501dfb5b7c0d95df90d9df",
+  "src/components/game/panels.tsx": "d5d3f52a15e8c55396f600aba11a9ecdc3cc5107f6f4dbf9d14779e50296ae78",
+  "src/components/game/touch-layer.tsx": "112d2067522582286281a16aea8ac71b1ca4cea277217adf23e9ea256e24fda9",
+  "src/components/game/touch-icon.tsx": "418372afeda1f70fa68c7d6469e5411e1866e243da3e72ef2105a8c516fcf926",
+  "src/components/game/touch-layer.css": "93ca88e914e55155480bba1ae533f0d4493d0521e80bfa3ce931b886d14c0629",
+  "src/styles.css": "60d0870bda5a238ce17c01b7c680d38e3176161be4ca0318ec8a19db0699581b",
+  "src/components/game/hud.tsx": "2cd08855cb2512949a76359fcdcd056e479f1f8f5c5635f827b3f6b6510b4e47",
   "src/game/bridge.ts": "e696cc574c2a6e18583fdcc181f779d7e895158f2e87cdc140220aff0e2b92ef",
   "src/game/camera-control.ts": "15dd2029eb3da013bbe580e85ece7bc0b780654a674b571ed01d4261f8d8d872",
   "src/game/camera-cover.ts": "deb5ad512f358f9bd8598c9009e65d488d019f3b74f5292663bf2cee8c04cd11",

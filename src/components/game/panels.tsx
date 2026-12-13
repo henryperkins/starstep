@@ -8,6 +8,7 @@ import { effectiveReducedMotion, PREF_RANGES } from "@/game/prefs";
 import { createSliderCommit } from "@/game/settings-commit";
 import { useHud, type Hud } from "@/game/store";
 import { MenuAction } from "@/components/game/menu-action";
+import { TouchIcon } from "@/components/game/touch-icon";
 
 const devices: readonly InputDevice[] = ["key", "pad", "touch"];
 const actionNames: Record<BindingAction, string> = {
@@ -29,12 +30,24 @@ export function ControlsPanel() {
       </dl>
       <p>Hold a direction to keep running straight while you look around. Change direction to steer from the new view.</p>
       <table className="w-full table-fixed text-left">
-        <thead><tr><th scope="col">Action</th><th scope="col">Keys</th><th scope="col">Pad</th><th scope="col">Touch</th></tr></thead>
+        <thead>
+          <tr>
+            <th scope="col">Action</th>
+            <th scope="col" className="w-1/5">Keys</th>
+            <th scope="col" className="w-1/5">Pad</th>
+            <th scope="col">Touch</th>
+          </tr>
+        </thead>
         <tbody>
           {(Object.keys(BINDINGS) as BindingAction[]).map((action) => (
             <tr key={action} className="border-t border-keep-ink/25">
               <th scope="row" className="py-2 pr-2 font-medium">{actionNames[action]}</th>
-              {devices.map((device) => <td key={device} className="py-2">{bindingLabel(action, device)}</td>)}
+              {devices.map((device) => (
+                <td key={device} className="py-2">
+                  {device === "touch" && <TouchIcon name={action} />}
+                  {bindingLabel(action, device)}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>

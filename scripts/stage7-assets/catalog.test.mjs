@@ -19,7 +19,13 @@ const menu = "src/components/game/game-menu.tsx";
 const renderer = "src/game/render.ts";
 // Preview-only inputs. The signed comparison below must continue to report
 // every changed baseline file, including those used by the camera trial.
-const cameraRuntime = [
+const previewRuntime = [
+  "src/components/game-overlay.tsx",
+  "src/components/game/touch-icon.tsx",
+  "src/components/game/touch-layer.tsx",
+  "src/components/game/touch-layer.css",
+  "src/styles.css",
+  "src/components/game/hud.tsx",
   "src/components/game/dialog-menu.ts",
   "src/components/game/panels.tsx",
   "src/game/bridge.ts",
@@ -56,7 +62,7 @@ test("the reviewed lock and playable art support the inventory but cannot attest
     [
       menu,
       renderer,
-      ...cameraRuntime,
+      ...previewRuntime,
       ...modules,
       ...paintings,
       "docs/preproduction/specimens/moss-study/carvings.mjs",
@@ -71,7 +77,7 @@ test("the reviewed lock and playable art support the inventory but cannot attest
   const mismatches = verifyGame(repo).filter((p) => !p.verified);
   assert.deepEqual(
     mismatches.map((p) => p.path).sort(),
-    [path, menu, renderer, ...cameraRuntime.filter((file) => Object.hasOwn(pins.gameFiles, file))].sort(),
+    [path, menu, renderer, ...previewRuntime.filter((file) => Object.hasOwn(pins.gameFiles, file))].sort(),
   );
   for (const p of mismatches) assert.equal(p.expectedSha256, pins.gameFiles[p.path]);
 });
@@ -94,7 +100,7 @@ test("the playable inventory rejects drift in the renderer, menu, runtime module
   for (const file of [
     renderer,
     menu,
-    ...cameraRuntime,
+    ...previewRuntime,
     "src/game/art/skykeep.ts",
     "src/game/art/pip-motion.ts",
     "src/game/art/assets/basin.glb",

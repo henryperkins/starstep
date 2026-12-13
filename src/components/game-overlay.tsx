@@ -1,9 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { GameMenu } from "@/components/game/game-menu";
 import { Announcer, CueLane, ErrorScreen, HudBar } from "@/components/game/hud";
 import { TouchLayer } from "@/components/game/touch-layer";
 import { requestRetrySave } from "@/game/bridge";
 import { useHud } from "@/game/store";
+
+const coarsePointer = globalThis.matchMedia?.("(pointer: coarse)");
+
+function subscribePointer(onChange: () => void) {
+  coarsePointer?.addEventListener("change", onChange);
+  return () => coarsePointer?.removeEventListener("change", onChange);
+}
 
 function focusPlayfield() {
   document.querySelector<HTMLCanvasElement>('canvas[aria-label="Starstep playfield"]')?.focus({ preventScroll: true });
@@ -18,6 +25,8 @@ function retryDuringPlay() {
 export function GameOverlay() {
   const hud = useHud();
   const playing = hud.mode === "play" && !hud.pendingConfirm && !hud.error;
+  const coarse = useSyncExternalStore(subscribePointer, () => coarsePointer?.matches ?? false, () => false);
+  const touch = coarse || hud.promptDevice === "touch";
   useEffect(() => {
     if (playing) focusPlayfield();
   }, [playing]);
@@ -31,8 +40,8 @@ export function GameOverlay() {
       {hud.mode !== "title" && <HudBar hud={hud} onRetrySave={retryDuringPlay} />}
       {playing ? (
         <>
-          <CueLane hud={hud} />
-          <TouchLayer key={hud.courseId} hud={hud} />
+          {(!touch || !hud.prompt) && <CueLane hud={hud} />}
+          {touch && <TouchLayer key={hud.courseId} hud={hud} />}
         </>
       ) : <GameMenu key={hud.mode} hud={hud} />}
     </>

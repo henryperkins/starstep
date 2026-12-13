@@ -1,0 +1,329 @@
+/* Shared measurements keep the hint, thumbstick and buttons clear of one
+   another even when a home indicator or a notch eats into the viewport. */
+.game-root:has(.touch-controls) {
+  --touch-edge: clamp(14px, 5vmin, 36px);
+  --touch-left: max(var(--touch-edge), env(safe-area-inset-left) + 8px);
+  --touch-right: max(var(--touch-edge), env(safe-area-inset-right) + 8px);
+  --touch-bottom: max(clamp(18px, 6vmin, 40px), env(safe-area-inset-bottom) + 8px);
+  --touch-pad: clamp(112px, 32vmin, 136px);
+  --touch-size: clamp(144px, 40vmin, 178px);
+  --touch-light: #fffdf1;
+  --touch-gold: #ffe199;
+  --touch-glass: linear-gradient(160deg, #26384585, #152533b3);
+  --touch-edge-light: 1.5px solid #fff9dcba;
+  --touch-depth: inset 0 0 10px #fffbe02e, 0 2px 5px #07162552;
+}
+
+td .touch-icon {
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
+.touch-button,
+.touch-stick,
+.game-root:has(.touch-controls) [data-keep-part="pause"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-actions {
+  right: var(--touch-right);
+  bottom: var(--touch-bottom);
+  width: var(--touch-size);
+  aspect-ratio: 1;
+}
+
+/* Fan the other moves around Jump. Press feedback moves only the artwork,
+   never the target or the coordinates of another finger. */
+.touch-actions .touch-button {
+  position: absolute;
+  width: 37%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.touch-actions [data-action="jump"] {
+  right: 5%;
+  bottom: 2%;
+  width: 50%;
+}
+
+.touch-actions [data-action="attack"] {
+  right: 0;
+  top: 0;
+}
+
+.touch-actions [data-action="crouch"] {
+  left: 0;
+  bottom: 7%;
+}
+
+.touch-actions [data-action="camReset"] {
+  left: 16%;
+  top: 11%;
+  width: max(44px, 30%);
+}
+
+.touch-face,
+.game-root:has(.touch-controls) [data-keep-part="pause"] {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: var(--touch-edge-light);
+  background: var(--touch-glass);
+  color: var(--touch-light);
+  box-shadow: var(--touch-depth);
+}
+
+.touch-face {
+  position: relative;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+.touch-face .touch-icon {
+  width: 74%;
+  filter: drop-shadow(0 1px 1px #09243985);
+}
+
+.touch-face .touch-ink {
+  fill: var(--touch-gold);
+}
+
+[data-action="camReset"] .touch-icon {
+  width: 64%;
+  margin-top: 6%;
+}
+
+.game-root:has(.touch-controls) [data-keep-part="pause"] svg {
+  fill: currentColor;
+}
+
+[data-action="jump"] .touch-face {
+  background: linear-gradient(155deg, #185052a8, #0b283fc7);
+  border: 2px solid var(--touch-gold);
+}
+
+[data-action="jump"] .touch-face::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #fff5cc80;
+  border-radius: inherit;
+}
+
+[data-action="jump"] .touch-face::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  background: var(--touch-gold);
+  transform: rotate(45deg);
+}
+
+.touch-button[data-held="true"] .touch-face,
+.game-root:has(.touch-controls) [data-keep-part="pause"]:active {
+  background: #146860de;
+  border-color: var(--touch-light);
+  box-shadow: 0 0 0 3px #ffdc84db, 0 0 16px #ffe59cb3, inset 0 0 12px #f9f2b559;
+}
+
+.touch-button:focus-visible,
+.game-root:has(.touch-controls) [data-keep-part="pause"]:focus-visible {
+  outline: 2px solid var(--touch-light);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--color-keep-ink);
+}
+
+/* The outer compass stays put. Only the inner cap follows the captured
+   finger, with a bright arc marking its direction beyond the thumb. */
+.touch-stick {
+  bottom: var(--touch-bottom);
+  left: var(--touch-left);
+  width: var(--touch-pad);
+  aspect-ratio: 1;
+  color: var(--touch-light);
+}
+
+.touch-stick::before {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  background: #10263752;
+  border: 1.5px solid #fffce0a6;
+  box-shadow: 0 1px 3px #14222a42, inset 0 0 12px #16263647;
+  border-radius: inherit;
+}
+
+.touch-compass {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: currentColor;
+  filter: drop-shadow(0 1px 2px #142737c9);
+}
+
+.touch-stick[data-held="true"] .touch-compass > path {
+  opacity: 0.5;
+}
+
+.touch-bearing {
+  color: var(--touch-gold);
+}
+
+.touch-knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: inherit;
+  background: linear-gradient(150deg, #fffff4e6, #fff9d991);
+  background-clip: padding-box;
+  border: 2px solid currentColor;
+  box-shadow: 0 2px 5px #13273759;
+}
+
+.touch-knob::before {
+  content: "";
+  width: 54%;
+  aspect-ratio: 1;
+  background: #ffffffd6;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+}
+
+.touch-stick[data-held="true"] .touch-knob {
+  background: var(--touch-light);
+  border-color: var(--touch-gold);
+}
+
+.touch-stick[data-held="true"] .touch-knob::before {
+  background: #c8872f;
+}
+
+/* Interactions replace the instructional hint with one tappable action. */
+.game-root:has(.touch-controls) .cue-lane {
+  bottom: calc(var(--touch-bottom) + var(--touch-size) + 12px);
+  text-wrap: balance;
+}
+
+.game-root:has(.touch-controls) .cue-lane p {
+  background: linear-gradient(90deg, transparent, #102433cf 21px calc(100% - 21px), transparent);
+  border-radius: 0;
+  padding: 6px 26px;
+  color: var(--touch-light);
+  text-shadow: 0 1px 2px #0b1d2d;
+}
+
+.touch-prompt .touch-button {
+  min-height: 46px;
+  border-radius: 24px;
+}
+
+.touch-prompt .touch-face {
+  display: flex;
+  gap: 8px;
+  padding: 6px 18px 6px 10px;
+  border-radius: inherit;
+  border-color: var(--touch-gold);
+  background: #103836e0;
+  font-weight: 600;
+}
+
+.touch-prompt .touch-icon {
+  width: 28px;
+  color: var(--touch-gold);
+}
+
+.touch-prompt [data-locked="true"] .touch-face {
+  border-color: #fff8dbb3;
+  background: #1d293bdf;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .touch-controls[data-reduced-motion="false"] .touch-face {
+    transition: transform 110ms ease-out, box-shadow 110ms ease-out;
+  }
+
+  .touch-controls[data-reduced-motion="false"] [data-held="true"] .touch-face {
+    transform: scale(0.92);
+    transition-duration: 45ms;
+  }
+
+  .touch-controls[data-reduced-motion="false"] [data-held="false"] .touch-knob {
+    transition: transform 100ms ease-out;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 440px) {
+  .game-root:has(.touch-controls) .cue-lane {
+    left: calc(var(--touch-left) + var(--touch-pad) + 6px);
+    right: calc(var(--touch-right) + var(--touch-size) + 6px);
+    bottom: var(--touch-bottom);
+  }
+
+  .touch-prompt {
+    justify-content: flex-end;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 540px) {
+  .game-root:has(.touch-controls) {
+    --touch-edge: 12px;
+    --touch-pad: 108px;
+    --touch-size: 120px;
+  }
+
+  .touch-prompt .touch-face {
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+
+/* Reserve the lower third for the controls and a two-line lesson. A home
+   indicator can use much of that room even on a fairly tall phone. */
+@media (orientation: portrait) {
+  .game-root:has(.touch-controls) {
+    --touch-size: clamp(120px, min(40vmin, 33dvh - var(--touch-bottom) - 64px), 178px);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 720px) {
+  .game-root:has(.touch-controls) {
+    --touch-pad: 108px;
+    --touch-bottom: max(12px, env(safe-area-inset-bottom) + 4px);
+  }
+
+  .game-root:has(.touch-controls) .cue-lane {
+    bottom: calc(var(--touch-bottom) + var(--touch-size) + 7px);
+  }
+}
+
+/* Below the smallest phone height, put the hint under the status display
+   so the movement and action targets can keep their minimum size. */
+@media (orientation: portrait) and (max-height: 555px), (max-width: 439px) and (orientation: landscape) {
+  .game-root:has(.touch-controls) .cue-lane {
+    top: calc(max(12px, env(safe-area-inset-top)) + min(108px, 24dvh));
+    bottom: auto;
+  }
+}
+
+@media (max-width: 360px), (max-height: 400px) {
+  .game-root:has(.touch-controls) .cue-lane p {
+    padding: 5px 20px;
+    font-size: 13px;
+    line-height: 17px;
+  }
+}
+
+@media (max-width: 360px) {
+  td .touch-icon {
+    width: 1.2rem;
+    margin-right: 2px;
+  }
+}

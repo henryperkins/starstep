@@ -134,10 +134,14 @@ async function touchCheck(page, context, origin, dir, orientation) {
     // The second finger presses Jump while the first owns the joystick.
     await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [left, right] });
     await page.waitForFunction((y) => window.__controlsTest.snapshot().y > y + .25, groundY, { timeout });
+    const held = page.locator('.touch-controls [data-held="true"]');
+    assert.deepEqual(await held.evaluateAll((elements) => elements.map((el) => el.getAttribute("aria-label"))),
+      ["Move joystick", "Jump"], "each contact has its own visual feedback");
     await screenshot(page, dir, "touch-" + orientation);
     await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
     await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
     await page.waitForFunction(() => window.__controlsTest.getSpeed() < .1, undefined, { timeout });
+    assert.equal(await held.count(), 0, "touch cancellation clears held feedback");
     const steady = await sampleOrbit(page);
     const stick = { ...point(joystick, 1), x: joystick.x + joystick.width / 2 - 32 };
     const { width, height } = page.viewportSize();

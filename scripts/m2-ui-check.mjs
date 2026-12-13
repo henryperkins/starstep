@@ -598,6 +598,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       const stopped = await snapshot(page);
       await frames(page, 5);
       assert.equal((await snapshot(page)).z, stopped.z, "rotation left the stick held");
+      assert.equal(await page.locator('.touch-controls [data-held="true"]').count(), 0);
     } finally {
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await cdp.detach();
@@ -622,20 +623,38 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       const live = page.locator("[data-game-announcement]");
       await approach(0);
       await page.getByText("Need 1 crest", { exact: true }).waitFor();
-      await button(page, "Enter").tap({ timeout: 4000 });
+      const gate = button(page, "Enter");
+      assert.equal(await gate.innerText(), "Need 1 crest", "the requirement is the touch target");
+      const cdp = await page.context().newCDPSession(page);
+      try {
+        for (const [width, height, bottom] of [[412, 732, 34], [320, 568, 0]]) {
+          await page.setViewportSize({ width, height });
+          await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom } });
+          await frames(page);
+          assert.equal(await checkTargets(page, 'button, [aria-label="Move joystick"]'), 7);
+          const feet = await page.evaluate(() => window.__controlsTest.project([0, 0, -7.8]));
+          assert.ok((await gate.boundingBox()).y > feet.y, `${width}x${height}: the gate prompt covers Pip's feet`);
+          const stick = await page.getByRole("group", { name: "Move joystick" }).boundingBox();
+          assert.ok(stick.y + stick.height <= height - bottom, "stick intrudes into the home indicator");
+        }
+      } finally {
+        await cdp.detach();
+      }
+      await gate.tap({ timeout: 4000 });
       await live.getByText("Ring Isles needs 1 crest", { exact: true }).waitFor({ state: "attached" });
       assert.equal((await snapshot(page)).course, "keep");
 
       await page.setViewportSize({ width: 844, height: 390 });
       await approach(8);
       await page.getByText("Need 3 crests", { exact: true }).waitFor();
-      await button(page, "Enter").tap({ timeout: 4000 });
+      await gate.tap({ timeout: 4000 });
       await live.getByText("Ember Stair needs 3 crests", { exact: true }).waitFor({ state: "attached" });
       assert.equal((await snapshot(page)).course, "keep");
 
       await approach(-8);
       await page.locator(".cue-lane").getByText("Enter Meadow Rise", { exact: false }).waitFor();
-      await button(page, "Enter").tap({ timeout: 4000 });
+      assert.equal(await gate.innerText(), "Enter Meadow Rise");
+      await gate.tap({ timeout: 4000 });
       await page.waitForFunction(() => window.__controlsTest.snapshot().course === "meadow");
     }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

@@ -30,7 +30,7 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
             </div>
             {crest.unsaved && <p className="mt-0.5 text-xs text-keep-coral-deep">{crest.unsaved}</p>}
           </div>
-          {playing && <button data-hud-surface type="button" aria-label="Pause"
+          {playing && <button data-keep-part="pause" data-hud-surface type="button" aria-label="Pause"
             className="pointer-events-auto grid size-11 place-items-center rounded-2xl border border-keep-ink bg-keep-paper text-keep-ink shadow-sm" onClick={requestPause}>
             <Pause className="size-5" aria-hidden />
           </button>}

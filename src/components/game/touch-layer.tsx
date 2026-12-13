@@ -1,40 +1,55 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { TouchIcon } from "@/components/game/touch-icon";
 import { bindingLabel, releaseTouch, setTouchButton, setTouchMove, type TouchName } from "@/game/input";
+import { effectiveReducedMotion } from "@/game/prefs";
 import type { Hud } from "@/game/store";
 
 export function TouchLayer({ hud }: { hud: Hud }) {
   const [layout, setLayout] = useState(0);
   useEffect(() => {
-    const onResize = () => {
+    const reset = () => {
       releaseTouch();
       setLayout((value) => value + 1);
     };
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", reset);
+    window.addEventListener("blur", reset);
     return () => {
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", reset);
+      window.removeEventListener("blur", reset);
       releaseTouch();
     };
   }, []);
   return (
     <div key={layout} className="touch-controls pointer-events-none absolute inset-0"
-      data-touch-active={hud.promptDevice === "touch"}>
+      data-reduced-motion={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)}>
       <Stick />
-      <div className="touch-dock touch-actions pointer-events-none absolute grid grid-cols-2 gap-2">
-        {hud.prompt && <HoldButton name="interact" className="col-start-1 row-start-1" />}
-        <HoldButton name="camReset" className="col-start-2 row-start-1" />
-        <HoldButton name="attack" className="row-start-2" />
-        <HoldButton name="crouch" className="row-start-2" />
-        <HoldButton name="jump" className="col-span-2 row-start-3 min-h-14 text-base" />
+      {hud.prompt && (
+        <div className="cue-lane touch-prompt absolute flex justify-center">
+          <HoldButton name="interact" prompt={hud.prompt} locked={hud.promptLocked} />
+        </div>
+      )}
+      <div className="touch-actions absolute">
+        <HoldButton name="camReset" />
+        <HoldButton name="attack" />
+        <HoldButton name="crouch" />
+        <HoldButton name="jump" />
       </div>
     </div>
   );
 }
 
-function HoldButton({ name, className }: { name: TouchName; className: string }) {
+type HoldButtonProps =
+  | { name: "interact"; prompt: string; locked: boolean }
+  | { name: Exclude<TouchName, "pause" | "interact">; prompt?: never; locked?: never };
+
+function HoldButton({ name, prompt, locked }: HoldButtonProps) {
+  const label = bindingLabel(name, "touch");
   const owner = useRef<number | null>(null);
+  const [held, setHeld] = useState(false);
   const end = (id: number) => {
     if (owner.current !== id) return;
     owner.current = null;
+    setHeld(false);
     setTouchButton(name, false);
   };
   useEffect(() => () => setTouchButton(name, false), [name]);
@@ -42,25 +57,41 @@ function HoldButton({ name, className }: { name: TouchName; className: string })
     <button
       type="button"
       data-hud-surface
-      className={`pointer-events-auto h-11 min-w-16 touch-none rounded-full border-2 border-keep-ink bg-keep-paper px-2 text-xs font-semibold text-keep-ink shadow-md ${className}`}
+      data-action={name}
+      data-held={held}
+      data-locked={locked}
+      aria-label={label}
+      aria-description={name === "camReset" ? "Reset camera" : prompt}
+      className="touch-button pointer-events-auto touch-none"
       onPointerDown={(event) => {
         event.preventDefault();
         if (owner.current !== null) return;
-        owner.current = event.pointerId;
         event.currentTarget.setPointerCapture(event.pointerId);
+        owner.current = event.pointerId;
+        setHeld(true);
         setTouchButton(name, true);
       }}
       onPointerUp={(event) => end(event.pointerId)}
       onPointerCancel={(event) => end(event.pointerId)}
       onLostPointerCapture={(event) => end(event.pointerId)}
+      onClick={(event) => {
+        // Keyboard and assistive technology may activate a button without
+        // sending pointer events. A pointer click has already been handled.
+        if (event.detail !== 0 || owner.current !== null) return;
+        setTouchButton(name, true);
+        setTouchButton(name, false);
+      }}
     >
-      {bindingLabel(name, "touch")}
+      <span className="touch-face">
+        <TouchIcon name={locked ? "locked" : name} />
+        {prompt ? <span>{prompt}</span> : <span className="sr-only">{label}</span>}
+      </span>
     </button>
   );
 }
 
 function Stick() {
-  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const [knob, setKnob] = useState<{ x: number; y: number } | null>(null);
   const origin = useRef({ x: 0, y: 0 });
   const id = useRef<number | null>(null);
   useEffect(() => () => setTouchMove(0, 0), []);
@@ -80,13 +111,14 @@ function Stick() {
   function end(pointerId: number) {
     if (id.current !== pointerId) return;
     id.current = null;
-    setKnob({ x: 0, y: 0 });
+    setKnob(null);
     setTouchMove(0, 0);
   }
 
   return (
     <div
-      className="touch-dock touch-stick pointer-events-auto absolute grid size-28 touch-none place-items-center rounded-full border-2 border-keep-ink bg-keep-paper/65"
+      className="touch-stick pointer-events-auto absolute grid touch-none place-items-center rounded-full"
+      data-held={knob !== null}
       aria-label="Move joystick"
       role="group"
       data-hud-surface
@@ -103,8 +135,20 @@ function Stick() {
       onPointerCancel={(event) => end(event.pointerId)}
       onLostPointerCapture={(event) => end(event.pointerId)}
     >
-      <div className="size-12 rounded-full border-2 border-keep-ink bg-keep-paper shadow-md"
-        style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
+      <svg className="touch-compass" aria-hidden="true" viewBox="0 0 120 120">
+        {[0, 90, 180, 270].map((angle) => (
+          <path key={angle} transform={`rotate(${angle} 60 60)`} d="M51 12 60 2l9 10-9-3Z" />
+        ))}
+        {knob && Math.hypot(knob.x, knob.y) > 3 && (
+          <g className="touch-bearing"
+            transform={`rotate(${Math.atan2(knob.x, -knob.y) * 180 / Math.PI} 60 60)`}>
+            <path d="M31 8a60 60 0 0 1 58 0" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+            <path d="m51 1 9-10 9 10-9-2Z" />
+          </g>
+        )}
+      </svg>
+      <div className="touch-knob"
+        style={{ transform: knob ? `translate(${knob.x}px, ${knob.y}px)` : undefined }} />
     </div>
   );
 }
