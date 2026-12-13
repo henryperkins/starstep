@@ -820,7 +820,7 @@ export class Sim {
       p.vel.x *= MOVEMENT_RULES.poundSpeedRetention;
       p.vel.z *= MOVEMENT_RULES.poundSpeedRetention;
       p.vel.y = TUNE.poundV;
-      sfx.pound();
+      sfx.drop();
     }
 
     if (a.attackPressed && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
@@ -913,7 +913,11 @@ export class Sim {
       }
     }
 
+    const priorStep = Math.floor(p.runPhase / Math.PI);
     p.runPhase += Math.hypot(p.vel.x, p.vel.z) * dt * 2.1;
+    if (p.grounded && p.action === "run" && Math.floor(p.runPhase / Math.PI) !== priorStep) {
+      sfx.step(this.solids[p.support]?.mat);
+    }
     this.bannerT = Math.max(0, this.bannerT - dt);
     this.tipT = Math.max(0, this.tipT - dt);
     this.practiceCueT = Math.max(0, this.practiceCueT - dt);
@@ -935,10 +939,11 @@ export class Sim {
     if (interaction === "door" && this.near) {
       this.load(this.near.course, false);
       this.bannerT = 2.6;
-      sfx.ui();
+      sfx.ready();
     }
     if (interaction === "none" && a.interactPressed && this.near && this.found.size < this.near.need) {
       const { label, need } = this.near;
+      sfx.denied();
       this.announce(`${label} needs ${need} ${need === 1 ? "crest" : "crests"}`);
     }
     this.touchCheckpoints();
@@ -1097,11 +1102,11 @@ export class Sim {
       p.endlag = MOVEMENT_RULES.poundEndlag;
       p.action = "idle";
     } else if (from === "dive") {
-      sfx.land();
+      sfx.land(this.solids[p.support]?.mat);
       p.action = "slide";
       p.slideT = MOVEMENT_RULES.slideSeconds;
     } else {
-      sfx.land();
+      sfx.land(this.solids[p.support]?.mat);
       if (from === "jump" || from === "wall") {
         p.chain = 1;
         p.chainT = TUNE.chain;
@@ -1373,6 +1378,7 @@ export class Sim {
     const safe = [...this.checkpointTrail].reverse().find((point) =>
       spawnIsClear(point, TUNE.halfX, TUNE.halfY, this.colliders, this.enemies));
     this.placeAt(safe ?? this.level.spawn);
+    sfx.recover();
   }
 
   private touchCoins() {
@@ -1388,12 +1394,11 @@ export class Sim {
         p.coins += 1;
         if (c.red) this.reds += 1;
         if (p.health < 8) p.health += 1;
-        sfx.coin();
         this.fx.push({ kind: "coin", x: c.x, y: c.y, z: c.z });
         if (c.red && this.reds >= this.redNeed && !this.redAnnounced) {
           this.redAnnounced = true;
           sfx.ready();
-        }
+        } else sfx.coin(c.red);
       } else if (d < 1.7 && d > 0.001) {
         const pull = ((1.7 - d) / 1.7) * 9;
         c.x += (dx / d) * pull * 0.016;

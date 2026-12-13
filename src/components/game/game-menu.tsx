@@ -4,10 +4,12 @@ import { useDialogMenu } from "@/components/game/dialog-menu";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 import { ControlsPanel, JournalPanel, SettingsPanel } from "@/components/game/panels";
 import { ConfirmCard, CrestCard } from "@/components/game/rewards";
+import { unlock, useSound } from "@/game/audio";
 import { requestCancelConfirm, requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart, requestUiCapture } from "@/game/bridge";
 import { titleAction } from "@/game/hud-model";
 import { STAR_MAX } from "@/game/levels";
 import { effectiveReducedMotion } from "@/game/prefs";
+import { silenceReason } from "@/game/sound-mix";
 import type { Hud } from "@/game/store";
 
 type Panel = "journal" | "settings" | "controls";
@@ -76,6 +78,12 @@ function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) 
 }
 
 function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
+  const { mix, status } = useSound();
+  const reason = silenceReason(hud.muted, hud.prefs.volume, mix);
+  const fix = reason === "master" ? "Volume 0% · Settings"
+    : reason === "channels" ? "Music & effects 0% · Settings"
+    : !reason && status === "unavailable" ? "Audio unavailable · Settings" : null;
+  const blocked = !reason && status === "blocked";
   return (
     <>
       <h2 id="game-menu-heading" className="font-display text-4xl leading-none">Paused</h2>
@@ -89,9 +97,9 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
         <MenuAction action="controls" onClick={() => open("controls")}>Controls</MenuAction>
         <MenuAction action="restart" onClick={requestRestart}><RotateCcw className="size-4" aria-hidden /> Restart course</MenuAction>
         {hud.courseId !== "keep" && <MenuAction action="hub" onClick={requestHub}><Home className="size-4" aria-hidden /> Return to Skykeep</MenuAction>}
-        <MenuAction action="mute" onClick={requestMute}>
-          {hud.muted ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
-          {hud.muted ? "Sound off" : "Sound on"}
+        <MenuAction action="mute" onClick={fix ? () => open("settings") : blocked ? () => unlock() : requestMute}>
+          {reason || fix || blocked ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
+          {fix ?? (blocked ? "Enable sound" : hud.muted ? "Sound off" : "Sound on")}
         </MenuAction>
       </div>
       {hud.saveWarning && <SaveNotice message={hud.saveWarning} />}
@@ -134,8 +142,8 @@ export function GameMenu({ hud }: { hud: Hud }) {
           panelOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"
         } ${
           crest ? "max-w-md bg-keep-ink text-center text-keep-paper" : "bg-keep-paper text-keep-ink"
-        } ${panel === "journal" ? "max-w-2xl" : "max-w-md"} ${title ? "max-lg:landscape:max-w-[52vw]" : ""}
-          ${panel === "settings" ? "@container [@media(max-height:510px)_and_(min-width:600px)]:max-w-2xl" : ""}`}
+        } ${panel === "journal" || panel === "settings" ? "max-w-2xl" : "max-w-md"} ${title ? "max-lg:landscape:max-w-[52vw]" : ""}
+          ${panel === "settings" ? "@container" : ""}`}
       >
         {pending ? <ConfirmCard hud={hud} pending={pending} /> : panel ? (
           <>

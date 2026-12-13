@@ -1,11 +1,13 @@
-import { Check } from "lucide-react";
+import { Check, Volume2, VolumeX } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { requestCameraMode, requestUpdatePrefs } from "@/game/bridge";
+import { setChannel, testSound, useSound } from "@/game/audio";
+import { requestCameraMode, requestMute, requestUpdatePrefs } from "@/game/bridge";
 import { bindingLabel, BINDINGS, type BindingAction, type InputDevice } from "@/game/input";
 import { STATUS_LABEL, buildJournal } from "@/game/journal";
 import { lessonText } from "@/game/lessons";
 import { effectiveReducedMotion, PREF_RANGES } from "@/game/prefs";
 import { createSliderCommit } from "@/game/settings-commit";
+import { silenceReason, type SoundMix } from "@/game/sound-mix";
 import { useHud, type Hud } from "@/game/store";
 import { MenuAction } from "@/components/game/menu-action";
 import { TouchIcon } from "@/components/game/touch-icon";
@@ -89,12 +91,14 @@ export function JournalPanel({ hud }: { hud: Hud }) {
 }
 
 function SettingsSlider({ setting, label, value }: {
-  setting: keyof typeof PREF_RANGES; label: string; value: number;
+  setting: keyof typeof PREF_RANGES | keyof SoundMix; label: string; value: number;
 }) {
   const dragging = useRef(false);
   const [draft, setDraft] = useState<number | null>(null);
   const writer = useMemo(() => createSliderCommit((next) => {
-    if (useHud.getState().prefs[setting] !== next) requestUpdatePrefs({ [setting]: next });
+    if (setting === "music" || setting === "effects") {
+      if (useSound.getState().mix[setting] !== next) setChannel(setting, next);
+    } else if (useHud.getState().prefs[setting] !== next) requestUpdatePrefs({ [setting]: next });
   }), [setting]);
   const finish = () => {
     dragging.current = false;
@@ -102,17 +106,17 @@ function SettingsSlider({ setting, label, value }: {
     setDraft(null);
   };
   const shown = draft ?? value;
-  const description = setting === "volume" ? `${Math.round(shown * 100)}%` : `${shown.toFixed(1)}×`;
+  const description = setting === "sensitivity" ? `${shown.toFixed(1)}×` : `${Math.round(shown * 100)}%`;
   return (
-    <div className="rounded-xl border border-keep-ink/30 px-3 pt-2">
+    <div className="setting-range">
       <label className="flex items-center justify-between font-semibold" htmlFor={`prefs-${setting}`}>
-        <span>{label}</span><span aria-hidden>{description}</span>
+        <span>{label}</span><span className="text-keep-teal tabular-nums" aria-hidden>{description}</span>
       </label>
       <input
         id={`prefs-${setting}`}
         data-pause-action={setting}
         type="range"
-        {...PREF_RANGES[setting]}
+        {...PREF_RANGES[setting === "sensitivity" ? "sensitivity" : "volume"]}
         className="block h-11 w-full cursor-pointer touch-none accent-keep-teal"
         value={shown}
         aria-valuetext={description}
@@ -131,14 +135,48 @@ function SettingsSlider({ setting, label, value }: {
   );
 }
 
+function SoundControls({ hud }: { hud: Hud }) {
+  const { mix, warning, status, musicFailed } = useSound();
+  const [tested, setTested] = useState(false);
+  const reason = silenceReason(hud.muted, hud.prefs.volume, mix);
+  const hint = reason === "muted" ? "Unmute to hear the test."
+    : reason === "master" ? "Raise master volume to hear sound."
+    : reason === "channels" ? "Raise music or sound effects to hear sound."
+    : status === "unavailable" ? "Audio is unavailable in this browser."
+    : status === "blocked" ? "Tap or press a key for sound."
+    : tested ? "Listen for two notes. If silent, check your tab and audio output."
+    : musicFailed ? "Music couldn’t load. Resume to try again." : null;
+  return (
+    <fieldset className="min-w-0">
+      <legend className="font-display text-xl leading-6">Sound</legend>
+      <SettingsSlider setting="volume" label="Master volume" value={hud.prefs.volume} />
+      <SettingsSlider setting="music" label="Music" value={mix.music} />
+      <SettingsSlider setting="effects" label="Sound effects" value={mix.effects} />
+      <div className="grid grid-cols-2 gap-2" data-menu-row>
+        <MenuAction action="test-sound" tone="primary" onClick={() => { testSound(); setTested(!reason); }}
+          aria-describedby={hint ? "sound-help" : undefined}>
+          <Volume2 className="size-4 shrink-0" aria-hidden /> Test sound
+        </MenuAction>
+        <MenuAction action="mute" onClick={() => { setTested(false); requestMute(); }}>
+          <VolumeX className="size-4 shrink-0" aria-hidden /> {hud.muted ? "Unmute" : "Mute"}
+        </MenuAction>
+      </div>
+      <div id="sound-help" role="status" className="text-sm leading-tight">
+        {hint && <p className="mt-1.5">{hint}</p>}
+        {warning && <p className="mt-1.5">{warning}</p>}
+      </div>
+    </fieldset>
+  );
+}
+
 export function SettingsPanel({ hud }: { hud: Hud }) {
   const reduced = effectiveReducedMotion(hud.prefs, hud.systemReducedMotion);
   const smart = hud.cameraMode === "smart";
   return (
-    <div className="-mx-1 -mb-1 mt-3 grid min-h-0 gap-3 overflow-y-auto overscroll-contain px-1 pb-1 @lg:mt-2 @lg:grid-cols-2 @lg:gap-x-5 @lg:gap-y-2">
-      <fieldset className="min-w-0 @lg:row-span-2" aria-describedby="camera-help">
-        <legend className="font-semibold">Camera <span className="ml-1 text-sm font-normal">This session only</span></legend>
-        <div className="mt-1 grid grid-cols-2 gap-2 @lg:grid-cols-1" data-menu-row>
+    <div className="game-settings -mx-1 -mb-1 mt-3 grid min-h-0 items-start gap-4 overflow-y-auto overscroll-contain px-1 pb-1 @lg:grid-cols-2 @lg:gap-x-6">
+      <fieldset className="min-w-0" aria-describedby="camera-help">
+        <legend className="font-display text-xl leading-6">Camera <span className="ml-1 font-sans text-sm font-normal">This session only</span></legend>
+        <div className="mt-1 grid grid-cols-2 gap-2" data-menu-row>
           <MenuAction action="camera-smart" aria-pressed={smart} disabled={reduced}
             tone={smart ? "primary" : "secondary"} onClick={() => requestCameraMode("smart")}>
             {smart && <Check aria-hidden className="size-4 shrink-0" />} Smart Follow
@@ -148,19 +186,19 @@ export function SettingsPanel({ hud }: { hud: Hud }) {
             {!smart && <Check aria-hidden className="size-4 shrink-0" />} Free Camera
           </MenuAction>
         </div>
-        <p id="camera-help" className="mt-1.5 text-sm" aria-live="polite">
+        <p id="camera-help" className="mb-3 mt-1.5 text-sm" aria-live="polite">
           {hud.systemReducedMotion ? <><span>Your device already asks for reduced motion.</span> Free Camera stays on.</>
             : reduced ? "Reduced motion keeps Free Camera on." : smart
             ? "The view turns behind Pip on a steady run. Look around at any time."
             : "You control the view. Reset to look over Pip’s shoulder."}
         </p>
+        <SettingsSlider setting="sensitivity" label="Camera sensitivity" value={hud.prefs.sensitivity} />
+        <MenuAction action="reduce-motion" className="w-full justify-between" role="switch" aria-checked={hud.prefs.reducedMotion}
+          onClick={() => requestUpdatePrefs({ reducedMotion: !hud.prefs.reducedMotion })}>
+          Reduced motion <span aria-hidden>{hud.prefs.reducedMotion ? "On" : "Off"}</span>
+        </MenuAction>
       </fieldset>
-      <SettingsSlider setting="volume" label="Volume" value={hud.prefs.volume} />
-      <SettingsSlider setting="sensitivity" label="Camera sensitivity" value={hud.prefs.sensitivity} />
-      <MenuAction action="reduce-motion" className="col-span-full w-full justify-between" role="switch" aria-checked={hud.prefs.reducedMotion}
-        onClick={() => requestUpdatePrefs({ reducedMotion: !hud.prefs.reducedMotion })}>
-        Reduced motion <span aria-hidden>{hud.prefs.reducedMotion ? "On" : "Off"}</span>
-      </MenuAction>
+      <SoundControls hud={hud} />
       {hud.prefsWarning && <p role="status" className="col-span-full rounded-xl border border-keep-ink p-3 text-sm">
         {hud.prefsWarning} Changes apply for this session only.
       </p>}

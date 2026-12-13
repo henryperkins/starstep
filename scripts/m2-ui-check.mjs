@@ -418,7 +418,10 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await denyStorage(page);
     await visit(page);
     await button(page, "Settings").click();
-    const volume = page.getByRole("slider", { name: "Volume", exact: true });
+    const volume = page.getByRole("slider", { name: "Master volume", exact: true });
+    await page.getByRole("slider", { name: "Music", exact: true }).waitFor();
+    await page.getByRole("slider", { name: "Sound effects", exact: true }).waitFor();
+    await button(page, "Test sound").waitFor();
     const r = await volume.boundingBox();
     assert.ok(r);
     await page.mouse.move(r.x + r.width - 8, r.y + r.height / 2);

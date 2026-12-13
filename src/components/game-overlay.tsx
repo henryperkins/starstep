@@ -3,6 +3,8 @@ import { GameMenu } from "@/components/game/game-menu";
 import { Announcer, CueLane, ErrorScreen, HudBar } from "@/components/game/hud";
 import { TouchLayer } from "@/components/game/touch-layer";
 import { requestRetrySave } from "@/game/bridge";
+import { useSound } from "@/game/audio";
+import { silenceReason } from "@/game/sound-mix";
 import { useHud } from "@/game/store";
 
 const coarsePointer = globalThis.matchMedia?.("(pointer: coarse)");
@@ -25,6 +27,8 @@ function retryDuringPlay() {
 export function GameOverlay() {
   const hud = useHud();
   const playing = hud.mode === "play" && !hud.pendingConfirm && !hud.error;
+  const needsGesture = useSound(({ status, mix }) =>
+    status === "blocked" && !silenceReason(hud.muted, hud.prefs.volume, mix));
   const coarse = useSyncExternalStore(subscribePointer, () => coarsePointer?.matches ?? false, () => false);
   const touch = coarse || hud.promptDevice === "touch";
   useEffect(() => {
@@ -41,6 +45,10 @@ export function GameOverlay() {
       {playing ? (
         <>
           {(!touch || !hud.prompt) && <CueLane hud={hud} />}
+          {needsGesture && <p role="status"
+            className="pointer-events-none absolute inset-x-0 top-[23%] z-10 mx-auto w-fit rounded-full bg-keep-ink px-4 py-2 text-sm font-semibold text-keep-paper shadow-sm">
+            Tap or press a key for sound
+          </p>}
           {touch && <TouchLayer key={hud.courseId} hud={hud} />}
         </>
       ) : <GameMenu key={hud.mode} hud={hud} />}

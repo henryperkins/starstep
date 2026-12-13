@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { bindGame } from "@/game/bridge";
-import { audioDebug, suspendAudioForBackground } from "@/game/audio";
+import { audioDebug, installAudio, placeListener, setAudioScene, suspendAudioForBackground } from "@/game/audio";
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
 import { Input, LookDrag } from "@/game/input";
@@ -66,6 +66,9 @@ export class Game {
       throw err;
     }
     this.world = world;
+    const disposeAudio = installAudio();
+    setAudioScene(useHud.getState());
+    const unsubscribeAudio = useHud.subscribe(setAudioScene);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.sim.setSystemReducedMotion(motion.matches);
 
@@ -427,6 +430,7 @@ export class Game {
       frames?.push(raw);
       const renderStart = trace ? performance.now() : 0;
       this.world.sync(this.sim, frame);
+      placeListener(this.sim.level, this.sim.player.pos);
       this.world.render(this.sim);
       if (qaEnabled && this.sim.mode === "play" && playSubmittedAt === null) playSubmittedAt = performance.now();
       if (trace) {
@@ -447,6 +451,8 @@ export class Game {
     this.raf = requestAnimationFrame(loop);
 
     this.disposeExtras = () => {
+      unsubscribeAudio();
+      disposeAudio();
       motion.removeEventListener("change", syncMotion);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onHide);

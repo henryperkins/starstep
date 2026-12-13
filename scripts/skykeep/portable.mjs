@@ -71,6 +71,9 @@ for (const file of [
   "src/game/art/assets/greensward.webp",
   "src/game/art/assets/stonework.webp",
   "src/game/art/assets/basin.glb",
+  "src/game/music/skykeep.mp3",
+  "src/game/music/meadow.mp3",
+  "src/game/music/foley.mp3",
   "docs/preproduction/specimens/pip-craft/pip-craft.glb",
 ]) {
   assert(
