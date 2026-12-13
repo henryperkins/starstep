@@ -32,7 +32,7 @@ Try a desktop view and a narrow touch layout. If a problem appears, replay just 
 For a quick optional check of camera, input and movement during tuning, run these tests directly from the working checkout.
 
 ```sh
-node --experimental-strip-types --import ./scripts/game-test-register.mjs --test src/game/camera.test.ts src/game/input.test.ts src/game/movement.test.ts
+node --experimental-strip-types --import ./scripts/game-test-register.mjs --test "src/game/tests/controls/*.test.ts"
 ```
 
 The result to judge is the playable courtyard. Pip should stay in sight, the next jump should be clear, and players should be able to look anywhere without fighting the camera.

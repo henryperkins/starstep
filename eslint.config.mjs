@@ -9,6 +9,9 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     ignores: [
+      ".superpowers/sdd/**",
+      "artifacts/game-qa/**",
+      "screenshots/**",
       "dist/**",
       ".output/**",
       ".vercel/**",

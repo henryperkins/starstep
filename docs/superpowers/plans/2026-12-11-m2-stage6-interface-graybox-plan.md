@@ -1,5 +1,7 @@
 # STARSTEP — M2 Stage 6 Implementation Plan (Interface & Graybox Sign-off)
 
+> **Historical plan.** See the [signed Stage 6 record](../../verification/m2-graybox-freeze.md) for the outcome. The paths below refer to the original checkout. The [current test groups](../../../scripts/README.md#choosing-a-game-test) use automatic discovery.
+
 > **Execution approved December 11, 2026:** implement natively in task-sized commits, with replay and browser checkpoints and one independent review of the exact candidate before sign-off.
 
 **Goal:** Deliver M2 Stage 6: production interface over the accepted Stage 2–5 graybox (title/Continue/loading, HUD and movement lessons, Course Journal, Settings, pause/crest/confirmation polish, accessible input and layout). Then produce the automated, rendered and human evidence that freezes graybox geometry for Stage 7.

@@ -6,8 +6,17 @@ dist
 .env
 .env.*
 
+# Local preview and browser captures
+/.grok/preview.log
+/.grok/preview.pid
+/.grok/og-pending
+/screenshots/
+
 # Generated game verification evidence
 artifacts/game-qa/
+
+# Python art tools
+__pycache__/
 
 # Transient log written by the ART-02 capture harness
 /docs/preproduction/specimens/art-02/evidence/dev-server.log

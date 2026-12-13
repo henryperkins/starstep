@@ -1,4 +1,5 @@
 src/routeTree.gen.ts text eol=lf
+/startup.sh text eol=lf
 
 # Keep the detached Stage 7 study sources byte-identical to their evidence archives.
 /docs/preproduction/Stage7-Art-Direction.md text eol=lf

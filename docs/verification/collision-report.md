@@ -1,6 +1,6 @@
 # Campaign overlap disposition — simulation only
 
-Baseline replay: the 5,460-tick eight-crest fixture. Measured by [src/game/collision.test.ts](../../src/game/collision.test.ts) on the candidate that contains this report. This is not a rendered-frame review, and it does not record an internal resolver-branch trace. Physics tuning was not changed.
+The [collision tests](../../src/game/tests/simulation/collision.test.ts) measured the 5,460-tick eight-crest replay on the candidate covered by this report. The measurements cover the simulation. They exclude rendered frames and the resolver’s internal branch trace. Physics tuning was unchanged.
 
 Rule, applied to every body/solid intersection whose minimum overlap exceeded 0.05 world units while in play:
 

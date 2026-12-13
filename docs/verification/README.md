@@ -1,0 +1,30 @@
+# Verification records
+
+[Project guide](../README.md) · [Local playtesting](../../README.md#local-playtesting) · [Focused checks](../../scripts/README.md)
+
+## Finding the evidence
+
+| Question | Records |
+| --- | --- |
+| Which alpha did the owner accept? | [M0 and M1 ledger](roadmap-status.md), [device matrix](m1-device-matrix.md) and [human test kit](m1-human-test-kit.md) |
+| What changed in the M2 graybox? | [Candidate history](m2-candidate-readiness.md), [signed freeze and waivers](m2-graybox-freeze.md), [frozen values](m2-graybox-freeze.json) and [interface proposal](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) |
+| How do I repeat a test or go back to an earlier build? | [Graybox test kit](m2-graybox-test-kit.md), [results matrix](m2-graybox-matrix.md) and [rollback procedure](m2-rollback-procedure.md) |
+| What did the camera and collision tests cover? | [Collision report](collision-report.md), [camera report](camera-report.md), [M2 HUD review](m2-camera-hud-review.md) and [Smart Follow](smart-follow.md) |
+| What did the Skykeep review cover? | [Visual verdict](skykeep-visual-review.md), [ART-02 evidence](art-02-reconciliation.md) and [phase ledger](../preproduction/stage7/phase-acceptance.json) |
+| How can I reproduce a run? | [Recording and inspection guide](replay-diagnostics.md), [tooling results](replay-tooling-status.md) and [original alpha trace](alpha-replay-trace.json) |
+
+The [early baseline](baseline.md), [frame sample](frame-sample.json), [steady sample](frame-sample-steady.json) and [production probe](production-probe.json) describe their original runs. For a later candidate, check its commit, environment and coverage in the corresponding record.
+
+## Checking a candidate
+
+Use a separate, clean checkout of the exact candidate with Node 22 and npm. Keep live `.env` files out of that checkout. Install Chromium system dependencies if needed. These local commands share the [verification runner](../../scripts/alpha-verify.mjs). Choose the command for the intended scope.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run verify:alpha` | Locked install, typecheck, lint, tests, game and library checks, isolated production build, and desktop, portrait and landscape interaction in development and production preview |
+| `npm run verify:m1` | Alpha checks including the eight-crest replay, plus browser checks for storage denial and retry, emulated touch and controller, graphics recovery, background audio, course transitions and remounts |
+| `npm run verify:m2` | M1 checks plus the course catalog, signed freeze comparison, M2 camera and HUD checks, and development and production interface checks |
+
+A nonzero exit means a check failed or was blocked. Keep `summary.json`, logs, screenshots and the matching commit together under `artifacts/game-qa/<sha>-<timestamp>/`. For M1, retain `m1-browser-summary.json` and `m1-resource-lifecycle.json` too. Links into that ignored directory in earlier reports require the original local evidence.
+
+Record physical controls, human traversal and device performance separately. Check the [roadmap](../STARSTEP-Roadmap.md) and the relevant owner record for acceptance criteria and waivers. A local verification run does not publish or deploy the game.

@@ -1,5 +1,7 @@
 # STARSTEP — M2 Stages 2–5 Implementation Plan
 
+> **Historical plan.** The paths below refer to the original checkout. To repeat a focused check today, find the filename in the [current test groups](../../../scripts/README.md#choosing-a-game-test) or use a quoted pattern such as `"src/game/**/save.test.ts"` after `--test`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Deliver M2 Stages 2–5 (append-only Skykeep/Meadow graybox geometry, 11-ID V1 persistence + preferences + shared course-rule contracts, Skykeep B1 objectives/practice/restoration, and Meadow B1 checkpoints/mastery/celebration/return portal) without weakening WP3 camera invariants, movement tuning, or existing verification evidence.

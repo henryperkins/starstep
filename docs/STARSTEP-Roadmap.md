@@ -77,7 +77,7 @@ Dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 →
 
 ### A1 · P1 — Finish aggregate input semantics
 
-**Depends:** Z2. **Files:** `src/game/input.ts`, `src/game/phase1.test.ts`, proposed `src/game/input.test.ts`, `src/game/game.ts` as needed.
+**Depends:** Z2. **Files:** `src/game/input.ts`, [phase 1 tests](../src/game/tests/simulation/phase1.test.ts), [input tests](../src/game/tests/controls/input.test.ts), `src/game/game.ts` as needed.
 
 **Consumes/produces:** preserve existing `Actions` during migration; introduce the logical `Transition`/`TickInput` contract from GDD §9 as needed. Map physical bindings to per-source hold states; derive logical transitions only when OR of holds changes. Preserve keyboard/touch event order within observed event stream and poll pad once per frame.
 
