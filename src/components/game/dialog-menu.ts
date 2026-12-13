@@ -5,6 +5,17 @@ function actions(root: HTMLElement) {
   return [...root.querySelectorAll<HTMLElement>("[data-pause-action]:not(:disabled)")];
 }
 
+function focusAcrossRow(target: EventTarget | null, direction: -1 | 1) {
+  if (!(target instanceof HTMLButtonElement)) return false;
+  const row = target.closest<HTMLElement>("[data-menu-row]");
+  if (!row) return false;
+  const items = actions(row);
+  const index = items.indexOf(target);
+  if (index < 0) return false;
+  items[stepMenu(index, items.length, direction)]?.focus();
+  return true;
+}
+
 function scrollPanel(root: HTMLElement, dir: -1 | 1) {
   const panel = root.querySelector<HTMLElement>("[data-menu-scroll]");
   if (!panel) return false;
@@ -65,6 +76,8 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
                 min: Number(focused.min), max: Number(focused.max), step: Number(focused.step),
               });
               focused.dispatchEvent(new Event("input", { bubbles: true }));
+            } else if (edge.left || edge.right) {
+              focusAcrossRow(focused, edge.left ? -1 : 1);
             }
           }
         }
@@ -98,6 +111,11 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
         return;
       }
       if ((event.key === "Enter" || event.key === " ") && event.repeat) {
+        event.preventDefault();
+        return;
+      }
+      if ((event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+        focusAcrossRow(event.target, event.key === "ArrowLeft" ? -1 : 1)) {
         event.preventDefault();
         return;
       }

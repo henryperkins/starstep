@@ -13,6 +13,39 @@ import type { Hud } from "@/game/store";
 type Panel = "journal" | "settings" | "controls";
 const panelTitles: Record<Panel, string> = { journal: "Course Journal", settings: "Settings", controls: "Controls" };
 
+function Wordmark() {
+  return (
+    <h1 id="game-menu-heading" className="font-display leading-none">
+      <span className="sr-only">STARSTEP</span>
+      <svg aria-hidden="true" className="w-full" viewBox="0 0 407 84" strokeLinejoin="round">
+        <defs>
+          <linearGradient id="sunlit" x2="0" y2="1">
+            <stop stopColor="#fff2a5" />
+            <stop offset=".55" stopColor="#ffd459" />
+            <stop offset="1" stopColor="#f7a739" />
+          </linearGradient>
+          <g id="letters" fillRule="evenodd">
+            <path id="letter-s" d="M42 15Q5 4 5 29C5 46 30 43 30 50Q30 57 7 49L5 63Q44 76 44 49C44 31 20 35 20 28Q20 22 40 28Z" />
+            <path id="letter-t" d="M48 12H90V26H77V64H61V26H48Z" />
+            <path d="M86 64L102 10H123L139 64H122L119 53H105L102 64ZM112 23L109 34L102 38L109 41L112 49L115 41L122 38L115 34Z" />
+            <path d="M144 64V12H167Q188 12 188 30Q188 41 179 45L191 64H172L162 48H160V64ZM160 24V36H165Q172 36 172 30Q172 24 165 24Z" />
+            <use href="#letter-s" x="194" />
+            <use href="#letter-t" x="194" />
+            <path d="M290 12H328V25H305V31H325V43H305V51H328V64H290Z" />
+            <path d="M335 12H358Q381 12 381 31Q381 51 360 51H351V64H335ZM351 24V38H357Q365 38 365 31Q365 24 357 24Z" />
+          </g>
+        </defs>
+        <g transform="translate(11 0) skewX(-5)">
+          <use href="#letters" y="5" stroke="#173a44" strokeWidth="10" fill="#173a44" />
+          <use href="#letters" stroke="#173a44" strokeWidth="9" fill="#173a44" />
+          <use href="#letters" stroke="#fff6ca" strokeWidth="1.5" fill="url(#sunlit)" />
+          <path d="M383 44L388 56L401 61L388 66L383 79L378 66L366 61L378 56Z" fill="#70d6b6" stroke="#173a44" strokeWidth="4" />
+        </g>
+      </svg>
+    </h1>
+  );
+}
+
 function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
   const primary = titleAction(hud);
   // One Start/Continue request per transition; GameMenu remounts when the mode changes.
@@ -24,8 +57,7 @@ function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) 
   };
   return (
     <>
-      <p className="text-xs font-semibold tracking-[0.22em] text-keep-teal uppercase">A 3D jump-around</p>
-      <h1 id="game-menu-heading" className="font-display text-5xl leading-none md:text-6xl">STARSTEP</h1>
+      <Wordmark />
       <p className="mt-2 text-base text-keep-muted">Guide Pip through Skykeep. Chain your jumps, then bring the crests home.</p>
       <MenuAction action="start" tone="primary" className="mt-5 min-h-14 w-full text-lg"
         aria-describedby={primary.detail ? "title-progress" : hud.saveWarning ? "title-save-warning" : undefined}
@@ -72,7 +104,7 @@ export function GameMenu({ hud }: { hud: Hud }) {
   const pending = hud.pendingConfirm;
   const title = !pending && hud.mode === "title" && panel === null;
   const crest = !pending && hud.mode === "crest";
-  const reading = !pending && (panel === "journal" || panel === "controls");
+  const panelOpen = !pending && panel !== null;
   const close = useCallback(() => {
     if (hud.mode !== "title") requestUiCapture(false);
     setPanel(null);
@@ -90,7 +122,7 @@ export function GameMenu({ hud }: { hud: Hud }) {
   const animation = crest && !effectiveReducedMotion(hud.prefs, hud.systemReducedMotion) ? "crest-pop" : "";
   return (
     <div className={`game-menu-position absolute inset-0 z-20 grid p-4 ${title
-      ? "pointer-events-none items-end justify-items-center md:items-center md:justify-items-start md:px-10"
+      ? "pointer-events-none items-end justify-items-center landscape:items-center landscape:justify-items-start lg:items-center lg:justify-items-start md:px-10"
       : "place-items-center bg-keep-ink/45"}`}>
       <div
         {...menu}
@@ -99,10 +131,11 @@ export function GameMenu({ hud }: { hud: Hud }) {
         aria-labelledby="game-menu-heading"
         data-menu-theme={crest ? "dark" : "light"}
         className={`game-menu-card pointer-events-auto max-h-full w-full min-w-0 rounded-3xl p-4 shadow-lg md:p-6 ${animation} ${
-          reading ? "flex flex-col overflow-hidden" : "overflow-y-auto"
+          panelOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"
         } ${
           crest ? "max-w-md bg-keep-ink text-center text-keep-paper" : "bg-keep-paper text-keep-ink"
-        } ${panel === "journal" ? "max-w-2xl" : "max-w-md"}`}
+        } ${panel === "journal" ? "max-w-2xl" : "max-w-md"} ${title ? "max-lg:landscape:max-w-[52vw]" : ""}
+          ${panel === "settings" ? "@container [@media(max-height:510px)_and_(min-width:600px)]:max-w-2xl" : ""}`}
       >
         {pending ? <ConfirmCard hud={hud} pending={pending} /> : panel ? (
           <>

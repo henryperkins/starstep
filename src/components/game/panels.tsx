@@ -1,9 +1,10 @@
+import { Check } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { requestUpdatePrefs } from "@/game/bridge";
+import { requestCameraMode, requestUpdatePrefs } from "@/game/bridge";
 import { bindingLabel, BINDINGS, type BindingAction, type InputDevice } from "@/game/input";
 import { STATUS_LABEL, buildJournal } from "@/game/journal";
 import { lessonText } from "@/game/lessons";
-import { PREF_RANGES } from "@/game/prefs";
+import { effectiveReducedMotion, PREF_RANGES } from "@/game/prefs";
 import { createSliderCommit } from "@/game/settings-commit";
 import { useHud, type Hud } from "@/game/store";
 import { MenuAction } from "@/components/game/menu-action";
@@ -26,6 +27,7 @@ export function ControlsPanel() {
           </div>
         ))}
       </dl>
+      <p>Hold a direction to keep running straight while you look around. Change direction to steer from the new view.</p>
       <table className="w-full table-fixed text-left">
         <thead><tr><th scope="col">Action</th><th scope="col">Keys</th><th scope="col">Pad</th><th scope="col">Touch</th></tr></thead>
         <tbody>
@@ -117,16 +119,36 @@ function SettingsSlider({ setting, label, value }: {
 }
 
 export function SettingsPanel({ hud }: { hud: Hud }) {
+  const reduced = effectiveReducedMotion(hud.prefs, hud.systemReducedMotion);
+  const smart = hud.cameraMode === "smart";
   return (
-    <div className="mt-3 space-y-3">
+    <div className="-mx-1 -mb-1 mt-3 grid min-h-0 gap-3 overflow-y-auto overscroll-contain px-1 pb-1 @lg:mt-2 @lg:grid-cols-2 @lg:gap-x-5 @lg:gap-y-2">
+      <fieldset className="min-w-0 @lg:row-span-2" aria-describedby="camera-help">
+        <legend className="font-semibold">Camera <span className="ml-1 text-sm font-normal">This session only</span></legend>
+        <div className="mt-1 grid grid-cols-2 gap-2 @lg:grid-cols-1" data-menu-row>
+          <MenuAction action="camera-smart" aria-pressed={smart} disabled={reduced}
+            tone={smart ? "primary" : "secondary"} onClick={() => requestCameraMode("smart")}>
+            {smart && <Check aria-hidden className="size-4 shrink-0" />} Smart Follow
+          </MenuAction>
+          <MenuAction action="camera-free" aria-pressed={!smart}
+            tone={!smart ? "primary" : "secondary"} onClick={() => requestCameraMode("free")}>
+            {!smart && <Check aria-hidden className="size-4 shrink-0" />} Free Camera
+          </MenuAction>
+        </div>
+        <p id="camera-help" className="mt-1.5 text-sm" aria-live="polite">
+          {hud.systemReducedMotion ? <><span>Your device already asks for reduced motion.</span> Free Camera stays on.</>
+            : reduced ? "Reduced motion keeps Free Camera on." : smart
+            ? "The view turns behind Pip on a steady run. Look around at any time."
+            : "You control the view. Reset to look over Pip’s shoulder."}
+        </p>
+      </fieldset>
       <SettingsSlider setting="volume" label="Volume" value={hud.prefs.volume} />
       <SettingsSlider setting="sensitivity" label="Camera sensitivity" value={hud.prefs.sensitivity} />
-      <MenuAction action="reduce-motion" className="w-full justify-between" role="switch" aria-checked={hud.prefs.reducedMotion}
+      <MenuAction action="reduce-motion" className="col-span-full w-full justify-between" role="switch" aria-checked={hud.prefs.reducedMotion}
         onClick={() => requestUpdatePrefs({ reducedMotion: !hud.prefs.reducedMotion })}>
         Reduced motion <span aria-hidden>{hud.prefs.reducedMotion ? "On" : "Off"}</span>
       </MenuAction>
-      {hud.systemReducedMotion && <p className="text-sm">Your device already asks for reduced motion.</p>}
-      {hud.prefsWarning && <p role="status" className="rounded-xl border border-keep-ink p-3 text-sm">
+      {hud.prefsWarning && <p role="status" className="col-span-full rounded-xl border border-keep-ink p-3 text-sm">
         {hud.prefsWarning} Changes apply for this session only.
       </p>}
     </div>

@@ -1,5 +1,6 @@
 import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } from "@/game/audio";
 import { CHASE_CAMERA } from "@/game/camera-lens";
+import { FOLLOW, RunCamera, type CameraMode, type CameraRules } from "@/game/camera-control";
 import { M2_CREST_MANIFEST } from "@/game/catalog";
 import {
   beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
@@ -186,10 +187,13 @@ export class Sim {
   checkpoint: CheckpointDef = { ...LEVELS.keep.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
   private checkpointTrail: CheckpointDef[] = [];
   camYaw = 0;
-  /** Movement basis. Stays put while a look-drag is changing camYaw. */
+  /** World-space basis latched at the beginning of a movement gesture. */
   moveYaw = 0;
   camPitch = CHASE_CAMERA.restPitch;
   camManual = 0;
+  private readonly runCamera = new RunCamera();
+  private selectedCamera: CameraMode;
+  readonly legacyCamera: boolean;
   snapCam = true;
   shake = 0;
   bannerT = 0;
@@ -227,7 +231,7 @@ export class Sim {
   get redsCrestPending() {
     return this.stars.some((crest) => crest.reds > 0 && !this.found.has(crest.id));
   }
-  private get reducedMotion() {
+  get reducedMotion() {
     return effectiveReducedMotion(this.prefs, this.systemReducedMotion);
   }
   private buffer = 0;
@@ -265,7 +269,9 @@ export class Sim {
     coins: 0,
   };
 
-  constructor(storage?: ConstructorParameters<typeof SaveRepository>[1]) {
+  constructor(storage?: ConstructorParameters<typeof SaveRepository>[1], camera: CameraRules = "smart") {
+    this.legacyCamera = camera === "legacy";
+    this.selectedCamera = camera === "smart" ? "smart" : "free";
     this.saves = new SaveRepository(M2_CREST_MANIFEST, storage);
     const loaded = this.saves.load();
     this.found = new Set(loaded.save.stars);
@@ -285,7 +291,20 @@ export class Sim {
     this.announcement = { id: (this.announcement?.id ?? 0) + 1, text };
   }
 
+  get cameraMode(): CameraMode {
+    return this.reducedMotion ? "free" : this.selectedCamera;
+  }
+
+  setCameraMode(mode: CameraMode) {
+    if (this.legacyCamera || this.reducedMotion || mode === this.selectedCamera) return false;
+    this.selectedCamera = mode;
+    this.runCamera.steady = 0;
+    this.pushHud(true);
+    return true;
+  }
+
   setSystemReducedMotion(reduced: boolean) {
+    if (this.systemReducedMotion !== reduced) this.runCamera.steady = 0;
     this.systemReducedMotion = reduced;
     if (this.reducedMotion) this.shake = 0;
     this.pushHud(true);
@@ -435,6 +454,8 @@ export class Sim {
       moveYaw: this.moveYaw,
       camPitch: this.camPitch,
       camManual: this.camManual,
+      // Pre-follow V2 recordings checksum the exact original object shape.
+      ...(this.legacyCamera ? {} : { cameraMode: this.cameraMode, steering: { ...this.runCamera } }),
       prefs: this.prefs,
       confirmToken: this.confirmToken,
       buffer: this.buffer,
@@ -542,6 +563,10 @@ export class Sim {
     this.camYaw = sp.yaw;
     this.moveYaw = sp.yaw;
     this.camPitch = CHASE_CAMERA.restPitch;
+    if (!this.legacyCamera) {
+      this.runCamera.release();
+      this.camManual = 0;
+    }
     this.snapCam = true;
     this.prevGrounded = false;
   }
@@ -571,6 +596,7 @@ export class Sim {
 
   pause() {
     if (this.mode !== "play" && this.mode !== "crest") return;
+    this.runCamera.release();
     this.mode = "pause";
     this.crestName = null;
     this.crestId = null;
@@ -701,9 +727,12 @@ export class Sim {
       }
     }
 
+    const viewAtStart = this.camYaw;
+    let manual = input.looking || a.camLeft || a.camRight;
     if (first) {
       const look = input.consumeLook();
       if (look.x !== 0 || look.y !== 0) {
+        manual = true;
         this.camYaw -= look.x * CHASE_CAMERA.mouseYawScale * this.prefs.sensitivity;
         this.camPitch = clamp(this.camPitch - look.y * CHASE_CAMERA.mousePitchScale * this.prefs.sensitivity,
           CHASE_CAMERA.minPitch, CHASE_CAMERA.maxPitch);
@@ -720,6 +749,7 @@ export class Sim {
     }
     const stick = input.stickLook;
     if (stick.x !== 0 || stick.y !== 0) {
+      manual = true;
       this.camYaw -= stick.x * CHASE_CAMERA.stickYawSpeed * dt * this.prefs.sensitivity;
       this.camPitch = clamp(this.camPitch - stick.y * CHASE_CAMERA.stickPitchSpeed * dt * this.prefs.sensitivity,
         CHASE_CAMERA.minPitch, CHASE_CAMERA.maxPitch);
@@ -727,13 +757,16 @@ export class Sim {
     }
     if (a.camResetPressed) {
       this.camYaw = p.yaw;
-      this.moveYaw = p.yaw;
       this.camPitch = CHASE_CAMERA.restPitch;
       this.camManual = 0;
+      this.runCamera.steady = 0;
     }
-    this.camManual = Math.max(0, this.camManual - dt);
-
-    if (!input.looking) this.moveYaw = this.camYaw;
+    if (this.legacyCamera) {
+      if (a.camResetPressed || !input.looking) this.moveYaw = this.camYaw;
+      this.camManual = Math.max(0, this.camManual - dt);
+    } else {
+      this.camManual = manual && !a.camResetPressed ? FOLLOW.manualSeconds : Math.max(0, this.camManual - dt);
+    }
 
     p.crouch = a.crouch;
     p.actionT += dt;
@@ -747,13 +780,19 @@ export class Sim {
       this.coyoteSupport = p.support;
     } else p.coyote = Math.max(0, p.coyote - dt);
 
-    const mag = Math.min(1, Math.hypot(a.moveX, a.moveY));
+    const length = Math.hypot(a.moveX, a.moveY);
+    const mag = Math.min(1, length);
+    const inv = length > 0 ? 1 / length : 0;
+    if (!this.legacyCamera) {
+      // Sliding uses normalized directional input even below the run threshold.
+      const threshold = p.action === "slide" ? MOVEMENT_RULES.directionDeadzone : MOVEMENT_RULES.runDeadzone;
+      this.runCamera.steer(this, viewAtStart, a.moveX * inv, a.moveY * inv, mag > threshold);
+    }
     let wx = 0;
     let wz = 0;
     if (mag > MOVEMENT_RULES.directionDeadzone) {
-      const inv = 1 / Math.hypot(a.moveX, a.moveY);
-      const lx = a.moveX * inv;
-      const ly = a.moveY * inv;
+      const lx = this.legacyCamera ? a.moveX * inv : this.runCamera.x;
+      const ly = this.legacyCamera ? a.moveY * inv : this.runCamera.y;
       const fx = -Math.sin(this.moveYaw);
       const fz = -Math.cos(this.moveYaw);
       const rx = Math.cos(this.moveYaw);
@@ -856,7 +895,12 @@ export class Sim {
     }
     this.prevGrounded = p.grounded;
 
-    if (this.camManual <= 0 && !input.looking) {
+    if (!this.legacyCamera) {
+      this.runCamera.follow(this,
+        this.cameraMode === "smart" && !manual && !a.camResetPressed && p.grounded &&
+        p.action === "run" && !this.solids[p.support]?.move && mag > MOVEMENT_RULES.steerDeadzone,
+        p.vel.x, p.vel.z, dt);
+    } else if (this.camManual <= 0 && !input.looking) {
       const steering = mag > MOVEMENT_RULES.steerDeadzone;
       const moving = Math.hypot(p.vel.x, p.vel.z) > CHASE_CAMERA.movingSpeedThreshold && p.grounded;
       if (moving && !steering) {
@@ -1371,6 +1415,7 @@ export class Sim {
         this.crestFoundBefore = this.found.size;
         this.found.add(s.id);
         this.mode = "crest";
+        this.runCamera.release();
         this.crestName = s.name;
         this.crestId = s.id;
         const priorWarning = this.saveWarning;
@@ -1500,6 +1545,7 @@ export class Sim {
       found,
       durableFound: [...this.durableFound],
       prefs: this.prefs,
+      cameraMode: this.cameraMode,
       prefsWarning: this.prefsWarning,
       pendingConfirm: this.pendingConfirm,
       practiceCue: this.practiceCue,
@@ -1542,6 +1588,7 @@ export class Sim {
       hud.saveWarning === next.saveWarning &&
       hud.durableFound.length === next.durableFound.length &&
       hud.prefs === next.prefs &&
+      hud.cameraMode === next.cameraMode &&
       hud.prefsWarning === next.prefsWarning &&
       hud.pendingConfirm === next.pendingConfirm &&
       hud.practiceCue === next.practiceCue &&

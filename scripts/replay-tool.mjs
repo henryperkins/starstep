@@ -19,16 +19,17 @@ Object.assign(globalThis, {
   },
 });
 const [command, ...args] = process.argv.slice(2);
-function provenance() {
+function provenance(initialCamera) {
+  const content = contentFingerprint(initialCamera === "legacy");
   try {
     return {
       revision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
       clean: !execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], { encoding: "utf8" }).trim(),
       node: process.version,
-      content: contentFingerprint(),
+      content, initialCamera,
     };
   } catch {
-    return { revision: null, clean: null, node: process.version, content: contentFingerprint() };
+    return { revision: null, clean: null, node: process.version, content, initialCamera };
   }
 }
 function input(path) {
@@ -53,14 +54,16 @@ try {
     else file = args[i];
   }
   const trace = command === "inspect" ? createRouteTrace() : null;
-  let result, format, recordedRevision = null;
+  let result, format, recordedRevision = null, initialCamera = "legacy";
   const windowRows = [];
   let windowTruncated = false;
   function observe(sim, tick, event, input) {
     trace?.observe(sim, tick);
     if (range && tick >= range.from && tick <= range.to) {
       if (windowRows.length >= 1000) { windowTruncated = true; return; }
-      windowRows.push({ tick, event, input, snapshot: sim.snapshot(), player: structuredClone(sim.player), camYaw: sim.camYaw, moveYaw: sim.moveYaw, camPitch: sim.camPitch, colliders: structuredClone(sim.colliders) });
+      windowRows.push({ tick, event, input, snapshot: sim.snapshot(), player: structuredClone(sim.player),
+        cameraMode: sim.legacyCamera ? "legacy" : sim.cameraMode,
+        camYaw: sim.camYaw, moveYaw: sim.moveYaw, camPitch: sim.camPitch, colliders: structuredClone(sim.colliders) });
     }
   }
   if (!file && command === "inspect") {
@@ -74,6 +77,7 @@ try {
   } else {
     const recording = input(file);
     recordedRevision = recording?.sourceRevision ?? null;
+    initialCamera = recording?.cameraMode ?? "legacy";
     format = "version-2 resolved-input recording";
     result = checkRecording(recording, trace ? (sim, tick, event) => observe(sim, tick, event, recording.events[event - 1]) : undefined);
     // Independently repeat the complete run; no shared browser or save state.
@@ -85,7 +89,7 @@ try {
     }
   }
   const rangeCovered = !range || (windowRows.some((row) => row.tick === range.from) && windowRows.some((row) => row.tick === range.to));
-  const verifiedProvenance = provenance();
+  const verifiedProvenance = provenance(initialCamera);
   const report = {
     format, provenance: verifiedProvenance, recordedRevision,
     revisionMatch: recordedRevision ? recordedRevision === verifiedProvenance.revision : null,

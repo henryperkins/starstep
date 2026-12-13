@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { Input, setTouchButton, setTouchMove, releaseTouch } from "@/game/input";
 import { Sim } from "@/game/sim";
 import { m2LegacyCampaign } from "@/game/m2-routes";
-import { applyRecordedCommand, captureTick, checkRecording, createRecorder, contentFingerprint, validateRecording, type Recording } from "@/game/replay-recording";
+import { applyRecordedCommand, captureTick, checkRecording, createRecorder, contentFingerprint, replayDigest, validateRecording, type Recording } from "@/game/replay-recording";
 import { createRouteTrace, createSessionDiagnostics } from "@/game/session-diagnostics";
 import { SAVE_KEY } from "@/game/save";
 import { DEFAULT_PREFS, PREFS_KEY, type PrefsV1 } from "@/game/prefs";
@@ -12,14 +13,14 @@ Object.assign(globalThis, {
   window: { addEventListener() {}, removeEventListener() {} },
   document: { addEventListener() {}, removeEventListener() {} },
 });
-function fixture(limit?: number, initialPrefs?: PrefsV1) {
+function fixture(limit?: number, initialPrefs?: PrefsV1, rules: "smart" | "free" | "legacy" = "smart") {
   const memory = new Map<string, string>();
   if (initialPrefs) memory.set(PREFS_KEY, JSON.stringify(initialPrefs));
   const storage = () => ({
     getItem: (key: string) => memory.get(key) ?? null,
     setItem: (key: string, raw: string) => { memory.set(key, raw); },
   });
-  const sim = new Sim(storage);
+  const sim = new Sim(storage, rules);
   const input = new Input();
   const recorder = createRecorder(sim, storage, null, limit);
   const step = (first = true) => {
@@ -144,7 +145,7 @@ test("external save changes prevent a recording from being accepted", () => {
 });
 
 test("v2 round-trip of existing legal eight-crest fixture preserves all acquisitions and final save", () => {
-  const f = fixture();
+  const f = fixture(undefined, undefined, "legacy");
   const trace = createRouteTrace();
   try {
     let tick = 0;
@@ -174,6 +175,60 @@ test("v2 round-trip of existing legal eight-crest fixture preserves all acquisit
     assert.equal(report.overlapEpisodes.length, 13);
     assert.equal(report.truncated, false);
   } finally { f.dispose(); }
+});
+
+test("historical drag, release, Q, pad orbit and reset match the pre-follow V2 capture byte for byte", () => {
+  // Digest captured on 1f81ef6 before the steering change. Rebuilding the
+  // input avoids storing 165 nearly identical JSON events in the repository.
+  const f = fixture(undefined, undefined, "legacy");
+  try {
+    f.sim.start();
+    f.recorder.command("start");
+    for (let n = 0; n < 165; n++) {
+      f.input.applyReplayKeys([...(n < 120 ? ["KeyD"] : []), ...(n >= 72 && n < 80 ? ["KeyQ"] : []), ...(n === 95 ? ["KeyR"] : [])]);
+      f.input.setLooking(n >= 47 && n < 55);
+      if (f.input.looking) f.input.addLook(32.625, -7);
+      f.input.beginFrame();
+      if (n >= 81 && n <= 87) f.input.stickLook = { x: -0.65, y: 0.27 };
+      f.step();
+    }
+    const recording = f.recorder.finish();
+    assert.equal(replayDigest(recording), "e2e104b8");
+    assert.equal(createHash("sha256").update(JSON.stringify(recording)).digest("hex"),
+      "2db8e9b96b49cc507cb91dc0c3a89860736d435d8f94233c928617a5add55e7a");
+    assert.equal("cameraMode" in recording, false);
+    assert.equal(checkRecording(recording).ok, true);
+    assert.equal(checkRecording({ ...recording, cameraMode: "free" }).ok, false);
+  } finally { f.dispose(); }
+});
+
+test("both live modes replay camera changes and reject ambiguous or mismatched camera rules", () => {
+  for (const mode of ["smart", "free"] as const) {
+    const f = fixture(undefined, undefined, mode);
+    try {
+      f.command("start");
+      for (let i = 0; i < 85; i++) {
+        f.input.applyReplayKeys(["KeyD"]);
+        f.input.beginFrame();
+        if (i === 60) f.input.addLook(-153, 36);
+        f.step();
+      }
+      f.command("pause");
+      f.command(mode === "smart" ? "camera-free" : "camera-smart");
+      f.command("resume");
+      f.input.beginFrame();
+      f.step();
+      const recording = f.recorder.finish();
+      assert.equal(recording.cameraMode, mode);
+      assert.notEqual(recording.content, contentFingerprint(true));
+      assert.equal(checkRecording(recording).ok, true);
+      assert.equal(checkRecording({ ...recording, cameraMode: "legacy" }).ok, false);
+      assert.equal(checkRecording({ ...recording, cameraMode: mode === "smart" ? "free" : "smart" }).ok, false);
+      const unmarked = structuredClone(recording);
+      delete unmarked.cameraMode;
+      assert.equal(checkRecording(unmarked).ok, false);
+    } finally { f.dispose(); }
+  }
 });
 
 test("session reports per-course raw p95/p99, discarded time, resource plateau samples and overflow", () => {

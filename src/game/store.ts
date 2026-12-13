@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { InputDevice } from "@/game/input";
+import type { CameraMode } from "@/game/camera-control";
 import type { CourseId } from "@/game/levels";
 import type { PendingConfirm } from "@/game/course-rules";
 import { DEFAULT_PREFS, type PrefsV1 } from "@/game/prefs";
@@ -19,6 +20,7 @@ export type Hud = {
   found: string[];
   durableFound: string[];
   prefs: PrefsV1;
+  cameraMode: CameraMode;
   prefsWarning: string | null;
   pendingConfirm: PendingConfirm | null;
   practiceCue: string | null;
@@ -56,6 +58,7 @@ export const useHud = create<Hud>(() => ({
   found: [],
   durableFound: [],
   prefs: { ...DEFAULT_PREFS },
+  cameraMode: "smart",
   prefsWarning: null,
   pendingConfirm: null,
   practiceCue: null,

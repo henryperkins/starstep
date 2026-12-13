@@ -88,6 +88,33 @@ async function storageCheck(page, context, origin, dir) {
   return { deniedWritePreserved: true, retryPersisted: true, reloaded: true, futureVersionPreserved: true };
 }
 
+// Project a landmark one unit north of the player. Its screen offset changes
+// when the rendered camera orbits, independently of Pip's own facing.
+async function sampleOrbit(page) {
+  return page.evaluate(() => {
+    const { x, y, z, tick } = window.__controlsTest.snapshot();
+    const point = window.__controlsTest.project([x, y, z - 1]);
+    return { x, z, tick, offset: point.x - innerWidth / 2 };
+  });
+}
+
+async function travel(page, seconds) {
+  const target = (await snapshot(page)).tick + seconds;
+  await page.waitForFunction((end) => window.__controlsTest.snapshot().tick >= end, target, { timeout });
+  return sampleOrbit(page);
+}
+
+function checkOrbit(start, followed, manual, reset) {
+  assert.ok(followed.offset > start.offset + 5, "camera did not start following the leftward run");
+  assert.ok(manual.offset < followed.offset - 5, "manual look did not override follow");
+  assert.ok(reset.offset > manual.offset + 5, "reset did not return behind Pip");
+  assert.ok(manual.x < followed.x && followed.x < start.x, "player stopped while looking");
+  for (const sample of [followed, manual, reset]) {
+    assert.ok(Math.abs(sample.z - start.z) < 1e-6, "camera redirected a held course");
+  }
+  return { start, followed, manual, reset };
+}
+
 async function touchCheck(page, context, origin, dir, orientation) {
   await start(page, origin, true);
   const client = await context.newCDPSession(page);
@@ -98,6 +125,7 @@ async function touchCheck(page, context, origin, dir, orientation) {
   const left = point(joystick, 1, -32);
   const right = point(jump, 2);
   const begin = await snapshot(page);
+  let orbit;
   try {
     await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point(joystick, 1)] });
     await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [left] });
@@ -110,6 +138,21 @@ async function touchCheck(page, context, origin, dir, orientation) {
     await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
     await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
     await page.waitForFunction(() => window.__controlsTest.getSpeed() < .1, undefined, { timeout });
+    const steady = await sampleOrbit(page);
+    const stick = { ...point(joystick, 1), x: joystick.x + joystick.width / 2 - 32 };
+    const { width, height } = page.viewportSize();
+    const look = { x: width * 0.34, y: height * 0.42, id: 2 };
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [stick] });
+    const followed = await travel(page, 0.5);
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [stick, look] });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove", touchPoints: [stick, { ...look, x: width * 0.85, y: look.y - 25 }],
+    });
+    const manual = await travel(page, 0.12);
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.getByRole("button", { name: "Cam", exact: true }).tap();
+    orbit = checkOrbit(steady, followed, manual, await travel(page, 0.07));
+    await screenshot(page, dir, "touch-orbit-" + orientation);
   } finally {
     await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] }).catch(() => {});
     await client.detach();
@@ -119,7 +162,7 @@ async function touchCheck(page, context, origin, dir, orientation) {
   await page.getByRole("button", { name: "Resume", exact: true }).tap();
   await mode(page, "play");
   const replay = await verifyRecordedBrowserSession(page, dir, "m1-touch-" + orientation, { device: "touch", explicitStart: true });
-  return { orientation, emulated: true, move: true, simultaneousJump: true, cancelNeutral: true, pauseResume: true, ...replay };
+  return { orientation, emulated: true, move: true, simultaneousJump: true, cancelNeutral: true, pauseResume: true, orbit, ...replay };
 }
 
 async function gamepadCheck(page, context, origin, dir) {
@@ -174,8 +217,21 @@ async function gamepadCheck(page, context, origin, dir) {
   await set({ pressed: [0] });
   await mode(page, "play");
   await set({});
+  await page.waitForFunction(() => window.__controlsTest.snapshot().grounded && window.__controlsTest.getSpeed() < .01,
+    undefined, { timeout });
+  const steady = await sampleOrbit(page);
+  await set({ axes: [-1, 0, 0, 0] });
+  const followed = await travel(page, 0.5);
+  await set({ axes: [-1, 0, 1, -0.22] });
+  const manual = await travel(page, 0.36);
+  await set({ axes: [-1, 0, 0, 0] });
+  const released = await travel(page, 0.12);
+  assert.ok(Math.abs(released.offset - manual.offset) < 5, "right stick release snapped the camera back");
+  await set({ axes: [-1, 0, 0, 0], pressed: [8] });
+  const orbit = checkOrbit(steady, followed, manual, await travel(page, 0.07));
+  await set({});
   const replay = await verifyRecordedBrowserSession(page, dir, "m1-controller", { device: "pad" });
-  return { emulated: true, title: true, movement: true, heldActivationSuppressed: true, menuNavigation: true, resume: true, ...replay };
+  return { emulated: true, title: true, movement: true, heldActivationSuppressed: true, menuNavigation: true, resume: true, orbit, ...replay };
 }
 
 async function contextLossCheck(page, _context, origin, dir) {

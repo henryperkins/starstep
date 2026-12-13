@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bindGame, requestStart, requestUiCapture, type GameApi } from "@/game/bridge";
+import { bindGame, requestCameraMode, requestStart, requestUiCapture, type GameApi } from "@/game/bridge";
 
 function stubGame() {
   const calls: string[] = [];
@@ -11,6 +11,7 @@ function stubGame() {
     continueFromCrest: record("continueFromCrest"), returnFromCrest: record("returnFromCrest"),
     confirmPending: record("confirmPending"), cancelConfirm: record("cancelConfirm"),
     updatePrefs: record("updatePrefs"), setUiCapture: (on) => { calls.push(`capture:${on}`); },
+    setCameraMode: (mode) => { calls.push(mode); },
   };
   return { api, calls };
 }
@@ -38,4 +39,15 @@ test("requestUiCapture forwards to the bound game", (t) => {
   assert.deepEqual(game.calls, ["capture:true", "capture:false"]);
   bindGame(null);
   assert.doesNotThrow(() => requestUiCapture(true));
+});
+
+test("camera selection reaches only the active game", (t) => {
+  t.after(() => bindGame(null));
+  const game = stubGame();
+  bindGame(null);
+  requestCameraMode("free");
+  bindGame(game.api);
+  requestCameraMode("smart");
+  requestCameraMode("free");
+  assert.deepEqual(game.calls, ["smart", "free"]);
 });

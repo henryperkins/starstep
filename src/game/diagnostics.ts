@@ -111,7 +111,8 @@ export function runReplay(replay: Replay, observe?: (snapshot: Snapshot, tick: n
     throw new Error(`unsupported replay manifest ${version}`);
   }
   writeStartSave(replay.startSave);
-  const sim = new Sim();
+  // Both versions of the authored keyboard routes predate steady steering.
+  const sim = new Sim(undefined, "legacy");
   const input = new Input();
   try {
     let tickNumber = 0;

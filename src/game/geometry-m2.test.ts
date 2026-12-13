@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { setTouchMove } from "@/game/input";
 import { LEVELS, type Solid } from "@/game/levels";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { TUNE } from "@/game/sim";
@@ -55,17 +56,26 @@ test("M00, MP00 and MP00B can be crossed in both directions without a fall", (t)
     { x: 15, z: 5.5, from: 15, to: 16, go: ["KeyW"], back: ["KeyS"], ticks: 26 },
     { x: 11, z: 6.6, from: 0, to: 16, go: ["KeyW", "KeyD"], back: ["KeyS", "KeyA"], ticks: 40 },
   ];
-  for (const { x, z, from, to, go, back, ticks } of crossings) {
+  for (const mode of ["smart", "free"] as const) for (const { x, z, from, to, go, back, ticks } of crossings) {
     const { sim, input, tick } = courseFixture("meadow", { x, y: TUNE.halfY, z });
+    sim.setCameraMode(mode);
     t.after(() => input.dispose());
     tick();
     assert.equal(sim.player.support, from);
     for (const [keys, target] of [[go, to], [back, from]] as const) {
+      // Keep the original cardinal key pairs in Free. After following the
+      // outward leg, aim the stick back along the bridge from the new view.
+      const stick = mode === "smart" && keys === back;
+      if (stick) {
+        const angle = Math.atan2(-Number(back.includes("KeyA")), -Number(back.includes("KeyS"))) + sim.camYaw;
+        setTouchMove(Math.sin(angle), Math.cos(angle));
+      }
       for (let i = 0; i < ticks + (keys === back ? 11 : 0); i++) {
-        tick(keys);
+        tick(stick ? [] : keys);
         assert.equal(sim.player.grounded, true);
         assert.ok(Math.abs(sim.player.pos.y - TUNE.halfY) < 0.01);
       }
+      setTouchMove(0, 0);
       assert.equal(sim.player.support, target);
     }
   }

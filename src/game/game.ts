@@ -67,9 +67,7 @@ export class Game {
     }
     this.world = world;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncMotion = () => this.sim.setSystemReducedMotion(motion.matches);
-    syncMotion();
-    motion.addEventListener("change", syncMotion);
+    this.sim.setSystemReducedMotion(motion.matches);
 
     const titleSubmittedAt = qaEnabled ? performance.now() : null;
     let playEnteredAt: number | null = null;
@@ -80,6 +78,11 @@ export class Game {
     const recorder = qaEnabled && query.get("record") === "1"
       ? createRecorder(this.sim, () => localStorage, sourceRevision)
       : null;
+    const syncMotion = () => {
+      recorder?.invalidate("system motion preference changed during recording");
+      this.sim.setSystemReducedMotion(motion.matches);
+    };
+    motion.addEventListener("change", syncMotion);
     let trace: ReturnType<typeof createSessionDiagnostics> | null = null;
     let traceStart = 0;
     let ticks = 0;
@@ -360,6 +363,10 @@ export class Game {
       updatePrefs: (patch) => {
         recorder?.invalidate("settings changed during recording; start a fresh recording to use them");
         this.sim.updatePrefs(patch);
+      },
+      setCameraMode: (mode) => {
+        if (this.sim.pendingConfirm || (this.sim.mode !== "title" && this.sim.mode !== "pause")) return;
+        if (this.sim.setCameraMode(mode)) recordCommand(mode === "smart" ? "camera-smart" : "camera-free");
       },
       setUiCapture: (on) => {
         if (this.sim.mode === "title") return;

@@ -3,6 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { mountCameraFixture } from "./alpha-camera-check.mjs";
+import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
+import { smartFollowCheck } from "./smart-follow-check.mjs";
 
 const evidence = new URL("../docs/preproduction/blueprints-v0.3/data/camera-sightline-evidence.json", import.meta.url);
 const sightlines = [
@@ -10,9 +12,9 @@ const sightlines = [
   "MR-V01", "MR-V02", "MR-V03", "MR-V04", "MR-V05", "MR-V06", "MR-V07",
 ];
 const sizes = [[640, 360], [390, 844]];
-const fails = ({ eyeInside, rectHits, heroHideOk }) => eyeInside || rectHits !== 0 || !heroHideOk;
-const compact = ({ eyeInside, rectHits, heroHideOk, dbg }) => ({
-  eyeInside, rectHits, heroHideOk, eyeDist: dbg.eyeDist, landingVisible: dbg.landingVisible, landingY: dbg.landingY,
+const fails = ({ eyeInside, rectHits, heroInView }) => eyeInside || rectHits !== 0 || !heroInView;
+const compact = ({ eyeInside, rectHits, heroInView, dbg }) => ({
+  eyeInside, rectHits, heroInView, eyeDist: dbg.eyeDist, landingVisible: dbg.landingVisible, landingY: dbg.landingY,
 });
 
 async function restorationLifecycle(page) {
@@ -118,6 +120,7 @@ export async function m2CameraCheck({ browser, origin, dir }) {
     }
     const deck = await pose(sizes[0], { course: "meadow", pos: { x: 15.3, y: 4.4, z: 6 }, grounded: false });
     const apron = await pose(sizes[1], { course: "meadow", pos: { x: 15.3, y: 3, z: 1.5 }, grounded: false });
+    await smartFollowCheck(page, dir);
     const report = {
       scenariosChecked: cases.length,
       uniqueSightlines: new Set(cases.map(({ id }) => id)).size,
@@ -245,7 +248,7 @@ async function captureHudLanding(page, dir, viewport, pose, issues) {
 
 async function touchPoint(locator, id) {
   const box = await locator.boundingBox();
-  assert.ok(box, "Timber Trail touch control needs a visible target");
+  assert.ok(box, "touch control needs a visible target");
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
 }
 
@@ -313,7 +316,96 @@ async function captureTimberTrail(page, dir, viewport, issues) {
   return { viewport, launchLesson, airborne, braked };
 }
 
+// Traverse the Lookout from a fresh start without a pose, camera input or
+// frame hold. Use actual touch contacts on the joystick and Jump button.
+async function lookoutTouch(browser, origin, dir, mode) {
+  const free = mode === "free";
+  const label = free ? "lookout-touch-free" : "lookout-touch";
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  const stages = [];
+  try {
+    await page.goto(origin + "/?diag=1&record=1", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "title");
+    await page.evaluate(() => window.__starstepQA.startTrace(true));
+    if (free) {
+      await page.getByRole("button", { name: "Settings", exact: true }).tap();
+      await page.getByRole("button", { name: "Free Camera", exact: true }).tap();
+      await page.getByRole("button", { name: "Back", exact: true }).tap();
+    }
+    await page.getByRole("button", { name: "Start", exact: true }).tap();
+    await page.waitForFunction(() => window.__controlsTest.snapshot().grounded);
+    const stick = await touchPoint(page.getByRole("group", { name: "Move joystick" }), 1);
+    const jump = await touchPoint(page.getByRole("button", { name: "Jump", exact: true }), 2);
+    const right = { ...stick, x: stick.x + 32 };
+    // Same world direction. Smart Follow has turned behind the first run.
+    const climb = free ? { ...stick, y: stick.y - 32 } : { ...stick, x: stick.x - 32 };
+    const client = await context.newCDPSession(page);
+    const touch = (...touchPoints) => client.send("Input.dispatchTouchEvent", {
+      type: touchPoints.length ? "touchStart" : "touchEnd", touchPoints,
+    });
+    async function landing(support, target) {
+      await page.waitForFunction((id) => {
+        const p = window.__controlsTest;
+        return p.snapshot().support === id && p.getSpeed() < 0.05;
+      }, support);
+      await page.waitForFunction((point) => window.__controlsTest.project(point).visible, target);
+      const sample = await page.evaluate(measureHud, target);
+      const file = `${label}-${stages.length + 1}.png`;
+      await page.screenshot({ path: join(dir, file) });
+      stages.push({ file, target, ...sample });
+      assert.ok(sample.touchControls && sample.point.visible, file);
+      assert.deepEqual(sample.covering, [], file);
+    }
+    try {
+      await touch(right);
+      await page.waitForFunction(() => window.__controlsTest.snapshot().x > 12.17);
+      await landing(0, free ? [12.95, 0.76, 16.5] : [14, 0.76, 17]);
+      await touch(right, jump);
+      await page.waitForFunction(() => window.__controlsTest.snapshot().x > 12.9);
+      await touch();
+      await landing(8, free ? [14.9, 1.51, 13.8] : [14, 1.51, 14.8]);
+      await touch(climb);
+      await page.waitForFunction(() => window.__controlsTest.snapshot().z < 15.63);
+      await touch(climb, jump);
+      await page.waitForFunction(() => window.__controlsTest.snapshot().z < 14.04);
+      await touch();
+      await landing(9, free ? [14.9, 2.26, 10.6] : [14, 2.26, 11.7]);
+      await touch(climb, jump);
+      await page.waitForFunction(() => window.__controlsTest.snapshot().z < 11.9);
+      await touch();
+      await page.waitForFunction(() => window.__controlsTest.snapshot().mode === "crest");
+    } finally {
+      await client.detach();
+    }
+    const state = await page.evaluate(() => window.__controlsTest.snapshot());
+    assert.deepEqual(state.durableFound, ["keep-lookout"]);
+    await page.getByRole("dialog", { name: "Lookout Lesson", exact: true }).waitFor();
+    await page.screenshot({ path: join(dir, label + "-crest.png"), animations: "disabled" });
+    const replay = await verifyRecordedBrowserSession(page, dir, label, { device: "touch", explicitStart: true });
+    const recording = JSON.parse(readFileSync(replay.recording, "utf8"));
+    assert.equal(recording.cameraMode, "smart");
+    const changes = recording.events.filter((event) => event.kind === "command" && event.command.startsWith("camera-"));
+    assert.deepEqual(changes.map((event) => event.command), free ? ["camera-free"] : []);
+    const ticks = recording.events.filter((event) => event.kind === "tick");
+    assert.ok(ticks.every(({ input }) => !input.looking && !input.actions.camReset && !input.actions.camLeft &&
+      !input.actions.camRight && !input.look.x && !input.look.y && !input.stickLook.x && !input.stickLook.y));
+    assert.deepEqual(errors, []);
+    writeFileSync(join(dir, label + ".json"), JSON.stringify({ mode, stages, state, replay, errors }, null, 2) + "\n");
+  } catch (error) {
+    const state = await page.evaluate(() => window.__controlsTest?.snapshot());
+    writeFileSync(join(dir, label + "-failure.json"), JSON.stringify({ mode, stages, state, errors, error: String(error) }, null, 2));
+    throw error;
+  } finally {
+    await context.close();
+  }
+}
+
 export async function m2CameraHudCheck({ browser, origin, dir }) {
+  for (const mode of ["smart", "free"]) await lookoutTouch(browser, origin, dir, mode);
   const { scenarios } = JSON.parse(readFileSync(evidence, "utf8"));
   const cases = [];
   const landings = [];

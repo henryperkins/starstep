@@ -27,6 +27,14 @@ The checker validates the recording and runs it twice in isolated memory-backed 
 
 Checksums round floating state at 1e-8 and detect divergence rather than certify authenticity; exact cross-platform math parity remains an evidence requirement. A content fingerprint is not a substitute for the source SHA. V2 is a versioned tool format, not a save migration or a contract for future physics changes. Old V1 fixtures remain intact.
 
+### Camera behavior in a recording
+
+Authored V1 routes and pre-follow V2 files without a `cameraMode` field keep the original steering and checksum rules. A file must match the appropriate gameplay fingerprint. Do not edit the tags, rewrite recorded snapshots or regenerate historical fixtures to force a pass.
+
+New V2 recordings include the effective starting mode (`smart` or `free`) and a fingerprint for held-direction steering. Older players reject these files. The new reader checks the initial mode, replays `camera-smart` and `camera-free` commands from the title or pause menu, and checks the steering state at every event. `provenance.initialCamera` identifies the starting rules. The bounded tick inspector reports the active mode on each row. A changed device motion preference or saved settings change invalidates an in-progress recording. Select those preferences before recording. Camera mode changes alone are reproducible.
+
+The camera choice is session-only. The save and preference schemas are unchanged. Rendering corrections and foreground fades never feed back into input playback. Check the rendered views separately.
+
 ## Collect M1 soak and frame evidence
 
 Open a clean dev page with `?diag=1&panel=1` (do not use `record=1` when benchmarking). Start metrics after warmup, or use:
@@ -60,7 +68,7 @@ npm run course:check -- meadow path/to/data/meadow-blueprint.json
 
 The overlay validator checks the v0.3 static collision schema, unchanged solid order and bounds, added dimensions, and positive-volume intersections. After the M2 solids ship, the original `existing`/`proposed` labels still refer to the M1 blueprint baseline; the validator also checks the installed suffix. It runs the original eight-crest replay against the runtime catalog and then with only the blueprint solids temporarily installed in process memory. It fails if acquisitions, ticks or the final snapshot change. It does not install new crests, mastery rules, checkpoint ranking, returns, props, enemies, or art. Intentional changes beyond append-only additions require a new reviewed schema/fixture.
 
-`npm run camera:m2` renders each of the 13 Skykeep and Meadow sightlines at both blueprint viewport sizes, checks the WP3 near plane and close-wall hide rule, and probes the practice wall lane and annex landing surfaces. Captures and the JSON report are written under `artifacts/game-qa/m2-camera-<sha>/`.
+`npm run camera:m2` renders the 13 Skykeep and Meadow sightlines at both blueprint sizes. It checks the near plane, Pip's visibility against a wall, the practice lane and annex landings. The [Smart Follow checks](smart-follow.md) include both camera modes across four courses, sampled silhouette measurements and a touch-only Lookout run. Captures and JSON reports default to `artifacts/game-qa/m2-camera-<sha>/`. Use `STARSTEP_QA_DIR` to choose a separate capture directory.
 
 The M1 browser touch and controller emulations also export and replay their effective control recordings; these remain emulated checks. Reports distinguish the recorded source revision from the checkout revision. The automated QA server supplies its exact candidate SHA.
 

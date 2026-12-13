@@ -1,4 +1,5 @@
 import type { PrefsPatch } from "@/game/prefs";
+import type { CameraMode } from "@/game/camera-control";
 import { useHud } from "@/game/store";
 
 export type GameApi = {
@@ -14,6 +15,7 @@ export type GameApi = {
   confirmPending: (token: number, choice?: "execute" | "retry-save") => void;
   cancelConfirm: () => void;
   updatePrefs: (patch: PrefsPatch) => void;
+  setCameraMode: (mode: CameraMode) => void;
   setUiCapture: (on: boolean) => void;
 };
 
@@ -75,6 +77,10 @@ export function requestCancelConfirm() {
 
 export function requestUpdatePrefs(patch: PrefsPatch) {
   api?.updatePrefs(patch);
+}
+
+export function requestCameraMode(mode: CameraMode) {
+  api?.setCameraMode(mode);
 }
 
 export function requestUiCapture(on: boolean) {

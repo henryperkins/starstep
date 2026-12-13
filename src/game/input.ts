@@ -374,6 +374,7 @@ export class Input {
 
     const padActive =
       Math.hypot(pad.x, pad.y) > 0.01 ||
+      Math.hypot(this.stickLook.x, this.stickLook.y) > 0.01 ||
       pad.jump ||
       pad.crouch ||
       pad.attack ||
@@ -514,8 +515,11 @@ export class LookDrag {
     if (e.pointerId !== this.id) return;
     const dx = e.clientX - this.x;
     const dy = e.clientY - this.y;
-    if (Math.hypot(dx, dy) > 3) this.moved = true;
-    if (this.moved) input.addLook(dx, dy);
+    // Until the click threshold is crossed, measure from pointer-down.
+    // A slow drag can consist entirely of one-pixel events.
+    if (!this.moved && Math.hypot(dx, dy) <= 3) return;
+    this.moved = true;
+    input.addLook(dx, dy);
     this.x = e.clientX;
     this.y = e.clientY;
   }

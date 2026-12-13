@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
+import { ChaseView } from "@/game/camera-visibility";
+import { CameraCover } from "@/game/camera-cover";
 import type { Mat, Prop } from "@/game/levels";
 import { TUNE, type Sim } from "@/game/sim";
 import {
-  cameraFrame,
-  clipView,
   landingSurface,
   nearRectFromCorners,
   visualSolidBoxes,
@@ -16,6 +16,10 @@ import {
 import { disposeOwned, type Disposable } from "@/game/resources";
 import { M2_CREST_MANIFEST, RESTORE_FACADE } from "@/game/catalog";
 import { projectRestoreSeals } from "@/game/course-rules";
+import { mountPip } from "./art/pip";
+import { addSkykeep } from "./art/skykeep";
+import { addTerrain } from "./art/terrain";
+import { addCourseMarks, coinPaint, compassCrest } from "./art/collectibles";
 
 const PAL: Record<Mat, { top: string; side: string }> = {
   grass: { top: "#6fbf4a", side: "#8d5a32" },
@@ -256,7 +260,6 @@ function starGeometry() {
 }
 
 type Mover = { index: number; top: THREE.Mesh; side: THREE.Mesh; baseTop: THREE.Vector3; baseSide: THREE.Vector3 };
-type Box = { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number };
 
 export type RenderCounts = {
   calls: number;
@@ -283,6 +286,7 @@ export type CameraDebugState = {
 
 export type WorldOptions = {
   random?: () => number;
+  art?: "stage7" | "graybox";
 };
 
 export class World {
@@ -295,6 +299,12 @@ export class World {
   private mats = new Map<string, THREE.MeshToonMaterial>();
   private levelRoot = new THREE.Group();
   private hero = new THREE.Group();
+  private readonly fallbackHero = new THREE.Group();
+  private readonly artEnabled: boolean;
+  private readonly pip?: ReturnType<typeof mountPip>;
+  private readonly skykeepFinishes = new Map<string, THREE.Material>();
+  private skykeep?: ReturnType<typeof addSkykeep>;
+  private courseMarks?: ReturnType<typeof addCourseMarks>;
   private parts: Record<string, THREE.Object3D> = {};
   private coins: THREE.InstancedMesh | null = null;
   private reds: THREE.InstancedMesh | null = null;
@@ -317,13 +327,15 @@ export class World {
   private squash = 0;
   private wasGrounded = false;
   private mobile: boolean;
-  private camBoxes: Box[] = [];
+  private readonly chase = new ChaseView();
+  private readonly cover = new CameraCover();
   private lastLook = new THREE.Vector3(0, 2.2, 2);
   private lastLandingY: number | null = null;
   private random: () => number;
 
   constructor(canvas: HTMLCanvasElement, options?: WorldOptions) {
     this.random = options?.random ?? Math.random;
+    this.artEnabled = (options?.art ?? new URLSearchParams(window.location.search).get("art")) !== "graybox";
     this.mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.mobile, alpha: false, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.35 : 1.7));
@@ -335,6 +347,13 @@ export class World {
 
     this.camera = new THREE.PerspectiveCamera(CAMERA_LENS.fov, 1, CAMERA_LENS.near, CAMERA_LENS.far);
     this.scene.add(this.levelRoot);
+    // The illustrated spring replaces the temporary basin asynchronously.
+    // Its paving and lawn use their own shaders and stay untouched.
+    this.levelRoot.addEventListener("childadded", ({ child }) => {
+      if (child.name === "skykeep-spring") {
+        this.cover.add(...child.children.filter(({ name }) => name.startsWith("Basin") || name.startsWith("spring-")));
+      }
+    });
 
     const hemi = new THREE.HemisphereLight(0xd7f0ff, 0x8d6a42, 1.15);
     this.scene.add(hemi);
@@ -383,6 +402,16 @@ export class World {
     this.scene.add(sky);
 
     this.buildHero();
+    this.hero.add(this.fallbackHero);
+    canvas.dataset.pipModel = "procedural";
+    if (this.artEnabled) {
+      const craft = new THREE.Group();
+      this.hero.add(craft);
+      this.pip = mountPip(craft, this.grad, () => {
+        this.fallbackHero.visible = false;
+        canvas.dataset.pipModel = "craft";
+      });
+    }
     this.scene.add(this.hero);
 
     const blobTex = document.createElement("canvas");
@@ -441,7 +470,7 @@ export class World {
   }
 
   private buildHero() {
-    const g = this.hero;
+    const g = this.fallbackHero;
     const fur = "#f6d2b4";
     const cream = "#fff4e8";
     const sweater = "#2a6d84";
@@ -580,7 +609,9 @@ export class World {
       buckets.set(key, list);
     };
 
+    const critter = this.artEnabled ? addTerrain(this.levelRoot, sim, this.grad) : null;
     sim.solids.forEach((s, index) => {
+      if (this.artEnabled && !s.move && (level.id === "keep" || level.id === "meadow")) return;
       const sx = s.max[0] - s.min[0];
       const sy = s.max[1] - s.min[1];
       const sz = s.max[2] - s.min[2];
@@ -598,6 +629,7 @@ export class World {
         side.position.set(cx, s.min[1] + bodyH / 2, cz);
         top.position.set(cx, s.max[1] - topH / 2, cz);
         this.levelRoot.add(side, top);
+        this.cover.add(side, top);
         this.movers.push({ index, top, side, baseTop: top.position.clone(), baseSide: side.position.clone() });
         return;
       }
@@ -617,10 +649,32 @@ export class World {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       this.levelRoot.add(mesh);
+      this.cover.add(mesh);
     }
 
-    for (const prop of level.props) this.addProp(prop);
-    if (level.id === "keep") this.addRestoration(sim);
+    for (const prop of level.props) {
+      if (this.artEnabled) {
+        if (prop.k === "tree" || prop.k === "bush") continue;
+        if (level.id === "keep" && ["arch", "fountain", "tower"].includes(prop.k)) continue;
+      }
+      this.addProp(prop);
+    }
+    if (level.id === "keep") {
+      if (this.artEnabled) this.skykeep = addSkykeep(this.levelRoot, sim, this.grad, this.skykeepFinishes, this.renderer.domElement);
+      else this.addRestoration(sim);
+      this.levelRoot.getObjectByName("crest-restoration")?.traverse((part) => this.cover.add(part));
+      this.levelRoot.getObjectByName("basin-fallback")?.traverse((part) => this.cover.add(part));
+    }
+    if (this.artEnabled) {
+      // A fast orbit can put a stair lip in front of Pip before the boom
+      // clears it. Include the illustrated terrain as well as the box meshes.
+      this.cover.add(...this.levelRoot.children.filter(({ name }) =>
+        name.startsWith("orchard-") || name === "skykeep-arches" || name.startsWith("gate-") ||
+        name === "garden-ivy" || name === "garden-inlay" || name === "garden-coping" ||
+        name.startsWith("fountain-") || (name.startsWith("terrain-") && name !== "terrain-courtyard"),
+      ));
+    }
+    if (this.artEnabled) this.courseMarks = addCourseMarks(this.levelRoot, sim, this.grad);
     if (level.returnPortal) {
       const portal = new THREE.Group();
       portal.name = "return-portal";
@@ -639,11 +693,16 @@ export class World {
     const coinGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.07, 12);
     this.coins = this.coinsMesh(sim.coins.length, coinGeo, "#f0b429", "#c98410");
     this.reds = this.coinsMesh(sim.coins.length, coinGeo, "#e23d3d", "#ff8a6a");
+    if (this.artEnabled) {
+      this.coins.material = coinPaint(this.grad);
+      this.coins.geometry.rotateY(Math.PI / 2);
+    }
     this.levelRoot.add(this.coins, this.reds);
     coinGeo.dispose();
 
-    const starGeo = starGeometry();
-    const starMat = this.toon("#ffd15c", "#f0b429");
+    const crest = this.artEnabled ? compassCrest(this.grad) : null;
+    const starGeo = crest?.geometry ?? starGeometry();
+    const starMat = crest?.material ?? this.toon("#ffd15c", "#f0b429");
     sim.stars.forEach((s) => {
       const mesh = new THREE.Mesh(starGeo, starMat);
       mesh.castShadow = true;
@@ -659,6 +718,15 @@ export class World {
 
     for (const e of sim.enemies) {
       const root = new THREE.Group();
+      if (critter) {
+        const body = critter.clone();
+        body.castShadow = body.receiveShadow = true;
+        root.add(body);
+        root.position.set(e.x, e.y, e.z);
+        this.levelRoot.add(root);
+        this.enemyRoots.push(root);
+        continue;
+      }
       const body = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), this.toon("#6f8f3c"));
       body.castShadow = true;
       body.scale.set(1, 0.86, 1);
@@ -724,6 +792,7 @@ export class World {
       const tip = new THREE.Mesh(new THREE.ConeGeometry(0.36 * s, 0.5 * s, 7), this.toon("#3f9a45"));
       tip.position.set(prop.x, prop.y + 1.52 * s, prop.z);
       this.levelRoot.add(trunk, low, mid, tip);
+      this.cover.add(trunk, low, mid, tip);
     } else if (prop.k === "bush") {
       const s = prop.s ?? 1;
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.38 * s, 8, 6), this.toon("#3c8f42"));
@@ -731,6 +800,7 @@ export class World {
       b.scale.y = 0.7;
       b.castShadow = true;
       this.levelRoot.add(b);
+      this.cover.add(b);
     } else if (prop.k === "rock") {
       const s = prop.s ?? 0.5;
       const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), this.toon("#b7ad9c"));
@@ -750,6 +820,7 @@ export class World {
       const sign = this.sign(prop.label, prop.tint);
       sign.position.set(prop.x, prop.y + 3.05, prop.z);
       this.levelRoot.add(postL, postR, lintel, banner, sign);
+      this.cover.add(postL, postR, lintel, banner, sign);
     } else if (prop.k === "fountain") {
       const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.7, 0.28, 16), this.toon("#d9d2c3"));
       rim.position.set(prop.x, prop.y + 0.05, prop.z);
@@ -787,11 +858,13 @@ export class World {
       pole.add(flag);
       this.levelRoot.add(stone, cap, pole);
     } else if (prop.k === "post") {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.9, 6), this.toon("#8d5a30"));
-      p.position.set(prop.x, prop.y + 0.45, prop.z);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.55), this.toon("#e0a15a"));
-      cap.position.set(prop.x, prop.y + 0.92, prop.z);
+      const scale = this.artEnabled && prop.x === 0 && prop.z === 16.2 ? 0.58 / 0.96 : 1;
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.9 * scale, 6), this.toon("#8d5a30"));
+      p.position.set(prop.x, prop.y + 0.45 * scale, prop.z);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08 * scale, 0.55), this.toon("#e0a15a"));
+      cap.position.set(prop.x, prop.y + 0.92 * scale, prop.z);
       this.levelRoot.add(p, cap);
+      this.cover.add(p, cap);
     } else if (prop.k === "wisp") {
       const s = prop.s ?? 1;
       const puff = this.toon("#fffdf8");
@@ -910,7 +983,7 @@ export class World {
     this.squash = Math.max(0, this.squash - dt * 7);
 
     let bob = 0;
-    if (p.grounded && moving > 0.4) bob = Math.abs(Math.sin(p.runPhase)) * 0.05;
+    if (this.fallbackHero.visible && p.grounded && moving > 0.4) bob = Math.abs(Math.sin(p.runPhase)) * 0.05;
     const sq = this.squash;
     let sy = 1;
     if (p.action === "pound" && !p.grounded) {
@@ -921,7 +994,7 @@ export class World {
       this.hero.scale.set(1 + sq * 0.28, sy, 1 + sq * 0.28);
     } else this.hero.scale.set(1, 1, 1);
     this.hero.position.set(p.pos.x, p.pos.y + bob - TUNE.halfY * (1 - sy), p.pos.z);
-    this.hero.rotation.set(0, p.yaw + Math.PI, 0);
+    this.hero.rotation.set(0, p.yaw + Math.PI, 0, this.fallbackHero.visible ? "XYZ" : "YXZ");
     if (p.action === "dive" || p.action === "long" || p.action === "slide") this.hero.rotation.x = 1.15;
     else if (p.action === "back") this.hero.rotation.x = -p.actionT * 9;
     else if (p.action === "triple") this.hero.rotation.y += p.actionT * 12;
@@ -945,10 +1018,16 @@ export class World {
     const blink = Math.sin(sim.time * 0.65) > 0.97;
     this.parts.eyeL.scale.y = blink ? 0.15 : 1.12;
     this.parts.eyeR.scale.y = blink ? 0.15 : 1.12;
+    this.pip?.sync(sim, dt);
 
     const blobMat = this.blob.material as THREE.MeshBasicMaterial;
     if (sim.mode === "title") {
       this.blob.visible = false;
+      if (this.artEnabled) {
+        // Title staging is entirely outside the simulation and chase camera.
+        this.hero.position.set(8.85, TUNE.halfY, 20.3);
+        this.hero.rotation.set(0, -0.24, 0);
+      }
       this.lastLandingY = null;
     } else if (p.grounded) {
       const groundY = p.pos.y - TUNE.halfY;
@@ -980,6 +1059,8 @@ export class World {
     this.poseCoins(this.coins, sim, false);
     this.poseCoins(this.reds, sim, true);
     this.syncRestoration(sim);
+    this.skykeep?.sync(sim, dt);
+    this.courseMarks?.(sim.checkpointRank);
     if (this.returnPortal && sim.level.returnPortal) {
       this.returnPortal.visible = sim.found.has(sim.level.returnPortal.requiredCrest);
     }
@@ -999,6 +1080,12 @@ export class World {
       if (!root) return;
       root.position.set(e.x, e.y, e.z);
       root.visible = e.deadT < 0.8;
+      const weights = (root.children[0] as THREE.Mesh).morphTargetInfluences;
+      if (weights) {
+        const step = e.alive ? Math.sin(sim.time * 7 + i) : 0;
+        weights[0] = Math.max(0, -step);
+        weights[1] = Math.max(0, step);
+      }
       const k = e.alive ? 1 : Math.max(0.01, 1 - e.deadT * 2);
       root.scale.set(k, e.alive ? 1 : k * 0.4, k);
       if (e.alive) root.rotation.y = Math.sin(sim.time * e.speed) * 0.4;
@@ -1042,13 +1129,15 @@ export class World {
     }
 
     this.frameCamera(sim, dt);
-    const blinkHidden = p.invuln > 0 && Math.sin(sim.time * 28) > 0;
-    const tooClose = sim.mode !== "title" && this.camera.position.distanceTo(this.lastLook) < 0.55;
-    this.hero.visible = !blinkHidden && !tooClose;
+    // A hit still has a cue on the fallback model. Never blink Pip out of
+    // play, including during loading, camera compression or invulnerability.
+    this.fallbackHero.scale.setScalar(p.invuln > 0 && !sim.reducedMotion ? 1 + 0.035 * Math.sin(sim.time * 20) : 1);
+    this.hero.visible = !(sim.mode === "title" && this.pip?.pending);
     const sun = this.scene.getObjectByName("sun") as THREE.DirectionalLight | undefined;
     if (sun) {
-      sun.position.set(p.pos.x + 16, 26, p.pos.z + 10);
-      sun.target.position.set(p.pos.x, 0, p.pos.z);
+      const focus = sim.mode === "title" && this.artEnabled ? this.hero.position : p.pos;
+      sun.position.set(focus.x + 16, 26, focus.z + 10);
+      sun.target.position.set(focus.x, 0, focus.z);
       sun.target.updateMatrixWorld();
     }
   }
@@ -1064,7 +1153,7 @@ export class World {
       } else {
         this.dummy.position.set(c.x, c.y + Math.sin(sim.time * 3 + i) * 0.1, c.z);
         this.dummy.scale.set(1, 1, 1);
-        this.dummy.rotation.set(Math.PI / 2, sim.time * 2.4 + i, 0);
+        this.dummy.rotation.set(Math.PI / 2, sim.time * 2.4 + i, 0, this.artEnabled && !red ? "YXZ" : "XYZ");
       }
       this.dummy.updateMatrix();
       mesh.setMatrixAt(i, this.dummy.matrix);
@@ -1110,7 +1199,7 @@ export class World {
 
   private cameraFrustum(): CameraFrustum {
     return {
-      fovDeg: this.camera.fov,
+      fovDeg: CAMERA_LENS.fov,
       aspect: this.camera.aspect,
       near: this.camera.near,
       pad: CHASE_CAMERA.nearPlanePad,
@@ -1118,8 +1207,27 @@ export class World {
   }
 
   private frameCamera(sim: Sim, dt: number) {
-    this.camBoxes = visualSolidBoxes(sim.solids);
-    const p = sim.player;
+    if (sim.mode === "title" && this.camera.fov !== CAMERA_LENS.fov) {
+      this.camera.fov = CAMERA_LENS.fov;
+      this.camera.updateProjectionMatrix();
+    }
+    if (sim.mode === "title" && this.artEnabled) {
+      const w = this.renderer.domElement.clientWidth || 1;
+      const h = this.renderer.domElement.clientHeight || 1;
+      const narrow = w < 1024 && w <= h;
+      const distance = narrow ? Math.max(3.3, 1.34 / this.camera.aspect) : 2.5;
+      this.lastLook.copy(this.hero.position);
+      this.camera.position.set(this.lastLook.x + distance * Math.sin(0.14), 0.83, this.lastLook.z + distance * Math.cos(0.14));
+      this.camera.lookAt(this.lastLook);
+      const x = narrow ? 0 : -Math.min(w * 0.25, 294);
+      const y = narrow ? h * (h < 650 ? 0.26 : 0.21) : 0;
+      const view = this.camera.view;
+      if (!view?.enabled || view.fullWidth !== w || view.fullHeight !== h || view.offsetX !== x || view.offsetY !== y) {
+        this.camera.setViewOffset(w, h, x, y, w, h);
+      }
+      return;
+    }
+    if (this.camera.view?.enabled) this.camera.clearViewOffset();
     if (sim.mode === "title") {
       const ang = sim.time * 0.15;
       const desired = new THREE.Vector3(Math.sin(ang) * 16, 7.2, Math.cos(ang) * 14 + 2);
@@ -1129,35 +1237,19 @@ export class World {
       this.camera.lookAt(this.lastLook);
       return;
     }
-    const look = new THREE.Vector3(p.pos.x, p.pos.y + CHASE_CAMERA.targetOffsetY, p.pos.z);
-    this.lastLook.copy(look);
-    const fx = -Math.sin(sim.camYaw);
-    const fz = -Math.cos(sim.camYaw);
-    const dist = CHASE_CAMERA.distance;
-    const horiz = dist * Math.cos(sim.camPitch);
-    const vert = dist * Math.sin(sim.camPitch);
-    const desired = new THREE.Vector3(look.x - fx * horiz, look.y + vert, look.z - fz * horiz);
-    const frustum = this.cameraFrustum();
-    const clipped = this.clipCamera(look, desired, frustum);
-    const blocked = clipped.distanceToSquared(desired) > CHASE_CAMERA.clipSnapDistanceSquared;
-    if (sim.snapCam || blocked) {
-      this.camPos.copy(clipped);
-      sim.snapCam = false;
-    } else {
-      this.camPos.lerp(clipped, 1 - Math.exp(-CHASE_CAMERA.followResponse * dt));
-    }
     const offset = sim.shake > 0.01
       ? { x: (this.random() - 0.5) * sim.shake, y: (this.random() - 0.5) * sim.shake, z: 0 }
       : { x: 0, y: 0, z: 0 };
-    const frame = cameraFrame(look, this.camPos, offset, this.camBoxes, frustum);
+    const frame = this.chase.frame(sim, visualSolidBoxes(sim.solids), this.cameraFrustum(), offset, dt);
+    sim.snapCam = false;
+    if (this.camera.fov !== frame.lens.fovDeg) {
+      this.camera.fov = frame.lens.fovDeg;
+      this.camera.updateProjectionMatrix();
+    }
+    this.lastLook.copy(frame.look);
     this.camPos.set(frame.base.x, frame.base.y, frame.base.z);
     this.camera.position.set(frame.shown.x, frame.shown.y, frame.shown.z);
-    this.camera.lookAt(look);
-  }
-
-  private clipCamera(from: THREE.Vector3, to: THREE.Vector3, frustum: CameraFrustum) {
-    const p = clipView(from, to, this.camBoxes, frustum);
-    return new THREE.Vector3(p.x, p.y, p.z);
+    this.camera.lookAt(this.lastLook);
   }
 
   landingAnchor() {
@@ -1200,8 +1292,12 @@ export class World {
   }
 
   render(sim: Sim) {
-    this.camBoxes = visualSolidBoxes(sim.solids);
-    this.renderer.render(this.scene, this.camera);
+    try {
+      this.cover.update(this.camera, sim.mode === "title" ? null : sim.player.pos);
+      this.renderer.render(this.scene, this.camera);
+    } finally {
+      this.cover.restore();
+    }
   }
 
   /** Last submitted frame. Three resets these counters on the next render. */
@@ -1215,8 +1311,17 @@ export class World {
     };
   }
 
-  private disposeTree(root: THREE.Object3D) {
+  private sharedResources() {
     const retained = new Set<Disposable>([this.grad, ...this.mats.values(), ...this.paintCache.values()]);
+    for (const mat of this.skykeepFinishes.values()) {
+      retained.add(mat);
+      if ("map" in mat && mat.map instanceof THREE.Texture) retained.add(mat.map);
+    }
+    return retained;
+  }
+
+  private disposeTree(root: THREE.Object3D) {
+    const retained = this.sharedResources();
     const resources: Disposable[] = [];
     root.traverse((object) => {
       if (object instanceof THREE.InstancedMesh) resources.push(object);
@@ -1227,13 +1332,15 @@ export class World {
       for (const material of materials) {
         if (retained.has(material)) continue;
         resources.push(material);
-        if (material instanceof THREE.MeshBasicMaterial && material.map) resources.push(material.map);
+        if ("map" in material && material.map instanceof THREE.Texture) resources.push(material.map);
       }
     });
     disposeOwned(resources, retained);
   }
 
   private disposeLevel() {
+    this.cover.clear();
+    this.skykeep?.dispose();
     this.disposeTree(this.levelRoot);
     this.lavaMat = null;
     this.levelRoot.clear();
@@ -1242,6 +1349,8 @@ export class World {
     this.starRings = [];
     this.returnPortal = null;
     this.restoration = null;
+    this.skykeep = undefined;
+    this.courseMarks = undefined;
     this.enemyRoots = [];
     this.coins = null;
     this.reds = null;
@@ -1250,15 +1359,20 @@ export class World {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.pip?.dispose();
     this.disposeLevel();
     this.disposeTree(this.scene);
-    disposeOwned([this.grad, ...this.mats.values(), ...this.paintCache.values()]);
+    disposeOwned(this.sharedResources());
+    this.skykeepFinishes.clear();
     this.mats.clear();
     this.paintCache.clear();
     this.hero.clear();
     this.parts = {};
     this.particles = [];
     this.scene.clear();
+    // React can immediately mount a new renderer on the same canvas. Restore
+    // pixel-store defaults before Three initializes its 3D placeholder textures.
+    this.renderer.resetState();
     this.renderer.dispose();
   }
 }

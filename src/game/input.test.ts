@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BINDINGS, Input, setTouchButton, releaseTouch } from "@/game/input";
+import { BINDINGS, Input, LookDrag, setTouchButton, releaseTouch } from "@/game/input";
 
 type Listener = (event: { code: string; target: null; repeat: boolean; preventDefault(): void }) => void;
 const listeners = new Map<string, Set<Listener>>();
@@ -30,6 +30,20 @@ function withInput(fn: (input: Input) => void) {
     releaseTouch();
   }
 }
+test("slow mouse and touch drags keep the initial motion and never fire a click attack", () => withInput((input) => {
+  const drag = new LookDrag();
+  for (const pointerType of ["mouse", "touch"]) {
+    assert.ok(drag.down({ pointerId: 3, pointerType, button: 0, clientX: 0, clientY: 1 }, input));
+    assert.equal(drag.down({ pointerId: 4, pointerType, button: 0, clientX: 2, clientY: 4 }, input), false);
+    for (let x = 1; x <= 20; x++) drag.move({ pointerId: 3, clientX: x, clientY: 1 }, input);
+    drag.up({ pointerId: 3 }, input, "up");
+    input.beginFrame();
+    assert.deepEqual(input.consumeLook(), { x: 20, y: 0 });
+    assert.equal(input.sample().attackPressed, false);
+    input.clearEdges();
+  }
+}));
+
 test("every keyboard alias produces a hold and a fresh edge", () => withInput((input) => {
   for (const action of Object.keys(BINDINGS) as (keyof typeof BINDINGS)[]) {
     for (const code of BINDINGS[action].keys) {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { overlapping, undersized, unionArea } from "./ui-geometry.mjs";
+import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
 
 const SAVE = "starstep-save-v1";
 const PREFS = "starstep-prefs-v1";
@@ -352,6 +353,67 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await dialog(page, "Paused").waitFor();
     assert.equal(await active(page), "Controls");
   }, { viewport: { width: 640, height: 360 } });
+  await run("session-camera-modes", async (page) => {
+    await installPad(page);
+    await visit(page);
+    const smart = button(page, "Smart Follow"), free = button(page, "Free Camera");
+    await button(page, "Settings").click();
+    if (mode === "dev") await page.evaluate(() => window.__starstepQA.startTrace(true));
+    assert.equal(await smart.getAttribute("aria-pressed"), "true");
+    await frames(page);
+    await tapPad(page, 13);
+    assert.equal(await active(page), "Smart Follow");
+    await tapPad(page, 15);
+    assert.equal(await active(page), "Free Camera");
+    await tapPad(page, 0);
+    assert.equal(await free.getAttribute("aria-pressed"), "true");
+    await tapPad(page, 1);
+    await enter(page);
+    await button(page, "Pause").click();
+    await button(page, "Settings").click();
+    assert.equal(await free.getAttribute("aria-pressed"), "true");
+    await free.press("ArrowLeft");
+    assert.equal(await active(page), "Smart Follow");
+    await page.keyboard.press("Enter");
+    assert.equal(await smart.getAttribute("aria-pressed"), "true");
+    await button(page, "Back").click();
+    await button(page, "Resume").click();
+    await waitMode(page, "play");
+    await frames(page);
+    assert.equal(await read(page, PREFS), null);
+    assert.equal(await read(page, SAVE), null);
+    if (mode === "dev") {
+      const replay = await verifyRecordedBrowserSession(page, dir, "camera-modes", { explicitStart: true });
+      return replay;
+    }
+  });
+  await run("camera-reduced-motion", async (page) => {
+    await visit(page);
+    const smart = button(page, "Smart Follow"), free = button(page, "Free Camera");
+    await button(page, "Settings").tap();
+    await free.tap();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await button(page, "Settings").tap();
+    assert.equal(await smart.getAttribute("aria-pressed"), "true", "a new session starts in Smart Follow");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.getByText("Your device already asks for reduced motion.").waitFor();
+    assert.equal(await free.getAttribute("aria-pressed"), "true");
+    assert.equal(await smart.isDisabled(), true);
+    await image(page, "camera-reduced");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByText("Your device already asks for reduced motion.").waitFor({ state: "hidden" });
+    assert.equal(await smart.getAttribute("aria-pressed"), "true");
+    const reduce = page.getByRole("switch", { name: /Reduced motion/ });
+    await reduce.tap();
+    assert.equal(await free.getAttribute("aria-pressed"), "true");
+    assert.equal(await smart.isDisabled(), true);
+    const prefs = JSON.parse(await read(page, PREFS));
+    assert.equal(prefs.reducedMotion, true);
+    assert.deepEqual(Object.keys(prefs).sort(), ["reducedMotion", "sensitivity", "v", "volume"]);
+    await reduce.tap();
+    assert.equal(await smart.getAttribute("aria-pressed"), "true");
+    await image(page, "camera-smart");
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await run("prefs-commit", async (page) => {
     await denyStorage(page);
     await visit(page);
@@ -648,6 +710,15 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       await measure("pause", '[role="dialog"] button');
       for (const panel of ["Course Journal", "Settings", "Controls"]) {
         await button(page, panel).click();
+        if (panel === "Settings") {
+          const clipped = await page.locator('[role="dialog"] button, [role="dialog"] input').evaluateAll((items) =>
+            items.filter((item) => {
+              const { left, top, right, bottom } = item.getBoundingClientRect();
+              return left < 0 || right > innerWidth || top < 0 || bottom > innerHeight ||
+                !item.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+            }).map((item) => item.dataset.pauseAction));
+          assert.deepEqual(clipped, [], size + ": settings must fit before scrolling");
+        }
         await measure(panel.toLowerCase().replaceAll(" ", "-"), '[role="dialog"] button, [role="dialog"] input');
         await button(page, "Back").click();
       }

@@ -12,6 +12,20 @@ Crest cards pause play until you continue or return. Meadow Rise's summit portal
 
 Hiding the game suspends sound and drops queued cues. Returning to the tab leaves play and sound paused until you deliberately resume play.
 
+## Camera
+
+**Smart Follow** eases behind Pip on a steady run. Keep holding the same direction to run straight while you look around. Release and steer again, or turn the stick deliberately, to use the new view. Drag, use Q/E or move the right stick to orbit. R, Cam or the controller’s View button puts the camera behind Pip.
+
+Choose **Free Camera** in Settings from the title or pause menu to turn off automatic rotation. The choice lasts until reload. Reduced motion on the device or in the game selects Free Camera while it is active. Both modes protect the view of Pip near walls and trees.
+
+To compare them, run right from the Skykeep fountain and jump onto the Lookout steps. In Smart Follow, the next jump is to the left of the turned view. In Free Camera with the starting view, it is straight ahead. See [Smart Follow verification](docs/verification/smart-follow.md) for the routes and remaining device checks.
+
+## Local playtesting
+
+With Node 22 and dependencies installed, run `npm run dev` from the working checkout. Play the section you changed, adjust it and try it again. Use a disposable browser profile for experiments that might change player progress.
+
+Local experiments can use uncommitted work and differ from the [signed baseline](docs/verification/m2-graybox-freeze.md#reopening-rule). Run focused checks where they help. A clean checkout, full campaigns, device reviews and milestone sign-off belong to candidate verification. You can keep iterating while those checks are outstanding.
+
 ## Local alpha verification (no hosted CI)
 
 Use a separate clean Git checkout of the candidate commit. Run `npm run verify:alpha` with Node 22 and npm. The command installs locked dependencies, runs typecheck, lint, the full test suite, the game/library gate, an isolated build, and desktop/portrait/landscape interaction smoke in development and production preview. It writes logs, screenshots, exit codes and commit provenance to `artifacts/game-qa/<sha>-<timestamp>/`. Install Chromium OS dependencies separately if required. A nonzero exit is a failed or blocked gate. Do not run in a checkout containing live .env files; the runner does not deploy or migrate a production database.
@@ -26,6 +40,6 @@ Run `npm run verify:m1` in the same isolated, clean checkout to include the full
 
 See [Replay and session diagnostics](docs/verification/replay-diagnostics.md) for opt-in live capture, offline verification, route inspection and hardware soak measurements.
 
-Run `npm run test:game` for the input-only 11-crest M2 campaign and the original eight-crest replay. `npm run camera:m2` adds the Skykeep and Meadow rendered sightline, landing and crest dialog checks. Use the [M2 rollback procedure](docs/verification/m2-rollback-procedure.md) before testing any pre-M2 build with local saves.
+Run `npm run test:game` for both camera modes, the input-only 11-crest campaigns and the original replay routes. `npm run camera:m2` checks the four courses in the renderer, measures Pip’s silhouette, compares both touch-only Lookout climbs and checks the HUD. `npm run ui:m2` covers camera selection and reduced motion in development and in the local production build. Use the [M2 rollback procedure](docs/verification/m2-rollback-procedure.md) before testing any pre-M2 build with local saves.
 
 See the [M2 readiness record](docs/verification/m2-candidate-readiness.md), [proposed Stage 6 interface spec](docs/superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md), and [Meadow Rise gameplay-scale concept](docs/preproduction/meadow-rise-keyframe.svg). These are review materials, not milestone approval.

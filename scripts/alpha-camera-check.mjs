@@ -22,13 +22,14 @@ export async function mountCameraFixture(page, origin) {
 
   // Mount deterministic World + Sim fixture inside the page.
   await page.evaluate(async () => {
-    const [{ World }, { Sim, TUNE }, { Input }, { emberRoute }, { runReplay }, viewClip] = await Promise.all([
+    const [{ World }, { Sim, TUNE }, { Input }, { emberRoute }, { runReplay }, viewClip, { pipInView }] = await Promise.all([
       import("/src/game/render.ts"),
       import("/src/game/sim.ts"),
       import("/src/game/input.ts"),
       import("/src/game/ember-route.ts"),
       import("/src/game/diagnostics.ts"),
       import("/src/game/view-clip.ts"),
+      import("/src/game/camera-visibility.ts"),
     ]);
 
     function mulberry32(seed) {
@@ -74,7 +75,8 @@ export async function mountCameraFixture(page, origin) {
       const lookInFrustum =
         dbg.eyeDist < dbg.near + 0.02 ||
         (ndc.x >= -1 && ndc.x <= 1 && ndc.y >= -1 && ndc.y <= 1 && ndc.z > -1 && ndc.z < 1);
-      const heroHideOk = sim.mode === "title" || dbg.eyeDist >= 0.55 || dbg.heroVisible === false;
+      const heroInView = sim.mode === "title" || (dbg.heroVisible && dbg.eyeDist >= 1 &&
+        pipInView(dbg.eye, dbg.look, sim.player.pos, boxes, { near: dbg.near, fovDeg: dbg.fov, aspect: dbg.aspect }));
       return {
         dbg,
         eyeInside,
@@ -82,7 +84,7 @@ export async function mountCameraFixture(page, origin) {
         minClearance,
         ndc: { x: ndc.x, y: ndc.y, z: ndc.z },
         lookInFrustum,
-        heroHideOk,
+        heroInView,
       };
     }
 
@@ -193,7 +195,7 @@ export async function cameraCheck(page, _context, origin, dir) {
     assert.equal(res.eyeInside, false, `${label}: eye inside visual solid`);
     assert.equal(res.rectHits, 0, `${label}: Three.js near-plane rectangle intersected ${res.rectHits} visual solid(s)`);
     assert.equal(res.lookInFrustum, true, `${label}: look target outside NDC frustum ${JSON.stringify(res.ndc)}`);
-    assert.equal(res.heroHideOk, true, `${label}: hero must be hidden when eyeDist < 0.55 (${res.dbg.eyeDist})`);
+    assert.equal(res.heroInView, true, `${label}: Pip is hidden, obstructed or too close (${res.dbg.eyeDist})`);
   }
 
   try {
@@ -219,7 +221,7 @@ export async function cameraCheck(page, _context, origin, dir) {
           snap: true,
         });
         if (!worst || res.minClearance < worst.minClearance) worst = { yaw, ...res };
-        if (res.eyeInside || res.rectHits > 0 || !res.lookInFrustum || !res.heroHideOk) return { failed: true, yaw, ...res };
+        if (res.eyeInside || res.rectHits > 0 || !res.lookInFrustum || !res.heroInView) return { failed: true, yaw, ...res };
       }
       // Re-pose at representative corner angle for screenshot.
       const shot = window.__camQa.pose({
@@ -242,7 +244,7 @@ export async function cameraCheck(page, _context, origin, dir) {
       screenshot: await snapShot("cam-keep-fountain"),
     });
 
-    // 3. Skykeep flush wall close-compression hero hide (< 0.55).
+    // 3. A flush wall used to compress the camera into Pip and hide the model.
     const flushWall = await page.evaluate(() =>
       window.__camQa.pose({
         course: "keep",
@@ -254,11 +256,10 @@ export async function cameraCheck(page, _context, origin, dir) {
         snap: true,
       }),
     );
-    assertCheck("keep-flush-wall-hide", flushWall);
-    assert.ok(flushWall.dbg.eyeDist < 0.55, `expected flush-wall eyeDist < 0.55, got ${flushWall.dbg.eyeDist}`);
-    assert.equal(flushWall.dbg.heroVisible, false, "hero must be hidden under < 0.55 close-wall compression");
+    assertCheck("keep-flush-wall", flushWall);
+    assert.ok(flushWall.dbg.eyeDist >= 3, `no usable wall angle, distance ${flushWall.dbg.eyeDist}`);
     obstacles.push({
-      name: "keep-flush-wall-hide",
+      name: "keep-flush-wall",
       viewport: "1280x800",
       eyeDist: flushWall.dbg.eyeDist,
       heroVisible: flushWall.dbg.heroVisible,
@@ -302,7 +303,7 @@ export async function cameraCheck(page, _context, origin, dir) {
             snap: true,
           });
           minClearance = Math.min(minClearance, res.minClearance);
-          if (res.eyeInside || res.rectHits > 0 || !res.lookInFrustum || !res.heroHideOk) {
+          if (res.eyeInside || res.rectHits > 0 || !res.lookInFrustum || !res.heroInView) {
             return { failed: true, yaw, pitch, ...res };
           }
         }
@@ -436,7 +437,7 @@ export async function cameraCheck(page, _context, origin, dir) {
             snap: true,
           });
           minClearance = Math.min(minClearance, res.minClearance);
-          if (res.eyeInside || res.rectHits > 0 || !res.lookInFrustum || !res.heroHideOk) {
+          if (res.eyeInside || res.rectHits > 0 || !res.lookInFrustum || !res.heroInView) {
             return { failed: true, yaw, ...res };
           }
         }
@@ -483,7 +484,7 @@ export async function cameraCheck(page, _context, origin, dir) {
               snap: true,
             });
             minClearance = Math.min(minClearance, res.minClearance);
-            if (res.eyeInside || res.rectHits > 0 || !res.lookInFrustum || !res.heroHideOk) {
+            if (res.eyeInside || res.rectHits > 0 || !res.lookInFrustum || !res.heroInView) {
               return { failed: true, yaw, pitch, ...res };
             }
           }
@@ -565,8 +566,8 @@ export async function cameraCheck(page, _context, origin, dir) {
       screenshot: await snapShot("cam-ember-lava-gap"),
     });
 
-    // 12. Post-shake close-wall hero hide boundary: baseDist >= 0.55 while post-shake eyeDist < 0.55 hides hero immediately.
-    const shakeHide = await page.evaluate(() => {
+    // 12. All seeded shake samples must retain the clear wall view.
+    const shake = await page.evaluate(() => {
       const baseRes = window.__camQa.pose({
         course: "ember",
         pos: { x: -0.82, y: 3.78, z: -34.2 },
@@ -579,7 +580,7 @@ export async function cameraCheck(page, _context, origin, dir) {
       });
       const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
       const calmBaseDist = dist(baseRes.dbg.base, baseRes.dbg.look);
-      let shaken = null;
+      const frames = [];
       for (let i = 0; i < 16; i++) {
         const res = window.__camQa.pose({
           course: "ember",
@@ -592,28 +593,24 @@ export async function cameraCheck(page, _context, origin, dir) {
           shake: 0.45,
         });
         const baseDist = dist(res.dbg.base, res.dbg.look);
-        if (baseDist >= 0.55 && res.dbg.eyeDist < 0.55) {
-          shaken = { ...res, baseDist, step: i + 1 };
-          break;
-        }
+        frames.push({ ...res, baseDist, displacement: dist(res.dbg.eye, res.dbg.base) });
       }
-      return { baseRes, calmBaseDist, shaken };
+      return { baseRes, calmBaseDist, frames };
     });
-    assertCheck("ember-shake-calm", shakeHide.baseRes);
-    assert.ok(shakeHide.calmBaseDist >= 0.55, `expected calm baseDist >= 0.55, got ${shakeHide.calmBaseDist}`);
-    assert.equal(shakeHide.baseRes.dbg.heroVisible, true, "hero must stay visible when calm eyeDist >= 0.55");
-    assert.ok(shakeHide.shaken, "seeded shake did not cross the < 0.55 post-shake boundary");
-    assertCheck("ember-shake-compressed", shakeHide.shaken);
-    assert.ok(shakeHide.shaken.baseDist >= 0.55, `pre-shake baseDist dropped below 0.55: ${shakeHide.shaken.baseDist}`);
-    assert.ok(shakeHide.shaken.dbg.eyeDist < 0.55, `post-shake eyeDist did not drop below 0.55: ${shakeHide.shaken.dbg.eyeDist}`);
-    assert.equal(shakeHide.shaken.dbg.heroVisible, false, "hero must hide on the exact shaken frame when eyeDist < 0.55");
+    assertCheck("ember-shake-calm", shake.baseRes);
+    assert.ok(shake.calmBaseDist >= 3, "no usable angle between Ember's walls");
+    assert.ok(shake.frames.some(({ displacement }) => displacement > 0), "no seeded shake was applied");
+    for (const [i, sample] of shake.frames.entries()) {
+      assertCheck("ember-shake-" + i, sample);
+      assert.ok(sample.dbg.eyeDist >= 2.7, "shake compressed the view");
+      assert.ok(sample.displacement <= 0.33, "shake caused a camera cut");
+    }
     obstacles.push({
-      name: "ember-shake-hero-hide",
+      name: "ember-shake-visibility",
       viewport: "1280x800",
-      calmBaseDist: shakeHide.calmBaseDist,
-      shakenBaseDist: shakeHide.shaken.baseDist,
-      shakenEyeDist: shakeHide.shaken.dbg.eyeDist,
-      heroVisibleWhenShaken: shakeHide.shaken.dbg.heroVisible,
+      calmBaseDist: shake.calmBaseDist,
+      minimumShakenDistance: Math.min(...shake.frames.map(({ dbg }) => dbg.eyeDist)),
+      samples: shake.frames.length,
       passed: true,
     });
 
@@ -706,7 +703,7 @@ export async function cameraCheck(page, _context, origin, dir) {
             playTicks++;
             const check = checkFrame(replayWorld, sim);
             minClearance = Math.min(minClearance, check.minClearance);
-            if (check.eyeInside || check.rectHits > 0 || !check.heroHideOk) {
+            if (check.eyeInside || check.rectHits > 0 || !check.heroInView) {
               violations++;
               if (violationDetails.length < 10) {
                 violationDetails.push({
@@ -714,7 +711,7 @@ export async function cameraCheck(page, _context, origin, dir) {
                   course: snapshot.course,
                   eyeInside: check.eyeInside,
                   rectHits: check.rectHits,
-                  heroHideOk: check.heroHideOk,
+                  heroInView: check.heroInView,
                   eye: check.dbg.eye,
                   look: check.dbg.look,
                 });
@@ -775,7 +772,7 @@ export async function cameraCheck(page, _context, origin, dir) {
       physicalDevices: false,
       softwareWebGL: true,
       seededShake: "mulberry32(0x53544152)",
-      drawCallBudget: "0 new geometries/materials/textures; reusing persistent blob adds +1 draw call on airborne frames over safe colliders",
+      drawCallBudget: "The landing marker reuses the persistent blob and adds one draw call on airborne frames over safe colliders.",
       obstacles,
       campaign: {
         totalTicks: campaign.totalTicks,
@@ -791,7 +788,7 @@ export async function cameraCheck(page, _context, origin, dir) {
     return {
       obstaclesPassed: obstacles.length,
       aspectFlipPassed: true,
-      heroHidePassed: true,
+      heroVisibilityPassed: true,
       lavaHidePassed: true,
       campaignTotalTicks: campaign.totalTicks,
       campaignPlayTicksChecked: campaign.playTicks,

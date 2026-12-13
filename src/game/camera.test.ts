@@ -13,6 +13,7 @@ import {
   type Vec3,
 } from "@/game/view-clip";
 import { Input } from "@/game/input";
+import { ChaseView, pipInView } from "@/game/camera-visibility";
 import { TUNE, type Aabb } from "@/game/sim";
 
 const memory = new Map<string, string>();
@@ -74,6 +75,66 @@ function assertCameraClear(eye: Vec3, target: Vec3, boxes: readonly Aabb[], frus
 }
 
 const wall = { minX: -1, maxX: 1, minY: 0, maxY: 2, minZ: 0, maxZ: 1 };
+
+const still = { x: 0, y: 0, z: 0 };
+const arc = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
+
+for (const [name, course, body] of [
+  ["Lookout steps", "keep", { x: 12.179, y: 0.58, z: 16 }],
+  ["flush wall", "keep", { x: 0, y: 0.58, z: -11.67 }],
+  ["stacked crates", "keep", { x: -15, y: 0.58, z: -8.56 }],
+  ["practice walls", "keep", { x: 19.8, y: 0.58, z: 1.5 }],
+  ["Ember tunnel", "ember", { x: -0.82, y: 3.78, z: -34.2 }],
+] as const) {
+  test(`continuous manual orbit at ${name}: both directions, full turn and clear near plane`, () => {
+    const sim = new SimClass();
+    sim.start();
+    sim.load(course, false);
+    const boxes = visualSolidBoxes(sim.solids);
+    for (const lens of [DESKTOP, PORTRAIT]) {
+      for (const sign of [-1, 1]) {
+        const camera = new ChaseView();
+        let previous: Vec3 | undefined, previousYaw = 0, travel = 0;
+        for (let tick = 0; tick <= 480; tick++) {
+          // Turn by one degree per tick, release, then let manual priority expire.
+          const yaw = Math.min(360, tick) * sign * Math.PI / 180;
+          const { shown, look, lens: active } = camera.frame({
+            player: { pos: body, vel: still, grounded: true }, camYaw: yaw, camPitch: 0.32,
+            snapCam: tick === 0, camManual: tick < 420 ? 1 : 0, cameraMode: "free",
+          }, boxes, lens, still, 1 / 60);
+          const label = `${name}, turn ${sign}, tick ${tick}, aspect ${lens.aspect}`;
+          const angle = Math.atan2(shown.x - look.x, shown.z - look.z);
+          if (previous) {
+            const turn = arc(angle - previousYaw);
+            travel += turn;
+            assert.ok(Math.abs(turn) <= 0.1, "abrupt camera reversal at " + label);
+            const shift = Math.hypot(shown.x - previous.x, shown.y - previous.y, shown.z - previous.z);
+            assert.ok(shift < (tick > 440 ? 0.01 : 0.8), "unstable view at " + label);
+          }
+          const rect = nearPlaneRect(shown, look, { ...active, pad: 0 });
+          assert.ok(!boxes.some((b) => inside(shown, b) || nearRectIntersectsAabb(rect, b)), label);
+          assert.ok(pipInView(shown, look, body, boxes, active), label);
+          if (tick === 480) assert.equal(active.fovDeg, lens.fovDeg, "restore normal framing");
+          previous = shown;
+          previousYaw = angle;
+        }
+        assert.ok(Math.abs(travel - sign * 2 * Math.PI) < 0.01, "camera got stuck during the turn");
+      }
+    }
+  });
+}
+
+test("an unobstructed view follows a fast drag immediately, including across the angle seam", () => {
+  const camera = new ChaseView();
+  for (const yaw of [0, 3, -3, -3.6, -6.8, -12]) {
+    const { shown, look } = camera.frame({
+      player: { pos: still, vel: still, grounded: true }, camYaw: yaw, camPitch: 0.45,
+      snapCam: false, camManual: 1, cameraMode: "smart",
+    }, [], DESKTOP, still, 1 / 60);
+    assert.ok(Math.abs(arc(Math.atan2(shown.x, shown.z) - yaw)) < 1e-8);
+    assert.ok(Math.abs(Math.atan2(shown.y - look.y, Math.hypot(shown.x, shown.z)) - 0.45) < 1e-8);
+  }
+});
 
 test("target inside or at a wall escapes to a camera position outside every solid", () => {
   const boxes = [wall, { ...wall, minZ: -0.2, maxZ: 0.2 }];

@@ -274,7 +274,7 @@ function isCameraClear(
   return true;
 }
 
-function sightlineClear(from: Vec3, eye: Vec3, boxes: readonly Aabb[]): boolean {
+export function sightlineClear(from: Vec3, eye: Vec3, boxes: readonly Aabb[]): boolean {
   const dx = eye.x - from.x;
   const dy = eye.y - from.y;
   const dz = eye.z - from.z;

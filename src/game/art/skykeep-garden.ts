@@ -1,0 +1,522 @@
+import * as T from "three";
+import { LEVELS } from "../levels";
+import { paint } from "./skykeep-paint";
+
+type Point = [number, number, number];
+
+// Small reliefs share one draw per finish. Independent face vertices keep the
+// bevels crisp and allow shadows inside the carving even outside the sun map.
+class Relief {
+  positions: number[] = [];
+  colors: number[] = [];
+  uvs: number[] = [];
+
+  face(tint: number, points: Point[], light?: number[]) {
+    const c = new T.Color(tint);
+    for (let i = 1; i < points.length - 1; i++) {
+      for (const j of [0, i, i + 1]) {
+        const [x, y, z] = points[j];
+        const gain = light?.[j] ?? 1;
+        this.positions.push(x, y, z);
+        this.colors.push(c.r * gain, c.g * gain, c.b * gain);
+        this.uvs.push((x + z * 0.5) / 1.35, (y - z * 0.2) / 1.35);
+      }
+    }
+  }
+
+  block(x: number, y: number, back: number, w: number, h: number, d: number, tint: number) {
+    const b = Math.min(w * 0.14, h * 0.21, d * 0.4, 0.046);
+    const rect = (z: number, inset: number): Point[] => {
+      const dx = w / 2 - inset,
+        dy = h / 2 - inset;
+      return [
+        [x - dx, y - dy, z],
+        [x + dx, y - dy, z],
+        [x + dx, y + dy, z],
+        [x - dx, y + dy, z],
+      ];
+    };
+    const base = rect(back, 0),
+      shoulder = rect(back + d - b, 0),
+      lip = rect(back + d, b);
+    this.face(tint, lip, [0.77, 0.83, 1, 1.06]);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      const bevel = [0.58, 0.88, 1.32, 1.08][i];
+      this.face(tint, [base[i], base[j], shoulder[j], shoulder[i]], [0.48, 0.48, 0.94, 0.94]);
+      this.face(tint, [shoulder[i], shoulder[j], lip[j], lip[i]], [bevel, bevel, bevel, bevel]);
+    }
+  }
+
+  draw(root: T.Group, name: string, material: T.Material) {
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(this.positions, 3));
+    geo.setAttribute("color", new T.Float32BufferAttribute(this.colors, 3));
+    geo.setAttribute("uv", new T.Float32BufferAttribute(this.uvs, 2));
+    geo.computeVertexNormals();
+    const mesh = new T.Mesh(geo, material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.name = name;
+    root.add(mesh);
+  }
+}
+
+const wall = LEVELS.keep.solids[1].max[2];
+const chalk = 0xfff4e2,
+  honey = 0xf9c158,
+  umber = 0x82502e;
+
+function masonry(stone: Relief, metal: Relief) {
+  // The cornice and apron frame K01. Leave space for the projecting roof
+  // lesson ledge at the west end and keep the seal rows fully exposed.
+  for (let i = 0; i < 20; i++) {
+    const x = (i - 9.5) * 1.3;
+    stone.block(x, 0.32, wall, 1.29, 0.64, 0.11, i % 3 ? 0xcbbca2 : 0xe5d2b5);
+    stone.block(x, 0.73, wall, 1.29, 0.18, 0.15, chalk);
+    stone.block(x, 7.76, wall, 1.29, 0.36, 0.19, i % 3 ? chalk : 0xf4e0bc);
+    stone.block(x, 7.43, wall, 1.29, 0.23, 0.11, 0xbba68a);
+  }
+  for (const side of [-1, 1]) {
+    for (const pier of [4.25, 12.55]) {
+      const x = side * pier;
+      for (let j = 0; j < 9; j++) {
+        stone.block(x, 1.12 + j * 0.72, wall, 0.76, 0.71, 0.2, j % 2 ? 0xfcebd2 : chalk);
+      }
+      stone.block(x, 0.44, wall, 0.89, 0.88, 0.23, 0xdac7b0);
+      stone.block(x, 0.94, wall, 0.87, 0.14, 0.26, chalk);
+      stone.block(x, 7.1, wall, 0.88, 0.42, 0.25, chalk);
+      metal.block(x, 6.85, wall + 0.16, 0.77, 0.1, 0.055, honey);
+    }
+    for (let j = 0; j < 5; j++) {
+      const x = side * (5.38 + j * 1.49);
+      stone.block(x, 5.56, wall, 1.48, 0.18, 0.15, chalk);
+      stone.block(x, 5.4, wall, 1.48, 0.14, 0.09, 0xb49c88);
+    }
+  }
+  // A single stepped stone surround ties the existing restoration sockets
+  // together. Its highest surface is behind all three live seal states.
+  stone.block(0, 4.99, wall, 7.15, 1.27, 0.054, 0xa48d7a);
+  stone.block(0, 3.84, wall, 6.05, 1.03, 0.054, 0xa48d7a);
+  stone.block(0, 5.72, wall, 7.57, 0.2, 0.14, chalk);
+  stone.block(0, 3.24, wall, 6.18, 0.18, 0.14, chalk);
+  for (const side of [-1, 1]) {
+    stone.block(side * 3.65, 4.99, wall, 0.16, 1.27, 0.115, chalk);
+    stone.block(side * 3.1, 3.84, wall, 0.15, 1.03, 0.115, chalk);
+    stone.block(side * 3.48, 4.27, wall, 0.61, 0.17, 0.115, chalk);
+  }
+  for (const [y, w] of [
+    [5.6, 7.15],
+    [4.44, 7.15],
+    [3.35, 6.05],
+  ]) {
+    metal.block(0, y, wall + 0.05, w, 0.048, 0.028, honey);
+  }
+}
+
+// A profiled stone hood wraps the outside of the west arch. Sweep the stepped
+// section along an ellipse, then set a tapered brass clasp over its center.
+function meadowHood(stone: Relief, metal: Relief, x: number, z: number) {
+  // Radial offset, depth and color of the ledge leaving this point.
+  const profile = [
+    [0, -0.12, 0xb39b7c],
+    [0, 0.16, 0xd4a86e],
+    [0.025, 0.208, 0xffebbb],
+    [0.061, 0.208, 0xa0744c],
+    [0.081, 0.167, 0x337566],
+    [0.127, 0.167, 0x8b663b],
+    [0.16, 0.216, 0xfff2de],
+    [0.207, 0.216, 0xfffada],
+    [0.23, 0.177, 0xe3d4ba],
+    [0.23, -0.12, 0xc5b193],
+  ];
+  const arc = (step: number, i: number): Point => {
+    const [r, d] = profile[i];
+    const a = (step * Math.PI) / 36;
+    return [x + (1.256 + r) * Math.cos(a), 2.414 + (0.757 + r) * Math.sin(a), z + d];
+  };
+  for (let i = 0; i < profile.length; i++) {
+    const j = (i + 1) % profile.length;
+    for (let a = 0; a < 36; a++) {
+      const tone = profile[i][2];
+      const lit = a % 4 === 0 ? 0.76 : 1;
+      const batch = i > 0 && i < 6 ? metal : stone;
+      batch.face(tone, [arc(a, i), arc(a, j), arc(a + 1, j), arc(a + 1, i)], [lit, lit, 1.1, 1]);
+    }
+  }
+  for (const side of [-1, 1]) {
+    const u = x + side * 1.265;
+    stone.block(u, 2.411, z - 0.156, 0.486, 0.103, 0.369, chalk);
+    metal.block(u, 2.359, z - 0.156, 0.456, 0.04, 0.385, honey);
+    stone.block(u + side * 0.095, 1.3, z - 0.1, 0.157, 1.97, 0.227, 0xede2cc);
+    stone.block(u + side * 0.095, 0.199, z - 0.16, 0.238, 0.397, 0.34, 0xe5d2b5);
+    metal.block(u + side * 0.095, 0.407, z - 0.16, 0.242, 0.07, 0.367, honey);
+  }
+  const front = (r: number, d: number): Point[] => [
+    [x - 0.164 + r, 2.94 + r, z + d],
+    [x + 0.164 - r, 2.94 + r, z + d],
+    [x + 0.28 - r, 3.441 - r, z + d],
+    [x - 0.28 + r, 3.441 - r, z + d],
+  ];
+  const base = front(0, -0.14),
+    rim = front(0, 0.223),
+    lip = front(0.036, 0.263);
+  metal.face(umber, base);
+  metal.face(0xf1ae48, lip, [0.48, 0.67, 1.16, 1.38]);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    metal.face(0xad622b, [base[i], base[j], rim[j], rim[i]]);
+    metal.face([0xa9622d, 0xd19240, 0xffefae, 0xffcd5d][i], [rim[i], rim[j], lip[j], lip[i]]);
+  }
+  metal.block(x, 3.455, z - 0.166, 0.594, 0.081, 0.437, honey);
+  // Embossed folded sprout with a long burnished leaf and a shorter one.
+  for (const side of [-1, 1]) {
+    const stem: Point = [x, 3.026, z + 0.277],
+      vein: Point = [x + side * 0.061, 3.186, z + 0.327];
+    const tip: Point = [x + side * 0.174, side < 0 ? 3.27 : 3.37, z + 0.268];
+    metal.face(0xffefac, [stem, vein, tip, [x + side * 0.021, 3.244, z + 0.278]]);
+    metal.face(0xb47023, [stem, [x + side * 0.137, 3.145, z + 0.271], tip, vein]);
+  }
+}
+
+function fittings(stone: Relief, metal: Relief) {
+  for (const { x, z, course } of LEVELS.keep.doors) {
+    const enamel = course === "meadow" ? 0x1e887b : course === "clouds" ? 0x42709a : 0xb34f3f;
+    for (const side of [-1, 1]) {
+      const u = x + side * 1.12;
+      for (const y of [0.31, 2.23]) {
+        metal.block(u, y, z - 0.143, 0.412, 0.125, 0.33, umber);
+        metal.block(u, y, z + 0.176, 0.398, 0.092, 0.031, honey);
+      }
+      metal.block(u, 1.36, z + 0.136, 0.109, 1.68, 0.033, 0xb89665);
+      metal.block(u, 1.36, z + 0.162, 0.084, 1.65, 0.017, enamel);
+      for (const y of [0.63, 2.09]) {
+        metal.block(u, y, z + 0.172, 0.061, 0.061, 0.019, honey);
+      }
+    }
+    metal.block(x, 0.32, z + 0.109, 1.9, 0.07, 0.063, honey);
+    // Filigree follows the ellipse of the carved arch. The folded brass
+    // pendant clips over the raised keystone.
+    for (let i = 0; i < 24; i++) {
+      const point = (j: number, k: number): Point => {
+        const a = (j * Math.PI) / 24;
+        return [x + (0.966 + k) * Math.cos(a), 2.414 + (0.519 + k) * Math.sin(a), z + 0.159];
+      };
+      metal.face(
+        honey,
+        [point(i, 0), point(i, 0.035), point(i + 1, 0.035), point(i + 1, 0)],
+        [0.64, 1.12, 1.12, 0.64],
+      );
+    }
+    if (course === "meadow") {
+      meadowHood(stone, metal, x, z);
+      continue;
+    }
+    metal.block(x, 3.225, z + 0.14, 0.48, 0.09, 0.078, honey);
+    for (const side of [-1, 1]) {
+      const tip: Point = [x, 3.22, z + 0.224];
+      const base: Point = [x, 2.966, z + 0.22];
+      const edge: Point = [x + side * 0.112, 3.143, z + 0.193];
+      metal.face(side < 0 ? honey : 0xb0752e, side < 0 ? [tip, edge, base] : [base, edge, tip]);
+    }
+  }
+}
+
+// Soft color beneath the plants. All stamped shadows use the same tiny brush.
+function shadeBrush(root: T.Group) {
+  const positions: number[] = [],
+    uvs: number[] = [];
+  function spot(x: number, y: number, z: number, w: number, h: number, ground = false) {
+    for (const i of [0, 1, 2, 2, 3, 0]) {
+      const u = +(i === 1 || i === 2),
+        v = +(i >= 2);
+      const dy = (v - 0.5) * h;
+      positions.push(x + (u - 0.5) * w, y + (ground ? 0 : dy), z - (ground ? dy : 0));
+      uvs.push(u, v);
+    }
+  }
+  function draw() {
+    const map = paint(64, 64, (c) => {
+      const grad = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, "#33260b97");
+      grad.addColorStop(0.48, "#4d491959");
+      grad.addColorStop(1, "#61733100");
+      c.fillStyle = grad;
+      c.fillRect(0, 0, 64, 64);
+    });
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    geo.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
+    const mesh = new T.Mesh(
+      geo,
+      new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map }),
+    );
+    mesh.name = "garden-patina";
+    root.add(mesh);
+  }
+  return { spot, draw };
+}
+
+// Continue the horizontal stonework around K02, including the two faces only
+// seen on the return journey. The roots hang from the two sun-facing corners.
+function towerCoping(
+  stone: Relief,
+  growth: Relief,
+  runner: (x: number, y: number, z: number, length: number, size: number, drift: number) => void,
+) {
+  const { min, max } = LEVELS.keep.solids[2];
+  const cx = (min[0] + max[0]) / 2,
+    cz = (min[2] + max[2]) / 2,
+    r = (max[0] - min[0]) / 2;
+  for (let face = 0; face < 4; face++) {
+    const s = stone.positions.length,
+      g = growth.positions.length;
+    for (const y of [0.6, 5.34, 10.35]) {
+      for (let j = 0; j < 4; j++) {
+        const u = (j - 1.5) * (r / 2 + 0.067);
+        stone.block(u, y, r - 0.01, r / 2 + 0.061, 0.288, 0.164, chalk);
+        stone.block(u, y - 0.22, r - 0.01, r / 2 + 0.06, 0.144, 0.115, 0xdcc2a5);
+      }
+    }
+    if (face === 0) {
+      runner(-2.24, 5.56, r + 0.213, 1.64, 0.42, 0.23);
+      runner(-1.93, 5.6, r + 0.25, 3.12, 0.48, 0.48);
+      runner(-1.61, 5.59, r + 0.19, 2.45, 0.45, 0.39);
+      runner(-1.14, 5.51, r + 0.209, 1.25, 0.45, 0.21);
+      runner(-0.77, 5.51, r + 0.202, 0.67, 0.42, 0.11);
+      runner(1.74, 10.47, r + 0.213, 3.7, 0.44, -0.36);
+      runner(1.3, 10.47, r + 0.221, 2.7, 0.42, -0.63);
+    } else if (face === 1) {
+      runner(2.25, 5.51, r + 0.199, 2.04, 0.45, -0.17);
+      runner(1.85, 5.61, r + 0.202, 1.41, 0.44, 0.21);
+      runner(-0.87, 10.47, r + 0.248, 4.27, 0.48, -0.27);
+    }
+    const c = [1, 0, -1, 0][face],
+      sin = [0, -1, 0, 1][face];
+    function place(data: number[], start: number) {
+      for (let i = start; i < data.length; i += 3) {
+        const x = data[i],
+          z = data[i + 2];
+        data[i] = cx + c * x + sin * z;
+        data[i + 2] = cz - sin * x + c * z;
+      }
+    }
+    place(stone.positions, s);
+    place(growth.positions, g);
+  }
+}
+
+// Arcing palm blades are folded along a pale rib. Color variation and
+// irregular notches give the older, outer leaves a weathered edge.
+function palm(growth: Relief, x: number, z: number, side: number, scale: number) {
+  const palette = [0x8daa42, 0x5b862f, 0x6e9639, 0x418337, 0x45773c, 0x90b34d, 0x95a93b];
+  for (let i = 0; i < 7; i++) {
+    const spread = [-0.31, 0.22, 0.49, 0.63, 0.17, 0.77, 0.04][i] * scale;
+    const height = [0.59, 0.84, 0.6, 0.34, 0.4, 0.22, 0.22][i] * scale;
+    const depth = [0.17, 0.09, 0.23, 0.14, 0.4, 0.36, 0.54][i] * scale;
+    const arc = (t: number, width: number): Point => {
+      const w = Math.sin(t * Math.PI) * (i === 1 ? 0.102 : 0.141) * width * scale;
+      return [
+        x + side * (spread * t + w * height),
+        height * t + (height + depth) * 0.34 * Math.sin(t * Math.PI) - w * spread,
+        z + depth * t - Math.abs(w) * 0.49,
+      ];
+    };
+    for (let j = 0; j < 6; j++) {
+      const t = j / 6,
+        n = (j + 1) / 6;
+      for (const s of [-1, 1]) {
+        const bite = (j + i) % 4 === 0 ? 0.61 : 1;
+        const ridge = s > 0 ? 1.06 : 0.79;
+        if (j > 0)
+          growth.face(
+            palette[i],
+            [arc(t, 0), arc(t, s * bite), arc(n, s)],
+            [0.43 + 1.1 * t, ridge * 0.71, ridge],
+          );
+        if (j < 5)
+          growth.face(
+            palette[i],
+            [arc(t, 0), arc(n, s), arc(n, 0)],
+            [0.43 + 1.1 * t, ridge, 0.49 + 1.1 * n],
+          );
+      }
+    }
+  }
+}
+
+function ivy(stone: Relief, growth: Relief, shade: ReturnType<typeof shadeBrush>) {
+  let seed = 3945;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const colors = [0xb9cf3e, 0x9ab738, 0x789d32, 0x578637, 0x376f3a, 0x648b2c];
+  // The bulging ridge bends towards the viewer. The young tips of each
+  // runner are smaller, lighter and more yellow than the shaded older leaves.
+  function leaf(
+    x: number,
+    y: number,
+    z: number,
+    angle: number,
+    length: number,
+    tint: number,
+    bend = 0,
+  ) {
+    const sine = Math.sin(angle) * length,
+      cosine = Math.cos(angle) * length;
+    const p = (u: number, v: number, h: number): Point => [
+      x + cosine * u + sine * v,
+      y + sine * u - cosine * v,
+      z + length * (h + bend * v * v),
+    ];
+    const base = p(0, 0, 0),
+      ridge = p(0, 0.37, 0.23),
+      end = p(0, 1, 0.06);
+    for (const side of [-1, 1]) {
+      const top = p(side * 0.22, -0.035, 0.08),
+        edge = p(side * 0.38, 0.32, 0.13);
+      const mid = p(side * 0.24, 0.68, 0.13);
+      const rise = side === 1 ? 1 : 0.72;
+      const points = [base, top, edge, mid, end];
+      const light = [0.23, 0.84, 1.02, 0.92, 1.33];
+      for (let i = 0; i < 4; i++) {
+        const j = side === 1 ? i + 1 : i,
+          k = side === 1 ? i : i + 1;
+        growth.face(
+          tint,
+          [points[j], points[k], ridge],
+          [light[j] * rise, light[k] * rise, rise * 1.2],
+        );
+      }
+    }
+  }
+  function runner(x: number, y: number, z: number, length: number, size: number, drift: number) {
+    const count = Math.ceil(length / (size * 0.49));
+    let prev = x,
+      lastZ = z - 0.28;
+    for (let i = 0; i < count; i++) {
+      const t = i / count;
+      const u = x + drift * t + Math.sin(8 * t) * size * 0.44,
+        v = y - t * length;
+      const depth = z + 0.033 * Math.cos(7 * t);
+      const w = size * 0.032,
+        top = v + (i ? length / count : 0.026);
+      growth.face(0x6c7628, [
+        [u - w, v, depth],
+        [u + w, v, depth],
+        [prev + w, top, lastZ],
+        [prev - w, top, lastZ],
+      ]);
+      const color = i === count - 1 ? colors[0] : colors[Math.floor(random() * colors.length)];
+      leaf(
+        u,
+        v,
+        depth,
+        (i % 2 ? 1 : -1) * (0.37 + random() * 0.84),
+        size * (1.13 + random() * 0.42 - 0.65 * t),
+        color,
+      );
+      prev = u;
+      lastZ = depth;
+      if (z < wall + 1 && i % 2 === 0)
+        shade.spot(u, v - 0.13, wall + 0.008, size * 2.35, size * 2.45);
+    }
+  }
+  function tuft(x: number, y: number, z: number, size: number) {
+    shade.spot(x, 0.016, z + 0.045, size * 3.5, size * 1.25, true);
+    for (let i = 0; i < 8; i++) {
+      const a = (i - 3.5) * 0.37;
+      leaf(
+        x - Math.sin(a) * size * 0.14,
+        y,
+        z + random() * 0.04,
+        Math.PI + a,
+        size * (0.62 + random() * 0.54),
+        colors[(i + 2) % 6],
+        0.1 + Math.abs(a) * 0.24,
+      );
+    }
+  }
+  // Irregular clumps growing out of the mortar where the horizontal
+  // limestone joints meet the ivy. Restrict them to the face of the wall.
+  function moss(x: number, y: number, z: number, span: number) {
+    for (let i = 0; i < 23; i++) {
+      const u = x + (random() - 0.5) * span;
+      const v = y + (random() - 0.5) * 0.09;
+      const r = 0.02 + random() * 0.094;
+      const d = z + i * 0.00031;
+      growth.face(
+        i % 3 ? 0x788836 : 0xa19838,
+        [
+          [u - r, v, d],
+          [u - 0.4 * r, v - r, d],
+          [u + 0.94 * r, v - 0.46 * r, d],
+          [u + r * 0.61, v + 0.49 * r, d],
+          [u - r * 0.42, v + r * 0.73, d],
+        ],
+        [0.71, 0.71, 0.89, 1.27, 1.12],
+      );
+    }
+  }
+  // Irregular wall cascades rooted in joints beneath the coping.
+  for (const [x, y, length, span] of [
+    [-10.6, 5.61, 2.1, 0.88],
+    [-6.75, 5.61, 3.05, 1.16],
+    [-5.49, 5.61, 1.05, 0.54],
+    [6.05, 5.61, 2.1, 0.86],
+    [10.69, 5.61, 3.4, 1.26],
+    [-8.61, 7.7, 2.78, 1.24],
+    [3.87, 7.7, 1.6, 0.64],
+    [11.66, 7.7, 1.38, 0.84],
+  ]) {
+    const depth = wall + (y > 7 ? 0.25 : 0.197);
+    for (let i = -2; i <= 2; i++) {
+      runner(
+        x + span * i * 0.4,
+        y + random() * 0.21,
+        depth + random() * 0.07,
+        length * (1 - Math.abs(i) * 0.27) * (0.8 + random() * 0.37),
+        0.39,
+        random() * 0.55 - 0.27,
+      );
+    }
+  }
+  for (const x of [-11.28, -9.24, -5.68, -3.69, 2.67, 5.74, 9.83, 11.15]) {
+    tuft(x, 0, wall + 0.29, 0.39 + random() * 0.31);
+    tuft(x + 0.45, 0, wall + 0.38, 0.34);
+    tuft(x - 0.23, 0, wall + 0.45, 0.24);
+    moss(x, 0.17, wall + 0.119, 1.41);
+    if (random() < 0.45) moss(x + 0.23, 0.68, wall + 0.157, 0.64);
+  }
+  const { x, z } = LEVELS.keep.doors.find((d) => d.course === "meadow")!;
+  for (const side of [-1, 1]) {
+    const scale = side < 0 ? 1.12 : 0.77;
+    palm(growth, x + side * 1.52, z + 0.085, side, scale);
+    shade.spot(x + side * 1.65, 0.017, z + 0.33, 1.44 * scale, 0.81, true);
+    tuft(x + side * 1.4, 0, z + 0.21, side < 0 ? 0.34 : 0.26);
+    tuft(x + side * 1.2, 0, z + 0.26, 0.26);
+  }
+  runner(x - 1.19, 2.44, z + 0.224, 1.31, 0.232, -0.11);
+  runner(x - 0.97, 2.93, z + 0.247, 0.67, 0.211, -0.24);
+  runner(x + 1.19, 2.45, z + 0.231, 0.64, 0.209, 0.08);
+
+  towerCoping(stone, growth, runner);
+}
+
+export function addGateGarden(root: T.Group, ramp: T.Texture) {
+  const stone = new Relief(),
+    metal = new Relief(),
+    growth = new Relief();
+  masonry(stone, metal);
+  fittings(stone, metal);
+  const shade = shadeBrush(root);
+  ivy(stone, growth, shade);
+  shade.draw();
+  const arches = root.getObjectByName("skykeep-arches");
+  const finish = arches instanceof T.Mesh ? arches.material : undefined;
+  if (finish instanceof T.MeshToonMaterial) stone.draw(root, "garden-coping", finish);
+  const trim = new T.MeshToonMaterial({
+    vertexColors: true,
+    gradientMap: ramp,
+    side: T.DoubleSide,
+  });
+  metal.draw(root, "garden-inlay", trim);
+  growth.draw(root, "garden-ivy", trim);
+}

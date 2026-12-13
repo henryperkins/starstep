@@ -193,6 +193,8 @@ describe("phase 2", () => {
     assert.ok(sim.player.pos.y < 8, `one wall reached the vault, y=${sim.player.pos.y}`);
 
     const keep = new Sim();
+    // The gate walk below uses world X/Z thresholds for A and W.
+    keep.setCameraMode("free");
     const walk = new Input();
     keep.start();
     let entered = false;

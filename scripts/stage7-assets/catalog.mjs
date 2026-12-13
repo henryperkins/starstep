@@ -61,6 +61,8 @@ export function verifyGame(root) {
 
 // PR #3 (0bc9b6f) updates the build tools. Only the inventory can use this successor.
 const reviewedLock = "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803";
+// Inventory only. A playable preview is not an attestation of the signed renderer.
+const playableArt = JSON.parse(readFileSync(new URL("playable-art.json", import.meta.url)));
 
 function inventoryLock(root, path, signedSha256) {
   const bytes = readFileSync(repositoryFile(root, path));
@@ -80,16 +82,27 @@ function inventoryLock(root, path, signedSha256) {
 }
 
 function catalog(root, sourcesPath, checkArchives) {
-  const all = Object.entries(pins.gameFiles).map(([path, hash]) =>
-    path === "package-lock.json"
-      ? inventoryLock(root, path, hash)
-      : inspectFile(root, path, hash, false),
-  );
+  // Select one complete presentation by its renderer. Never accept a mixture of
+  // the signed menu and the candidate renderer, or skip the candidate's inputs.
+  const renderer = "src/game/render.ts";
+  const candidate = inspectFile(root, renderer, playableArt[renderer], false);
+  const files = candidate.verified ? { ...pins.gameFiles, ...playableArt } : pins.gameFiles;
+  const all = Object.entries(files).map(([path, hash]) => {
+    if (path === "package-lock.json") return inventoryLock(root, path, hash);
+    const file =
+      candidate.verified && path === renderer ? candidate : inspectFile(root, path, hash, false);
+    if (!candidate.verified || !Object.hasOwn(playableArt, path)) return file;
+    return {
+      ...file,
+      signedSha256: pins.gameFiles[path] ?? null,
+      source: file.verified ? "playable_candidate" : "unrecognized",
+    };
+  });
   for (const [file, hash] of Object.entries(pins.required)) {
     if (!checkArchives && file.endsWith(".zip")) continue;
     all.push(inspectFile(root, file, hash, false));
   }
-  const hasArt = existsSync(join(root, pre + "specimens/pip-craft"));
+  const hasArt = candidate.verified || existsSync(join(root, pre + "specimens/pip-craft"));
   for (const [file, hash] of Object.entries(pins.references))
     all.push(inspectFile(root, file, hash, !hasArt));
   const listed = JSON.parse(readFileSync(repositoryFile(root, craft + "package-index.json")));

@@ -22,6 +22,9 @@ test("stage 6 presentation fields never enter replayState", (t) => {
   const plain = courseFixture("keep");
   const dressed = courseFixture("keep");
   t.after(() => { plain.input.dispose(); dressed.input.dispose(); });
+  // Match the gameplay mode selected by reduced motion. The OS preference
+  // itself and presentation metadata must still stay out of the checksum.
+  plain.sim.setCameraMode("free");
   dressed.sim.setSystemReducedMotion(true);
   dressed.sim.uiCaptured = true;
   const keys = keysDeep(dressed.sim.replayState());

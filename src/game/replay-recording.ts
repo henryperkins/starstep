@@ -1,4 +1,6 @@
 import type { Actions, Input, InputDevice, TickSource } from "@/game/input";
+import { FOLLOW, type CameraMode } from "@/game/camera-control";
+import { CHASE_CAMERA } from "@/game/camera-lens";
 import { M2_CREST_MANIFEST } from "@/game/catalog";
 import { LEVELS } from "@/game/levels";
 import { normalizePrefs, PREFS_KEY, type PrefsV1 } from "@/game/prefs";
@@ -8,7 +10,8 @@ import { applyCrestCommand, type CrestReplayCommand, type Snapshot } from "@/gam
 
 export const MAX_RECORD_EVENTS = 120_000;
 export const MAX_RECORD_BYTES = 80_000_000;
-export type ReplayCommand = "start" | "pause" | "resume" | "restart" | "hub" | "toggleMute" | "retrySave" | CrestReplayCommand;
+export type ReplayCommand = "start" | "pause" | "resume" | "restart" | "hub" | "toggleMute" | "retrySave"
+  | "camera-smart" | "camera-free" | CrestReplayCommand;
 export type RecordedInput = {
   first: boolean;
   actions: Actions;
@@ -27,6 +30,8 @@ export type Recording = {
   sourceRevision: string | null;
   startSave: SaveV1 | null;
   startPrefs?: PrefsV1;
+  /** Absent only on pre-follow V2 captures, which use the original steering rules. */
+  cameraMode?: CameraMode;
   initial: string;
   events: RecordedEvent[];
   expected: Snapshot;
@@ -36,7 +41,7 @@ export type Recording = {
 
 const commands = new Set<ReplayCommand>([
   "start", "pause", "resume", "restart", "hub", "toggleMute", "retrySave",
-  "continue", "return", "confirm", "stay", "retry-save",
+  "continue", "return", "confirm", "stay", "retry-save", "camera-smart", "camera-free",
 ]);
 const boolKeys = [
   "jump", "crouch", "attack", "interact", "pause", "camLeft", "camRight", "camReset",
@@ -58,10 +63,11 @@ export function replayDigest(value: unknown) {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-export function contentFingerprint() {
+export function contentFingerprint(legacyCamera = false) {
   // Ignore presentation-only props/colors/names. Bind the gameplay catalog and tuning.
   return replayDigest({
     tune: TUNE,
+    ...(legacyCamera ? {} : { steering: "held-direction-v1", follow: FOLLOW, orbit: CHASE_CAMERA }),
     levels: Object.values(LEVELS).map((level) => ({
       id: level.id, spawn: level.spawn, killY: level.killY, lava: level.lava,
       solids: level.solids.map(({ min, max, move }) => ({ min, max, move })),
@@ -97,6 +103,10 @@ export function tickSource(input: RecordedInput): TickSource {
 }
 
 export function applyRecordedCommand(sim: Sim, command: ReplayCommand) {
+  if (command === "camera-smart" || command === "camera-free") {
+    if (sim.pendingConfirm || (sim.mode !== "pause" && sim.mode !== "title")) return false;
+    return sim.setCameraMode(command === "camera-smart" ? "smart" : "free");
+  }
   if (command === "start" && sim.mode === "title") { sim.start(); return true; }
   if (command === "pause" && (sim.mode === "play" || sim.mode === "crest")) { sim.pause(); return true; }
   if (command === "resume" || command === "restart" || command === "hub") return sim.pauseAction(command);
@@ -122,8 +132,9 @@ export function createRecorder(sim: Sim, storage: StorageAccess, sourceRevision:
   let startSave: SaveV1 | null = null;
   try { startSave = readSave(storage); } catch (err) { invalidReason = String(err); }
   const startPrefs = { ...sim.prefs };
+  const cameraMode = sim.legacyCamera ? undefined : sim.cameraMode;
   const initial = stateHash(sim);
-  const content = contentFingerprint();
+  const content = contentFingerprint(sim.legacyCamera);
   const events: RecordedEvent[] = [];
   let sealed: Recording | null = null;
   const invalidate = (reason: string) => { if (!invalidReason && !sealed) invalidReason = reason; };
@@ -162,6 +173,7 @@ export function createRecorder(sim: Sim, storage: StorageAccess, sourceRevision:
       } catch (err) { invalidate(String(err)); }
       sealed = {
         manifestVersion: 2, tickHz: 60, content, sourceRevision, startSave, startPrefs, initial,
+        ...(cameraMode ? { cameraMode } : {}),
         events: [...events], expected: sim.snapshot(), saved, invalidReason,
       };
       return structuredClone(sealed);
@@ -197,12 +209,17 @@ function vector(value: unknown, limit: number) {
 export function validateRecording(value: unknown): Recording {
   const r = obj(value);
   const fields = ["manifestVersion", "tickHz", "content", "sourceRevision", "startSave", "initial", "events", "expected", "saved", "invalidReason"];
+  if ("cameraMode" in r) {
+    fields.push("cameraMode");
+    if (r.cameraMode !== "smart" && r.cameraMode !== "free") throw new Error("invalid camera mode");
+  }
   if ("startPrefs" in r) {
     fields.push("startPrefs");
     const data = obj(r.startPrefs);
     exact(data, ["v", "volume", "sensitivity", "reducedMotion"]);
     const prefs = normalizePrefs(data);
     if (!prefs || prefs.volume !== data.volume || prefs.sensitivity !== data.sensitivity) throw new Error("invalid V1 preferences");
+    if (prefs.reducedMotion && r.cameraMode === "smart") throw new Error("reduced motion requires Free Camera");
   }
   exact(r, fields);
   if (r.manifestVersion !== 2 || r.tickHz !== 60 || !hashLike(r.content) || !hashLike(r.initial)) throw new Error("unsupported recording format");
@@ -246,12 +263,12 @@ export function checkRecording(value: unknown, observe?: (sim: Sim, tick: number
   let sim: Sim | undefined;
   try {
     const r = validateRecording(value);
-    if (r.content !== contentFingerprint()) throw new Error("gameplay content/tuning fingerprint changed");
+    if (r.content !== contentFingerprint(r.cameraMode === undefined)) throw new Error("gameplay content/tuning fingerprint changed");
     const memory = new Map<string, string>();
     if (r.startSave) memory.set(SAVE_KEY, JSON.stringify(r.startSave));
     if (r.startPrefs) memory.set(PREFS_KEY, JSON.stringify(r.startPrefs));
     const storage = () => ({ getItem: (key: string) => memory.get(key) ?? null, setItem: (key: string, raw: string) => { memory.set(key, raw); } });
-    sim = new Sim(storage);
+    sim = new Sim(storage, r.cameraMode ?? "legacy");
     if (stateHash(sim) !== r.initial) throw new Error("initial state diverged");
     for (const event of r.events) {
       eventIndex++;

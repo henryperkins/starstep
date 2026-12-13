@@ -1,15 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { livePath, loadInventoryInputs, pins, repo, verifyGame } from "./catalog.mjs";
 import { inventoryReport } from "./inventory.mjs";
 
 const path = "package-lock.json";
+const menu = "src/components/game/game-menu.tsx";
+const renderer = "src/game/render.ts";
+// Preview-only inputs. The signed comparison below must continue to report
+// every changed baseline file, including those used by the camera trial.
+const cameraRuntime = [
+  "src/components/game/dialog-menu.ts",
+  "src/components/game/panels.tsx",
+  "src/game/bridge.ts",
+  "src/game/camera-control.ts",
+  "src/game/camera-cover.ts",
+  "src/game/camera-visibility.ts",
+  "src/game/diagnostics.ts",
+  "src/game/game.ts",
+  "src/game/input.ts",
+  "src/game/replay-recording.ts",
+  "src/game/sim.ts",
+  "src/game/store.ts",
+  "src/game/view-clip.ts",
+];
 const reviewed = "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803";
 
-test("the reviewed lock supports today's inventory but cannot attest the signed game", () => {
+test("the reviewed lock and playable art support the inventory but cannot attest the signed game", () => {
   const result = inventoryReport({ gate: true });
   assert.ok(result.ok, JSON.stringify(result.findings));
   const lock = result.provenance.find((p) => p.path === path);
@@ -17,24 +44,86 @@ test("the reviewed lock supports today's inventory but cannot attest the signed 
   assert.equal(lock.expectedSha256, reviewed);
   assert.equal(lock.signedSha256, pins.gameFiles[path]);
   assert.equal(lock.lucide.version, "0.510.0");
+  const art = result.provenance.filter((p) => p.source === "playable_candidate");
+  const modules = readdirSync(join(repo, "src/game/art"))
+    .filter((name) => name.endsWith(".ts") && !/\.(test|d)\.ts$/.test(name))
+    .map((name) => "src/game/art/" + name);
+  const paintings = readdirSync(join(repo, "src/game/art/assets")).map(
+    (name) => "src/game/art/assets/" + name,
+  );
+  assert.deepEqual(
+    art.map((p) => p.path).sort(),
+    [
+      menu,
+      renderer,
+      ...cameraRuntime,
+      ...modules,
+      ...paintings,
+      "docs/preproduction/specimens/moss-study/carvings.mjs",
+    ].sort(),
+  );
+  for (const p of art) {
+    assert.ok(p.verified);
+    assert.equal(p.signedSha256, pins.gameFiles[p.path] ?? null);
+    assert.notEqual(p.expectedSha256, p.signedSha256);
+  }
+  assert.equal(result.summary.readyForProduction, false);
   const mismatches = verifyGame(repo).filter((p) => !p.verified);
   assert.deepEqual(
-    mismatches.map((p) => p.path),
-    [path],
+    mismatches.map((p) => p.path).sort(),
+    [path, menu, renderer, ...cameraRuntime.filter((file) => Object.hasOwn(pins.gameFiles, file))].sort(),
   );
-  assert.equal(mismatches[0].expectedSha256, pins.gameFiles[path]);
+  for (const p of mismatches) assert.equal(p.expectedSha256, pins.gameFiles[p.path]);
 });
 
-test("the inventory tolerates checkout line endings but rejects unreviewed locks and Lucide drift", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "starstep-lock-"));
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), "starstep-catalog-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const opts = { root, reviewPath: join(repo, livePath), gate: true, checkArchives: false };
   for (const file of loadInventoryInputs({ checkArchives: false }).provenance) {
-    if (file.path === path || file.availability !== "local") continue;
+    if (file.availability !== "local") continue;
     const target = join(root, file.path);
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(join(repo, file.path), target);
   }
+  return opts;
+}
+
+test("the playable inventory rejects drift in the renderer, menu, runtime modules or artwork", (t) => {
+  const opts = fixture(t);
+  for (const file of [
+    renderer,
+    menu,
+    ...cameraRuntime,
+    "src/game/art/skykeep.ts",
+    "src/game/art/pip-motion.ts",
+    "src/game/art/assets/basin.glb",
+    "src/game/art/assets/greensward.webp",
+    "src/game/art/assets/stonework.webp",
+    "docs/preproduction/specimens/moss-study/carvings.mjs",
+    "docs/preproduction/specimens/pip-craft/pip-craft.glb",
+  ]) {
+    const target = join(opts.root, file);
+    const original = readFileSync(target);
+    writeFileSync(target, Buffer.concat([original, Buffer.from("\n")]));
+    const report = inventoryReport(opts);
+    assert.equal(report.ok, false, file);
+    assert.ok(
+      report.findings.some((f) => f.code === "drift" && f.location === file),
+      file,
+    );
+    writeFileSync(target, original);
+  }
+  for (const file of [renderer, menu, "src/game/art/pip-motion.ts"]) {
+    const target = join(opts.root, file);
+    writeFileSync(target, readFileSync(target, "utf8").replace(/\r?\n/g, "\r\n"));
+  }
+  assert.ok(inventoryReport(opts).ok);
+});
+
+test("the inventory tolerates checkout line endings but rejects unreviewed locks and Lucide drift", (t) => {
+  const opts = fixture(t);
+  const { root } = opts;
   const inspect = (text) => {
     writeFileSync(join(root, path), text);
     return inventoryReport(opts);
