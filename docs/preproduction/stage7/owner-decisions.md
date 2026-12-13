@@ -4,6 +4,20 @@
 
 The [decision register](asset-inventory.json) records the date, reviewer, disposition and reason on every row. The reviewer is identified by role, as in the approval exchange. The notes summarize the original recommendations and the separate Meadow choices. The archived review prompts remain in the `review` fields.
 
+## Playable art acceptance
+
+**December 12, 2026 · Project owner · Every remaining STARSTEP art phase**
+
+The acceptance deliverable is the **fully illustrated playable game**. Each phase must bring its original, high-resolution artwork into the build players open. The owner wants the art itself to make people want to play.
+
+Start the review with the game running, before showing the concept sheets or explaining the changes. **What makes you want to pick up the controls?** Look for a specific moment that draws the eye, such as Pip gathering courage before a jump or the first glimpse of the route beyond the orchard. If the appeal only comes through in a close-up or a separate render, keep the phase open.
+
+Then review the work at the normal play distance. Show the same scene before and after, a short sequence in motion with the real HUD, and the relevant desktop and phone views. Keep the high-resolution originals alongside the game-ready assets. Check that the distinctive shapes, expressions, brushwork and material detail survive the trip to the screen, and that Pip and the next landing remain easy to read.
+
+Record the build, where to encounter each piece, and the visual verdict separately from the technical results. A missing state, an unintended fallback or an unresolved visual objection keeps the work open even when the tests pass. Use the applicable [production shots](../STARSTEP-Art-Production-Contract-v0.4.md#mandatory-production-shots) for each phase. The existing device checks, material decisions and release approvals still apply.
+
+**Document reconciliation — ART-02 sequencing remains open.** The playable-art requirement applies to every remaining art phase. The approved [ART-02 contract](../STARSTEP-Art-Production-Contract-v0.4.md#3-specimen-and-rendering-decision-art-02) describes a four-proxy specimen before the final texture library. Record how the two requirements apply together before treating the ART-02 review as complete.
+
 ## Asset scope
 
 The project owner answered **“Approve those 57 dispositions and five gap bindings”** when asked whether to adopt the recommendations in `Asset-Review.xlsx`. That workbook has SHA-256 `9ee45087c40deaa5d103de0cbe9ff6b7914148235ff7a4fbebdba3f4a60895a7`. The [original register at 18917b6](https://github.com/henryperkins/starstep/blob/18917b6451e400c19ee679867a6b8c65370adee3/docs/preproduction/stage7/asset-inventory.json) preserves all proposals before approval.

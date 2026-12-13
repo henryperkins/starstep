@@ -4,6 +4,8 @@
 
 **First impression.** A small woodland courier should see the way up through a hand-painted miniature kingdom. Read Pip and the next safe landing first, then edges and hazards, the route, rewards and finally atmosphere. Use warm carved surfaces, cool distant air and restrained movement in cloth and leaves. Reserve the four-point compass for a few meaningful marks. Keep fine seams, joints and paint strokes for close views.
 
+**[Playable art acceptance](stage7/owner-decisions.md#playable-art-acceptance).** Open each remaining art review with the fully illustrated game. Show what makes a player want to step into this world, then follow the original artwork from its high-resolution source to what the player sees in motion.
+
 **Old illustrated turnaround — inspiration only / rejected costume details.** Keep the fold and stitch studies. Reject the orange tail, mixed footwear, belt, pouch, straps, large pom and vinyl finish.
 
 ## Which source answers the question?

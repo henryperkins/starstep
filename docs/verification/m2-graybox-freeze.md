@@ -129,7 +129,9 @@ Stage 7 receives:
 
 ## Reopening rule
 
-A later change to frozen geometry, camera, movement or anchors fails `graybox-freeze.test.ts`. To proceed, reopen the affected row in this record with a justified diff, rerun the relevant fixtures and human rows, and regenerate the baseline with `--write`. Never edit the JSON by hand to make a gate pass. A concept composition is not permission to move a collider, extend a landing, retune movement or expose an unreleased objective.
+**Local development.** The freeze records what was accepted on the signed revision. Developers can [playtest changes](../../README.md#local-playtesting) to camera, movement or geometry without reopening the record for each experiment. If `graybox-freeze.test.ts` reports a difference, keep the result visible and leave the signed baseline intact while tuning.
+
+**Replacing the accepted baseline.** Reopen the affected row with a justified diff, rerun the relevant fixtures and human rows, and regenerate the baseline with `--write`. Never edit the JSON by hand to make a gate pass. A concept composition is not permission to move a collider, extend a landing, retune movement or expose an unreleased objective.
 
 ## Outside this record
 
