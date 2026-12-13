@@ -64,7 +64,6 @@ export function addPaving(
   root: T.Group,
   ramp: T.Texture,
   stone: T.Texture,
-  ground: T.MeshToonMaterial,
 ) {
   // A second, unlit grayscale brush layer carries only contact and broad
   // dappled shade. The repeatable grass image retains its full blade detail.
@@ -103,32 +102,6 @@ export function addPaving(
         0.18,
       );
   }
-  const contacts = new T.CanvasTexture(paper);
-  ground.onBeforeCompile = (shader) => {
-    shader.uniforms.contactMap = { value: contacts };
-    shader.vertexShader =
-      "varying vec2 courtUv;\n" +
-      shader.vertexShader.replace(
-        "#include <uv_vertex>",
-        "#include <uv_vertex>\ncourtUv=vec2((position.x+24.)/48.,(23.-position.z)/42.);",
-      );
-    shader.fragmentShader =
-      "uniform sampler2D contactMap; varying vec2 courtUv;\n" +
-      shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `
-      #include <map_fragment>
-      vec3 blade=diffuseColor.rgb;
-      float light=dot(blade,vec3(.23,.66,.11));
-      float shade=texture2D(contactMap,courtUv).r;
-      vec3 turf = mix(blade,vec3(light),.185)*vec3(.90,.97,.77);
-      diffuseColor.rgb = turf * mix(vec3(.085,.17,.34),vec3(1.),shade);
-    `,
-      );
-  };
-  ground.customProgramCacheKey = () => "skykeep-grass";
-  // The fallback may already have compiled while the textures were in flight.
-  ground.needsUpdate = true;
   const footprints: Array<(x: number, z: number) => boolean> = [];
   let seed = 83241;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -402,5 +375,33 @@ export function addPaving(
     "courtyard-plants",
     new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, side: T.DoubleSide }),
   );
-  return contacts;
+  return new T.CanvasTexture(paper);
+}
+
+export function shadeLawn(ground: T.MeshToonMaterial, contacts: T.Texture) {
+  ground.onBeforeCompile = (shader) => {
+    shader.uniforms.contactMap = { value: contacts };
+    shader.vertexShader =
+      "varying vec2 courtUv;\n" +
+      shader.vertexShader.replace(
+        "#include <uv_vertex>",
+        "#include <uv_vertex>\ncourtUv=vec2((position.x+24.)/48.,(23.-position.z)/42.);",
+      );
+    shader.fragmentShader =
+      "uniform sampler2D contactMap; varying vec2 courtUv;\n" +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `
+      #include <map_fragment>
+      vec3 blade=diffuseColor.rgb;
+      float light=dot(blade,vec3(.23,.66,.11));
+      float shade=texture2D(contactMap,courtUv).r;
+      vec3 turf = mix(blade,vec3(light),.185)*vec3(.90,.97,.77);
+      diffuseColor.rgb = turf * mix(vec3(.085,.17,.34),vec3(1.),shade);
+    `,
+      );
+  };
+  ground.customProgramCacheKey = () => "skykeep-grass";
+  // The fallback may already have compiled while the textures were in flight.
+  ground.needsUpdate = true;
 }

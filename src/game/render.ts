@@ -347,13 +347,6 @@ export class World {
 
     this.camera = new THREE.PerspectiveCamera(CAMERA_LENS.fov, 1, CAMERA_LENS.near, CAMERA_LENS.far);
     this.scene.add(this.levelRoot);
-    // The illustrated spring replaces the temporary basin asynchronously.
-    // Its paving and lawn use their own shaders and stay untouched.
-    this.levelRoot.addEventListener("childadded", ({ child }) => {
-      if (child.name === "skykeep-spring") {
-        this.cover.add(...child.children.filter(({ name }) => name.startsWith("Basin") || name.startsWith("spring-")));
-      }
-    });
 
     const hemi = new THREE.HemisphereLight(0xd7f0ff, 0x8d6a42, 1.15);
     this.scene.add(hemi);
@@ -660,8 +653,12 @@ export class World {
       this.addProp(prop);
     }
     if (level.id === "keep") {
-      if (this.artEnabled) this.skykeep = addSkykeep(this.levelRoot, sim, this.grad, this.skykeepFinishes, this.renderer.domElement);
-      else this.addRestoration(sim);
+      if (this.artEnabled) {
+        this.skykeep = addSkykeep(
+          this.levelRoot, sim, this.grad, this.skykeepFinishes, this.renderer.domElement,
+          (parts) => this.cover.add(...parts),
+        );
+      } else this.addRestoration(sim);
       this.levelRoot.getObjectByName("crest-restoration")?.traverse((part) => this.cover.add(part));
       this.levelRoot.getObjectByName("basin-fallback")?.traverse((part) => this.cover.add(part));
     }
