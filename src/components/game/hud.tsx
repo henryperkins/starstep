@@ -3,15 +3,20 @@ import { requestPause, requestRetryBoot } from "@/game/bridge";
 import { contextCue, crestTally, redTracker } from "@/game/hud-model";
 import { HEALTH_MAX } from "@/game/sim";
 import type { Hud } from "@/game/store";
+import "./skykeep-hud.css";
+
+function keepPlay(hud: Hud) {
+  return hud.courseId === "keep" && hud.mode === "play" && !hud.pendingConfirm;
+}
 
 export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void }) {
   const crest = crestTally(hud.found, hud.durableFound);
   const reds = redTracker(hud);
   const playing = hud.mode === "play" && !hud.pendingConfirm;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 safe-top game-safe-inline">
+    <div data-keep-hud={keepPlay(hud) || undefined} className="pointer-events-none absolute inset-x-0 top-0 safe-top game-safe-inline">
       <div className="flex items-start justify-between gap-2">
-        <div data-hud-surface className="min-w-0 rounded-2xl bg-keep-paper px-3 py-2 text-keep-ink shadow-sm">
+        <div data-keep-part="location" data-hud-surface className="min-w-0 rounded-2xl bg-keep-paper px-3 py-2 text-keep-ink shadow-sm">
           <p className="font-display text-xl leading-none">{hud.course}</p>
           <p className="text-xs text-keep-muted">{hud.subtitle}</p>
           <div role="meter" aria-label="Health" aria-valuemin={0} aria-valuemax={HEALTH_MAX} aria-valuenow={hud.health}
@@ -22,7 +27,7 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
           </div>
         </div>
         <div className="flex shrink-0 items-start gap-2">
-          <div data-hud-surface className="rounded-2xl bg-keep-paper px-2.5 py-2 text-sm font-semibold text-keep-ink shadow-sm">
+          <div data-keep-part="score" data-hud-surface className="rounded-2xl bg-keep-paper px-2.5 py-2 text-sm font-semibold text-keep-ink shadow-sm">
             <div className="flex items-center gap-2 sm:gap-3">
               <span className="flex items-center gap-1"><Star className="size-3.5 text-keep-bronze" aria-hidden /> <span className="sr-only">Crests</span>{crest.text}</span>
               <span className="flex items-center gap-1"><Coins className="size-3.5 text-keep-bronze" aria-hidden /> <span className="sr-only">Coins</span>{hud.coins}</span>
@@ -37,7 +42,7 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
         </div>
       </div>
       {playing && hud.saveWarning && (
-        <div data-hud-surface className="pointer-events-auto mt-2 ml-auto flex w-fit max-w-full items-center gap-2 rounded-2xl border border-keep-ink bg-keep-paper p-2 text-xs text-keep-ink shadow-sm">
+        <div data-keep-part="warning" data-hud-surface className="pointer-events-auto mt-2 ml-auto flex w-fit max-w-full items-center gap-2 rounded-2xl border border-keep-ink bg-keep-paper p-2 text-xs text-keep-ink shadow-sm">
           <p className="max-w-48 px-1">{hud.saveWarning}</p>
           <button type="button" className="min-h-11 min-w-11 shrink-0 rounded-xl bg-keep-coral-deep px-3 font-semibold text-keep-paper" onClick={onRetrySave}>
             Retry save
@@ -52,7 +57,7 @@ export function CueLane({ hud }: { hud: Hud }) {
   const cue = contextCue(hud);
   return cue && (
     <div className="cue-lane pointer-events-none absolute z-10 flex justify-center px-2 text-center"
-      data-touch-active={hud.promptDevice === "touch"}>
+      data-keep-hint={keepPlay(hud) || undefined} data-touch-active={hud.promptDevice === "touch"}>
       <p data-hud-surface className="w-fit max-w-md rounded-2xl bg-keep-ink px-3 py-2 text-sm font-semibold text-keep-paper">
         {cue.glyph && <span className="text-keep-gold">{cue.glyph} · </span>}{cue.text}
       </p>

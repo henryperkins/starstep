@@ -2,7 +2,7 @@ STARSTEP — Visual Production Bible v0.3
 
 The Handcrafted Sky Kingdoms
 
-Controlling art direction is the live Art Production Contract v0.4. This note describes the archived bible. It does not override that contract. MR-KF01 is a staging frame at a non-rest pitch with a non-canonical Pip. D8 still needs a rest-pitch reference drawn from the canonical proxy.
+This note describes the archived v0.3 bible. Use the [v0.4 contract](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md), [art guide](../preproduction/Stage7-Art-Direction.md) and [owner decisions](../preproduction/stage7/owner-decisions.md) for current work. The [accepted Pip reference](../preproduction/specimens/pip-craft/README.md#accepted-reference-files) supersedes the older character illustrations.
 
 I’ve substantially revised the visual production bible, placing greater emphasis on artistic identity, visual quality, material craftsmanship and gameplay readability rather than simply expanding the technical specification.
 
@@ -34,7 +34,7 @@ Improvements over v0.2
 
 What remains outstanding
 
-The Skykeep keyframe is a light, scale, and craft study. Do not trace its open arches, repeated banners, or orange-tailed Pip. Meadow's archived crop is not the production target. MR-KF01 exists only as staging. The definitive Meadow reference is still the open D8 item: rest pitch 0.32, canonical Pip, and the accepted camera.
+The Skykeep keyframe shows light, scale and craft. Keep the square spring walkable and gate faces sealed. The [panoramas](../preproduction/skykeep-opening/README.md#horizon-study) are optional Skykeep comparisons. For Meadow, treat the waterfall crop and MR-KF01 as studies. The [conditional D8 reference](../preproduction/stage7/owner-decisions.md#conditional-d8-acceptance) uses the signed procedural sky, accepted Pip and 0.32 rad rest pitch. It depends on the owner choosing toon A after testing, matching the exact R2 file and recording the effective date.
 
 All concept imagery remains distinct from actual runtime rendering. The proposed lighting profiles and asset budgets require hardware validation.
 

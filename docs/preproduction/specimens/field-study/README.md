@@ -20,7 +20,7 @@
 - The 1920 × 1080 entry starts at (0, 0.58, 18), yaw 0, pitch 0.32 rad, vertical FOV 52° and distance 5.7. The camera remains unobstructed at (0, 2.793029, 23.410642). The capture compares entry and Timber Trail camera poses and buffer sizes against the earlier records.
 - Eleven pairs use identical views, light, geometry and paint. Only Pip and the study surfaces switch between A (toon) and B (matte). Each entry treatment submits 166 draws and 14,686 triangles at desktop size. The renderer reports zero remaining geometries and textures after each fixture is disposed.
 
-This is a visual study on `7e0440c` with separate study sources. The report pins the checkout, capture inputs, browser, renderer settings, camera poses and 57 PNG hashes. SwiftShader and emulated mobile viewports establish visual comparisons only. ART-02 still needs a paired trial on the reference desktop and mobile hardware. D8 stays open until Stage 6 freezes geometry, markers and camera and the owner accepts the recaptured Meadow frames by filename on that exact revision.
+This visual study on `7e0440c` used separate study sources. The report pins the checkout, capture inputs, browser, renderer settings, camera poses and 57 PNG hashes. SwiftShader and emulated mobile viewports establish visual comparisons only. See the subsequent [signed freeze](../../../verification/m2-graybox-freeze.md), [conditional D8 reference](../../stage7/owner-decisions.md#conditional-d8-acceptance) and [ART-02 review order](../../stage7/owner-decisions.md#art-02-review-order).
 
 ## Rebuild the review
 

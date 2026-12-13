@@ -1,8 +1,10 @@
 # STARSTEP — Skykeep & Meadow Rise Blueprints v0.3
 
+> **Historical v0.3 study.** The measurements and pending items below describe the blueprint review. Use the [signed Stage 6 geometry](../verification/m2-graybox-freeze.md) for supports and camera comparisons and the [art guide](../preproduction/Stage7-Art-Direction.md) for the current composition.
+
 Both blueprints now include dimensioned geometry, preliminary movement simulations, landing and braking measurements, and camera sightline studies.
 
-**Key result:** Both proposed long jumps reached their intended landing supports in the source-adapted simulation. On Meadow Rise’s revised landing deck, Pip could brake to a complete stop without falling off. **Native graybox validation is still pending.**
+**Study result.** Both proposed long jumps reached their intended landing supports in the source-adapted simulation. On Meadow Rise’s revised landing deck, Pip could brake to a complete stop without falling off.
 
 ## Review materials
 
@@ -50,7 +52,7 @@ Both blueprints now include dimensioned geometry, preliminary movement simulatio
 > [!important] Verification boundary
 > The movement results come from a source-adapted simulation, not a native graybox. The new objectives, checkpoint policies, and return interactions have not been implemented or tested natively.
 
-## 4. Preproduction status
+## 4. Status at the v0.3 review
 
 | Deliverable or gate | Revision or status |
 | --- | --- |

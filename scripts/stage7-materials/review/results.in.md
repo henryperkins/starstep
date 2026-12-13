@@ -149,7 +149,8 @@ The same art requests supply both finishes. Three fresh Chromium contexts used a
 | Production transfer | Per-file sizes and isolated network measurements | Measure actual startup ≤3,000 decimal kB and each uncached course ≤4,000 kB at 10 Mbps and 100 ms. Record the shared cache separately. |
 | Material choice | Visual recommendation A, exact [profile](reports/material-profile.json) and both treatment records | Record the owner’s choice, device files, rationale, settings and exceptions in [the decision record](Decision.md). If both treatments miss the targets, simplify and retest the specimen. |
 | Contacts and shape | [Collision](Contact.png) and [study](Study.png) sheets | Review wall and slide clearance with the later poses. Decide on flush caps and the sealed sign separately from material selection. |
-| Meadow D8 | Existing arrival preserved and new material-only frames | After the material decision, review the final Meadow reference by its exact filename and hash. No D8 or production authorization is implied. |
+| Meadow D8 | Separate conditional R2 decision | If the owner selects A after testing, match the R2 filename and bytes and record the effective date. A different file or treatment requires a new owner decision. |
+| Visual acceptance | Pending owner review of the fully illustrated playable game | After separately authorized integration, show matched views and movement with the real HUD on desktop and in both phone orientations. |
 
 The detached kit serves only the test page and assets. It makes no production changes, accepts no uploads and saves device results locally. The [reproduction notes](tools/README.md) describe how to rerun and verify this evidence.
 

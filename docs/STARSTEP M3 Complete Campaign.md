@@ -295,7 +295,7 @@ Proposed route composition illustrating safe practice, increasingly demanding ga
 
 ### **Production requirements**
 
-Cloud terraces, stone platforms, brass edge details, decorative wisps, original environmental audio and high-contrast landing surfaces. Floating decorative elements must never resemble usable platforms.
+Use pale matte cloudstone tops, cool slate sides and restrained brass rims. Keep moving rims aligned with their platforms. Check landing contrast across the longest jump. Decorative wisps must stay distinct from solid ground. Use original environmental audio.
 
 **Acceptance:** Four legal crest acquisitions, human completion of the main route on all three input modalities, clear airborne depth perception, safe recovery and performance within the approved M2 budget.
 
@@ -322,7 +322,7 @@ Optional routes introduce lateral exploration and combinations of long jumps and
 
 ### **Production requirements**
 
-Terracotta masonry, dark stone, storybook forge masonry, pale safe treads, and painted lava. Lava glow is painted or emissive material, with no light per object. Wall boundaries stay highly legible.
+Build storybook forge masonry with matte basalt, pale safe treads and engraved wall chevrons. Give lava a stable painted or emissive pattern that reads without extra lights. Keep wall contacts legible in grayscale.
 
 Lava must differ from safe terrain in texture and luminance, not color alone.
 
@@ -338,7 +338,7 @@ Tideglass Harbor introduces moving architecture, momentum and coordinated platfo
 
 **Material direction**
 
-Opaque painted teal sea-glass, weathered timber, and muted maritime materials. No transmission.
+Reuse M2 timber and stone for docks, ropes and crane structures. Use opaque matte teal sea-glass with worn painted edges. Keep the water boundary clear without transmission or refraction.
 
 **Movement focus**
 
@@ -507,7 +507,7 @@ All eight original alpha identifiers must remain unchanged.
 
 # **12. Content production standards**
 
-**Controlling art standard:** [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §§5–7. Inherit the accepted M2 material treatment, Pip, asset validation and budgets. After M2 acceptance and 16/24 scope lock, each included course needs frozen gameplay extents, a geometry-anchored keyframe, profiled material specimen, explicit asset-order delta, licensed/certified assets, course-specific ART shot matrix (including actual lowest supported render profile) and separate legal replay and physical acceptance. Conditional courses remain unauthored until selected; six deferred Ring/Ember rows are not a complete kit.
+**Art standard.** Follow the [v0.4 contract](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §§5–7 and the [playable art review](preproduction/stage7/owner-decisions.md#playable-art-acceptance). After M2 acceptance and the 16/24 scope decision, inherit the approved M2 treatment, Pip, asset checks and budgets. Each selected course needs frozen gameplay extents, a gameplay keyframe, a profiled material specimen, an explicit list of asset changes, licensed and certified assets, the course’s ART shots at the required profiles, legal replays and physical device checks. Include the actual lowest supported profile. Keep conditional courses on hold until selected. The six deferred Ring and Ember orders cover only part of their kits.
 
 **Inherited art review.** The [approved v0.4.1 amendment](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires a [separate playable record](preproduction/stage7/phase-acceptance.json) for each selected course and for the finale. Include the accepted material, camera and controls, source-to-screen evidence, technical findings and an explicit visual verdict. A Skykeep verdict, an M2 waiver or a profiled specimen cannot close an M3 phase. The 16/24 decision and deferred orders stay open.
 
@@ -697,7 +697,7 @@ Ember Stair fully implemented and accepted
 
 Selected optional courses completed or formally excluded
 
-All selected assets validated and licensed; approved v0.4 specimens, course material/asset deltas, actual ART shot matrix and lowest supported profile evidence pass
+All selected assets are validated and licensed. Course specimens, material and asset changes, ART shots and lowest supported profile checks pass. The owner has reviewed and accepted each phase in the fully illustrated playable game, including the finale.
 
 **Campaign**
 

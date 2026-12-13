@@ -48,7 +48,7 @@ The 57 include four sound-effect families and two ambience loops. The [JSON regi
 | M2-G04 · Music       | Include an original shared motif in the two ambience masters.                                | Record score, stem and performance rights, credit, loop seams, mute and resume. Budget a separate track only after a scope decision. |
 | M2-G05 · Interface   | Bind wordmark, font, icons and marker orders to actual gate, HUD, journal and reward states. | Check pending, durable and denied saves, keyboard focus, contrast and 44 px touch targets.                                           |
 
-**Sky budget.** The signed gradient makes no panorama request. The same 2048 × 1024 study image (357,183 PNG bytes) produced two different size measurements.
+**Sky budget.** The signed gradient makes no panorama request. The [Skykeep horizon study](../skykeep-opening/README.md#horizon-study) compares two optional WebP files against the Skykeep allocation. The measurements below concern the earlier **Meadow** study only. Its 2048 × 1024 image (357,183 PNG bytes) produced two different size measurements.
 
 | Method | Result |
 | --- | --- |

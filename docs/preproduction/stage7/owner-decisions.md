@@ -9,10 +9,10 @@
 The [v0.4.1 amendment](../STARSTEP-Art-Production-Amendment-v0.4.1.md) is in force. The owner approved the following five decisions together.
 
 1. **Adopt ART-02A and ART-02B.** Material qualification and playable-art qualification must both pass to close ART-02. Every later art phase still needs a playable review of its own scope.
-2. **Use the Skykeep opening.** Review arrival, the western fountain bypass, gate discovery, Meadow entry and affected returns. Preserve the [earlier visual verdict](../../verification/art-02-reconciliation.md#decision-evidence) only for its identified build.
+2. **Use the Skykeep opening.** Review arrival, the western fountain bypass, gate discovery, Meadow entry and affected returns. Preserve the [earlier visual verdict](#skykeep-visual-verdict--december-13-2026) only for its identified build.
 3. **Decide camera and controls separately.** Smart Follow, the revised Free Camera behavior and the touch layout remain experimental. Repeat affected art evidence on an accepted configuration. The signed Stage 6 baseline remains authoritative.
 4. **Preserve the production Pip export.** Require the authored GLB, fixed unweighted root, 26 deform targets and 18 usable clips. The playable reference rig remains experimental.
-5. **Continue the general production hold.** Preserve the [24-requirement Skykeep exception](../../verification/art-02-reconciliation.md#decision-evidence) without expanding it. Other authoring, integration, assignments, commissions, budget changes and release need separate authority.
+5. **Continue the general production hold.** Preserve the [24-requirement Skykeep exception](#skykeep-production-exception--december-13-2026) without expanding it. Other authoring, integration, assignments, commissions, budget changes and release need separate authority.
 
 **Both gates are open.** In the [phase ledger](phase-acceptance.json), the amendment decision is separate from all gate verdicts. ART-02A still needs four physical phone runs and the owner’s material decision. Toon A remains provisional. [D8](#conditional-d8-acceptance) remains conditional. ART-02B still needs the selected profile, accepted camera and controls, technical evidence, in-play visual review and explicit owner acceptance. The approval grants no new implementation work, waiver, certification, deployment, M2 acceptance or M3 scope.
 
@@ -36,7 +36,25 @@ Then review the work at the normal play distance. Show the same scene before and
 
 Record the build, where to encounter each piece, and the visual verdict separately from the technical results. A missing state, an unintended fallback or an unresolved visual objection keeps the work open even when the tests pass. Use the applicable [production shots](../STARSTEP-Art-Production-Contract-v0.4.md#mandatory-production-shots) for each phase. The existing device checks, material decisions and release approvals still apply.
 
-**Document reconciliation — ART-02 sequencing remains open.** The playable-art requirement applies to every remaining art phase. The approved [ART-02 contract](../STARSTEP-Art-Production-Contract-v0.4.md#3-specimen-and-rendering-decision-art-02) describes a four-proxy specimen before the final texture library. Record how the two requirements apply together before treating the ART-02 review as complete.
+### ART-02 review order
+
+1. **Complete the technical prerequisite.** Compare toon A and matte B on Pip, M00/M01 grass and soil, the M07 timber deck and the G1 arch. Check fit, readability and performance in the matched reference desktop and phone trials. Record the owner’s material choice, profile and supporting evidence. Toon A remains provisional until that decision. The final texture library follows the material choice. [ART-02 contract](../STARSTEP-Art-Production-Contract-v0.4.md#3-specimen-and-rendering-decision-art-02) · [Device review](handoff.md#what-still-needs-a-decision)
+2. **Resolve D8 and seek production authorization.** Apply the D8 condition after the material choice and before final Meadow production. The technical result supplies the specimen evidence required for ART-05. Authoring and integration for the playable review build require separate owner authorization. [Conditional D8 decision](#conditional-d8-acceptance)
+3. **Review the fully illustrated playable game.** Open the game through its normal entry point and play the approved phase scope with the selected material and original artwork integrated. Review the work in motion with the real HUD at normal play distance on desktop and in both phone orientations. Record the owner’s visual verdict against the exact build, artwork versions and in-game locations. ART-02 stays open until the owner accepts that build visually.
+
+### Skykeep production exception · December 13, 2026
+
+The project owner separately authorized **production authoring** and **production integration** of the Skykeep visual batch now with provisional toon A. The [Skykeep plan](../../superpowers/plans/2026-12-13-skykeep-visual-completion.md) lists the 24 active requirements with K or KP placements. Shared work here covers their Skykeep use. The scope leaves Meadow production, named assignments, D8, publication and release unchanged.
+
+The two standalone desktop exports were verified. The four physical phone trials, final ART-02 treatment and full phase verdict remain pending. Preserve the paired trial kit unchanged. Recheck affected finishes and evidence if the selection changes. This exception permits the work before those decisions and does not certify any asset.
+
+### Skykeep visual verdict · December 13, 2026
+
+**Accepted for this build with provisional toon A.** The project owner answered “The visuals” when asked what made them want to pick up the controls. The separate verdict was “Accept the Skykeep visuals for this build”. The owner identified no specific unfinished location in those replies.
+
+The decision covers the courtyard shown in [Skykeep 8c795d65](../../verification/skykeep-visual-review.md), including the spring and west path, three gates, restoration wall, tower, roof climb, lookout, practice yard and their in-play HUD. It applies to local review snapshot `8c795d6582bcc753e9276341ab59a59fb9be045e` and the [playable file](../../../artifacts/game-qa/skykeep/review/skykeep-8c795d65/STARSTEP-Skykeep.html) with SHA-256 `32268cc2b66e17dc87c92d0152ccd77cf68a85be6771bd2afa37bcb07269b370`. The [matched comparisons](../../../artifacts/game-qa/skykeep/review/skykeep-8c795d65/index.html) accompany the verdict.
+
+This is a Skykeep-only visual decision. Final material selection, the physical phone trials, the broader ART-02 review, production rights and assignments, M2-07 certification and release remain separate.
 
 ## Asset scope
 
@@ -76,4 +94,4 @@ The owner also said **“Keep assignments and release pending”** for the propo
 
 Run `node scripts/stage7-assets/inventory.mjs --gate` for the 62 decisions. The approved rows have no production measurements, assignments or validation receipts at this review. A future amendment needs a new owner record. The CSV importer rejects attempts to overwrite accepted decisions.
 
-ART-02 still needs the paired device runs and final material choice. D8 awaits the condition above. Production release requires separate owner authorization. The Skykeep waiver applies only to the two [Skykeep studies](https://github.com/henryperkins/starstep/blob/3929f59126c3b0c18706800da63288d9d91348da/docs/preproduction/stage7/skykeep/README.md).
+The paired device runs, material choice and illustrated playable review are pending. D8 awaits the condition above. Production release requires separate owner authorization. The Skykeep waiver applies only to the two [Skykeep studies](https://github.com/henryperkins/starstep/blob/3929f59126c3b0c18706800da63288d9d91348da/docs/preproduction/stage7/skykeep/README.md).

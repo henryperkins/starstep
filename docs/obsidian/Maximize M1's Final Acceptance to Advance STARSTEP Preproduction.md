@@ -1,5 +1,7 @@
 # STARSTEP — Preproduction During M1 Final Acceptance
 
+> **Historical M1 planning.** This proposal predates the accepted Pip reference, signed gameplay geometry and Stage 7 asset decisions. Use the [current art guide](../preproduction/Stage7-Art-Direction.md) and [owner decisions](../preproduction/stage7/owner-decisions.md) for production work.
+
 **Start with the visual production bible, Pip’s character package, and movement-aware blueprints for Skykeep and Meadow Rise.** Together, these establish what the game should look like, how Pip should read at gameplay distance, and which routes the environment must support. Develop replay and diagnostic tools in parallel so they serve both M1 acceptance and later course production.
 
 The roadmap permits design, concept art, replay tooling, and diagnostics after M0. Use that time to prepare approved designs, asset specifications, interface mockups, and tested tooling prototypes for M2.

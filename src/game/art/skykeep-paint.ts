@@ -107,6 +107,127 @@ function meadowEnamel(c: Brush) {
   }
 }
 
+// A small painted prospect behind a bold glyph. The horizon is below the
+// symbol on both tablets so the negative space stays readable in grayscale.
+function islesEnamel(c: Brush) {
+  const sky = c.createLinearGradient(0, 0, 0, 360);
+  sky.addColorStop(0, "#182f5c");
+  sky.addColorStop(0.6, "#407ca9");
+  sky.addColorStop(1, "#c5e4dc");
+  c.fillStyle = sky;
+  c.fillRect(22, 0, 468, 365);
+  for (const [x, y, k] of [
+    [48, 160, 1],
+    [395, 129, 0.75],
+    [358, 252, 1],
+    [80, 285, 0.65],
+    [40, 338, 1.2],
+  ]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(k, k);
+    fill(c, "#c2edfa96", "M0 0Q16 -14 36 -14Q60 -55 89 -23Q120 -31 136 -8L164 1Z");
+    fill(c, "#fff5dfce", "M20 -7Q36 -16 39 -13Q65 -48 92 -18Q65 -36 43 -8Z");
+    c.restore();
+  }
+  for (const [x, y, k] of [
+    [62, 240, 0.55],
+    [406, 196, 0.62],
+    [259, 269, 1.1],
+  ]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(k, k);
+    fill(c, "#254568", "M-89 0L-34 -17L80 -5L39 54L9 49L-24 87L-68 28Z");
+    fill(c, "#5186a1", "M-87 1L-17 14L-24 80L-40 41L-64 26Z");
+    fill(c, "#183358", "M-11 21L78 -5L26 15L-19 74Z");
+    fill(c, "#f9ce75", "M-95 -3L-34 -17L87 -9L76 6L-16 27L-87 9Z");
+    fill(c, "#e4f7ef", "M-95 -3L-34 -19L87 -9L-15 14Z");
+    c.restore();
+  }
+  const ring = c.createLinearGradient(131, 45, 348, 258);
+  for (const [t, k] of [
+    [0, "#fffde1"],
+    [0.33, "#ffefaa"],
+    [0.63, "#e2a450"],
+    [0.86, "#fffad6"],
+    [1, "#d68c3b"],
+  ] as const)
+    ring.addColorStop(t, k);
+  for (const [radius, width, shade] of [
+    [91, 51, "#193457"],
+    [91, 40, ring],
+    [91, 25, "#fff8de"],
+  ] as const) {
+    c.beginPath();
+    c.arc(256, 150, radius, 0, 2 * Math.PI);
+    c.strokeStyle = shade;
+    c.lineWidth = width;
+    c.stroke();
+  }
+  fill(c, "#213f63", "M85 258Q93 173 315 166Q440 156 433 97Q468 168 334 196Q128 215 85 258Z");
+  fill(c, "#94e5ed", "M83 255Q105 180 318 161Q441 151 429 92Q465 161 330 184Q128 204 83 255Z");
+  fill(c, "#fff9df", "M87 246Q117 178 316 161Q438 150 432 105Q435 160 315 172Q136 182 87 246Z");
+  fill(
+    c,
+    "#f2f6e3",
+    "M44 357Q80 327 101 331Q137 293 194 326L244 350Q315 344 338 323Q382 287 431 316L490 287V363H44Z",
+  );
+}
+
+function emberEnamel(c: Brush) {
+  const sky = c.createLinearGradient(0, 0, 0, 354);
+  sky.addColorStop(0, "#4c2033");
+  sky.addColorStop(0.68, "#bd4330");
+  sky.addColorStop(1, "#ffba51");
+  c.fillStyle = sky;
+  c.fillRect(22, 0, 468, 364);
+  fill(
+    c,
+    "#f5793b",
+    "M33 230L81 209L104 150L118 207L153 196L174 230L223 194L271 219L380 136L407 194L462 128L488 202V359H33Z",
+  );
+  fill(
+    c,
+    "#682639",
+    "M22 228L61 223L96 256L123 223L199 290L272 308L381 225L402 246L466 174L492 179V363H22Z",
+  );
+  fill(c, "#381c2a", "M22 292L153 273L247 322L370 277L431 221L489 228V364H22Z");
+  fill(c, "#ffc966", "M427 225L365 291L263 317L341 336L271 363H129L291 335L204 317L349 283Z");
+  fill(c, "#fff3ae", "M209 317L345 288L246 317L319 335L224 360H174L301 335Z");
+  // Thick copper risers with a continuous bright tread.
+  const step = new Path2D("M105 269V226H170V170H235V114H300V58H393V99H353V154H289V211H224V269Z");
+  c.lineJoin = "round";
+  c.strokeStyle = "#491b26";
+  c.lineWidth = 18;
+  c.stroke(step);
+  c.fillStyle = "#ffdf87";
+  c.fill(step);
+  for (let i = 0; i < 4; i++) {
+    const x = 105 + i * 65,
+      y = 226 - i * 56;
+    c.save();
+    c.translate(x, y);
+    fill(c, "#c76833", "M0 9L30 40H54V9Z");
+    fill(c, "#fff7cf", "M0 0H66L49 13H8Z");
+    c.restore();
+  }
+  fill(
+    c,
+    "#ff9e35",
+    "M117 182Q79 139 132 103Q123 138 151 136Q136 85 203 46Q172 99 212 119L168 163Z",
+  );
+  fill(c, "#fffabe", "M123 171Q109 144 135 129Q137 142 151 142Q145 111 175 92Q161 128 186 137Z");
+  for (let i = 0; i < 32; i++) {
+    const x = 51 + ((i * 83) % 410),
+      y = 106 + ((i * 121) % 209);
+    if ((x < 160 && y < 101) || (x > 339 && y > 159) || (x < 83 && y > 160)) {
+      c.fillStyle = "#ffcb67";
+      c.fillRect(x, y, 3, 7);
+    }
+  }
+}
+
 export function tablet(c: Brush, door: DoorDef, open: boolean) {
   const meadow = door.course === "meadow",
     isles = door.course === "clouds";
@@ -149,18 +270,8 @@ export function tablet(c: Brush, door: DoorDef, open: boolean) {
     c.restore();
     fill(c, "#eac675", "M269 240Q321 219 375 91Q382 206 317 233Z");
     fill(c, "#81b156", "M112 138Q142 227 214 261Q120 266 112 138Z");
-  } else if (isles) {
-    c.beginPath();
-    c.arc(256, 169, 91, 0, Math.PI * 2);
-    c.strokeStyle = paper;
-    c.lineWidth = 33;
-    c.stroke();
-    fill(c, "#bee3f7", "M90 233L175 207L175 246L90 261ZM422 192L337 218L337 179L422 162Z");
-    fill(c, paper, "M130 166L47 184L80 148L137 127Z M382 252L465 234L432 270L375 291Z");
-  } else {
-    fill(c, paper, "M119 277V231H183V178H244V126H307V74H386V119H351V171H288V224H227V277Z");
-    fill(c, "#ffd37e", "M140 126L214 55L230 137L191 112L152 161Z");
-  }
+  } else if (isles) islesEnamel(c);
+  else emberEnamel(c);
   scuff(c, 95, 460, 9, 6, "#fffee50f", "#13333526");
   c.restore();
   c.fillStyle = ink;
@@ -263,6 +374,16 @@ export function inlay(state: SealProjection["state"]) {
       } else {
         polygon(c, "#b4a08a", [-39, -36], [-36, -39], [-33, -36], [-36, -33]);
       }
+    }
+    // Short graver marks stay below the corners of the pending insert.
+    for (let i = 0; i < 4; i++) {
+      c.rotate(Math.PI / 2);
+      c.lineCap = "round";
+      c.lineWidth = 1.75;
+      c.strokeStyle = brass ? "#9e571a" : "#b79c79";
+      c.stroke(new Path2D("M-37 -18Q-36 -33 -20 -36"));
+      c.strokeStyle = brass ? "#fff3a1" : "#493934";
+      c.stroke(new Path2D("M-34 -18Q-33 -30 -20 -33"));
     }
     const r = brass ? 48 : 40,
       k = brass ? 15 : 11;

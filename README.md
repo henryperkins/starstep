@@ -4,9 +4,7 @@ A small 3D platformer. Pip jumps, dives, and brings crests home.
 
 The game is in `src/game`. Courses and lessons are in `src/game/levels.ts`. Movement is in `src/game/sim.ts`. The phone controls and pause card are in `src/components/game-overlay.tsx`.
 
-The [approved v0.4.1 amendment](docs/preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires material and playable-art qualification. [Both ART-02 gates remain open](docs/preproduction/stage7/phase-acceptance.json).
-
-The [art software guide](docs/preproduction/art-toolchain.md) lists the tools and versions used for modeling, rendering and GLB validation, with a quick check using Pip.
+Start with the [art direction guide](docs/preproduction/Stage7-Art-Direction.md) for Pip, the courses and the [owner’s review criteria](docs/preproduction/stage7/owner-decisions.md#playable-art-acceptance). The [approved v0.4.1 amendment](docs/preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires material and playable-art qualification. [Both ART-02 gates remain open](docs/preproduction/stage7/phase-acceptance.json). The [art software guide](docs/preproduction/art-toolchain.md) covers Blender 5.3 and GLB validation. The [Skykeep horizon comparison](docs/preproduction/skykeep-opening/README.md#horizon-study) is an optional study. The regular game uses a procedural sky.
 
 Crests are saved in the browser on the device that found them. M2 adds the Courtyard Trail and Lookout Lesson in Skykeep, plus Timber Trail in Meadow Rise. For Timber Trail, run across the marked launch deck and long-jump to the landing deck before picking up the crest.
 
@@ -44,4 +42,4 @@ See [Replay and session diagnostics](docs/verification/replay-diagnostics.md) fo
 
 Run `npm run test:game` for both camera modes, the input-only 11-crest campaigns and the original replay routes. `npm run camera:m2` checks the four courses in the renderer, measures Pip’s silhouette, compares both touch-only Lookout climbs and checks the HUD. `npm run ui:m2` covers camera selection and reduced motion in development and in the local production build. Use the [M2 rollback procedure](docs/verification/m2-rollback-procedure.md) before testing any pre-M2 build with local saves.
 
-See the [M2 readiness record](docs/verification/m2-candidate-readiness.md), [proposed Stage 6 interface spec](docs/superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md), and [Meadow Rise gameplay-scale concept](docs/preproduction/meadow-rise-keyframe.svg). These are review materials, not milestone approval.
+See the [M2 readiness record](docs/verification/m2-candidate-readiness.md), [proposed Stage 6 interface spec](docs/superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) and [conditional Meadow Rise reference](docs/preproduction/stage7/owner-decisions.md#conditional-d8-acceptance). The [earlier Meadow concept](docs/preproduction/meadow-rise-keyframe.svg) is a staging study only.

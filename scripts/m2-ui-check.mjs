@@ -727,6 +727,12 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
         .filter((element) => element.getClientRects().length > 0)
         .map((element) => element.getBoundingClientRect().toJSON()));
       const area = unionArea(hud) / (width * height);
+      const keepBar = page.locator("[data-keep-hud]");
+      if (warningLayout) assert.equal(await keepBar.count(), 0, "Keep layout leaked into Meadow");
+      if (height > width) {
+        const location = await keepBar.locator('[data-keep-part="location"]').boundingBox();
+        assert(location && location.width <= 90, "portrait HUD intrudes on restoration");
+      }
       if (!touch) assert.ok(area <= 0.2, `HUD occupies ${(area * 100).toFixed(2)}%`);
       await button(page, "Pause").click();
       await measure("pause", '[role="dialog"] button');

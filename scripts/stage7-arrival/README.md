@@ -2,6 +2,8 @@
 
 This is an isolated visual study. The tools use the signed game’s World, Sim, HUD, CSS and camera fixture. They mount the accepted Pip model and the Meadow and Moss studies in a temporary browser page. No application entry point, asset directory or frozen value changes.
 
+This earlier comparison uses a painted sky in `rest-A.png`. For the conditional D8 reference use the [R2 capture](../stage7-review/README.md#reproduce-the-reference) with the signed procedural sky and the [owner’s Meadow choices](../../docs/preproduction/stage7/owner-decisions.md#meadow-rise-presentation).
+
 ## Verify a delivered run
 
 Node 22.24 or later is sufficient for these offline checks. From the unpacked Arrival folder, run the following commands.

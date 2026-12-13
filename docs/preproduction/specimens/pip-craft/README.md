@@ -29,11 +29,11 @@ The review labels in the original sheets describe their status at capture. Page 
 
 1. Turn both models through the same 24 angles in the offline book. Compare the ear openings, cheek shape and the separation of scarf and tail from behind.
 2. Check the neutral, focused, hurt and celebration faces on page 2. The GLB contains the neutral pose. The other expressions use the same generator and are separate studies.
-3. On page 3, look for the ears and pale cuffs at 48, 72 and 96 px. The dark soles lose contrast on the dark field. A nearby coin still overlaps the pom at the Meadow entrance. The capture uses the current course and rest camera with the new model in an isolated scene.
+3. On page 3, look for the ears and pale cuffs at 48, 72 and 96 px. The dark soles lose contrast on the dark field. A nearby coin overlaps the pom at the Meadow entrance. The capture used the study’s rest camera and an isolated scene.
 
 The GLB contains 10,376 triangles, above the 8,000 target and below the 12,000 ceiling. It uses 333,756 bytes before skinning or animation. The 350,000-byte production limit leaves just 16,244 bytes. Retopology and compression need budgeting before rigging and the 18 clips. The [Khronos validator report](gltf-validation.json) records zero errors and warnings, with an informational note about the 896 × 896 JPEG embedded from the 1024 × 1024 source atlas. The game study uses the imported map with a white tint and the game's toon ramp. The GLB itself has a matte material.
 
-The static study leaves the original evidence and playable hero unchanged. Use this revision in the next paired device trial. ART-02 and D8 remain open. Recapture Meadow on the frozen course revision and record owner acceptance by filename.
+The [playable candidate](../../../../src/game/art/pip.ts) now uses this static model with procedural motion. Keep the accepted original intact. Use the same reference for the paired hardware trial and follow the [ART-02 review order](../../stage7/owner-decisions.md#art-02-review-order). The [conditional Meadow R2 decision](../../stage7/owner-decisions.md#conditional-d8-acceptance) applies to a separate signed capture.
 
 ## Rebuild from the repository root
 
@@ -47,8 +47,8 @@ node "$study/capture.mjs" "$out" && node "$study/book.mjs" "$out"
 
 The capture verifies buffer equality after glTF reimport, triangle area, decorative clearance, sole contact, projected scale, entry camera and renderer disposal. It records hashes for the sources and 60 outputs. The book builder checks the hashes and exercises all 24 positions, four view buttons and responsive layouts before printing. Open `Pip.html` offline without WebGL.
 
-For a separate studio portrait, Blender 4.3 can light the same GLB with softboxes. The portrait uses a different camera and light setup from the game evidence.
+For a separate studio portrait, use [Blender 5.3](../../art-toolchain.md#check-the-installation-with-pip) to light the same GLB with softboxes. The portrait uses a different camera and light setup from the game evidence.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P "$study/portrait.py" -- "$out"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$study/portrait.py" -- "$out"
 ```

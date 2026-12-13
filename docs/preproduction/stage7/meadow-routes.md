@@ -2,7 +2,7 @@
 
 **December 12, 2026 · ART/MR-V04, V08, V01 and V07 · Capture record**
 
-**Subsequent owner decision, December 12.** [The project owner accepted the M05 omissions, M03 footing check in place, 0.58 post and stamped gold.](owner-decisions.md) Toon A stays provisional. The recommendations and measurements below describe the original study.
+**Subsequent owner decision, December 12.** The [owner accepted](owner-decisions.md#meadow-rise-presentation) the M05 omissions, M03 footing check in place, 0.58 post and stamped gold. Toon A stays provisional. See the [conditional D8 decision](owner-decisions.md#conditional-d8-acceptance) and [approved inventory](README.md) for the later decisions. The recommendations and measurements below describe the original study.
 
 Keep the two trees west of the hedge out of the candidate. Shorten the post to 0.58 units and try the stamped gold face. The post clears the view. The stamp gives the coin a distinct edge and center. The most important physical check is the camera on a missed Timber Trail jump.
 
@@ -73,7 +73,7 @@ The short post helps on 40 of 44 ticks from 275 to 318. At 318 Pip alone covers 
 - Desktop uses 1920 × 1080. Phone views use 390 × 844 and 844 × 390 with the signed 1.35 drawing ratio. Raw phone buffers are 526 × 1139 and 1139 × 526. HUD captures use CSS pixels. These are software WebGL observations from keyboard replays with emulated touch layouts. Pip follows the signed body transform without a production rig.
 - `checks/geometry/` keeps the 13 GEOM sightlines at two sizes, the HUD checks and the crest checks separate from ART. The freeze matched four courses and 14 legal replays. All 29 focused tests passed. No signed course or runtime asset changed.
 
-## Open decisions
+## Decisions at the time of the study
 
 | Owner or test | Evidence and next action                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

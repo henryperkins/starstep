@@ -1,6 +1,6 @@
 import * as T from "three";
-import { LEVELS } from "../levels";
-import { paint } from "./skykeep-paint";
+import { LEVELS, type DoorDef } from "@/game/levels";
+import { paint } from "@/game/art/skykeep-paint";
 
 type Point = [number, number, number];
 
@@ -58,6 +58,7 @@ class Relief {
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.name = name;
     root.add(mesh);
+    return mesh;
   }
 }
 
@@ -86,6 +87,30 @@ function masonry(stone: Relief, metal: Relief) {
       stone.block(x, 0.94, wall, 0.87, 0.14, 0.26, chalk);
       stone.block(x, 7.1, wall, 0.88, 0.42, 0.25, chalk);
       metal.block(x, 6.85, wall + 0.16, 0.77, 0.1, 0.055, honey);
+      // Drop the carving into the face of the upright. Short facets and a
+      // single bronze stud read as a capital without adding a usable ledge.
+      for (const y of [1.48, 6.37]) {
+        stone.block(x, y, wall + 0.19, 0.58, 0.61, 0.031, 0xc5a778);
+        stone.block(x, y, wall + 0.217, 0.476, 0.506, 0.024, 0x927454);
+        for (let j = 0; j < 4; j++) {
+          const a = (j * Math.PI) / 2;
+          const leaf = (r: number, v: number, d: number): Point => [
+            x + Math.cos(a) * r - Math.sin(a) * v,
+            y + Math.sin(a) * r + Math.cos(a) * v,
+            wall + d,
+          ];
+          const tip = leaf(0.222, 0, 0.245),
+            ridge = leaf(0.115, 0, 0.288);
+          for (const k of [-1, 1])
+            metal.face(k === 1 ? 0xf7db99 : 0xc08c48, [
+              leaf(0.032, 0, 0.25),
+              leaf(0.116, k * 0.075, 0.25),
+              tip,
+              ridge,
+            ]);
+        }
+        metal.block(x, y, wall + 0.24, 0.08, 0.08, 0.057, honey);
+      }
     }
     for (let j = 0; j < 5; j++) {
       const x = side * (5.38 + j * 1.49);
@@ -115,14 +140,14 @@ function masonry(stone: Relief, metal: Relief) {
 
 // A profiled stone hood wraps the outside of the west arch. Sweep the stepped
 // section along an ellipse, then set a tapered brass clasp over its center.
-function meadowHood(stone: Relief, metal: Relief, x: number, z: number) {
+function destinationHood(stone: Relief, metal: Relief, { x, z, course }: DoorDef, enamel: number) {
   // Radial offset, depth and color of the ledge leaving this point.
   const profile = [
     [0, -0.12, 0xb39b7c],
     [0, 0.16, 0xd4a86e],
     [0.025, 0.208, 0xffebbb],
     [0.061, 0.208, 0xa0744c],
-    [0.081, 0.167, 0x337566],
+    [0.081, 0.167, enamel],
     [0.127, 0.167, 0x8b663b],
     [0.16, 0.216, 0xfff2de],
     [0.207, 0.216, 0xfffada],
@@ -168,6 +193,79 @@ function meadowHood(stone: Relief, metal: Relief, x: number, z: number) {
     metal.face([0xa9622d, 0xd19240, 0xffefae, 0xffcd5d][i], [rim[i], rim[j], lip[j], lip[i]]);
   }
   metal.block(x, 3.455, z - 0.166, 0.594, 0.081, 0.437, honey);
+  if (course === "clouds") {
+    // A rolled brass setting, with the sky glass visible through its center.
+    metal.block(x, 3.193, z + 0.261, 0.328, 0.351, 0.018, 0x234a70);
+    const ring = (angle: number, r: number, depth: number): Point => [
+      x + Math.cos(angle) * r,
+      3.205 + Math.sin(angle) * r,
+      z + depth,
+    ];
+    for (let i = 0; i < 20; i++) {
+      const a = (i * Math.PI) / 10,
+        b = ((i + 1) * Math.PI) / 10;
+      for (const [r, d, r2, d2, tint] of [
+        [0.092, 0.278, 0.103, 0.324, 0x88511e],
+        [0.103, 0.324, 0.143, 0.335, 0xffedac],
+        [0.143, 0.335, 0.166, 0.28, 0xda9848],
+      ]) {
+        metal.face(
+          tint,
+          [ring(a, r, d), ring(a, r2, d2), ring(b, r2, d2), ring(b, r, d)],
+          [0.85, 0.95, 1.15, 1],
+        );
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const u = side * (1.16 + i * 0.074);
+        const y = 2.72 - i * 0.136;
+        const tip: Point = [x + u + side * (0.5 - i * 0.055), y + 0.092, z + 0.234];
+        const fold: Point = [x + u + side * 0.18, y + 0.01, z + 0.305];
+        metal.face(0xffedb0, [
+          [x + u, y, z + 0.223],
+          fold,
+          tip,
+          [x + u + side * 0.11, y + 0.086, z + 0.219],
+        ]);
+        metal.face(0xb6753f, [
+          [x + u, y, z + 0.223],
+          [x + u + side * 0.11, y - 0.059, z + 0.225],
+          tip,
+          fold,
+        ]);
+      }
+    }
+    return;
+  }
+  if (course === "ember") {
+    metal.block(x, 3.193, z + 0.26, 0.32, 0.354, 0.025, 0x632e2c);
+    for (const side of [-1, 1]) {
+      for (const y of [3.087, 3.216]) {
+        const edge: Point = [x + side * 0.135, y, z + 0.3],
+          inner: Point = [x, y + 0.11, z + 0.335];
+        metal.face(0xffea93, [
+          edge,
+          inner,
+          [x, y + 0.038, z + 0.338],
+          [x + side * 0.135, y - 0.07, z + 0.3],
+        ]);
+        metal.face(0xc36b25, [
+          edge,
+          [x + side * 0.135, y + 0.031, z + 0.284],
+          [x, y + 0.129, z + 0.29],
+          inner,
+        ]);
+      }
+      for (let i = 0; i < 3; i++) {
+        const u = x + side * (1.46 - i * 0.157),
+          y = 2.54 + i * 0.162;
+        metal.block(u, y, z + 0.031, 0.163, 0.22, 0.198, 0x6e382f);
+        metal.block(u, y + 0.105, z + 0.03, 0.198, 0.052, 0.23, 0xf9af53);
+      }
+    }
+    return;
+  }
   // Embossed folded sprout with a long burnished leaf and a shorter one.
   for (const side of [-1, 1]) {
     const stem: Point = [x, 3.026, z + 0.277],
@@ -179,7 +277,8 @@ function meadowHood(stone: Relief, metal: Relief, x: number, z: number) {
 }
 
 function fittings(stone: Relief, metal: Relief) {
-  for (const { x, z, course } of LEVELS.keep.doors) {
+  for (const door of LEVELS.keep.doors) {
+    const { x, z, course } = door;
     const enamel = course === "meadow" ? 0x1e887b : course === "clouds" ? 0x42709a : 0xb34f3f;
     for (const side of [-1, 1]) {
       const u = x + side * 1.12;
@@ -207,17 +306,7 @@ function fittings(stone: Relief, metal: Relief) {
         [0.64, 1.12, 1.12, 0.64],
       );
     }
-    if (course === "meadow") {
-      meadowHood(stone, metal, x, z);
-      continue;
-    }
-    metal.block(x, 3.225, z + 0.14, 0.48, 0.09, 0.078, honey);
-    for (const side of [-1, 1]) {
-      const tip: Point = [x, 3.22, z + 0.224];
-      const base: Point = [x, 2.966, z + 0.22];
-      const edge: Point = [x + side * 0.112, 3.143, z + 0.193];
-      metal.face(side < 0 ? honey : 0xb0752e, side < 0 ? [tip, edge, base] : [base, edge, tip]);
-    }
+    destinationHood(stone, metal, door, enamel);
   }
 }
 
@@ -256,6 +345,36 @@ function shadeBrush(root: T.Group) {
   return { spot, draw };
 }
 
+// K02 has a square crown. Start the courses close to the full square, then
+// soften the four hips toward the flag socket. The UVs retain one long chart
+// so every rolled edge still lines up with its painted tile row.
+export function towerTiles(halfWidth: number) {
+  const profile: T.Vector2[] = [];
+  const radius = (t: number) => 0.065 + (halfWidth - 0.085) * (1 - t) ** 1.15;
+  for (let i = 0; i < 7; i++) {
+    const y = i * 0.329,
+      r = radius(i / 7);
+    profile.push(
+      new T.Vector2(r - 0.092, y),
+      new T.Vector2(r, y + 0.025),
+      new T.Vector2(r - 0.011, y + 0.079),
+      new T.Vector2(radius((i + 1) / 7) - 0.062, y + 0.364),
+    );
+  }
+  const tiles = new T.LatheGeometry(profile, 24);
+  const { position } = tiles.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      z = position.getZ(i);
+    const corner = Math.hypot(x, z) / Math.max(Math.abs(x), Math.abs(z));
+    const k = 1 + (corner - 1) * Math.max(0, 1 - position.getY(i) / 2.3);
+    position.setX(i, x * k);
+    position.setZ(i, z * k);
+  }
+  tiles.computeVertexNormals();
+  return tiles;
+}
+
 // Continue the horizontal stonework around K02, including the two faces only
 // seen on the return journey. The roots hang from the two sun-facing corners.
 function towerCoping(
@@ -275,6 +394,37 @@ function towerCoping(
         const u = (j - 1.5) * (r / 2 + 0.067);
         stone.block(u, y, r - 0.01, r / 2 + 0.061, 0.288, 0.164, chalk);
         stone.block(u, y - 0.22, r - 0.01, r / 2 + 0.06, 0.144, 0.115, 0xdcc2a5);
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 12; i++) {
+        const width = i % 2 === 0 ? 0.43 : 0.28;
+        const y = 0.98 + i * 0.779;
+        if (Math.abs(y - 5.34) < 0.48) continue;
+        stone.block(
+          side * (r - width / 2 - 0.016),
+          y,
+          r - 0.012,
+          width,
+          0.743,
+          0.077,
+          i % 2 === 0 ? 0xefe2c6 : 0xd4bd92,
+        );
+      }
+    }
+    // Carved corbels below the two bands break the tall field of ashlar.
+    // Keep the underside tapered into the wall and behind the ivy.
+    for (const band of [5.03, 10.04]) {
+      for (const u of [-1.79, -0.6, 0.6, 1.79]) {
+        const depth = r + 0.095;
+        const left: Point = [u - 0.25, band, depth],
+          right: Point = [u + 0.25, band, depth];
+        const toe: Point = [u, band - 0.62, r + 0.012],
+          ridge: Point = [u, band - 0.35, depth + 0.037];
+        stone.face(0xe7d8b4, [left, toe, ridge], [0.97, 0.46, 1.1]);
+        stone.face(0xc7ad88, [ridge, toe, right], [0.92, 0.42, 0.65]);
+        stone.face(0xc29971, [left, ridge, right], [0.7, 1, 0.84]);
+        stone.block(u, band - 0.03, r - 0.008, 0.58, 0.15, 0.152, chalk);
       }
     }
     if (face === 0) {
@@ -344,7 +494,8 @@ function palm(growth: Relief, x: number, z: number, side: number, scale: number)
   }
 }
 
-function ivy(stone: Relief, growth: Relief, shade: ReturnType<typeof shadeBrush>) {
+function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<typeof shadeBrush>) {
+  let growth = curtain;
   let seed = 3945;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const colors = [0xb9cf3e, 0x9ab738, 0x789d32, 0x578637, 0x376f3a, 0x648b2c];
@@ -478,6 +629,8 @@ function ivy(stone: Relief, growth: Relief, shade: ReturnType<typeof shadeBrush>
       );
     }
   }
+  // Keep the ground tufts, gate and tower independent of the K01 face.
+  growth = garden;
   for (const x of [-11.28, -9.24, -5.68, -3.69, 2.67, 5.74, 9.83, 11.15]) {
     tuft(x, 0, wall + 0.29, 0.39 + random() * 0.31);
     tuft(x + 0.45, 0, wall + 0.38, 0.34);
@@ -507,7 +660,8 @@ export function addGateGarden(root: T.Group, ramp: T.Texture) {
   masonry(stone, metal);
   fittings(stone, metal);
   const shade = shadeBrush(root);
-  ivy(stone, growth, shade);
+  const curtain = new Relief();
+  ivy(stone, growth, curtain, shade);
   shade.draw();
   const arches = root.getObjectByName("skykeep-arches");
   const finish = arches instanceof T.Mesh ? arches.material : undefined;
@@ -519,4 +673,5 @@ export function addGateGarden(root: T.Group, ramp: T.Texture) {
   });
   metal.draw(root, "garden-inlay", trim);
   growth.draw(root, "garden-ivy", trim);
+  return curtain.draw(root, "garden-ivy-wall", trim);
 }

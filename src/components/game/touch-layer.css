@@ -5,8 +5,13 @@
   --touch-left: max(var(--touch-edge), env(safe-area-inset-left) + 8px);
   --touch-right: max(var(--touch-edge), env(safe-area-inset-right) + 8px);
   --touch-bottom: max(clamp(18px, 6vmin, 40px), env(safe-area-inset-bottom) + 8px);
-  --touch-pad: clamp(112px, 32vmin, 136px);
   --touch-size: clamp(144px, 40vmin, 178px);
+  /* Leave space between the compass and the action cluster. */
+  --touch-pad: min(
+    clamp(132px, 41vmin, 178px),
+    var(--touch-size) + 4px,
+    100vw - var(--touch-left) - var(--touch-right) - var(--touch-size) - 16px
+  );
   --touch-light: #fffdf1;
   --touch-gold: #ffe199;
   --touch-glass: linear-gradient(160deg, #26384585, #152533b3);
@@ -207,7 +212,7 @@ td .touch-icon {
 
 /* Interactions replace the instructional hint with one tappable action. */
 .game-root:has(.touch-controls) .cue-lane {
-  bottom: calc(var(--touch-bottom) + var(--touch-size) + 12px);
+  bottom: calc(var(--touch-bottom) + max(var(--touch-size), var(--touch-pad)) + 12px);
   text-wrap: balance;
 }
 
@@ -274,8 +279,8 @@ td .touch-icon {
 @media (orientation: landscape) and (max-width: 540px) {
   .game-root:has(.touch-controls) {
     --touch-edge: 12px;
-    --touch-pad: 108px;
     --touch-size: 120px;
+    --touch-pad: 132px;
   }
 
   .touch-prompt .touch-face {
@@ -295,12 +300,11 @@ td .touch-icon {
 
 @media (orientation: portrait) and (max-height: 720px) {
   .game-root:has(.touch-controls) {
-    --touch-pad: 108px;
     --touch-bottom: max(12px, env(safe-area-inset-bottom) + 4px);
   }
 
   .game-root:has(.touch-controls) .cue-lane {
-    bottom: calc(var(--touch-bottom) + var(--touch-size) + 7px);
+    bottom: calc(var(--touch-bottom) + max(var(--touch-size), var(--touch-pad)) + 7px);
   }
 }
 

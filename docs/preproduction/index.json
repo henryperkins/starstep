@@ -26,7 +26,7 @@
         "visualProvenance": "docs/preproduction/visual-bible-v0.3/data/visual-provenance.json"
       },
       "knownGaps": [
-        "Archive text still says Meadow lacks a gameplay-scale keyframe. MR-KF01 now exists as staging only (pitch 0.22, non-canonical Pip). D8 remains open and requires a rest-pitch 0.32 reference with the canonical proxy."
+        "MR-KF01 is staging only (pitch 0.22, non-canonical Pip). The signed rest-pitch 0.32 R2 reference has conditional D8 acceptance. See liveSupplement.meadowKeyframe."
       ]
     },
     {
@@ -54,8 +54,8 @@
         "visualProvenance": "docs/preproduction/pip-v0.3/data/visual-provenance.json"
       },
       "knownGaps": [
-        "Sculpt, rigged GLB (public/assets/hero/pip.glb), texture atlas, and baked animation clips are not authored yet.",
-        "The archived package still says species and proportions are not yet approved. ART-01 approves that direction and the pip-palette.json colors. The sculpt, skin, clips, and in-engine palette check remain unapproved. Do not rewrite the archived sentence."
+        "ART-01 approves the fox-like proportions and pip-palette.json colors. The accepted static model, atlas and sheets 1-2 are documented in liveSupplement.pip.acceptedReference.",
+        "The production hero (public/assets/hero/pip.glb), rig, weights, 18 baked clips and in-engine palette check remain separate import requirements."
       ]
     },
     {
@@ -98,8 +98,7 @@
         }
       },
       "knownGaps": [
-        "Pinned prior to WP3 (8cca79b); must rebase against accepted M1 candidate before Stage 2 integration.",
-        "Gameplay/progression decisions (annex, mastery qualifier, 0/1/3 hub gate consequence, checkpoint rank, portal priority, V1 rollback) require explicit approval."
+        "These proposals predate the Stage 1 decisions and signed Stage 6 geometry. Use the signed runtime in liveSupplement.stage7Preparation for gameplay and camera comparisons."
       ]
     }
   ],
@@ -141,6 +140,9 @@
       "ART-06"
     ],
     "contract": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+    "artDirection": "docs/preproduction/Stage7-Art-Direction.md",
+    "ownerDecisions": "docs/preproduction/stage7/owner-decisions.md",
+    "decisionHandoff": "docs/preproduction/stage7/handoff.md",
     "sourceReviewPin": "089f8f74b38546278e6c8ee04c13915b29c0dc8f",
     "archivesUnchanged": true,
     "pip": {
@@ -337,13 +339,14 @@
         "sha256": "14be4a23dedcc2ac1f143c42c5f6f950d5ed444d83b22eeea44d02ec0b24ca92"
       },
       "knownGaps": [
-        "Proposed only. Dispositions, complexity seeds, and the seven deferrals are not approved production quantities.",
+        "Use the approved inventory for all 57 M2 dispositions and five bindings. The seven proposed holds became six deferrals and one removal. Sketches and complexity estimates remain proposals.",
         "The reproduced source-order CSV still contains the archived hero.pip sentence. The live register says that sentence loses to v0.4."
       ]
     },
     "stage7Preparation": {
       "status": "proposed",
       "scope": "docs/superpowers/specs/2026-12-12-m2-stage7-preparation.md",
+      "approvedInventory": "docs/preproduction/stage7/asset-inventory.json",
       "signedRuntime": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
       "freezeRecord": "https://github.com/henryperkins/starstep/blob/c65aa283998f443937c61a754c0e6b4c2b61e35b/docs/verification/m2-graybox-freeze.md",
       "freezeManifestSha256": "7e2a8e7300d42bd709ac1f6d880debfcf3a3b969608959cabf751ec378f61704"

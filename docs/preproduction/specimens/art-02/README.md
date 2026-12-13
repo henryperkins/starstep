@@ -1,10 +1,10 @@
 # ART-01 / ART-02 • Pip specimen handoff
 
-**December 12, 2026 · The owner accepted the subsequent [Pip reference](../pip-craft/README.md) for ART-01.** See the [new Meadow studies](../meadow-pass/README.md) for that model. The December 11 evidence below retains the earlier models. Keep treatment A (toon). D8 is open. M2 is incomplete.
+**Historical specimen.** The December 11 evidence below uses earlier models. The owner accepted the subsequent [Pip reference](../pip-craft/README.md) for ART-01 on December 12. See the [Meadow studies](../meadow-pass/README.md) for that model. Toon A remains provisional.
 
-The owner held the first Pip revision. The December 11 revision corrected the mesh and regenerated the views from the same model. Full ART-02 acceptance requires a corrected paired trial on reference desktop and mobile hardware.
+The owner held the first Pip revision. The December 11 revision corrected the mesh and regenerated the views from the same model. The [current ART-02 review](../../stage7/owner-decisions.md#art-02-review-order) requires the paired device trials, a material decision and later visual acceptance of the fully illustrated playable game.
 
-**Capture base** — `main` at `f0d9ede5d9617f40a60834ede5602d7a75ee2ea0`. The specimen and its harness were uncommitted when captured. At capture, the working copies and committed blobs of `levels.ts`, `sim.ts`, `render.ts`, `view-clip.ts` and `course-rules.ts` matched `397e2d28dd23b2fdb40f33bd332549712b45886a`. The isolated harness uses the game renderer. The playable game still uses its procedural hero.
+**Capture base** — `main` at `f0d9ede5d9617f40a60834ede5602d7a75ee2ea0`. The specimen and its harness were uncommitted when captured. The working copies and committed blobs of `levels.ts`, `sim.ts`, `render.ts`, `view-clip.ts` and `course-rules.ts` matched `397e2d28dd23b2fdb40f33bd332549712b45886a`. At that revision the harness used the game renderer and the playable game used its procedural hero.
 
 ## Corrected Pip from December 11
 
@@ -102,6 +102,6 @@ A 60 Hz fixture starts at `(16.3, 2.83, 11)` on MP03 and then uses simulation in
 - On Windows, desktop and mobile app smoke checks passed in development and built preview using the local workspace path. The first mobile preview image showed the title over a plain background at one second. The 4.5-second recheck showed Skykeep with a clean console. These checks and the six HUD images cover the procedural game shell. Stage 6 graybox review and the full milestone gates are separate.
 - Direct verification included a second read of the OBJ faces and raw GLB accessors against the v0.3 head and torso centers, plus a byte comparison of the five archived originals. An independent reviewer was unavailable due to a usage limit.
 
-## D8 remains open · M2 remains incomplete
+## Conditional D8 reference
 
-The owner signed the [Stage 6 freeze](https://github.com/henryperkins/starstep/blob/c65aa283998f443937c61a754c0e6b4c2b61e35b/docs/verification/m2-graybox-freeze.md#stage-7-handoff) with recorded waivers. **Recapture Meadow on the signed runtime `61adf95`** using the accepted ART-01 reference. Record the asset hash, camera, viewport and quality profile. The owner must explicitly accept the resulting reference by filename to close D8. The five provisional framing decisions grant no production or milestone approval.
+The owner signed the [Stage 6 freeze](../../../verification/m2-graybox-freeze.md#stage-7-handoff) with waivers. The [R2 capture](../../../../scripts/stage7-review/README.md#reproduce-the-reference) on `61adf95` uses the accepted Pip. Follow the [conditional D8 decision](../../stage7/owner-decisions.md#conditional-d8-acceptance) after the material trial. The five earlier framing decisions apply only to this study.

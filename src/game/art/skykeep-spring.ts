@@ -46,6 +46,20 @@ export function addSpring(root: T.Group, ramp: T.Texture) {
       c.fillStyle = i % 3 === 0 ? "#d1fbcb62" : "#b9f6ff38";
       c.fill();
     }
+    // Cut limestone tesserae seen through the water. Break the concentric
+    // rings with occasional jade chips and a dark edge facing the rim.
+    for (let i = 0; i < 48; i++) {
+      c.rotate(Math.PI / 24);
+      c.beginPath();
+      c.arc(0, 0, 349, 0.009, 0.118);
+      c.arc(0, 0, 333, 0.118, 0.009, true);
+      c.closePath();
+      c.fillStyle = i % 6 === 0 ? "#ffc56fc9" : i % 3 === 0 ? "#85f2cac9" : "#42babead";
+      c.fill();
+      c.strokeStyle = "#17425770";
+      c.lineWidth = 2;
+      c.stroke();
+    }
     const shine = c.createLinearGradient(0, -320, 0, 340);
     shine.addColorStop(0, "#cffcff70");
     shine.addColorStop(1, "#366f9600");
@@ -61,6 +75,14 @@ export function addSpring(root: T.Group, ramp: T.Texture) {
   root.add(surface);
   const foam = paint(512, 512, (c) => {
     c.translate(256, 256);
+    c.lineCap = "round";
+    for (const r of [66, 76, 168, 205]) {
+      c.beginPath();
+      c.ellipse(-15, 6, r, r * 0.96, -0.34, r * 0.1, r * 0.1 + 1.44);
+      c.lineWidth = r === 66 ? 4 : 2;
+      c.strokeStyle = "#edffedbb";
+      c.stroke();
+    }
     for (let i = 0; i < 38; i++) {
       c.rotate(2.39996);
       const r = 47 + ((i * 53) % 188);

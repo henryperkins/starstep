@@ -1,27 +1,27 @@
 // Capture the same 20 camera plates as the Skykeep Blender authoring kit.
 // The dev server must serve this checkout. Outputs are local QA evidence.
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mountCameraFixture } from "../alpha-camera-check.mjs";
+import { claimOutput, identity, verifyServer, reviewOrigin, browserOptions } from "./review.mjs";
 const root = resolve(import.meta.dirname, "../..") + "/";
-const dir = root + "artifacts/game-qa/skykeep/";
-mkdirSync(dir + "screenshots", { recursive: true });
+const args = process.argv.slice(2);
+assert(
+  !args.length || (args.length === 2 && args[0] === "--out" && args[1]),
+  "usage: views.mjs [--out DIR]",
+);
+const dir = args.length ? claimOutput(args[1]) + "/" : root + "artifacts/game-qa/skykeep/";
+mkdirSync(dir, { recursive: true });
+assert(!existsSync(dir + "skykeep.json"), "Choose a new output directory");
+claimOutput(dir + "screenshots");
 const errors = [];
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const manifest = readFileSync(root + "scripts/stage7-assets/playable-art.json");
 
-for (const [file, hash] of Object.entries(JSON.parse(manifest))) {
-  const data = readFileSync(root + file);
-  assert.equal(
-    sha(data.includes(0) ? data : data.toString("utf8").replaceAll("\r\n", "\n")),
-    hash,
-    file,
-  );
-}
-const result = { art: sha(manifest), views: [] };
+const result = { ...identity(), art: sha(manifest), views: [] };
 const ids = readFileSync(
   root + "docs/preproduction/blueprints-v0.3/data/skykeep-solids.csv",
   "utf8",
@@ -30,7 +30,7 @@ const ids = readFileSync(
   .split(/\r?\n/)
   .slice(1)
   .map((row) => row.split(",")[0]);
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch(browserOptions);
 try {
   for (const [width, height] of [
     [1280, 800],
@@ -43,7 +43,8 @@ try {
     page.on("console", (m) => {
       if (m.type() === "error" || m.text().includes("fallback courtyard")) errors.push(m.text());
     });
-    await mountCameraFixture(page, "http://127.0.0.1:8080");
+    await mountCameraFixture(page, reviewOrigin);
+    if (!result.served) result.served = await verifyServer(page);
     await page.waitForSelector('canvas[data-pip-model="craft"]');
 
     await page.waitForSelector("canvas[data-skykeep=illustrated]", { timeout: 12000 });
@@ -136,7 +137,9 @@ try {
     assert.deepEqual(result.solids, data.solids);
     for (const { source, ...frame } of data.frames) {
       frame.file = frame.name + "-" + width + "x" + height + ".png";
-      writeFileSync(dir + "screenshots/" + frame.file, Buffer.from(source.split(",")[1], "base64"));
+      const bytes = Buffer.from(source.split(",")[1], "base64");
+      frame.sha256 = sha(bytes);
+      writeFileSync(dir + "screenshots/" + frame.file, bytes, { flag: "wx" });
       if (frame.name === "Arrival")
         console.log(
           frame.file,
@@ -154,7 +157,8 @@ try {
   assert.deepEqual(errors, []);
   assert.equal(result.views.length, 20);
   assert.equal(result.solids.length, 15);
-  writeFileSync(dir + "skykeep.json", JSON.stringify(result, null, 2));
+  assert.equal(result.expected, identity().observed);
+  writeFileSync(dir + "skykeep.json", JSON.stringify(result, null, 2), { flag: "wx" });
 } finally {
   await browser.close();
 }

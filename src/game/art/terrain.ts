@@ -35,7 +35,24 @@ function material(role: Role, ramp: T.Texture) {
 
 // BoxGeometry emits +/-X, +/-Y, +/-Z with separate vertices per side.
 // Apply the Meadow A chart from stage7-arrival/look.mjs before batching.
-function paintFor(mat: Solid["mat"], cap: boolean, face: number, keep: boolean): Role {
+function paintFor(
+  mat: Solid["mat"],
+  cap: boolean,
+  face: number,
+  keep: boolean,
+  support: number,
+): Role {
+  if (keep) {
+    if (mat === "crate") return face === 2 ? "crateTop" : face === 3 ? "timber" : "crate";
+    if (mat === "wood") return face === 2 ? "pad" : face < 2 ? "padEnd" : "timber";
+    if (cap && face === 2) {
+      if (support === 7) return "roofTile";
+      if (support >= 8 && support <= 10) return "lookout";
+    }
+    // Only the two inward faces carry the alternating wall-kick pattern.
+    if (!cap && ((support === 13 && face === 0) || (support === 14 && face === 1)))
+      return "wallContact";
+  }
   if (mat === "grass") {
     if (!cap) return "bank";
     if (face !== 2) return "sod";
@@ -92,13 +109,14 @@ export function terrainGeometry(course: Level["id"], solids: readonly Solid[], o
       height = max[1] - min[1],
       depth = max[2] - min[2];
     const lip = Math.min(0.22, height * 0.5);
-    for (const cap of mat === "crate" ? [false] : [false, true]) {
+    const single = mat === "crate" || (keep && mat === "wood");
+    for (const cap of single ? [false] : [false, true]) {
       // Preserve the recorded 1.012 Meadow cap, including its underside.
       // K02's square crown and K03's rim instead meet the exact collision bounds.
       const scale = cap && !keep ? 1.012 : 1;
       const w = width * scale,
         d = depth * scale;
-      const h = mat === "crate" ? height : cap ? lip : height - lip;
+      const h = single ? height : cap ? lip : height - lip;
       const box = new T.BoxGeometry(w, h, d);
       box.translate(
         (min[0] + max[0]) / 2,
@@ -107,7 +125,7 @@ export function terrainGeometry(course: Level["id"], solids: readonly Solid[], o
       );
       const { position, normal, uv } = box.attributes;
       for (let face = 0; face < 6; face++) {
-        const role = paintFor(mat, cap, face, keep);
+        const role = paintFor(mat, cap, face, keep, i);
         let batch = batches.get(role);
         if (!batch) {
           batch = { position: [], normal: [], uv: [], color: [], index: [] };
@@ -124,7 +142,11 @@ export function terrainGeometry(course: Level["id"], solids: readonly Solid[], o
           batch.normal.push(normal.getX(j), normal.getY(j), normal.getZ(j));
           batch.uv.push(...chart(role, uv.getX(j), v, x, z, across, down));
           const tint = new T.Color(0xffffff);
-          if (keep && i === 7 && cap) tint.set(0xed9675);
+          if (keep && i === 7 && cap && face !== 2) tint.set(0xed9675);
+          else if (keep && (mat === "wood" || mat === "crate") && face === 3) tint.set(0x775563);
+          else if (keep && mat === "wood" && face !== 2) tint.set(v ? 0xffe3c1 : 0x9c736c);
+          else if (keep && i >= 13 && role !== "wallContact")
+            tint.set(cap ? 0xfff4d4 : v ? 0xc5dbdc : 0x9fa8ad);
           else if (role === "masonry" && !v) tint.set(0xc6aea2);
           else if (role === "sand" && !cap) tint.set(0xe1ad85);
           batch.color.push(tint.r, tint.g, tint.b);
@@ -169,6 +191,88 @@ export function orchardAnchors(level: Level) {
   });
 }
 
+// Keep the shared trunk, crown and atlas. Fold small paired leaves out from
+// the upper arcs of the carved canopy, in the very same instanced draw. Using
+// the existing UV chart here also keeps camera fade and shadow ownership whole.
+function dressCanopy(geo: T.BufferGeometry, shrub: boolean) {
+  const { position, normal, color, uv } = geo.attributes;
+  const xyz = Array.from(position.array),
+    norms = Array.from(normal.array);
+  const colors = Array.from(color.array),
+    tex = Array.from(uv.array),
+    indices = Array.from(geo.index!.array);
+  const up = new T.Vector3(0, 1, 0);
+  let count = 0;
+  for (let i = 0; i < position.count; i++) {
+    const u = uv.getX(i),
+      v = uv.getY(i);
+    // UV range of the lower, canopy region. Skip its duplicated seam.
+    if (v < 0.67 || v > 0.91 || u > 0.98) continue;
+    const dir = new T.Vector3().fromBufferAttribute(normal, i);
+    if (dir.y < -0.5 || Math.abs(dir.y) > 0.96) continue;
+    const right = new T.Vector3().crossVectors(up, dir).normalize();
+    const branch = new T.Vector3().fromBufferAttribute(position, i);
+    const size = (shrub ? 0.097 : 0.158) * (1 + 0.22 * Math.sin(13 * i));
+    const shade = shrub ? 1 : 0.8 + 0.2 * branch.y;
+    for (const side of [-1, 1]) {
+      const axis = right
+        .clone()
+        .multiplyScalar(side * 0.8)
+        .addScaledVector(up, 0.46 + 0.26 * Math.sin(i + side))
+        .addScaledVector(dir, 0.57)
+        .normalize();
+      const cross = new T.Vector3().crossVectors(dir, axis).normalize();
+      const base = xyz.length / 3;
+      const part = (length: number, width: number, fold: number, light: number) => {
+        const p = branch
+          .clone()
+          .addScaledVector(axis, size * length)
+          .addScaledVector(cross, size * width)
+          .addScaledVector(dir, size * fold);
+        const n = dir
+          .clone()
+          .addScaledVector(cross, 0.94 * width)
+          .addScaledVector(up, 0.36)
+          .normalize();
+        xyz.push(p.x, Math.min(shrub ? 0.55 : 1.85, p.y), p.z);
+        norms.push(n.x, n.y, n.z);
+        colors.push(
+          light * shade * (side === 1 ? 1.17 : 0.89),
+          light * shade * 1.18,
+          light * shade * 0.77,
+        );
+        tex.push(0.19 + 0.65 * u + 0.13 * width, 0.89 - 0.18 * length);
+      };
+      part(-0.39, 0, -0.16, 0.47);
+      part(0.3, -0.32, 0.13, 0.88);
+      part(0.82, 0, 0.1, 1.21);
+      part(0.3, 0.32, 0.13, 1.03);
+      part(0.32, 0, 0.37, 1.27);
+      indices.push(
+        base,
+        base + 1,
+        base + 4,
+        base + 1,
+        base + 2,
+        base + 4,
+        base + 2,
+        base + 3,
+        base + 4,
+        base + 3,
+        base,
+        base + 4,
+      );
+      count++;
+    }
+  }
+  geo.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+  geo.setAttribute("normal", new T.Float32BufferAttribute(norms, 3));
+  geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  geo.setAttribute("uv", new T.Float32BufferAttribute(tex, 2));
+  geo.setIndex(indices);
+  geo.userData.leafCount = count;
+}
+
 export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture): T.Mesh | null {
   const keep = sim.level.id === "keep";
   for (const [role, geometry] of terrainGeometry(sim.level.id, sim.solids, keep)) {
@@ -202,6 +306,7 @@ export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture): T.Mesh | n
       model.geometry.dispose();
       continue;
     }
+    if (keep) dressCanopy(model.geometry, model.name === "Shrub");
     const mesh = new T.InstancedMesh(model.geometry, atlas, group.length);
     mesh.name = "orchard-" + model.name;
     group.forEach(({ x, y, z, scale }, i) => {

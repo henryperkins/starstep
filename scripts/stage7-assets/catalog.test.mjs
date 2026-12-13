@@ -26,6 +26,7 @@ const previewRuntime = [
   "src/components/game/touch-layer.css",
   "src/styles.css",
   "src/components/game/hud.tsx",
+  "src/components/game/skykeep-hud.css",
   "src/components/game/dialog-menu.ts",
   "src/components/game/panels.tsx",
   "src/game/audio.ts",

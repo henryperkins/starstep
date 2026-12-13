@@ -112,35 +112,316 @@ function masonry() {
   return g.canvas;
 }
 
-function crate() {
-  const g = sheet();
-  const plank = revised.timber();
-  g.drawImage(plank, 0, 0);
-  function slat(x: number, y: number, length: number, angle: number) {
+type Brush = CanvasRenderingContext2D;
+
+function peg(g: Brush, x: number, y: number, size = 1) {
+  g.save();
+  g.translate(x, y);
+  g.scale(size, size);
+  for (const [offset, radius, color] of [
+    [3, 18, "#f4c57c"],
+    [0, 18, "#4b2b24"],
+    [1, 14, "#271e22"],
+    [1, 11, "#785035"],
+    [-1, 10, "#cc9851"],
+    [-4, 7, "#f8d994"],
+  ] as const) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(0, offset, radius, 0, 2 * Math.PI);
+    g.fill();
+  }
+  g.rotate(-0.64);
+  g.fillStyle = "#785034";
+  g.fillRect(-9, -2, 18, 4);
+  g.restore();
+}
+
+// The side frames and lid meet at cut ends. Everything, including the shadow
+// cast by each brace, is painted inside the face's own 0..1 UV island.
+function crateFace(lid: boolean) {
+  const g = sheet(),
+    plank = revised.timber(),
+    ends = revised.grain(),
+    rng = brush(lid ? 604 : 477);
+  g.fillStyle = "#583729";
+  g.fillRect(0, 0, 512, 512);
+  g.drawImage(plank, 54, 54, 404, 404);
+  const inset = g.createLinearGradient(0, 56, 0, 456);
+  inset.addColorStop(0, "#441c19a0");
+  inset.addColorStop(0.15, lid ? "#ffd99630" : "#8840276b");
+  inset.addColorStop(0.85, lid ? "#ffbd562a" : "#853c2b63");
+  inset.addColorStop(1, "#60342288");
+  g.fillStyle = inset;
+  g.fillRect(54, 54, 404, 404);
+  function rail(x: number, y: number, length: number, angle: number, row: number) {
     g.save();
     g.translate(x, y);
     g.rotate(angle);
-    g.fillStyle = "#643a29bd";
-    g.fillRect(0, -32, length, 73);
-    g.drawImage(plank, 0, 128, 512, 124, 0, -28, length, 56);
+    g.fillStyle = "#3e2022a1";
+    g.fillRect(0, -34, length, 76);
+    g.drawImage(plank, 51, row * 128, 410, 128, 0, -30, length, 60);
+    g.fillStyle = "#f8d395";
+    g.fillRect(0, -30, length, 4);
+    for (let i = 0; i < 14; i++) {
+      const pos = rng() * length;
+      g.fillStyle = i % 3 ? "#ffe3a575" : "#86452175";
+      g.beginPath();
+      g.moveTo(pos, -28);
+      g.lineTo(pos + 14 + rng() * 20, -28);
+      g.lineTo(pos + 5, -23 + rng() * 6);
+      g.fill();
+    }
     g.restore();
   }
-  slat(-4, -4, 740, Math.PI / 4);
-  slat(-4, 516, 740, -Math.PI / 4);
-  for (const n of [30, 482]) {
-    slat(0, n, 512, 0);
-    slat(n, 0, 512, Math.PI / 2);
+  if (!lid) {
+    rail(-4, -4, 740, Math.PI / 4, 0);
+    rail(-4, 516, 740, -Math.PI / 4, 1);
+    for (const x of [90, 422]) for (const y of [90, 422]) peg(g, x, y, 0.61);
   }
-  for (const x of [30, 482])
-    for (const y of [30, 482]) {
-      g.fillStyle = "#654835";
-      g.beginPath();
-      g.arc(x, y, 12, 0, 2 * Math.PI);
-      g.fill();
-      g.fillStyle = "#d6ab64";
-      g.fillRect(x - 6, y - 8, 12, 5);
+  for (const n of [30, 482]) {
+    rail(0, n, 512, 0, n === 30 ? 1 : 3);
+    rail(n, 0, 512, Math.PI / 2, n === 30 ? 3 : 2);
+  }
+  for (let i = 0; i < 4; i++) {
+    g.save();
+    g.translate(256, 256);
+    g.rotate((i * Math.PI) / 2);
+    g.translate(-256, -256);
+    g.fillStyle = "#5e3b2f";
+    g.fillRect(0, 0, 61, 61);
+    g.drawImage(ends, i * 128, 0, 128, 512, 0, 0, 56, 56);
+    // Folded bronze corner shoes with a worn lip and a recessed fixing.
+    const shoe = new Path2D("M0 0H104L94 22H60L22 60V94L0 104Z");
+    for (const [offset, color] of [
+      [3, "#633727"],
+      [0, "#75503e"],
+      [-4, "#b58046"],
+      [-10, "#e2ae63"],
+    ] as const) {
+      g.save();
+      g.translate(offset, offset);
+      g.fillStyle = color;
+      g.fill(shoe);
+      g.restore();
     }
+    peg(g, 30, 30);
+    g.restore();
+  }
   return g.canvas;
+}
+
+function crateTop() {
+  return crateFace(true);
+}
+
+function roofTile() {
+  const g = sheet(768, 512),
+    rng = brush(707);
+  // Sun-fired terra cotta, broad enough to read across the jump, with a
+  // light cut edge tracing only the actual outline of K07.
+  g.fillStyle = "#914937";
+  g.fillRect(0, 0, 768, 512);
+  const fills = ["#d7784b", "#cf6645", "#c36340", "#d3704a", "#c96747", "#dc7c53"];
+  for (let row = 0; row < 5; row++) {
+    const y = 17 + 96 * row;
+    for (let j = -1; j < 6; j++) {
+      const x = 17 + 122.5 * (j + (row % 2) * 0.5);
+      if (x + 122 < 17) continue;
+      const w = Math.min(751, x + 119.5) - Math.max(17, x),
+        left = Math.max(17, x);
+      const wash = g.createLinearGradient(left, y, left + 8, y + 94);
+      wash.addColorStop(0, "#fcaa70");
+      wash.addColorStop(0.064, fills[Math.floor(rng() * fills.length)]);
+      wash.addColorStop(0.93, fills[Math.floor(rng() * fills.length)]);
+      wash.addColorStop(1, "#a34e37");
+      g.fillStyle = wash;
+      g.beginPath();
+      g.roundRect(left, y, w, 94, [4, 3 + rng() * 7, 3, 6]);
+      g.fill();
+      for (let i = 0; i < 20; i++) {
+        g.fillStyle = i % 2 ? "#fff5c52c" : "#89352120";
+        g.fillRect(left + rng() * (w - 15), y + 6 + rng() * 80, 3 + rng() * 11, 1 + rng() * 3);
+      }
+    }
+  }
+  for (const [inset, color, width] of [
+    [5, "#f8b775", 10],
+    [11, "#e49461", 3],
+    [15, "#75392e", 2],
+  ] as const) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.strokeRect(inset, inset, 768 - 2 * inset, 512 - 2 * inset);
+  }
+  return g.canvas;
+}
+
+function pad() {
+  const g = sheet(),
+    plank = revised.timber();
+  for (let i = 0; i < 6; i++) {
+    const y = (i * 512) / 6;
+    g.drawImage(plank, 0, ((3 * i + 1) % 4) * 128, 512, 128, 0, y, 512, 512 / 6 + 0.5);
+    for (const x of [34, 478]) peg(g, x, y + 42, 0.72);
+  }
+  for (let i = 0; i < 4; i++) {
+    g.save();
+    g.translate(256, 256);
+    g.rotate((i * Math.PI) / 2);
+    g.translate(-256, -256);
+    g.fillStyle = "#824425";
+    g.fillRect(0, 0, 512, 12);
+    g.fillStyle = "#f9cb7f";
+    g.fillRect(4, 3, 504, 6);
+    g.fillStyle = "#563424";
+    g.fill(new Path2D("M0 0H88L72 24H24V72L0 88Z"));
+    g.fillStyle = "#a66b37";
+    g.fill(new Path2D("M0 0H83L70 18H18V70L0 83Z"));
+    g.fillStyle = "#ffd483";
+    g.fill(new Path2D("M3 2H79L74 8H8V75L3 80Z"));
+    g.restore();
+  }
+  return g.canvas;
+}
+
+function padEnd() {
+  const g = sheet(512, 128),
+    grain = revised.grain();
+  g.fillStyle = "#543729";
+  g.fillRect(0, 0, 512, 128);
+  for (let i = 0; i < 6; i++) {
+    g.drawImage(grain, (i % 4) * 128, 0, 128, 512, (i * 512) / 6, 0, 512 / 6, 104);
+  }
+  g.fillStyle = "#58322a";
+  g.fillRect(0, 0, 512, 6);
+  g.fillStyle = "#f9c16f";
+  g.fillRect(0, 1, 512, 3);
+  g.fillStyle = "#b06e36";
+  g.fillRect(0, 106, 512, 16);
+  for (const x of [22, 490]) peg(g, x, 114, 0.5);
+  return g.canvas;
+}
+
+// Quiet joints on the tread, a continuous ivory arris on the true rim and
+// paired inset corners. These are flat paint, with no raised lip to catch a foot.
+function lookout() {
+  const g = sheet();
+  g.drawImage(revised.limestone(), 0, 0);
+  for (let i = 0; i < 4; i++) {
+    g.save();
+    g.translate(256, 256);
+    g.rotate((i * Math.PI) / 2);
+    g.translate(-256, -256);
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(512, 0);
+    g.lineTo(256, 256);
+    g.closePath();
+    g.clip();
+    for (const [y, h, tone] of [
+      [0, 4, "#a36e4d"],
+      [4, 8, "#fff6cf"],
+      [12, 32, "#bf8b534a"],
+      [44, 5, "#936643b8"],
+      [49, 5, "#ffe6a4"],
+    ] as const) {
+      g.fillStyle = tone;
+      g.fillRect(0, y, 512, h);
+    }
+    for (const x of [0, 134, 256, 378, 511]) {
+      g.fillStyle = "#85553a96";
+      g.fillRect(x, 5, 3, 42);
+      g.fillStyle = "#fff4c0";
+      g.fillRect(x + 3, 6, 3, 39);
+    }
+    g.fillStyle = "#9e785893";
+    g.fillRect(255, 55, 3, 202);
+    g.fillStyle = "#fff7d5bc";
+    g.fillRect(258, 56, 3, 202);
+    g.restore();
+    g.save();
+    g.translate(256, 256);
+    g.rotate((i * Math.PI) / 2);
+    g.translate(-256, -256);
+    const joint = new Path2D("M4 4L51 51");
+    g.strokeStyle = "#a77550";
+    g.lineWidth = 3;
+    g.stroke(joint);
+    g.fillStyle = "#986339";
+    g.fill(new Path2D("M19 19H94L79 29H30V79L19 94Z"));
+    g.fillStyle = "#e8ba60";
+    g.fill(new Path2D("M19 19H89L79 25H25V79L19 89Z"));
+    g.restore();
+  }
+  return g.canvas;
+}
+
+function wallContact() {
+  const g = sheet(640, 352),
+    rng = brush(13014);
+  g.drawImage(revised.limestone(), 0, 0, 640, 352);
+  g.fillStyle = "#527b8766";
+  g.fillRect(0, 0, 640, 352);
+  for (let i = 0; i < 6; i++) {
+    const x = i * 106.67;
+    g.fillStyle = i % 2 ? "#ac947225" : "#e8d9ae21";
+    g.fillRect(x, 0, 106, 352);
+    g.fillStyle = "#695444ad";
+    g.fillRect(x, 0, 4, 352);
+    g.fillStyle = "#fff0c89b";
+    g.fillRect(x + 4, 0, 6, 352);
+    for (let j = 0; j < 60; j++) {
+      g.fillStyle = j % 2 ? "#fffdde44" : "#5a574b28";
+      g.fillRect(x + 11 + rng() * 91, rng() * 348, 1 + rng() * 4, 5 + rng() * 32);
+    }
+  }
+  const bevel = g.createLinearGradient(0, 0, 0, 352);
+  bevel.addColorStop(0, "#503d33b8");
+  bevel.addColorStop(0.12, "#91594000");
+  bevel.addColorStop(0.7, "#42605400");
+  bevel.addColorStop(1, "#304849aa");
+  g.fillStyle = bevel;
+  g.fillRect(0, 0, 640, 352);
+  for (const x of [19, 555]) {
+    g.fillStyle = "#624a3e";
+    g.fillRect(x, 0, 66, 352);
+    g.fillStyle = "#f6dca3";
+    g.fillRect(x + 4, 0, 58, 352);
+    g.fillStyle = "#305865";
+    g.fillRect(x + 8, 0, 50, 352);
+    for (let i = 0; i < 5; i++) {
+      g.save();
+      g.translate(x + 33, 62 * i + 32);
+      g.fillStyle = "#f0cb78";
+      g.fill(new Path2D("M-18 9L0 -11L18 9V21L0 3L-18 21Z"));
+      g.restore();
+    }
+  }
+  // A pair of arrows in a tooled lozenge, repeated on the floor cue.
+  g.translate(320, 163);
+  wallBadge(g);
+  return g.canvas;
+}
+
+export function wallBadge(g: Brush) {
+  for (const [r, color] of [
+    [101, "#f9deab"],
+    [96, "#725545"],
+    [88, "#c69958"],
+    [79, "#264b5b"],
+  ] as const) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(0, -r);
+    g.lineTo(r, 0);
+    g.lineTo(0, r);
+    g.lineTo(-r, 0);
+    g.closePath();
+    g.fill();
+  }
+  g.fillStyle = "#ffe5a0";
+  g.fill(new Path2D("M-39 1L0 -45L39 1V20L0 -20L-39 20ZM-23 27L0 3L23 27V45L0 24L-23 45Z"));
 }
 
 function sand() {
@@ -169,7 +450,13 @@ export const paints = {
   courtyard,
   masonry,
   sand,
-  crate,
+  crate: () => crateFace(false),
+  crateTop,
+  roofTile,
+  lookout,
+  pad,
+  padEnd,
+  wallContact,
   orchard,
   bank,
   sod,

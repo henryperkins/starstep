@@ -1,12 +1,53 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import { CameraCover } from "@/game/camera-cover";
 import { LEVELS } from "@/game/levels";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { paints } from "@/game/art/terrain-paint";
+import { towerTiles } from "@/game/art/skykeep-garden";
 import { addTerrain, orchardAnchors, terrainGeometry } from "@/game/art/terrain";
 
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-5;
+
+test("gate cover only fades a tablet or backing between the eye and Pip", () => {
+  const cover = new CameraCover();
+  const camera = new T.PerspectiveCamera(52);
+  const { x, z } = LEVELS.keep.doors[0];
+  const panel = new T.Mesh(new T.PlaneGeometry(1.91, 2.42), new T.MeshToonMaterial());
+  panel.name = "gate-meadow";
+  panel.position.set(x, 1.72, z + 0.128);
+  const backing = new T.Mesh(
+    new T.BoxGeometry(1.96, 2.74, 0.33).translate(x, 1.37, z),
+    new T.MeshToonMaterial(),
+  );
+  backing.name = "gate-backing-meadow";
+  cover.add(panel, backing);
+  const locked = panel.material;
+  const open = new T.MeshToonMaterial();
+  for (const [bodyZ, eyeZ, obstructs] of [
+    [z + 0.9, z + 6, false],
+    [z - 1.5, z - 3, false],
+    [z + 0.9, z - 3, true],
+    [z - 1.5, z + 3, true],
+  ] as const) {
+    camera.position.set(x, 3.05, eyeZ);
+    camera.lookAt(x, 1.1, bodyZ);
+    for (const material of [locked, open]) {
+      panel.material = material;
+      const stone = backing.material;
+      cover.update(camera, { x, y: 0.58, z: bodyZ });
+      assert.equal(panel.material !== material, obstructs, "tablet");
+      assert.equal(backing.material !== stone, obstructs, "backing");
+      cover.restore();
+      assert.equal(panel.material, material);
+      assert.equal(backing.material, stone);
+    }
+  }
+  cover.clear();
+  for (const resource of [locked, open, backing.material, panel.geometry, backing.geometry])
+    resource.dispose();
+});
 
 for (const level of [LEVELS.keep, LEVELS.meadow]) {
   test(level.name + " batches preserve every walking surface and its signed silhouette", () => {
@@ -36,6 +77,65 @@ for (const level of [LEVELS.keep, LEVELS.meadow]) {
   });
 }
 
+test("the tiled hips reach all four corners of the Keep crown and stay below the flag", () => {
+  const tower = LEVELS.keep.props.find((p) => p.k === "tower")!;
+  const tiles = towerTiles(tower.r);
+  const { position, normal, uv } = tiles.attributes;
+  const corners = new Set<string>();
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      z = position.getZ(i);
+    assert.ok(Math.max(Math.abs(x), Math.abs(z)) <= tower.r);
+    assert.ok(position.getY(i) >= 0 && position.getY(i) < 2.55);
+    if (Math.min(Math.abs(x), Math.abs(z)) > 2.4) corners.add([Math.sign(x), Math.sign(z)].join());
+  }
+  assert.equal(corners.size, 4);
+  assert.ok(normal.array.every(Number.isFinite) && uv.array.every(Number.isFinite));
+  tiles.dispose();
+});
+
+test("crate tops are flat, unbraced and meet all twelve signed corners", () => {
+  const batches = terrainGeometry("keep", LEVELS.keep.solids);
+  const cap = batches.get("crateTop");
+  assert.equal(cap?.index?.count, 18);
+  assert.ok(cap);
+  const normal = batches.get("crate")!.attributes.normal;
+  for (let i = 0; i < normal.count; i++) assert.notEqual(normal.getY(i), 1);
+  const positions = cap.attributes.position;
+  const corners = Array.from({ length: positions.count }, (_, i) =>
+    new T.Vector3().fromBufferAttribute(positions, i),
+  );
+  for (const { min, max } of LEVELS.keep.solids.slice(4, 7)) {
+    for (const x of [min[0], max[0]])
+      for (const z of [min[2], max[2]]) {
+        assert.ok(corners.some((p) => near(p.x, x) && near(p.z, z) && near(p.y, max[1])));
+      }
+  }
+  for (const geo of batches.values()) geo.dispose();
+});
+
+test("practice finishes only coat their signed walking and wall contact faces", () => {
+  const batches = terrainGeometry("keep", LEVELS.keep.solids);
+  for (const [role, quads] of [
+    ["lookout", 3],
+    ["pad", 2],
+    ["wallContact", 2],
+    ["roofTile", 1],
+  ] as const) {
+    const geo = batches.get(role);
+    assert.equal(geo?.index?.count, quads * 6, role);
+    assert.ok(geo);
+    const { position, normal } = geo.attributes;
+    for (let i = 0; i < position.count; i++) {
+      if (role === "wallContact") {
+        const side = normal.getX(i);
+        assert.ok(Math.abs(side) === 1 && near(position.getX(i), side > 0 ? 18.4 : 21.2));
+      } else assert.equal(normal.getY(i), 1);
+    }
+  }
+  for (const geo of batches.values()) geo.dispose();
+});
+
 test("The orchard holds both unsupported M05 trees and retains the M03 edge and M04 hedge", () => {
   const placements = orchardAnchors(LEVELS.meadow);
   assert.equal(placements.length, 8);
@@ -45,6 +145,43 @@ test("The orchard holds both unsupported M05 trees and retains the M03 edge and 
   );
   assert.ok(placements.some(({ x, z, name }) => x === 8.5 && z === -4 && name === "Hedge"));
   assert.equal(orchardAnchors(LEVELS.keep).length, 7);
+});
+
+test("the seven courtyard plants keep their contacts and their single instanced atlas", (t) => {
+  for (const role of Object.keys(paints) as (keyof typeof paints)[]) {
+    t.mock.method(paints, role, () => ({ width: 512, height: 512 }));
+  }
+  const { sim, input } = courseFixture("keep");
+  t.after(() => input.dispose());
+  const root = new T.Group();
+  addTerrain(root, sim, new T.Texture());
+  const orchard = root.children.filter((o): o is T.InstancedMesh => o instanceof T.InstancedMesh);
+  const expected = orchardAnchors(LEVELS.keep);
+  assert.equal(
+    orchard.reduce((n, o) => n + o.count, 0),
+    7,
+  );
+  for (const obj of orchard) {
+    const { geometry } = obj;
+    const name = obj.name.slice("orchard-".length);
+    assert.equal(obj.material, orchard[0].material);
+    assert.ok(geometry.userData.leafCount >= 24, name + " is missing its leaf clusters");
+    assert.ok(geometry.attributes.normal.array.every(Number.isFinite));
+    geometry.computeBoundingBox();
+    assert.ok(near(geometry.boundingBox!.min.y, 0));
+    assert.ok(geometry.boundingBox!.max.y <= (name === "Shrub" ? 0.56 : 1.86));
+    for (let i = 0; i < obj.count; i++) {
+      const transform = new T.Matrix4();
+      obj.getMatrixAt(i, transform);
+      const anchor = new T.Vector3().setFromMatrixPosition(transform);
+      assert.ok(
+        expected.some(
+          (p) =>
+            name === p.name && near(p.x, anchor.x) && near(p.y, anchor.y) && near(p.z, anchor.z),
+        ),
+      );
+    }
+  }
 });
 
 test("The playable Meadow uses one Orchard atlas with the original morph-ready Moss Critter", (t) => {

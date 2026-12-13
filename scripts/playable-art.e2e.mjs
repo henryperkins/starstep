@@ -1,7 +1,8 @@
 // Run against the dev server, e.g. node scripts/playable-art.e2e.mjs <origin> <capture-directory>
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { openingFiles } from "./skykeep/review.mjs";
 import { chromium } from "playwright";
 import { mountCameraFixture } from "./alpha-camera-check.mjs";
 
@@ -102,10 +103,29 @@ try {
       check(facade?.children.length === 23, "missing restoration facade");
       check(world.scene.getObjectByName("skykeep-arches"), "missing Skykeep arches");
       capture("keep");
+      const timber = world.scene.getObjectByName("roof-timber");
+      const socket = world.scene.getObjectByName("roof-socket");
+      const hoop = world.starRings[sim.stars.findIndex((star) => star.id === "keep-roof")];
+      check(timber?.visible && socket?.visible && hoop.visible, "missing initial roof post");
+      for (const saved of [false, true]) {
+        sim.found.add("keep-roof");
+        if (saved) sim.durableFound.add("keep-roof");
+        world.sync(sim, 0);
+        check(
+          !timber.visible && socket.visible && !hoop.visible,
+          "raised post or halo after collection",
+        );
+      }
+      sim.found.clear();
+      sim.durableFound.clear();
+      world.sync(sim, 0);
+      check(timber.visible && hoop.visible, "post missing after new game");
       const face = facade.children[0];
       const pending = facade.getObjectByName("pending-" + face.name);
       const inactive = face.material;
       const retained = countDisposals(inactive.map);
+      const marker = world.scene.getObjectByName("practice-marker-direction").material;
+      const markerDisposed = countDisposals(marker.map);
       sim.found.add(face.name);
       world.sync(sim, 0);
       check(pending.visible && face.material === inactive, "pending seal misrepresented");
@@ -114,8 +134,36 @@ try {
       check(!pending.visible && face.material !== inactive, "durable seal missing");
       sim.durableFound.clear();
       sim.found.clear();
+      const core = facade.getObjectByName("beacon-core");
+      const sockets = facade.children.filter((part) => part.material === inactive || part === face);
+      check(sockets.length === 11, "seal manifest");
+      for (const socket of sockets) {
+        sim.found.clear();
+        sim.found.add(socket.name);
+        sim.durableFound.clear();
+        world.sync(sim, 0);
+        check(
+          sockets.every((s) => s.material === inactive),
+          "unsaved brass fill at " + socket.name,
+        );
+        check(core?.material.emissive.getHex() === 0, "false beacon light at " + socket.name);
+        sim.durableFound.add(socket.name);
+        world.sync(sim, 0);
+        check(core.material.emissive.getHex() !== 0, "missing durable beacon");
+        check(
+          sockets.every((s) => (s.material !== inactive) === (s === socket)),
+          "wrong durable slot",
+        );
+      }
+      sim.found.clear();
+      sim.durableFound.clear();
       for (const dir of [-1, 1]) {
         await load("keep");
+        check(
+          !markerDisposed() &&
+            world.scene.getObjectByName("practice-marker-direction").material === marker,
+          "west inlay cache",
+        );
         const x = sim.player.pos.x,
           z = sim.player.pos.z;
         const thigh = pip.skeleton.getBoneByName("thigh.L");
@@ -155,16 +203,20 @@ try {
       const geoDisposed = countDisposals(first.geometry);
       const pipDisposed = countDisposals(pip.material.map);
       const counts = {};
-      for (let pass = 0; pass < 3; pass++) {
+      const transitions = [];
+      for (let pass = 0; pass < 7; pass++) {
         for (const course of ["clouds", "ember", "keep", "meadow"]) {
           await load(course);
           world.render(sim);
-          const frame = world.renderCounts();
+          const frame = { ...world.renderCounts(), programs: world.renderer.info.programs.length };
+          if (pass >= 2) transitions.push({ course, ...frame });
           const previous = counts[course];
           if (pass > 1) {
             // First loop warms the course material cache.
             check(
-              frame.geometries === previous.geometries && frame.textures === previous.textures,
+              frame.geometries === previous.geometries &&
+                frame.textures === previous.textures &&
+                frame.programs === previous.programs,
               "unstable resource count in " + course + JSON.stringify({ previous, frame }),
             );
           }
@@ -176,7 +228,8 @@ try {
       world.dispose();
       world.dispose();
       check(retained() === 1 && pipDisposed() === 1, "shared texture disposal");
-      return { shots, counts };
+      check(markerDisposed() === 1, "west inlay disposal");
+      return { shots, counts, transitions };
     } finally {
       input.dispose();
     }
@@ -186,82 +239,170 @@ try {
   }
   await page.evaluate(() => window.__camQa.dispose());
 
-  const basinPath = /\/assets\/basin\.glb$/;
-  // The level root is reused. Hold a real response through a course switch,
-  // then release it and ensure only the next Skykeep visit mounts a spring.
-  const pending = Promise.withResolvers();
-  const release = Promise.withResolvers();
-  const delivered = Promise.withResolvers();
-  await page.route(
-    basinPath,
-    async (route) => {
-      const response = await route.fetch();
-      pending.resolve(response.status());
-      await release.promise;
-      await route.fulfill({ response });
-      delivered.resolve();
-    },
-    { times: 1 },
-  );
-  await mountCameraFixture(page, origin);
-  assert.equal(await pending.promise, 200);
-  assert.equal(
-    await page.evaluate(() => {
+  const remounts = [];
+  const motion = [];
+  for (let n = 0; n < 5; n++) {
+    const system = n === 1,
+      game = n === 2;
+    await page.emulateMedia({ reducedMotion: system ? "reduce" : "no-preference" });
+    await mountCameraFixture(page, origin);
+    await page.waitForSelector('canvas[data-pip-model="craft"][data-skykeep="illustrated"]');
+    const sample = await page.evaluate((game) => {
+      const { world, canvas, sim, pose } = window.__camQa;
+      pose({ course: "keep", pos: { x: 0, y: 0.58, z: 16 } });
+      sim.prefs.reducedMotion = game;
+      const read = () => {
+        world.sync(sim, 1 / 60);
+        world.render(sim);
+        return ["skykeep-pennant", "spring-water", "spring-reflection"].map(
+          (name) => world.scene.getObjectByName(name).rotation.y,
+        );
+      };
+      const start = read();
+      sim.time += 0.7;
+      const end = read();
+      const counts = { ...world.renderCounts(), programs: world.renderer.info.programs.length };
+      const changed = start.map((angle, i) => angle !== end[i]);
+      const gl = canvas.getContext("webgl2");
+      const error = gl.getError();
+      window.__camQa.dispose();
+      return { counts, changed, error };
+    }, game);
+    assert.equal(sample.error, 0);
+    assert.deepEqual(sample.changed, [!system && !game, !system && !game, !system && !game]);
+    if (n > 0) assert.deepEqual(sample.counts, remounts[0]);
+    remounts.push(sample.counts);
+    motion.push({ system, game, changed: sample.changed });
+  }
+
+  const failureCases = [];
+  const files = openingFiles().map((path) => basename(path));
+  assert.deepEqual(files, ["basin.glb", "greensward.webp", "stonework.webp"]);
+  const until = async (work, asset) => {
+    let timer;
+    try {
+      return await Promise.race([
+        work,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Error("No response for " + asset)), 30000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  for (const file of files) {
+    // Leave Vite's ?url module import alone, or it blocks the fixture itself.
+    const assetPath = (url) =>
+      url.pathname.endsWith("/assets/" + file) && !url.searchParams.has("url") && !url.searchParams.has("import");
+    // Hold an actual response across a course switch. Only a subsequent
+    // visit may install any of these parts in the reused level root.
+    const pending = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    const delivered = Promise.withResolvers();
+    await page.route(
+      assetPath,
+      async (route) => {
+        try {
+          const response = await route.fetch();
+          pending.resolve(response.status());
+          await release.promise;
+          await route.fulfill({ response });
+          delivered.resolve();
+        } catch (error) {
+          pending.reject(error);
+          delivered.reject(error);
+        }
+      },
+      { times: 1 },
+    );
+    await until(mountCameraFixture(page, origin), file + " fixture");
+    assert.equal(await until(pending.promise, file), 200);
+    assert.equal(
+      await page.evaluate(() => {
+        const { world, sim, canvas } = window.__camQa;
+        const loading =
+          canvas.dataset.skykeep === "loading" &&
+          world.scene.getObjectByName("basin-fallback").visible;
+        sim.load("meadow", false);
+        world.load(sim);
+        world.render(sim);
+        return loading && !canvas.dataset.skykeep;
+      }),
+      true,
+    );
+    release.resolve();
+    await until(delivered.promise, file);
+    await page.waitForSelector('canvas[data-pip-model="craft"]');
+    const staleKeepRoots = await page.evaluate(async () => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const { world, sim, canvas } = window.__camQa;
-      const started =
-        canvas.dataset.skykeep === "loading" &&
-        world.scene.getObjectByName("basin-fallback").visible;
-      sim.load("meadow", false);
-      world.load(sim);
-      world.render(sim);
-      return started && !canvas.dataset.skykeep;
-    }),
-    true,
-  );
-  release.resolve();
-  await delivered.promise;
-  await page.waitForSelector('canvas[data-pip-model="craft"]');
-  assert.equal(
-    await page.evaluate(() => {
-      const { world, sim, canvas } = window.__camQa;
-      const clean = !canvas.dataset.skykeep && !world.scene.getObjectByName("skykeep-spring");
+      if (canvas.dataset.skykeep) throw Error("stale courtyard status on Meadow");
+      const stale = [
+        "skykeep-spring",
+        "BasinStone",
+        "terrain-courtyard",
+        "crest-restoration",
+        "roof-timber",
+      ].filter((n) => world.scene.getObjectByName(n));
       sim.load("keep", false);
       world.load(sim);
-      return clean;
-    }),
-    true,
-  );
-  await page.waitForSelector("canvas[data-skykeep=illustrated]");
-  assert.equal(
-    await page.evaluate(() => {
+      return stale.length;
+    });
+    assert.equal(staleKeepRoots, 0, file);
+    await page.waitForSelector("canvas[data-skykeep=illustrated]");
+    const liveBasinCount = await page.evaluate(() => {
       const { world, sim } = window.__camQa;
       world.render(sim);
       return world.scene.getObjectsByProperty("name", "BasinStone").length;
-    }),
-    1,
-  );
-  await page.evaluate(() => window.__camQa.dispose());
+    });
+    assert.equal(liveBasinCount, 1, file);
+    await page.evaluate(() => window.__camQa.dispose());
+    await page.unroute(assetPath);
 
-  // Corrupt artwork retains the previous, fully playable support.
-  await page.route(basinPath, (route) => route.fulfill({ body: "broken GLB" }));
-  await mountCameraFixture(page, origin);
-  await page.waitForSelector("canvas[data-skykeep=fallback]");
+    // A corrupt payload still has a 200 response. The loader must catch a
+    // decode/parse failure, preserve the boot support and identify fallback.
+    await page.route(assetPath, (route) =>
+      route.fulfill({
+        body: "broken " + file,
+        contentType: file.endsWith(".glb") ? "model/gltf-binary" : "image/webp",
+      }),
+    );
+    await mountCameraFixture(page, origin);
+    await page.waitForSelector("canvas[data-skykeep=fallback]");
+    const playable = await page.evaluate(() => {
+      const { world, sim, pose, Input } = window.__camQa;
+      const input = new Input();
+      try {
+        pose({ course: "keep", pos: { x: 0, y: 0.58, z: 16 } });
+        input.setOverride(["KeyW"]);
+        for (let n = 0; n < 14; n++) {
+          input.beginFrame();
+          sim.step(1 / 60, true, input);
+          input.clearEdges();
+        }
+        world.sync(sim, 1 / 60);
+        world.render(sim);
+        return (
+          sim.player.pos.z < 15.7 &&
+          sim.player.grounded &&
+          world.scene.getObjectByName("basin-fallback").visible &&
+          world.scene.getObjectByName("fountain-inlay").visible &&
+          !world.scene.getObjectByName("BasinStone")
+        );
+      } finally {
+        input.dispose();
+      }
+    });
+    assert.equal(playable, true, file);
+    await page.evaluate(() => window.__camQa.dispose());
+    await page.unroute(assetPath);
+    failureCases.push({ file, staleKeepRoots, liveBasinCount, playable });
+  }
   assert.equal(
-    await page.evaluate(() => {
-      const { world, sim } = window.__camQa;
-      world.render(sim);
-      return (
-        world.scene.getObjectByName("basin-fallback").visible &&
-        world.scene.getObjectByName("fountain-inlay").visible &&
-        !world.scene.getObjectByName("BasinStone")
-      );
-    }),
-    true,
+    warnings.filter((line) => line.includes("Using the fallback courtyard")).length,
+    files.length,
   );
-  await page.evaluate(() => window.__camQa.dispose());
-  await page.unroute(basinPath);
-  assert.equal(warnings.filter((line) => line.includes("Using the fallback courtyard")).length, 1);
-
   // Corrupt model bytes should leave a visible, controllable fallback.
   await page.route(/pip-craft\.glb$/, (route) => route.fulfill({ body: "invalid GLB" }));
   const fallback = page.waitForEvent("console", (m) => m.text().includes("Using the fallback Pip"));
@@ -282,8 +423,13 @@ try {
   await page.evaluate(() => window.__camQa.dispose());
   assert.deepEqual(errors, []);
   assert.equal(warnings.filter((line) => line.includes("Using the fallback Pip")).length, 1);
+  const evidence = { transitions: results.transitions, remounts, motion, failureCases, errors };
+  writeFileSync(join(dir, "lifecycle.json"), JSON.stringify(evidence, null, 2) + "\n");
   console.log(
     JSON.stringify({
+      transitions: results.transitions.length,
+      remounts: remounts.length,
+      failureCases,
       counts: results.counts,
       captures: Object.keys(results.shots),
       fallback: true,

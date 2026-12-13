@@ -34,7 +34,8 @@ bpy.ops.mesh.primitive_plane_add(size=500, location=(0, 0, -.5801))
 base = bpy.context.object
 paper = bpy.data.materials.new("Ivory")
 paper.diffuse_color = (.87, .80, .73, 1)
-paper.use_nodes = True
+if paper.node_tree is None:  # Blender 4.5 and earlier
+    paper.use_nodes = True
 surface = paper.node_tree.nodes.get("Principled BSDF")
 surface.inputs["Emission Color"].default_value = (1, .92, .82, 1)
 surface.inputs["Emission Strength"].default_value = .33

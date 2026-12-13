@@ -167,7 +167,7 @@ Preserve the existing 0/1/3 gate thresholds. Explicitly test how the three new c
 
 # **B2 — Art, animation and audio**
 
-**Controlling art standard:** [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) (ART-01–ART-06 approved direction, not production sign-off). Follow its canonical Pip v0.3 palette/rig/18 usable clips, material specimen, Stage 6 geometry freeze, D8 rest-camera Meadow reference, import certification, 57-ID disposition inventory and 22 art-shot groups. Generated art and fallback colors are not costume authority. Full asset certification occurs at production import, not proxy specimen review.
+**Art standard.** Follow the [v0.4 contract](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) and [current art direction](preproduction/Stage7-Art-Direction.md). Use the [accepted Pip model and sheets 1–2](preproduction/specimens/pip-craft/README.md#accepted-reference-files) for silhouette, costume and expression. The [palette](preproduction/pip-v0.3/data/pip-palette.json), proportions, rig targets and [18-clip schedule](preproduction/pip-v0.3/data/pip-animation-contract.csv) govern production. The static reference and the procedural fallback cannot certify the production hero.
 
 **Approved ART-02 sequence · Both gates open.** The [v0.4.1 amendment](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires both a paired material decision (ART-02A) and owner acceptance of the illustrated Skykeep opening in play (ART-02B). Keep the [December 13 Skykeep verdict](verification/art-02-reconciliation.md#decision-evidence) specific to its build. Qualify camera and controls separately, then repeat affected views on the accepted configuration. Keep ART-05 authorization, M2-06 hero certification, the playable verdict for each of M2-06 through M2-09, Stage 8 and final M2 acceptance separate. [Phase ledger](preproduction/stage7/phase-acceptance.json)
 
@@ -245,17 +245,17 @@ Animation must never become the source of movement or collision behavior.
 
 ## **7. Environment production kits**
 
-Rather than individually authoring every future environment, M2 must prove a reusable modular asset-production process.
+Use the [approved inventory](preproduction/stage7/README.md) for scope. The 57 M2 decisions cover 50 active orders, six deferrals and one removal. The five additional bindings reuse existing systems. Fit each piece to the signed Stage 6 supports and markers.
 
 | Kit                  | Required assets                                                                |
 | -------------------- | ------------------------------------------------------------------------------ |
-| Shared terrain       | Ground sections, edges, slopes, platforms                                      |
-| Skykeep architecture | Walls, arches, towers, stairs, roofs, crates                                   |
-| Skykeep landmarks    | Fountain, beacon, restoration elements                                         |
-| Meadow terrain       | Grass terraces, soil sides, elevated ledges                                    |
-| Meadow structures    | Timber platforms, posts, fences, bridges                                       |
-| Vegetation           | Trees, hedges, shrubs and small environmental details                          |
-| Collectibles         | Crests, regular coins and distinguishable red coins                            |
+| Shared terrain | Ground sections, clear support edges and platform faces |
+| Skykeep architecture | Walls, sealed destination arches, towers, stairs, roofs and crates |
+| Skykeep landmarks | Walkable square K03 with inset spring, beacon and save-state seals |
+| Meadow terrain | Grass crowns, soil banks and a distinct M06 sand shelf |
+| Meadow structures | Timber decks with inset paint, supports and the 0.58-unit M00 post |
+| Vegetation | Trees, hedges and shrubs. Omit both trees west of M05 and check the M03 trunk in place. |
+| Collectibles | Compass crests, stamped gold coins and distinct red pickups |
 | Enemies              | Refined existing enemy archetype and readable movement                         |
 | Effects              | Landing dust, pickup effects, manifest-driven seal/beacon state accents (no per-object lights) and restrained motion feedback |
 
@@ -265,7 +265,7 @@ The exact number of models, material sets and texture resolutions should be esta
 
 Concept
 
-Blender
+[Blender 5.3](preproduction/art-toolchain.md)
 
 GLB
 
@@ -346,7 +346,7 @@ I recommend dividing B1–B3 into smaller, independently reviewable packages.
 
 ### **Production dependency structure**
 
-Gameplay grayboxing and asset development can proceed in parallel after approval. Final visual integration depends on stable gameplay geometry.
+Obtain separate owner authorization for production authoring and integration. Keep assignments and release pending. Final Meadow production also requires D8.
 
 Do not produce final environment assets before validating the geometry they are intended to represent.
 

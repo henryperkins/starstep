@@ -66,6 +66,8 @@ test("SK-R06: pushing jump immediately after kicking off the same wall cannot co
   assert.equal(f.sim.snapshot().wall, 13);
   f.tick([]);
   f.tick(["KeyA", "Space"]);
+  assert.equal(f.sim.snapshot().wall, 13);
+  assert.ok(f.sim.player.vel.x > 0, "same wall retriggered the kick");
   assert.equal(f.sim.practiceCue, null);
   assert.equal(f.storage.has(SAVE_KEY), false);
 });

@@ -1,15 +1,16 @@
 # STARSTEP art software
 
-The [Pip reference](specimens/pip-craft/README.md) comes from a [Three.js mesh generator](specimens/pip-craft/sculpt.mjs) and a [painted texture generator](specimens/pip-craft/atlas.mjs). Blender imports the resulting GLB for studio renders and export checks. The game uses Three.js to display assets under its own lighting.
+Use **Blender 5.3** for new STARSTEP art. The [Pip reference](specimens/pip-craft/README.md) comes from a [Three.js mesh generator](specimens/pip-craft/sculpt.mjs) and a [painted texture generator](specimens/pip-craft/atlas.mjs). Blender imports the GLB for studio renders and export checks. Three.js displays the assets under the game's own lighting. The [Skykeep horizon study](skykeep-opening/README.md#horizon-study) uses EEVEE to render a separate, optional background.
 
 ## Tools and versions
 
-These versions were verified on Windows x64 on December 12, 2026, with STARSTEP at `43d3315`.
+Blender and its bundled components were checked on Windows x64 on December 13, 2026, with the authoring changes based on `cf07bcb`. The remaining tools were recorded on December 12 at `43d3315`.
 
 | Software                                             | Version            | Use in STARSTEP                                                                                                                                       |
 | ---------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Blender](https://www.blender.org/releases/4-5/)     | 4.5.17 LTS         | Model editing, UV mapping, texture painting, rigging and Cycles rendering.                                                                            |
-| Blender Python and glTF I/O                          | 3.11.15 and 4.5.51 | Bundled with Blender. Run the [portrait script](specimens/pip-craft/portrait.py) and import or export GLB files.                                      |
+| [Blender](https://www.blender.org/releases/5-3/)     | 5.3.1              | Default for modeling, painting, GLB imports and exports, EEVEE panoramas and Cycles CPU rendering. |
+| Blender Python and glTF I/O                          | 3.13.13 and 5.3.43 | Bundled with Blender 5.3.1. Run the [portrait script](specimens/pip-craft/portrait.py) and the [spring exporter](../../scripts/skykeep/basin.py). |
+| [Blender LTS](https://www.blender.org/releases/4-5/) | 4.5.17             | Fallback for the GTX 1070 CUDA portrait and reproduction of older studies. |
 | [glTF Transform CLI](https://gltf-transform.dev/cli) | 4.5.1              | Inspect meshes, materials and textures. Test optimizations on copies.                                                                                 |
 | Khronos glTF Validator (`gltf-validator`)            | 2.0.0-dev.3.10     | Check glTF structure and report errors, warnings and informational findings.                                                                          |
 | `jpeg-js`                                            | 0.4.4              | Decode embedded JPEG textures for the [offline asset checks](../../scripts/stage7-assets/README.md).                                                  |
@@ -20,7 +21,7 @@ The local checks used Node.js 24.15.0 and npm 11.13.0. Follow the [Node.js 22 in
 
 ## Windows setup
 
-The verified workstation uses the Blender Windows x64 ZIP under `%LOCALAPPDATA%\Programs\Blender Foundation\blender-4.5.17-windows-x64`. Open **Blender 4.5 LTS** from Start or use `blender` in PowerShell. The local launcher is `%USERPROFILE%\.local\bin\blender.cmd`. On another workstation, put the folder containing `blender.exe` on the user PATH.
+On the verified workstation, `blender`, the **Blender 5.3** Start shortcut and the current user's `.blend` association point to the 5.3.1 Windows x64 installation. The two installations are side by side under `%LOCALAPPDATA%\Programs\Blender Foundation`. The launchers in `%USERPROFILE%\.local\bin` are `blender.cmd` and `blender-4.5.cmd`. The **Blender 4.5 LTS** shortcut still opens 4.5.17. On another workstation, put the directory containing the 5.3 executable on the user PATH and check `blender --version`.
 
 On a fresh checkout, run these commands from the repository root. The first installs the CLI for the active npm environment. The two lockfiles supply the [project dependencies](../../package-lock.json) and [isolated validators](../../scripts/stage7-assets/package-lock.json). The Chromium install is only needed for browser captures.
 
@@ -51,9 +52,15 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 Get-Item -LiteralPath "$out/Pip-portrait.png"
 ```
 
-Expect one material, 10,376 triangles and a 600 × 720 draft portrait. The validator flags the 896 × 896 JPEG dimensions as informational. For the full 1,200 × 1,440 render on the tested NVIDIA workstation, replace `--draft` with `--cycles-device CUDA`.
+Expect one material, 10,376 triangles and a 600 × 720 draft portrait. The validator flags the 896 × 896 JPEG dimensions as informational. Omit `--draft` for a 1,200 × 1,440 Cycles CPU render.
 
 ## What the installation test showed
+
+Blender 5.3.1 rendered both portrait sizes on the CPU and the panoramic scene in EEVEE. The GTX 1070 with driver 560.94 failed the 5.3.1 Cycles CUDA check. [Cycles requires NVIDIA driver 580 or newer](https://projects.blender.org/blender/blender/commit/8beca90f13e425fe3cdb65203fa7a8d281b402ad). The 4.5.17 CUDA draft passed using the same GLB. To repeat it, use `blender-4.5.cmd` in the portrait command and append `--cycles-device CUDA`. Keep 5.3 project files separate from older studies.
+
+The 5.3.1 and 4.5.17 spring exports each produced the original 192,528-byte packed GLB after the packing step restored the authored role order. The unpacked files contain different exporter metadata.
+
+### Earlier 4.5.17 export study
 
 Cycles rendered Pip on a GeForce GTX 1070 with driver 560.94. The original and the Blender re-export passed the pinned Khronos validator with zero errors and warnings. The embedded JPEG stayed byte-identical.
 

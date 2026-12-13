@@ -1,5 +1,7 @@
 # Final Acceptance of M1 and Preproduction for M2
 
+> **Historical M1 planning.** This proposal predates the accepted Pip reference, signed gameplay geometry and Stage 7 asset decisions. Use the [current art guide](../preproduction/Stage7-Art-Direction.md) and [owner decisions](../preproduction/stage7/owner-decisions.md) for production work.
+
 > [!summary] Recommendation
 > While M1 undergoes final acceptance, start with the **STARSTEP visual production bible**, **Pip’s character package**, and **movement-aware blueprints for Skykeep and Meadow Rise**. Develop replay and diagnostic tools in parallel: they support M1 acceptance now and can be reused for later courses.
 

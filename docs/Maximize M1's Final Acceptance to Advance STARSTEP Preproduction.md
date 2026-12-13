@@ -1,3 +1,5 @@
+> **Historical M1 planning.** This proposal predates the accepted Pip reference, signed gameplay geometry and Stage 7 asset decisions. Use the [current art guide](preproduction/Stage7-Art-Direction.md) and [owner decisions](preproduction/stage7/owner-decisions.md) for production work.
+
 The greatest opportunity is to **complete STARSTEP's preproduction work while M1 is undergoing final acceptance**. By the time M2 begins, we should have approved designs, asset specifications, level blueprints, interface mockups, production tooling prototypes and reusable verification infrastructure.
 
 The uploaded roadmap explicitly permits design, art concept work, replay tooling and diagnostics to proceed in parallel after M0. We can take advantage of that without prematurely changing the game or committing to the full M3 campaign.

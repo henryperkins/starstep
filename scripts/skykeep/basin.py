@@ -1,4 +1,4 @@
-"""Author the Skykeep spring in Blender 4.5 LTS.
+"""Author the Skykeep spring in Blender 5.3 (also tested with 4.5 LTS).
 
 blender --background --factory-startup --python-exit-code 1 --python scripts/skykeep/basin.py
 
@@ -83,7 +83,8 @@ class Carving:
         color = mesh.color_attributes.new(name="Paint", type="FLOAT_COLOR", domain="POINT")
         color.data.foreach_set("color", [channel for rgba in self.paint for channel in rgba])
         mat = bpy.data.materials.new(self.name)
-        mat.use_nodes = True
+        if mat.node_tree is None:  # Blender 4.5
+            mat.use_nodes = True
         shader = mat.node_tree.nodes.get("Principled BSDF")
         source = mat.node_tree.nodes.new("ShaderNodeVertexColor")
         source.layer_name = "Paint"
@@ -311,7 +312,8 @@ assert 0 < triangles < 14_000, triangles
 OUT.parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(
     filepath=str(OUT), export_format="GLB", export_yup=True, export_texcoords=True,
-    export_normals=True, export_vertex_color="ACTIVE", export_materials="EXPORT",
+    # Use the linked Paint RGB. ACTIVE also exports an unused alpha in 5.3.
+    export_normals=True, export_vertex_color="MATERIAL", export_materials="EXPORT",
     export_cameras=False, export_lights=False,
 )
 print(f"{OUT}: {triangles} triangles, {OUT.stat().st_size} bytes")

@@ -2,7 +2,7 @@
 
 [Field guide](Moss.pdf) · [Critter](MossCritter.glb) · [Critter with foliage](Orchard.glb) · [Capture log](report.json) · [glTF validation](gltf-validation.json)
 
-**December 12, 2026 · For review.** The [accepted Pip](../pip-craft/README.md), [Meadow materials](../meadow-pass/README.md) and toon treatment A carry forward. The study runs in a detached copy of the game renderer. No changes to the playable game, collision, AI, pickups, camera rules or previous approvals.
+**December 12, 2026 · Historical comparison.** This detached study used the [accepted Pip](../pip-craft/README.md), [Meadow materials](../meadow-pass/README.md), provisional toon A and a painted sky. For the current composition follow the [owner’s Meadow choices](../../stage7/owner-decisions.md#meadow-rise-presentation), including the signed procedural sky.
 
 ## Art direction
 
@@ -19,9 +19,9 @@ Both GLBs use a 512² atlas with embedded JPEG. The standalone actor is 117,848 
 
 The actor follows the original body-centered root. Neutral dimensions are 0.776 × 0.690 × 0.730. The soles reach −0.36 as proposed, 0.02 below the gameplay box. The game retains its 0.8 × 0.68 × 0.8 collision box, vertical bob, yaw, patrol, flattening and disappearance. The stride follows the existing bob. The static Pip reference shows heading and position without an authored character animation.
 
-## Placement decisions for review
+## Placement observations
 
-- The two trees at (7.2, 0.15, −8) and (7.4, 0.15, −14) have no ground under their trunk centers. The western edge of M05 is X = 8.7. Page 4 compares all ten decorations with the eight whose center points have support. **Hold these two trees out of the provisional composition** until placement review. No relocation or extra ground. The summit tree at (−6, 3.4, −19) is exactly on the M03 edge. Inspect its trunk footprint at freeze.
+- At (7.2, 0.15, −8) and (7.4, 0.15, −14) the tree centers lie west of M05’s edge at X = 8.7. Page 4 compares all ten decorations with the eight whose centers have support. Omit the two unsupported trees without relocation or extra ground. Keep the summit tree at (−6, 3.4, −19) on the M03 edge for its footing check.
 - On the recorded entry, the first critter spans X = 247–293 at 390 × 844 on tick 305. It fits in 179 of 375 stationary portrait samples, first clips at tick 351 and fully re-enters at 547. It fits throughout both wide views. These are projected mesh bounds. Other arrival times can give different results.
 - In the half-speed clip, both inputs start at the title with a disposable empty save. The jump hits on tick 375, triggers a rebound with 8 health and hides the defeated actor on tick 422. The running route loses 2 health on tick 372. The critter stays alive. The landscape Timber Trail replay still qualifies on MP04 at tick 604 and stops with 1.83 units of deck remaining. The two hedge views use fixed poses.
 
@@ -35,7 +35,7 @@ The actor follows the original body-centered root. Neutral dimensions are 0.776 
 
 The comparison includes instancing and the two held placements. The previous desktop and portrait images matched the earlier Meadow capture hashes. The previous landscape image differed on 49 pixels with the same camera and submission counts. The [capture log](report.json) records the source hashes, browser, Three version, 3,129 camera checks, frame counts, event traces and hashes for 99 PNGs, 112 motion frames and two GLBs. Each renderer reported zero remaining geometries and textures after disposal.
 
-Software WebGL and emulated phone displays support visual review only. The [Stage 6 checks](../../../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md), physical device comparisons, geometry freeze, owner approval by filename for D8 and production import remain separate.
+Software WebGL and emulated phone displays support visual review only. See the [signed geometry](../../../verification/m2-graybox-freeze.md), [ART-02 review order](../../stage7/owner-decisions.md#art-02-review-order) and [conditional D8 reference](../../stage7/owner-decisions.md#conditional-d8-acceptance) for subsequent decisions and remaining checks.
 
 ## Reproduce the review
 

@@ -129,7 +129,7 @@ Migrate `starstep-save-v1` (known crest IDs and mute preference) to `starstep-sa
 | Red altar | Provide a safe central location with an accessible return. |
 | Route completion | Place the **Last Isle** crest and return portal at the end of the route. |
 
-**Production:** Use cloud terraces, stone platforms, brass edge details, decorative wisps, original environmental audio, and high-contrast landing surfaces. Floating decorations must not look like usable platforms.
+**Production.** Use pale matte cloudstone tops, cool slate sides and restrained brass rims. Keep moving rims aligned with their platforms. Check landing contrast across the longest jump. Decorative wisps must stay distinct from solid ground. Use original environmental audio.
 
 **Acceptance:** Verify all four crest acquisitions through legal play. Human players must complete the main route on keyboard/mouse, controller, and touch. Check airborne depth perception, safe recovery, and performance against the approved M2 budget.
 
@@ -145,7 +145,7 @@ Migrate `starstep-save-v1` (known crest IDs and mute preference) to `starstep-sa
 | Vault approach | Place a checkpoint before the vault and build a traversable route to the crest. |
 | Optional branches | Reward lateral exploration and combinations of long jumps and wall kicks. |
 
-**Production:** Use terracotta masonry, dark stone, storybook forge masonry, pale safe treads, and painted lava. Lava glow is painted or emissive material, with no light per object.
+**Production.** Build storybook forge masonry with matte basalt, pale safe treads and engraved wall chevrons. Give lava a stable painted or emissive pattern that reads without extra lights. Keep wall contacts legible in grayscale.
 
 **Acceptance:** Verify acquisition of **The Vault** through actual traversal; reaching a target height is not sufficient. Verify all four legal crests, reliable wall jumps, safe recovery, and human completion on keyboard/mouse, controller, and touch.
 
@@ -163,7 +163,7 @@ Migrate `starstep-save-v1` (known crest IDs and mute preference) to `starstep-sa
 | Crane route | Test advanced moving-platform alignment. |
 | Beacon | Mark main-route completion. |
 
-**Production:** Reuse M2 timber and structural kits where practical. Add docks, ropes, cranes, dock mechanisms, opaque painted sea-glass, and beacon structures as needed. Use weathered timber and muted maritime materials. Sea-glass stays opaque, with no transmission.
+**Production.** Reuse M2 timber and stone for docks, ropes and crane structures. Use opaque matte teal sea-glass with worn painted edges. Keep the water boundary clear without transmission or refraction.
 
 **Water behavior:** Water is a clearly signaled fall-and-recovery hazard. Do not add swimming, buoyancy, or water physics.
 
@@ -250,7 +250,7 @@ The proposed full manifest contains 24 crests. For the reduced campaign, omit **
 
 ## Course production standard
 
-**Controlling art standard:** [Art Production Contract v0.4](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §§5–7. Inherit the accepted M2 material treatment, Pip, asset validation and budgets. After M2 acceptance and 16/24 scope lock, each included course needs frozen gameplay extents, a geometry-anchored keyframe, profiled material specimen, explicit asset-order delta, licensed/certified assets, course-specific ART shot matrix (including actual lowest supported render profile) and separate legal replay and physical acceptance. Conditional courses remain unauthored until selected; six deferred Ring/Ember rows are not a complete kit.
+**Art standard.** Follow the [v0.4 contract](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) §§5–7 and the [playable art review](../preproduction/stage7/owner-decisions.md#playable-art-acceptance). After M2 acceptance and the 16/24 scope decision, inherit the approved M2 treatment, Pip, asset checks and budgets. Each selected course needs frozen gameplay extents, a gameplay keyframe, a profiled material specimen, an explicit list of asset changes, licensed and certified assets, the course’s ART shots at the required profiles, legal replays and physical device checks. Include the actual lowest supported profile. Keep conditional courses on hold until selected. The six deferred Ring and Ember orders cover only part of their kits.
 
 **Inherited art review.** The [approved v0.4.1 amendment](../preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires a [separate playable record](../preproduction/stage7/phase-acceptance.json) for each selected course and for the finale. Include the accepted material, camera and controls, source-to-screen evidence, technical findings and an explicit visual verdict. A Skykeep verdict, an M2 waiver or a profiled specimen cannot close an M3 phase. The 16/24 decision and deferred orders stay open.
 
@@ -364,7 +364,7 @@ Broader optimization and compatibility work can continue in M4. Do not defer cra
 - [ ] Ring Isles is fully implemented and accepted.
 - [ ] Ember Stair is fully implemented and accepted.
 - [ ] Tideglass Harbor and Moonwood Grove are complete or formally excluded by scope.
-- [ ] All selected assets are validated and licensed; approved v0.4 specimens, per-course material/asset deltas, actual ART shot matrix and lowest supported profile evidence pass.
+- [ ] All selected assets are validated and licensed. Course specimens, material and asset changes, ART shots and lowest supported profile checks pass. The owner has reviewed and accepted each phase in the fully illustrated playable game, including the finale.
 
 ### Campaign
 

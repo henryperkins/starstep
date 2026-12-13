@@ -205,6 +205,31 @@ export function compare(before, after) {
   }
 }
 
+// Blender 5.3 exports roots alphabetically. Keep the original stone, metal,
+// enamel order for deterministic Meshopt streams. checkProfile has already
+// established a flat scene with one mesh and one primitive per named role.
+export function orderCarvings(json) {
+  const { meshes, materials, accessors } = json;
+  json.nodes.sort((a, b) => roles.indexOf(a.name) - roles.indexOf(b.name));
+  json.meshes = [];
+  json.materials = [];
+  json.accessors = [];
+  const use = (index) => json.accessors.push(accessors[index]) - 1;
+  json.scenes[0].nodes = json.nodes.map((node, i) => {
+    const mesh = meshes[node.mesh];
+    const [prim] = mesh.primitives;
+    json.meshes.push(mesh);
+    json.materials.push(materials[prim.material]);
+    node.mesh = i;
+    prim.material = i;
+    for (const key of ["POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0"]) {
+      prim.attributes[key] = use(prim.attributes[key]);
+    }
+    prim.indices = use(prim.indices);
+    return i;
+  });
+}
+
 async function encode(bytes) {
   // Resolve the CLI's own SDK. Using its individual transforms instead of the
   // meshopt preset keeps the authored pivots and unit scales intact.
@@ -228,7 +253,9 @@ async function encode(bytes) {
   const io = new NodeIO()
     .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
     .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
-  const doc = await io.readBinary(bytes);
+  const source = await io.binaryToJSON(bytes);
+  orderCarvings(source.json);
+  const doc = await io.readJSON(source);
   for (const mesh of doc.getRoot().listMeshes()) {
     const [prim] = mesh.listPrimitives();
     // Snap to a subpixel grid without clipping negative or repeating UVs.

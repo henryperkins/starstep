@@ -2,7 +2,7 @@
 
 [Six-page book](Meadow.pdf) · [Measurements and file hashes](report.json) · [Accepted Pip](../pip-craft/README.md) · [Production contract](../../STARSTEP-Art-Production-Contract-v0.4.md)
 
-**December 12, 2026.** Keep A (toon). Use the played arrival on page 3 to review the first critter and the right-hand trial on page 4 to judge the coin. The shorter post and painted rim are candidates for a motion test. These studies run separately from the playable game.
+**December 12, 2026 · Historical comparison.** The study used provisional toon A. Page 3 shows the played arrival and first critter. Page 4 compares coin treatments. The [subsequent owner decision](../../stage7/owner-decisions.md#meadow-rise-presentation) selects the 0.58-unit post and stamped ordinary gold. These captures used a detached scene.
 
 ## What changed
 
@@ -45,7 +45,7 @@ Study files are separate additions to game revision `7e0440cf85cf88cc1172bd267b2
 
 All 11 matched pairs have equal calls and triangle counts. The revised desktop rest view adds 128 terrain triangles over the control. The harness checks support on 20 Meadow solids and Skykeep K00, sole position for each shot and near-plane clearance on 3,943 camera samples. All four renderers report zero geometries and textures after disposal. The separate repository camera check passed 26 cases across 13 sightlines.
 
-**Remaining gates.** SwiftShader and emulated touch displays provide visual and correctness evidence only. ART-02 requires repeated desktop and mobile hardware trials under [§3](../../STARSTEP-Art-Production-Contract-v0.4.md). Review actual player controls, HUD and stopping behavior under [Stage 6 §§6G–6H](../../../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md). After acceptance and freeze, regenerate the rest pose and played views at the exact frozen SHA. Owner approval by filename closes D8. The production sculpt, rig, clips, assets and import remain outside this study.
+**Evidence limits.** SwiftShader and emulated touch displays support visual and correctness checks only. The [Stage 6 freeze](../../../verification/m2-graybox-freeze.md) and [R2 capture](../../../../scripts/stage7-review/README.md#reproduce-the-reference) followed this study. Use the [ART-02 review order](../../stage7/owner-decisions.md#art-02-review-order) for physical trials, material selection and visual acceptance. The [D8 condition](../../stage7/owner-decisions.md#conditional-d8-acceptance) applies to the standalone R2 file. Production assets and import remain separate.
 
 ## Rebuild
 

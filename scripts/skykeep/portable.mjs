@@ -8,7 +8,18 @@ import { build } from "vite";
 import react from "@vitejs/plugin-react";
 
 const root = resolve(import.meta.dirname, "../..");
-const destination = join(root, "artifacts/game-qa/skykeep");
+const horizon = process.argv.includes("--horizon");
+const destination = join(root, "artifacts/game-qa/skykeep", horizon ? "horizon" : "");
+const skies = horizon ? ["horizon.webp", "clouds.webp"] : [];
+if (horizon) {
+  const openingBytes = ["basin.glb", "greensward.webp", "stonework.webp"].reduce(
+    (sum, name) => sum + readFileSync(join(root, "src/game/art/assets", name)).length,
+    0,
+  );
+  const [islands, clouds] = skies.map((file) => readFileSync(join(destination, file)).length);
+  console.log({ openingBytes, islands, clouds, withClouds: openingBytes + clouds });
+  assert(openingBytes + clouds <= 500000, "Clouds exceed the opening asset budget");
+}
 const output = join(root, ".vercel/output");
 const app = (await import(pathToFileURL(join(output, "functions/__server.func/index.mjs")).href))
   .default;
@@ -20,21 +31,29 @@ assert(
   originalHead.includes("https://grok.com/grok-app-builder/extensions.js"),
   "Expected production branding",
 );
-const stylesheet = originalHead.match(
-  /<link rel="stylesheet" href="\/(assets\/styles-[\w-]+\.css)"[^>]*>/,
-);
-assert(stylesheet, "Run the project production build first.");
-const css = readFileSync(join(output, "static", stylesheet[1]), "utf8");
+// The body and the game route can emit separate stylesheets. Preserve
+// cascade order and keep the original remote font and branding links.
+const stylesheet = /<link rel="stylesheet" href="\/(assets\/[\w-]+\.css)"[^>]*>/g;
 const head = originalHead
-  .replace(stylesheet[0], () => "<style>" + css + "</style>")
+  .replace(stylesheet, (_, file) => {
+    const css = readFileSync(join(output, "static", file), "utf8");
+    return "<style>" + css + "</style>";
+  })
   .replace(/<link rel="(?:modulepreload|manifest|icon|apple-touch-icon)"[^>]*>/g, "");
+assert(head.includes("[data-keep-hud]") && head.includes(".touch-actions"), "Rebuild the game CSS first.");
+assert(!/<link [^>]*href="\/assets\//.test(head), "Local stylesheet or asset left in review head");
 const entry = join(root, "src/portable-review.jsx");
 const result = await build({
   root,
   configFile: false,
   envDir: false,
   publicDir: false,
-  resolve: { alias: { "@": join(root, "src") } },
+  resolve: {
+    alias: {
+      ...(horizon ? { "@/game/render": join(import.meta.dirname, "horizon-review.mjs") } : {}),
+      "@": join(root, "src"),
+    },
+  },
   plugins: [
     {
       name: "starstep-local-review",
@@ -75,6 +94,7 @@ for (const file of [
   "src/game/music/meadow.mp3",
   "src/game/music/foley.mp3",
   "docs/preproduction/specimens/pip-craft/pip-craft.glb",
+  ...skies.map((file) => "artifacts/game-qa/skykeep/horizon/" + file),
 ]) {
   assert(
     script.includes(readFileSync(join(root, file)).toString("base64")),
@@ -88,6 +108,6 @@ const html =
   "</script></body></html>";
 assert(!/C:[/\\]Users|BEGIN PRIVATE KEY|sk-proj-|sourceMappingURL=/.test(html));
 mkdirSync(destination, { recursive: true });
-const path = join(destination, "STARSTEP-Skykeep.html");
+const path = join(destination, horizon ? "Skykeep-Horizon.html" : "STARSTEP-Skykeep.html");
 writeFileSync(path, html);
 console.log(path, Buffer.byteLength(html));

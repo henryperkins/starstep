@@ -2,9 +2,34 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { unpack } from "../stage7-assets/binary.mjs";
-import { checkProfile, compare, decode, output } from "./pack.mjs";
+import { checkProfile, compare, decode, orderCarvings, output } from "./pack.mjs";
+import { openingFiles, uniqueBytes } from "./review.mjs";
 
 const bytes = readFileSync(output);
+test("alphabetical Blender exports preserve the original carving order and references", () => {
+  const { json } = unpack(bytes);
+  // Compare identities, including face indices and the four separate channels.
+  function links(node) {
+    const mesh = json.meshes[node.mesh];
+    const [prim] = mesh.primitives;
+    return [
+      node.name,
+      mesh.name,
+      json.materials[prim.material].name,
+      ...[prim.indices, ...Object.values(prim.attributes)].map((i) => json.accessors[i]),
+    ];
+  }
+  const expected = structuredClone(json.nodes.map(links));
+  json.nodes.reverse();
+  json.scenes[0].nodes = [2, 1, 0];
+  orderCarvings(json);
+  assert.deepEqual(json.scenes[0].nodes, [0, 1, 2]);
+  assert.deepEqual(json.nodes.map(links), expected);
+  const once = structuredClone(json);
+  orderCarvings(json);
+  assert.deepEqual(json, once);
+});
+
 test("the shipped spring decodes at the signed K03 support with its three material roles", async () => {
   const result = await decode(bytes);
   assert.deepEqual([...result.meshes.keys()].sort(), ["BasinEnamel", "BasinMetal", "BasinStone"]);
@@ -50,11 +75,9 @@ test("round-trip validation detects winding loss and altered vertex paint", asyn
   color.setX(0, color.getX(0) > 0.5 ? 0 : 1);
   assert.throws(() => compare(asset, copy), /changed color/);
 });
-test("the three opening assets fit Skykeep's 500 kB allocation", () => {
-  const total = ["basin.glb", "greensward.webp", "stonework.webp"].reduce(
-    (sum, name) =>
-      sum + readFileSync(new URL("../../src/game/art/assets/" + name, import.meta.url)).length,
-    0,
-  );
+test("all imported opening assets fit Skykeep's 500 kB allocation", () => {
+  const files = openingFiles();
+  assert(files.length >= 3);
+  const total = uniqueBytes(files);
   assert(total <= 500000, "opening assets use " + total + " bytes");
 });

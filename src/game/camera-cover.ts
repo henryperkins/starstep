@@ -56,7 +56,12 @@ export class CameraCover {
   private readonly head = new THREE.Vector3();
   private readonly boots = new THREE.Vector3();
   private readonly variants = new Map<string, THREE.Material>();
-  private readonly surfaces: { mesh: Surface; source: THREE.Material; variant: THREE.Material }[] = [];
+  private readonly surfaces: {
+    mesh: Surface;
+    source: THREE.Material;
+    variant: THREE.Material;
+    gate?: THREE.Box3;
+  }[] = [];
 
   private variant(mesh: Surface, source: THREE.Material) {
     const whole = mesh instanceof THREE.InstancedMesh || mesh.name.startsWith("gate-") ||
@@ -95,7 +100,10 @@ export class CameraCover {
       if (!(mesh instanceof THREE.Mesh) || Array.isArray(mesh.material)) continue;
       const source: THREE.Material = mesh.material;
       const variant = this.variant(mesh, source);
-      this.surfaces.push({ mesh, source, variant });
+      // The fixed Skykeep tablets sit in the XY plane. Their backings use
+      // baked positions, while the signs use local geometry and a transform.
+      const gate = mesh.name.startsWith("gate-") ? new THREE.Box3().setFromObject(mesh) : undefined;
+      this.surfaces.push({ mesh, source, variant, gate });
     }
   }
 
@@ -108,6 +116,14 @@ export class CameraCover {
       this.head.set(0, 0, 0);
     }
     for (const surface of this.surfaces) {
+      // Looking down brings the crown of a tall sign closer in view space
+      // than Pip's boots. It cannot occlude him on the same side of the
+      // slab, even if those projected depths overlap.
+      const { gate } = surface;
+      if (gate && body && (
+        (body.z > gate.max.z && camera.position.z > gate.max.z) ||
+        (body.z < gate.min.z && camera.position.z < gate.min.z)
+      )) continue;
       // Gate tablets and seals change as crests are earned. Leave the live
       // material in place between renders so their owners can change it.
       if (surface.mesh.material !== surface.source) {

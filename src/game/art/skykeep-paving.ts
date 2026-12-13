@@ -1,6 +1,63 @@
 import * as T from "three";
+import { paint } from "./skykeep-paint";
+import { LEVELS, type Prop } from "../levels";
 
 const tau = Math.PI * 2;
+
+// The asymmetrical swallowtail runs from the signed pivot toward the west
+// stones. The brass point still reads on a narrow screen behind Pip.
+export function directionEnamel() {
+  return paint(768, 384, (c) => {
+    const arrow = new Path2D(
+      "M20 97 Q134 79 343 18 L276 100 Q470 104 683 308 Q429 218 263 215 L286 318 Q156 190 20 97Z",
+    );
+    c.lineJoin = "round";
+    c.lineCap = "round";
+    for (const [width, tint] of [
+      [32, "#472b1c"],
+      [23, "#bd6929"],
+      [12, "#ffdf82"],
+    ] as const) {
+      c.lineWidth = width;
+      c.strokeStyle = tint;
+      c.stroke(arrow);
+    }
+    c.fillStyle = "#114c48";
+    c.fill(arrow);
+    c.fillStyle = "#217c65";
+    c.fill(new Path2D("M35 100L317 33L245 116Q431 112 613 275Q341 138 35 100"));
+    c.fillStyle = "#ffea9e";
+    c.fill(new Path2D("M69 107L261 65L190 114Q417 144 565 248Q366 165 188 155L238 239Z"));
+    c.fillStyle = "#e8a549";
+    c.fill(new Path2D("M69 107L188 155L238 239Z"));
+    for (const [x, y, r] of [
+      [557, 190, 17],
+      [624, 228, 13],
+      [686, 275, 8],
+    ]) {
+      c.beginPath();
+      c.arc(x, y, r, 0, tau);
+      c.fillStyle = "#ffde83";
+      c.fill();
+      c.lineWidth = 6;
+      c.strokeStyle = "#71432a";
+      c.stroke();
+    }
+  });
+}
+
+export function addDirection(
+  root: T.Group,
+  prop: Extract<Prop, { k: "marker" }>,
+  material: T.Material,
+) {
+  const geo = new T.PlaneGeometry(2.05, 1.05).rotateX(-Math.PI / 2).translate(-0.62, 0.012, 0);
+  const mark = new T.Mesh(geo, material);
+  mark.position.set(prop.x, prop.y, prop.z);
+  mark.name = "practice-marker-direction";
+  mark.receiveShadow = true;
+  root.add(mark);
+}
 
 // Keep the original K00 silhouette. A low frequency color layer follows the
 // world and the painted blades repeat at a separate, much finer scale.
@@ -25,7 +82,7 @@ export function lawnGeometry() {
     const wall = soft(z + 12, 2.8) * Math.min(1, Math.max(0, 14 - Math.abs(x)));
     const base = soft(Math.max(0, Math.abs(x) - 1.52, Math.abs(z - 10) - 1.52), 0.39);
     const edge = soft(Math.min(24 - Math.abs(x), 21 - Math.abs(z - 2)), 3.2);
-    const shadow = 1 - 0.62 * wall - 0.5 * base - 0.22 * edge;
+    const shadow = 1 - 0.62 * wall - 0.5 * base - 0.32 * edge;
     const band = soft(Math.hypot(x, z - 10) - 3, 0.96);
     const sun = 0.91 + patch + 0.06 * band;
     colors.push((sun + 0.03) * shadow, (sun - 0.045) * shadow, (sun + 0.44) * shadow);
@@ -102,10 +159,37 @@ export function addPaving(
         0.18,
       );
   }
+  // Anchor the seven plants and the practice masonry to K00. Use the
+  // authored footprints so the washes cannot imply a wider landing.
+  for (const prop of LEVELS.keep.props) {
+    if (prop.k !== "tree" && prop.k !== "bush") continue;
+    const r = (prop.k === "tree" ? 0.66 : 0.41) * (prop.s ?? 1);
+    shade(prop.x, prop.z, r * 1.55, 0.49);
+    shade(prop.x, prop.z, r * 0.7, 0.83);
+    for (let i = 0; i < 8; i++) {
+      const a = i * 2.4,
+        dx = Math.sin(a) * r * 0.62,
+        dz = Math.cos(a) * r * 0.62;
+      shade(prop.x + dx, prop.z + dz, r * 0.43, 0.17);
+    }
+  }
+  for (const { min, max } of LEVELS.keep.solids.slice(1)) {
+    if (Math.abs(min[1]) > 0.001) continue;
+    const w = max[0] - min[0],
+      d = max[2] - min[2];
+    for (let n = 1; n <= 6; n++) {
+      const r = n * 0.058;
+      ink.fillStyle = "rgba(0,0,0," + 0.17 / n + ")";
+      ink.beginPath();
+      ink.roundRect(min[0] - r, min[2] - r, w + 2 * r, d + 2 * r, r);
+      ink.fill();
+    }
+  }
   const footprints: Array<(x: number, z: number) => boolean> = [];
   let seed = 83241;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const slabs = new Batch(),
+    leaves = new Batch(),
     plants = new Batch();
   const palette = [0xdfeeff, 0xcee2fb, 0xe0dfe1, 0xdadfe0, 0xcecedc, 0xeaece6];
   // Each worn flagstone has its own chipped corners, bevel and dark joint.
@@ -168,25 +252,17 @@ export function addPaving(
       slabs.uvs[i + 1] = tileY + 0.083 - (0.108 * (ca * dz - sa * dx)) / d;
     }
     if (leaf) {
-      // A flush copper and enamel leaf repeats the symbol on the open door.
-      // Two offset leaflets, echoing the gilded relief on the spring.
-      const sprig = (size: number, y: number, color: number) => {
-        const p = (u: number, v: number) => point((u - 0.04) * w * size, v * d * size, y);
-        for (const sign of [-1, 1]) {
-          const f = (u: number, v: number) => p(u, v * sign);
-          const base = f(0.12, 0),
-            ridge = f(-0.07, 0.123),
-            tip = f(-0.29, 0.24);
-          const high = color === 0x237a67 ? 0x51a478 : color;
-          plants.triangle(base, ridge, f(0.055, 0.206), color);
-          plants.triangle(f(0.055, 0.206), ridge, tip, color);
-          plants.triangle(base, f(-0.09, 0.027), ridge, high);
-          plants.triangle(f(-0.09, 0.027), tip, ridge, high);
-        }
-        plants.triangle(p(0.2, 0.036), p(0.24, -0.016), p(-0.06, -0.025), color);
-      };
-      sprig(1.15, 0.017, 0xa87339);
-      sprig(0.9, 0.019, 0x237a67);
+      // One painted inlay is shared by all the stones. Its tip follows the
+      // tangent of the winding path. Keep the plate inside the bevel.
+      const p = (u: number, v: number) => point(u * w * 0.84, v * d * 0.84, 0.018);
+      const first = leaves.uvs.length;
+      const a = p(-0.5, -0.5),
+        b = p(0.5, -0.5),
+        e = p(-0.5, 0.5),
+        f = p(0.5, 0.5);
+      leaves.triangle(a, e, f, 0xffffff);
+      leaves.triangle(a, f, b, 0xffffff);
+      leaves.uvs.splice(first, 12, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
     }
   }
   // Bent rows at arrival run right up to the start of the western sweep.
@@ -200,7 +276,7 @@ export function addPaving(
     [-2.65, 13.37, 1.08, 0.73],
     [-3.11, 12.7, 0.89, 0.86],
   ]) {
-    flag(x, z, w, 0.576, -a, z === 15.07 || z === 13.93);
+    flag(x, z, w, 0.59, -a, z === 15.07 || z === 13.93 || z === 12.7);
     const s = random() > 0.5 ? 1 : -1;
     if (z > 14.5)
       flag(
@@ -222,15 +298,16 @@ export function addPaving(
       -a,
     );
   }
-  // Sweeping arc from the bypass to the western portal. Gaps expose tufts
-  // of grass and preserve the planted character of the courtyard.
+  // Follow the first diagonal past the spring. The next sprig should stay
+  // in front of Pip as Smart Follow turns through the west fork.
   const west = new T.CatmullRomCurve3(
     [
       [-3.93, 12.13],
-      [-4.34, 10.15],
-      [-4.13, 6.6],
-      [-4.48, 3.75],
-      [-6.43, 0.5],
+      [-5.85, 10.28],
+      [-7.45, 8.18],
+      [-7.41, 5.75],
+      [-6.43, 3.02],
+      [-6.88, 0.5],
       [-7.67, -2],
       [-8, -6.4],
       [-8, -9.1],
@@ -244,7 +321,14 @@ export function addPaving(
     const angle = a + (random() - 0.5) * 0.13;
     const offset = (i % 2 ? -0.16 : 0.16) + (random() - 0.5) * 0.09;
     const w = 0.86 + random() * 0.22;
-    flag(p.x + offset * Math.cos(a), p.z + offset * Math.sin(a), w, 0.636, angle, i % 6 === 2);
+    flag(
+      p.x + offset * Math.cos(a),
+      p.z + offset * Math.sin(a),
+      w,
+      0.636,
+      angle,
+      i % 4 === 0 || i === 2,
+    );
     for (const s of [-1, 1]) {
       if ((i < 7 && s === 1) || (random() < 0.25 && i < count - 4)) continue;
       const dx = s * (w / 2 + 0.35) + offset;
@@ -334,7 +418,7 @@ export function addPaving(
     [1.72, 11.65, 0.41],
     [-1.8, 8.31, 0.29],
     [1.81, 8.43, 0.34],
-    [-5.75, 9.83, 0.56],
+    [-7.34, 11.2, 0.56],
     [-5.77, 5.47, 0.31],
     [-2.3, 5, 0.4],
     [-9.3, -1.52, 0.58],
@@ -369,6 +453,39 @@ export function addPaving(
     root,
     "meadow-paving",
     new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, map: stone }),
+  );
+  const sprig = paint(384, 256, (c) => {
+    const stem = new Path2D("M176 236Q183 153 254 102Q207 158 204 229Z");
+    const right = new Path2D(
+      "M191 170Q184 58 359 14Q355 178 216 168Q240 119 297 75Q215 107 191 170Z",
+    );
+    const left = new Path2D("M167 198Q61 194 27 65Q181 77 176 174Q150 130 96 119Q147 156 167 198Z");
+    const brass = c.createLinearGradient(60, 0, 310, 200);
+    brass.addColorStop(0, "#b67128");
+    brass.addColorStop(0.42, "#ffe48d");
+    brass.addColorStop(1, "#ab5b1d");
+    c.lineJoin = "round";
+    for (const path of [stem, left, right]) {
+      c.lineWidth = 20;
+      c.strokeStyle = "#542f20";
+      c.stroke(path);
+      c.lineWidth = 10;
+      c.strokeStyle = brass;
+      c.stroke(path);
+      c.fillStyle = path === stem ? brass : "#125249";
+      c.fill(path);
+    }
+    c.fillStyle = "#4d9360";
+    c.fill(
+      new Path2D("M201 147Q219 60 344 26Q248 81 201 147M163 159Q116 112 42 78Q155 99 163 159"),
+    );
+    c.fillStyle = "#9bb75f";
+    c.fill(new Path2D("M240 155Q313 136 345 47Q331 153 240 155"));
+  });
+  leaves.add(
+    root,
+    "west-leaves",
+    new T.MeshToonMaterial({ gradientMap: ramp, map: sprig, alphaTest: 0.36 }),
   );
   plants.add(
     root,

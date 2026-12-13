@@ -287,6 +287,7 @@ export type CameraDebugState = {
 export type WorldOptions = {
   random?: () => number;
   art?: "stage7" | "graybox";
+  stableBuffer?: boolean;
 };
 
 export class World {
@@ -327,6 +328,14 @@ export class World {
   private squash = 0;
   private wasGrounded = false;
   private mobile: boolean;
+  private readonly surface?: {
+    landscape: boolean;
+    transform: string;
+    turned: boolean;
+    rotation: THREE.Matrix4;
+    projection: THREE.Matrix4;
+    inverse: THREE.Matrix4;
+  };
   private readonly chase = new ChaseView();
   private readonly cover = new CameraCover();
   private lastLook = new THREE.Vector3(0, 2.2, 2);
@@ -339,7 +348,19 @@ export class World {
     this.mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.mobile, alpha: false, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.35 : 1.7));
-    this.renderer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1, false);
+    const width = canvas.clientWidth || (options?.stableBuffer && window.innerWidth) || 1;
+    const height = canvas.clientHeight || (options?.stableBuffer && window.innerHeight) || 1;
+    this.renderer.setSize(width, height, false);
+    if (options?.stableBuffer) {
+      this.surface = {
+        landscape: width > height,
+        transform: canvas.style.transform,
+        turned: false,
+        rotation: new THREE.Matrix4().makeRotationZ(Math.PI / 2),
+        projection: new THREE.Matrix4(),
+        inverse: new THREE.Matrix4(),
+      };
+    }
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.shadowMap.enabled = true;
@@ -648,7 +669,7 @@ export class World {
     for (const prop of level.props) {
       if (this.artEnabled) {
         if (prop.k === "tree" || prop.k === "bush") continue;
-        if (level.id === "keep" && ["arch", "fountain", "tower"].includes(prop.k)) continue;
+        if (level.id === "keep" && ["arch", "fountain", "tower", "post", "marker"].includes(prop.k)) continue;
       }
       this.addProp(prop);
     }
@@ -660,6 +681,7 @@ export class World {
         );
       } else this.addRestoration(sim);
       this.levelRoot.getObjectByName("crest-restoration")?.traverse((part) => this.cover.add(part));
+      this.levelRoot.getObjectByName("roof-timber")?.traverse((part) => this.cover.add(part));
       this.levelRoot.getObjectByName("basin-fallback")?.traverse((part) => this.cover.add(part));
     }
     if (this.artEnabled) {
@@ -667,7 +689,7 @@ export class World {
       // clears it. Include the illustrated terrain as well as the box meshes.
       this.cover.add(...this.levelRoot.children.filter(({ name }) =>
         name.startsWith("orchard-") || name === "skykeep-arches" || name.startsWith("gate-") ||
-        name === "garden-ivy" || name === "garden-inlay" || name === "garden-coping" ||
+        name.startsWith("garden-ivy") || name === "garden-inlay" || name === "garden-coping" ||
         name.startsWith("fountain-") || (name.startsWith("terrain-") && name !== "terrain-courtyard"),
       ));
     }
@@ -964,9 +986,19 @@ export class World {
 
   resize() {
     const canvas = this.renderer.domElement;
-    const w = canvas.clientWidth || window.innerWidth;
-    const h = canvas.clientHeight || window.innerHeight;
-    this.renderer.setSize(w, h, false);
+    const w = canvas.clientWidth || window.innerWidth || 1;
+    const h = canvas.clientHeight || window.innerHeight || 1;
+    if (this.surface) {
+      // Keep the original pixels. Swap the axes in clip space and undo the
+      // turn in CSS, so the canvas still covers the exact touch rectangle.
+      const turned = this.surface.landscape !== (w > h);
+      this.surface.turned = turned;
+      canvas.style.transform = turned
+        ? `rotate(90deg) scale(${h / w}, ${w / h})`
+        : this.surface.transform;
+    } else {
+      this.renderer.setSize(w, h, false);
+    }
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
   }
@@ -1067,7 +1099,9 @@ export class World {
       const revealed = !s.requiresMastery || sim.masteryQualified || s.got;
       const active = revealed && !s.got && (s.reds === 0 || sim.reds >= s.reds);
       mesh.visible = active;
-      this.starRings[i].visible = revealed;
+      // In the courtyard the plinth hoop would cut through the landing pose.
+      this.starRings[i].visible =
+        revealed && !(this.skykeep && sim.found.has(s.id));
       if (!active) return;
       mesh.position.y = s.y + Math.sin(sim.time * 2 + i) * 0.12;
       mesh.rotation.y = sim.time * 1.4;
@@ -1289,10 +1323,19 @@ export class World {
   }
 
   render(sim: Sim) {
+    const { projectionMatrix, projectionMatrixInverse } = this.camera;
     try {
+      this.skykeep?.faceCamera(this.camera.position.z);
       this.cover.update(this.camera, sim.mode === "title" ? null : sim.player.pos);
+      if (this.surface?.turned) {
+        const { rotation, projection, inverse } = this.surface;
+        this.camera.projectionMatrix = projection.multiplyMatrices(rotation, projectionMatrix);
+        this.camera.projectionMatrixInverse = inverse.copy(projection).invert();
+      }
       this.renderer.render(this.scene, this.camera);
     } finally {
+      this.camera.projectionMatrix = projectionMatrix;
+      this.camera.projectionMatrixInverse = projectionMatrixInverse;
       this.cover.restore();
     }
   }
@@ -1369,6 +1412,7 @@ export class World {
     this.scene.clear();
     // React can immediately mount a new renderer on the same canvas. Restore
     // pixel-store defaults before Three initializes its 3D placeholder textures.
+    if (this.surface) this.renderer.domElement.style.transform = this.surface.transform;
     this.renderer.resetState();
     this.renderer.dispose();
   }

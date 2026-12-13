@@ -6,14 +6,48 @@ import type { CameraMode } from "@/game/camera-control";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { ChaseView, pipInView } from "@/game/camera-visibility";
 import { M2_CREST_MANIFEST } from "@/game/catalog";
-import { LookDrag, setTouchButton, setTouchMove } from "@/game/input";
-import { checkRecording } from "@/game/replay-recording";
+import { Input, LookDrag, setTouchButton, setTouchMove } from "@/game/input";
+import { applyRecordedCommand, checkRecording } from "@/game/replay-recording";
 import { type Aabb, type Sim, TUNE } from "@/game/sim";
 import { nearPlaneRect, nearRectIntersectsAabb, sightlineClear, visualSolidBoxes, type Vec3 } from "@/game/view-clip";
 
 Object.assign(globalThis, { window: new EventTarget(), document: new EventTarget() });
 
 const earnedAt = [583, 1463, 1941, 2682, 3809, 4200, 5077, 5389, 5587, 5868, 6505];
+
+for (const mode of ["smart", "free"] as const) {
+  test("roof through touchdown, " + mode, () => {
+    // Branch from the airborne pickup. The canonical campaign goes Home
+    // before landing, so its successful replay cannot establish contact.
+    const stop = new Error("roof branch");
+    let landing: Sim | undefined;
+    assert.throws(() => cameraCampaign(mode, (sim, tick) => {
+      if (!sim.found.has("keep-roof")) return;
+      assert.equal(tick, 1941);
+      assert.ok(!sim.player.grounded);
+      landing = sim;
+      throw stop;
+    }), (error: unknown) => error === stop);
+    assert.ok(landing);
+    const input = new Input();
+    try {
+      input.cancelAll();
+      let firstSupport7 = 0;
+      for (let tick = 1942; tick <= 2115; tick++) {
+        if (tick === 2011) assert.ok(applyRecordedCommand(landing, "continue"));
+        input.beginFrame();
+        landing.step(1 / 60, true, input);
+        input.clearEdges();
+        const contact = landing.player.grounded && landing.player.support === 7;
+        if (contact && !firstSupport7) firstSupport7 = tick;
+        if (tick >= 2016) assert.ok(contact, "K07 contact lost at " + tick);
+      }
+      assert.equal(firstSupport7, 2016);
+    } finally {
+      input.dispose();
+    }
+  });
+}
 
 // WASD can only steer in eight directions. These fixed drags, in whole
 // pixels on one-based ticks, line up the next gesture in both campaigns.

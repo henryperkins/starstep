@@ -66,6 +66,36 @@ test("SK-R05 and SK-R06 are reachable from the title without any pose or progres
   }
 });
 
+test("two walls, two pads and three lookout steps have the signed contacts in order", () => {
+  const contacts: number[] = [];
+  runReplay(m2WallPractice, (state, tick) => {
+    const jump = m2WallPractice.tickInputs[tick - 1].keys.includes("Space");
+    if (jump && state.action === "wall" && contacts.at(-1) !== state.wall) contacts.push(state.wall);
+  });
+  assert.deepEqual(contacts, [13, 14]);
+  const supports = (route: ReplayV2) => {
+    const ground = new Set<number>();
+    runReplay(route, ({ grounded, support }) => {
+      if (grounded) ground.add(support);
+    });
+    return [...ground];
+  };
+  assert.deepEqual(supports(m2Lookout), [0, 8, 9, 10]);
+  assert.deepEqual(supports(m2LongPractice), [0, 11, 12]);
+  const launch = m2LongPractice.tickInputs.findIndex((t) => t.keys.includes("ShiftLeft"));
+  assert.ok(launch > 0);
+  const miss = runReplay({
+    ...m2LongPractice,
+    tickInputs: [
+      ...m2LongPractice.tickInputs.slice(0, launch), { keys: ["KeyW"] },
+      ...Array.from({ length: 80 }, () => ({ keys: [] })),
+    ],
+  });
+  assert.equal(miss.support, 0);
+  assert.ok(miss.grounded && miss.z > 14.1 && miss.z < 15.9);
+  assert.equal(memory.has(SAVE_KEY), false);
+});
+
 test("MR-R05: the earned summit portal returns to the exact Skykeep spawn and resets only the run", () => {
   const ranks = new Set<number>();
   const end = runReplay(m2SummitPortal, (s, _, sim) => {

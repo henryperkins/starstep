@@ -1,11 +1,13 @@
 # Meadow Rise · Start here
 
-**Study for review · Signed game 61adf95 · December 12, 2026**
+**Historical study · Signed game 61adf95 · December 12, 2026**
+
+The brief and viewer show the original options. The owner later selected the 0.58-unit post and stamped gold, omitted the two trees west of M05 and kept the M03 trunk in place for a footing check. See `docs/preproduction/stage7/owner-decisions.md` in the repository for the conditional D8 reference and remaining reviews.
 
 1. [Read the eight-page brief](Meadow-Routes.pdf) for the three decisions.
 2. [Watch the film](Motion.mp4). The hedge begins at 0:00, Timber Trail at 0:15 and the pickups at 0:30. The film includes holds and slower sections. Read the recorded tick numbers for timing.
 3. [Compare the original images](Review.html) after extraction. Select a moment and a viewport. Toggle the HUD, add guides or drag the comparison divider. The separate portable HTML contains viewing copies and works without the folder.
-4. [Check the measurements and remaining decisions](Findings.md). The record keeps owner decisions and hardware results open.
+4. [Check the measurements and review questions](Findings.md). The study used software rendering. Physical checks remain separate.
 
 | Question                      | Where to look                                                                                                          |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

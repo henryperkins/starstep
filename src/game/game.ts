@@ -56,7 +56,10 @@ export class Game {
     const mountStartedAt = qaEnabled ? performance.now() : 0;
     let world: World | undefined;
     try {
-      world = new World(canvas);
+      // Touch WebKit can stop presenting a live WebGL context when its buffer changes size.
+      const stableBuffer = navigator.vendor?.startsWith("Apple") &&
+        (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches);
+      world = new World(canvas, { stableBuffer });
       world.load(this.sim);
       world.sync(this.sim, 0.016);
       world.render(this.sim);
