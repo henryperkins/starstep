@@ -52,6 +52,15 @@
       "visualDecision": "Accept the Skykeep visuals for this build",
       "record": "../../verification/art-02-reconciliation.md#decision-evidence"
     },
+    "skykeepPlaytest": {
+      "date": "2026-12-13",
+      "candidateSha": "4f8c2257f94015fb8b2d334b8d69737b1f270d49",
+      "record": "../../verification/skykeep-playtest.md",
+      "comparison": "art-02-review.md#december-13-comparison",
+      "playableFile": "playtest-a897786-20261213-175112/STARSTEP-Skykeep.html",
+      "playableSha256": "0213cda007c98b36cd4361fd91bd9d10795c5dc468bc92c6d7d3da77f3d76e3e",
+      "scope": "Local playtest with provisional toon A. The separate signed comparison includes emulated viewports. Both owner decisions and all four physical phone runs remain open."
+    },
     "desktopTrials": {
       "record": "../../verification/art-02-reconciliation.md#material-records",
       "checkedExports": [

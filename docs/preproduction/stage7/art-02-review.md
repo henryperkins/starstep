@@ -4,7 +4,31 @@
 
 ## ART-02A
 
-**Question for the owner.** Which treatment preserves Pip, ground contact and the route at play distance within the measured budget? Keep the other variables fixed. A is the working default.
+### December 13 comparison
+
+**Keep toon A for the playable build.** The white trim, scarf and boots stay distinct against the grass lip and timber in the matched landing shots. Matte B gives the gate stronger edges. Both finishes pass desktop timing. The four phone observations and the owner's selection are still missing, so this is a recommendation for the final treatment. D8 remains conditional.
+
+Codex repeated the visual comparison on December 13, 2026 with the unchanged Device client. The 19 tool hashes matched its manifest. The [comparison runner](../../../scripts/stage7-materials/run.mjs) captured **36 signed pairs and nine fitted pairs** in Chromium 156.0.8078.4 with SwiftShader. Desktop was 1920 × 1080, emulated portrait 390 × 844 and emulated landscape 844 × 390. Local evidence is under `playtest-a897786-20261213-175112/materials/` in the screenshots directory. The SHA-256 of `manifest.json` is `b82444e9f57317947d9a6b1a08e9a6705d19f62b15fcbffe074ff763f449e5b0`.
+
+| Check | Finding |
+| --- | --- |
+| Pair integrity | The [case checks](../../../scripts/stage7-materials/evidence.mjs) and [pixel checks](../../../scripts/stage7-materials/pixels.mjs) passed on all 45 pairs. All 297 PNGs matched their digests and dimensions. No background pixels outside the subject masks changed. The three teardown reports each returned to zero geometries and textures. This checks the new captures only. |
+| Pip and contact | Mean grayscale intensity within Pip's mask was 19–39 levels higher with A across the 45 pairs. In portrait at M01, A keeps the cuffs and boots distinct above the dark edge. At the M07 slide the hat and torso cover much of the feet in both finishes. The disc and deck edge remain important. Brightness alone cannot establish contact or playability. |
+| G1 and fit | In the signed landscape gate shot, mean luminance difference across the limestone boundary was 26.1 with A and 36.7 with B. B led in all nine sampled gate and approach pairs. The leaf and destination label remain legible with A. Keep the [M01 and M07 fit findings](handoff.md#first-batch-proposal--assignments-and-release-pending) open. The fitted variant changes geometry independently of finish. |
+| Treatment | Use the [A profile](handoff.md#material-settings-under-review) with ramp 62, 62, 108, 148, 196, 228, 255, 255 and the recorded lighting. Keep the current geometry, supports and startup allocation. No new texture library or budget exception follows from this comparison. |
+
+### Desktop timing
+
+The kit reader accepted 1,920 frames from each [retained export](../../verification/art-02-reconciliation.md#material-records), including first frames. The recorded device was a GTX 1070, Windows 11 build 26320, Edge Beta 160.0.4443.13, 1920 × 1037 at DPR 1 and 60 Hz on Balanced power. These are rechecks of the earlier measurements. Operator confirmation of conditions remains open.
+
+| Geometry | Finish | Cold p95 ms, both repeats | Warm p95 ms, both repeats | Slowest window, fps | Worst frame, ms |
+| --- | --- | --- | --- | --- | --- |
+| Signed | A | 18.2 / 18.2 | 18.1 / 18.3 | 52.34 | 105.9 |
+| Signed | B | 18.2 / 18.1 | 18.1 / 18.1 | 50.55 | 149.5 |
+| Fitted | A | 18.2 / 18.2 | 18.1 / 18.2 | 51.67 | 120.8 |
+| Fitted | B | 18.1 / 18.1 | 18.2 / 18.1 | 51.70 | 127.6 |
+
+All eight frames over 40 ms were the first cold frame at G1, tick 199. They ranged from 90.8 to 149.5 ms. The worst warm frame took 19.1 ms. Investigate first use separately on the illustrated build. These measurements do not identify the cause. Each qualifying export had 32 positive cold transfers and 32 zero-byte warm transfers. Each cold trial transferred 1,591,127 B for the eight inputs. The five-input budget issue below remains open.
 
 ### Reuse the signed comparison
 
@@ -23,12 +47,14 @@ The [December 13 rebuild](../../verification/art-02-reconciliation.md#material-r
 
 | Device and geometry | Status and evidence still needed |
 | --- | --- |
-| Desktop · signed | Retain `desktop-signed.json`. Confirm the documented device and conditions with the operator. |
-| Desktop · fitted | Retain `desktop-fit-fresh.json`. Exclude cached `desktop-fit.json` from the qualifying set. |
+| Desktop · signed | Verified `desktop-signed.json`. All four repeats met the desktop p95 limit on cold and warm passes. |
+| Desktop · fitted | Verified `desktop-fit-fresh.json`. All repeats met the limit. The cached `desktop-fit.json` had zero bytes on all 32 cold requests and stays excluded. |
 | Phone · portrait · signed | Pending. Save one complete export. |
 | Phone · portrait · fitted | Pending. Start fresh and save a separate export. |
 | Phone · landscape · signed | Pending. Rotate between runs, reload and save the export. |
 | Phone · landscape · fitted | Pending. Start fresh and save the export. |
+
+The private collector contained only its autosave service check at review time. No phone export qualified. Use the same phone for the four rows, record its operating conditions and keep the untouched receipts. Exclude the diagnostic and the emulated images above. Recheck the exact 1920 × 1080 D8 R2 file at the decision. Its 2,613,521 bytes matched the [conditional digest](meadow-reference.json) again on December 13.
 
 - [ ] Use the same accelerated physical phone for all four rows. Record operator, date, model, OS, browser build, actual GPU or disclosure limit, WebGL acceleration, refresh, CSS and drawing-buffer dimensions, DPR/cap, shadows, battery or power mode, thermal state and competing load. Keep profiles comparable. Software and emulation are diagnostic only.
 - [ ] Use the [regular kit form](../../../scripts/stage7-materials/device.txt) on a fresh origin and disposable profile without a player save. Keep the tab foreground, keyboard dismissed, viewport stable and device awake. Reset cold cache between geometry exports using a fresh context. Preserve the warm repeat within each trial. Record and repeat interrupted or throttled runs without discarding originals.
@@ -57,6 +83,18 @@ This is a separate run on the illustrated successor. Its results describe that b
 - [ ] At 10 Mbps and 100 ms check actual compressed startup **≤3,000 decimal kB** and each uncached course **≤4,000 kB**, including first-load dependencies. Keep raw bytes, encoded body, received bytes and GPU memory distinct. Require title/hub p75 **≤3/5 s**, warm/cold transitions p95 **≤2/5 s**, traversal frame targets above and actual sustained phone evidence. Preserve the [other M2 budgets](<../../STARSTEP — M2 Vertical Slice.md#performance-budgets>).
 
 ## ART-02B
+
+### December 13 playable review
+
+**Technical review in progress.** The [playtest record](../../verification/skykeep-playtest.md) identifies the exact build, controls, checks and limitations. The earlier [Skykeep-only decision](owner-decisions.md) applies to its original build. The owner's first impression and ART-02B verdict on this revision are still open.
+
+| Passage | Observation on `4f8c225` with provisional toon A |
+| --- | --- |
+| Arrival and western bypass | At 390 × 844, G1 starts offscreen. The copper arrowhead and leaf inlays lead left around the spring. By tick 55 Smart Follow faces the bypass while Free keeps more of the gate wall visible. Both show the Meadow entry prompt at tick 255. Whether a new player chooses west without help is unmeasured. |
+| Gates and Meadow | The gate checks covered all three signs, requirements and approach sides. A keyboard run entered Meadow, reached the grass and returned to Skykeep. The first terrace, critters, coins and Pip's disc were visible. The HUD checks also covered the Timber Trail brake and MP00B catch. |
+| Restoration | Matched fixtures showed unearned stone, the pending outline, saved brass and the warning after a denied write. With one crest already saved, the beacon and first seal stayed lit. Reload kept one crest after denial and two after successful retry. A separate normal run preserved the courtyard crest through Continue. |
+
+**Still required.** Collect the physical views and uncoached observations, confirm the chosen profile and the camera and control decisions, then repeat affected views on that build. Keep the matched before/after and continuous gameplay requirements below open. The scripted observations above cannot supply the owner's visual acceptance.
 
 **Start with the game.** Give the owner the normal entry point and a fresh disposable save. Before providing hints or opening the comparison, record the first moment that invites play, where the owner would go and any confusing or unfinished area. Preserve “none” as a possible response. Only then walk through the checks below.
 
