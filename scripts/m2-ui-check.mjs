@@ -583,6 +583,61 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await button(page, "Pause").click();
     await button(page, "Sound off").waitFor();
   });
+  for (const camera of ["smart", "free"]) {
+    const name = `meadow-compass-${camera}`;
+    await run(name, async (page) => {
+      await visit(page);
+      await waitMode(page, "title");
+      if (mode === "dev") await page.evaluate(() => window.__starstepQA.startTrace(true));
+      if (camera === "free") {
+        await button(page, "Settings").tap();
+        await button(page, "Free Camera").tap();
+        await button(page, "Back").tap();
+      }
+      await button(page, "Start").tap();
+      await waitMode(page, "play");
+      const guide = page.locator("[data-meadow-guide]");
+      await guide.waitFor();
+      assert.equal(await guide.getAttribute("data-meadow-guide"), "315");
+      const stick = await page.getByRole("group", { name: "Move joystick" }).boundingBox();
+      assert.ok(stick);
+      const cdp = await page.context().newCDPSession(page);
+      const end = () => cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      async function steer(degrees, duration) {
+        const angle = degrees * Math.PI / 180;
+        const x = stick.x + stick.width / 2 + 32 * Math.sin(angle);
+        const y = stick.y + stick.height / 2 - 32 * Math.cos(angle);
+        const start = (await snapshot(page)).tick;
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] });
+        await page.waitForFunction((until) => window.__controlsTest.snapshot().tick >= until, start + duration);
+        await end();
+        await frames(page, 2);
+      }
+      try {
+        // Miss the turn on purpose. Recover with the rendered arrow alone,
+        // using ordinary touches without poses, frame holds or route inputs.
+        await steer(0, 1);
+        assert.equal(await guide.getAttribute("data-meadow-guide"), "270");
+        await image(page, name + "-spring");
+        for (let i = 0; i < 32 && await guide.count(); i++) {
+          const direction = await guide.getAttribute("data-meadow-guide");
+          assert.match(direction, /^(0|45|90|135|180|225|270|315)$/);
+          await steer(Number(direction), 0.24);
+        }
+      } finally {
+        await cdp.detach();
+      }
+      const gate = button(page, "Enter");
+      assert.equal(await gate.innerText(), "Enter Meadow Rise");
+      assert.equal(await guide.count(), 0);
+      await image(page, name + "-gate");
+      await gate.tap();
+      await page.waitForFunction(() => window.__controlsTest.snapshot().course === "meadow");
+      assert.equal(await guide.count(), 0);
+      assert.deepEqual((await snapshot(page)).found, []);
+      if (mode === "dev") return verifyRecordedBrowserSession(page, dir, name, { device: "touch", explicitStart: true });
+    }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  }
   await run("rotate-with-held-touch", async (page) => {
     await visit(page);
     await enter(page);
@@ -651,6 +706,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       const live = page.locator("[data-game-announcement]");
       await approach(0);
       await page.getByText("Need 1 crest", { exact: true }).waitFor();
+      await page.locator('[data-meadow-guide="270"]').waitFor();
       const gate = button(page, "Enter");
       assert.equal(await gate.innerText(), "Need 1 crest", "the requirement is the touch target");
       const cdp = await page.context().newCDPSession(page);
@@ -684,6 +740,48 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       assert.equal(await gate.innerText(), "Enter Meadow Rise");
       await gate.tap({ timeout: 4000 });
       await page.waitForFunction(() => window.__controlsTest.snapshot().course === "meadow");
+    }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    await run("meadow-touch-guidance", async (page) => {
+      await denyStorage(page, { save: true });
+      await visit(page);
+      await button(page, "Start").tap();
+      await waitMode(page, "play");
+      // Isolate presentation and save recovery here. m2SummitPortal covers legal traversal.
+      const place = (y, z, support) => page.evaluate((point) => {
+        window.__controlsTest.pose({ course: "meadow", ...point });
+      }, { pos: { x: 0, y, z }, support });
+      const hint = page.locator(".cue-lane");
+      await place(0.58, 18, 0);
+      await hint.getByText(/summit crest/).waitFor();
+      await place(0.58, 6.8, 0);
+      await page.getByText("Checkpoint 1", { exact: true }).waitFor();
+      await hint.getByText(/Tap Jump/).waitFor();
+      const center = await page.locator(".touch-knob").evaluate((node) => getComputedStyle(node, "::before").backgroundColor);
+      assert.equal(center, "rgb(13, 50, 51)", "keep the dark compass center against the pale stick");
+      await image(page, "meadow-hop");
+      await page.setViewportSize({ width: 844, height: 390 });
+      await place(1.63, -4.2, 1);
+      await hint.getByText(/Jump again/).waitFor();
+      await place(2.73, -9, 2);
+      await page.getByText("Checkpoint 2", { exact: true }).waitFor();
+      await hint.getByText(/Jump again/).waitFor();
+      await image(page, "meadow-chain");
+      await place(4.45, -17.2, 3);
+      const card = dialog(page, "Top of the Rise");
+      await card.getByText(/Not saved yet/).waitFor();
+      assert.deepEqual((await snapshot(page)).durableFound, []);
+      await page.evaluate(() => { window.__m2Writes.denySave = false; });
+      await button(card, "Retry save").tap();
+      await page.waitForFunction(() => window.__controlsTest.snapshot().durableFound.includes("meadow-summit"));
+      await button(card, "Return to Skykeep").tap();
+      await hint.getByText(/middle gate to Ring Isles/).waitFor();
+      assert.equal(await page.locator("[data-meadow-guide]").count(), 0);
+      assert.equal((await snapshot(page)).checkpointRank, 0);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await button(page, "Continue").tap();
+      await hint.getByText(/middle gate to Ring Isles/).waitFor();
+      assert.deepEqual((await snapshot(page)).durableFound, ["meadow-summit"]);
     }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
     await run("locked-gate-announcement", async (page) => {

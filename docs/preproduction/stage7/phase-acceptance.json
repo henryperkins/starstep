@@ -2,6 +2,13 @@
   "schema": "starstep-phase-acceptance/v0.4.1",
   "status": "active",
   "amendment": "../STARSTEP-Art-Production-Amendment-v0.4.1.md",
+  "finalVisualAcceptance": {
+    "status": "pending",
+    "condition": "All planned software and gameplay features for M1, M2 and the selected M3 campaign are fully implemented in the playable game.",
+    "record": "owner-decisions.md#final-visual-acceptance",
+    "recordedAt": "2026-12-14",
+    "candidateSha": null
+  },
   "amendmentOwnerDecision": {
     "revision": "v0.4.1",
     "status": "approved",

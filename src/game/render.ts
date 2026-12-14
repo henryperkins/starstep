@@ -428,8 +428,10 @@ export class World {
     }
     this.scene.add(this.hero);
 
+    // One texture and one draw. The left tile is the soft contact shadow.
+    // The right adds a two-tone ring, readable on both timber and grass.
     const blobTex = document.createElement("canvas");
-    blobTex.width = 64;
+    blobTex.width = 128;
     blobTex.height = 64;
     const bg = blobTex.getContext("2d");
     if (bg) {
@@ -444,10 +446,21 @@ export class World {
       bg.beginPath();
       bg.arc(32, 32, 24, 0, Math.PI * 2);
       bg.stroke();
+      bg.drawImage(blobTex, 0, 0, 64, 64, 64, 0, 64, 64);
+      bg.beginPath();
+      bg.arc(96, 32, 24, 0, Math.PI * 2);
+      bg.strokeStyle = "rgba(3, 14, 25, .96)";
+      bg.lineWidth = 8;
+      bg.stroke();
+      bg.strokeStyle = "#fff5c8";
+      bg.lineWidth = 3.5;
+      bg.stroke();
     }
+    const blobMap = new THREE.CanvasTexture(blobTex);
+    blobMap.repeat.x = 0.5;
     this.blob = new THREE.Mesh(
       new THREE.CircleGeometry(0.62, 16),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(blobTex), transparent: true, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ map: blobMap, transparent: true, depthWrite: false }),
     );
     this.blob.rotation.x = -Math.PI / 2;
     this.scene.add(this.blob);
@@ -1050,6 +1063,7 @@ export class World {
     this.pip?.sync(sim, dt);
 
     const blobMat = this.blob.material as THREE.MeshBasicMaterial;
+    blobMat.map!.offset.x = p.grounded ? 0 : 0.5;
     if (sim.mode === "title") {
       this.blob.visible = false;
       if (this.artEnabled) {

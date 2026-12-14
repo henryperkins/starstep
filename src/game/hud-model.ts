@@ -1,4 +1,5 @@
 import { bindingLabel, type InputDevice } from "@/game/input";
+import { CHECKPOINT_REACHED } from "@/game/lessons";
 import { LEVELS, STAR_MAX } from "@/game/levels";
 
 export function titleAction(h: { ready: boolean; durableFound: readonly string[]; saveWarning: string | null }) {
@@ -26,7 +27,8 @@ export function contextCue(h: {
   practiceCue: string | null; tip: string | null;
 }) {
   if (h.prompt) return { text: h.prompt, glyph: h.promptLocked ? null : bindingLabel("interact", h.promptDevice) };
-  const text = h.practiceCue ?? h.tip;
+  // The flag in the course header confirms the checkpoint. Keep the next jump readable.
+  const text = h.practiceCue === CHECKPOINT_REACHED ? h.tip : h.practiceCue ?? h.tip;
   return text ? { text, glyph: null } : null;
 }
 

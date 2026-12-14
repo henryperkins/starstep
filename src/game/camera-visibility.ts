@@ -1,6 +1,6 @@
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { TUNE, type Aabb, type Sim } from "@/game/sim";
-import { cameraFrame, clipView, sightlineClear, type CameraFrustum, type Vec3 } from "@/game/view-clip";
+import { cameraFrame, clipView, landingSurface, sightlineClear, type CameraFrustum, type Vec3 } from "@/game/view-clip";
 
 type View = {
   yaw: number; pitch: number; distance: number; eye: Vec3; lens: CameraFrustum;
@@ -8,6 +8,7 @@ type View = {
 };
 type ChaseSubject = Readonly<Pick<Sim, "camYaw" | "camPitch" | "snapCam" | "camManual" | "cameraMode">> & {
   player: Readonly<Pick<Sim["player"], "pos" | "vel" | "grounded">>;
+  colliders: readonly Aabb[];
 };
 const arc = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const separation = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -307,6 +308,23 @@ export class ChaseView {
         if (higher.room && higher.distance >= minDistance && sightlineClear(higher.eye, ahead, boxes)) {
           goal = higher;
           break;
+        }
+      }
+    }
+    // When stepping off a deck, the boots can stay visible while the deck
+    // hides the entire landing. Lift gradually on the same heading until
+    // there is a clear ray to the real lower support. Leave open jumps alone.
+    if (last && !manual && !grounded && vel.y < 0 && body.y < this.groundY && goal.clear) {
+      const hit = landingSurface(body, TUNE.halfY, subject.colliders, 3);
+      if (hit && this.groundY - TUNE.halfY - hit.y > TUNE.step) {
+        const marker = { x: body.x, y: hit.y + 0.04, z: body.z };
+        // Hold the lift through contact instead of dipping behind the lip
+        // each time the marker just clears it.
+        const blocked = !sightlineClear(goal.eye, marker, boxes);
+        const tilt = Math.min(CHASE_CAMERA.maxPitch, last.pitch + (blocked ? 3.6 * dt : 0));
+        if (tilt > goal.pitch) {
+          const higher = propose(goal.yaw, tilt);
+          if (higher.room && higher.distance >= minDistance) goal = higher;
         }
       }
     }

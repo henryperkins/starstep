@@ -1,5 +1,15 @@
 # Stage 7 owner decisions
 
+## Final visual acceptance
+
+**December 14, 2026 · Project owner · Pending**
+
+Final visual acceptance turns green when the playable game fully implements all planned software and gameplay features for M1, M2 and the selected M3 campaign. This condition covers the whole game, from a fresh save through victory, credits, reload and continued exploration.
+
+Use the [milestone checklist](../../README.md#final-visual-acceptance) to compare the playable build with the plans. Record the revision and evidence when the condition is met. Keep collecting feedback on individual areas during development. A scoped review can stand on its own while final acceptance remains pending.
+
+The prior M1 and Skykeep decisions retain their original scope. The material trials, camera and control reviews, campaign selection and release decisions remain separate.
+
 ## ART-02 amendment approval
 
 **December 13, 2026 · Project owner · Approved as proposed**

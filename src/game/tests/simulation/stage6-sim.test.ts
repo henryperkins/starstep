@@ -7,7 +7,7 @@ import { courseFixture } from "@/game/m2-test-fixture";
 import { SAVE_KEY } from "@/game/sim";
 import { useHud } from "@/game/store";
 
-const STAGE6_FIELDS = ["uiCaptured", "systemReducedMotion", "tipLesson", "announcement", "crestId", "crestFoundBefore"];
+const STAGE6_FIELDS = ["uiCaptured", "systemReducedMotion", "tipLesson", "announcement", "crestId", "crestFoundBefore", "meadowBearing"];
 const ROOF = { x: -12.2, y: 5.7, z: -11 };
 const ringGate = { x: 0, y: 0.58, z: -7.8 };
 const crestName = (id: string) => ALL_STARS.find((star) => star.id === id)?.name;
@@ -52,6 +52,60 @@ test("a locked gate announces its requirement once per press, and lessons never 
   f.tick(["KeyG"]);
   assert.equal(heard()?.id, (id ?? 0) + 1);
   assert.equal(f.sim.level.id, "keep");
+});
+
+for (const mode of ["smart", "free"] as const) {
+  test(`${mode}: a late start and a run into the fountain can recover using just the Meadow arrow`, (t) => {
+    const f = courseFixture("keep");
+    t.after(() => f.input.dispose());
+    f.sim.setCameraMode(mode);
+    const hud = () => useHud.getState();
+    f.tick([], 150);
+    assert.equal(hud().tip, "Meadow Rise · follow the path left of the fountain.");
+    f.tick([], 330);
+    assert.equal(hud().tip, null, "the first lesson has already faded");
+    assert.equal(hud().meadowBearing, 315);
+    f.tick(["KeyW"], 75);
+    assert.ok(f.sim.player.pos.z > 11.7 && f.sim.player.pos.z < 12.1, "blocked by the basin");
+    assert.equal(hud().meadowBearing, 270, "go left instead of pushing into the basin");
+    f.tick(["KeyQ"], 35);
+    assert.notEqual(hud().meadowBearing, 270, "looking around reorients the cue");
+    const keys = [
+      ["KeyW"], ["KeyW", "KeyD"], ["KeyD"], ["KeyD", "KeyS"],
+      ["KeyS"], ["KeyS", "KeyA"], ["KeyA"], ["KeyA", "KeyW"],
+    ];
+    // Choose only from the visible compass. Release before each new gesture
+    // so the next heading uses the view after a Smart Follow turn.
+    for (let i = 0; i < 40 && !hud().prompt; i++) {
+      const bearing = hud().meadowBearing;
+      assert.ok(bearing !== null && keys[bearing / 45], "continue guiding until an open prompt");
+      f.tick(keys[bearing / 45], 14);
+      f.tick();
+    }
+    assert.equal(hud().prompt, "Enter Meadow Rise");
+    assert.equal(hud().meadowBearing, null);
+    f.tick(["KeyG"]);
+    assert.equal(f.sim.level.id, "meadow");
+    assert.equal(hud().meadowBearing, null);
+    assert.equal(hud().stars, 0);
+  });
+}
+
+test("the Meadow guide helps at a locked gate and stays out of practice and completed routes", (t) => {
+  const f = courseFixture("keep");
+  t.after(() => f.input.dispose());
+  Object.assign(f.sim.player.pos, ringGate);
+  f.tick(["KeyG"]);
+  assert.equal(useHud.getState().prompt, "Need 1 crest");
+  assert.equal(useHud.getState().meadowBearing, 270);
+  Object.assign(f.sim.player.pos, { x: 19.5, y: 1.33, z: 17.5 });
+  f.tick();
+  assert.equal(useHud.getState().meadowBearing, null);
+  f.sim.found.add("meadow-summit");
+  f.sim.load("keep", false);
+  f.tick();
+  assert.equal(useHud.getState().meadowBearing, null);
+  assert.match(useHud.getState().tip ?? "", /Ring Isles/);
 });
 
 test("a crest announces once with its real save state", (t) => {
@@ -116,7 +170,10 @@ test("the first checkpoint announces once; recovery follows the terrace lesson i
   assert.equal(f.sim.checkpoint.id, "meadow-c1");
   assert.equal(f.sim.announcement?.text, "Checkpoint reached");
   const id = f.sim.announcement?.id;
-  assert.equal(contextCue(useHud.getState())?.text, "Checkpoint reached", "the success cue outranks lessons");
+  const hud = useHud.getState();
+  assert.equal(hud.checkpointRank, 1);
+  assert.equal(hud.practiceCue, "Checkpoint reached", "the flag still signals activation");
+  assert.equal(contextCue(hud)?.text, lessonText("jump-hold", "key"), "teach the jump during the approach");
   const lane: string[] = [];
   const recovery = lessonText("recovery", "key");
   for (let i = 0; i < 60 * 12; i++) {
@@ -129,6 +186,26 @@ test("the first checkpoint announces once; recovery follows the terrace lesson i
   assert.ok(lane.indexOf(recovery) > lane.indexOf(hop), `recovery after the terrace lesson: ${JSON.stringify(lane)}`);
   assert.equal(lane.filter((text) => text === recovery).length, 1, "recovery shows once, without flicker");
   assert.equal(f.sim.announcement?.id, id, "neither the cue nor the lessons announce again");
+});
+
+test("a late fall restores the jump lesson for the actual Meadow checkpoint without repeating the alert", (t) => {
+  const f = courseFixture("meadow");
+  t.after(() => f.input.dispose());
+  for (const point of f.sim.level.checkpoints) {
+    Object.assign(f.sim.player.pos, { x: point.x, y: point.y, z: point.z });
+    f.tick([], 30);
+    assert.equal(f.sim.checkpointRank, point.rank);
+    const heard = f.sim.announcement;
+    f.tick([], 60 * 14);
+    assert.equal(contextCue(useHud.getState()), null);
+    f.sim.player.pos.y = f.sim.level.killY - 1;
+    f.tick();
+    const hud = useHud.getState();
+    assert.equal(hud.announcement, heard);
+    assert.equal(hud.checkpointRank, point.rank);
+    assert.equal(f.sim.player.pos.z, point.z);
+    assert.equal(contextCue(hud)?.text, lessonText(point.rank === 1 ? "jump-hold" : "chain", "key"));
+  }
 });
 
 test("a crest card counts gates from before the acquisition when another tab's save merges in", (t) => {

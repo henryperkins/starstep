@@ -19,7 +19,7 @@ import {
   type StarDef,
 } from "@/game/levels";
 import type { Actions, TickSource, InputDevice } from "@/game/input";
-import { lessonText, type LessonId } from "@/game/lessons";
+import { CHECKPOINT_REACHED, courtyardGoal, lessonText, meadowBearing, routeTip, type LessonId } from "@/game/lessons";
 import { useHud, type Announcement } from "@/game/store";
 
 import { SaveRepository } from "@/game/save";
@@ -392,6 +392,12 @@ export class Sim {
 
   continueFromCrest(): boolean {
     if (this.mode !== "crest" || this.pendingConfirm) return false;
+    if (this.crestId === this.level.returnPortal?.requiredCrest) {
+      this.recoveryPending = false;
+      this.tipLesson = null;
+      this.tipText = "The ring under the gem leads to Skykeep.";
+      this.tipT = 5;
+    }
     this.mode = "play";
     this.crestName = null;
     this.crestId = null;
@@ -524,11 +530,22 @@ export class Sim {
     this.shownCues.clear();
     this.queuedCue = null;
     this.recoveryPending = false;
-    this.tipText = level.tip;
-    this.tipLesson = level.arrivalLesson ?? null;
     if (announce && this.mode === "play") this.bannerT = 2.6;
-    this.tipT = this.mode === "play" ? (this.tipLesson ? 2 : this.tipText ? 5 : 0) : 0;
+    this.showArrival();
     this.pushHud(true);
+  }
+
+  private showArrival() {
+    const { level, found } = this;
+    const goal = level.id === "keep" ? courtyardGoal(found, level.doors) : null;
+    this.tipLesson = goal === null ? level.arrivalLesson ?? null : null;
+    this.tipText = goal ?? level.tip;
+    // A return or Continue must not queue the original turn toward Meadow again.
+    if (goal !== null) this.shownCues.add("keep-meadow-dir");
+    if (level.id === "meadow" && !found.has("meadow-summit")) {
+      this.tipText = "Climb the terraces to the summit crest.";
+    }
+    this.tipT = this.mode === "play" ? (this.tipLesson ? 2 : this.tipText ? 5 : 0) : 0;
   }
 
   private placeAt(sp: { x: number; y: number; z: number; yaw: number }) {
@@ -576,9 +593,7 @@ export class Sim {
     unlock({ enteringPlay: true });
     this.mode = "play";
     this.bannerT = 2.8;
-    this.tipText = this.level.tip;
-    this.tipLesson = this.level.arrivalLesson ?? null;
-    this.tipT = this.tipLesson ? 2 : this.tipText ? 5 : 0;
+    this.showArrival();
     this.snapCam = true;
     sfx.ui();
     this.pushHud(true);
@@ -1378,6 +1393,13 @@ export class Sim {
     const safe = [...this.checkpointTrail].reverse().find((point) =>
       spawnIsClear(point, TUNE.halfX, TUNE.halfY, this.colliders, this.enemies));
     this.placeAt(safe ?? this.level.spawn);
+    // A failed climb can leave an expired or unrelated lesson on screen.
+    // Teach the jump at the actual recovery point, even after a long detour.
+    if (safe && this.level.id === "meadow" && !this.found.has("meadow-summit")) {
+      this.tipLesson = safe.id === "meadow-c1" ? "jump-hold" : "chain";
+      this.tipT = 4.5;
+      this.recoveryPending = false;
+    }
     sfx.recover();
   }
 
@@ -1466,7 +1488,7 @@ export class Sim {
       this.queuedCue = null;
       return;
     }
-    if (this.recoveryPending && this.tipT === 0) {
+    if (this.recoveryPending && this.tipT === 0 && !this.practiceCue) {
       this.showRecovery();
       return;
     }
@@ -1517,12 +1539,9 @@ export class Sim {
     this.checkpoint = activated;
     this.checkpointRank = activated.rank;
     this.checkpointTrail.push(activated);
-    this.showPractice("Checkpoint reached");
-    this.announce("Checkpoint reached");
-    if (this.checkpointTrail.length === 1) {
-      if (this.tipT > 0) this.recoveryPending = true;
-      else this.showRecovery();
-    }
+    this.showPractice(CHECKPOINT_REACHED);
+    this.announce(CHECKPOINT_REACHED);
+    if (this.checkpointTrail.length === 1) this.recoveryPending = true;
   }
 
   private pushHud(force: boolean) {
@@ -1534,7 +1553,11 @@ export class Sim {
         : `Enter ${this.near.label}`
       : null;
     const locked = Boolean(!portal && this.near && this.found.size < this.near.need);
-    const tip = this.tipLesson ? lessonText(this.tipLesson, this.promptDevice) : this.tipText;
+    const guide = this.level.id === "keep" && this.mode === "play" && !this.pendingConfirm &&
+      (!this.near || locked) && !this.found.has("meadow-summit")
+      ? meadowBearing(this.player.pos, this.camYaw) : null;
+    const tip = this.tipLesson ? lessonText(this.tipLesson, this.promptDevice)
+      : routeTip(this.tipText, guide, this.player.pos, this.camYaw);
     const showTip = this.tipT > 0 && this.mode === "play" &&
       (this.tipLesson !== "timber-trail" || this.player.grounded);
     const found = [...this.found];
@@ -1555,6 +1578,7 @@ export class Sim {
       pendingConfirm: this.pendingConfirm,
       practiceCue: this.practiceCue,
       checkpointRank: this.checkpointRank,
+      meadowBearing: guide,
       masteryQualified: this.masteryQualified,
       reds: this.reds,
       redNeed: this.redNeed,
@@ -1598,6 +1622,7 @@ export class Sim {
       hud.pendingConfirm === next.pendingConfirm &&
       hud.practiceCue === next.practiceCue &&
       hud.checkpointRank === next.checkpointRank &&
+      hud.meadowBearing === next.meadowBearing &&
       hud.masteryQualified === next.masteryQualified &&
       hud.found.length === next.found.length
     ) {

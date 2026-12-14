@@ -1,3 +1,12 @@
+[data-meadow-guide] {
+  margin: 7px -12px -8px;
+  padding: 4px 6px 5px;
+  border-radius: 0 0 16px 16px;
+  background: #11594c;
+  color: #fff6d7;
+  line-height: 1;
+}
+
 /* Leave the eleven restoration sockets and the beacon visible. The DOM
    order of the status, Pause and Retry save controls stays unchanged. */
 @media (orientation: portrait) {
@@ -44,6 +53,14 @@
   [data-keep-hud] [data-keep-part="location"] [role="meter"] span {
     height: 9px;
     flex: 1;
+  }
+  [data-meadow-guide] {
+    margin-inline: -4px;
+    padding-inline: 2px;
+    border-radius: 0 0 13px 13px;
+  }
+  [data-meadow-guide] .meadow-full-name {
+    display: none;
   }
   [data-keep-hud] [data-keep-part="score"] {
     grid-row: 2;
@@ -94,24 +111,4 @@
     padding: 2px;
     border-radius: 10px;
   }
-}
-
-/* Keep the pale glyphs legible over clouds and sunlit limestone. The glass
-   gradient still shows the scene through the idle buttons. */
-.game-root:has([data-keep-hud]) .touch-actions .touch-button[data-held="false"] .touch-face,
-.game-root:has(.touch-controls) [data-keep-hud] [data-keep-part="pause"]:not(:active) {
-  background-color: rgb(16 32 43 / 30%);
-}
-
-.game-root:has([data-keep-hud]) .touch-stick::before {
-  background-color: rgb(16 38 55 / 60%);
-}
-.game-root:has([data-keep-hud]) .touch-compass > path {
-  paint-order: stroke;
-  stroke: #102637;
-  stroke-linejoin: round;
-  stroke-width: 2.5px;
-}
-.game-root:has([data-keep-hud]) .touch-stick[data-held="false"] .touch-knob::before {
-  background-color: #0d3233;
 }

@@ -25,6 +25,7 @@ export type Hud = {
   pendingConfirm: PendingConfirm | null;
   practiceCue: string | null;
   checkpointRank: number;
+  meadowBearing: number | null;
   masteryQualified: boolean;
   reds: number;
   redNeed: number;
@@ -63,6 +64,7 @@ export const useHud = create<Hud>(() => ({
   pendingConfirm: null,
   practiceCue: null,
   checkpointRank: 0,
+  meadowBearing: null,
   masteryQualified: false,
   reds: 0,
   redNeed: 8,

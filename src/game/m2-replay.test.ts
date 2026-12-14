@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LEGACY_M1_CREST_IDS, M2_CREST_MANIFEST } from "@/game/catalog";
+import { contextCue } from "@/game/hud-model";
+import { lessonText } from "@/game/lessons";
 import { checkReplay, runReplay, type ReplayV2, type Snapshot } from "@/game/diagnostics";
 import { LEVELS } from "@/game/levels";
 import {
@@ -24,7 +26,7 @@ test("SK-R01: a new player sees the direction cue, walks the west fountain bypas
   let cue = false;
   let west = false;
   const end = runReplay(m2Entry, (s) => {
-    if (useHud.getState().tip === "Meadow Rise · follow the path left of the fountain.") cue = true;
+    if (useHud.getState().tip === "Meadow Rise · look for the green gate with leaves." && s.z < 8) cue = true;
     if (s.course === "keep" && s.x < -2 && s.z >= 8.3 && s.z <= 11.7) west = true;
   });
   assert.ok(cue && west);
@@ -108,6 +110,32 @@ test("MR-R05: the earned summit portal returns to the exact Skykeep spawn and re
   assert.equal(end.checkpointRank, 0);
   assert.equal(end.coins, 0);
   assert.deepEqual(end.durableFound, ["meadow-summit"]);
+});
+
+test("the summit run teaches each jump before its landing and points home, then onward", () => {
+  const visible = new Map<string, number>();
+  const end = runReplay(m2SummitPortal, (s) => {
+    if (s.course !== "meadow" || s.mode !== "play") return;
+    const text = contextCue(useHud.getState())?.text;
+    if (!text) return;
+    if (s.checkpointRank === 0 && /summit/i.test(text)) visible.set("goal", 1);
+    if (s.checkpointRank === 1 && s.z > 2 && text === lessonText("jump-hold", "key")) {
+      visible.set("hop", (visible.get("hop") ?? 0) + 1);
+    }
+    if (s.checkpointRank >= 1 && s.z > -5 && text === lessonText("chain", "key")) {
+      visible.set("chain", (visible.get("chain") ?? 0) + 1);
+    }
+    if (s.found.includes("meadow-summit") && /ring.*gem.*Skykeep/i.test(text)) visible.set("portal", 1);
+  });
+  assert.ok(visible.has("goal"), "Meadow entry gives the player a goal");
+  assert.ok((visible.get("hop") ?? 0) >= 45, "the first checkpoint must leave the jump instruction readable");
+  assert.ok((visible.get("chain") ?? 0) >= 25, "the chain instruction arrives before the next terrace");
+  assert.ok(visible.has("portal"), "continuing at the summit explains the new return ring");
+  assert.equal(end.course, "keep");
+  assert.match(contextCue(useHud.getState())?.text ?? "", /Ring Isles/);
+  const reopened = new Sim();
+  reopened.start();
+  assert.match(contextCue(useHud.getState())?.text ?? "", /Ring Isles/);
 });
 
 test("the deterministic M2 campaign earns and reloads all 11 unique crests through real gates", () => {

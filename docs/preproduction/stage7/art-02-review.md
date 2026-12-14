@@ -1,5 +1,7 @@
 # ART-02 review packet
 
+**Final visual acceptance is pending.** The [December 14 owner decision](owner-decisions.md#final-visual-acceptance) ties it to implementation of all planned M1–M3 software and gameplay features. This packet covers the materials and the illustrated opening. Continue recording those findings as the game develops.
+
 **Review process approved December 13, 2026 · ART-02A and ART-02B open.** The [owner decision](owner-decisions.md#art-02-amendment-approval) adopts [v0.4.1](../STARSTEP-Art-Production-Amendment-v0.4.1.md) and the bounded Skykeep review. See the [earlier evidence](../../verification/art-02-reconciliation.md) and [phase ledger](phase-acceptance.json). Each qualification needs its own evidence and explicit acceptance. The checkboxes below describe review work.
 
 ## ART-02A

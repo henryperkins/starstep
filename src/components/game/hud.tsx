@@ -1,12 +1,31 @@
-import { Coins, Pause, Star } from "lucide-react";
+import { Coins, Flag, Pause, Star } from "lucide-react";
 import { requestPause, requestRetryBoot } from "@/game/bridge";
 import { contextCue, crestTally, redTracker } from "@/game/hud-model";
+import { CHECKPOINT_REACHED } from "@/game/lessons";
 import { HEALTH_MAX } from "@/game/sim";
 import type { Hud } from "@/game/store";
 import "./skykeep-hud.css";
 
 function keepPlay(hud: Hud) {
   return hud.courseId === "keep" && hud.mode === "play" && !hud.pendingConfirm;
+}
+
+const bearings = ["ahead", "ahead right", "right", "back right", "behind", "back left", "left", "ahead left"];
+
+function MeadowGuide({ angle }: { angle: number }) {
+  return (
+    <div data-meadow-guide={angle} className="flex items-center justify-center gap-1 text-xs font-bold">
+      <svg aria-hidden width="18" height="18" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="#123d3b" stroke="#e6af49" strokeWidth="1.5" />
+        <g transform={`rotate(${angle} 12 12)`}>
+          <path d="M12 3 20 18 12 15 4 18Z" fill="#fff6d7" />
+          <path d="M12 3 20 18 12 15Z" fill="#ffbd45" />
+        </g>
+      </svg>
+      <span>Meadow<span className="meadow-full-name"> Rise</span></span>
+      <span className="sr-only">Route {bearings[angle / 45]}</span>
+    </div>
+  );
 }
 
 export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void }) {
@@ -18,13 +37,19 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
       <div className="flex items-start justify-between gap-2">
         <div data-keep-part="location" data-hud-surface className="min-w-0 rounded-2xl bg-keep-paper px-3 py-2 text-keep-ink shadow-sm">
           <p className="font-display text-xl leading-none">{hud.course}</p>
-          <p className="text-xs text-keep-muted">{hud.subtitle}</p>
+          {hud.checkpointRank > 0 ? (
+            <p className="flex items-center gap-1 text-xs font-semibold text-keep-teal">
+              <Flag aria-hidden className="size-3" fill={hud.practiceCue === CHECKPOINT_REACHED ? "currentColor" : "none"} />
+              Checkpoint {hud.checkpointRank}
+            </p>
+          ) : <p className="text-xs text-keep-muted">{hud.subtitle}</p>}
           <div role="meter" aria-label="Health" aria-valuemin={0} aria-valuemax={HEALTH_MAX} aria-valuenow={hud.health}
             className="mt-2 flex gap-0.5 sm:gap-1">
             {Array.from({ length: HEALTH_MAX }, (_, i) => (
               <span aria-hidden key={i} className={`h-2.5 w-2.5 rounded-sm sm:w-3.5 ${i < hud.health ? "bg-keep-coral-deep" : "bg-keep-ink/20"}`} />
             ))}
           </div>
+          {hud.meadowBearing !== null && <MeadowGuide angle={hud.meadowBearing} />}
         </div>
         <div className="flex shrink-0 items-start gap-2">
           <div data-keep-part="score" data-hud-surface className="rounded-2xl bg-keep-paper px-2.5 py-2 text-sm font-semibold text-keep-ink shadow-sm">

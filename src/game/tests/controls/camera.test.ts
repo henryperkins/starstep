@@ -8,6 +8,7 @@ import {
   nearPlaneRect,
   nearRectFromCorners,
   nearRectIntersectsAabb,
+  sightlineClear,
   visualSolidBoxes,
   type CameraFrustum,
   type Vec3,
@@ -79,6 +80,52 @@ const wall = { minX: -1, maxX: 1, minY: 0, maxY: 2, minZ: 0, maxZ: 1 };
 const still = { x: 0, y: 0, z: 0 };
 const arc = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
+test("stepping off the Timber Trail reveals the grass landing before touchdown", () => {
+  for (const mode of ["smart", "free"] as const) for (const lens of [PORTRAIT, LANDSCAPE, DESKTOP]) {
+    const sim = new SimClass();
+    sim.start();
+    sim.load("meadow", false);
+    sim.setCameraMode(mode);
+    const p = sim.player;
+    Object.assign(p.pos, { x: 15.3, y: 2.83, z: 3.6 });
+    p.grounded = true;
+    p.support = 20;
+    sim.camYaw = sim.moveYaw = 0;
+    sim.camPitch = 0.32;
+    sim.snapCam = true;
+    const chase = new ChaseView();
+    const input = new Input();
+    const descent: boolean[] = [];
+    let prior = 0.32;
+    try {
+      for (let tick = 0; tick < 60; tick++) {
+        const boxes = visualSolidBoxes(sim.solids);
+        const { shown, look, lens: active } = chase.frame(sim, boxes, lens, still, 1 / 60);
+        sim.snapCam = false;
+        assertCameraClear(shown, look, boxes, active);
+        assert.ok(pipInView(shown, look, p.pos, boxes, active));
+        const pitch = Math.atan2(shown.y - look.y, Math.hypot(shown.z - look.z, shown.x - look.x));
+        assert.ok(Math.abs(pitch - prior) < 0.1, "avoid snapping on the drop");
+        assert.ok(Math.abs(shown.x - look.x) < 1e-6, "do not steer around the platform");
+        prior = pitch;
+        if (!p.grounded) {
+          const hit = landingSurface(p.pos, TUNE.halfY, sim.colliders);
+          assert.equal(hit?.y, 0);
+          descent.push(sightlineClear(shown, { ...p.pos, y: 0.04 }, boxes));
+        } else if (descent.length) break;
+        input.setOverride(descent.length ? [] : ["KeyW"]);
+        input.beginFrame();
+        sim.step(1 / 60, true, input);
+        input.clearEdges();
+      }
+      assert.equal(p.support, 16);
+      assert.ok(descent.length >= 6 && descent.slice(-6).every(Boolean), `${mode}: the deck hid the grass in the last 100 ms`);
+    } finally {
+      input.dispose();
+    }
+  }
+});
+
 for (const [name, course, body] of [
   ["Lookout steps", "keep", { x: 12.179, y: 0.58, z: 16 }],
   ["flush wall", "keep", { x: 0, y: 0.58, z: -11.67 }],
@@ -99,7 +146,7 @@ for (const [name, course, body] of [
           // Turn by one degree per tick, release, then let manual priority expire.
           const yaw = Math.min(360, tick) * sign * Math.PI / 180;
           const { shown, look, lens: active } = camera.frame({
-            player: { pos: body, vel: still, grounded: true }, camYaw: yaw, camPitch: 0.32,
+            player: { pos: body, vel: still, grounded: true }, colliders: sim.colliders, camYaw: yaw, camPitch: 0.32,
             snapCam: tick === 0, camManual: tick < 420 ? 1 : 0, cameraMode: "free",
           }, boxes, lens, still, 1 / 60);
           const label = `${name}, turn ${sign}, tick ${tick}, aspect ${lens.aspect}`;
@@ -129,7 +176,7 @@ test("an unobstructed view follows a fast drag immediately, including across the
   for (const yaw of [0, 3, -3, -3.6, -6.8, -12]) {
     const { shown, look } = camera.frame({
       player: { pos: still, vel: still, grounded: true }, camYaw: yaw, camPitch: 0.45,
-      snapCam: false, camManual: 1, cameraMode: "smart",
+      snapCam: false, camManual: 1, cameraMode: "smart", colliders: [],
     }, [], DESKTOP, still, 1 / 60);
     assert.ok(Math.abs(arc(Math.atan2(shown.x, shown.z) - yaw)) < 1e-8);
     assert.ok(Math.abs(Math.atan2(shown.y - look.y, Math.hypot(shown.x, shown.z)) - 0.45) < 1e-8);
