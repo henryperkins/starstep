@@ -590,20 +590,45 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     const joystick = await page.getByRole("group", { name: "Move joystick" }).boundingBox();
     assert.ok(joystick);
     const z = (await snapshot(page)).z;
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x: joystick.x + joystick.width / 2, y: joystick.y + joystick.height / 2 - 24 }],
+    const stick = { id: 1, x: joystick.x + joystick.width / 2, y: joystick.y + joystick.height / 2 - 24 };
+    const look = { id: 2, x: 220, y: 240 };
+    const touch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const canvas = page.locator("canvas");
+    await canvas.evaluate((el) => el.addEventListener("pointerdown", (event) => {
+      window.__m2LookId = event.pointerId;
+    }));
+    const captured = () => canvas.evaluate((el) => el.hasPointerCapture(window.__m2LookId));
+    const ahead = () => page.evaluate(() => {
+      const { x, y, z } = window.__controlsTest.snapshot();
+      return window.__controlsTest.project([x, y, z - 1]).x;
     });
+    await touch("touchStart", stick);
     try {
       await page.waitForFunction((start) => window.__controlsTest.snapshot().z < start - 0.25, z);
+      await touch("touchStart", stick, look);
+      assert.equal(await captured(), true, "the second finger owns camera look");
       await page.setViewportSize({ width: 844, height: 390 });
       await page.waitForFunction(() => window.__controlsTest.getSpeed() < 0.01);
       const stopped = await snapshot(page);
       await frames(page, 5);
       assert.equal((await snapshot(page)).z, stopped.z, "rotation left the stick held");
       assert.equal(await page.locator('.touch-controls [data-held="true"]').count(), 0);
+      const before = mode === "dev" && await ahead();
+      await touch("touchMove", stick, { ...look, x: 620 });
+      await frames(page, 5);
+      if (mode === "dev") {
+        const drift = Math.abs(await ahead() - before);
+        assert.ok(drift < 1, `old finger rotated the camera after resize by ${drift} px`);
+      }
+      assert.equal(await captured(), false, "rotation must release the old camera finger");
+      await touch("touchEnd");
+      await touch("touchStart", look);
+      await touch("touchMove", { ...look, x: 320 });
+      await frames(page, 5);
+      assert.equal(await captured(), true, "a fresh drag must work after rotation");
+      if (mode === "dev") assert.ok(Math.abs(await ahead() - before) > 5, "new drag must turn the view");
     } finally {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await touch("touchEnd");
       await cdp.detach();
     }
     await button(page, "Pause").tap();

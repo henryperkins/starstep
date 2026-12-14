@@ -189,9 +189,12 @@ export class Game {
       }
     }
 
-    const cancelContext = () => {
+    const cancelLook = () => {
       const pointer = this.look.cancel(this.input);
       if (pointer >= 0 && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
+    };
+    const cancelContext = () => {
+      cancelLook();
       this.input.cancelAll();
     };
     const onDown = (e: PointerEvent) => {
@@ -382,7 +385,13 @@ export class Game {
       },
     });
 
-    const onResize = () => { this.world.resize(); interrupt("resize"); };
+    const onResize = () => {
+      // The next pointer position is in a different viewport. Don't turn
+      // that coordinate change into an orbit or interrupt held keys/pads.
+      cancelLook();
+      this.world.resize();
+      interrupt("resize");
+    };
     window.addEventListener("resize", onResize);
     const parent = canvas.parentElement;
     const ro = parent ? new ResizeObserver(() => this.world.resize()) : null;

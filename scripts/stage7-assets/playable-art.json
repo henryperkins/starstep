@@ -11,7 +11,7 @@
   "src/game/camera-cover.ts": "6533abfbef969f2505d2f7f432ddaf6e61a3f76d1640108d9ce119bf9f4de39c",
   "src/game/camera-visibility.ts": "5265026d4bd29dff983364c2af58af1491da0f8473a576f272255ead46823252",
   "src/game/diagnostics.ts": "ef7cbeb5376e3e5380899b41c8e7f0cde7de148bb0836d65ad17c5bdfdf9701c",
-  "src/game/game.ts": "bd4c79ce1160f9656b2e0602eceed2ecd12da769a6d5c52c6e1a11f5147ec9a7",
+  "src/game/game.ts": "4f7d145001ffbc1f049150ad1a6a975d0bc0e04fd0669437f7d7487bea5ad307",
   "src/game/input.ts": "85d70e29928275f1728cdd6f285f1878bba2207673d8c7cb1532def3e82a81f5",
   "src/game/replay-recording.ts": "011546b4cbd5dd2530c009d2f3f39d4ba66bcce0aff43c7051a784cdf1ef1e4c",
   "src/game/sim.ts": "19faf1baa3a7c46c3d05f6fc80046a5c699cee80d816ba616e376ae15ed3255d",
