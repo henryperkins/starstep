@@ -154,7 +154,7 @@ async function touchCheck(page, context, origin, dir, orientation) {
     });
     const manual = await travel(page, 0.12);
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await page.getByRole("button", { name: "Cam", exact: true }).tap();
+    for (let i = 0; i < 2; i++) await page.touchscreen.tap(look.x, look.y);
     orbit = checkOrbit(steady, followed, manual, await travel(page, 0.07));
     await screenshot(page, dir, "touch-orbit-" + orientation);
   } finally {

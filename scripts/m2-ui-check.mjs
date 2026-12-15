@@ -715,7 +715,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
           await page.setViewportSize({ width, height });
           await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom } });
           await frames(page);
-          assert.equal(await checkTargets(page, 'button, [aria-label="Move joystick"]'), 7);
+          assert.equal(await checkTargets(page, 'button, [aria-label="Move joystick"]'), 5);
           const feet = await page.evaluate(() => window.__controlsTest.project([0, 0, -7.8]));
           assert.ok((await gate.boundingBox()).y > feet.y, `${width}x${height}: the gate prompt covers Pip's feet`);
           const stick = await page.getByRole("group", { name: "Move joystick" }).boundingBox();

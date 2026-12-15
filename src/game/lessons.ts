@@ -69,12 +69,22 @@ const lessons = {
     ? `Tap ${bindingLabel("jump", d)} to hop. Hold to leap higher.`
     : `Tap ${bindingLabel("jump", d)} to hop. Hold ${bindingLabel("jump", d)} to jump higher.`,
   chain: (d) => `Press ${bindingLabel("jump", d)} again the moment you land.`,
-  "long-jump": (d) => `Run, hold ${bindingLabel("crouch", d)}, then press ${bindingLabel("jump", d)} to long jump.`,
-  backflip: (d) => `Stand still, hold ${bindingLabel("crouch", d)}, then press ${bindingLabel("jump", d)} to backflip.`,
+  "long-jump": (d) => d === "touch"
+    ? "Run and slide from Dive to Jump for a long jump."
+    : `Run, hold ${bindingLabel("crouch", d)}, then press ${bindingLabel("jump", d)} to long jump.`,
+  backflip: (d) => d === "touch"
+    ? "Stand still and slide from Dive to Jump to backflip."
+    : `Stand still, hold ${bindingLabel("crouch", d)}, then press ${bindingLabel("jump", d)} to backflip.`,
   "wall-kick": (d) => `Jump into the wall, then press ${bindingLabel("jump", d)} again.`,
-  pound: (d) => `In the air, press ${bindingLabel("crouch", d)} to pound.`,
-  dive: (d) => `Run, then press ${bindingLabel("attack", d)} to dive.`,
-  "timber-trail": (d) => `Run to the stripe, hold ${bindingLabel("crouch", d)}, then press ${bindingLabel("jump", d)}. Let go to brake.`,
+  pound: (d) => d === "touch"
+    ? "Hold Dive in the air to pound."
+    : `In the air, press ${bindingLabel("crouch", d)} to pound.`,
+  dive: (d) => d === "touch"
+    ? "Tap Dive while running. Hold it to crouch."
+    : `Run, then press ${bindingLabel("attack", d)} to dive.`,
+  "timber-trail": (d) => d === "touch"
+    ? "Run to the stripe. Slide from Dive to Jump. Let go to brake."
+    : `Run to the stripe, hold ${bindingLabel("crouch", d)}, then press ${bindingLabel("jump", d)}. Let go to brake.`,
   recovery: () => "If you fall, you return to the last checkpoint.",
 } satisfies Record<string, (device: InputDevice) => string>;
 

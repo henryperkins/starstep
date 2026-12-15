@@ -16,7 +16,10 @@ test("courtyard guidance follows unfinished routes and distinguishes locked and 
 test("the same jump lesson gives usable instructions across devices", () => {
   assert.equal(lessonText("long-jump", "key"), "Run, hold Shift, then press Space to long jump.");
   assert.equal(lessonText("long-jump", "pad"), "Run, hold X (□), then press A (✕) to long jump.");
-  assert.equal(lessonText("long-jump", "touch"), "Run, hold Crouch, then press Jump to long jump.");
+  assert.equal(lessonText("long-jump", "touch"), "Run and slide from Dive to Jump for a long jump.");
+  assert.match(lessonText("backflip", "touch"), /Stand still.*slide from Dive to Jump/);
+  assert.match(lessonText("pound", "touch"), /Hold Dive in the air/);
+  assert.match(lessonText("dive", "touch"), /Tap Dive.*Hold it to crouch/);
   assert.equal(lessonText("move-look", "touch"), "Move with the stick. Drag the screen to look.");
 });
 
@@ -36,6 +39,6 @@ test("the current platform, camera and input select the lesson", () => {
   assert.equal(lookoutLesson(11, approach, 0, "key"), null);
   assert.equal(timberLesson(15, false, 0, "key"), null);
   assert.match(timberLesson(19, false, -Math.PI / 2, "pad")!, /Deck left.*X \(□\).*A \(✕\)/);
-  assert.match(timberLesson(19, false, 0, "touch")!, /hold Crouch, then press Jump/);
+  assert.match(timberLesson(19, false, 0, "touch")!, /Slide from Dive to Jump/);
   assert.doesNotMatch(timberLesson(19, true, 0, "key")!, /Shift/);
 });

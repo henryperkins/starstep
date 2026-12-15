@@ -3,6 +3,7 @@ import type { InputDevice } from "@/game/input";
 import type { CameraMode } from "@/game/camera-control";
 import type { CourseId } from "@/game/levels";
 import type { PendingConfirm } from "@/game/course-rules";
+import type { Action } from "@/game/sim";
 import { DEFAULT_PREFS, type PrefsV1 } from "@/game/prefs";
 
 export type Mode = "title" | "play" | "pause" | "crest";
@@ -16,6 +17,7 @@ export type Hud = {
   subtitle: string;
   health: number;
   grounded: boolean;
+  action: Action;
   coins: number;
   stars: number;
   found: string[];
@@ -57,6 +59,7 @@ export const useHud = create<Hud>(() => ({
   subtitle: "The courtyard",
   health: 8,
   grounded: false,
+  action: "idle",
   coins: 0,
   stars: 0,
   found: [],

@@ -30,6 +30,7 @@ export function ControlsPanel() {
           </div>
         ))}
       </dl>
+      <p>On touch, tap Jump to hop or hold it for height. Slide from Dive to Jump to long jump while running or backflip while standing still.</p>
       <p>Hold a direction to keep running straight while you look around. Change direction to steer from the new view.</p>
       <table className="w-full table-fixed text-left">
         <thead>
@@ -46,8 +47,8 @@ export function ControlsPanel() {
               <th scope="row" className="py-2 pr-2 font-medium">{actionNames[action]}</th>
               {devices.map((device) => (
                 <td key={device} className="py-2">
-                  {device === "touch" && <TouchIcon name={action} />}
-                  {bindingLabel(action, device)}
+                  {device === "touch" && action !== "camReset" && <TouchIcon name={action === "crouch" ? "attack" : action} />}
+                  {device === "touch" && action === "attack" ? "Tap Dive" : bindingLabel(action, device)}
                 </td>
               ))}
             </tr>

@@ -53,6 +53,7 @@ const previewRuntime = [
   "src/game/replay-recording.ts",
   "src/game/sim.ts",
   "src/game/store.ts",
+  "src/game/touch-moves.ts",
   "src/game/view-clip.ts",
 ];
 const reviewed = "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803";

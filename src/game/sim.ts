@@ -1677,6 +1677,7 @@ export class Sim {
       subtitle: this.level.subtitle,
       health: this.player.health,
       grounded: this.player.grounded,
+      action: this.player.action,
       coins: this.player.coins,
       stars: this.found.size,
       found,
@@ -1712,6 +1713,7 @@ export class Sim {
       hud.mode === next.mode &&
       hud.health === next.health &&
       hud.grounded === next.grounded &&
+      hud.action === next.action &&
       hud.coins === next.coins &&
       hud.stars === next.stars &&
       hud.reds === next.reds &&
