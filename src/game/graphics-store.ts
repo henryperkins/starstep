@@ -19,6 +19,11 @@ export const useGraphics = create<GraphicsState>(() => ({
 }));
 
 function defaultPreset(): Preset {
+  // Match the device token, not "CPU iPhone OS" in an iPod user agent.
+  if (typeof navigator !== "undefined" &&
+      (navigator.platform === "iPhone" || /\(iPhone\b/i.test(navigator.userAgent))) {
+    return "high";
+  }
   try {
     return import.meta.env.VITE_STARSTEP_GRAPHICS_DEFAULT === "high" ? "high" : "balanced";
   } catch {

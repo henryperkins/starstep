@@ -53,7 +53,7 @@
   "src/game/music/meadow.mp3": "f9ebf751fb7531c9203e84f6bc17850b0a550b7a1972336d1c6f2353046fa64e",
   "src/game/music/foley.mp3": "225b922bcfc6dfc99236496f53d2410b04728324485ea2388385dc8cf1655b48",
   "src/game/graphics.ts": "898c446b9925525e283e7d1af7d46f87af5afee86d90d02bd07cc73b3821d944",
-  "src/game/graphics-store.ts": "e194ee4832d82a4211e2224065bbf44f13dc5653ec2de3a8efa19826e928d8f1",
+  "src/game/graphics-store.ts": "75f83662a5648db2bfd0d2a9f3c489b4097c788ae954fd0aef118dcac63d6b99",
   "src/game/art/surface-shading.ts": "7798d14e196c63cb8cfa9753235dd0a504aed8c9df72043c135b749a9f8f9e65",
   "src/components/game/graphics.css": "da669d20f0a27a1e03ec676801b7c5b71d25e43266e46c2a58f93f4b93beee8f",
   "src/components/game/graphics.tsx": "820128eea0feb1494f41be0461f7ddfdb1b9525a844e5e4fbdf34bf3bb9d2d3e",
