@@ -85,13 +85,13 @@ export function graphicsDisplay(state: {
   limited: boolean;
   safeBoot: boolean;
 }) {
-  const pending = state.preference.preset !== state.requested && state.preference.preset !== state.active;
+  const pending = !state.preference.issue && state.preference.preset !== state.requested && state.preference.preset !== state.active;
   const fallback = state.preference.preset === state.requested && state.active !== state.requested;
   const locked = state.preference.issue === "unavailable" || state.preference.issue === "newer";
   const note = state.preference.issue === "unavailable" ? "Graphics settings can’t be changed because this browser blocks storage."
     : state.preference.issue === "newer" ? "This device has a newer graphics setting. It was left untouched."
-    : state.preference.issue === "invalid" ? `Using ${presetNames[state.preference.preset]} until you choose a new setting.`
-    : state.safeBoot ? "Started in Balanced for this session."
+    : state.preference.issue === "invalid" ? `Using ${presetNames[state.active]} until you choose a new setting.`
+    : state.safeBoot ? `Started in ${presetNames[state.active]} for this session.`
     : null;
   return {
     pending,

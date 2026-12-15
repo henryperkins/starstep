@@ -1,8 +1,8 @@
 # STARSTEP · Graphics update
 
-**Updated December 15, 2026 · Phase 1 implemented · Phases 2–6 planned**
+**Updated December 15, 2026 · Phase 1 implemented, device and visual checks open · Phases 2–6 planned**
 
-Open **Settings → Graphics** to choose Performance, Balanced or High. Reopen the game to apply the choice. With no saved preference, the regular game starts on Balanced and the standalone graphics build starts on High.
+Open **Settings → Graphics** to choose Performance, Balanced or High. Reopen the game to apply the choice. With no saved preference, the regular game requests Balanced and the standalone graphics build requests High. **Active** shows what the device is running.
 
 [Phase 1 verification](verification/graphics-phase1.md) · [Graphics choices](#graphics-choices) · [Next phase](#phase-2-sky-distance-and-light)
 
@@ -17,13 +17,24 @@ Keep the [painted miniature style](preproduction/Stage7-Art-Direction.md). Give 
 | Phase | Work | What to try in play |
 | --- | --- | --- |
 | [1. Renderer and settings](#phase-1-renderer-and-settings) | Resolution, stable shadows, shading, ambient occlusion and graphics settings | Follow the path past the spring to Meadow Rise, land the first jump and return. |
-| [2. Sky, distance and light](#phase-2-sky-distance-and-light) | Distant landscapes, skies, cloud shadows, haze, sun shafts, bloom and course color | Turn west at the spring, climb to Lookout and check the next landing against the sky. |
+| [2. Sky, distance and light](#phase-2-sky-distance-and-light) | First compare the procedural sky with one lightweight layered horizon. Test other effects individually later. | Go east from the spring to Lookout. Turn back, then follow the west path to Meadow Rise. Check the next landing against each sky. |
 | [3. Wind, plants and wildlife](#phase-3-wind-plants-and-wildlife) | Coordinated gusts, responsive vegetation, drifting particles, insects and birds | Follow a gust through Meadow, run through flowers, then repeat with reduced motion. |
 | [4. Water and reactive terrain](#phase-4-water-and-reactive-terrain) | Footstep ripples, splashes, reflections and distinct responses for six surfaces | Cross the spring and land on grass, sand, timber and stone. Check cloud and lava effects in their own courses. |
-| [5. Skykeep restoration](#phase-5-skykeep-restoration) | Crest-driven changes to the gardens, fountain, architecture, wildlife and finale sky | Return with a pending crest, confirm the save and revisit after reload. Reserve the constellation reveal for the finale. |
+| [5. Skykeep restoration](#phase-5-skykeep-restoration) | Crest-driven changes to the gardens, fountain, architecture, wildlife and finale sky | Save a crest in the courtyard and another away from home. Compare the changes after a retry, a return and a reload. |
 | [6. Presentation and player features](#phase-6-presentation-and-player-features) | Animated title, course introductions, photo mode, collectible trails, soundscapes and idle animation | Start, skip an introduction, collect a reward, frame a photo and return to the same run. |
 
-**Delivery.** Each phase adds its changes directly to the playable game. Review one build in motion with the normal controls, camera and HUD. The original estimate of 4–8 engineering days covered Phase 1 only. Estimate Phases 2–6 separately using device measurements and a list of reusable assets.
+### Production sequence
+
+The six phases describe scope. Build the smallest playable restoration early enough to judge it before expanding the scenery.
+
+1. Keep the [Phase 1 recovery, preset and gate fixes](verification/graphics-phase1.md#december-15-review-follow-up) together. Repeat the regression tests on the merge candidate.
+2. Establish visual, frame-time, GPU and memory baselines on the target devices. Include both Timber Trail jumps.
+3. Compare the two skies in Phase 2 with all other treatments fixed. Keep the procedural sky as the default during review.
+4. Establish the presentation clock, independent randomness, resource cleanup and contact events described in Phases 3 and 4.
+5. Prototype the first confirmed crest in Skykeep from Phase 5. Test it both in place and on return, including saves that fail and later succeed.
+6. Expand wind, vegetation, water, restoration and presentation one effect at a time. Measure each against the previous playable build before combining effects.
+
+Review in motion with the normal controls, camera and HUD. The original estimate of 4–8 engineering days covered Phase 1 only. Estimate later work separately using device measurements and a list of reusable assets. The [existing decisions](#boundaries-and-decisions) apply to every step.
 
 ## Phase 1. Renderer and settings
 
@@ -31,10 +42,10 @@ Keep the [painted miniature style](preproduction/Stage7-Art-Direction.md). Give 
 
 | Area | Implemented in Phase 1 |
 | --- | --- |
-| Resolution and shadows | Rendering scales to the screen and device limits. High stabilizes the sun shadows while keeping the landing marker visible. |
+| Resolution and shadows | Rendering scales to the screen and device limits. High stabilizes the sun shadows. The separate landing marker can still be hidden by a platform. |
 | Lighting and materials | High adds warmer sunlight, cooler fill, more shading steps and stronger surface detail at shallow viewing angles. |
 | Graphics settings | Keyboard, controller and touch users can select a preset, see the active choice and check what will change on the next launch. |
-| Recovery | If High cannot start, the player can retry with Balanced for the session. A graphics interruption pauses play so the player can resume after recovery. |
+| Recovery | A failed High launch offers Balanced for the session. A runtime graphics interruption pauses play and keeps the save warning visible. Retry save without a working 3D view, wait for recovery, or confirm before discarding unsaved progress. |
 
 **Still to verify.** Measure sustained performance on lower-end integrated graphics, physical iPhones running Safari and Android phones running Chrome. Check phones in both orientations. The optional Blender study below is separate from the implemented shading work.
 
@@ -47,12 +58,12 @@ The [graphics presets](../src/game/graphics.ts) scale the 3D scene independently
 | Desktop render ratio | Up to 1× | Up to 1.7× | Up to 2×, with a pixel budget for extra detail |
 | Phone render ratio | Up to 1× | Up to 1.35× | Up to 1.6× |
 | Sun shadow map, desktop / phone | 1024² / 512² | 2048² / 1024² | 2048² / 1024² with stabilized placement |
-| Surface filtering at shallow angles | Up to 2× | Up to 4× | Up to 8× on painted paths, grass, stone and timber |
+| Surface filtering at shallow angles, including newly opened gates | Up to 2× | Up to 4× | Up to 8× |
 | Edge smoothing, desktop / phone | Off / off | On / off | On / off |
 | Toon shading steps | 8 | 8 | 16 |
 | Extra contact shading | Off | Off | On |
 
-On desktop, High budgets the extra detail around a 3840 × 2160 frame while retaining at least the detail of Balanced where hardware allows. It does not automatically lower quality when frame times rise.
+High uses a **soft** desktop pixel budget of 3840 × 2160. On a 2560 × 1440 CSS viewport at device pixel ratio 2, the [resolver](../src/game/graphics.ts) keeps Balanced’s 1.7× detail where hardware permits. That produces a 4352 × 2448 buffer, about 28% more pixels than 4K. There is no automatic reduction for slow frames. The [M4 roadmap](STARSTEP-Roadmap.md) keeps the three fixed presets and treats automatic selection as a separate proposal.
 
 **Initial Phase 1 measurements.** In a 224-frame Skykeep run on a GTX 1070, a 1920 × 1080 window rendered at 3840 × 2160 with a 16.8 ms p95 frame time. A 390 × 844 emulated phone drew 624 × 1350. These figures describe the initial build. See the [verification record](verification/graphics-phase1.md) for subsequent changes and hardware coverage.
 
@@ -61,34 +72,47 @@ On desktop, High budgets the extra detail around a 3840 × 2160 frame while reta
 ### Where the depth comes from
 
 1. **Moving shadows.** High aligns the center of the 36 × 36 shadow area to the shadow map’s pixel grid in light space. The sun and its target move together as Pip travels. The landing disc and airborne ring remain separate. Check high platforms and the return path for detached shadows, speckling and visible cutoffs.
-2. **Light and color.** High aligns the procedural sky's sun with the cast shadows. It uses warmer sunlight, cooler fill and a 16-step toon gradient. Performance and Balanced retain the eight-step gradient.
+2. **Light and color.** High aligns the procedural sky's sun with the cast shadows. It uses warmer sunlight, cooler fill and a 16-step toon gradient. Performance and Balanced retain the eight-step gradient. Record High as a separate candidate with its own lights, ramp, contact shading, settings and matched frames. Keep the signed ART-02 comparison and [M2-G02 environment](preproduction/stage7/README.md#five-approved-bindings-outside-the-57) intact.
 3. **Contact shading.** High adds [surface shading](../src/game/art/surface-shading.ts) to the spring rim, arch recesses, paving joints, plants and timber. The Meadow grass receives a separate ambient occlusion map around steps and plants. Landing tops remain distinct from platform sides.
 4. **Optional Blender study.** If the spring still looks flat at play distance, test a copy of the K03 basin (`prop.keep.fountain`) in Blender 5.3.1. Allow 1–2 art days for a CPU bake of soft crevice shading into its vertex colors or paint. Try a normal map only if that falls short. Preserve bounds, UVs and all three material roles. The game rebuilds the material, so any added map needs explicit support and an in-game check. Leave Pip’s model and rig unchanged.
 
 ## Phase 2. Sky, distance and light
 
+**First comparison.** Keep the procedural sky as the control. Compare it to one lightweight layered horizon in Skykeep. Hold the preset, lighting, fog, camera, route, time and HUD constant. Leave cloud shadows, grading, extra haze, shafts, bloom and reflections off for this comparison. Use identical frames at spawn, the fork, the west turn, Lookout and the roof, then review the turn and jumps at normal speed in both phone orientations and on desktop.
+
+The [earlier review](verification/skykeep-visual-review.md#sky-recommendation) found the strongest gameplay contrast with the procedural sky. The [horizon study](preproduction/skykeep-opening/README.md#horizon-study) recorded 499,176 raw bytes for the opening with Clouds and 625,986 with Islands against a provisional 500,000-byte allocation. Record actual compressed transfer, time to play, GPU time and memory alongside the new comparison. Reject false footholds, seams, weaker route or landing contrast, and budget regressions. Retain the procedural default unless the alternative earns an explicit environment decision.
+
+**Before adding cost.** On lower-end integrated graphics, iPhone Safari and Android Chrome, record the device, browser, renderer, requested and effective preset, actual buffer, frame times, GPU timings where available, texture and render-target memory, and resource counts. Compare cold and warm routes with a 30-minute session, 20 transitions and five remounts. Check thermal slowdown, stalls and whether memory levels off. Label estimates and missing counters. The short 16.8 ms sample above cannot establish sustained capacity for extra passes. Use the [M2 performance targets](#how-to-integrate-and-verify).
+
+**Later experiments.** Test each effect alone against the retained baseline before considering combinations. Priority below applies within that backlog.
+
 | Priority | Effect | Treatment and check |
 | --- | --- | --- |
-| High | Layered distant landscapes | Place painted mountains, valleys and floating islands beyond the playable area. Separate the layers by tone and depth. Turn the camera at Lookout and confirm that scenery cannot be mistaken for a reachable platform. |
 | High | Moving cloud shadows | Let broad, soft patches of sunlight cross the ground slowly. Keep the change subtle on deck edges, gate lettering and Pip's landing disc. Check a jump as a shadow passes. |
 | High | Atmospheric haze | Fade distant ridges toward the sky color. Set the distance from each course's longest required sightline. Keep the destination visible at both ends of a moving platform's travel. |
 | High | Course-specific color grading | Tune sky, fog, painted surfaces and light together using the course directions below. Preserve Pip's costume colors, the HUD and the distinction between rewards and hazards. Check a round trip for color changes that carry over. |
 | Medium | Sun shafts | Place soft rays through selected tree canopies and architectural gaps. Fade them when the camera crosses the beam. Keep the center of jump approaches clear. |
 | Medium | Subtle bloom | Give magical objects and crests a small halo. Use a painted glow if selective bloom costs too much. Keep the crest silhouette, four-point mark and pending seal readable against bright stone. |
 
-**Starting point for Phase 2.** The [Skykeep horizon study](preproduction/skykeep-opening/README.md#horizon-study) recorded 499,176 bytes for the opening assets with Clouds and 625,986 with Islands against a provisional 500,000-byte allocation. Keep the procedural sky available. Try a lighter layered horizon and measure actual transfer before choosing a default.
-
 ## Phase 3. Wind, plants and wildlife
+
+**Timing first.** The [renderer](../src/game/render.ts) advances particles on visible paused frames and draws from the same random stream for particles and camera shake. Introduce one course presentation clock for wind, particles, water and scenery. Advance it during active play, freeze it on pause, reward and confirmation screens, hidden tabs and graphics interruption, and resume without a catch-up burst. Give the title its own clock. Keep simulation time and the gameplay camera independent. Reset course effects on exit, bound pools by preset and reject late loads after disposal.
+
+Give decorative effects and camera shake independent random streams. In a seeded replay, vary particle density from zero to the preset limit and compare the camera transform and simulation every tick. Hold pause across multiple renders, background and restore, then verify unchanged particle positions and lifetimes before deliberate resume.
 
 **One breeze across the scene.** Send slow waves through the grass. Vary their timing across the field so a gust reaches nearby [wildflowers](../src/game/art/wildflowers.ts), tree canopies and climbing vines in sequence. Let it catch [Pip's scarf](../src/game/art/pip-motion.ts) as it passes. Anchor stems, trunks and ivy roots. Keep the existing run, jump and landing poses readable.
 
-- **Flowers and grass.** Bend stems away from Pip's path and ease them upright after Pip passes. Keep collision, footing and the silhouette of the platform edge fixed.
+- **Flowers and grass.** Preserve the existing [two-way wildflower trail](verification/m2-gameplay-polish.md) to Behind the Hedge. The [production inventory](preproduction/stage7/owner-decisions.md#asset-scope) still defers `prop.meadow.flower.clump`. Resolve the deferral with the owner before expanding it. Check the route from both directions with motion off and on. Keep flowers distinct from coins, avoid suggesting a crossing at the gap and keep footing and platform edges fixed.
 - **Falling leaves and drifting pollen.** Use sparse, short-lived particles around plants. Let gusts carry seeds across Meadow Rise. Keep particles away from the landing marker and give them a different shape and color from coins and crests.
 - **Butterflies, bees and distant birds.** Butterflies move between flower patches, bees linger near blooms and birds cross the skyline. Keep their paths clear of jumps and gate signs. Check that players can distinguish them from the patrolling critters and collectible trails.
 
 Review a quiet interval, a passing gust and a sprint through the same patch. The scene should settle when the gust passes. Repeated passes must reuse the same plants and particle pool.
 
 ## Phase 4. Water and reactive terrain
+
+**Contact events first.** [Simulation](../src/game/sim.ts) currently emits `land` at both takeoff and touchdown and clears vertical velocity during collision resolution. Add separate footstep, departure and impact events. Include world contact position, support ID, surface and velocity relative to the support. Capture incoming vertical speed before resolution for impacts. Verify a held stance emits no steps, a jump emits one departure and one impact, and walking off a moving support, a hard landing and an interrupted jump produce no duplicate splash or stale event. Preserve physics, replay outcomes and the existing independent support marker.
+
+**Wet area.** K03 has a square walkable top. The [illustrated water](../src/game/art/skykeep-spring.ts) is a disc of radius 1.2 centered at X 0, Z 10. Require the matching support and a contact inside visible water. Test the center, both sides of the rim, all four dry corners and the fallback artwork. Dry stone must stay dry. Clip ripples to the water and keep the support and collision unchanged.
 
 Extend the [spring's existing animated water and foam](../src/game/art/skykeep-spring.ts). Pip's steps over the visible water send out expanding ripples. A harder landing adds a small splash and droplets. Animate underwater light patterns over the mosaic, add wet stone around the waterline and use stylized reflections of the sky and nearby architecture. Keep reflections inside the basin. Check the square walkable top from above and from the west path.
 
@@ -105,26 +129,34 @@ Use the surface under Pip and the strength of the contact to choose each respons
 
 ## Phase 5. Skykeep restoration
 
-**Make the return home the signature moment.** On the first walk back through the gate after a confirmed crest, show one change near the path and another visible across the courtyard. Let the player discover them while moving. Build on the [existing seals and beacon](../src/game/art/skykeep.ts) and [crest state](../src/game/course-rules.ts).
+**Make the courtyard respond to a confirmed crest.** Start with one small change near the west path, readable against the existing [seals and beacon](../src/game/art/skykeep.ts) across the courtyard. A crest can be earned right here. The [three local crests](../src/game/levels.ts) are The Courtyard Trail, Lookout Lesson and Over the Gate. Show the change in place as soon as the save succeeds. For a crest earned elsewhere, show it on the next visit. Keep the player in control.
 
 | Moment | Environmental change |
 | --- | --- |
 | First visit | Keep the quiet courtyard, carved seals and gently moving spring as the starting point. Establish where flowers, architectural inlays and tower banners will appear. |
-| First saved crest | Open a patch of courtyard flowers beside the west path. Light the earned brass seal and beacon. Let a matching golden inlay catch the sunlight near the gate. |
+| First saved crest | Prototype one patch of courtyard flowers beside the west path. Use the earned brass seal and beacon for the distant cue. Check the route from both directions before adding any further dressing. |
 | More saved crests | Spread blooms through the gardens, make the fountain water increasingly luminous and illuminate more golden architectural inlays. Unfurl banners from restored towers. Bring butterflies, bees and birds back to the courtyard. |
-| Saved finale crest | In the future finale sequence, let the night sky gradually fill with restored constellations above the completed crown. Offer an immediate skip and a static constellation view for reduced motion. Keep a recognizable restored state in postgame exploration. |
+| Saved finale crest | Light the crown and show restored constellations even when optional crests remain. Offer an immediate skip and a still sky for reduced motion. Keep the restored skyline in postgame exploration. |
+| All crests saved | Give the completed collection its own visible acknowledgment, such as a gold border around the full seal display. Keep it distinct from the finale sky. Preserve both after reload. |
 
-Map each change to confirmed crest IDs in the selected campaign. Keep the exact sequence open for the playable review. Gate access continues to follow gameplay rules. Decoration adds no unlock, collision or new save flag.
+Derive persistent scenery from the set of confirmed IDs (`durableFound`) in the selected manifest. Use [the existing pending seals](../src/game/course-rules.ts) for session-only progress. Compare the new confirmed set to the previous set only to decide which changes to animate. Gate access continues to follow gameplay rules. Decoration adds no unlock, collision or new save flag.
 
-**Check five returns.** Visit the courtyard before earning a crest, while its save is pending, after a denied save, after a successful retry and after reload. Keep the pending outline and retry warning visible until confirmation. Preserve earlier saved changes and a lit beacon if another crest is already saved. Apply each new change once. Reload should restore the scene without replaying celebrations, the finale or credits. Check the finale separately with a pending and a confirmed save.
+| Acceptance case | Expected result |
+| --- | --- |
+| Fresh save, first crest in Skykeep, first crest away | The quiet state changes once on confirmation or is already present when Skykeep loads. A gate crossing is optional. |
+| Denied write, interrupted graphics and retry | Pending seals and save warnings remain clear. Previously saved scenery stays lit. No new restoration appears before a verified write. |
+| Multiple pending crests confirmed together | Update the full set once. Show all earned changes together without repeated first-crest celebrations. A second retry adds nothing. |
+| Same IDs in different orders, departure and reload | At matched time and camera the same decorations are present. Loading reconstructs the scene without replaying celebrations, victory or credits. |
+| Finale pending, then saved with optional crests missing | Wait for confirmation before showing the lasting victory state. Continue exploring with no 100% award. |
+| Last optional crest saved after the finale | Add the collection acknowledgment once without repeating victory. If the finale itself completes the selected [M3 campaign](<STARSTEP M3 Complete Campaign.md>), recognize both achievements. |
 
 ## Phase 6. Presentation and player features
 
 | Feature | Player experience | Acceptance check |
 | --- | --- | --- |
 | Animated title screen | Use the live courtyard, moving water, wind in the ivy and the player's saved restoration state behind the title. | Menu text and focus stay clear. Start and Continue respond immediately, even during asset loading. |
-| Cinematic course introductions | Briefly frame a landmark and the first safe destination on arrival. Offer **Skip** from the first frame on keyboard, controller and touch. | Skipping and watching end at the same spawn, camera and control state. A held skip input cannot trigger a jump. Bypass on checkpoint recovery and provide a still introduction for reduced motion. |
-| Photo mode | Enter from Pause. Freeze play, hide the gameplay HUD and touch controls, and give the player a separate free camera with orbit, pan, zoom, reset and a clean frame for capture. | Keep exit reachable with controls hidden. Restore the original camera, HUD, focus and paused state on exit. A photo cannot move Pip, advance a timer, collect a reward or change progress. |
+| Cinematic course introductions | Briefly frame a landmark and the first safe destination. Offer **Skip** from the first frame on keyboard, controller and touch. Freeze gameplay and run the introduction on its own clock. | Compare full playback, immediate and late skips, and a still reduced-motion introduction at the first playable tick. Match spawn, camera, inputs, simulation time, moving-platform positions and phases, enemy timing and lesson timers. Replay the same next inputs. Held Skip cannot trigger a jump. Bypass on checkpoint recovery. |
+| Photo mode | Enter from Pause. Freeze play and use a separate camera with bounded orbit, pan, zoom and reset. Constrain it to the current playable space and stop the lens before solid surfaces. | Check walls, corners, ceilings, the hedge and concealed routes at extreme zoom and rotation. Prevent views through geometry. Keep **Exit photo mode** visible and touchable even with the HUD hidden. Omit it only from the captured image. Verify keyboard and controller exits, rotation, interruption and exact restoration of the paused camera, HUD and focus. No movement, elapsed gameplay time, pickups or progress changes. |
 | Collectible sparkle trails | Draw a short glint from a collected coin or crest toward Pip. Keep the trail distinct from uncollected items. | Award the item through the existing pickup event. Check consecutive pickups, pause and course exit. Keep a static confirmation with reduced motion. |
 | Environmental soundscapes | Extend the [existing score and distance-based spring sound](../scripts/audio/README.md). Match leaf rustle to gusts, splashes to water contact, airy swells to cloud passages and a soft crackle to nearby lava. | Respect volume, mute, pause, hidden tabs and deliberate resume. Fade layers on course changes. Check that visual cues work with sound off and that ambience leaves room for jump and reward sounds. |
 | Pip's idle animations | Add a blink, ear twitch, scarf adjustment or glance toward passing wildlife after a quiet moment on safe ground. | Movement interrupts immediately. Preserve foot contact, silhouette, facing and controls. Use a quiet resting pose for reduced motion. |
@@ -159,15 +191,20 @@ Play the current build at normal speed. Judge each route from the player’s cam
 | [Skykeep arrival](verification/skykeep-visual-review.md) on desktop and phone | Pip stands out immediately. The west route and paving remain legible while running, turning and looking back. The spring’s walkable edge stays clear. |
 | Meadow gate and return | Read the leaf, destination and unlock requirement on approach. All three gates remain distinct. Pending and saved seals stay distinguishable in grayscale. |
 | [Meadow first terrace and Meadow Reds](preproduction/stage7/meadow-routes.md) | Keep the grass lip, soil face and critter silhouette distinct. Red and ordinary coins should be recognizable by shape while moving. |
-| [Timber Trail](preproduction/stage7/meadow-routes.md#2-timber-trail) | Follow the MP03 takeoff, MP04 landing and braking, then miss onto MP00. Inspect ticks 585–614. Flag any new loss of the boots or landing marker separately from the documented camera obstruction on the miss. |
+| [Timber Trail success](preproduction/stage7/meadow-routes.md#2-timber-trail) | Follow MP03 through the long jump, MP04 contact at tick 604 and braking to 629. The original marker had zero visible pixels outside the HUD at 591–600 (10 ticks, about 167 ms). Check the boots, stripe, remaining deck and marker separately. |
+| [Timber Trail miss](preproduction/stage7/meadow-routes.md#2-timber-trail) | Use the same first 585 inputs, then tap a normal jump. The original zero-pixel interval was 596–612 (17 ticks, about 283 ms). Check when the marker returns, whether the boots and grass stay in view through 609–614 and safe MP00 contact at 614. |
 | Lookout, Ring Isles and Ember Stair | Check high steps, moving platforms, water, lava and wall kicks. Shadows stay stable, hazards read clearly and previous course lighting does not persist. Use existing Ring and Ember artwork for M2 regression checks. Review the new effects again during their M3 production phases. |
+
+**[December 15 recheck](verification/graphics-phase1.md#timber-trail-marker-visibility).** Across all three presets and layouts, the historical inputs and current Free Camera run still lost the marker on ticks 591–600 of the successful jump. On the miss, the marker returned at 607, six ticks earlier than in the original study. Smart Follow retained some pixels on both jumps. Check whether a player can actually see and use those cues in motion on a phone.
+
+Repeat both branches for each proposed visual change on desktop, portrait and landscape. Compare the disc-on and disc-off drawing buffers outside actual HUD rectangles at every tick from 585 through contact, verify the restored pixels, and review motion through the stop. Record the preset, camera mode, input, support and visible intervals. Keep the signed replay, current-camera checks and physical-phone observations distinct. A projected anchor alone cannot prove visibility.
 
 ## How to integrate and verify
 
 - **Art and animation.** Use Blender 5.3 for editable landscape layers, environmental models, baked shading and animation studies. Use Three.js for real-time wind, contact reactions, water, particles, restoration and camera presentation. Retain source art, usage rights, export settings, file sizes and the version of each asset shown in play.
-- **Effect lifetime.** Drive related movement from a shared course clock and position. Pause it with the game. Let the title use its own ambient animation. Reuse the existing landing and pickup events, cap active particles and decals per preset, and remove old course effects on return. Test a rapid exit while an asset is loading. A missing decorative asset should leave a readable scene.
+- **Effect lifetime.** Use the Phase 3 clock and cleanup rules, Phase 4 contact events and existing pickup events. Test rapid exit while an asset is loading. A missing decorative asset should leave a readable scene.
 - **Renderer.** Resolve quality once in [Game](../src/game/game.ts) and pass it into [World](../src/game/render.ts). Keep [terrain](../src/game/art/terrain.ts), the [spring loader](../src/game/art/skykeep-opening.ts) and [lawn shading](../src/game/art/skykeep-paving.ts) consistent, including asynchronous loads and fallback art. Report requested and effective quality, drawing-buffer dimensions, smoothing, shadow size and renderer identity in diagnostics.
-- **Settings.** The [Graphics panel](../src/components/game/graphics.tsx) stores the preset [separately from crest progress](../src/game/graphics-store.ts). A missing or damaged choice uses the build default. Blocked storage disables changes. A newer preference remains untouched and the game uses Balanced. The panel reports hardware limits and the active preset. **Try again with Balanced** leaves the saved High choice intact. Verify rotation with the fixed drawing buffer on touch Safari, denied storage, context loss, resume and reload.
+- **Settings.** The [Graphics panel](../src/components/game/graphics.tsx) stores the preset [separately from crest progress](../src/game/graphics-store.ts). A missing or damaged choice requests the build default. Always report the effective preset as active, including when the default is limited or a boot retry selects Balanced. Blocked storage disables changes. A newer preference remains untouched and the game uses Balanced. **Try again with Balanced** leaves a saved High choice intact. Verify rotation with the fixed drawing buffer on touch Safari, denied storage, context loss, resume and reload.
 - **Playtesting.** Start with the illustrated game. Check Smart Follow, Free Camera, reduced motion and muted sound. Test desktop, portrait and landscape. Keep emulation separate from iPhone Safari and Android Chrome. Record the first gate entry separately from warm repeats.
 - **Device checks.** Keep High on a device class when the route and landings are readable at normal play distance and repeated cold and warm runs meet the targets. If High misses a target, isolate the expensive setting and retest. Keep Balanced available throughout.
 - **Performance.** Use the [M2 targets](<STARSTEP — M2 Vertical Slice.md#performance-budgets>) for each offered preset on its intended devices. Desktop p95 frame time ≤20 ms. Phone p95 ≤40 ms and sustained ≥30 fps in both orientations. At 10 Mbps and 100 ms, compressed startup ≤3 MB and each uncached course ≤4 MB. Title and playable hub p75 ≤3 s and ≤5 s. Warm and cold transitions p95 ≤2 s and ≤5 s. Track stalls, draw calls, triangles, texture memory and cleanup across 20 transitions and five remounts.
@@ -181,6 +218,6 @@ Play the current build at normal speed. Judge each route from the player’s cam
 
 **Milestones.** Develop the visual language around Skykeep and Meadow Rise for [M2](<STARSTEP — M2 Vertical Slice.md>). Carry the Ring Isles, Ember Stair and finale treatments into the [M3 campaign plan](<STARSTEP M3 Complete Campaign.md>) under the [art contract](preproduction/STARSTEP-Art-Production-Contract-v0.4.md). Check future effects against the approved asset scope, camera and control decisions before production.
 
-Keep the signed toon-versus-matte trial unchanged. The [owner record](preproduction/stage7/owner-decisions.md) leaves four physical phone exports and material selection open. A changed lighting or gradient recipe needs its own evidence. The earlier Skykeep verdict covers its identified build. New Meadow production, changes beyond the Skykeep exception, qualification of the illustrated opening, final M1–M3 visual acceptance and release remain separate decisions.
+Keep the signed toon-versus-matte trial unchanged. Under the [owner record](preproduction/stage7/owner-decisions.md), ART-02A still requires four physical phone exports and the material decision. Toon A remains provisional and D8 conditional. ART-02B requires the selected profile, accepted camera and controls, technical evidence, in-play review and explicit owner approval. High qualifies neither gate by itself. The earlier Skykeep verdict covers its identified build. New Meadow production, changes beyond the Skykeep exception, final M1–M3 visual acceptance and release remain separate decisions.
 
 **Implementation reference.** Phase 1 uses [Three.js 0.187.0](../package-lock.json). See the [Phase 1 verification record](verification/graphics-phase1.md), [art toolchain](preproduction/art-toolchain.md), [M2 gameplay notes](verification/m2-gameplay-polish.md) and [camera and HUD review](verification/m2-camera-hud-review.md).

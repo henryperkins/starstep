@@ -55,6 +55,24 @@ async function denyStorage(page, { save = false, prefs = false } = {}) {
   }, { save, prefs, SAVE, PREFS });
 }
 
+async function interruptGraphics(page) {
+  await page.evaluate(() => {
+    const gl = document.querySelector("canvas").getContext("webgl2");
+    window.__m2Loss = gl.getExtension("WEBGL_lose_context");
+    if (!window.__m2Loss) throw Error("Cannot exercise WebGL context loss");
+    window.__m2Loss.loseContext();
+  });
+  await page.getByRole("heading", { name: "Graphics interrupted" }).waitFor();
+  assert.equal((await snapshot(page)).mode, "pause");
+}
+
+async function restoreGraphics(page) {
+  await page.evaluate(() => window.__m2Loss.restoreContext());
+  await page.getByRole("heading", { name: "Graphics interrupted" }).waitFor({ state: "hidden" });
+  await frames(page);
+  assert.equal((await snapshot(page)).mode, "pause", "restoring graphics must not resume play");
+}
+
 async function installPad(page) {
   await page.addInitScript(() => {
     const pad = { index: 0, id: "Stage 6 standard controller fixture", mapping: "standard", axes: [0, 0, 0, 0] };
@@ -248,6 +266,16 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       await enter(page, "Play this session");
       await button(page, "Retry save").click();
       assert.equal(await read(page, SAVE), raw);
+      const warning = (await snapshot(page)).saveWarning;
+      assert.ok(warning);
+      await interruptGraphics(page);
+      await button(page, "Retry save").click();
+      const alert = await page.getByRole("alert").textContent();
+      assert.ok(alert.includes(warning));
+      assert.match(alert, /Save retry failed/);
+      assert.equal(await read(page, SAVE), raw, "graphics recovery must also protect this save");
+      await restoreGraphics(page);
+      assert.equal((await snapshot(page)).saveWarning, warning);
     });
   }
   await run("boot-retry", async (page) => {
@@ -268,7 +296,146 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await button(page, "Continue").waitFor();
     assert.equal(await page.locator("canvas").count(), 1);
     assert.equal(await read(page, SAVE), raw);
+    const high = '{"v":1,"preset":"high"}';
+    await page.evaluate(({ key, high }) => localStorage.setItem(key, high), { key: GRAPHICS, high });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await button(page, "Try again with Balanced").waitFor();
+    await page.evaluate(() => { window.__m2BlockWebGl = false; });
+    await button(page, "Try again with Balanced").click();
+    await button(page, "Continue").waitFor();
+    await button(page, "Settings").click();
+    await button(page, "Graphics").click();
+    const status = await dialog(page, "Graphics").getByRole("status").textContent();
+    assert.match(status, /Active · Balanced/);
+    assert.match(status, /Next launch · High/);
+    assert.equal(await read(page, GRAPHICS), high);
+    assert.equal(await read(page, SAVE), raw);
   });
+  await run("graphics-loss-pending-crest", async (page) => {
+    await denyStorage(page, { save: true });
+    await installPad(page);
+    await visit(page);
+    await enter(page);
+    await walkToCourtyard(page);
+    const before = await snapshot(page);
+    assert.deepEqual(before.found, ["keep-courtyard"]);
+    assert.deepEqual(before.durableFound, []);
+    await interruptGraphics(page);
+    assert.ok((await page.getByRole("alert").textContent()).includes(before.saveWarning));
+    assert.equal(await active(page), "Retry save");
+    await image(page, "graphics-interrupted");
+    await tapPad(page, 0);
+    assert.equal(await page.evaluate(() => window.__m2Writes.save), 2, "failed retry attempted a real write");
+    assert.equal(await read(page, SAVE), null);
+    assert.equal(await active(page), "Retry save");
+    await button(page, "Reload game").focus();
+    await page.keyboard.down("Enter");
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    assert.equal(await active(page), "Keep waiting");
+    await page.keyboard.press("Escape");
+    assert.equal(await button(page, "Discard and reload").count(), 0);
+    assert.equal((await snapshot(page)).tick, before.tick);
+    await page.evaluate(() => { window.__m2Writes.denySave = false; });
+    await button(page, "Retry save").click();
+    await button(page, "Retry save").waitFor({ state: "hidden" });
+    assert.deepEqual((await snapshot(page)).durableFound, before.found);
+    assert.deepEqual(JSON.parse(await read(page, SAVE)).stars, before.found);
+    assert.equal(await active(page), "Reload game");
+    // No confirmation is open to consume Escape. A queued pause edge must not resume play.
+    await page.keyboard.press("Escape");
+    await restoreGraphics(page);
+    await button(page, "Resume").click();
+    await waitMode(page, "play");
+    await interruptGraphics(page);
+    assert.equal(await button(page, "Retry save").count(), 0);
+    await button(page, "Reload game").click();
+    await button(page, "Continue").waitFor();
+    assert.deepEqual((await snapshot(page)).durableFound, before.found);
+  });
+  await run("graphics-loss-during-return", async (page) => {
+    await denyStorage(page, { save: true });
+    await visit(page);
+    await enter(page);
+    await walkToCourtyard(page);
+    await button(page, "Return to Skykeep").tap();
+    await dialog(page, "Progress not saved").waitFor();
+    await interruptGraphics(page);
+    await checkTargets(page, "button");
+    await button(page, "Reload game").tap();
+    await checkTargets(page, "button");
+    await image(page, "graphics-confirm-reload");
+    await button(page, "Keep waiting").tap();
+    await restoreGraphics(page);
+    await dialog(page, "Progress not saved").waitFor();
+    assert.deepEqual((await snapshot(page)).durableFound, []);
+    await interruptGraphics(page);
+    await page.evaluate(() => { window.__m2Writes.denySave = false; });
+    await button(page, "Retry save").tap();
+    await restoreGraphics(page);
+    const saved = await snapshot(page);
+    assert.equal(saved.saveWarning, null);
+    assert.equal(saved.pendingConfirm, null, "a successful retry retires the pending save prompt");
+    assert.deepEqual(saved.durableFound, ["keep-courtyard"]);
+    await button(page, "Resume").waitFor();
+  }, { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  await run("graphics-loss-discard", async (page) => {
+    const prior = '{"v":1,"stars":["keep-roof"],"muted":false}';
+    await visit(page);
+    await waitMode(page, "title");
+    // Seed once. The reload must read the original save without test setup rewriting it.
+    await page.evaluate(({ SAVE, prior }) => localStorage.setItem(SAVE, prior), { SAVE, prior });
+    await denyStorage(page, { save: true });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await enter(page, "Continue");
+    await walkToCourtyard(page);
+    await interruptGraphics(page);
+    await checkTargets(page, "button");
+    await image(page, "graphics-pending-portrait");
+    await button(page, "Reload game").tap();
+    assert.deepEqual((await snapshot(page)).found, ["keep-courtyard", "keep-roof"]);
+    assert.equal(await read(page, SAVE), prior);
+    await button(page, "Discard and reload").tap();
+    await button(page, "Continue").waitFor();
+    assert.equal(await read(page, SAVE), prior);
+    assert.deepEqual((await snapshot(page)).found, ["keep-roof"]);
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  for (const [preset, gate, cap] of [
+    ["performance", "clouds"], ["balanced", "clouds"], ["high", "ember"], ["high", "clouds", 1],
+  ]) {
+    await run(`graphics-gate-${preset}-${gate}`, async (page) => {
+      await page.addInitScript(({ preset, gate, cap, GRAPHICS, SAVE }) => {
+        localStorage.setItem(GRAPHICS, JSON.stringify({ v: 1, preset }));
+        if (gate === "ember") localStorage.setItem(SAVE, JSON.stringify({ v: 1, stars: ["keep-lookout", "keep-roof"], muted: false }));
+        if (cap) {
+          const original = WebGL2RenderingContext.prototype.getParameter;
+          WebGL2RenderingContext.prototype.getParameter = function (p) {
+            return p === 0x84ff ? cap : original.call(this, p);
+          };
+        }
+        // Observe the real scene without shipping a test hook in the game.
+        const tools = window.__THREE_DEVTOOLS__ = new EventTarget();
+        const scenes = [];
+        tools.addEventListener("observe", ({ detail }) => { if (detail.isScene) scenes.push(detail); });
+        window.__m2Gate = () => scenes.map((s) => s.getObjectByName("gate-" + gate)).find(Boolean).material.map;
+      }, { preset, gate, cap, GRAPHICS, SAVE });
+      await visit(page);
+      await enter(page, gate === "ember" ? "Continue" : "Start");
+      await page.locator('canvas[data-skykeep="illustrated"]').waitFor();
+      const map = () => page.evaluate(() => {
+        const { uuid, anisotropy } = window.__m2Gate();
+        return { uuid, anisotropy };
+      });
+      const locked = await map();
+      const expected = cap ?? { performance: 2, balanced: 4, high: 8 }[preset];
+      assert.equal(locked.anisotropy, expected);
+      await walkToCourtyard(page);
+      const open = await map();
+      assert.notEqual(open.uuid, locked.uuid, "the crest must actually replace the gate painting");
+      assert.equal(open.anisotropy, expected, "the new painting keeps the resolved filter");
+      return { locked: locked.anisotropy, open: open.anisotropy };
+    }, { viewport: { width: 640, height: 400 } });
+  }
   await run("panel-input-and-focus", async (page) => {
     await installPad(page);
     await visit(page);

@@ -115,16 +115,20 @@ function relief(name: string, geometry: T.BufferGeometry) {
   color.needsUpdate = true;
 }
 
+export function filterSurface(material: T.MeshToonMaterial, filtering: number) {
+  const { map } = material;
+  if (map && map.anisotropy > 1 && map.anisotropy !== filtering) {
+    map.anisotropy = filtering;
+    map.needsUpdate = true;
+  }
+}
+
 export function shadeSurfaces(root: T.Group, level: Level, plan: GraphicsPlan) {
   root.traverse((part) => {
     if (!(part instanceof T.Mesh)) return;
     const material = part.material;
     if (!(material instanceof T.MeshToonMaterial)) return;
-    const map = material.map;
-    if (map && map.anisotropy > 1 && map.anisotropy !== plan.filtering) {
-      map.anisotropy = plan.filtering;
-      map.needsUpdate = true;
-    }
+    filterSurface(material, plan.filtering);
     if (!plan.contacts) return;
     if (part.name === "terrain-meadow") {
       if (!material.aoMap) {

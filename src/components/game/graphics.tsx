@@ -26,7 +26,7 @@ export function GraphicsPanel() {
       </div>
       <div data-menu-row className="grid gap-2">
         {presets.map((preset) => {
-          const chosen = preference.preset === preset;
+          const chosen = (preference.issue === "invalid" ? active : preference.preset) === preset;
           return (
             <MenuAction key={preset} action={"graphics-" + preset} aria-pressed={chosen}
               aria-label={presetNames[preset]} aria-describedby={"detail-" + preset}

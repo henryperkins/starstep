@@ -234,6 +234,7 @@ export class Game {
       useHud.setState({ error: "The 3D view was interrupted. Waiting for graphics recovery.", errorKind: "graphics" });
     };
     const onContextRestored = () => {
+      cancelContext();
       this.contextLost = false;
       interrupt("webgl-context-restored");
       this.sim.snapCam = true;
@@ -359,7 +360,8 @@ export class Game {
         if (!this.sim.pendingConfirm) loadWorld("hub", from, startMs);
       },
       confirmPending: (token, choice = "execute") => {
-        if (this.contextLost) return;
+        // Retrying storage can retire a pending warning without changing course.
+        if (this.contextLost && choice !== "retry-save") return;
         const pending = this.sim.pendingConfirm;
         if (!pending || pending.token !== token) return;
         const from = this.sim.level.id;

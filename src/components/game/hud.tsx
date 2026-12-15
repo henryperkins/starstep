@@ -1,10 +1,13 @@
+import { useCallback, useState, type ReactNode } from "react";
 import { Coins, Flag, Pause, Star } from "lucide-react";
-import { requestPause, requestRetryBoot } from "@/game/bridge";
+import { requestConfirm, requestPause, requestRetryBoot, requestRetrySave } from "@/game/bridge";
 import { contextCue, crestTally, redTracker } from "@/game/hud-model";
 import { CHECKPOINT_REACHED, directionName } from "@/game/lessons";
 import { HEALTH_MAX } from "@/game/sim";
 import { useGraphics } from "@/game/graphics-store";
 import type { Hud } from "@/game/store";
+import { useDialogMenu } from "./dialog-menu";
+import { MenuAction } from "./menu-action";
 import "./skykeep-hud.css";
 
 function keepPlay(hud: Hud) {
@@ -105,22 +108,66 @@ export function Announcer({ announcement }: Pick<Hud, "announcement">) {
   </div>;
 }
 
-export function ErrorScreen({ error, boot }: { error: string; boot: boolean }) {
+function RecoveryActions({ children, back }: { children: ReactNode; back?: () => void }) {
+  const menu = useDialogMenu("recovery", true, back);
+  return <div {...menu} data-menu-row className="mt-4 grid auto-cols-fr grid-flow-col gap-3">{children}</div>;
+}
+
+export function ErrorScreen({ hud }: { hud: Hud }) {
+  const boot = hud.errorKind === "boot";
   const retryBalanced = useGraphics((s) => boot && s.requested === "high");
-  const retry = () => {
+  const [confirmReload, setConfirmReload] = useState(false);
+  const [retried, setRetried] = useState(false);
+  const cancelReload = useCallback(() => setConfirmReload(false), []);
+  const unsaved = hud.found.filter((id) => !hud.durableFound.includes(id)).length;
+  const warning = !boot && (hud.saveWarning ?? (unsaved ? "Progress not saved." : null));
+  const retryBoot = () => {
     if (retryBalanced) useGraphics.setState({ safeBoot: true });
     requestRetryBoot();
   };
+  const retrySave = () => {
+    const pending = hud.pendingConfirm;
+    if (pending?.hasUnsavedProgress) requestConfirm(pending.token, "retry-save");
+    else requestRetrySave();
+    setRetried(true);
+  };
+  const reload = () => window.location.reload();
   return (
-    <div className="absolute inset-0 z-50 grid place-items-center bg-keep-ink p-6 text-center text-keep-paper">
-      <div>
-        <h2 className="font-display text-3xl">{boot ? "Could not open Skykeep" : "Graphics interrupted"}</h2>
-        <p role="alert" className="mt-2 max-w-sm text-base">{error}</p>
-        <button type="button"
-          className="mt-4 min-h-12 rounded-xl bg-keep-paper px-4 font-semibold text-keep-ink focus-visible:outline-keep-gold"
-          onClick={boot ? retry : () => window.location.reload()}>
-          {retryBalanced ? "Try again with Balanced" : boot ? "Try again" : "Reload game"}
-        </button>
+    <div className="game-menu-position game-safe-inline absolute inset-0 z-50 grid place-items-center bg-keep-ink text-center text-keep-paper">
+      <div role="dialog" aria-modal="true" aria-labelledby="recovery-title" aria-describedby="recovery-message"
+        data-menu-theme="dark" className="game-menu-card max-h-full w-full max-w-md overflow-y-auto p-4">
+        <h2 id="recovery-title" className="font-display text-3xl">
+          {boot ? "Could not open Skykeep" : confirmReload ? "Reload without saving?" : "Graphics interrupted"}
+        </h2>
+        <div id="recovery-message" role="alert" className="mt-2">
+          <p>{hud.error}</p>
+          {warning && <p className="mt-3 font-semibold text-keep-gold">
+            {warning} {unsaved
+              ? `Reloading will discard ${unsaved} unsaved ${unsaved === 1 ? "crest" : "crests"}.`
+              : "Reloading may discard unsaved progress."}
+          </p>}
+          {retried && <p className="mt-2">{warning ? "Save retry failed." : "Progress saved."}</p>}
+        </div>
+        {boot ? (
+          <RecoveryActions>
+            <MenuAction action="retry-boot" tone="light" onClick={retryBoot}>
+              {retryBalanced ? "Try again with Balanced" : "Try again"}
+            </MenuAction>
+          </RecoveryActions>
+        ) : confirmReload ? (
+          <RecoveryActions key="confirm" back={cancelReload}>
+            {/* Keep the safe default first for controller fallback and under the original reload tap. */}
+            <MenuAction action="wait" tone="light" className="order-last" onClick={cancelReload}>Keep waiting</MenuAction>
+            <MenuAction action="discard" tone="primary" onClick={reload}>Discard and reload</MenuAction>
+          </RecoveryActions>
+        ) : (
+          <RecoveryActions key="interrupted">
+            {warning && <MenuAction action="retry-save" tone="light" onClick={retrySave}>Retry save</MenuAction>}
+            <MenuAction action="reload" tone="light" onClick={warning ? () => setConfirmReload(true) : reload}>
+              Reload game
+            </MenuAction>
+          </RecoveryActions>
+        )}
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ export function GameOverlay() {
     if (playing) focusPlayfield();
   }, [playing]);
 
-  if (hud.error) return <ErrorScreen error={hud.error} boot={hud.errorKind === "boot"} />;
+  if (hud.error) return <ErrorScreen hud={hud} />;
 
   return (
     <>

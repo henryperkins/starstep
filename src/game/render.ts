@@ -713,7 +713,7 @@ export class World {
     if (level.id === "keep") {
       if (this.artEnabled) {
         this.skykeep = addSkykeep(
-          this.levelRoot, sim, this.grad, this.skykeepFinishes, this.renderer.domElement,
+          this.levelRoot, sim, this.grad, this.skykeepFinishes, this.plan.filtering, this.renderer.domElement,
           (parts) => this.cover.add(...parts),
           () => shadeSurfaces(this.levelRoot, level, this.plan),
         );

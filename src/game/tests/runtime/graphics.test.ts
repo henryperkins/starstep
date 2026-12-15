@@ -27,6 +27,8 @@ test("Balanced retains the original limits and High increases real pixels at 1x"
   });
   assert.deepEqual(actual(1920, 1080, high.ratio), [3840, 2160]);
   assert.equal(resolveGraphics("high", desktop, 2560, 1440).ratio, 1.5);
+  const dense = resolveGraphics("high", { ...desktop, dpr: 2 }, 2560, 1440);
+  assert.deepEqual(actual(2560, 1440, dense.ratio), [4352, 2448], "Balanced detail can exceed the soft 4K budget");
   assert.equal(resolveGraphics("high", desktop, 3840, 2160).ratio, 1);
   assert.equal(resolveGraphics("balanced", { ...desktop, dpr: 3 }, 1920, 1080).ratio, 1.7);
   assert.equal(resolveGraphics("high", { ...desktop, dpr: 3 }, 1920, 1080).ratio, 2);
@@ -271,6 +273,22 @@ test("blocked or damaged storage falls back to the requested default", () => {
   assert.deepEqual(readGraphics(() => undefined, "high"), { preset: "high", issue: "unavailable" });
   assert.deepEqual(readGraphics(damaged, "high"), { preset: "high", issue: "invalid" });
   assert.deepEqual(readGraphics(damaged, "balanced"), { preset: "balanced", issue: "invalid" });
+});
+
+test("damaged High defaults describe the running preset after hardware or boot fallback", () => {
+  const damaged = () => ({ getItem: () => "{", setItem: () => assert.fail("do not rewrite damaged settings") });
+  const preference = readGraphics(damaged, "high");
+  const device = { ...desktop, maxWidth: 1200, maxHeight: 1200 };
+  for (const safeBoot of [false, true]) {
+    const requested = safeBoot ? "balanced" : preference.preset;
+    const { effective: active, limited } = resolveGraphics(requested, device, 1280, 800);
+    const display = graphicsDisplay({ preference, requested, active, limited, safeBoot });
+    assert.equal(active, "balanced");
+    assert.equal(display.locked, false);
+    assert.equal(display.next, null, "a corrupt default is not a queued choice");
+    assert.equal(display.note, "Using Balanced until you choose a new setting.");
+    if (!safeBoot) assert.equal(display.warning, "High is limited on this device · using Balanced.");
+  }
 });
 
 test("graphics panel distinguishes pending choices from device fallback and locked storage", () => {
