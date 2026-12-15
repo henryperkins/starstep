@@ -69,8 +69,8 @@ export function mountPip(parent: THREE.Group, ramp: THREE.Texture, ready: () => 
     get pending() {
       return pending;
     },
-    sync(sim: Sim, dt: number) {
-      animate?.(sim, dt);
+    sync(sim: Sim, dt: number, time = sim.time, gust = 0) {
+      animate?.(sim, dt, time, gust);
     },
     dispose() {
       cancel.abort();

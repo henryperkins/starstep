@@ -46,6 +46,17 @@ const detail = /* glsl */ `
   }
 `;
 
+// On Timber Trail the nearer plank can cover the grass *below* Pip even
+// with both boots clear. Only feather wood in front of the real ground
+// contact. Leave the marker depth-tested, including against the player.
+const revealCatch = /* glsl */ `
+  if (catchPoint.z < 0.0 && coverPosition.z > catchPoint.z) {
+    vec2 atGround = coverPosition.xy * (catchPoint.z / coverPosition.z);
+    float radius = length(atGround - catchPoint.xy);
+    visibility = min(visibility, mix(0.12, 1.0, smoothstep(0.47, 1.08, radius)));
+  }
+`;
+
 const feather = /* glsl */ `
   if (visibility < 1.0 && visibility <= fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))))) discard;
 `;
@@ -55,6 +66,7 @@ type Surface = THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
 export class CameraCover {
   private readonly head = new THREE.Vector3();
   private readonly boots = new THREE.Vector3();
+  private readonly catchPoint = new THREE.Vector3();
   private readonly variants = new Map<string, THREE.Material>();
   private readonly surfaces: {
     mesh: Surface;
@@ -66,18 +78,22 @@ export class CameraCover {
   private variant(mesh: Surface, source: THREE.Material) {
     const whole = mesh instanceof THREE.InstancedMesh || mesh.name.startsWith("gate-") ||
       mesh.parent?.name === "crest-restoration" || mesh.parent?.name === "restoration-beacon";
-    const key = whole ? source.uuid + mesh.geometry.uuid : source.uuid;
+    const timber = mesh.name === "terrain-timber" || mesh.name === "terrain-grain" ||
+      mesh.name === "practice-marker-stripe";
+    const key = whole ? source.uuid + mesh.geometry.uuid :
+      source.uuid + (timber ? "/timber" : mesh.geometry.hasAttribute("ivyFlex") ? "/ivy" : "");
     const cached = this.variants.get(key);
     if (cached) return cached;
     // The orchard shares its atlas with enemies, and graybox materials also
     // appear on solid floors. Keep those materials and the shadow pass intact.
     const material = source.clone();
-    material.customProgramCacheKey = () => whole ? "pip-object" : "pip-detail";
+    material.customProgramCacheKey = () => whole ? "pip-object" : timber ? "pip-timber" : "pip-detail";
     material.onBeforeCompile = (shader) => {
       shader.uniforms.pipHead = { value: this.head };
       shader.uniforms.pipBoots = { value: this.boots };
       const vary = whole ? "varying float visibility;\n" : "varying vec3 coverPosition;\n";
-      const rays = "uniform vec3 pipHead, pipBoots;\n";
+      if (timber) shader.uniforms.catchPoint = { value: this.catchPoint };
+      const rays = "uniform vec3 pipHead, pipBoots;\n" + (timber ? "uniform vec3 catchPoint;\n" : "");
       if (whole) {
         mesh.geometry.computeBoundingBox();
         const bounds = mesh.geometry.boundingBox!;
@@ -89,7 +105,7 @@ export class CameraCover {
           (whole ? wholeObject : "coverPosition = mvPosition.xyz;"));
       shader.fragmentShader = vary + (whole ? "" : rays) +
         shader.fragmentShader.replace("#include <clipping_planes_fragment>",
-          "#include <clipping_planes_fragment>\n" + (whole ? "" : detail) + feather);
+          "#include <clipping_planes_fragment>\n" + (whole ? "" : detail) + (timber ? revealCatch : "") + feather);
     };
     this.variants.set(key, material);
     return material;
@@ -107,9 +123,11 @@ export class CameraCover {
     }
   }
 
-  update(camera: THREE.Camera, body: Vec3 | null) {
+  update(camera: THREE.Camera, body: Vec3 | null, landing?: THREE.Vector3) {
+    this.catchPoint.set(0, 0, 0);
     if (body) {
       camera.updateMatrixWorld();
+      if (landing) this.catchPoint.copy(landing).applyMatrix4(camera.matrixWorldInverse);
       this.head.set(body.x, body.y + 0.57, body.z).applyMatrix4(camera.matrixWorldInverse);
       this.boots.set(body.x, body.y - 0.51, body.z).applyMatrix4(camera.matrixWorldInverse);
     } else {
@@ -139,6 +157,8 @@ export class CameraCover {
         variant.color.copy(source.color);
         variant.needsUpdate = true;
       }
+      if (surface.mesh.name === "fountain-ripples" && source instanceof THREE.MeshToonMaterial &&
+          variant instanceof THREE.MeshToonMaterial) variant.emissive.copy(source.emissive);
       surface.mesh.material = surface.variant;
     }
   }

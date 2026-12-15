@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { cameraCheck } from "./alpha-camera-check.mjs";
 import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
+import { classifyRenderer, readRenderer } from "./webgl-renderer.mjs";
 
 const key = "starstep-save-v1";
 const timeout = 90000;
@@ -90,21 +91,93 @@ async function storageCheck(page, context, origin, dir) {
 
 // Project a landmark one unit north of the player. Its screen offset changes
 // when the rendered camera orbits, independently of Pip's own facing.
-async function sampleOrbit(page) {
-  return page.evaluate(() => {
-    const { x, y, z, tick } = window.__controlsTest.snapshot();
-    const point = window.__controlsTest.project([x, y, z - 1]);
-    return { x, z, tick, offset: point.x - innerWidth / 2 };
+export function orbitProbe(watch, surface = window) {
+  const sample = () => {
+    const { x, y, z, vx, vy, vz, tick, grounded, support, mode, course } = surface.__controlsTest.snapshot();
+    const point = surface.__controlsTest.project([x, y, z - 1]);
+    return { x, y, z, vx, vy, vz, tick, grounded, support, mode, course,
+      step: surface.__starstepQA.status().ticks, offset: point.x - surface.innerWidth / 2 };
+  };
+  if (!watch) return sample();
+
+  // Arm before sending input. Count from the last stationary frame, not from
+  // the return of a browser command. A slow render can batch simulation steps.
+  const windowMs = 90000;
+  const deadline = performance.now() + windowMs;
+  const measurement = new Promise((resolve) => {
+    let start = null;
+    let frameId;
+    let done = false;
+    // A stopped render loop cannot check its own deadline. Settle once, even
+    // if a late frame was already queued when the independent timer fired.
+    const expired = () => finish(null, "Smart Follow timed out after 90 seconds");
+    const timer = setTimeout(expired, windowMs);
+    function finish(followed, error) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve({ start, followed, ...(error && { error }) });
+      if (frameId !== undefined) surface.cancelAnimationFrame?.(frameId);
+    }
+    const frame = () => {
+      if (done) return;
+      frameId = undefined;
+      try {
+        const current = sample();
+        if (performance.now() >= deadline) return expired();
+        if (!start || current.x === start.x) start = current;
+        else if (current.step - start.step >= 30) return finish(current);
+        frameId = surface.requestAnimationFrame(frame);
+      } catch (error) {
+        // Preserve the failure in the report even if input is still being sent.
+        finish(null, `Smart Follow sample failed (${String(error)})`);
+      }
+    };
+    frame();
   });
+  return { measurement };
+}
+
+async function measureFollow(page, dir, label, moveLeft) {
+  // The held-input screenshot can finish over the fountain. Restart through
+  // the menu to reset both position and camera without invalidating the replay.
+  const beforeRestart = await page.evaluate(orbitProbe, false);
+  const renderer = await readRenderer(page);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await mode(page, "pause");
+  await page.locator("[data-pause-action=settings]").click();
+  assert.equal(await page.locator("[data-pause-action=camera-smart]").getAttribute("aria-pressed"), "true");
+  await page.locator("[data-pause-action=back]").click();
+  await page.locator("[data-pause-action=restart]").click();
+  await mode(page, "play");
+  await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
+  const handle = await page.evaluateHandle(orbitProbe, true);
+  try {
+    await moveLeft();
+    const result = await handle.evaluate((probe) => probe.measurement);
+    writeFileSync(dir + "/m1-" + label + "-follow.json",
+      JSON.stringify({ camera: "smart", ...renderer, beforeRestart, ...result }, null, 2) + "\n");
+    assert.ok(result.followed, result.error ?? "no leftward run within the follow window");
+    return result;
+  } finally {
+    await handle.dispose();
+  }
 }
 
 async function travel(page, seconds) {
   const target = (await snapshot(page)).tick + seconds;
   await page.waitForFunction((end) => window.__controlsTest.snapshot().tick >= end, target, { timeout });
-  return sampleOrbit(page);
+  return page.evaluate(orbitProbe, false);
 }
 
-function checkOrbit(start, followed, manual, reset) {
+export function checkOrbit(start, followed, manual, reset) {
+  assert.ok(start.course === "keep" && start.mode === "play" && start.grounded && start.support === 0 &&
+    start.x === 0 && start.y === .58 && start.z === 16 && start.vx === 0 && start.vy === 0 && start.vz === 0,
+    "expected a stationary Skykeep lawn spawn: " + JSON.stringify(start));
+  assert.ok(followed.mode === "play" && followed.course === start.course && followed.grounded &&
+    followed.support === start.support && followed.vx < 0, "expected leftward motion on the starting support");
+  const steps = followed.step - start.step;
+  assert.ok(steps >= 30 && steps <= 33, "missed the first rendered frame at 30 steps: " + steps);
   assert.ok(followed.offset > start.offset + 5, "camera did not start following the leftward run");
   assert.ok(manual.offset < followed.offset - 5, "manual look did not override follow");
   assert.ok(reset.offset > manual.offset + 5, "reset did not return behind Pip");
@@ -142,12 +215,11 @@ async function touchCheck(page, context, origin, dir, orientation) {
     await page.waitForFunction(() => window.__controlsTest.snapshot().grounded, undefined, { timeout });
     await page.waitForFunction(() => window.__controlsTest.getSpeed() < .1, undefined, { timeout });
     assert.equal(await held.count(), 0, "touch cancellation clears held feedback");
-    const steady = await sampleOrbit(page);
     const stick = { ...point(joystick, 1), x: joystick.x + joystick.width / 2 - 32 };
     const { width, height } = page.viewportSize();
     const look = { x: width * 0.34, y: height * 0.42, id: 2 };
-    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [stick] });
-    const followed = await travel(page, 0.5);
+    const { start: steady, followed } = await measureFollow(page, dir, "touch-" + orientation, () =>
+      client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [stick] }));
     await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [stick, look] });
     await client.send("Input.dispatchTouchEvent", {
       type: "touchMove", touchPoints: [stick, { ...look, x: width * 0.85, y: look.y - 25 }],
@@ -223,9 +295,8 @@ async function gamepadCheck(page, context, origin, dir) {
   await set({});
   await page.waitForFunction(() => window.__controlsTest.snapshot().grounded && window.__controlsTest.getSpeed() < .01,
     undefined, { timeout });
-  const steady = await sampleOrbit(page);
-  await set({ axes: [-1, 0, 0, 0] });
-  const followed = await travel(page, 0.5);
+  const { start: steady, followed } = await measureFollow(page, dir, "controller", () =>
+    set({ axes: [-1, 0, 0, 0] }));
   await set({ axes: [-1, 0, 1, -0.22] });
   const manual = await travel(page, 0.36);
   await set({ axes: [-1, 0, 0, 0] });
@@ -339,26 +410,58 @@ async function resourceCheck(page, _context, origin, dir) {
     };
     const canvas = makeCanvas();
     const world = new World(canvas);
+    const gl = canvas.getContext("webgl2");
+    const debug = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : null;
     const sim = new Sim();
-    sim.mode = "play";
+    const titleUploads = [];
     const sample = (course) => {
       const before = performance.now();
       sim.load(course, false);
       world.load(sim);
       world.sync(sim, 1 / 60);
       world.render(sim);
-      // This is a software fixture timing, not user-perceived transition time.
+      // This is a fixture timing, not user-perceived transition time.
       return { course, elapsedMs: performance.now() - before, ...world.renderCounts() };
     };
     const warm = {};
     const transitions = [];
     try {
+      // Draw both the wash and completed grain before network handoff.
+      // A failed WebGL upload can be silent.
+      world.load(sim);
+      for (let frame = 0; frame < 3; frame++) {
+        world.sync(sim, 1 / 60);
+        world.render(sim);
+        titleUploads.push({ frame, state: canvas.dataset.skykeep, error: gl.getError(), ...world.renderCounts() });
+      }
+      sim.mode = "play";
       for (let cycle = 0; cycle < 2; cycle++) for (const course of courses) warm[course] = sample(course);
       for (let n = 0; n < 20; n++) transitions.push(sample(courses[n % courses.length]));
     } finally {
       world.dispose();
       canvas.remove();
     }
+    // Use the production random source here. A supplied camera generator
+    // would hide interference from mesh allocation and sound synthesis.
+    const shakeSamples = [0, 20].map(particleLimit => {
+      const element = makeCanvas();
+      const run = new Sim();
+      run.start();
+      const view = new World(element, { art: "graybox", particleLimit });
+      try {
+        view.load(run);
+        run.shake = 0.2;
+        run.fx.push({ kind: "coin", x: 0, y: 1, z: 16 });
+        return Array.from({ length: 16 }, () => {
+          view.sync(run, 1 / 60);
+          return [...view.camera.position.toArray(), ...view.camera.quaternion.toArray()];
+        });
+      } finally {
+        view.dispose();
+        element.remove();
+      }
+    });
     const remounts = [];
     for (let n = 0; n < 5; n++) {
       const element = makeCanvas();
@@ -371,10 +474,14 @@ async function resourceCheck(page, _context, origin, dir) {
       remounts.push({ mounted, probeRemoved: removed, contextMenuSuppressedWhileMounted: !during, contextMenuRestored: after });
       element.remove();
     }
-    return { warm, transitions, remounts };
+    return { renderer, warm, transitions, remounts, shakeSamples, titleUploads };
   });
   writeFileSync(dir + "/m1-resource-lifecycle.json", JSON.stringify({ notDevicePerformance: true, ...evidence }, null, 2) + "\n");
   assert.equal(evidence.transitions.length, 20);
+  assert.deepEqual(evidence.titleUploads.map(x => x.state), ["loading", "loading", "loading"]);
+  assert.deepEqual(evidence.titleUploads.map(x => x.error), [0, 0, 0], "title texture upload failed");
+  assert.notDeepEqual(evidence.shakeSamples[0][1], evidence.shakeSamples[0][2], "missing shake");
+  assert.deepEqual(evidence.shakeSamples[0], evidence.shakeSamples[1], "particle count changed the camera");
   for (const sample of evidence.transitions) {
     const warm = evidence.warm[sample.course];
     assert.ok(sample.geometries <= warm.geometries, sample.course + ": geometry count grew after warmup");
@@ -382,7 +489,8 @@ async function resourceCheck(page, _context, origin, dir) {
   }
   assert.equal(evidence.remounts.length, 5);
   for (const record of evidence.remounts) assert.ok(Object.values(record).every(Boolean), "remount lifecycle failed");
-  return { transitions: 20, remounts: 5, resourceCountsPlateau: true, fixture: true, softwareWebGL: true };
+  return { transitions: 20, remounts: 5, resourceCountsPlateau: true, fixture: true,
+    renderer: evidence.renderer, softwareWebGL: classifyRenderer(evidence.renderer) };
 }
 
 export async function runM1BrowserChecks({ browser, origin, dir }) {
@@ -396,7 +504,7 @@ export async function runM1BrowserChecks({ browser, origin, dir }) {
     ["camera", { viewport: { width: 1280, height: 800 } }, cameraCheck],
     ["resources", { viewport: { width: 800, height: 600 } }, resourceCheck],
   ];
-  const report = { measuredAt: new Date().toISOString(), physicalDevices: false, softwareWebGL: true, checks: [] };
+  const report = { measuredAt: new Date().toISOString(), physicalDevices: false, softwareWebGL: null, checks: [] };
   for (const [name, options, run] of cases) {
     const context = await browser.newContext(options);
     const page = await context.newPage();
@@ -409,6 +517,7 @@ export async function runM1BrowserChecks({ browser, origin, dir }) {
     });
     try {
       const evidence = await run(page, context, origin, dir);
+      if (!("renderer" in evidence)) Object.assign(evidence, await readRenderer(page));
       assert.deepEqual(errors, [], name + ": browser errors");
       report.checks.push({ name, status: "pass", evidence });
     } catch (error) {
@@ -416,8 +525,11 @@ export async function runM1BrowserChecks({ browser, origin, dir }) {
       await page.screenshot({ path: dir + "/m1-" + name + "-failure.png", timeout: 15000 }).catch(() => {});
     } finally {
       await context.close();
+      const renderers = new Set(report.checks.map((check) => check.evidence?.softwareWebGL ?? null));
+      report.softwareWebGL = renderers.size === 1 ? report.checks[0].evidence?.softwareWebGL ?? null : null;
       writeFileSync(dir + "/m1-browser-summary.json", JSON.stringify(report, null, 2) + "\n");
     }
   }
   assert.ok(report.checks.every((item) => item.status === "pass"), "M1 browser checks failed: see m1-browser-summary.json");
+  return report;
 }

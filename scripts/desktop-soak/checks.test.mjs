@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { runInNewContext } from "node:vm";
+import { assertCampaign, assertTurretView, createResourceCheck } from "./checks.mjs";
+
+function fixture(count) {
+  const found = Array.from({ length: count }, (_, i) => "crest-" + i).sort();
+  return {
+    verified: true, startSave: null, expected: { found },
+    result: { found, durableFound: found, mode: "play", course: "keep", saveWarning: null },
+    persisted: { v: 1, stars: found.slice().reverse(), muted: false },
+  };
+}
+
+test("the verified empty-save campaign must persist all eleven different earned crests", () => {
+  const valid = fixture(11);
+  assert.doesNotThrow(() => assertCampaign(valid));
+  assert.throws(() => assertCampaign(fixture(8)));
+  assert.throws(() => assertCampaign({ ...valid, verified: false }));
+  assert.throws(() => assertCampaign({ ...valid, startSave: valid.persisted }));
+  const unexpected = fixture(11);
+  unexpected.persisted.stars[0] = "wrong-crest";
+  assert.throws(() => assertCampaign(unexpected));
+  const repeated = fixture(11);
+  repeated.persisted.stars[0] = repeated.persisted.stars[1];
+  assert.throws(() => assertCampaign(repeated));
+});
+
+function grounded(textures = 44, geometries = 51) {
+  return {
+    state: { course: "keep", mode: "play", support: 0, grounded: true,
+      x: 0, y: .58, z: 16, vx: 0, vy: 0, vz: 0 },
+    assets: { skykeep: "illustrated", pipModel: "craft" },
+    camera: { eye: { x: 0, y: 2.79, z: 21.41 }, look: { x: 0, y: 1, z: 16 }, fov: 52, aspect: 1.6 },
+    renderer: "hardware", canvas: [1280, 800], viewport: [1280, 800, 1],
+    metrics: { textures, geometries },
+  };
+}
+
+test("the narrow turret control rejects the wide pennant view and a different lifetime's camera", () => {
+  const narrow = grounded();
+  narrow.camera.eye = { x: 0, y: 2.031682338211315, z: 21.605856897301503 };
+  const wide = grounded();
+  wide.camera.eye = { x: 0, y: .1482026449004844, z: 21.63599514423544 };
+  assert.doesNotThrow(() => assertTurretView(narrow, structuredClone(narrow)));
+  assert.throws(() => assertTurretView(wide, wide), /narrow turret/);
+  assert.throws(() => assertTurretView(grounded(), narrow), /narrow turret/);
+  const different = structuredClone(narrow);
+  different.camera.eye.y += 1e-8;
+  assert.throws(() => assertTurretView(different, narrow), /lifetimes/);
+});
+
+test("a falling count cannot seed a session or remount baseline", () => {
+  for (const transient of [grounded(45), grounded(44, 52)]) {
+    const check = createResourceCheck();
+    assert.throws(() => check.compare(transient, grounded(), 0), /unsettled/);
+    assert.deepEqual(check.baselines, {});
+    assert.deepEqual(check.perRenderer, {});
+    check.compare(grounded(), grounded(), 0);
+    assert.throws(() => check.compare(transient, grounded(), 1), /unsettled/);
+    assert.equal(check.perRenderer[1], undefined);
+    assert.deepEqual(check.compare(transient, transient, 1).map((sample) => sample.growth), [true, true]);
+  }
+});
+
+test("a rise inside the first warmed pair is immediately flagged without accepting a baseline", () => {
+  for (const increased of [grounded(45), grounded(44, 52)]) {
+    const check = createResourceCheck();
+    assert.deepEqual(check.compare(grounded(), increased, 0).map((sample) => sample.growth), [false, true]);
+    assert.deepEqual(check.baselines, {});
+    assert.deepEqual(check.perRenderer, {});
+    check.compare(increased, increased, 0);
+    assert.equal(check.compare(grounded(), increased, 0)[1].growth, true);
+  }
+});
+
+test("strict growth applies across restorations and within a lower-count renderer", () => {
+  const check = createResourceCheck();
+  const pair = (record, generation) => check.compare(record, structuredClone(record), generation).map((s) => s.growth);
+  assert.deepEqual(pair(grounded(), 0), [false, false]);
+  assert.deepEqual(pair(grounded(45), 0), [true, true]);
+  assert.deepEqual(pair(grounded(), 1), [false, false]);
+  assert.deepEqual(pair(grounded(45), 2), [true, true]);
+  assert.deepEqual(pair(grounded(44, 52), 3), [true, true]);
+  assert.deepEqual(pair(grounded(43), 4), [false, false]);
+  assert.deepEqual(pair(grounded(), 4), [true, true]);
+  assert.equal(check.baselines["keep/play"].textures, 44);
+});
+
+test("loading assets, changed camera, movement and unmatched supports fail instead of shifting the baseline", () => {
+  const check = createResourceCheck();
+  check.compare(grounded(), grounded(), 0);
+  for (const mutate of [
+    (item) => { item.assets.skykeep = "loading"; },
+    (item) => { item.assets.pipModel = "procedural"; },
+    (item) => { item.camera.eye.y = 2.03; },
+    (item) => { item.state.vz = -.1; },
+    (item) => { item.state.support = 3; },
+    (item) => { item.state.grounded = false; },
+    (item) => { item.canvas[0] = 900; },
+  ]) {
+    const bad = grounded();
+    mutate(bad);
+    assert.throws(() => check.compare(bad, bad, 1));
+    assert.throws(() => check.compare(grounded(), bad, 1));
+  }
+  assert.equal(check.compare(grounded(45), grounded(45), 1)[0].growth, true);
+});
+
+test("the page probe waits for submitted illustrations, keeps loading peaks and rejects fallback", async () => {
+  const frames = [];
+  const scene = grounded();
+  const canvas = { isConnected: true, dataset: { pipModel: "craft", skykeep: "loading" }, getContext: () => null };
+  let now = 0;
+  let traces = 0;
+  const window = {
+    addEventListener() {},
+    __controlsTest: { snapshot: () => scene.state },
+    __starstepRender: () => scene.metrics,
+    __starstepQA: {
+      startTrace() { traces++; },
+      stopTrace: () => ({ resources: [{ ...scene.state, camera: scene.camera, counts: scene.metrics }] }),
+    },
+  };
+  runInNewContext(readFileSync(new URL("probe.js", import.meta.url), "utf8"), {
+    window, document: { addEventListener() {}, querySelector: () => canvas },
+    location: { hostname: "127.0.0.1", port: "8092" }, innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
+    requestAnimationFrame: (callback) => frames.push(callback),
+    performance: { now: () => now, getEntriesByType: () => [] },
+  });
+  async function render(count) {
+    for (let i = 0; i < count; i++) {
+      now += 17;
+      scene.state.tick = now / 1000;
+      for (const callback of frames.splice(0)) callback(now);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  }
+  const sample = window.__desktopSoak.settledResources("keep");
+  scene.metrics = { textures: 50, geometries: 55 };
+  await render(6);
+  assert.equal(traces, 0);
+  scene.metrics = { textures: 44, geometries: 51 };
+  canvas.dataset.skykeep = "illustrated";
+  await render(2);
+  assert.equal(traces, 0);
+  await render(22);
+  assert.equal(traces, 0, "illustrated art alone cannot settle a shaking camera");
+  await render(5);
+  const result = await sample;
+  assert.equal(traces, 1);
+  assert.ok(result.state.tick - result.groundedAt >= 0.52);
+  assert.equal(result.assets.skykeep, "illustrated");
+  assert.equal(result.metrics.textures, 44);
+  assert.equal(result.transientMaximums.textures, 50);
+  canvas.dataset.skykeep = "fallback";
+  const rejected = assert.rejects(window.__desktopSoak.settledResources("keep"), /fallback/);
+  await render(1);
+  await rejected;
+});

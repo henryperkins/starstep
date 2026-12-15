@@ -1,0 +1,192 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { pickupGlints } from "@/game/art/glints";
+import { heat } from "@/game/art/heat";
+import { animateBurst, burst, type Particle } from "@/game/art/surface-bursts";
+import { debris, imprintScale, terrainTracks } from "@/game/art/tracks";
+import { meadowTufts } from "@/game/art/wind";
+import { wildlife } from "@/game/art/wildlife";
+import { SPRING, surfaceContact, type Contact } from "@/game/contact";
+import { LEVELS } from "@/game/levels";
+import { courseFixture } from "@/game/m2-test-fixture";
+import { density, seedStream } from "@/game/presentation";
+import { ambience } from "@/game/soundscape";
+
+const presets = ["performance", "balanced", "high"] as const;
+const zero = { x: 0, y: 0, z: 0 };
+const impact: Contact = {
+  kind: "impact", course: "keep", surface: "stone", support: 3,
+  x: SPRING.x, z: SPRING.z, y: 1, yaw: 0,
+  velocity: { ...zero, y: -12 }, relative: { ...zero, y: -12 },
+};
+
+function at(mesh: T.InstancedMesh, i: number) {
+  const matrix = new T.Matrix4();
+  mesh.getMatrixAt(i, matrix);
+  return new T.Vector3().setFromMatrixPosition(matrix);
+}
+
+test("the surface and incoming speed choose a response, including silent steps and shallow water", () => {
+  const step = { ...impact, kind: "footstep", relative: zero } as const;
+  const light = { ...impact, relative: { ...zero, y: -3 } };
+  assert.equal(debris(step, false), null);
+  assert.equal(debris(step, true), null);
+  assert.equal(debris(light, false), null);
+  assert.equal(debris(light, true), null);
+  assert.equal(debris(impact, true), "droplet");
+  assert.equal(debris(impact, false), "stone");
+  assert.equal(debris({ ...light, surface: "grass" }, false), "grass");
+  assert.equal(debris({ ...step, surface: "sand" }, false), "dust");
+  assert.equal(debris({ ...step, surface: "wood" }, false), null);
+  assert.equal(debris({ ...light, surface: "wood" }, false), "dust");
+  assert.equal(debris({ ...step, surface: "cloud" }, false), null);
+  assert.equal(debris({ ...impact, surface: "cloud", kind: "departure" }, false), "mist");
+});
+
+test("a saturated burst never steals a live slot and droplets stop before crossing either rim", () => {
+  const pool: Particle[] = Array.from({ length: 4 }, () => ({
+    mesh: new T.Mesh(new T.OctahedronGeometry(0.05), new T.MeshBasicMaterial()),
+    vel: new T.Vector3(), life: 0, span: 0, dust: false,
+  }));
+  for (const radius of [SPRING.fallback, SPRING.illustrated]) {
+    burst(pool, "droplet", impact, seedStream(1));
+    assert.ok(pool.every(p => p.reaction === "droplet" && p.life > 0));
+    burst(pool, "dust", impact, seedStream(2));
+    assert.ok(pool.every(p => p.reaction === "droplet"));
+    for (const part of pool) {
+      part.mesh.position.x = radius - 0.06;
+      animateBurst(part, "droplet", 0.01, radius);
+      assert.equal(part.mesh.visible, true);
+      part.mesh.position.x = radius - 0.01;
+      animateBurst(part, "droplet", 0.01, radius);
+      assert.equal(part.life, 0);
+      assert.equal(part.mesh.visible, false);
+    }
+  }
+});
+
+test("M06 prints and plank accents fit on their own support, expire and reuse the same batch", () => {
+  const { sim, input } = courseFixture("meadow");
+  const contact = (mat: "sand" | "wood") => {
+    const i = sim.solids.findIndex(s => s.mat === mat);
+    assert.ok(i >= 0);
+    const solid = sim.solids[i];
+    return surfaceContact("impact", "meadow", i, solid,
+      (solid.min[0] + solid.max[0]) / 2, (solid.min[2] + solid.max[2]) / 2, 0.71, impact.velocity, 1 / 60);
+  };
+  const sand = contact("sand"), timber = contact("wood");
+  const box = sim.colliders[sand.support];
+  assert.equal(imprintScale({ ...sand, x: box.maxX }, box), 0);
+  assert.equal(imprintScale({ ...sand, z: box.minZ - 0.3 }, box), 0);
+  assert.ok(imprintScale({ ...sand, z: box.minZ + 0.1 }, box) < 0.071);
+  for (const preset of presets) {
+    const group = new T.Group();
+    const tracks = terrainTracks(group, preset);
+    const batch = group.children[0] as T.InstancedMesh;
+    for (let i = 0; i < 64; i++) tracks.add(sand, sim, 1);
+    tracks.show(1.1);
+    assert.equal(batch.count, density[preset].marks);
+    assert.ok(at(batch, 0).distanceTo(at(batch, 1)) > 0.2);
+    for (let i = 0; i < batch.count; i++) {
+      const { x, y, z } = at(batch, i);
+      assert.ok(x > box.minX && x < box.maxX && z > box.minZ && z < box.maxZ);
+      assert.ok(Math.abs(y - sand.y - 0.013) < 0.00001);
+    }
+    tracks.show(3.26);
+    assert.equal(batch.count, 0);
+    tracks.add({ ...timber, kind: "departure" }, sim, 4);
+    tracks.show(4.1);
+    assert.equal(batch.count, 0);
+    tracks.add(timber, sim, 5);
+    tracks.show(5.1);
+    assert.equal(batch.count, 1);
+    tracks.show(5.2);
+    assert.equal(batch.count, 0);
+    tracks.add(sand, sim, 6);
+    tracks.clear();
+    tracks.show(6);
+    assert.equal(batch.count, 0);
+    assert.equal(group.children.length, 1);
+  }
+  input.dispose();
+});
+
+test("pickup trails are bounded, fixed when held, static with reduced motion and cleared on exit", () => {
+  for (const preset of presets) {
+    const group = new T.Group(), camera = new T.PerspectiveCamera();
+    const glints = pickupGlints(group, preset);
+    const batch = group.children[0] as T.InstancedMesh;
+    for (let i = 0; i < 12; i++) glints.add({ x: i, y: 1, z: 0 }, i % 2 === 1, 1);
+    glints.show(zero, camera, 1.15, false);
+    assert.equal(batch.count, preset === "performance" ? 12 : 24);
+    const snapshot = batch.instanceMatrix.array.slice();
+    glints.show(zero, camera, 1.15, false);
+    assert.deepEqual(batch.instanceMatrix.array, snapshot);
+    glints.show(zero, camera, 1.16, true);
+    assert.equal(batch.count, 4);
+    assert.equal(at(batch, 0).x, 8);
+    glints.show(zero, camera, 1.3, true);
+    assert.equal(batch.count, 2);
+    glints.show(zero, camera, 1.46, false);
+    assert.equal(batch.count, 0);
+    glints.add(zero, true, 2);
+    glints.clear();
+    glints.show(zero, camera, 2.05, false);
+    assert.equal(batch.count, 0);
+  }
+});
+
+test("wind stays inset on grass and all heat sources avoid the Ember treads", () => {
+  for (const preset of presets) {
+    const grass = meadowTufts(LEVELS.meadow, preset);
+    assert.ok(grass.count > 0);
+    for (let i = 0; i < grass.count; i++) {
+      const { x, y, z } = at(grass, i);
+      assert.ok(LEVELS.meadow.solids.some(s => s.mat === "grass" &&
+        Math.abs(s.max[1] + 0.004 - y) < 0.0001 &&
+        x >= s.min[0] + 0.35 && x <= s.max[0] - 0.35 &&
+        z >= s.min[2] + 0.35 && z <= s.max[2] - 0.35));
+    }
+  }
+  const group = new T.Group();
+  const show = heat(group, LEVELS.ember);
+  const air = group.children[0] as T.InstancedMesh;
+  show(1, true);
+  assert.ok(air.visible && air.count > 0);
+  for (let i = 0; i < air.count; i++) {
+    const { x, z } = at(air, i);
+    assert.ok(!LEVELS.ember.solids.some(s => x > s.min[0] - 0.99 && x < s.max[0] + 0.99 &&
+      z > s.min[2] - 0.99 && z < s.max[2] + 0.99));
+  }
+  show(1, false);
+  assert.equal(air.visible, false);
+});
+
+test("visitors require open flower beds and repeated gusts reuse both pools", () => {
+  for (const preset of presets) {
+    const root = new T.Group(), eye = new T.Vector3(0, 2, 14);
+    const show = wildlife(root, LEVELS.keep, preset);
+    show(0, true, false, 0, zero, eye);
+    assert.equal(root.children.length, 0);
+    show(1, true, true, 6, zero, eye);
+    const visitors = root.getObjectByName("garden-visitors") as T.InstancedMesh;
+    const drift = root.getObjectByName("wind-seeds") as T.InstancedMesh;
+    assert.ok(visitors.count > 0 && visitors.count <= density[preset].visitors);
+    assert.ok(drift.count <= density[preset].motes);
+    show(2, false, false, 6, zero, eye);
+    assert.equal(visitors.count, 0);
+    assert.equal(drift.visible, false);
+    for (let i = 3; i <= 30; i++) show(i, true, true, 6, zero, eye);
+    assert.equal(root.children.length, 2);
+    assert.equal(root.getObjectByName("garden-visitors"), visitors);
+    assert.equal(root.getObjectByName("wind-seeds"), drift);
+  }
+});
+
+test("environment levels follow height above the lava, passing clouds and the local breeze", () => {
+  assert.ok(ambience("ember", zero, 0).gain > 0);
+  assert.equal(ambience("ember", { ...zero, y: 7 }, 0).gain, 0);
+  assert.ok(ambience("clouds", zero, 2).gain > ambience("clouds", zero, 0).gain);
+  assert.ok(ambience("meadow", zero, 1).gain > ambience("meadow", zero, 0).gain);
+});

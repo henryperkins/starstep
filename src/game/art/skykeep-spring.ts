@@ -105,7 +105,8 @@ export function addSpring(root: T.Group, ramp: T.Texture) {
   current.name = "spring-reflection";
   current.position.set(0, 0.948, 10);
   root.add(current);
-  return (time: number) => {
+  return (time: number, glow = 0) => {
+    surface.material.emissive.setRGB(0.018 * glow, 0.16 * glow, 0.14 * glow);
     current.rotation.y = 0.14 * time + 0.04 * Math.sin(time * 1.8);
     current.scale.setScalar(0.954 + 0.04 * Math.sin(time * 2.2));
     surface.rotation.y = -0.065 * Math.sin(time * 0.74);

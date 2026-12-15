@@ -21,6 +21,9 @@ const renderer = "src/game/render.ts";
 // every changed baseline file, including those used by the camera trial.
 const previewRuntime = [
   "src/components/game-overlay.tsx",
+  "src/components/game/camera-views.css",
+  "src/components/game/camera-views.tsx",
+  "src/components/game/recovery-tap.ts",
   "src/components/game/touch-icon.tsx",
   "src/components/game/touch-layer.tsx",
   "src/components/game/touch-layer.css",
@@ -37,6 +40,7 @@ const previewRuntime = [
   "src/game/foley.ts",
   "src/game/music.ts",
   "src/game/sound-mix.ts",
+  "src/game/soundscape.ts",
   "src/game/music/skykeep.mp3",
   "src/game/music/meadow.mp3",
   "src/game/music/foley.mp3",
@@ -44,6 +48,7 @@ const previewRuntime = [
   "src/game/camera-control.ts",
   "src/game/camera-cover.ts",
   "src/game/camera-visibility.ts",
+  "src/game/contact.ts",
   "src/game/diagnostics.ts",
   "src/game/game.ts",
   "src/game/graphics.ts",
@@ -54,11 +59,17 @@ const previewRuntime = [
   "src/game/lessons.ts",
   "src/game/levels.ts",
   "src/game/objectives.ts",
+  "src/game/photo-camera.ts",
+  "src/game/presentation.ts",
   "src/game/replay-recording.ts",
+  "src/game/restoration.ts",
+  "src/game/scenery.ts",
   "src/game/sim.ts",
   "src/game/store.ts",
   "src/game/touch-moves.ts",
   "src/game/view-clip.ts",
+  "src/game/view-director.ts",
+  "src/game/viewing.ts",
 ];
 const reviewed = "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803";
 

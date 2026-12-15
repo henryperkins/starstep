@@ -1,6 +1,8 @@
+import { hasRunProgress } from "@/game/course-rules";
 import { bindingLabel, type InputDevice } from "@/game/input";
 import { CHECKPOINT_REACHED } from "@/game/lessons";
 import { LEVELS, STAR_MAX } from "@/game/levels";
+import type { Hud } from "@/game/store";
 
 export function titleAction(h: { ready: boolean; durableFound: readonly string[]; saveWarning: string | null }) {
   if (!h.ready) return { label: "Start", detail: null, disabled: true } as const;
@@ -43,6 +45,24 @@ export function runLossLines(h: {
   else if (h.checkpointRank) lines.push(`Checkpoint ${h.checkpointRank} will reset.`);
   else if (h.coins && h.coins > h.reds) lines.push("Your coin total will reset.");
   return lines;
+}
+
+export function runLossSummary(h: Hud) {
+  const masteryPending = h.courseId === "meadow" && !h.found.includes("meadow-mastery");
+  const unfinished = hasRunProgress({
+    reds: h.reds, redsCrestPending: h.redsRelevant,
+    masteryQualified: h.masteryQualified, masteryCrestPending: masteryPending,
+  });
+  return { unfinished, losses: runLossLines({ ...h, masteryPending }) };
+}
+
+export function graphicsReloadRisk(h: Hud) {
+  if (h.errorKind === "boot") return { warning: null, unsaved: 0, needsConfirmation: false, losses: [] };
+  const unsaved = h.found.filter((id) => !h.durableFound.includes(id)).length;
+  const warning = h.saveWarning ?? (unsaved ? "Progress not saved." : null);
+  // Checkpoints and ordinary coins add detail only when an objective is at risk.
+  const { unfinished, losses } = runLossSummary(h);
+  return { warning, unsaved, needsConfirmation: unfinished || Boolean(warning), losses: unfinished ? losses : [] };
 }
 
 export function crestCard(h: {

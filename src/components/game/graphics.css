@@ -8,6 +8,25 @@
   margin-inline: -4px;
 }
 
+.scene-choice {
+  font-size: 0.95rem;
+  line-height: 1.15;
+}
+
+.scene-check {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 400px) {
+  .scene-choice { padding-inline: 8px; font-size: 0.875rem; }
+}
+
 @media (max-height: 430px) {
   .graphics-panel { margin-top: 6px; }
   .graphics-panel [role="status"] { margin-bottom: 6px; }

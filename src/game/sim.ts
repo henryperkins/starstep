@@ -2,6 +2,7 @@ import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } 
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { FOLLOW, RunCamera, type CameraMode, type CameraRules } from "@/game/camera-control";
 import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { surfaceContact, type Contact, type RuntimeSolid } from "@/game/contact";
 import {
   beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
   hasRunProgress, landLongJumpAttempt, recordWallKick, resolveTickInteraction, spawnIsClear,
@@ -15,7 +16,6 @@ import {
   type Cue,
   type DoorDef,
   type Level,
-  type Solid,
   type StarDef,
 } from "@/game/levels";
 import type { Actions, TickSource, InputDevice } from "@/game/input";
@@ -132,8 +132,6 @@ export type Aabb = {
   maxZ: number;
 };
 
-type RuntimeSolid = Solid & { ox: number; oy: number; oz: number; px: number; py: number; pz: number };
-
 export type LiveCoin = { id: string; x: number; y: number; z: number; red: boolean; got: boolean };
 export type LiveStar = StarDef & { reds: number; got: boolean };
 export type LiveEnemy = {
@@ -151,7 +149,7 @@ export type LiveEnemy = {
   deadT: number;
 };
 
-export type Fx = { kind: "coin" | "star" | "stomp" | "land"; x: number; y: number; z: number };
+export type Fx = Contact | { kind: "coin" | "star" | "stomp"; x: number; y: number; z: number };
 
 function wrap(a: number) {
   return Math.atan2(Math.sin(a), Math.cos(a));
@@ -216,6 +214,7 @@ export class Sim {
   private systemReducedMotion = false;
   near: DoorDef | null = null;
   fx: Fx[] = [];
+  effectEpoch = 0;
   private muted = false;
   private saves: SaveRepository;
   private preferences: PrefsRepository;
@@ -572,6 +571,8 @@ export class Sim {
   }
 
   private placeAt(sp: { x: number; y: number; z: number; yaw: number }) {
+    this.fx.length = 0;
+    this.effectEpoch++;
     const p = this.player;
     p.pos.x = sp.x;
     p.pos.y = sp.y;
@@ -765,6 +766,8 @@ export class Sim {
       }
     }
 
+    const standingOn = p.grounded ? p.support : -1;
+    const atX = p.pos.x, atZ = p.pos.z;
     const viewAtStart = this.camYaw;
     let manual = input.looking || a.camLeft || a.camRight;
     if (first) {
@@ -917,13 +920,22 @@ export class Sim {
     }
 
     const prevG = p.grounded;
+    const vx = p.vel.x, vy = p.vel.y, vz = p.vel.z;
     this.moveAxis("x", p.vel.x * dt);
     this.moveAxis("z", p.vel.z * dt);
     this.settleWall(dt);
+    // A sideways ledge recovery can already have zeroed vertical speed.
+    const incomingY = !prevG && p.grounded ? vy : p.vel.y;
     this.moveY(p.vel.y * dt);
     this.snapGround();
 
+    if (standingOn >= 0 && (!prevG || !p.grounded)) {
+      this.emit(surfaceContact("departure", this.level.id, standingOn, this.solids[standingOn],
+        atX, atZ, p.yaw, { x: vx, y: Math.max(0, vy), z: vz }, dt));
+    }
     if (!prevG && p.grounded) {
+      this.emit(surfaceContact("impact", this.level.id, p.support, this.solids[p.support],
+        p.pos.x, p.pos.z, p.yaw, { x: vx, y: incomingY, z: vz }, dt));
       if (this.longJump) {
         const landing = landLongJumpAttempt(this.longJump, p.action, p.support);
         this.longJump = landing.state;
@@ -972,6 +984,10 @@ export class Sim {
     p.runPhase += Math.hypot(p.vel.x, p.vel.z) * dt * 2.1;
     if (p.grounded && p.action === "run" && Math.floor(p.runPhase / Math.PI) !== priorStep) {
       sfx.step(this.solids[p.support]?.mat);
+      if (prevG && p.support >= 0) {
+        this.emit(surfaceContact("footstep", this.level.id, p.support, this.solids[p.support],
+          p.pos.x, p.pos.z, p.yaw, p.vel, dt));
+      }
     }
     this.bannerT = Math.max(0, this.bannerT - dt);
     this.tipT = Math.max(0, this.tipT - dt);
@@ -1095,7 +1111,6 @@ export class Sim {
         this.buffer = 0;
         p.grounded = false;
         sfx.jump("wall");
-        this.burst("jump");
       }
       return;
     }
@@ -1137,13 +1152,10 @@ export class Sim {
     p.coyote = 0;
     this.buffer = 0;
     sfx.jump(p.action);
-    this.burst("jump");
   }
 
-  private burst(kind: "jump") {
-    void kind;
-    const p = this.player;
-    this.fx.push({ kind: "land", x: p.pos.x, y: p.pos.y - TUNE.halfY, z: p.pos.z });
+  private emit(fx: Fx) {
+    this.fx.push(fx);
     if (this.fx.length > 24) this.fx.shift();
   }
 
@@ -1174,7 +1186,6 @@ export class Sim {
       }
       if (from !== "slide") p.action = "idle";
     }
-    this.fx.push({ kind: "land", x: p.pos.x, y: p.pos.y - TUNE.halfY, z: p.pos.z });
   }
 
   private poundAoe() {
@@ -1398,7 +1409,7 @@ export class Sim {
     e.alive = false;
     e.deadT = 0;
     sfx.stomp();
-    this.fx.push({ kind: "stomp", x: e.x, y: e.y, z: e.z });
+    this.emit({ kind: "stomp", x: e.x, y: e.y, z: e.z });
     if (aoe) this.shake = Math.max(this.shake, 0.12);
   }
 
@@ -1476,7 +1487,7 @@ export class Sim {
           if (this.redsCrestPending && this.reds < this.redNeed) this.announce(`${this.reds} of ${this.redNeed} red coins.`);
         }
         if (p.health < 8) p.health += 1;
-        this.fx.push({ kind: "coin", x: c.x, y: c.y, z: c.z });
+        this.emit({ kind: "coin", x: c.x, y: c.y, z: c.z });
         if (c.red && this.reds >= this.redNeed && !this.redAnnounced) {
           this.redAnnounced = true;
           if (this.redsCrestPending) this.announce(`All ${this.redNeed} red coins collected. ${ALTAR_READY}`);
@@ -1513,7 +1524,7 @@ export class Sim {
         this.announce(`Crest earned: ${s.name}. ${saveState}${warning}`);
         this.shake = 0.2;
         sfx.star();
-        this.fx.push({ kind: "star", x: s.x, y: s.y, z: s.z });
+        this.emit({ kind: "star", x: s.x, y: s.y, z: s.z });
         this.pushHud(true);
         return true;
       }
@@ -1664,6 +1675,10 @@ export class Sim {
         : `Enter ${this.near.label}`
       : null;
     const locked = Boolean(!portal && this.near && this.found.size < this.near.need);
+    // Keep both halves of a gate tablet legible on a narrow approach.
+    const gateDetail = portal || !this.near ? null : locked ? this.near.label
+      : this.near.need === 0 ? "No crests needed"
+      : `Opens at ${this.near.need} ${this.near.need === 1 ? "crest" : "crests"}`;
     const guide = this.level.id === "keep" && this.mode === "play" && !this.pendingConfirm &&
       (!this.near || locked) && !this.found.has("meadow-summit")
       ? meadowBearing(this.player.pos, this.camYaw) : null;
@@ -1695,6 +1710,7 @@ export class Sim {
       lastMeadowRed: this.lastMeadowRed,
       redsRelevant: this.redsCrestPending,
       prompt,
+      gateDetail,
       promptLocked: locked,
       promptDevice: this.promptDevice,
       crest: this.crestName,
@@ -1719,6 +1735,7 @@ export class Sim {
       hud.reds === next.reds &&
       hud.redsRelevant === next.redsRelevant &&
       hud.prompt === next.prompt &&
+      hud.gateDetail === next.gateDetail &&
       hud.promptDevice === next.promptDevice &&
       hud.banner === next.banner &&
       hud.tip === next.tip &&

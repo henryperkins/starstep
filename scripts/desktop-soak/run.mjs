@@ -23,11 +23,12 @@ import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { assertPortFree, candidateMatches, QA_ID_PATH, stopProcessTree } from "../qa-port.mjs";
+import { classifyRenderer } from "../webgl-renderer.mjs";
+import { assertCampaign, assertTurretView, createResourceCheck, groundedView } from "./checks.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..");
 const PORT = 8092; // probe.js only activates on this origin.
-const SOFTWARE_RENDERER = /SwiftShader|llvmpipe|softpipe|Basic Render/i;
 const { values: args } = parseArgs({
   options: {
     candidate: { type: "string" },
@@ -89,13 +90,13 @@ const report = {
     checkout,
     server: `Candidate dev server on 127.0.0.1:${PORT} with a fresh QA identity; Grok extensions and auth off; no database URL.`,
     network: "Loopback without throttling; dev SSR warm from local readiness and initial probe. Browser profile initially cold.",
-    profiling: "Cold navigation and first visit traversal Chrome DevTools traces. Separate light requestAnimationFrame sampling with read-only position checks, no DevTools during the other samples. Per-video-frame intervals, not GPU execution time.",
+    profiling: "Cold navigation and first visit traversal Chrome DevTools traces. Separate light requestAnimationFrame sampling with read-only position checks. Brief in-game diagnostic traces at rest inspect the actual camera and counts outside timed traversal. Per-video-frame intervals, not GPU execution time.",
     traversal: "Repeated motion and jumps around each course's initial area, with actual hub gate approaches/entries and menu returns. Metrics do not represent every obstacle on each route.",
-    resources: "Record all scene counts. Compare geometries/textures only at matching grounded poses, after two complete visits to each course on each renderer. A first appearance from a fresh renderer is recorded separately.",
+    resources: "Interrupt and restore every renderer, look up toward the turret, then restart at the same grounded camera. Keep first-contact and settling peaks separate. Compare two submitted craft/illustrated views per arrival after two complete tours per renderer.",
     transitionTiming: "Gate interact event or hub menu click to first grounded frame. Cold means the first load of that scene after new Game mount, not a fresh HTTP cache.",
-    save: "Original empty-save all-eight replay fixture creates local save before soak. Only regular game controls change storage during the soak, and state is checked after each mount and a full browser reload.",
+    save: "Verified empty-save M2 campaign earns all eleven crests in the isolated profile. Select Free Camera in Settings on every Continue for the world-axis keyboard path. Only regular game controls change storage during the soak. Check progress after recovery, remounts and full reload.",
   },
-  transitions: [], remounts: [], interruptions: {}, audio: {}, failures: [],
+  transitions: [], remounts: [], interruptions: {}, rendererPreparations: [], audio: {}, failures: [],
 };
 const hostAt = () => startTime === undefined ? null : performance.now() - startTime;
 const evidence = (name, value) => writeFileSync(join(out, name), JSON.stringify(value, null, 2) + "\n");
@@ -128,20 +129,33 @@ function waitForGame() {
 }
 function startGame() {
   const state = page("window.__desktopSoak.snapshot()");
-  const label = state.saveWarning ? "Play this session" : state.durableFound.length ? "Continue" : "Start";
+  assert.equal(state.saveWarning, null);
+  if (state.durableFound.length) {
+    command(["click", "[data-pause-action=settings]"]);
+    command(["click", "[data-pause-action=camera-free]"]);
+    assert.equal(page("document.querySelector('[data-pause-action=camera-free]')?.getAttribute('aria-pressed')"), "true");
+    command(["click", "[data-pause-action=back]"]);
+  }
+  const label = state.durableFound.length ? "Continue" : "Start";
   command(["find", "role", "button", "click", "--name", label, "--exact"]);
   return waitForMode("play", "keep", true);
 }
 const screen = (name) => command(["screenshot", join(out, "screenshots", name + ".png")]);
 const sceneKey = (record) => record.state.course + "/" + record.state.mode;
 const maximums = {};
-const baselines = {};
+const transientMaximums = {};
+const resourceCheck = createResourceCheck();
 const observations = {};
 const warmedObservations = {};
 const warmedSamples = [];
 const mountedCourses = new Set(["keep"]);
 let rendererGeneration = 0;
 const resourceGrowth = [];
+report.resources = {
+  warmup: "Two full tours per renderer. Only matching warmed pairs establish session and renderer baselines. Record settling peaks separately.",
+  observations, warmedObservations, warmedSamples, baselines: resourceCheck.baselines,
+  rendererBaselines: resourceCheck.perRenderer, maximums, transientMaximums, resourceGrowth,
+};
 const intervals = {};
 const tracedIntervals = {};
 const distances = {};
@@ -149,40 +163,59 @@ let activeSeconds = 0;
 let visits = 0;
 let traced = false;
 const sampledAmbient = new Set();
-function sampleResources(record, warmed = false) {
-  assert.ok(record.renderer && !SOFTWARE_RENDERER.test(record.renderer),
+function updateMaximums(table, key, counts) {
+  const current = table[key] ??= {};
+  for (const [name, value] of Object.entries(counts)) current[name] = Math.max(current[name] ?? 0, value);
+}
+function sampleResources(record) {
+  assert.equal(classifyRenderer(record.renderer), false,
     "app canvas must use a hardware renderer, got " + record.renderer);
   if (expectRenderer) assert.match(record.renderer, expectRenderer, "unexpected renderer");
   const counts = record.metrics;
   assert.ok(counts?.geometries > 0 && counts?.textures > 0, "resource counters missing");
   const key = sceneKey(record);
   observations[key] = (observations[key] ?? 0) + 1;
-  if (warmed) {
+  updateMaximums(maximums, key, counts);
+  if (record.transientMaximums) updateMaximums(transientMaximums, key, record.transientMaximums);
+}
+function sampleArrival(transition, warmed) {
+  const { ready, repeated } = transition;
+  const key = sceneKey(transition);
+  sampleResources(transition);
+  updateMaximums(transientMaximums, key, transition.metrics);
+  for (const sample of [ready, repeated]) {
+    assert.equal(sample.state.course, transition.state.course);
+    sampleResources(sample);
+  }
+  assert.ok(repeated.at > ready.at, "expected two distinct submitted frames");
+  if (!warmed) {
+    assert.deepEqual(groundedView(ready), groundedView(repeated));
+    return;
+  }
+  const comparison = resourceCheck.compare(ready, repeated, rendererGeneration);
+  for (const [index, record] of [ready, repeated].entries()) {
+    const { view, baseline, generationBaseline, growth } = comparison[index];
+    const counts = record.metrics;
     const byScene = warmedObservations[rendererGeneration] ??= {};
     byScene[key] = (byScene[key] ?? 0) + 1;
     warmedSamples.push({
-      rendererGeneration, scene: key, atMs: hostAt(), counts,
-      spawn: { x: record.state.x, y: record.state.y, z: record.state.z,
-        grounded: record.state.grounded, support: record.state.support },
-      canvas: record.canvas,
+      rendererGeneration, scene: key, atMs: hostAt(), pageMs: record.at, counts, ...view,
     });
-    baselines[key] ??= counts;
-  }
-  const current = maximums[key] ?? {};
-  for (const [name, value] of Object.entries(counts)) current[name] = Math.max(current[name] ?? 0, value);
-  maximums[key] = current;
-  const baseline = baselines[key];
-  if (baseline && warmed) {
-    if (counts.geometries > baseline.geometries || counts.textures > baseline.textures) {
-      resourceGrowth.push({ scene: key, elapsedMs: hostAt(), visits, counts, baseline });
-      log("resource-count-increase", { scene: key, counts, baseline });
+    if (growth) {
+      const increase = { rendererGeneration, scene: key, elapsedMs: hostAt(), visits, counts, baseline, generationBaseline,
+        firstInPair: ready.metrics };
+      resourceGrowth.push(increase);
+      log("resource-count-increase", increase);
     }
   }
 }
 function assertSave(expected = initialStorage) {
   const saved = page("window.__desktopSoak.storage()");
   assert.deepEqual(saved, expected);
-  assert.deepEqual(page("window.__desktopSoak.snapshot().found"), expected.stars.slice().sort());
+  const state = page("window.__desktopSoak.snapshot()");
+  assert.equal(state.saveWarning, null);
+  assert.deepEqual(state.found, expected.stars.slice().sort());
+  assert.deepEqual(state.durableFound, expected.stars.slice().sort());
 }
 function traversal(seconds) {
   const rec = page("window.__desktopSoak.traverse(" + seconds + ")");
@@ -214,20 +247,61 @@ function moveProfiled(course) {
 function enter(course, condition, warmed) {
   const transition = page("window.__desktopSoak.gate(" + JSON.stringify(course) + ")");
   transition.condition = condition;
-  sampleResources(transition, warmed);
   report.transitions.push({ ...transition, sourceState: transition.from, from: "keep", to: course, rendererGeneration });
+  sampleArrival(transition, warmed);
   visits++;
   log("course-entry", { course, condition, visit: visits, ms: transition.elapsedMs });
 }
 function returnToHub(warmed) {
   const source = page("window.__desktopSoak.snapshot().course");
   const transition = page("window.__desktopSoak.returnHub()");
-  sampleResources(transition, warmed);
   report.transitions.push({ from: source, to: "keep", condition: "warm", ...transition, rendererGeneration });
+  sampleArrival(transition, warmed);
   log("hub-return", { ms: transition.elapsedMs });
 }
 function restartCourse() {
   page("window.__desktopSoak.restart()");
+}
+function prepareRenderer() {
+  const hub = () => {
+    const result = page("window.__desktopSoak.settledResources('keep')");
+    sampleResources(result);
+    return result;
+  };
+  restartCourse();
+  const before = hub();
+  const graphics = page("window.__desktopSoak.contextInterruption()");
+  if (rendererGeneration === 0) report.interruptions.graphics = graphics;
+  log("graphics-interruption", { rendererGeneration, ...graphics });
+  assert.ok(graphics.supported && graphics.pausedUntilResume && graphics.movementAfterResume,
+    "every renderer must complete graphics loss, restoration, resume and movement");
+  restartCourse();
+  const restored = hub();
+  // 46 CSS pixels from the grounded lawn. The wider 165-pixel drag also
+  // brings in the pennant and would change the texture comparison.
+  command(["mouse", "move", "640", "310"]);
+  command(["mouse", "down", "left"]);
+  try {
+    command(["mouse", "move", "640", "356"]);
+  } finally {
+    command(["mouse", "up", "left"]);
+  }
+  const look = hub();
+  restartCourse();
+  const recentered = hub();
+  const settings = page("window.__starstepQA.graphics()");
+  report.rendererPreparations.push({ rendererGeneration, graphics, settings, before, restored, look, recentered });
+  assert.equal(settings.effective, "balanced");
+  const home = groundedView(before);
+  assert.deepEqual(groundedView(restored), home);
+  assert.deepEqual(groundedView(look).spawn, home.spawn);
+  assertTurretView(look, report.rendererPreparations[0].look);
+  assert.deepEqual(groundedView(recentered), home);
+  assert.deepEqual(home, groundedView(report.rendererPreparations[0].before));
+  assertSave();
+  log("renderer-prepared", { rendererGeneration, cameraMode: "free", assets: home.assets,
+    spawn: home.spawn, eye: home.camera.eye, turretEye: look.camera.eye,
+    textures: [before, restored, look, recentered].map((r) => r.metrics.textures) });
 }
 function remount() {
   const recovered = page("window.__desktopSoak.remount()");
@@ -239,6 +313,7 @@ function remount() {
   assertSave();
   report.remounts.push({ ...recovered, restoredAfterStart: next });
   log("remount", { number: report.remounts.length });
+  prepareRenderer();
 }
 function audioExercise() {
   const before = page("window.__desktopSoak.audioState()");
@@ -348,15 +423,17 @@ try {
   };
   command(["profiler", "stop", join(out, "cold-start-trace.json")]);
   screen("hardware-hub");
-  const fixture = page("(async () => { const [{ emberRoute }, { runReplay }] = await Promise.all([import('/src/game/ember-route.ts'), import('/src/game/diagnostics.ts')]); const result = runReplay(emberRoute); return { result, expected: emberRoute.expected, persisted: window.__desktopSoak.storage() };})()");
-  assert.deepEqual(fixture.result.found, fixture.expected.found);
-  assert.equal(fixture.result.mode, "play");
-  assert.equal(fixture.result.course, "keep");
-  assert.equal(fixture.result.saveWarning, null);
-  assert.equal(fixture.persisted.stars.length, 8);
-  assert.equal(new Set(fixture.persisted.stars).size, 8);
-  initialStorage = fixture.persisted;
+  const fixture = page(`(async () => {
+    const [{ m2Campaign }, { checkReplay }] = await Promise.all([
+      import('/src/game/m2-routes.ts'), import('/src/game/diagnostics.ts')
+    ]);
+    const check = checkReplay(m2Campaign);
+    return { verified: check.ok, reason: check.reason, result: check.snapshot, expected: m2Campaign.expected,
+      startSave: m2Campaign.startSave, ticks: m2Campaign.tickInputs.length, persisted: window.__desktopSoak.storage() };
+  })()`);
   evidence("pre-soak-replay.json", fixture);
+  assertCampaign(fixture);
+  initialStorage = fixture.persisted;
   command(["reload"]);
   waitForGame();
   assertSave();
@@ -364,6 +441,8 @@ try {
   firstReady = page("window.__desktopSoak.renderState()");
   sampleResources(firstReady);
   assert.ok(firstReady.viewport[0] === 1280 && firstReady.viewport[1] === 800);
+  report.graphics = page("window.__starstepQA.graphics()");
+  assert.equal(report.graphics.effective, "balanced");
   report.renderer = firstReady.renderer;
   report.viewport = firstReady.viewport;
   report.firstGame = firstReady;
@@ -373,19 +452,15 @@ try {
   moveProfiled("keep");
   audioExercise();
   tabExercise();
-  restartCourse();
-
-  report.interruptions.graphics = page("window.__desktopSoak.contextInterruption()");
-  log("graphics-interruption", { ...report.interruptions.graphics });
-  restartCourse();
+  prepareRenderer();
   const order = ["meadow", "clouds", "ember"];
   let rounds = 0;
+  let visitsOnRenderer = 0;
   while (visits < targetVisits || hostAt() < requiredMs) {
     const course = order[rounds % order.length];
     const cold = !mountedCourses.has(course);
     mountedCourses.add(course);
     // Two complete tours (six entries) on each renderer before warmed comparisons.
-    const visitsOnRenderer = rounds < 45 ? rounds % 9 : rounds - 45;
     const warmed = visitsOnRenderer >= 6;
     enter(course, cold ? "first-load-after-mount" : "warm", warmed);
     if (!sampledAmbient.has(course)) {
@@ -395,9 +470,11 @@ try {
     for (let i = 0; i < 3; i++) traversal(7);
     const visited = report.transitions.at(-1);
     returnToHub(warmed);
+    visitsOnRenderer++;
     if (remountRounds.includes(rounds)) {
-      remount();
       rendererGeneration++;
+      visitsOnRenderer = 0;
+      remount();
       mountedCourses.clear();
       mountedCourses.add("keep");
     }
@@ -413,6 +490,7 @@ try {
   assert.ok(hostAt() >= requiredMs);
   assert.ok(visits >= targetVisits);
   assert.equal(report.remounts.length, rehearsal ? 1 : 5);
+  assert.equal(report.rendererPreparations.length, report.remounts.length + 1);
   assertSave();
   report.elapsedMs = hostAt();
   report.soakEndedAt = new Date().toISOString();
@@ -422,15 +500,14 @@ try {
   report.frameTimeProfiledMs = Object.fromEntries(Object.entries(tracedIntervals).map(([course, times]) => [course, percentileStats(times)]));
   report.transitionMs = Object.fromEntries(["first-load-after-mount", "warm"].map((condition) =>
     [condition, percentileStats(report.transitions.filter((t) => t.condition === condition).map((t) => t.elapsedMs))]));
-  report.resources = {
-    warmup: "Complete two tours of all courses on each renderer, including after every remount. Compare later grounded scene counts against the first equivalent warmed scene for the session.",
-    observations, warmedObservations, warmedSamples, baselines, maximums, resourceGrowth,
-  };
   if (rehearsal) {
     assert.ok(Object.values(warmedObservations).some((byScene) => Object.keys(byScene).length === 4));
   } else {
     assert.equal(Object.keys(warmedObservations).length, 6);
-    for (const byScene of Object.values(warmedObservations)) assert.equal(Object.keys(byScene).length, 4);
+    for (const byScene of Object.values(warmedObservations)) {
+      assert.equal(Object.keys(byScene).length, 4);
+      assert.ok(Object.values(byScene).every((n) => n >= 2), "missing repeated warmed sample");
+    }
   }
   report.errorsDuringSoak = page("window.__desktopSoak.errors");
   report.audioAfterSoak = page("window.__desktopSoak.audioState()");

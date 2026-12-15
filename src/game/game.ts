@@ -7,6 +7,7 @@ import { Input, LookDrag } from "@/game/input";
 import { captureTick, contentFingerprint, createRecorder, type ReplayCommand } from "@/game/replay-recording";
 import { createSessionDiagnostics } from "@/game/session-diagnostics";
 import { World, type RenderCounts } from "@/game/render";
+import { directViews } from "@/game/view-director";
 import { launchGraphics, reportGraphics } from "@/game/graphics-store";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
@@ -104,12 +105,17 @@ export class Game {
       recorder?.command(command);
       trace?.tick(this.sim, ticks);
     };
-    const interrupt = (kind: string) => trace?.interrupt(kind, ticks);
+    let resuming = false;
+    const interrupt = (kind: string) => {
+      if (kind === "visible" || kind === "webgl-context-restored") resuming = true;
+      trace?.interrupt(kind, ticks);
+    };
     const loadWorld = (reason: "gate" | "restart" | "hub", from: string, startMs: number) => {
       const to = this.sim.level.id;
       const firstVisitThisMount = !visited.has(to);
       const before = trace ? performance.now() : 0;
       this.world.load(this.sim);
+      if (reason === "gate") views.intro();
       if (qaEnabled) visited.add(to);
       if (trace) trace.transitionLoaded({ reason, from, to, tick: ticks, firstVisitThisMount, startMs, worldLoadMs: performance.now() - before });
     };
@@ -202,8 +208,12 @@ export class Game {
       cancelLook();
       this.input.cancelAll();
     };
+    const views = directViews(this.world, this.sim, () => {
+      cancelContext();
+      resuming = true;
+    }, () => this.contextLost || this.dead || document.visibilityState === "hidden");
     const onDown = (e: PointerEvent) => {
-      if (this.sim.mode !== "play" || this.sim.pendingConfirm || this.contextLost) return;
+      if (this.sim.mode !== "play" || this.sim.pendingConfirm || this.contextLost || views.active()) return;
       if (!this.look.down(e, this.input)) return;
       canvas.setPointerCapture(e.pointerId);
     };
@@ -226,6 +236,7 @@ export class Game {
     const onContextLost = (event: Event) => {
       event.preventDefault();
       this.contextLost = true;
+      views.interrupt();
       cancelContext();
       const was = this.sim.mode;
       this.sim.pause();
@@ -237,7 +248,7 @@ export class Game {
       cancelContext();
       this.contextLost = false;
       interrupt("webgl-context-restored");
-      this.sim.snapCam = true;
+      if (!views.active()) this.sim.snapCam = true;
       useHud.setState({ error: null, errorKind: null });
     };
     canvas.addEventListener("webglcontextlost", onContextLost);
@@ -294,6 +305,7 @@ export class Game {
 
     const onHide = () => {
       if (document.visibilityState !== "hidden") { interrupt("visible"); return; }
+      views.interrupt();
       cancelContext();
       suspendAudioForBackground();
       const was = this.sim.mode;
@@ -312,21 +324,23 @@ export class Game {
         cancelContext();
         this.sim.start();
         recordCommand("start");
+        views.intro();
       },
       resume: () => {
-        if (this.contextLost || this.sim.mode !== "pause") return;
+        if (this.contextLost || views.active() || this.sim.mode !== "pause") return;
         if (!this.sim.pauseAction("resume")) return;
         cancelContext();
         recordCommand("resume");
       },
       pause: () => {
+        if (views.active()) return;
         if (this.sim.mode !== "play" && this.sim.mode !== "crest") return;
         cancelContext();
         this.sim.pause();
         recordCommand("pause");
       },
       restart: () => {
-        if (this.contextLost || this.sim.mode !== "pause") return;
+        if (this.contextLost || views.active() || this.sim.mode !== "pause") return;
         cancelContext();
         const from = this.sim.level.id;
         const startMs = trace ? performance.now() : 0;
@@ -335,7 +349,7 @@ export class Game {
         if (!this.sim.pendingConfirm) loadWorld("restart", from, startMs);
       },
       hub: () => {
-        if (this.contextLost || this.sim.mode !== "pause") return;
+        if (this.contextLost || views.active() || this.sim.mode !== "pause") return;
         cancelContext();
         const from = this.sim.level.id;
         const startMs = trace ? performance.now() : 0;
@@ -394,6 +408,7 @@ export class Game {
 
     const resizeWorld = () => {
       this.world.resize();
+      views.resize();
       reportGraphics(this.world.graphicsInfo());
     };
     const onResize = () => {
@@ -418,10 +433,21 @@ export class Game {
         this.raf = requestAnimationFrame(loop);
         return;
       }
+      if (resuming) {
+        last = now;
+        acc = 0;
+        resuming = false;
+      }
       const raw = Math.max(0, (now - last) / 1000);
       const cpuStart = trace ? performance.now() : 0;
       const frame = Math.min(0.05, raw);
       last = now;
+      if (views.active()) {
+        acc = 0;
+        views.render(frame);
+        this.raf = requestAnimationFrame(loop);
+        return;
+      }
       acc += frame;
       this.input.beginFrame();
       let first = true;
@@ -447,13 +473,22 @@ export class Game {
         this.input.clearEdges();
         acc -= fixed;
         steps++;
+        // A gate can open an introduction inside the first substep. Do
+        // not run extra ticks or consume lesson time before the first view.
+        if (views.active()) {
+          acc = 0;
+          views.render(0);
+          this.raf = requestAnimationFrame(loop);
+          return;
+        }
       }
       let discarded = Math.max(0, raw - frame);
       if (steps === 4) { discarded += acc; acc = 0; }
       frames?.push(raw);
       const renderStart = trace ? performance.now() : 0;
+      // Read the same contacts as the renderer before it drains the queue.
+      placeListener(this.sim.level, this.sim.player.pos, this.world.sceneryTime, this.sim.fx, this.world.poolRadius);
       this.world.sync(this.sim, frame);
-      placeListener(this.sim.level, this.sim.player.pos);
       this.world.render(this.sim);
       if (qaEnabled && this.sim.mode === "play" && playSubmittedAt === null) playSubmittedAt = performance.now();
       if (trace) {
@@ -474,6 +509,7 @@ export class Game {
     this.raf = requestAnimationFrame(loop);
 
     this.disposeExtras = () => {
+      views.dispose();
       unsubscribeAudio();
       disposeAudio();
       motion.removeEventListener("change", syncMotion);

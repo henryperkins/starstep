@@ -11,10 +11,18 @@ import { addSpring } from "./skykeep-spring";
 
 const finishes = ["BasinStone", "BasinMetal", "BasinEnamel"];
 
-async function loadBasin(signal: AbortSignal) {
+// Keep at most one validated opening per World. Retain source data only.
+// Every visit still owns its own Three objects and abort controller.
+type Opening = { bytes: ArrayBuffer; grass: HTMLImageElement; stone: HTMLImageElement };
+const openings = new WeakMap<T.Texture, Opening>();
+
+async function fetchBasin(signal: AbortSignal) {
   const response = await fetch(basinURL, { signal });
   if (!response.ok) throw Error("Basin request " + response.status);
-  const bytes = await response.arrayBuffer();
+  return response.arrayBuffer();
+}
+
+async function loadBasin(bytes: ArrayBuffer, signal: AbortSignal) {
   signal.throwIfAborted();
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene } = await loader.parseAsync(bytes, "");
@@ -127,6 +135,7 @@ export function mountOpening(
   canvas: HTMLCanvasElement,
   registerCover?: (parts: T.Object3D[]) => void,
   onIllustrated?: () => void,
+  onFallback?: () => void,
 ) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -151,14 +160,16 @@ export function mountOpening(
 
   // Parsing itself is not abortable. Take ownership when it completes,
   // even if a painting already rejected or is still waiting to decode.
-  const basin = loadBasin(signal).then((scene) => {
+  const cached = openings.get(ramp);
+  const bytes = cached ? Promise.resolve(cached.bytes) : fetchBasin(signal);
+  const basin = bytes.then((data) => loadBasin(data, signal)).then((scene) => {
     if (signal.aborted) return discard(scene);
     pending = scene;
     return scene;
   });
 
-  void Promise.all([basin, painting(grassURL, signal), painting(stoneURL, signal)])
-    .then(([scene, grass, stone]) => {
+  void Promise.all([basin, cached?.grass ?? painting(grassURL, signal), cached?.stone ?? painting(stoneURL, signal), bytes])
+    .then(([scene, grass, stone, data]) => {
       if (!scene || signal.aborted) return;
       const lawn = surface(root, "terrain-courtyard");
       const wall = surface(root, "terrain-masonry");
@@ -199,18 +210,20 @@ export function mountOpening(
       pending = undefined;
       staged.length = 0;
       canvas.dataset.skykeep = "illustrated";
+      if (!cached) openings.set(ramp, { grass, stone, bytes: data });
       release(replaced);
-      onIllustrated?.();
+      if (!signal.aborted) onIllustrated?.();
     })
     .catch((err: unknown) => {
       if (signal.aborted) return;
       abandon();
       canvas.dataset.skykeep = "fallback";
       console.warn("Using the fallback courtyard", err);
+      onFallback?.();
     });
   return {
-    sync(time: number) {
-      spring?.(time);
+    sync(time: number, glow = 0) {
+      spring?.(time, glow);
     },
     dispose() {
       if (disposed) return;

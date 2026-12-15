@@ -1,7 +1,7 @@
 import { Star } from "lucide-react";
 import { requestCancelConfirm, requestConfirm, requestContinueFromCrest, requestReturnFromCrest } from "@/game/bridge";
 import type { PendingConfirm } from "@/game/course-rules";
-import { crestCard, runLossLines } from "@/game/hud-model";
+import { crestCard, runLossSummary } from "@/game/hud-model";
 import type { Hud } from "@/game/store";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 
@@ -30,7 +30,7 @@ export function ConfirmCard({ hud, pending }: { hud: Hud; pending: PendingConfir
   const restarting = pending.kind === "restart";
   const title = saving ? "Progress not saved" : restarting ? "Restart course?" : "Return to Skykeep?";
   const accept = saving ? "Return with warning" : restarting ? "Restart course" : "Return to Skykeep";
-  const losses = runLossLines({ ...hud, masteryPending: hud.courseId === "meadow" && !hud.found.includes("meadow-mastery") });
+  const { losses } = runLossSummary(hud);
   return (
     <>
       <h2 id="game-menu-heading" className="font-display text-4xl leading-none">{title}</h2>

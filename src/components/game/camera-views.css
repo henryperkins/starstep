@@ -1,0 +1,52 @@
+.scene-intro {
+  pointer-events: auto;
+  background: linear-gradient(transparent 60%, rgb(11 27 48 / 82%));
+  text-shadow: 0 2px 5px rgb(10 22 50 / 70%);
+}
+.scene-intro button {
+  min-width: 5rem;
+  text-shadow: none;
+}
+.photo-view {
+  touch-action: none;
+  user-select: none;
+}
+.photo-view [hidden] { display: none; }
+.photo-view button {
+  min-width: 46px;
+  min-height: 46px;
+  gap: 0.4rem;
+  box-shadow: 0 2px 6px #0d223644;
+}
+.photo-view svg { width: 20px; height: 20px; }
+.photo-help {
+  background: rgb(13 36 53 / 90%);
+  color: var(--color-keep-paper);
+  padding: 0.35rem 0.85rem;
+  border-radius: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+}
+.photo-bar {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  background: rgb(14 39 54 / 76%);
+  border-radius: 1.4rem;
+}
+@media (width < 490px) {
+  .photo-bar span { display: none; }
+}
+@media (max-height: 580px) and (min-width: 510px) {
+  .pause-actions {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0.5rem;
+    gap: 0.35rem;
+  }
+  .pause-actions button {
+    min-height: 44px;
+    padding: 0.3rem;
+    font-size: 0.93rem;
+  }
+  .pause-actions:has(> :last-child:nth-child(odd)) > :first-child { grid-column: 1 / -1; }
+}

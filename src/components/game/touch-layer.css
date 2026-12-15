@@ -275,7 +275,7 @@ td .touch-icon {
 .touch-prompt .touch-face {
   display: flex;
   gap: 8px;
-  padding: 6px 18px 6px 10px;
+  padding: 4px 18px 4px 10px;
   border-radius: inherit;
   border-color: var(--touch-gold);
   background: #103836e0;
