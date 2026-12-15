@@ -68,7 +68,8 @@ async function interruptGraphics(page) {
 
 async function restoreGraphics(page) {
   await page.evaluate(() => window.__m2Loss.restoreContext());
-  await page.getByRole("heading", { name: "Graphics interrupted" }).waitFor({ state: "hidden" });
+  // Recovery may be showing its second, discard-confirmation heading.
+  await page.locator("#recovery-title").waitFor({ state: "hidden" });
   await frames(page);
   assert.equal((await snapshot(page)).mode, "pause", "restoring graphics must not resume play");
 }
@@ -902,7 +903,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
         await cdp.detach();
       }
       const gate = button(page, "Enter");
-      assert.equal(await gate.innerText(), "Enter Meadow Rise");
+      assert.equal(await gate.innerText(), "Enter Meadow Rise\nNo crests needed");
       assert.equal(await guide.count(), 0);
       await image(page, name + "-gate");
       await gate.tap();
@@ -969,6 +970,185 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await waitMode(page, "play");
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   if (mode === "dev") {
+    // Isolate the recovery dialog with the existing dev pose tool. The journey
+    // tests reach these objectives with ordinary inputs in both camera modes.
+    const { LEVELS } = await import("../src/game/levels.ts");
+    const reds = LEVELS.meadow.coins.filter((coin) => coin.red);
+    const place = (page, { x, y, z }, support) => page.evaluate((point) => {
+      window.__controlsTest.pose({ course: "meadow", ...point });
+    }, { pos: { x, y, z }, support });
+    async function collectRed(page, index) {
+      await place(page, reds[index], 7 + index);
+      await page.waitForFunction((n) => window.__controlsTest.snapshot().reds === n, index + 1);
+    }
+    async function sevenReds(page) {
+      await visit(page);
+      await enter(page);
+      await place(page, { x: 0, y: 2.73, z: -9 }, 2);
+      await page.waitForFunction(() => window.__controlsTest.snapshot().checkpointRank === 2);
+      await place(page, { x: 0, y: 4.45, z: -17.2 }, 3);
+      await button(page, "Continue exploring").tap();
+      await waitMode(page, "play");
+      for (let i = 0; i < 7; i++) await collectRed(page, i);
+    }
+
+    for (const [width, height, source] of [[390, 844, "Reload game"], [844, 390, "Keep waiting"]]) {
+      await run(`graphics-repeat-across-restore-${width}x${height}`, async (page) => {
+        await sevenReds(page);
+        await button(page, "Pause").tap();
+        await button(page, "Return to Skykeep").tap();
+        const prompt = dialog(page, "Return to Skykeep?");
+        const accept = await button(prompt, "Return to Skykeep").boundingBox();
+        const before = await snapshot(page);
+        assert.equal(before.reds, 7);
+        assert.ok(before.pendingConfirm?.hasRunProgress);
+        await interruptGraphics(page);
+        if (source === "Keep waiting") await button(page, "Reload game").tap();
+        const previous = await button(page, source).boundingBox();
+        assert.ok(accept && previous);
+        const left = Math.max(previous.x, accept.x), top = Math.max(previous.y, accept.y);
+        const right = Math.min(previous.x + previous.width, accept.x + accept.width);
+        const bottom = Math.min(previous.y + previous.height, accept.y + accept.height);
+        assert.ok(right - left >= 2 && bottom - top >= 2, "fixture needs a real overlap " + JSON.stringify({ previous, accept }));
+        const point = { x: Math.round((left + right) / 2), y: Math.round((top + bottom) / 2) };
+        await page.touchscreen.tap(point.x, point.y);
+        assert.equal(await active(page), source === "Keep waiting" ? "Reload game" : "Keep waiting");
+        // Capture the actual new hit target before React handles it. Repeat
+        // immediately instead of waiting for the usual three settling frames.
+        await page.evaluate(() => {
+          document.querySelector("canvas").addEventListener("webglcontextrestored", () => {
+            const restored = performance.now();
+            document.addEventListener("pointerdown", (event) => {
+              const target = event.target.closest("[data-pause-action]");
+              window.__m2RestoredPress = {
+                action: target?.dataset.pauseAction, rect: target?.getBoundingClientRect().toJSON(),
+                device: event.pointerType, elapsedMs: performance.now() - restored,
+              };
+            }, { once: true, capture: true });
+          }, { once: true });
+          window.__m2Loss.restoreContext();
+        });
+        await page.waitForFunction(() => Boolean(document.querySelector('[data-pause-action="confirm"]')), undefined, { polling: 5 });
+        await page.touchscreen.tap(point.x, point.y);
+        const hit = await page.evaluate(() => window.__m2RestoredPress);
+        assert.equal(hit?.device, "touch");
+        assert.equal(hit.action, "confirm", "repeat must hit the restored destructive button");
+        await frames(page);
+        const after = await snapshot(page);
+        assert.equal(after.pendingConfirm?.token, before.pendingConfirm.token, JSON.stringify({ point, hit, after }));
+        assert.equal(after.reds, 7);
+        assert.deepEqual(after, before);
+        assert.equal(await active(page), "Stay");
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => window.__controlsTest.snapshot().course === "keep");
+        return { source, previous, accept, point, hit, pendingToken: after.pendingConfirm.token, reds: after.reds };
+      }, { viewport: { width, height }, hasTouch: true, isMobile: true });
+    }
+
+    await run("graphics-loss-meadow-run", async (page) => {
+      await installPad(page);
+      await sevenReds(page);
+      const raw = await read(page, SAVE);
+      assert.deepEqual(JSON.parse(raw).stars, ["meadow-summit"]);
+      const started = await page.evaluate(() => performance.timeOrigin);
+      await button(page, "Pause").tap();
+      await button(page, "Return to Skykeep").tap();
+      await dialog(page, "Return to Skykeep?").waitFor();
+      const paused = await snapshot(page);
+      assert.equal(paused.reds, 7);
+      assert.equal(paused.saveWarning, null);
+      assert.equal(paused.pendingConfirm.hasRunProgress, true);
+      await interruptGraphics(page);
+      assert.equal(await button(page, "Retry save").count(), 0);
+      assert.match(await page.getByRole("alert").textContent(), /7 of 8 red coins.*checkpoint 2/);
+      await frames(page);
+      await holdPad(page, [0]);
+      assert.equal(await active(page), "Keep waiting");
+      await holdPad(page, []);
+      await tapPad(page, 14);
+      assert.equal(await active(page), "Discard and reload");
+      await tapPad(page, 1);
+      const reload = await button(page, "Reload game").boundingBox();
+      assert.ok(reload);
+      // Test the original tap's left edge, where a full-width target could
+      // otherwise move Discard under someone's finger on the second tap.
+      const tap = () => page.touchscreen.tap(reload.x + 12, reload.y + reload.height / 2);
+      await tap();
+      assert.equal(await active(page), "Keep waiting");
+      await tap();
+      assert.equal(await active(page), "Reload game");
+      await page.keyboard.down("Enter");
+      await page.keyboard.down("Enter");
+      assert.equal(await active(page), "Keep waiting");
+      await checkTargets(page, "button");
+      await image(page, "graphics-seven-reds");
+      await restoreGraphics(page);
+      await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      assert.equal(await active(page), "Stay");
+      assert.deepEqual(await snapshot(page), paused, "held input cannot resolve the pending choice after restoration");
+      assert.equal(await page.evaluate(() => performance.timeOrigin), started);
+      assert.equal(await read(page, SAVE), raw);
+      await button(page, "Stay").tap();
+      await button(page, "Resume").tap();
+      await waitMode(page, "play");
+      await collectRed(page, 7);
+      await interruptGraphics(page);
+      await button(page, "Reload game").tap();
+      assert.equal(await active(page), "Keep waiting");
+      assert.match(await page.getByRole("alert").textContent(), /8 of 8 red coins/);
+      await button(page, "Discard and reload").tap();
+      await button(page, "Continue").waitFor();
+      assert.notEqual(await page.evaluate(() => performance.timeOrigin), started);
+      assert.equal(await read(page, SAVE), raw);
+      assert.equal((await snapshot(page)).reds, 0);
+    }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    await run("graphics-loss-meadow-retry", async (page) => {
+      await denyStorage(page, { save: true });
+      await sevenReds(page);
+      await button(page, "Pause").tap();
+      await button(page, "Return to Skykeep").tap();
+      await dialog(page, "Progress not saved").waitFor();
+      const before = await snapshot(page);
+      await interruptGraphics(page);
+      const alert = page.getByRole("alert");
+      assert.match(await alert.textContent(), /1 unsaved crest.*7 of 8 red coins/);
+      await checkTargets(page, "button");
+      await image(page, "graphics-mixed-loss");
+      await button(page, "Retry save").tap();
+      assert.match(await alert.textContent(), /Save retry failed.*7 of 8 red coins/);
+      await button(page, "Reload game").tap();
+      assert.equal(await active(page), "Keep waiting");
+      await button(page, "Keep waiting").tap();
+      assert.deepEqual(await snapshot(page), before);
+      assert.equal(await read(page, SAVE), null);
+      await page.evaluate(() => { window.__m2Writes.denySave = false; });
+      await button(page, "Retry save").tap();
+      await button(page, "Retry save").waitFor({ state: "hidden" });
+      assert.deepEqual(JSON.parse(await read(page, SAVE)).stars, ["meadow-summit"]);
+      assert.doesNotMatch(await alert.textContent(), /unsaved crest|Save retry failed/);
+      assert.match(await alert.textContent(), /7 of 8 red coins/);
+      const retried = await snapshot(page);
+      assert.equal(retried.pendingConfirm.hasRunProgress, true);
+      assert.equal(retried.pendingConfirm.hasUnsavedProgress, false);
+      await button(page, "Reload game").tap();
+      assert.equal(await active(page), "Keep waiting");
+      await checkTargets(page, "button");
+      await image(page, "graphics-after-crest-retry");
+      await restoreGraphics(page);
+      await dialog(page, "Return to Skykeep?").waitFor();
+      assert.equal(await active(page), "Stay");
+      assert.deepEqual(await snapshot(page), retried, "restoration must preserve the pending return choice");
+      await button(page, "Stay").tap();
+      await button(page, "Resume").tap();
+      await waitMode(page, "play");
+      const resumed = await snapshot(page);
+      assert.equal(resumed.reds, 7);
+      assert.deepEqual(resumed.durableFound, ["meadow-summit"]);
+    }, { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+
     await run("touch-locked-gate-refusal", async (page) => {
       await visit(page);
       await enter(page);
@@ -982,7 +1162,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       await page.getByText("Need 1 crest", { exact: true }).waitFor();
       await page.locator('[data-meadow-guide="270"]').waitFor();
       const gate = button(page, "Enter");
-      assert.equal(await gate.innerText(), "Need 1 crest", "the requirement is the touch target");
+      assert.equal(await gate.innerText(), "Need 1 crest\nRing Isles", "the requirement and gate name are one touch target");
       const cdp = await page.context().newCDPSession(page);
       try {
         for (const [width, height, bottom] of [[412, 732, 34], [320, 568, 0]]) {
@@ -1005,13 +1185,14 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       await page.setViewportSize({ width: 844, height: 390 });
       await approach(8);
       await page.getByText("Need 3 crests", { exact: true }).waitFor();
+      assert.equal(await gate.innerText(), "Need 3 crests\nEmber Stair");
       await gate.tap({ timeout: 4000 });
       await live.getByText("Ember Stair needs 3 crests", { exact: true }).waitFor({ state: "attached" });
       assert.equal((await snapshot(page)).course, "keep");
 
       await approach(-8);
       await page.locator(".cue-lane").getByText("Enter Meadow Rise", { exact: false }).waitFor();
-      assert.equal(await gate.innerText(), "Enter Meadow Rise");
+      assert.equal(await gate.innerText(), "Enter Meadow Rise\nNo crests needed");
       await gate.tap({ timeout: 4000 });
       await page.waitForFunction(() => window.__controlsTest.snapshot().course === "meadow");
     }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

@@ -42,7 +42,8 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
   let lastGrounded = false, contact = 0, recovery = 0, cheer = 0;
   let lastX = 0, lastY = 0, lastZ = 0;
   let course: string | undefined;
-  return (sim: PipMotionInput, dt: number) => {
+  let quiet = 0;
+  return (sim: PipMotionInput, dt: number, time = sim.time, gust = 0) => {
     if (sim.mode === "pause") return;
     const p = sim.player;
     const moved = Math.hypot(p.pos.x - lastX, p.pos.y - lastY, p.pos.z - lastZ);
@@ -63,12 +64,18 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
     const pose = selectPose(sim, contact, recovery, speed);
     rig.mesh.userData.pose = pose;
     const reduce = sim.prefs.reducedMotion || systemMotion?.matches;
+    const resting = !reduce && !reset && pose === "idle" && speed < 0.05 &&
+      (sim.mode === "title" || (p.grounded && p.stun <= 0 && !p.crouch));
+    quiet = resting ? (quiet + dt) % 7.8 : 0;
+    const glance = smoothstep(quiet, 3.2, 3.65) * (1 - smoothstep(quiet, 4.4, 5));
+    const twitch = smoothstep(quiet, 3.65, 3.75) * (1 - smoothstep(quiet, 3.75, 3.94));
+    const wind = reduce ? 0 : gust;
     const stride = pose === "walk" || pose === "run" ? clamp(speed * 0.13, 0.16, 1) : 0;
     const phase = p.runPhase;
     const step = stride * sin(phase);
     const fall = smoothstep(-p.vel.y, -4, 4);
-    const flutter = reduce ? 0 : sin(sim.time * 7.8 + sin(sim.time * 2.1));
-    const breath = reduce ? 0 : sin(sim.time * Math.PI);
+    const flutter = reduce ? 0 : sin(time * 7.8 + sin(time * 2.1));
+    const breath = reduce ? 0 : sin(time * Math.PI);
     const lift = pose === "land" ? contact / 0.09 : pose === "recover" ? recovery / 0.12 : 0;
     const recoiling = pose === "hurt" || pose === "bonk";
     const diving = pose === "dive" || pose === "slide" || pose === "jump_long";
@@ -81,7 +88,7 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
     rig.spine.rotation.set(lean - recoil * 0.38 + lift * 0.16 + 0.018 * breath, step * 0.12, 0);
     rig.spine.position.y = 0.195 + 0.005 * breath;
     rig.head.rotation.set(diving ? -0.56 : -lean * 0.68 + 0.11 * recoil + 0.08 * lift - salute * 0.2,
-      -step * 0.09 + breath * 0.04, -step * 0.046);
+      -step * 0.09 + breath * 0.04 + 0.24 * glance, -step * 0.046 - 0.052 * glance);
     // The renderer pitches the outer group for slides and dives. A grounded
     // slide brings the boot tips down to the deck without displacing the root.
     // Outsole bevel at (y=-0.575,z=0.202) under the 1.15-radian root pitch.
@@ -176,9 +183,11 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
       limb.upper.rotation.set(arm, 0, s * spread);
       limb.elbow.rotation.x = elbow;
       limb.paw.rotation.z = s * spread * 0.16;
-      limb.ear.rotation.z = s * (0.036 * flutter + 0.16 * lift - 0.32 * recoil);
+      limb.ear.rotation.z = s * (0.036 * flutter + 0.16 * lift - 0.32 * recoil) + (s > 0 ? 0.19 * twitch : 0);
+      limb.scarf.rotation.z = 0.17 * wind;
+      limb.tip.rotation.z = 0.23 * wind;
       limb.scarf.rotation.x = 0.12 * flutter + 0.35 * stride + (airborne ? 0.35 : 0);
-      limb.tip.rotation.x = 0.21 * flutter + 0.18 * stride;
+      limb.tip.rotation.x = 0.21 * flutter + 0.18 * stride + 0.21 * wind;
       // Forward kinematics of the leg and boot. The low front edge of the
       // sole is 0.09 below and 0.168 ahead of the ankle in bind space.
       const ankle = hip + knee;
@@ -190,7 +199,7 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
     rig.pelvis.position.y = -0.18 - (p.grounded ? supportLift : 0);
     for (let i = 0; i < rig.tail.length; i++) {
       const trail = rig.tail[i];
-      const wave = reduce ? 0 : sin(sim.time * 3.8 - 0.62 * i);
+      const wave = reduce ? 0 : sin(time * 3.8 - 0.62 * i);
       trail.rotation.x = wave * 0.045 - stride * 0.065 - (airborne ? 0.09 : 0);
       trail.rotation.y = (step * 0.16 + wave * 0.14) * (1 - i * 0.13);
     }

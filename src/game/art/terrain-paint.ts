@@ -17,13 +17,38 @@ function brush(seed: number) {
 
 // Project the signed Meadow brushwork onto K00. The fork and the worn ring
 // around K03 are flat washes of color. Both bypasses remain open.
-function courtyard() {
-  const g = sheet(1536, 1344);
-  const grass = g.createPattern(revised.meadow(), "repeat")!;
-  grass.setTransform(new DOMMatrix().rotate(19).scale(11.4 / 16));
-  g.fillStyle = grass;
+type Layer = (name: "meadow" | "timber" | "grain" | "limestone") => HTMLCanvasElement;
+
+function courtyard(source?: Layer) {
+  // Show the same fork and bypasses while the painted lawn is decoding.
+  // Only build the full procedural fallback if the illustration fails.
+  const scale = source ? 32 : 8;
+  const g = sheet(48 * scale, 42 * scale);
+  if (source) {
+    const grass = g.createPattern(source("meadow"), "repeat")!;
+    grass.setTransform(new DOMMatrix().rotate(19).scale(11.4 / 16));
+    g.fillStyle = grass;
+  } else {
+    const base = sheet(96);
+    base.fillStyle = "#8dac4b";
+    base.fillRect(0, 0, 96, 96);
+    const stroke = brush(774);
+    for (const ink of ["#577f4938", "#dbdc6345", "#e3d98d38", "#57852d42"]) {
+      base.fillStyle = ink;
+      for (let i = 0; i < 84; i++) {
+        const x = stroke() * 96, y = stroke() * 96;
+        const width = 1 + stroke() * 12, height = 1 + stroke() * 4;
+        base.fillRect(x, y, width, height);
+        if (x + width > 96) base.fillRect(x - 96, y, width, height);
+        if (y + height > 96) base.fillRect(x, y - 96, width, height);
+      }
+    }
+    const wash = g.createPattern(base.canvas, "repeat")!;
+    wash.setTransform(new DOMMatrix().rotate(19).scale(0.48));
+    g.fillStyle = wash;
+  }
   g.fillRect(0, 0, g.canvas.width, g.canvas.height);
-  g.scale(32, 32);
+  g.scale(scale, scale);
   g.translate(24, 19);
   const rng = brush(703);
   const path = new Path2D(
@@ -57,6 +82,7 @@ function courtyard() {
       }
     }
   }
+  if (!source) return g.canvas;
   for (let i = 0; i < 4400; i++) {
     g.fillStyle = i % 2 ? "#e5da762f" : "#3b714030";
     g.beginPath();
@@ -74,9 +100,9 @@ function courtyard() {
   return g.canvas;
 }
 
-function masonry() {
+function masonry(source: Layer) {
   const g = sheet();
-  g.drawImage(revised.limestone(), 0, 0);
+  g.drawImage(source("limestone"), 0, 0);
   const rng = brush(128);
   const washes = ["#efd3aa2e", "#b7998054", "#e8c2823e", "#fffde74d", "#95817736"];
   // Staggered hand-cut courses. Redraw the last block at the left seam.
@@ -139,10 +165,10 @@ function peg(g: Brush, x: number, y: number, size = 1) {
 
 // The side frames and lid meet at cut ends. Everything, including the shadow
 // cast by each brace, is painted inside the face's own 0..1 UV island.
-function crateFace(lid: boolean) {
+function crateFace(lid: boolean, source: Layer) {
   const g = sheet(),
-    plank = revised.timber(),
-    ends = revised.grain(),
+    plank = source("timber"),
+    ends = source("grain"),
     rng = brush(lid ? 604 : 477);
   g.fillStyle = "#583729";
   g.fillRect(0, 0, 512, 512);
@@ -211,8 +237,8 @@ function crateFace(lid: boolean) {
   return g.canvas;
 }
 
-function crateTop() {
-  return crateFace(true);
+function crateTop(source: Layer) {
+  return crateFace(true, source);
 }
 
 function roofTile() {
@@ -257,9 +283,9 @@ function roofTile() {
   return g.canvas;
 }
 
-function pad() {
+function pad(source: Layer) {
   const g = sheet(),
-    plank = revised.timber();
+    plank = source("timber");
   for (let i = 0; i < 6; i++) {
     const y = (i * 512) / 6;
     g.drawImage(plank, 0, ((3 * i + 1) % 4) * 128, 512, 128, 0, y, 512, 512 / 6 + 0.5);
@@ -285,9 +311,9 @@ function pad() {
   return g.canvas;
 }
 
-function padEnd() {
+function padEnd(source: Layer) {
   const g = sheet(512, 128),
-    grain = revised.grain();
+    grain = source("grain");
   g.fillStyle = "#543729";
   g.fillRect(0, 0, 512, 128);
   for (let i = 0; i < 6; i++) {
@@ -305,9 +331,9 @@ function padEnd() {
 
 // Quiet joints on the tread, a continuous ivory arris on the true rim and
 // paired inset corners. These are flat paint, with no raised lip to catch a foot.
-function lookout() {
+function lookout(source: Layer) {
   const g = sheet();
-  g.drawImage(revised.limestone(), 0, 0);
+  g.drawImage(source("limestone"), 0, 0);
   for (let i = 0; i < 4; i++) {
     g.save();
     g.translate(256, 256);
@@ -357,10 +383,10 @@ function lookout() {
   return g.canvas;
 }
 
-function wallContact() {
+function wallContact(source: Layer) {
   const g = sheet(640, 352),
     rng = brush(13014);
-  g.drawImage(revised.limestone(), 0, 0, 640, 352);
+  g.drawImage(source("limestone"), 0, 0, 640, 352);
   g.fillStyle = "#527b8766";
   g.fillRect(0, 0, 640, 352);
   for (let i = 0; i < 6; i++) {
@@ -447,10 +473,11 @@ function sand() {
 }
 
 export const paints = {
-  courtyard,
+  courtyard: () => courtyard(),
+  fullCourtyard: (source: Layer) => courtyard(source),
   masonry,
   sand,
-  crate: () => crateFace(false),
+  crate: (source: Layer) => crateFace(false, source),
   crateTop,
   roofTile,
   lookout,

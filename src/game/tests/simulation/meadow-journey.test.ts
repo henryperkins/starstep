@@ -3,13 +3,14 @@ import { test } from "node:test";
 import { cameraCampaign } from "@/game/camera-campaign";
 import { M2_CREST_MANIFEST } from "@/game/catalog";
 import { projectRestoreSeals } from "@/game/course-rules";
-import { contextCue, crestCard, crestTally, runLossLines, titleAction } from "@/game/hud-model";
+import { contextCue, crestCard, crestTally, graphicsReloadRisk, runLossLines, titleAction } from "@/game/hud-model";
 import { buildJournal } from "@/game/journal";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { SAVE_KEY, Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
 
 const hud = useHud.getState;
+const reloadRisk = () => graphicsReloadRisk({ ...hud(), errorKind: "graphics" });
 const cue = () => contextCue(hud())?.text ?? "";
 const active = (id: string) => buildJournal(hud())[0].rows.find((row) => row.id === id)!;
 
@@ -152,6 +153,8 @@ for (const mode of ["smart", "free"] as const) {
     assert.match(cue(), /qualified.*crest/i);
     assert.match(hud().announcement?.text ?? "", /qualified/i);
     assert.equal(sim.found.size, 0);
+    assert.equal(reloadRisk().needsConfirmation, true);
+    assert.match(reloadRisk().losses.join(" "), /Timber Trail qualification/);
     play([48, "KeyD"], [66]);
     assert.ok(sim.masteryQualified);
     assert.match(cue(), /qualified/i);
@@ -168,6 +171,7 @@ for (const mode of ["smart", "free"] as const) {
     play([50]);
     assert.doesNotMatch(cue(), /qualified|stripe/);
     assert.equal(sim.found.size, 1);
+    assert.equal(reloadRisk().needsConfirmation, false);
   });
 
   test(`${mode}: summit to Meadow Reds, a fall at seven, altar and reload`, (t) => {
@@ -180,6 +184,7 @@ for (const mode of ["smart", "free"] as const) {
     play([59, "KeyS"], [17], [91, "KeyS"], [39, "KeyS", "Space"], [88, "KeyS"], [39, "KeyS", "Space"], [24, "KeyS"], [20]);
     assert.equal(sim.checkpointRank, 2);
     assert.equal(sim.reds, 0);
+    assert.equal(reloadRisk().needsConfirmation, false);
     assert.match(cue(), /altar/i);
     assert.ok(active("meadow-reds").suggested);
     assert.match(active("meadow-reds").hint!, /left of the entrance.*altar/);
@@ -190,6 +195,9 @@ for (const mode of ["smart", "free"] as const) {
     for (const hold of [16, 17, 17]) play([22, "KeyW", "KeyD", "Space"], [hold, "Space"], [26]);
     play([27, "KeyW", "KeyD", "Space"], [24, "Space"], [26]);
     assert.equal(hud().reds, 7);
+    assert.equal(reloadRisk().needsConfirmation, true);
+    assert.equal(reloadRisk().warning, null);
+    assert.match(reloadRisk().losses.join(" "), /7 of 8 red coins.*checkpoint 2/);
     const coins = hud().coins;
     assert.equal(active("meadow-reds").runReds, "7/8 this run");
     assert.match(cue(), /lone.*platform/i);
@@ -201,6 +209,7 @@ for (const mode of ["smart", "free"] as const) {
     assert.equal(hud().health, 6);
     assert.equal(hud().coins, coins);
     assert.equal(hud().reds, 7);
+    assert.equal(reloadRisk().needsConfirmation, true);
     assert.match(cue(), /7\/8/);
     assert.equal(active("meadow-reds").runReds, "7/8 this run");
     assert.match(active("meadow-reds").hint!, /lone.*platform/i);
@@ -218,6 +227,7 @@ for (const mode of ["smart", "free"] as const) {
     }
     play([57, "KeyS", "KeyD"], [91, "KeyS"], [22], [14, "KeyW"], [17], [6, "ShiftLeft", "Space"], [32, "Space"], [33]);
     assert.equal(hud().reds, 8);
+    assert.match(reloadRisk().losses.join(" "), /8 of 8 red coins/);
     assert.match(cue(), /altar.*entrance/i);
     const announced = hud().announcement;
     assert.match(announced?.text ?? "", /8 red coins.*altar.*entrance/i);
@@ -232,6 +242,7 @@ for (const mode of ["smart", "free"] as const) {
     assert.equal(active("meadow-reds").status, "saved");
     assert.equal(active("meadow-reds").hint, null);
     assert.equal(hud().redsRelevant, false);
+    assert.equal(reloadRisk().needsConfirmation, false);
     assert.ok(active("meadow-mastery").suggested);
     assert.equal(sim.continueFromCrest(), true);
     input.cancelAll();
@@ -315,6 +326,7 @@ test("Stay preserves both unfinished objectives, confirmation clears only run pr
     const losses = runLossLines({ ...hud(), masteryPending: true }).join(" ");
     assert.match(losses, /1 of 8 red coins/);
     assert.match(losses, /Timber Trail qualification/);
+    assert.equal(reloadRisk().losses.join(" "), losses);
     assert.ok(sim.cancelConfirm());
     assert.deepEqual(sim.snapshot(), before);
     assert.ok(sim.pauseAction(action));
@@ -345,8 +357,11 @@ for (const retry of [false, true]) {
         play([25], [102, "KeyA", "KeyW"], [154, "KeyD", "KeyW"], [16]);
         if (right) play([right, "KeyD"], [17]);
         assert.equal(cue(), open ? `Enter ${label}` : `Need ${threshold} ${threshold === 1 ? "crest" : "crests"}`);
+        assert.equal(hud().gateDetail, !open ? label : threshold === 0 ? "No crests needed"
+          : threshold === 1 ? "Opens at 1 crest" : "Opens at 3 crests");
         play([1, "KeyG"], [20]);
         assert.equal(sim.level.id, open ? course : "keep");
+        if (open) assert.equal(hud().gateDetail, null);
         sim.pause();
         sim.pauseAction(open ? "hub" : "restart");
         if (sim.pendingConfirm) assert.ok(sim.confirmPending(sim.pendingConfirm.token));

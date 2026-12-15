@@ -77,6 +77,39 @@ test("grounded stride retains deck contact through walking, running, crouch, and
   }
 });
 
+test("a quiet glance and scarf gust keep the boots planted and yield to input and reduced motion", (t) => {
+  const rig = createRig(), animate = animatePip(rig);
+  const { sim, input } = courseFixture("keep");
+  t.after(() => input.dispose());
+  sim.player.grounded = true;
+  const before = sim.replayState();
+  const feet = () => {
+    rig.mesh.updateMatrixWorld(true);
+    return [3913, 4601].map(i => rig.mesh.getVertexPosition(i, new THREE.Vector3()).toArray());
+  };
+  const frame = () => animate(sim, 1 / 60, 0, 1);
+  for (let i = 0; i < 35; i++) frame();
+  const planted = feet();
+  assert.equal(rig.head.rotation.y, 0);
+  for (let i = 35; i < 233; i++) frame();
+  assert.ok(rig.head.rotation.y > 0.2);
+  assert.ok(rig.limbs[0].ear.rotation.z > 0.15);
+  assert.ok(rig.limbs[1].tip.rotation.z > 0.2);
+  assert.deepEqual(feet(), planted);
+  assert.deepEqual(sim.replayState(), before);
+  sim.player.vel.x = 5;
+  frame();
+  assert.equal(rig.mesh.userData.pose, "run");
+  assert.equal(rig.head.rotation.y, 0);
+  sim.player.vel.x = 0;
+  sim.prefs = { ...sim.prefs, reducedMotion: true };
+  for (let i = 0; i < 225; i++) frame();
+  assert.equal(rig.head.rotation.y, 0);
+  assert.equal(rig.limbs[0].ear.rotation.z, 0);
+  assert.equal(rig.limbs[1].tip.rotation.z, 0);
+  assert.deepEqual(feet(), planted);
+});
+
 test("Pip selects all 18 presentation states from gameplay, without writing to the simulation", (t) => {
   const rig = createRig(), animate = animatePip(rig);
   const { sim, input } = courseFixture("keep");

@@ -10,14 +10,16 @@ class Relief {
   positions: number[] = [];
   colors: number[] = [];
   uvs: number[] = [];
+  flex: number[] = [];
 
-  face(tint: number, points: Point[], light?: number[]) {
+  face(tint: number, points: Point[], light?: number[], flex?: number[]) {
     const c = new T.Color(tint);
     for (let i = 1; i < points.length - 1; i++) {
       for (const j of [0, i, i + 1]) {
         const [x, y, z] = points[j];
         const gain = light?.[j] ?? 1;
         this.positions.push(x, y, z);
+        this.flex.push(flex?.[j] ?? 0);
         this.colors.push(c.r * gain, c.g * gain, c.b * gain);
         this.uvs.push((x + z * 0.5) / 1.35, (y - z * 0.2) / 1.35);
       }
@@ -53,6 +55,7 @@ class Relief {
     geo.setAttribute("position", new T.Float32BufferAttribute(this.positions, 3));
     geo.setAttribute("color", new T.Float32BufferAttribute(this.colors, 3));
     geo.setAttribute("uv", new T.Float32BufferAttribute(this.uvs, 2));
+    if (this.flex.some(Boolean)) geo.setAttribute("ivyFlex", new T.Float32BufferAttribute(this.flex, 1));
     geo.computeVertexNormals();
     const mesh = new T.Mesh(geo, material);
     mesh.castShadow = mesh.receiveShadow = true;
@@ -526,6 +529,7 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
       const mid = p(side * 0.24, 0.68, 0.13);
       const rise = side === 1 ? 1 : 0.72;
       const points = [base, top, edge, mid, end];
+      const flex = [0, 0, 0.24, 0.57, 1];
       const light = [0.23, 0.84, 1.02, 0.92, 1.33];
       for (let i = 0; i < 4; i++) {
         const j = side === 1 ? i + 1 : i,
@@ -534,6 +538,7 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
           tint,
           [points[j], points[k], ridge],
           [light[j] * rise, light[k] * rise, rise * 1.2],
+          [flex[j], flex[k], 0.27],
         );
       }
     }

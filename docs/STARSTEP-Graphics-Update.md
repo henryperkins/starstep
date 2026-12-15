@@ -1,12 +1,22 @@
 # STARSTEP · Graphics update
 
-**Updated December 15, 2026 · Phase 1 implemented, device and visual checks open · Phases 2–6 planned**
+**December 15, 2026 · Local graphics candidate after PR #7 · Device qualification and visual decisions open**
 
 Open **Settings → Graphics** to choose Performance, Balanced or High. Reopen the game to apply the choice. With no saved preference, the regular game requests Balanced and the standalone graphics build requests High. **Active** shows what the device is running.
 
-[Phase 1 verification](verification/graphics-phase1.md) · [Graphics choices](#graphics-choices) · [Next phase](#phase-2-sky-distance-and-light)
+[Phase 1 verification](verification/graphics-phase1.md) · [Candidate checks](verification/graphics-followup.md) · [Graphics choices](#graphics-choices) · [Sky comparison](#phase-2-sky-distance-and-light)
 
-**Goal.** Keep the next safe landing easy to see and give players a reason to look around when they return to Skykeep. In later phases, wind will travel through Meadow before it catches Pip’s scarf, the spring will ripple underfoot and each saved crest will leave a visible mark in the courtyard.
+## Try this candidate
+
+**Compare one effect.** Use **Settings → Graphics → Scenery** on the title screen or from Pause. Enable **Skykeep hills**, then return to the same view. Switch it off and on at the fork, on the roof and in motion. The normal sky remains procedural. **Reset scenery** clears the session choices. Reloading clears them too. Your device preset and saved crests stay separate.
+
+**Restore the courtyard.** Confirm a crest in Skykeep or return after saving one in a course. Look beside the west path. An outlined seal marks a pending save. Flowers, water glow, inlays, banners and the collection frame follow confirmed progress on every preset. Turn on **Wildlife** to see animals return as the gardens fill.
+
+**Try the camera.** Enable **Course introductions** before starting or entering a course. Skip with the on-screen action, Enter, Space or a controller. For a photo, pause and choose **Photo mode**. Drag, use the arrow keys or move the right stick. Pan, zoom or reset, then choose **Save photo** for a PNG without the controls. **Exit photo mode** always returns to Pause. Resume deliberately.
+
+The effects are prototypes for comparison. Keep existing geometry, camera behavior and signed art references fixed. Use the checklists below for physical playtests and for any decision to change the default.
+
+**Goal.** Keep the next safe landing easy to see and give players a reason to look around when they return to Skykeep. Look for the same gust in Meadow and Pip’s scarf, ripples where boots touch the spring and a visible change when a crest is saved.
 
 Keep the [painted miniature style](preproduction/Stage7-Art-Direction.md). Give Pip, the next landing and hazards the strongest contrast. Let paths and rewards draw the eye next. Keep atmospheric detail in the background.
 
@@ -25,7 +35,7 @@ Keep the [painted miniature style](preproduction/Stage7-Art-Direction.md). Give 
 
 ### Production sequence
 
-The six phases describe scope. Build the smallest playable restoration early enough to judge it before expanding the scenery.
+The six phases describe scope. The sequence below also guides review. Recheck the procedural control before enabling another treatment. The local comparison covers one discrete desktop GPU. Lower-end integrated graphics, iPhone Safari and Android Chrome still need measurements.
 
 1. Keep the [Phase 1 recovery, preset and gate fixes](verification/graphics-phase1.md#december-15-review-follow-up) together. Repeat the regression tests on the merge candidate.
 2. Establish visual, frame-time, GPU and memory baselines on the target devices. Include both Timber Trail jumps.
@@ -42,10 +52,10 @@ Review in motion with the normal controls, camera and HUD. The original estimate
 
 | Area | Implemented in Phase 1 |
 | --- | --- |
-| Resolution and shadows | Rendering scales to the screen and device limits. High stabilizes the sun shadows. The separate landing marker can still be hidden by a platform. |
+| Resolution and shadows | Rendering scales to the screen and device limits. High stabilizes the sun shadows. The marker stays on its support. Timber Trail now fades the nearer wood over the lower grass marker and indicates which way to look if the far lip leaves the view. |
 | Lighting and materials | High adds warmer sunlight, cooler fill, more shading steps and stronger surface detail at shallow viewing angles. |
 | Graphics settings | Keyboard, controller and touch users can select a preset, see the active choice and check what will change on the next launch. |
-| Recovery | A failed High launch offers Balanced for the session. A runtime graphics interruption pauses play and keeps the save warning visible. Retry save without a working 3D view, wait for recovery, or confirm before discarding unsaved progress. |
+| Recovery | A failed High launch offers Balanced for the session. A runtime graphics interruption pauses play and keeps the save warning visible. Retry the save without a working 3D view or wait for recovery. Reload requires confirmation for pending saves, unbanked Meadow reds or qualified Timber Trail mastery. A successful retry can still leave unfinished objectives at risk. |
 
 **Still to verify.** Measure sustained performance on lower-end integrated graphics, physical iPhones running Safari and Android phones running Chrome. Check phones in both orientations. The optional Blender study below is separate from the implemented shading work.
 
@@ -84,7 +94,7 @@ The [earlier review](verification/skykeep-visual-review.md#sky-recommendation) f
 
 **Before adding cost.** On lower-end integrated graphics, iPhone Safari and Android Chrome, record the device, browser, renderer, requested and effective preset, actual buffer, frame times, GPU timings where available, texture and render-target memory, and resource counts. Compare cold and warm routes with a 30-minute session, 20 transitions and five remounts. Check thermal slowdown, stalls and whether memory levels off. Label estimates and missing counters. The short 16.8 ms sample above cannot establish sustained capacity for extra passes. Use the [M2 performance targets](#how-to-integrate-and-verify).
 
-**Later experiments.** Test each effect alone against the retained baseline before considering combinations. Priority below applies within that backlog.
+**Optional comparisons.** Test each effect alone against the retained baseline before considering combinations. The hills use one local, untextured mesh. Cloud shadows tint selected ground, course colors affect sky and fog, and the halo uses a soft painted shape. Sunbeams require High. Hold any proposed change to default lights, material grading or post-processing for separate review.
 
 | Priority | Effect | Treatment and check |
 | --- | --- | --- |
@@ -96,9 +106,9 @@ The [earlier review](verification/skykeep-visual-review.md#sky-recommendation) f
 
 ## Phase 3. Wind, plants and wildlife
 
-**Timing first.** The [renderer](../src/game/render.ts) advances particles on visible paused frames and draws from the same random stream for particles and camera shake. Introduce one course presentation clock for wind, particles, water and scenery. Advance it during active play, freeze it on pause, reward and confirmation screens, hidden tabs and graphics interruption, and resume without a catch-up burst. Give the title its own clock. Keep simulation time and the gameplay camera independent. Reset course effects on exit, bound pools by preset and reject late loads after disposal.
+**Timing first.** The [renderer](../src/game/render.ts) now uses a [presentation clock](../src/game/presentation.ts) for wind, particles, water and scenery. The old renderer advanced visible particles on pause. The camera and decorative particles now have separate random generators, independent of the numbers Three.js consumes to allocate objects. Advance it during active play, freeze it on pause, reward and confirmation screens, hidden tabs and graphics interruption, and resume without a catch-up burst. Give the title its own clock. Keep simulation time and the gameplay camera independent. Reset course effects on exit, bound pools by preset and reject late loads after disposal.
 
-Give decorative effects and camera shake independent random streams. In a seeded replay, vary particle density from zero to the preset limit and compare the camera transform and simulation every tick. Hold pause across multiple renders, background and restore, then verify unchanged particle positions and lifetimes before deliberate resume.
+In a seeded replay, vary particle density from zero to the preset limit and compare the camera transform and simulation every tick. Hold pause across multiple renders, background and restore, then verify unchanged particle positions and lifetimes before deliberate resume.
 
 **One breeze across the scene.** Send slow waves through the grass. Vary their timing across the field so a gust reaches nearby [wildflowers](../src/game/art/wildflowers.ts), tree canopies and climbing vines in sequence. Let it catch [Pip's scarf](../src/game/art/pip-motion.ts) as it passes. Anchor stems, trunks and ivy roots. Keep the existing run, jump and landing poses readable.
 
@@ -110,7 +120,7 @@ Review a quiet interval, a passing gust and a sprint through the same patch. The
 
 ## Phase 4. Water and reactive terrain
 
-**Contact events first.** [Simulation](../src/game/sim.ts) currently emits `land` at both takeoff and touchdown and clears vertical velocity during collision resolution. Add separate footstep, departure and impact events. Include world contact position, support ID, surface and velocity relative to the support. Capture incoming vertical speed before resolution for impacts. Verify a held stance emits no steps, a jump emits one departure and one impact, and walking off a moving support, a hard landing and an interrupted jump produce no duplicate splash or stale event. Preserve physics, replay outcomes and the existing independent support marker.
+**Contact events first.** [Simulation](../src/game/sim.ts) now reports separate [footstep, departure and impact events](../src/game/contact.ts). Each includes world contact position, support ID, surface, world velocity and velocity relative to the support. Impact records preserve incoming vertical speed before collision resolution. Verify a held stance emits no steps, a jump emits one departure and one impact, and walking off a moving support, a hard landing and an interrupted jump produce no duplicate splash or stale event. Preserve physics, replay outcomes and the existing independent support marker.
 
 **Wet area.** K03 has a square walkable top. The [illustrated water](../src/game/art/skykeep-spring.ts) is a disc of radius 1.2 centered at X 0, Z 10. Require the matching support and a contact inside visible water. Test the center, both sides of the rim, all four dry corners and the fallback artwork. Dry stone must stay dry. Clip ripples to the water and keep the support and collision unchanged.
 
@@ -128,6 +138,8 @@ Use the surface under Pip and the strength of the contact to choose each respons
 | Lava | Raise embers and distort the air immediately above the hot surface. | Heat distortion leaves Pip, safe treads, wall markings and the HUD crisp. Lava remains a hazard. |
 
 ## Phase 5. Skykeep restoration
+
+The [restoration model](../src/game/restoration.ts) selects the eleven M2 crests. All eleven light the collection frame. The finale crown and constellations have a separate manifest condition for future campaign work. M2 has no finale and saving its last crest cannot trigger an M3 victory. Keep the finale sequence and its skip check open for the playable M3 campaign.
 
 **Make the courtyard respond to a confirmed crest.** Start with one small change near the west path, readable against the existing [seals and beacon](../src/game/art/skykeep.ts) across the courtyard. A crest can be earned right here. The [three local crests](../src/game/levels.ts) are The Courtyard Trail, Lookout Lesson and Over the Gate. Show the change in place as soon as the save succeeds. For a crest earned elsewhere, show it on the next visit. Keep the player in control.
 
@@ -172,7 +184,7 @@ Derive persistent scenery from the set of confirmed IDs (`durableFound`) in the 
 
 ## How effects scale
 
-These are the planned settings for Phases 2–6. The [Phase 1 preset table](#graphics-choices) describes what is playable today.
+These are the intended treatments for Phases 2–6. The [Phase 1 preset table](#graphics-choices) describes the fixed renderer settings. In the local candidate the fifteen [scenery switches](../src/game/scenery.ts) start off. Switching presets never enables the experimental sky. Performance holds the cloud pattern still. High adds optional ivy motion with wind, sunbeams and localized lava shimmer. Every preset uses a painted glow and a stylized reflection inside the spring. No selective post-processing pass is enabled.
 
 | Choice | Atmosphere and motion | Water, light and feedback |
 | --- | --- | --- |
@@ -195,7 +207,7 @@ Play the current build at normal speed. Judge each route from the player’s cam
 | [Timber Trail miss](preproduction/stage7/meadow-routes.md#2-timber-trail) | Use the same first 585 inputs, then tap a normal jump. The original zero-pixel interval was 596–612 (17 ticks, about 283 ms). Check when the marker returns, whether the boots and grass stay in view through 609–614 and safe MP00 contact at 614. |
 | Lookout, Ring Isles and Ember Stair | Check high steps, moving platforms, water, lava and wall kicks. Shadows stay stable, hazards read clearly and previous course lighting does not persist. Use existing Ring and Ember artwork for M2 regression checks. Review the new effects again during their M3 production phases. |
 
-**[December 15 recheck](verification/graphics-phase1.md#timber-trail-marker-visibility).** Across all three presets and layouts, the historical inputs and current Free Camera run still lost the marker on ticks 591–600 of the successful jump. On the miss, the marker returned at 607, six ticks earlier than in the original study. Smart Follow retained some pixels on both jumps. Check whether a player can actually see and use those cues in motion on a phone.
+**[Merged Phase 1 recheck](verification/graphics-phase1.md#timber-trail-marker-visibility).** Across all three presets and layouts, the historical inputs and current Free Camera run still lost the marker on ticks 591–600 of the successful jump. On the miss, the marker returned at 607, six ticks earlier than in the original study. Smart Follow retained some pixels on both jumps. Those intervals belong to the earlier build. The [candidate check](verification/graphics-followup.md) covers the new marker treatment. Check whether a player can actually see and use the cues in motion on a phone.
 
 Repeat both branches for each proposed visual change on desktop, portrait and landscape. Compare the disc-on and disc-off drawing buffers outside actual HUD rectangles at every tick from 585 through contact, verify the restored pixels, and review motion through the stop. Record the preset, camera mode, input, support and visible intervals. Keep the signed replay, current-camera checks and physical-phone observations distinct. A projected anchor alone cannot prove visibility.
 

@@ -6,10 +6,14 @@ import type { DoorDef, Prop } from "@/game/levels";
 import type { Sim } from "@/game/sim";
 import { inlay, limestone, paint, pool, tablet } from "./skykeep-paint";
 import { addGateGarden, towerTiles } from "./skykeep-garden";
+import { finishFallback } from "./terrain";
 import { wallBadge } from "./terrain-paint";
 import { mountOpening } from "./skykeep-opening";
 import { addDirection, directionEnamel } from "./skykeep-paving";
 import { filterSurface } from "./surface-shading";
+import { restoredCourt } from "@/game/restoration";
+import { courtyardBlooms } from "./courtyard-blooms";
+import { courtTrim } from "./court-trim";
 
 type Arch = Extract<Prop, { k: "arch" }>;
 type Finishes = Map<string, THREE.Material>;
@@ -217,8 +221,16 @@ function addRestoration(root: THREE.Group, sim: Sim, finish: MaterialFactory) {
   beacon.add(star, inset);
   facade.add(beacon);
   root.add(facade);
+  // The eleven two-part seals and beacon remain a fixed assembly.
+  // Session-owned ornament batches are released with the level.
+  const ornaments = new THREE.Group();
+  ornaments.name = "courtyard-ornaments";
+  root.add(ornaments);
 
   let previous = -1;
+  let court = restoredCourt(sim.durableFound);
+  let flowers: ReturnType<typeof courtyardBlooms> | undefined;
+  let regalia: ReturnType<typeof courtTrim> | undefined;
   const refresh = (state: Sim) => {
     // The IDs matter, not just how many were collected. Avoid allocations on
     // unchanged frames, including when a full save is swapped for another.
@@ -228,6 +240,7 @@ function addRestoration(root: THREE.Group, sim: Sim, finish: MaterialFactory) {
     }
     if (key === previous) return;
     previous = key;
+    court = restoredCourt(state.durableFound);
     const progress = projectRestoreSeals(M2_CREST_MANIFEST, state.found, state.durableFound);
     progress.seals.forEach(({ state }, i) => {
       seals[i].face.material = state === "lit" ? gold : stone;
@@ -237,7 +250,22 @@ function addRestoration(root: THREE.Group, sim: Sim, finish: MaterialFactory) {
     inset.material =
       progress.beacon === "lit" ? light : progress.beacon === "pending" ? ash : shade;
   };
-  return { facade, refresh };
+  function present(time: number, still: boolean) {
+    if (!flowers && court.count > 0) {
+      flowers = courtyardBlooms(root);
+      // A saved game already has its flowers on entry. A new confirmation
+      // grows from the previous state, including when several saves retry.
+      if (!initial.count) flowers(initial, time, true);
+    }
+    flowers?.(court, time, still);
+    if (!regalia && court.count > 1) {
+      regalia = courtTrim(root, ornaments);
+      regalia(initial, time, true);
+    }
+    regalia?.(court, time, still);
+  }
+  const initial = court;
+  return { facade, ornaments, refresh, present, restored: () => court };
 }
 
 function addPracticeMarker(
@@ -630,22 +658,30 @@ export function addSkykeep(
     root.add(arches);
   }
   const wallIvy = addGateGarden(root, ramp);
-  const opening = mountOpening(root, ramp, canvas, registerCover, onIllustrated);
-  const { facade, refresh } = addRestoration(root, sim, finish);
+  const opening = mountOpening(root, ramp, canvas, registerCover, onIllustrated, () => finishFallback(root, ramp));
+  const { facade, ornaments, refresh, present, restored } = addRestoration(root, sim, finish);
   // Directly behind an arch the signed boom looks down along K01, inside
   // its shallow relief. Cull only the front dressing when behind its lip.
   const faceCamera = (eyeZ: number) => {
-    facade.visible = wallIvy.visible = eyeZ > RESTORE_FACADE.beacon[2] + 0.19;
+    facade.visible = ornaments.visible = wallIvy.visible = eyeZ > RESTORE_FACADE.beacon[2] + 0.19;
   };
-  const sync = (state: Sim, _dt: number) => {
+  const sync = (state: Sim, elapsed: number) => {
     refresh(state);
     roofPost?.(state);
     for (const update of tablets) update(state.found.size);
-    const time = state.prefs.reducedMotion || systemMotion?.matches ? 0 : state.time;
-    opening.sync(time);
-    if (water) water.rotation.y = 0.065 * Math.sin(time * 0.65);
+    const still = state.prefs.reducedMotion || !!systemMotion?.matches;
+    const time = still ? 0 : elapsed;
+    present(time, still);
+    const { glow } = restored();
+    opening.sync(time, glow);
+    if (water) {
+      water.rotation.y = 0.065 * Math.sin(time * 0.65);
+      if (water.material instanceof THREE.MeshToonMaterial) {
+        water.material.emissive.setRGB(0.018 * glow, 0.16 * glow, 0.14 * glow);
+      }
+    }
     if (flag) flag.rotation.y = 0.4 * Math.sin(time * 2);
   };
   sync(sim, 0);
-  return { sync, faceCamera, dispose: opening.dispose };
+  return { sync, faceCamera, restored, dispose: opening.dispose };
 }

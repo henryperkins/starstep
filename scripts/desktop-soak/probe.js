@@ -1,5 +1,5 @@
 // Page-side helper for scripts/desktop-soak/run.mjs, injected with agent-browser --init-script.
-// Inactive outside the soak origin (127.0.0.1:8092). Used unchanged for the December 10 soak on 8cca79b.
+// Inactive outside the soak origin (127.0.0.1:8092).
 (() => {
   if (location.hostname !== "127.0.0.1" || location.port !== "8092") return;
   const frames = (callback) => new Promise((resolve, reject) => {
@@ -76,13 +76,63 @@
       starts: audio.starts, stateChanges: audio.states.slice(),
     };
   }
+  const assets = (canvas) => ({ pipModel: canvas?.dataset.pipModel ?? null, skykeep: canvas?.dataset.skykeep ?? null });
   function renderState() {
     const canvas = document.querySelector("canvas");
     const gl = canvas?.getContext("webgl2");
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    return { state: snapshot(), metrics: window.__starstepRender?.(), timeOrigin: performance.timeOrigin,
+    return { state: snapshot(), assets: assets(canvas), metrics: window.__starstepRender?.(), timeOrigin: performance.timeOrigin,
       renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
       viewport: [innerWidth, innerHeight, devicePixelRatio], canvas: canvas && [canvas.width, canvas.height] };
+  }
+  // Keep transition timing at first ground contact. Inspect the camera and
+  // resource counts only after the actual art has been submitted. No trace or
+  // resource polling runs during the timed traversal windows.
+  async function settledResources(course) {
+    const canvas = document.querySelector("canvas");
+    const transientMaximums = {};
+    let readyFrames = 0;
+    let groundedAt;
+    await frames((_now, elapsed) => {
+      const state = snapshot();
+      const art = assets(canvas);
+      if (state?.course !== course || state.mode !== "play" || !state.grounded ||
+        !canvas.isConnected || art.skykeep === "fallback" || elapsed > 15000) {
+        throw Error("Scene failed to settle: " + JSON.stringify({ course, state, art }));
+      }
+      for (const [name, value] of Object.entries(window.__starstepRender())) {
+        transientMaximums[name] = Math.max(value, transientMaximums[name] ?? 0);
+      }
+      // Spawn impact still shakes the camera on grounded frames. Even
+      // the strongest impulse (0.2) drops below 0.01 in 0.50 simulated
+      // seconds. Observe all resources in the meantime. Keep the original
+      // transition time and require exact equality of the sampled views.
+      groundedAt ??= state.tick;
+      if (art.pipModel === "craft" && art.skykeep === (course === "keep" ? "illustrated" : null)) {
+        if (++readyFrames >= 3 && state.tick - groundedAt >= 0.52) return true;
+      } else readyFrames = 0;
+    });
+    const qa = window.__starstepQA;
+    qa.startTrace();
+    let trace;
+    try {
+      await frames(() => true);
+    } finally {
+      trace = qa.stopTrace();
+    }
+    const sample = trace.resources[0];
+    if (trace.truncated || !sample?.camera || sample.course !== course || sample.mode !== "play") {
+      throw Error("No matching camera and renderer counters for " + course);
+    }
+    const { eye, look, fov, aspect } = sample.camera;
+    return { ...renderState(), metrics: sample.counts, camera: { eye, look, fov, aspect },
+      at: performance.now(), groundedAt, transientMaximums };
+  }
+  async function measureArrival(transition) {
+    const course = transition.state.course;
+    const ready = await settledResources(course);
+    const repeated = await settledResources(course);
+    return { ...transition, ready, repeated };
   }
   let titleTiming;
   let startClick;
@@ -146,7 +196,7 @@
       keys("KeyG");
       const arrive = await settled("play", course, true);
       performance.mark("soak-course-" + course);
-      return { requestedAt, prompt, from, beforeInteract, elapsedMs: arrive.at - requestedAt, ...renderState() };
+      return measureArrival({ requestedAt, prompt, from, beforeInteract, elapsedMs: arrive.at - requestedAt, ...renderState() });
     } finally {
       keys();
     }
@@ -226,7 +276,7 @@
     if (!returnButton) throw Error("Missing Return to hub");
     returnButton.click();
     const arrive = await settled("play", "keep", true);
-    return { requestedAt: before, elapsedMs: arrive.at - before, ...renderState() };
+    return measureArrival({ requestedAt: before, elapsedMs: arrive.at - before, ...renderState() });
   }
   async function remount() {
     const router = window.__TSR_ROUTER__;
@@ -284,7 +334,7 @@
     await settled("play", snapshot().course, true);
   }
   window.__desktopSoak = {
-    snapshot, storage, audioState, interruptions, errors, renderState, cold, settled, gate, traverse,
+    snapshot, storage, audioState, interruptions, errors, renderState, cold, settled, settledResources, gate, traverse,
     returnHub, remount, contextInterruption, restart, click, keys, wait,
   };
 })();

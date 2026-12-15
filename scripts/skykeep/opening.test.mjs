@@ -27,9 +27,8 @@ const { CameraCover } = await import("../../src/game/camera-cover.ts");
 const { World } = await import("../../src/game/render.ts");
 hooks.deregister();
 
-function courtyard(t, fault) {
+function courtyard(t, fault, ramp = new T.Texture()) {
   const root = new T.Group();
-  const ramp = new T.Texture();
   const canvas = { dataset: {} };
   const surface = (name) => {
     const material = new T.MeshToonMaterial({ map: new T.Texture(), gradientMap: ramp });
@@ -117,10 +116,12 @@ function courtyard(t, fault) {
       },
     }),
   };
+  let decodes = 0;
   globalThis.Image = class {
     naturalWidth = 1024;
     naturalHeight = 1024;
     async decode() {
+      decodes++;
       if (!this.src.endsWith("stonework.webp")) return;
       if (fault === "early decode") throw Error("Image failed during download");
       if (fault === "late image") await resume.promise;
@@ -136,7 +137,7 @@ function courtyard(t, fault) {
     delete globalThis.Path2D;
   });
   let download;
-  t.mock.method(globalThis, "fetch", async (url, { signal }) => {
+  const fetchSpy = t.mock.method(globalThis, "fetch", async (url, { signal }) => {
     download = signal;
     if (fault === "network") return new Response(null, { status: 503 });
     const response = new Response(readFileSync(new URL(url)));
@@ -232,6 +233,7 @@ function courtyard(t, fault) {
     teardown,
     parsed,
     resume,
+    requests: () => [fetchSpy.mock.callCount(), decodes],
     original,
     count,
     warnings,
@@ -355,4 +357,22 @@ test("an illustrated wall keeps its existing camera-cover material and render or
   c.cover.restore();
   assert.ok(c.wall.material === source);
   c.teardown();
+});
+
+test("a return reuses only confirmed source data, with new GPU owners each visit", async (t) => {
+  const ramp = new T.Texture();
+  let lastMap;
+  const visit = (name, fault, owner, expected, state = "illustrated") => t.test(name, async (sub) => {
+    const c = courtyard(sub, fault, owner);
+    await sub.waitFor(() => assert.equal(c.state(), state));
+    assert.deepEqual(c.requests(), expected);
+    assert.notEqual(c.lawn.material.map, lastMap);
+    if (name === "same world") assert.equal(c.lawn.material.map.image, lastMap.image);
+    lastMap = c.lawn.material.map;
+    c.teardown();
+  });
+  await visit("failed install", "paving", ramp, [1, 2], "fallback");
+  await visit("retry", "", ramp, [1, 2]);
+  await visit("same world", "", ramp, [0, 0]);
+  await visit("new renderer", "", new T.Texture(), [1, 2]);
 });

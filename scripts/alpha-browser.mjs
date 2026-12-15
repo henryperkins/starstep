@@ -19,6 +19,8 @@ const mode = process.argv.includes("--production") ? "production" : "dev";
 const m2Camera = process.argv.includes("--m2-camera");
 const m2Ui = process.argv.includes("--m2-ui");
 const m1Only = process.argv.includes("--m1-only");
+const accelerated = process.argv.includes("--accelerated");
+if (accelerated) assert.ok(m1Only && !m2Camera && !m2Ui, "Use --accelerated with --m1-only");
 const dir = process.env.STARSTEP_QA_DIR || (m2Camera
   ? `artifacts/game-qa/m2-camera-${execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim()}`
   : m2Ui ? `artifacts/game-qa/m2-ui-${mode}` : "artifacts/game-qa");
@@ -65,7 +67,12 @@ try {
     sha: process.env.STARSTEP_QA_SHA || null,
     identity: QA_ID_PATH,
   }));
-  browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  // Keep the standard software run reproducible. This separate optional
+  // pass uses the Skykeep review flags and verifies the reported renderer.
+  browser = await chromium.launch(accelerated ? {
+    channel: "chromium",
+    args: ["--enable-gpu", ...(process.platform === "win32" ? ["--use-gl=angle", "--use-angle=d3d11"] : [])],
+  } : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const viewports = [
     { name: "desktop", width: 1280, height: 800, touch: false },
     { name: "portrait", width: 390, height: 844, touch: true },
@@ -73,7 +80,8 @@ try {
   ];
   if (m1Only) {
     assert.equal(mode, "dev", "M1 lifecycle fixture requires the dev server");
-    await runM1BrowserChecks({ browser, origin, dir });
+    const report = await runM1BrowserChecks({ browser, origin, dir });
+    if (accelerated) assert.equal(report.softwareWebGL, false, "Hardware WebGL was not confirmed on every M1 case");
   }
   if (m2Camera) {
     assert.equal(mode, "dev", "M2 sightline fixture requires the dev server");

@@ -56,11 +56,31 @@ async function restorationLifecycle(page) {
       sim.found.add("meadow-summit");
       pose({ course: "keep", pos: landing });
       if (!pending.visible || face.material !== stone) throw new Error("pending seal must not use the durable finish");
+      if (world.scene.getObjectByName("courtyard-blooms")?.count) throw new Error("pending seal opened a bed");
       sim.durableFound.add("meadow-summit");
       pose({ course: "keep", pos: landing });
       if (pending.visible || face.material === stone) throw new Error("confirmed seal must use the durable finish");
       track(face);
       track(beacon);
+      const blooms = world.scene.getObjectByName("courtyard-blooms");
+      if (!blooms?.count) throw new Error("no bed after local confirmation");
+      const original = blooms.count;
+      for (const name of ["keep-lookout", "keep-courtyard", "keep-roof"]) {
+        sim.found.add(name);
+        sim.durableFound.add(name);
+      }
+      pose({ course: "keep", pos: landing });
+      if (blooms.count <= original || facade.children.length !== 23) throw new Error("bad batch restoration");
+      const owned = new Map();
+      for (const name of ["courtyard-blooms", "courtyard-inlay", "collection-frame", "courtyard-pennants"]) {
+        const mesh = world.scene.getObjectByName(name);
+        if (!mesh?.isInstancedMesh || facade.getObjectByName(name)) throw new Error("missing separate " + name);
+        for (const part of [mesh, mesh.geometry, mesh.material]) {
+          if (owned.has(part)) continue;
+          owned.set(part, 0);
+          part.addEventListener("dispose", () => owned.set(part, owned.get(part) + 1));
+        }
+      }
 
       pose({ course: "meadow", pos: { x: 0, y: 0.58, z: 18 } });
       const returned = world.scene.getObjectByName("return-portal");
@@ -68,6 +88,7 @@ async function restorationLifecycle(page) {
         throw new Error("level transition did not release the old facade and markers exactly once");
       }
       disposedGeometries += geometries.size;
+      if ([...owned.values()].some(n => n !== 1)) throw new Error("ornament resource not released once");
       if ([...retained.values()].some(({ releases }) => releases !== 0)) throw new Error("shared finish disposed during level transition");
     }
     world.dispose();

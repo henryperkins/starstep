@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { menuEdges, readPadMenu, sliderStep, stepMenu } from "@/game/menu";
 
 function actions(root: HTMLElement) {
@@ -46,14 +46,19 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
     if (!list.some((item) => item.dataset.pauseAction === remembered)) list[0]?.focus();
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = ref.current;
     if (!root || !enabled) return;
-    let previous: ReturnType<typeof readPadMenu> | null = null;
-    let activePad = -1;
+    // Sample before the first visible frame. A held activation cannot
+    // carry over, but a new press on the very first frame can skip.
+    const firstPad = (): Gamepad | undefined =>
+      [...(navigator.getGamepads?.() ?? [])].find((item) => item !== null);
+    const initial = firstPad();
+    let previous = initial ? readPadMenu(initial) : null;
+    let activePad = initial?.index ?? -1;
     let raf: number;
     const tick = () => {
-      const pad = [...(navigator.getGamepads?.() ?? [])].find((item) => item !== null);
+      const pad = firstPad();
       if (pad) {
         if (activePad !== pad.index) previous = null;
         activePad = pad.index;

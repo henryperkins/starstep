@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
-import { Home, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Camera, Home, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { useViewing } from "@/game/viewing";
+import { PhotoMode } from "./camera-views";
 import { useDialogMenu } from "@/components/game/dialog-menu";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 import { ControlsPanel, JournalPanel, SettingsPanel } from "@/components/game/panels";
 import { ConfirmCard, CrestCard } from "@/components/game/rewards";
-import { GraphicsPanel } from "@/components/game/graphics";
+import { GraphicsPanel, SceneryPanel } from "@/components/game/graphics";
 import { unlock, useSound } from "@/game/audio";
 import { requestCancelConfirm, requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart, requestUiCapture } from "@/game/bridge";
 import { titleAction } from "@/game/hud-model";
@@ -13,8 +15,8 @@ import { effectiveReducedMotion } from "@/game/prefs";
 import { silenceReason } from "@/game/sound-mix";
 import type { Hud } from "@/game/store";
 
-type Panel = "journal" | "settings" | "graphics" | "controls";
-const panelTitles: Record<Panel, string> = { journal: "Course Journal", settings: "Settings", graphics: "Graphics", controls: "Controls" };
+type Panel = "journal" | "settings" | "graphics" | "scenery" | "controls";
+const panelTitles: Record<Panel, string> = { journal: "Course Journal", settings: "Settings", graphics: "Graphics", scenery: "Scenery", controls: "Controls" };
 
 function Wordmark() {
   return (
@@ -91,7 +93,7 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
       <p className="mt-1 text-sm text-keep-muted">
         {hud.stars >= STAR_MAX ? "Every crest is home." : `${hud.stars} of ${STAR_MAX} crests in the keep.`}
       </p>
-      <div className="mt-4 grid gap-2">
+      <div className="pause-actions mt-4 grid gap-2">
         <MenuAction action="resume" tone="primary" onClick={requestResume}>Resume</MenuAction>
         <MenuAction action="journal" onClick={() => open("journal")}>Course Journal</MenuAction>
         <MenuAction action="settings" onClick={() => open("settings")}>Settings</MenuAction>
@@ -101,6 +103,9 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
         <MenuAction action="mute" onClick={fix ? () => open("settings") : blocked ? () => unlock() : requestMute}>
           {reason || fix || blocked ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
           {fix ?? (blocked ? "Enable sound" : hud.muted ? "Sound off" : "Sound on")}
+        </MenuAction>
+        <MenuAction action="photo" onClick={() => useViewing.getState().controls?.open()}>
+          <Camera className="size-4" aria-hidden /> Photo mode
         </MenuAction>
       </div>
       {hud.saveWarning && <SaveNotice message={hud.saveWarning} />}
@@ -115,6 +120,10 @@ export function GameMenu({ hud }: { hud: Hud }) {
   const crest = !pending && hud.mode === "crest";
   const panelOpen = !pending && panel !== null;
   const close = useCallback(() => {
+    if (panel === "scenery") {
+      setPanel("graphics");
+      return;
+    }
     if (panel === "graphics") {
       setPanel("settings");
       return;
@@ -131,7 +140,17 @@ export function GameMenu({ hud }: { hud: Hud }) {
   }, [hud.mode]);
   const surface = pending ? `confirm-${pending.token}` : panel ? `${hud.mode}-${panel}` : hud.mode;
   const back = pending ? requestCancelConfirm : panel ? close : crest ? requestPause : hud.mode === "pause" ? requestResume : undefined;
-  const menu = useDialogMenu(surface, hud.ready, back);
+  const photo = useViewing(state => state.mode === "photo");
+  const menu = useDialogMenu(surface, hud.ready && !photo, back);
+  const wasTakingPhoto = useRef(false);
+  useLayoutEffect(() => {
+    // A graphics interruption unmounts the menu, including its focus map.
+    if (wasTakingPhoto.current && !photo && surface === "pause") {
+      menu.ref.current?.querySelector<HTMLElement>('[data-pause-action="photo"]')?.focus();
+    }
+    wasTakingPhoto.current = photo;
+  }, [menu.ref, photo, surface]);
+  if (photo) return <PhotoMode />;
   const animation = crest && !effectiveReducedMotion(hud.prefs, hud.systemReducedMotion) ? "crest-pop" : "";
   return (
     <div className={`game-menu-position absolute inset-0 z-20 grid p-4 ${title
@@ -147,7 +166,7 @@ export function GameMenu({ hud }: { hud: Hud }) {
           panelOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"
         } ${
           crest ? "max-w-md bg-keep-ink text-center text-keep-paper" : "bg-keep-paper text-keep-ink"
-        } ${panel === "journal" || panel === "settings" ? "max-w-2xl" : "max-w-md"} ${title ? "max-lg:landscape:max-w-[52vw]" : ""}
+        } ${panel === "journal" || panel === "settings" || panel === "scenery" ? "max-w-2xl" : "max-w-md"} ${title ? "max-lg:landscape:max-w-[52vw]" : ""}
           ${panel === "settings" ? "@container" : ""}`}
       >
         {pending ? <ConfirmCard hud={hud} pending={pending} /> : panel ? (
@@ -157,7 +176,9 @@ export function GameMenu({ hud }: { hud: Hud }) {
               {panel === "settings" && <MenuAction action="graphics" onClick={() => open("graphics")}>Graphics</MenuAction>}
               <MenuAction action="back" data-menu-default onClick={close}>Back</MenuAction>
             </div>
-            {panel === "settings" ? <SettingsPanel hud={hud} /> : panel === "graphics" ? <GraphicsPanel /> : (
+            {panel === "settings" ? <SettingsPanel hud={hud} /> :
+              panel === "graphics" ? <GraphicsPanel scenery={() => open("scenery")} /> :
+              panel === "scenery" ? <SceneryPanel reduced={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} /> : (
               <div className="min-h-0 overflow-y-auto overscroll-contain" data-menu-scroll>
                 {panel === "controls" ? <ControlsPanel /> : <JournalPanel hud={hud} />}
               </div>

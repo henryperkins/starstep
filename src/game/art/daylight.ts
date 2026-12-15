@@ -1,0 +1,159 @@
+import * as T from "three";
+import type { CourseId, Level } from "@/game/levels";
+import type { Preset } from "@/game/graphics";
+import type { Scenery } from "@/game/scenery";
+
+const palettes = {
+  keep:   [0x629fe0, 0xfde9af, 0xffeccb],
+  meadow: [0x5eafe9, 0xeaf7ae, 0xdcebc6],
+  clouds: [0x6885da, 0xe3ecff, 0xdedfff],
+  ember:  [0xc36b78, 0xffd294, 0xe19372],
+} satisfies Record<CourseId, number[]>;
+
+// Distances exceed the longest traversable gaps. No extra render passes.
+const mist = { keep: [25, 64], meadow: [24, 60], clouds: [32, 72], ember: [26, 66] };
+const floorNames = new Set(["terrain-courtyard", "terrain-meadow", "terrain-timber",
+  "terrain-pad", "terrain-lookout", "terrain-sand"]);
+
+function beams(root: T.Group, level: Level) {
+  const group = new T.Group();
+  group.name = "canopy-light";
+  root.add(group);
+  const plane = new T.PlaneGeometry(1, 1);
+  for (const prop of level.props) {
+    if (prop.k !== "tree" || group.children.length >= 3) continue;
+    const mat = new T.ShaderMaterial({
+      transparent: true, depthWrite: false, side: T.DoubleSide,
+      uniforms: { amount: { value: 0 } },
+      vertexShader: `
+        varying vec2 coord;
+        void main() {
+          coord=uv;
+          vec3 p=position;
+          p.x = p.x * (3.5 - uv.y * 2.) + (uv.y - .5) * 1.85;
+          p.y *= 3.8;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+        }`,
+      fragmentShader: `
+        varying vec2 coord;
+        uniform float amount;
+        void main() {
+          float x=coord.x;
+          float streaks=1.-smoothstep(.02,.205,abs(x-.43));
+          streaks+=.48*(1.-smoothstep(.0,.1,abs(x-.72)));
+          float fade=smoothstep(.0,.26,coord.y)*(1.-smoothstep(.65,1.,coord.y));
+          gl_FragColor=vec4(1.,.94,.68,amount*streaks*fade);
+        }`,
+    });
+    mat.forceSinglePass = true;
+    const shaft = new T.Mesh(plane, mat);
+    shaft.position.set(prop.x - 0.83, prop.y + 1.9, prop.z + 0.85);
+    shaft.rotation.y = -0.48;
+    shaft.frustumCulled = false;
+    group.add(shaft);
+  }
+  return group;
+}
+
+// Every halo is behind the real depth-tested crest. No tint over the
+// four-point mark, no copied scene color and no render-target allocation.
+function glows(root: T.Group, stars: T.Mesh[]) {
+  const group = new T.Group();
+  group.name = "crest-light";
+  root.add(group);
+  const geometry = new T.PlaneGeometry(2.1, 2.1);
+  const glow = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: `
+      varying vec2 uvGlow;
+      void main(){
+        uvGlow=uv-.5;
+        vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);
+        p.xy+=position.xy;
+        p.z-=.16;
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader: `
+      varying vec2 uvGlow;
+      void main(){
+        float d=length(uvGlow);
+        float fade=1.-smoothstep(.19,.5,d);
+        gl_FragColor=vec4(1.,.62,.15,.23*fade*fade);
+      }`,
+  });
+  for (const star of stars) {
+    const aura = new T.Mesh(geometry, glow);
+    aura.position.copy(star.position);
+    group.add(aura);
+  }
+  return group;
+}
+
+export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog: T.Fog, preset: Preset) {
+  const sunlight = { value: new T.Vector2() };
+  const shaded = new WeakMap<T.Material, T.Material["onBeforeCompile"]>();
+  let rays: T.Group | undefined, lights: T.Group | undefined;
+  let currentGrade = "";
+  function ground(material: T.Material) {
+    if (shaded.get(material) === material.onBeforeCompile) return;
+    // Chain the live lawn contact map or the camera-cover variant, even
+    // when the late illustration has just replaced the shader callback.
+    const original = material.onBeforeCompile;
+    const key = material.customProgramCacheKey();
+    material.customProgramCacheKey = () => key + "/daylight";
+    material.onBeforeCompile = (shader, renderer) => {
+      original.call(material, shader, renderer);
+      shader.uniforms.patchSun = sunlight;
+      shader.vertexShader = "varying vec2 lawnPosition;\n" + shader.vertexShader.replace(
+        "#include <project_vertex>",
+        "#include <project_vertex>\nlawnPosition=(modelMatrix*vec4(transformed,1.)).xz;",
+      );
+      shader.fragmentShader = "varying vec2 lawnPosition; uniform vec2 patchSun;\n" +
+        shader.fragmentShader.replace("#include <opaque_fragment>", `
+          vec2 at=lawnPosition*vec2(.38,.25) - vec2(.23,.13)*patchSun.x;
+          float canopy=sin(at.x+cos(.6*at.y))+.6*cos(1.3*at.y+.5*at.x)+.26*sin(2.5*at.x+at.y);
+          float coolShade=smoothstep(.13,1.25,canopy)*patchSun.y;
+          outgoingLight*=vec3(1.)-coolShade*vec3(.135,.106,.062);
+          #include <opaque_fragment>
+        `);
+    };
+    shaded.set(material, material.onBeforeCompile);
+    material.needsUpdate = true;
+  }
+
+  return (options: Scenery, time: number, still: boolean, camera: T.Camera, stars: T.Mesh[]) => {
+    const grade = options.palette ? "tinted" : "standard";
+    if (grade !== currentGrade) {
+      const [top, bottom, color] = palettes[level.id];
+      sky.uniforms.top.value.set(options.palette ? top : level.skyTop);
+      sky.uniforms.bottom.value.set(options.palette ? bottom : level.skyBottom);
+      fog.color.set(options.palette ? color : level.fog);
+      currentGrade = grade;
+    }
+    fog.near = options.haze ? mist[level.id][0] : 28;
+    fog.far = options.haze ? mist[level.id][1] : 78;
+    const dapple = options.shadows && (level.id === "keep" || level.id === "meadow");
+    sunlight.value.set(still || preset === "performance" ? 0 : time, dapple ? 1 : 0);
+    if (dapple) for (const mesh of root.children) {
+      if (mesh instanceof T.Mesh && floorNames.has(mesh.name)) ground(mesh.material);
+    }
+
+    const shafts = preset === "high" && options.shafts && !still;
+    if (shafts) rays ??= beams(root, level);
+    if (rays) {
+      rays.visible = shafts;
+      if (shafts) for (const ray of rays.children) {
+        const fade = T.MathUtils.smoothstep(ray.position.distanceTo(camera.position), 2.9, 6.1);
+        if (ray instanceof T.Mesh) ray.material.uniforms.amount.value = fade * (0.113 + 0.024 * Math.sin(time * 0.7 + ray.position.x));
+      }
+    }
+    if (options.halos) lights ??= glows(root, stars);
+    if (lights) {
+      lights.visible = options.halos;
+      if (options.halos) lights.children.forEach((halo, i) => {
+        halo.visible = stars[i].visible;
+        halo.position.copy(stars[i].position);
+      });
+    }
+  };
+}

@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import { createCues } from "@/game/cues";
 import { createFoley } from "@/game/foley";
+import { soundscape } from "@/game/soundscape";
+import { useScenery } from "@/game/scenery";
+import type { Fx } from "@/game/sim";
 import type { Level } from "@/game/levels";
 import { createScore, type Track } from "@/game/music";
 import { DEFAULT_MIX, loadMix, saveMix, silenceReason, type SoundMix } from "@/game/sound-mix";
@@ -37,12 +40,13 @@ function connect(context: AudioContext) {
   const music = bus(mix.music);
   const score = createScore(context, music, () => useSound.setState({ musicFailed: true }));
   const foley = createFoley(context, effects);
-  return { master, effects, music, score, foley };
+  return { master, effects, music, score, foley, ambient: soundscape(context, effects) };
 }
 
 function detach() {
   testUntil = 0;
   graph?.master.disconnect();
+  graph?.ambient.fade();
   void graph?.score.select(null);
   void graph?.foley.select(null);
   graph = null;
@@ -67,10 +71,15 @@ function syncOutput() {
   graph.music.gain.setTargetAtTime(mix.music * (duck ? 0.24 : 1), now, 0.025);
   void graph.score.select(canPlay() && mix.music ? track : null);
   void graph.foley.select(canPlay() && mix.effects ? area : null);
+  if (!area || !canPlay() || !mix.effects) graph.ambient.fade();
 }
 
-export function placeListener(level: Level, pos: { x: number; y: number; z: number }) {
-  if (!graph || area !== "keep") return;
+export function placeListener(level: Level, pos: { x: number; y: number; z: number },
+  time: number, events: readonly Fx[], radius: number) {
+  if (!graph || area !== level.id || !canPlay() || !useSound.getState().mix.effects) return;
+  if (useScenery.getState().soundscape) graph.ambient.listen(area, pos, time, events, radius);
+  else graph.ambient.fade();
+  if (area !== "keep") return;
   const pool = level.props.find((prop) => prop.k === "fountain");
   if (pool) graph.foley.distance(Math.hypot(pos.x - pool.x, pos.y - pool.y, pos.z - pool.z));
 }

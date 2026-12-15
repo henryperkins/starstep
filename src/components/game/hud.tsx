@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Coins, Flag, Pause, Star } from "lucide-react";
 import { requestConfirm, requestPause, requestRetryBoot, requestRetrySave } from "@/game/bridge";
-import { contextCue, crestTally, redTracker } from "@/game/hud-model";
+import { contextCue, crestTally, graphicsReloadRisk, redTracker } from "@/game/hud-model";
 import { CHECKPOINT_REACHED, directionName } from "@/game/lessons";
 import { HEALTH_MAX } from "@/game/sim";
 import { useGraphics } from "@/game/graphics-store";
@@ -96,7 +96,9 @@ export function CueLane({ hud, needsGesture }: { hud: Hud; needsGesture: boolean
       data-keep-hint={keepPlay(hud) || undefined} data-touch-active={hud.promptDevice === "touch"}>
       <p data-hud-surface role={cue ? undefined : "status"}
         className="w-fit max-w-md rounded-2xl bg-keep-ink px-3 py-2 text-sm font-semibold text-keep-paper">
-        {cue?.glyph && <span className="text-keep-gold">{cue.glyph} · </span>}{cue?.text ?? "Tap or press a key for sound"}
+        {cue?.glyph && <span className="text-keep-gold">{cue.glyph} · </span>}
+        <span>{cue?.text ?? "Tap or press a key for sound"}</span>
+        {hud.gateDetail && <span data-gate-detail className="block text-xs text-keep-gold">{hud.gateDetail}</span>}
       </p>
     </div>
   );
@@ -119,8 +121,9 @@ export function ErrorScreen({ hud }: { hud: Hud }) {
   const [confirmReload, setConfirmReload] = useState(false);
   const [retried, setRetried] = useState(false);
   const cancelReload = useCallback(() => setConfirmReload(false), []);
-  const unsaved = hud.found.filter((id) => !hud.durableFound.includes(id)).length;
-  const warning = !boot && (hud.saveWarning ?? (unsaved ? "Progress not saved." : null));
+  const { warning, unsaved, losses, needsConfirmation } = graphicsReloadRisk(hud);
+  const runAtRisk = losses.length > 0;
+  const confirmTitle = runAtRisk ? "Discard this run?" : "Reload without saving?";
   const retryBoot = () => {
     if (retryBalanced) useGraphics.setState({ safeBoot: true });
     requestRetryBoot();
@@ -137,16 +140,19 @@ export function ErrorScreen({ hud }: { hud: Hud }) {
       <div role="dialog" aria-modal="true" aria-labelledby="recovery-title" aria-describedby="recovery-message"
         data-menu-theme="dark" className="game-menu-card max-h-full w-full max-w-md overflow-y-auto p-4">
         <h2 id="recovery-title" className="font-display text-3xl">
-          {boot ? "Could not open Skykeep" : confirmReload ? "Reload without saving?" : "Graphics interrupted"}
+          {boot ? "Could not open Skykeep" : confirmReload ? confirmTitle : "Graphics interrupted"}
         </h2>
-        <div id="recovery-message" role="alert" className="mt-2">
+        <div id="recovery-message" role="alert" className={runAtRisk ? "mt-2 text-sm" : "mt-2"}>
           <p>{hud.error}</p>
           {warning && <p className="mt-3 font-semibold text-keep-gold">
             {warning} {unsaved
               ? `Reloading will discard ${unsaved} unsaved ${unsaved === 1 ? "crest" : "crests"}.`
               : "Reloading may discard unsaved progress."}
           </p>}
-          {retried && <p className="mt-2">{warning ? "Save retry failed." : "Progress saved."}</p>}
+          {retried && <p className="mt-2">{warning ? "Save retry failed." : runAtRisk ? "Save succeeded." : "Progress saved."}</p>}
+          {runAtRisk && <p className="mt-2 font-semibold">
+            Reloading ends your run. {losses.join(" ")} {(warning || retried) && "Unfinished objectives cannot be saved."}
+          </p>}
         </div>
         {boot ? (
           <RecoveryActions>
@@ -157,13 +163,15 @@ export function ErrorScreen({ hud }: { hud: Hud }) {
         ) : confirmReload ? (
           <RecoveryActions key="confirm" back={cancelReload}>
             {/* Keep the safe default first for controller fallback and under the original reload tap. */}
-            <MenuAction action="wait" tone="light" className="order-last" onClick={cancelReload}>Keep waiting</MenuAction>
+            <MenuAction action="wait" data-menu-default tone="light" className="order-last" onClick={cancelReload}>Keep waiting</MenuAction>
             <MenuAction action="discard" tone="primary" onClick={reload}>Discard and reload</MenuAction>
           </RecoveryActions>
         ) : (
           <RecoveryActions key="interrupted">
             {warning && <MenuAction action="retry-save" tone="light" onClick={retrySave}>Retry save</MenuAction>}
-            <MenuAction action="reload" tone="light" onClick={warning ? () => setConfirmReload(true) : reload}>
+            {/* Reserve the left column so a repeated tap on Reload can only reach Keep waiting. */}
+            {!warning && runAtRisk && <p className="self-center text-sm">Wait here to keep your run.</p>}
+            <MenuAction action="reload" tone="light" onClick={needsConfirmation ? () => setConfirmReload(true) : reload}>
               Reload game
             </MenuAction>
           </RecoveryActions>

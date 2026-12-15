@@ -35,6 +35,7 @@ export type Hud = {
   lastMeadowRed: string | null;
   redsRelevant: boolean;
   prompt: string | null;
+  gateDetail: string | null;
   promptLocked: boolean;
   promptDevice: InputDevice;
   crest: string | null;
@@ -77,6 +78,7 @@ export const useHud = create<Hud>(() => ({
   lastMeadowRed: null,
   redsRelevant: false,
   prompt: null,
+  gateDetail: null,
   promptLocked: false,
   promptDevice: "key",
   crest: null,

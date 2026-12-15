@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
+import { readRenderer } from "./webgl-renderer.mjs";
 
 const timeout = 90000;
 
@@ -767,10 +768,11 @@ export async function cameraCheck(page, _context, origin, dir) {
       overlapFrames.push(meta);
     }
 
+    const renderer = await readRenderer(page);
     const summary = {
       measuredAt: new Date().toISOString(),
       physicalDevices: false,
-      softwareWebGL: true,
+      ...renderer,
       seededShake: "mulberry32(0x53544152)",
       drawCallBudget: "The landing marker reuses the persistent blob and adds one draw call on airborne frames over safe colliders.",
       obstacles,
@@ -797,7 +799,7 @@ export async function cameraCheck(page, _context, origin, dir) {
       overlapEpisodes: campaign.episodes.length,
       overlapSequenceFrames: overlapFrames.length,
       screenshots: screenshots.length,
-      softwareWebGL: true,
+      ...renderer,
       physicalDevices: false,
     };
   } finally {

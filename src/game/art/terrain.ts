@@ -17,20 +17,81 @@ type Batch = {
 // attached to the current world so its disposal path can reclaim them.
 const sources = new WeakMap<T.Texture, Map<Role, HTMLCanvasElement>>();
 
-function material(role: Role, ramp: T.Texture) {
+function source(role: Role, ramp: T.Texture): HTMLCanvasElement {
   let images = sources.get(ramp);
   if (!images) sources.set(ramp, (images = new Map()));
   let image = images.get(role);
   if (!image) {
-    image = paints[role]();
+    image = paints[role]((layer) => source(layer, ramp));
     images.set(role, image);
   }
+  return image;
+}
+
+// WebGL2 texture storage is immutable after the first draw. Keep the
+// selected filtering when a larger painting takes over from a wash.
+function replaceWash(mat: T.MeshToonMaterial, wash: T.CanvasTexture, image: HTMLCanvasElement) {
+  if (mat.map !== wash) return;
   const map = new T.CanvasTexture(image);
+  map.colorSpace = wash.colorSpace;
+  map.wrapS = wash.wrapS;
+  map.wrapT = wash.wrapT;
+  map.flipY = wash.flipY;
+  map.anisotropy = wash.anisotropy;
+  mat.map = map;
+  wash.dispose();
+}
+
+export function finishFallback(root: T.Group, ramp: T.Texture) {
+  const lawn = root.getObjectByName("terrain-courtyard");
+  if (lawn instanceof T.Mesh && lawn.material.map instanceof T.CanvasTexture) {
+    replaceWash(lawn.material, lawn.material.map, source("fullCourtyard", ramp));
+  }
+}
+
+// The first title frame sees the courtyard, orchard and carved wall.
+// Distant treads and crates get their local color, then the full grain
+// and trim on the next render, before the player can use any of them.
+const tints: Partial<Record<Role, string>> = {
+  limestone: "#e8ddc1", lookout: "#e4d29d", timber: "#ce9656", grain: "#99582f",
+  crate: "#b3804d", crateTop: "#daa665", pad: "#ca9458", padEnd: "#99582f",
+};
+
+function wash(ink: string, size = 1) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const g = canvas.getContext("2d");
+  if (!g) throw new Error("Terrain paint requires Canvas 2D");
+  g.fillStyle = ink;
+  g.fillRect(0, 0, size, size);
+  return canvas;
+}
+
+export type FirstPaint = { base: (() => void)[]; finish: (() => void)[] };
+
+function material(role: Role, ramp: T.Texture, pending?: FirstPaint) {
+  // Program linking only needs texture properties. Paint while the driver
+  // works. Only promote this course's maps, never a replacement illustration.
+  const map = new T.CanvasTexture(pending ? document.createElement("canvas") : source(role, ramp));
+  const mat = new T.MeshToonMaterial({ map, gradientMap: ramp, vertexColors: true });
+  if (pending) pending.base.push(() => {
+    if (mat.map !== map) return;
+    const tint = tints[role];
+    if (tint || role === "masonry" || role === "wallContact") {
+      map.image = tint ? wash(tint) : paints[role](() => wash("#e8ddc1", 512));
+      pending.finish.push(() => {
+        if (mat.map === map) replaceWash(mat, map, source(role, ramp));
+      });
+    } else {
+      map.image = source(role, ramp);
+    }
+    map.needsUpdate = true;
+  });
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
   if (role === "orchard") map.flipY = false;
   else map.wrapS = map.wrapT = T.RepeatWrapping;
-  return new T.MeshToonMaterial({ map, gradientMap: ramp, vertexColors: true });
+  return mat;
 }
 
 // BoxGeometry emits +/-X, +/-Y, +/-Z with separate vertices per side.
@@ -273,10 +334,10 @@ function dressCanopy(geo: T.BufferGeometry, shrub: boolean) {
   geo.userData.leafCount = count;
 }
 
-export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture): T.Mesh | null {
+export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture, pending?: FirstPaint): T.Mesh | null {
   const keep = sim.level.id === "keep";
   for (const [role, geometry] of terrainGeometry(sim.level.id, sim.solids, keep)) {
-    const mesh = new T.Mesh(geometry, material(role, ramp));
+    const mesh = new T.Mesh(geometry, material(role, ramp, pending));
     mesh.name = "terrain-" + role;
     mesh.castShadow = mesh.receiveShadow = true;
     root.add(mesh);
@@ -287,7 +348,7 @@ export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture): T.Mesh | n
     const fallback = new T.Group();
     fallback.name = "basin-fallback";
     for (const [role, geo] of terrainGeometry("keep", [sim.solids[3]])) {
-      const mesh = new T.Mesh(geo, material(role, ramp));
+      const mesh = new T.Mesh(geo, material(role, ramp, pending));
       mesh.castShadow = mesh.receiveShadow = true;
       fallback.add(mesh);
     }
@@ -298,7 +359,7 @@ export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture): T.Mesh | n
 
   // The same source carvings that export Orchard.glb and MossCritter.glb
   // share one painted atlas, without a second download or async mount race.
-  const atlas = material("orchard", ramp);
+  const atlas = material("orchard", ramp, pending);
   const [critter, ...orchard] = models(atlas);
   for (const model of orchard) {
     const group = anchors.filter((p) => p.name === model.name);

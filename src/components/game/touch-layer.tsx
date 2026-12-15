@@ -28,7 +28,7 @@ export function TouchLayer({ hud }: { hud: Hud }) {
       <Stick />
       {hud.prompt && (
         <div className="cue-lane touch-prompt absolute flex justify-center">
-          <InteractButton prompt={hud.prompt} locked={hud.promptLocked} />
+          <InteractButton prompt={hud.prompt} detail={hud.gateDetail} locked={hud.promptLocked} />
         </div>
       )}
       <MoveButtons action={hud.action} />
@@ -116,7 +116,7 @@ function MoveButtons({ action }: Pick<Hud, "action">) {
   );
 }
 
-function InteractButton({ prompt, locked }: { prompt: string; locked: boolean }) {
+function InteractButton({ prompt, locked, detail }: { prompt: string; locked: boolean; detail: string | null }) {
   const name = "interact";
   const label = bindingLabel(name, "touch");
   const owner = useRef<number | null>(null);
@@ -136,7 +136,7 @@ function InteractButton({ prompt, locked }: { prompt: string; locked: boolean })
       data-held={held}
       data-locked={locked}
       aria-label={label}
-      aria-description={prompt}
+      aria-description={detail ? `${prompt}. ${detail}` : prompt}
       className="touch-button pointer-events-auto touch-none"
       onPointerDown={(event) => {
         event.preventDefault();
@@ -158,7 +158,10 @@ function InteractButton({ prompt, locked }: { prompt: string; locked: boolean })
     >
       <span className="touch-face">
         <TouchIcon name={locked ? "locked" : name} />
-        <span>{prompt}</span>
+        <span className="leading-tight">
+          <span>{prompt}</span>
+          {detail && <span data-gate-detail className="block text-xs text-keep-gold">{detail}</span>}
+        </span>
       </span>
     </button>
   );
