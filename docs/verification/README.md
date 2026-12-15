@@ -11,6 +11,7 @@
 | What happens after a crest or a miss? | [M2 route playtests, accessibility and save recovery](m2-gameplay-polish.md) |
 | How do I repeat a test or go back to an earlier build? | [Graybox test kit](m2-graybox-test-kit.md), [results matrix](m2-graybox-matrix.md) and [rollback procedure](m2-rollback-procedure.md) |
 | What did the camera and collision tests cover? | [Collision report](collision-report.md), [camera report](camera-report.md), [M2 HUD review](m2-camera-hud-review.md) and [Smart Follow](smart-follow.md) |
+| What changed in the Phase 1 graphics presets? | [Phase 1 graphics verification and preset contract](graphics-phase1.md) |
 | What did the Skykeep review cover? | [Visual verdict](skykeep-visual-review.md), [ART-02 evidence](art-02-reconciliation.md) and [phase ledger](../preproduction/stage7/phase-acceptance.json) |
 | How can I reproduce a run? | [Recording and inspection guide](replay-diagnostics.md), [tooling results](replay-tooling-status.md) and [original alpha trace](alpha-replay-trace.json) |
 

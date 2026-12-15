@@ -30,6 +30,7 @@ Both options require a complete campaign. The reduced plan adds five crests to t
 
 ## Working on M2
 
+- **Graphics.** The [graphics update scope](STARSTEP-Graphics-Update.md) covers the three playable presets, device checks and the five remaining phases of environment and presentation work.
 - **Gameplay.** The [graybox freeze](verification/m2-graybox-freeze.md#what-is-frozen) describes the accepted movement, camera, geometry and routes. For a local experiment, follow the [playtesting workflow](../README.md#local-playtesting).
 - **Art.** Start with the [direction guide](preproduction/Stage7-Art-Direction.md) and [production index](preproduction/README.md). The [approved amendment](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) defines the reviews. Check the [phase ledger](preproduction/stage7/phase-acceptance.json) for each outcome.
 - **Skykeep.** Read the [opening study](preproduction/skykeep-opening/README.md), [playable review](verification/skykeep-visual-review.md) and [owner’s decision](preproduction/stage7/owner-decisions.md#playable-art-acceptance) together. The verdict applies to one courtyard build. Material and playable-art qualification remain open.

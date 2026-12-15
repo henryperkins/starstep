@@ -3,6 +3,7 @@ import { requestPause, requestRetryBoot } from "@/game/bridge";
 import { contextCue, crestTally, redTracker } from "@/game/hud-model";
 import { CHECKPOINT_REACHED, directionName } from "@/game/lessons";
 import { HEALTH_MAX } from "@/game/sim";
+import { useGraphics } from "@/game/graphics-store";
 import type { Hud } from "@/game/store";
 import "./skykeep-hud.css";
 
@@ -105,6 +106,11 @@ export function Announcer({ announcement }: Pick<Hud, "announcement">) {
 }
 
 export function ErrorScreen({ error, boot }: { error: string; boot: boolean }) {
+  const retryBalanced = useGraphics((s) => boot && s.requested === "high");
+  const retry = () => {
+    if (retryBalanced) useGraphics.setState({ safeBoot: true });
+    requestRetryBoot();
+  };
   return (
     <div className="absolute inset-0 z-50 grid place-items-center bg-keep-ink p-6 text-center text-keep-paper">
       <div>
@@ -112,8 +118,8 @@ export function ErrorScreen({ error, boot }: { error: string; boot: boolean }) {
         <p role="alert" className="mt-2 max-w-sm text-base">{error}</p>
         <button type="button"
           className="mt-4 min-h-12 rounded-xl bg-keep-paper px-4 font-semibold text-keep-ink focus-visible:outline-keep-gold"
-          onClick={boot ? requestRetryBoot : () => window.location.reload()}>
-          {boot ? "Try again" : "Reload game"}
+          onClick={boot ? retry : () => window.location.reload()}>
+          {retryBalanced ? "Try again with Balanced" : boot ? "Try again" : "Reload game"}
         </button>
       </div>
     </div>

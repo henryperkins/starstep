@@ -6,6 +6,7 @@ import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
 
 const SAVE = "starstep-save-v1";
 const PREFS = "starstep-prefs-v1";
+const GRAPHICS = "starstep-graphics-v1";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const dialog = (page, name) => page.getByRole("dialog", { name, exact: true });
 const snapshot = (page) => page.evaluate(() => window.__controlsTest.snapshot());
@@ -312,6 +313,112 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     await button(page, "Resume").click();
     await frames(page);
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Starstep playfield");
+  });
+  await run("graphics-presets", async (page) => {
+    const ready = () => page.getByText("Opening Skykeep…", { exact: true }).waitFor({ state: "hidden" });
+    await visit(page);
+    await ready();
+    await button(page, "Settings").click();
+    await button(page, "Graphics").click();
+    const graphics = dialog(page, "Graphics");
+    await graphics.waitFor();
+    const status = graphics.getByRole("status");
+    assert.match(await status.textContent(), /Active · Balanced/);
+    assert.doesNotMatch(await status.textContent(), /Next launch/);
+    await button(graphics, "High").click();
+    await status.getByText("Next launch · High").waitFor();
+    assert.equal(await read(page, GRAPHICS), '{"v":1,"preset":"high"}');
+    assert.match(await status.textContent(), /Active · Balanced/);
+    if (mode === "dev") {
+      const info = await page.evaluate(() => window.__starstepQA.graphics());
+      assert.equal(info.requested, "balanced");
+      assert.equal(info.effective, "balanced");
+      assert.equal(info.rampEntries, 8);
+    }
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready();
+    await button(page, "Settings").click();
+    await button(page, "Graphics").click();
+    const reloaded = dialog(page, "Graphics");
+    await reloaded.waitFor();
+    const reloadedStatus = reloaded.getByRole("status");
+    assert.match(await reloadedStatus.textContent(), /Active · High/);
+    assert.doesNotMatch(await reloadedStatus.textContent(), /Next launch/);
+    if (mode === "dev") {
+      const info = await page.evaluate(() => window.__starstepQA.graphics());
+      assert.equal(info.requested, "high");
+      assert.equal(info.effective, "high");
+      assert.equal(info.rampEntries, 16);
+      assert.ok(info.ratio > 1, "High increases the drawing buffer");
+      assert.equal(info.buffer[0], Math.floor(1280 * info.ratio));
+    }
+    await button(reloaded, "Balanced").click();
+    await reloadedStatus.getByText("Next launch · Balanced").waitFor();
+    assert.equal(await read(page, GRAPHICS), '{"v":1,"preset":"balanced"}');
+    assert.match(await reloadedStatus.textContent(), /Active · High/);
+    await button(reloaded, "Back").click();
+    await dialog(page, "Settings").waitFor();
+  });
+  await run("graphics-storage-denied", async (page) => {
+    await page.addInitScript((key) => {
+      const get = Storage.prototype.getItem;
+      const set = Storage.prototype.setItem;
+      Storage.prototype.getItem = function (name) {
+        if (this === localStorage && name === key) throw new DOMException("M2 test denial", "SecurityError");
+        return get.call(this, name);
+      };
+      Storage.prototype.setItem = function (name, raw) {
+        if (this === localStorage && name === key) throw new DOMException("M2 test denial", "SecurityError");
+        return set.call(this, name, raw);
+      };
+    }, GRAPHICS);
+    await visit(page);
+    await page.getByText("Opening Skykeep…", { exact: true }).waitFor({ state: "hidden" });
+    await button(page, "Settings").click();
+    await button(page, "Graphics").click();
+    const graphics = dialog(page, "Graphics");
+    await graphics.waitFor();
+    const status = graphics.getByRole("status");
+    assert.match(await status.textContent(), /Active · Balanced/);
+    await status.getByText("Graphics settings can’t be changed because this browser blocks storage.").waitFor();
+    for (const name of ["Performance", "Balanced", "High"]) {
+      assert.equal(await button(graphics, name).isDisabled(), true, `${name} is disabled when graphics storage is blocked`);
+    }
+    await button(graphics, "Back").click();
+    await dialog(page, "Settings").waitFor();
+  });
+  await run("graphics-limited-fallback", async (page) => {
+    await page.addInitScript((key) => {
+      localStorage.setItem(key, '{"v":1,"preset":"high"}');
+      const wrap = (proto) => {
+        if (!proto) return;
+        const original = proto.getParameter;
+        proto.getParameter = function (name) {
+          if (name === 0x0D3A) return new Int32Array([1200, 1200]);
+          if (name === 0x84E8) return 1200;
+          return original.call(this, name);
+        };
+      };
+      wrap(window.WebGLRenderingContext?.prototype);
+      wrap(window.WebGL2RenderingContext?.prototype);
+    }, GRAPHICS);
+    await visit(page);
+    await page.getByText("Opening Skykeep…", { exact: true }).waitFor({ state: "hidden" });
+    await button(page, "Settings").click();
+    await button(page, "Graphics").click();
+    const graphics = dialog(page, "Graphics");
+    await graphics.waitFor();
+    const status = graphics.getByRole("status");
+    await status.getByText("High is limited on this device · using Balanced.").waitFor();
+    assert.match(await status.textContent(), /Active · Balanced/);
+    assert.doesNotMatch(await status.textContent(), /Next launch · High/);
+    assert.equal(await button(graphics, "High").getAttribute("aria-pressed"), "true");
+    if (mode === "dev") {
+      const info = await page.evaluate(() => window.__starstepQA.graphics());
+      assert.equal(info.requested, "high");
+      assert.equal(info.effective, "balanced");
+      assert.equal(info.limited, true);
+    }
   });
   await run("controller-scrolls-read-only-panels", async (page) => {
     await installPad(page);

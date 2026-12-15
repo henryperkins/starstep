@@ -32,7 +32,8 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
     if (!root || !enabled) return;
     const list = actions(root);
     const remembered = focusBySurface.current.get(surface);
-    (list.find((item) => item.dataset.pauseAction === remembered) ?? list[0])?.focus();
+    (list.find((item) => item.dataset.pauseAction === remembered) ??
+      list.find((item) => item.hasAttribute("data-menu-default")) ?? list[0])?.focus();
   }, [surface, enabled]);
 
   useLayoutEffect(() => {

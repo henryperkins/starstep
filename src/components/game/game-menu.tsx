@@ -4,6 +4,7 @@ import { useDialogMenu } from "@/components/game/dialog-menu";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 import { ControlsPanel, JournalPanel, SettingsPanel } from "@/components/game/panels";
 import { ConfirmCard, CrestCard } from "@/components/game/rewards";
+import { GraphicsPanel } from "@/components/game/graphics";
 import { unlock, useSound } from "@/game/audio";
 import { requestCancelConfirm, requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart, requestUiCapture } from "@/game/bridge";
 import { titleAction } from "@/game/hud-model";
@@ -12,8 +13,8 @@ import { effectiveReducedMotion } from "@/game/prefs";
 import { silenceReason } from "@/game/sound-mix";
 import type { Hud } from "@/game/store";
 
-type Panel = "journal" | "settings" | "controls";
-const panelTitles: Record<Panel, string> = { journal: "Course Journal", settings: "Settings", controls: "Controls" };
+type Panel = "journal" | "settings" | "graphics" | "controls";
+const panelTitles: Record<Panel, string> = { journal: "Course Journal", settings: "Settings", graphics: "Graphics", controls: "Controls" };
 
 function Wordmark() {
   return (
@@ -114,9 +115,13 @@ export function GameMenu({ hud }: { hud: Hud }) {
   const crest = !pending && hud.mode === "crest";
   const panelOpen = !pending && panel !== null;
   const close = useCallback(() => {
+    if (panel === "graphics") {
+      setPanel("settings");
+      return;
+    }
     if (hud.mode !== "title") requestUiCapture(false);
     setPanel(null);
-  }, [hud.mode]);
+  }, [hud.mode, panel]);
   const open = (next: Panel) => {
     if (hud.mode === "pause") requestUiCapture(true);
     setPanel(next);
@@ -147,11 +152,12 @@ export function GameMenu({ hud }: { hud: Hud }) {
       >
         {pending ? <ConfirmCard hud={hud} pending={pending} /> : panel ? (
           <>
-            <div className="flex shrink-0 items-center justify-between gap-2">
-              <h2 id="game-menu-heading" className="font-display text-3xl leading-none">{panelTitles[panel]}</h2>
-              <MenuAction action="back" onClick={close}>Back</MenuAction>
+            <div className="flex shrink-0 items-center justify-between gap-2" data-menu-row>
+              <h2 id="game-menu-heading" className="mr-auto font-display text-2xl leading-none sm:text-3xl">{panelTitles[panel]}</h2>
+              {panel === "settings" && <MenuAction action="graphics" onClick={() => open("graphics")}>Graphics</MenuAction>}
+              <MenuAction action="back" data-menu-default onClick={close}>Back</MenuAction>
             </div>
-            {panel === "settings" ? <SettingsPanel hud={hud} /> : (
+            {panel === "settings" ? <SettingsPanel hud={hud} /> : panel === "graphics" ? <GraphicsPanel /> : (
               <div className="min-h-0 overflow-y-auto overscroll-contain" data-menu-scroll>
                 {panel === "controls" ? <ControlsPanel /> : <JournalPanel hud={hud} />}
               </div>

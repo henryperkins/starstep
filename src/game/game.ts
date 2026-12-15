@@ -7,6 +7,7 @@ import { Input, LookDrag } from "@/game/input";
 import { captureTick, contentFingerprint, createRecorder, type ReplayCommand } from "@/game/replay-recording";
 import { createSessionDiagnostics } from "@/game/session-diagnostics";
 import { World, type RenderCounts } from "@/game/render";
+import { launchGraphics, reportGraphics } from "@/game/graphics-store";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
 
@@ -20,6 +21,7 @@ declare global {
 }
 
 type QaSurface = {
+  graphics: () => ReturnType<World["graphicsInfo"]>;
   status: () => { recording: ReturnType<ReturnType<typeof createRecorder>["status"]> | null; tracing: boolean; ticks: number };
   finishRecording: () => ReturnType<ReturnType<typeof createRecorder>["finish"]>;
   startTrace: (captureRoute?: boolean) => void;
@@ -59,10 +61,11 @@ export class Game {
       // Touch WebKit can stop presenting a live WebGL context when its buffer changes size.
       const stableBuffer = navigator.vendor?.startsWith("Apple") &&
         (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches);
-      world = new World(canvas, { stableBuffer });
+      world = new World(canvas, { stableBuffer, requested: launchGraphics() });
       world.load(this.sim);
       world.sync(this.sim, 0.016);
       world.render(this.sim);
+      reportGraphics(world.graphicsInfo());
     } catch (err) {
       this.input.dispose();
       world?.dispose();
@@ -143,6 +146,7 @@ export class Game {
         },
         userAgent: navigator.userAgent,
         viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+        graphics: this.world.graphicsInfo(),
         gpu,
         audioAtExport: audioDebug(),
         recordedWithReplay: Boolean(recorder),
@@ -152,6 +156,7 @@ export class Game {
     let qaPanel: HTMLDetailsElement | null = null;
     if (qaEnabled) {
       window.__starstepQA = {
+        graphics: () => this.world.graphicsInfo(),
         status: () => ({ recording: recorder?.status() ?? null, tracing: trace !== null, ticks }),
         finishRecording, startTrace, stopTrace,
         downloadRecording: () => downloadJson("starstep-replay-v2.json", finishRecording()),
@@ -385,16 +390,20 @@ export class Game {
       },
     });
 
+    const resizeWorld = () => {
+      this.world.resize();
+      reportGraphics(this.world.graphicsInfo());
+    };
     const onResize = () => {
       // The next pointer position is in a different viewport. Don't turn
       // that coordinate change into an orbit or interrupt held keys/pads.
       cancelLook();
-      this.world.resize();
+      resizeWorld();
       interrupt("resize");
     };
     window.addEventListener("resize", onResize);
     const parent = canvas.parentElement;
-    const ro = parent ? new ResizeObserver(() => this.world.resize()) : null;
+    const ro = parent ? new ResizeObserver(resizeWorld) : null;
     ro?.observe(parent ?? canvas);
 
     let last = performance.now();

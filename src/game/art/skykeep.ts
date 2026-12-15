@@ -577,6 +577,7 @@ export function addSkykeep(
   cache: Finishes,
   canvas: HTMLCanvasElement,
   registerCover: (parts: THREE.Object3D[]) => void,
+  onIllustrated?: () => void,
 ) {
   const finish: MaterialFactory = (key, options) => {
     // Roles include their map variant (gate + lock, seal finish, etc.).
@@ -625,7 +626,7 @@ export function addSkykeep(
     root.add(arches);
   }
   const wallIvy = addGateGarden(root, ramp);
-  const opening = mountOpening(root, ramp, canvas, registerCover);
+  const opening = mountOpening(root, ramp, canvas, registerCover, onIllustrated);
   const { facade, refresh } = addRestoration(root, sim, finish);
   // Directly behind an arch the signed boom looks down along K01, inside
   // its shallow relief. Cull only the front dressing when behind its lip.

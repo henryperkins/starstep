@@ -19,6 +19,8 @@ import { projectRestoreSeals } from "@/game/course-rules";
 import { mountPip } from "./art/pip";
 import { addSkykeep } from "./art/skykeep";
 import { addTerrain } from "./art/terrain";
+import { shadeSurfaces } from "./art/surface-shading";
+import { contextViewport, placeShadow, resizeGraphics, resolveGraphics, shadowSpan, smoothing, sunOffset, type GraphicsDevice, type GraphicsPlan, type Preset } from "./graphics";
 import { addCourseMarks, coinPaint, compassCrest, redCoinGeometry } from "./art/collectibles";
 
 const PAL: Record<Mat, { top: string; side: string }> = {
@@ -32,8 +34,10 @@ const PAL: Record<Mat, { top: string; side: string }> = {
   roof: { top: "#d1544a", side: "#8d3430" },
 };
 
-function gradient() {
-  const stops = [62, 62, 108, 148, 196, 228, 255, 255];
+const originalRamp = [62, 62, 108, 148, 196, 228, 255, 255];
+const detailedRamp = [34, 34, 42, 54, 67, 84, 104, 126, 150, 174, 196, 214, 230, 244, 252, 255];
+function gradient(detailed: boolean) {
+  const stops = detailed ? detailedRamp : originalRamp;
   const data = new Uint8Array(stops);
   const tex = new THREE.DataTexture(data, stops.length, 1, THREE.RedFormat);
   tex.minFilter = THREE.NearestFilter;
@@ -288,13 +292,14 @@ export type WorldOptions = {
   random?: () => number;
   art?: "stage7" | "graybox";
   stableBuffer?: boolean;
+  requested?: Preset;
 };
 
 export class World {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
-  private grad = gradient();
+  private readonly grad: THREE.DataTexture;
   private paintCache = new Map<string, THREE.CanvasTexture>();
   private disposed = false;
   private mats = new Map<string, THREE.MeshToonMaterial>();
@@ -327,7 +332,10 @@ export class World {
   private blob: THREE.Mesh;
   private squash = 0;
   private wasGrounded = false;
-  private mobile: boolean;
+  private readonly sun: THREE.DirectionalLight;
+  private readonly device: GraphicsDevice;
+  private readonly requested: Preset;
+  private plan: GraphicsPlan;
   private readonly surface?: {
     landscape: boolean;
     transform: string;
@@ -345,12 +353,24 @@ export class World {
   constructor(canvas: HTMLCanvasElement, options?: WorldOptions) {
     this.random = options?.random ?? Math.random;
     this.artEnabled = (options?.art ?? new URLSearchParams(window.location.search).get("art")) !== "graybox";
-    this.mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.mobile, alpha: false, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.35 : 1.7));
-    const width = canvas.clientWidth || (options?.stableBuffer && window.innerWidth) || 1;
-    const height = canvas.clientHeight || (options?.stableBuffer && window.innerHeight) || 1;
-    this.renderer.setSize(width, height, false);
+    this.requested = options?.requested ?? "balanced";
+    const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: smoothing(this.requested, mobile), alpha: false, powerPreference: "high-performance" });
+    const gl = this.renderer.getContext();
+    const maxBuffer = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+    const [maxWidth, maxHeight] = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+    this.device = {
+      mobile, dpr: window.devicePixelRatio || 1,
+      maxAnisotropy: this.renderer.capabilities.getMaxAnisotropy(),
+      maxTextureSize: Math.min(this.renderer.capabilities.maxTextureSize, maxBuffer),
+      maxWidth: Math.min(maxBuffer, maxWidth), maxHeight: Math.min(maxBuffer, maxHeight),
+    };
+    const width = canvas.clientWidth || window.innerWidth || 1;
+    const height = canvas.clientHeight || window.innerHeight || 1;
+    this.plan = resolveGraphics(this.requested, this.device, width, height);
+    this.renderer.setDrawingBufferSize(width, height, this.plan.ratio);
+    const high = this.plan.effective === "high";
+    this.grad = gradient(high);
     if (options?.stableBuffer) {
       this.surface = {
         landscape: width > height,
@@ -369,18 +389,21 @@ export class World {
     this.camera = new THREE.PerspectiveCamera(CAMERA_LENS.fov, 1, CAMERA_LENS.near, CAMERA_LENS.far);
     this.scene.add(this.levelRoot);
 
-    const hemi = new THREE.HemisphereLight(0xd7f0ff, 0x8d6a42, 1.15);
-    this.scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff6e4, 2.35);
+    const fill = high
+      ? new THREE.HemisphereLight(0xb3d7ff, 0xad8691, 0.86)
+      : new THREE.HemisphereLight(0xd7f0ff, 0x8d6a42, 1.15);
+    this.scene.add(fill);
+    const sun = new THREE.DirectionalLight(high ? 0xfff1d1 : 0xfff6e4, high ? 3.04 : 2.35);
+    this.sun = sun;
     sun.name = "sun";
     sun.castShadow = true;
-    sun.shadow.mapSize.set(this.mobile ? 1024 : 2048, this.mobile ? 1024 : 2048);
+    sun.shadow.mapSize.setScalar(this.plan.shadowSize);
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 70;
-    sun.shadow.camera.left = -18;
-    sun.shadow.camera.right = 18;
-    sun.shadow.camera.top = 18;
-    sun.shadow.camera.bottom = -18;
+    sun.shadow.camera.left = -shadowSpan / 2;
+    sun.shadow.camera.right = shadowSpan / 2;
+    sun.shadow.camera.top = shadowSpan / 2;
+    sun.shadow.camera.bottom = -shadowSpan / 2;
     sun.shadow.bias = -0.00035;
     sun.shadow.normalBias = 0.04;
     this.scene.add(sun, sun.target);
@@ -391,15 +414,16 @@ export class World {
       uniforms: {
         top: { value: new THREE.Color("#79c6ef") },
         bottom: { value: new THREE.Color("#e7f4c8") },
+        sunlight: { value: high ? new THREE.Vector3().copy(sunOffset) : new THREE.Vector3(0.62, 0.48, 0.28) },
         uTime: { value: 0 },
       },
       vertexShader: "varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-      fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 bottom; uniform float uTime;
+      fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 bottom; uniform vec3 sunlight; uniform float uTime;
         void main(){
           vec3 n = normalize(vP);
           float h = n.y * 0.5 + 0.5;
           vec3 col = mix(bottom, top, smoothstep(0.02, 0.78, h));
-          vec3 sunDir = normalize(vec3(0.62, 0.48, 0.28));
+          vec3 sunDir = normalize(sunlight);
           float glow = pow(max(dot(n, sunDir), 0.0), 7.0);
           float sun = pow(max(dot(n, sunDir), 0.0), 220.0);
           col += vec3(1.0, 0.9, 0.65) * glow * 0.42;
@@ -691,12 +715,15 @@ export class World {
         this.skykeep = addSkykeep(
           this.levelRoot, sim, this.grad, this.skykeepFinishes, this.renderer.domElement,
           (parts) => this.cover.add(...parts),
+          () => shadeSurfaces(this.levelRoot, level, this.plan),
         );
       } else this.addRestoration(sim);
       this.levelRoot.getObjectByName("crest-restoration")?.traverse((part) => this.cover.add(part));
       this.levelRoot.getObjectByName("roof-timber")?.traverse((part) => this.cover.add(part));
       this.levelRoot.getObjectByName("basin-fallback")?.traverse((part) => this.cover.add(part));
     }
+    // Bind the meadow contact map before camera-cover materials are cloned.
+    shadeSurfaces(this.levelRoot, level, this.plan);
     if (this.artEnabled) {
       // A fast orbit can put a stair lip in front of Pip before the boom
       // clears it. Include the illustrated terrain as well as the box meshes.
@@ -995,6 +1022,28 @@ export class World {
     return new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.56, 0.08), new THREE.MeshBasicMaterial({ map: tex }));
   }
 
+  private followSun(sim: Sim) {
+    const focus = sim.mode === "title" && this.artEnabled ? this.hero.position : sim.player.pos;
+    const target = this.sun.target.position;
+    if (this.plan.stabilize) placeShadow(target, focus, this.plan.shadowSize);
+    else target.set(focus.x, 0, focus.z);
+    this.sun.position.copy(target).add(sunOffset);
+    this.sun.target.updateMatrixWorld();
+  }
+
+  graphicsInfo() {
+    const gl = this.renderer.getContext();
+    return {
+      requested: this.requested, ...this.plan, device: this.device, ratio: this.renderer.getPixelRatio(),
+      rampEntries: this.grad.image.width,
+      smoothing: gl.getContextAttributes()?.antialias ?? false,
+      buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
+      viewport: contextViewport(gl),
+      stableBuffer: Boolean(this.surface),
+      shadowCenter: this.sun.target.position.toArray(),
+    };
+  }
+
   resize() {
     const canvas = this.renderer.domElement;
     const w = canvas.clientWidth || window.innerWidth || 1;
@@ -1008,7 +1057,14 @@ export class World {
         ? `rotate(90deg) scale(${h / w}, ${w / h})`
         : this.surface.transform;
     } else {
-      this.renderer.setSize(w, h, false);
+      // Keep the chosen materials and context for the whole run. Only the
+      // number of pixels changes when resizing or moving between monitors.
+      this.device.dpr = window.devicePixelRatio || 1;
+      this.plan = resizeGraphics(this.plan, this.device, w, h);
+      const { ratio } = this.plan;
+      if (ratio !== this.renderer.getPixelRatio() || canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio)) {
+        this.renderer.setDrawingBufferSize(w, h, ratio);
+      }
     }
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();
@@ -1176,13 +1232,7 @@ export class World {
     // play, including during loading, camera compression or invulnerability.
     this.fallbackHero.scale.setScalar(p.invuln > 0 && !sim.reducedMotion ? 1 + 0.035 * Math.sin(sim.time * 20) : 1);
     this.hero.visible = !(sim.mode === "title" && this.pip?.pending);
-    const sun = this.scene.getObjectByName("sun") as THREE.DirectionalLight | undefined;
-    if (sun) {
-      const focus = sim.mode === "title" && this.artEnabled ? this.hero.position : p.pos;
-      sun.position.set(focus.x + 16, 26, focus.z + 10);
-      sun.target.position.set(focus.x, 0, focus.z);
-      sun.target.updateMatrixWorld();
-    }
+    this.followSun(sim);
   }
 
   private poseCoins(mesh: THREE.InstancedMesh | null, sim: Sim, red: boolean) {
@@ -1387,6 +1437,7 @@ export class World {
         if (retained.has(material)) continue;
         resources.push(material);
         if ("map" in material && material.map instanceof THREE.Texture) resources.push(material.map);
+        if (material instanceof THREE.MeshToonMaterial && material.aoMap) resources.push(material.aoMap);
       }
     });
     disposeOwned(resources, retained);
