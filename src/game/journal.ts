@@ -1,5 +1,8 @@
 import type { M2_CREST_MANIFEST } from "@/game/catalog";
 import { ALL_STARS, COURSE_ORDER, LEVELS, type CourseId } from "@/game/levels";
+import {
+  HEDGE_HINT, MEADOW_HINTS, nextMeadowObjective, redsHint as meadowRedsHint, TIMBER_QUALIFIED, type MeadowRun,
+} from "@/game/objectives";
 
 type Category = "Main route" | "Exploration" | "Collection" | "Movement lesson" | "Mastery";
 type Presentation = { category: Category; hint: string };
@@ -10,10 +13,10 @@ export const CREST_PRESENTATION = {
   "keep-roof": { category: "Main route", hint: "Climb above the courtyard gate." },
   "keep-courtyard": { category: "Exploration", hint: discoveryHint },
   "keep-lookout": { category: "Movement lesson", hint: "Climb the stone steps on the courtyard's east side." },
-  "meadow-summit": { category: "Main route", hint: "Follow the terraces to the top." },
-  "meadow-secret": { category: "Exploration", hint: discoveryHint },
-  "meadow-reds": { category: "Collection", hint: redsHint },
-  "meadow-mastery": { category: "Mastery", hint: "Long jump from the launch stripe to the marked deck." },
+  "meadow-summit": { category: "Main route", hint: MEADOW_HINTS["meadow-summit"] },
+  "meadow-secret": { category: "Exploration", hint: MEADOW_HINTS["meadow-secret"] },
+  "meadow-reds": { category: "Collection", hint: MEADOW_HINTS["meadow-reds"] },
+  "meadow-mastery": { category: "Mastery", hint: MEADOW_HINTS["meadow-mastery"] },
   "clouds-far": { category: "Main route", hint: "Cross to the last isle." },
   "clouds-reds": { category: "Collection", hint: redsHint },
   "ember-vault": { category: "Main route", hint: "Climb to the vault." },
@@ -27,10 +30,11 @@ export const STATUS_LABEL = {
   saved: "Saved",
 } as const;
 
-export function buildJournal(h: {
-  courseId: CourseId; found: readonly string[]; durableFound: readonly string[]; reds: number; redNeed: number;
+export function buildJournal(h: MeadowRun & {
+  courseId: CourseId; found: readonly string[]; durableFound: readonly string[];
 }) {
   const found = new Set(h.found);
+  const suggested = h.courseId === "meadow" ? nextMeadowObjective(found, h)?.id : undefined;
   const courses = [h.courseId, ...COURSE_ORDER.filter((id) => id !== h.courseId)];
   return courses.map((courseId) => {
     const active = courseId === h.courseId;
@@ -41,9 +45,19 @@ export function buildJournal(h: {
         const details = presentation.get(id);
         if (!details) throw new Error(`Missing journal presentation for ${id}`);
         const status: keyof typeof STATUS_LABEL = h.durableFound.includes(id) ? "saved" : found.has(id) ? "pending" : "not-earned";
+        let hint = details.hint;
+        if (id === "meadow-secret" && id === suggested) hint = HEDGE_HINT;
+        if (id === "meadow-reds") {
+          hint = active ? meadowRedsHint(h) : hint;
+          if (!active || h.reds < h.redNeed) hint += " Bring all eight red coins to the altar by the entrance.";
+        }
+        if (id === "meadow-mastery") {
+          hint = active && h.masteryQualified ? TIMBER_QUALIFIED
+            : `${hint} Long jump from the launch stripe to the marked deck.`;
+        }
         return {
-          id, name, status, category: details.category,
-          hint: status === "not-earned" ? details.hint : null,
+          id, name, status, category: details.category, suggested: id === suggested,
+          hint: status === "not-earned" ? hint : null,
           runReds: active && status === "not-earned" && details.category === "Collection"
             ? `${h.reds}/${h.redNeed} this run` : null,
         };

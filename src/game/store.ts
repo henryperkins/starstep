@@ -15,6 +15,7 @@ export type Hud = {
   course: string;
   subtitle: string;
   health: number;
+  grounded: boolean;
   coins: number;
   stars: number;
   found: string[];
@@ -29,6 +30,7 @@ export type Hud = {
   masteryQualified: boolean;
   reds: number;
   redNeed: number;
+  lastMeadowRed: string | null;
   redsRelevant: boolean;
   prompt: string | null;
   promptLocked: boolean;
@@ -54,6 +56,7 @@ export const useHud = create<Hud>(() => ({
   course: "Skykeep",
   subtitle: "The courtyard",
   health: 8,
+  grounded: false,
   coins: 0,
   stars: 0,
   found: [],
@@ -68,6 +71,7 @@ export const useHud = create<Hud>(() => ({
   masteryQualified: false,
   reds: 0,
   redNeed: 8,
+  lastMeadowRed: null,
   redsRelevant: false,
   prompt: null,
   promptLocked: false,

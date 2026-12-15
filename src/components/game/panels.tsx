@@ -75,7 +75,9 @@ export function JournalPanel({ hud }: { hud: Hud }) {
                 <div className="flex gap-2">
                   <span aria-hidden className="text-keep-bronze">{row.status === "saved" ? "★" : row.status === "pending" ? "◐" : "☆"}</span>
                   <div className="min-w-0">
-                    <p className="font-semibold">{row.name}</p>
+                    <p className="font-semibold">{row.name}
+                      {row.suggested && <span className="ml-2 text-xs font-bold text-keep-teal">Try next</span>}
+                    </p>
                     <p className="text-xs text-keep-muted">{row.category} · {STATUS_LABEL[row.status]}</p>
                     {row.hint && <p className="mt-1 text-sm">{row.hint}</p>}
                     {row.runReds && <p className="mt-1 text-sm font-semibold text-keep-coral-deep">{row.runReds}</p>}

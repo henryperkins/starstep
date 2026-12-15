@@ -1,7 +1,7 @@
 import { Coins, Flag, Pause, Star } from "lucide-react";
 import { requestPause, requestRetryBoot } from "@/game/bridge";
 import { contextCue, crestTally, redTracker } from "@/game/hud-model";
-import { CHECKPOINT_REACHED } from "@/game/lessons";
+import { CHECKPOINT_REACHED, directionName } from "@/game/lessons";
 import { HEALTH_MAX } from "@/game/sim";
 import type { Hud } from "@/game/store";
 import "./skykeep-hud.css";
@@ -9,8 +9,6 @@ import "./skykeep-hud.css";
 function keepPlay(hud: Hud) {
   return hud.courseId === "keep" && hud.mode === "play" && !hud.pendingConfirm;
 }
-
-const bearings = ["ahead", "ahead right", "right", "back right", "behind", "back left", "left", "ahead left"];
 
 function MeadowGuide({ angle }: { angle: number }) {
   return (
@@ -23,7 +21,7 @@ function MeadowGuide({ angle }: { angle: number }) {
         </g>
       </svg>
       <span>Meadow<span className="meadow-full-name"> Rise</span></span>
-      <span className="sr-only">Route {bearings[angle / 45]}</span>
+      <span className="sr-only">Route {directionName(angle)}</span>
     </div>
   );
 }
@@ -46,7 +44,7 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
           <div role="meter" aria-label="Health" aria-valuemin={0} aria-valuemax={HEALTH_MAX} aria-valuenow={hud.health}
             className="mt-2 flex gap-0.5 sm:gap-1">
             {Array.from({ length: HEALTH_MAX }, (_, i) => (
-              <span aria-hidden key={i} className={`h-2.5 w-2.5 rounded-sm sm:w-3.5 ${i < hud.health ? "bg-keep-coral-deep" : "bg-keep-ink/20"}`} />
+              <span aria-hidden key={i} className={`h-2.5 w-2.5 rounded-sm sm:w-3.5 ${i < hud.health ? "bg-keep-coral-deep" : "border border-keep-muted"}`} />
             ))}
           </div>
           {hud.meadowBearing !== null && <MeadowGuide angle={hud.meadowBearing} />}
@@ -56,7 +54,12 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
             <div className="flex items-center gap-2 sm:gap-3">
               <span className="flex items-center gap-1"><Star className="size-3.5 text-keep-bronze" aria-hidden /> <span className="sr-only">Crests</span>{crest.text}</span>
               <span className="flex items-center gap-1"><Coins className="size-3.5 text-keep-bronze" aria-hidden /> <span className="sr-only">Coins</span>{hud.coins}</span>
-              {reds && <span className="text-keep-coral-deep"><span className="sr-only">Red coins </span>{reds}</span>}
+              {reds && <span data-red-count className="flex items-center gap-1 font-bold text-keep-coral-deep">
+                <svg aria-hidden width="16" height="16" viewBox="0 0 20 20">
+                  <path fill="currentColor" fillRule="evenodd" d="M10 0 17 3 20 10 17 17 10 20 3 17 0 10 3 3Z M10 4 5 10 10 16 15 10Z" />
+                </svg>
+                <span className="sr-only sm:not-sr-only">Red coins </span>{reds}
+              </span>}
             </div>
             {crest.unsaved && <p className="mt-0.5 text-xs text-keep-coral-deep">{crest.unsaved}</p>}
           </div>
@@ -78,13 +81,18 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
   );
 }
 
-export function CueLane({ hud }: { hud: Hud }) {
+export function CueLane({ hud, needsGesture }: { hud: Hud; needsGesture: boolean }) {
+  // The landing disc can pass through the hint strip in either orientation.
+  // Preserve interaction prompts and resume the current lesson on touchdown.
+  if (!hud.grounded && !hud.prompt) return null;
   const cue = contextCue(hud);
-  return cue && (
+  if (!cue && !needsGesture) return null;
+  return (
     <div className="cue-lane pointer-events-none absolute z-10 flex justify-center px-2 text-center"
       data-keep-hint={keepPlay(hud) || undefined} data-touch-active={hud.promptDevice === "touch"}>
-      <p data-hud-surface className="w-fit max-w-md rounded-2xl bg-keep-ink px-3 py-2 text-sm font-semibold text-keep-paper">
-        {cue.glyph && <span className="text-keep-gold">{cue.glyph} · </span>}{cue.text}
+      <p data-hud-surface role={cue ? undefined : "status"}
+        className="w-fit max-w-md rounded-2xl bg-keep-ink px-3 py-2 text-sm font-semibold text-keep-paper">
+        {cue?.glyph && <span className="text-keep-gold">{cue.glyph} · </span>}{cue?.text ?? "Tap or press a key for sound"}
       </p>
     </div>
   );

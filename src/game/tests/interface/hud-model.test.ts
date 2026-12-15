@@ -29,6 +29,10 @@ test("a red objective starts at zero, and confirmations name only unfinished obj
     "You will lose 3 of 8 red coins collected this run.",
     "You will lose your Timber Trail qualification for this run.",
   ]);
+  assert.deepEqual(runLossLines({ ...run, reds: 7, coins: 13, checkpointRank: 2 }), [
+    "You will lose 7 of 8 red coins collected this run.",
+    "Your coin total and checkpoint 2 will reset.",
+  ]);
 });
 
 test("crest acquisition can cross two thresholds without claiming an unsuccessful save", () => {

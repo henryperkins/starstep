@@ -100,12 +100,13 @@
   box-shadow: inset 0 0 72px rgb(225 90 69 / 0.45);
 }
 
-.crest-pop {
+/* Celebrate the crest without moving or shrinking either action target. */
+.crest-pop > svg {
   animation: crest-pop 0.18s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crest-pop { animation: none; }
+  .crest-pop > svg { animation: none; }
 }
 
 @keyframes crest-pop {

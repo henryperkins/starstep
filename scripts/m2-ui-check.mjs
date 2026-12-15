@@ -843,7 +843,10 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
         await button(page, "Retry save").waitFor();
         await page.locator("[data-hud-surface]").filter({ hasText: "0/8" }).waitFor();
         await page.getByText("Not saved yet", { exact: true }).waitFor();
-        await page.getByText("Run, hold Shift, then press Space to long jump.", { exact: true }).waitFor();
+        // This is the first step of Meadow Reds. Long jumps belong at the Timber stripe.
+        const cue = page.locator(".cue-lane");
+        await cue.getByText("Tap Space to hop. Hold Space to jump higher.", { exact: true }).waitFor();
+        assert.equal(await cue.count(), 1, "the save warning must leave one readable route cue");
       }
       await measure("hud", 'button, [role="group"][aria-label="Move joystick"]');
       const hud = await page.locator("[data-hud-surface]").evaluateAll((elements) => elements

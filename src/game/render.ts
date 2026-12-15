@@ -19,7 +19,7 @@ import { projectRestoreSeals } from "@/game/course-rules";
 import { mountPip } from "./art/pip";
 import { addSkykeep } from "./art/skykeep";
 import { addTerrain } from "./art/terrain";
-import { addCourseMarks, coinPaint, compassCrest } from "./art/collectibles";
+import { addCourseMarks, coinPaint, compassCrest, redCoinGeometry } from "./art/collectibles";
 
 const PAL: Record<Mat, { top: string; side: string }> = {
   grass: { top: "#6fbf4a", side: "#8d5a32" },
@@ -723,14 +723,12 @@ export class World {
     }
 
     const coinGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.07, 12);
-    this.coins = this.coinsMesh(sim.coins.length, coinGeo, "#f0b429", "#c98410");
-    this.reds = this.coinsMesh(sim.coins.length, coinGeo, "#e23d3d", "#ff8a6a");
-    if (this.artEnabled) {
-      this.coins.material = coinPaint(this.grad);
-      this.coins.geometry.rotateY(Math.PI / 2);
-    }
+    this.coins = this.coinsMesh(sim.coins.length, coinGeo,
+      this.artEnabled ? coinPaint(this.grad) : this.toon("#f0b429", "#c98410"));
+    this.reds = this.coinsMesh(sim.coins.length, redCoinGeometry(),
+      new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    if (this.artEnabled) this.coins.geometry.rotateY(Math.PI / 2);
     this.levelRoot.add(this.coins, this.reds);
-    coinGeo.dispose();
 
     const crest = this.artEnabled ? compassCrest(this.grad) : null;
     const starGeo = crest?.geometry ?? starGeometry();
@@ -785,8 +783,8 @@ export class World {
     }
   }
 
-  private coinsMesh(count: number, geo: THREE.BufferGeometry, color: string, glow: string) {
-    const mesh = new THREE.InstancedMesh(geo.clone(), this.toon(color, glow), Math.max(1, count));
+  private coinsMesh(count: number, geo: THREE.BufferGeometry, material: THREE.Material) {
+    const mesh = new THREE.InstancedMesh(geo, material, Math.max(1, count));
     mesh.count = count;
     mesh.castShadow = true;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1114,11 +1112,11 @@ export class World {
       const active = revealed && !s.got && (s.reds === 0 || sim.reds >= s.reds);
       mesh.visible = active;
       // In the courtyard the plinth hoop would cut through the landing pose.
-      this.starRings[i].visible =
-        revealed && !(this.skykeep && sim.found.has(s.id));
+      this.starRings[i].visible = revealed && !(this.skykeep && sim.found.has(s.id)) &&
+        !(sim.level.id === "meadow" && (s.got || (s.reds && !active)));
       if (!active) return;
-      mesh.position.y = s.y + Math.sin(sim.time * 2 + i) * 0.12;
-      mesh.rotation.y = sim.time * 1.4;
+      mesh.position.y = s.y + (sim.reducedMotion ? 0 : Math.sin(sim.time * 2 + i) * 0.12);
+      mesh.rotation.y = sim.reducedMotion ? sim.camYaw : sim.time * 1.4;
     });
     sim.enemies.forEach((e, i) => {
       const root = this.enemyRoots[i];
@@ -1196,9 +1194,11 @@ export class World {
         this.dummy.position.set(0, -100, 0);
         this.dummy.scale.set(0, 0, 0);
       } else {
-        this.dummy.position.set(c.x, c.y + Math.sin(sim.time * 3 + i) * 0.1, c.z);
+        const still = sim.reducedMotion;
+        this.dummy.position.set(c.x, c.y + (still ? 0 : Math.sin(sim.time * 3 + i) * 0.1), c.z);
         this.dummy.scale.set(1, 1, 1);
-        this.dummy.rotation.set(Math.PI / 2, sim.time * 2.4 + i, 0, this.artEnabled && !red ? "YXZ" : "XYZ");
+        if (red) this.dummy.rotation.set(-0.12, sim.camYaw + (still ? 0 : 0.28 * Math.sin(sim.time * 2 + i)), 0, "YXZ");
+        else this.dummy.rotation.set(Math.PI / 2, still ? sim.camYaw : sim.time * 2.4 + i, 0, this.artEnabled || still ? "YXZ" : "XYZ");
       }
       this.dummy.updateMatrix();
       mesh.setMatrixAt(i, this.dummy.matrix);

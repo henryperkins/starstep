@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { courtyardGoal, LESSON_IDS, lessonText } from "@/game/lessons";
+import { courtyardGoal, LESSON_IDS, lessonText, lookoutLesson, timberLesson } from "@/game/lessons";
 import { LEVELS } from "@/game/levels";
 
 test("courtyard guidance follows unfinished routes and distinguishes locked and open gates", () => {
@@ -27,4 +27,15 @@ test("no lesson text contains an unreplaced placeholder", () => {
     assert.ok(text.length > 0, `${id}/${device}`);
     assert.doesNotMatch(text, /[{}]|undefined|null/, `${id}/${device}`);
   }
+});
+
+test("the current platform, camera and input select the lesson", () => {
+  const approach = { x: 14, z: 16 };
+  assert.match(lookoutLesson(8, approach, 0, "pad")!, /step ahead.*A \(✕\)/);
+  assert.match(lookoutLesson(8, approach, -Math.PI / 2, "touch")!, /step left.*Jump/);
+  assert.equal(lookoutLesson(11, approach, 0, "key"), null);
+  assert.equal(timberLesson(15, false, 0, "key"), null);
+  assert.match(timberLesson(19, false, -Math.PI / 2, "pad")!, /Deck left.*X \(□\).*A \(✕\)/);
+  assert.match(timberLesson(19, false, 0, "touch")!, /hold Crouch, then press Jump/);
+  assert.doesNotMatch(timberLesson(19, true, 0, "key")!, /Shift/);
 });

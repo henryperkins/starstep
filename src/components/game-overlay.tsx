@@ -44,11 +44,7 @@ export function GameOverlay() {
       {hud.mode !== "title" && <HudBar hud={hud} onRetrySave={retryDuringPlay} />}
       {playing ? (
         <>
-          {(!touch || !hud.prompt) && <CueLane hud={hud} />}
-          {needsGesture && <p role="status"
-            className="pointer-events-none absolute inset-x-0 top-[23%] z-10 mx-auto w-fit rounded-full bg-keep-ink px-4 py-2 text-sm font-semibold text-keep-paper shadow-sm">
-            Tap or press a key for sound
-          </p>}
+          {(!touch || !hud.prompt) && <CueLane hud={hud} needsGesture={needsGesture} />}
           {touch && <TouchLayer key={hud.courseId} hud={hud} />}
         </>
       ) : <GameMenu key={hud.mode} hud={hud} />}
