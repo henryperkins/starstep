@@ -55,10 +55,38 @@ const icons = {
   pause: <path d="M14 12h13v40H14zm23 0h13v40H37z" />,
 };
 
-export function TouchIcon({ name }: { name: TouchName | "locked" }) {
+const glyphs = {
+  ...icons,
+  leap: (
+    <>
+      <g transform="translate(6 0) scale(.82)">{icons.jump}</g>
+      <path className="touch-ink" d="M15 54 32 45 49 54v7l-17-9-17 9Z" />
+    </>
+  ),
+  pound: (
+    <>
+      <g transform="translate(7 -3) scale(.8)">{icons.crouch}</g>
+      <path className="touch-ink" d="m13 44 19 10 19-10v8L32 62 13 52Z" />
+    </>
+  ),
+  long: (
+    <>
+      <g transform="translate(0 6) scale(.8)">{icons.jump}</g>
+      <path className="touch-ink" d="m47 16 15 16-15 16v-9l7-7-7-7ZM2 21h17l-6 5Z" />
+    </>
+  ),
+  back: (
+    <>
+      <g transform="translate(10 12) scale(.72) rotate(-60 32 32)">{icons.jump}</g>
+      <path className="touch-ink" d="M57 42C65 13 35-8 12 11L7 5 4 24l20-3-7-5C38 1 57 19 57 42Z" />
+    </>
+  ),
+};
+
+export function TouchIcon({ name }: { name: TouchName | "locked" | keyof typeof glyphs }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor" className="touch-icon">
-      {icons[name]}
+    <svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor" className="touch-icon" data-icon={name}>
+      {glyphs[name]}
     </svg>
   );
 }

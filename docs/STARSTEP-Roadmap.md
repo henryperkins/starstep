@@ -254,7 +254,8 @@ Dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 →
 
 **Depends:** B3, C2, C6. **Files:** UI components, bindings/input contexts, save/settings, audio/camera, CSS and browser tests.
 
-- [ ] Add remapping with duplicate/conflict detection/reset, invert/sensitivity/dead-zone, touch size/handedness, separate SFX/music, motion/shake, auto/low/high quality. Persist validated settings; no assist penalty. Test settings changes during pause and reload, gamepad menus and keyboard focus restoration.
+- [ ] Add remapping with duplicate/conflict detection/reset, invert/sensitivity/dead-zone, touch size/handedness, separate SFX/music and motion/shake. Persist validated settings without an assist penalty. Test settings changes during pause and reload, gamepad menus and keyboard focus restoration.
+- [ ] Qualify the existing [Performance, Balanced and High presets](STARSTEP-Graphics-Update.md#graphics-choices) on target devices, including next-launch changes, capability limits and session-only recovery. Evaluate automatic selection separately if sustained measurements justify it. Keep manual choices available.
 - [ ] Verify focus order, keyboard activation, meaningful ARIA status, visible contrast and color-independent hazard/coin differentiation, safe touch target size, mobile portrait/landscape, menu scroll/zoom. Provide visual equivalent of key audio cues. Fix inaccessible control routes; document remaining limitations of spatial platforming.
 
 **Acceptance:** each device independently navigates all mandatory menus and route actions; settings persist; reduced motion changes presentation without changing physics.
@@ -264,7 +265,7 @@ Dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 →
 **Depends:** A7, B2, C6. **Files:** `render.ts`, resource/asset/camera helpers, `game.ts`, `diagnostics.ts`, assets and performance tests.
 
 - [ ] Measure GDD §11 on actual reference devices: p75 cold load/interactive, p95 frames/transition, transfers, draw calls, memory/resource counts, long session and repeated load/remount. Record baseline vs candidate with same device/browser/network.
-- [ ] Optimize measured bottlenecks first: batching, prop instancing, cached animated nodes, shadows, pixel ratio, LOD/texture size, avoid unnecessary React updates and allocations. Low mode retains cues/collision/readability. Never reduce simulation tick rate for graphics quality.
+- [ ] Optimize measured bottlenecks first, including batching, prop instancing, cached animated nodes, shadows, pixel ratio, LOD/texture size and unnecessary React updates and allocations. Performance retains cues, collision and readability. Never reduce simulation tick rate for graphics quality.
 - [ ] Verify context loss/recovery, hidden tab lifecycle and failed asset/load UI; 30-minute soak, 20 transitions, 5 remounts. Capture CPU/GPU profiles and evidence of plateau, not merely memory estimates.
 
 **Acceptance:** locked budgets pass or documented explicit scope/quality decision before release; no crash, unbounded resource growth, UI freeze or lost progress. Real hardware evidence required.

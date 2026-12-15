@@ -1,16 +1,18 @@
+import { useCallback, useState, type ReactNode } from "react";
 import { Coins, Flag, Pause, Star } from "lucide-react";
-import { requestPause, requestRetryBoot } from "@/game/bridge";
+import { requestConfirm, requestPause, requestRetryBoot, requestRetrySave } from "@/game/bridge";
 import { contextCue, crestTally, redTracker } from "@/game/hud-model";
-import { CHECKPOINT_REACHED } from "@/game/lessons";
+import { CHECKPOINT_REACHED, directionName } from "@/game/lessons";
 import { HEALTH_MAX } from "@/game/sim";
+import { useGraphics } from "@/game/graphics-store";
 import type { Hud } from "@/game/store";
+import { useDialogMenu } from "./dialog-menu";
+import { MenuAction } from "./menu-action";
 import "./skykeep-hud.css";
 
 function keepPlay(hud: Hud) {
   return hud.courseId === "keep" && hud.mode === "play" && !hud.pendingConfirm;
 }
-
-const bearings = ["ahead", "ahead right", "right", "back right", "behind", "back left", "left", "ahead left"];
 
 function MeadowGuide({ angle }: { angle: number }) {
   return (
@@ -23,7 +25,7 @@ function MeadowGuide({ angle }: { angle: number }) {
         </g>
       </svg>
       <span>Meadow<span className="meadow-full-name"> Rise</span></span>
-      <span className="sr-only">Route {bearings[angle / 45]}</span>
+      <span className="sr-only">Route {directionName(angle)}</span>
     </div>
   );
 }
@@ -46,7 +48,7 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
           <div role="meter" aria-label="Health" aria-valuemin={0} aria-valuemax={HEALTH_MAX} aria-valuenow={hud.health}
             className="mt-2 flex gap-0.5 sm:gap-1">
             {Array.from({ length: HEALTH_MAX }, (_, i) => (
-              <span aria-hidden key={i} className={`h-2.5 w-2.5 rounded-sm sm:w-3.5 ${i < hud.health ? "bg-keep-coral-deep" : "bg-keep-ink/20"}`} />
+              <span aria-hidden key={i} className={`h-2.5 w-2.5 rounded-sm sm:w-3.5 ${i < hud.health ? "bg-keep-coral-deep" : "border border-keep-muted"}`} />
             ))}
           </div>
           {hud.meadowBearing !== null && <MeadowGuide angle={hud.meadowBearing} />}
@@ -56,7 +58,12 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
             <div className="flex items-center gap-2 sm:gap-3">
               <span className="flex items-center gap-1"><Star className="size-3.5 text-keep-bronze" aria-hidden /> <span className="sr-only">Crests</span>{crest.text}</span>
               <span className="flex items-center gap-1"><Coins className="size-3.5 text-keep-bronze" aria-hidden /> <span className="sr-only">Coins</span>{hud.coins}</span>
-              {reds && <span className="text-keep-coral-deep"><span className="sr-only">Red coins </span>{reds}</span>}
+              {reds && <span data-red-count className="flex items-center gap-1 font-bold text-keep-coral-deep">
+                <svg aria-hidden width="16" height="16" viewBox="0 0 20 20">
+                  <path fill="currentColor" fillRule="evenodd" d="M10 0 17 3 20 10 17 17 10 20 3 17 0 10 3 3Z M10 4 5 10 10 16 15 10Z" />
+                </svg>
+                <span className="sr-only sm:not-sr-only">Red coins </span>{reds}
+              </span>}
             </div>
             {crest.unsaved && <p className="mt-0.5 text-xs text-keep-coral-deep">{crest.unsaved}</p>}
           </div>
@@ -78,13 +85,18 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
   );
 }
 
-export function CueLane({ hud }: { hud: Hud }) {
+export function CueLane({ hud, needsGesture }: { hud: Hud; needsGesture: boolean }) {
+  // The landing disc can pass through the hint strip in either orientation.
+  // Preserve interaction prompts and resume the current lesson on touchdown.
+  if (!hud.grounded && !hud.prompt) return null;
   const cue = contextCue(hud);
-  return cue && (
+  if (!cue && !needsGesture) return null;
+  return (
     <div className="cue-lane pointer-events-none absolute z-10 flex justify-center px-2 text-center"
       data-keep-hint={keepPlay(hud) || undefined} data-touch-active={hud.promptDevice === "touch"}>
-      <p data-hud-surface className="w-fit max-w-md rounded-2xl bg-keep-ink px-3 py-2 text-sm font-semibold text-keep-paper">
-        {cue.glyph && <span className="text-keep-gold">{cue.glyph} · </span>}{cue.text}
+      <p data-hud-surface role={cue ? undefined : "status"}
+        className="w-fit max-w-md rounded-2xl bg-keep-ink px-3 py-2 text-sm font-semibold text-keep-paper">
+        {cue?.glyph && <span className="text-keep-gold">{cue.glyph} · </span>}{cue?.text ?? "Tap or press a key for sound"}
       </p>
     </div>
   );
@@ -96,17 +108,66 @@ export function Announcer({ announcement }: Pick<Hud, "announcement">) {
   </div>;
 }
 
-export function ErrorScreen({ error, boot }: { error: string; boot: boolean }) {
+function RecoveryActions({ children, back }: { children: ReactNode; back?: () => void }) {
+  const menu = useDialogMenu("recovery", true, back);
+  return <div {...menu} data-menu-row className="mt-4 grid auto-cols-fr grid-flow-col gap-3">{children}</div>;
+}
+
+export function ErrorScreen({ hud }: { hud: Hud }) {
+  const boot = hud.errorKind === "boot";
+  const retryBalanced = useGraphics((s) => boot && s.requested === "high");
+  const [confirmReload, setConfirmReload] = useState(false);
+  const [retried, setRetried] = useState(false);
+  const cancelReload = useCallback(() => setConfirmReload(false), []);
+  const unsaved = hud.found.filter((id) => !hud.durableFound.includes(id)).length;
+  const warning = !boot && (hud.saveWarning ?? (unsaved ? "Progress not saved." : null));
+  const retryBoot = () => {
+    if (retryBalanced) useGraphics.setState({ safeBoot: true });
+    requestRetryBoot();
+  };
+  const retrySave = () => {
+    const pending = hud.pendingConfirm;
+    if (pending?.hasUnsavedProgress) requestConfirm(pending.token, "retry-save");
+    else requestRetrySave();
+    setRetried(true);
+  };
+  const reload = () => window.location.reload();
   return (
-    <div className="absolute inset-0 z-50 grid place-items-center bg-keep-ink p-6 text-center text-keep-paper">
-      <div>
-        <h2 className="font-display text-3xl">{boot ? "Could not open Skykeep" : "Graphics interrupted"}</h2>
-        <p role="alert" className="mt-2 max-w-sm text-base">{error}</p>
-        <button type="button"
-          className="mt-4 min-h-12 rounded-xl bg-keep-paper px-4 font-semibold text-keep-ink focus-visible:outline-keep-gold"
-          onClick={boot ? requestRetryBoot : () => window.location.reload()}>
-          {boot ? "Try again" : "Reload game"}
-        </button>
+    <div className="game-menu-position game-safe-inline absolute inset-0 z-50 grid place-items-center bg-keep-ink text-center text-keep-paper">
+      <div role="dialog" aria-modal="true" aria-labelledby="recovery-title" aria-describedby="recovery-message"
+        data-menu-theme="dark" className="game-menu-card max-h-full w-full max-w-md overflow-y-auto p-4">
+        <h2 id="recovery-title" className="font-display text-3xl">
+          {boot ? "Could not open Skykeep" : confirmReload ? "Reload without saving?" : "Graphics interrupted"}
+        </h2>
+        <div id="recovery-message" role="alert" className="mt-2">
+          <p>{hud.error}</p>
+          {warning && <p className="mt-3 font-semibold text-keep-gold">
+            {warning} {unsaved
+              ? `Reloading will discard ${unsaved} unsaved ${unsaved === 1 ? "crest" : "crests"}.`
+              : "Reloading may discard unsaved progress."}
+          </p>}
+          {retried && <p className="mt-2">{warning ? "Save retry failed." : "Progress saved."}</p>}
+        </div>
+        {boot ? (
+          <RecoveryActions>
+            <MenuAction action="retry-boot" tone="light" onClick={retryBoot}>
+              {retryBalanced ? "Try again with Balanced" : "Try again"}
+            </MenuAction>
+          </RecoveryActions>
+        ) : confirmReload ? (
+          <RecoveryActions key="confirm" back={cancelReload}>
+            {/* Keep the safe default first for controller fallback and under the original reload tap. */}
+            <MenuAction action="wait" tone="light" className="order-last" onClick={cancelReload}>Keep waiting</MenuAction>
+            <MenuAction action="discard" tone="primary" onClick={reload}>Discard and reload</MenuAction>
+          </RecoveryActions>
+        ) : (
+          <RecoveryActions key="interrupted">
+            {warning && <MenuAction action="retry-save" tone="light" onClick={retrySave}>Retry save</MenuAction>}
+            <MenuAction action="reload" tone="light" onClick={warning ? () => setConfirmReload(true) : reload}>
+              Reload game
+            </MenuAction>
+          </RecoveryActions>
+        )}
       </div>
     </div>
   );

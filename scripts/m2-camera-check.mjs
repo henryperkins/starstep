@@ -262,8 +262,8 @@ async function captureTimberTrail(page, dir, viewport, issues) {
   });
   const stick = await touchPoint(page.getByRole("group", { name: "Move joystick" }), 1);
   const forward = { ...stick, y: stick.y - 32 };
-  const crouch = await touchPoint(page.getByRole("button", { name: "Crouch", exact: true }), 2);
-  const jump = await touchPoint(page.getByRole("button", { name: "Jump", exact: true }), 3);
+  const dive = await touchPoint(page.getByRole("button", { name: "Dive", exact: true }), 2);
+  const jump = await touchPoint(page.getByRole("button", { name: "Jump", exact: true }), 2);
   const client = await page.context().newCDPSession(page);
   let airborne, launchLesson;
   try {
@@ -278,8 +278,9 @@ async function captureTimberTrail(page, dir, viewport, issues) {
       return true;
     });
     launchLesson = await page.locator(".cue-lane").textContent();
-    assert.match(launchLesson, /hold Crouch, then press Jump/);
-    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [forward, crouch, jump] });
+    assert.match(launchLesson, /Slide from Dive to Jump/);
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [forward, dive] });
+    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [forward, jump] });
     await holdFrame(page, false);
     await page.waitForFunction(() => {
       const probe = window.__controlsTest;
@@ -288,6 +289,7 @@ async function captureTimberTrail(page, dir, viewport, issues) {
       probe.holdFrame(true);
       return true;
     });
+    await page.locator('[data-action="jump"][data-gesture="combo"] [data-icon="long"]').waitFor();
     airborne = await captureHudFrame(page, dir, `${name}-hud-airborne.png`, null, issues);
     requireTarget(airborne, "Timber Trail landing-disc center", true, issues);
   } finally {

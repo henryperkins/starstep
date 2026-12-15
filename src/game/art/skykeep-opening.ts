@@ -126,6 +126,7 @@ export function mountOpening(
   ramp: T.Texture,
   canvas: HTMLCanvasElement,
   registerCover?: (parts: T.Object3D[]) => void,
+  onIllustrated?: () => void,
 ) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -199,6 +200,7 @@ export function mountOpening(
       staged.length = 0;
       canvas.dataset.skykeep = "illustrated";
       release(replaced);
+      onIllustrated?.();
     })
     .catch((err: unknown) => {
       if (signal.aborted) return;

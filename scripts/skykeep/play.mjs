@@ -129,7 +129,8 @@ try {
   assert((await location.boundingBox()).width <= 90.1);
   const jump = page.locator('[data-action="jump"]');
   assert((await jump.boundingBox()).width >= 70);
-  assert.equal(await page.locator(".touch-actions .touch-face svg").count(), 4);
+  assert.deepEqual(await page.locator(".touch-actions button").evaluateAll((buttons) =>
+    buttons.map((button) => button.getAttribute("aria-label"))), ["Dive", "Jump"]);
   await checkTouchView(page, "portrait");
   await jump.tap();
   await page.waitForFunction(() => !window.__controlsTest.snapshot().grounded);

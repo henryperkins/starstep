@@ -19,7 +19,10 @@ import {
   type StarDef,
 } from "@/game/levels";
 import type { Actions, TickSource, InputDevice } from "@/game/input";
-import { CHECKPOINT_REACHED, courtyardGoal, lessonText, meadowBearing, routeTip, type LessonId } from "@/game/lessons";
+import {
+  CHECKPOINT_REACHED, courtyardGoal, lessonText, lookoutLesson, meadowBearing, routeTip, timberLesson, type LessonId,
+} from "@/game/lessons";
+import { ALTAR_READY, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
 import { useHud, type Announcement } from "@/game/store";
 
 import { SaveRepository } from "@/game/save";
@@ -200,6 +203,7 @@ export class Sim {
   tipT = 0;
   private tipText = "";
   private tipLesson: LessonId | null = null;
+  private meadowHint: "ring" | "on-ring" | "objective" | null = null;
   private queuedCue: Cue | null = null;
   /** Presentation only: the first-checkpoint recovery lesson waits for the active lesson. */
   private recoveryPending = false;
@@ -230,6 +234,10 @@ export class Sim {
   }
   get redsCrestPending() {
     return this.stars.some((crest) => crest.reds > 0 && !this.found.has(crest.id));
+  }
+  get lastMeadowRed() {
+    if (this.level.id !== "meadow" || this.reds !== this.redNeed - 1 || !this.redsCrestPending) return null;
+    return this.coins.find((coin) => coin.red && !coin.got)?.id ?? null;
   }
   get reducedMotion() {
     return effectiveReducedMotion(this.prefs, this.systemReducedMotion);
@@ -392,10 +400,19 @@ export class Sim {
 
   continueFromCrest(): boolean {
     if (this.mode !== "crest" || this.pendingConfirm) return false;
+    this.practiceCue = null;
+    this.practiceCueT = 0;
+    this.recoveryPending = false;
     if (this.crestId === this.level.returnPortal?.requiredCrest) {
-      this.recoveryPending = false;
+      this.meadowHint = "ring";
       this.tipLesson = null;
       this.tipText = "The ring under the gem leads to Skykeep.";
+      this.tipT = 5;
+    } else if (this.level.id === "meadow") {
+      this.suggestMeadow();
+    } else if (this.level.id === "keep") {
+      this.tipLesson = null;
+      this.tipText = courtyardGoal(this.found, this.level.doors) ?? "Meadow Rise · Find the leaf gate left of the fountain.";
       this.tipT = 5;
     }
     this.mode = "play";
@@ -542,10 +559,16 @@ export class Sim {
     this.tipText = goal ?? level.tip;
     // A return or Continue must not queue the original turn toward Meadow again.
     if (goal !== null) this.shownCues.add("keep-meadow-dir");
-    if (level.id === "meadow" && !found.has("meadow-summit")) {
-      this.tipText = "Climb the terraces to the summit crest.";
-    }
+    this.meadowHint = null;
     this.tipT = this.mode === "play" ? (this.tipLesson ? 2 : this.tipText ? 5 : 0) : 0;
+    if (level.id === "meadow") this.suggestMeadow();
+  }
+
+  private suggestMeadow() {
+    this.tipLesson = null;
+    this.tipText = "";
+    this.meadowHint = "objective";
+    this.tipT = 6;
   }
 
   private placeAt(sp: { x: number; y: number; z: number; yaw: number }) {
@@ -904,7 +927,24 @@ export class Sim {
       if (this.longJump) {
         const landing = landLongJumpAttempt(this.longJump, p.action, p.support);
         this.longJump = landing.state;
-        if (landing.justQualified) this.showPractice(this.masteryQualified ? "Timber Trail qualified" : "Long-jump practice complete");
+        if (this.level.id === "meadow" && !this.found.has("meadow-mastery")) {
+          if (landing.justQualified) {
+            const message = "Timber Trail qualified. Walk to the crest.";
+            this.showPractice(message);
+            this.announce(message);
+          } else if (this.solids[p.support]?.mat === "grass" &&
+            (this.coyoteSupport === this.longJump.fromSupport || this.coyoteSupport === this.longJump.toSupport)) {
+            this.meadowHint = null;
+            this.tipLesson = null;
+            this.practiceCue = null;
+            this.practiceCueT = 0;
+            this.tipText = this.masteryQualified ? TIMBER_QUALIFIED : "Go around the side and climb the wooden steps to retry.";
+            this.tipT = 5;
+            this.announce(this.tipText);
+          }
+        } else if (landing.justQualified && this.level.id === "keep") {
+          this.showPractice("Long-jump practice complete");
+        }
       }
       this.onLand();
     }
@@ -1381,6 +1421,7 @@ export class Sim {
       this.respawn();
       return true;
     }
+    if (p.pos.y >= this.level.killY) this.announce(`Hit. Health ${p.health} of ${HEALTH_MAX}.`);
     return false;
   }
 
@@ -1393,13 +1434,29 @@ export class Sim {
     const safe = [...this.checkpointTrail].reverse().find((point) =>
       spawnIsClear(point, TUNE.halfX, TUNE.halfY, this.colliders, this.enemies));
     this.placeAt(safe ?? this.level.spawn);
+    this.meadowHint = null;
+    this.queuedCue = null;
+    this.recoveryPending = false;
+    this.tipLesson = null;
+    this.tipText = "";
+    this.tipT = 0;
     // A failed climb can leave an expired or unrelated lesson on screen.
     // Teach the jump at the actual recovery point, even after a long detour.
-    if (safe && this.level.id === "meadow" && !this.found.has("meadow-summit")) {
+    if (this.masteryQualified && !this.found.has("meadow-mastery")) {
+      this.tipText = TIMBER_QUALIFIED;
+      this.tipT = 6;
+    } else if (this.redsCrestPending && this.reds > 0) {
+      this.tipText = `${this.reds}/${this.redNeed} red coins kept · Back at ${safe ? `checkpoint ${safe.rank}` : "the entrance"}.`;
+      this.tipT = 5;
+    } else if (safe && this.level.id === "meadow" && !this.found.has("meadow-summit")) {
       this.tipLesson = safe.id === "meadow-c1" ? "jump-hold" : "chain";
       this.tipT = 4.5;
-      this.recoveryPending = false;
+    } else {
+      this.tipText = safe ? `Back at checkpoint ${safe.rank}.` : "Back at the entrance.";
+      this.tipT = 3;
     }
+    // Don't repeat a checkpoint alert or read a rotating movement lesson.
+    if (this.tipText) this.announce(`${this.tipText} Health ${this.player.health} of ${HEALTH_MAX}.`);
     sfx.recover();
   }
 
@@ -1414,11 +1471,15 @@ export class Sim {
       if (d < 0.72) {
         c.got = true;
         p.coins += 1;
-        if (c.red) this.reds += 1;
+        if (c.red) {
+          this.reds += 1;
+          if (this.redsCrestPending && this.reds < this.redNeed) this.announce(`${this.reds} of ${this.redNeed} red coins.`);
+        }
         if (p.health < 8) p.health += 1;
         this.fx.push({ kind: "coin", x: c.x, y: c.y, z: c.z });
         if (c.red && this.reds >= this.redNeed && !this.redAnnounced) {
           this.redAnnounced = true;
+          if (this.redsCrestPending) this.announce(`All ${this.redNeed} red coins collected. ${ALTAR_READY}`);
           sfx.ready();
         } else sfx.coin(c.red);
       } else if (d < 1.7 && d > 0.001) {
@@ -1483,6 +1544,12 @@ export class Sim {
   }
 
   private touchCues() {
+    if (this.meadowHint === "ring" || this.meadowHint === "on-ring") {
+      const p = this.player;
+      if (this.portalEligible()) this.meadowHint = "on-ring";
+      else if (this.meadowHint === "on-ring" || this.tipT === 0 ||
+        (p.grounded && p.support !== this.level.returnPortal?.supportIndex)) this.suggestMeadow();
+    }
     if (this.queuedCue && this.tipT === 0) {
       this.showCue(this.queuedCue);
       this.queuedCue = null;
@@ -1494,8 +1561,11 @@ export class Sim {
     }
     const p = this.player;
     for (const c of this.level.cues ?? []) {
+      if (c.lesson === "timber-trail") continue; // Repeats by support in playTip.
       if (this.shownCues.has(c.id)) continue;
       if (Math.hypot(p.pos.x - c.x, p.pos.z - c.z) > c.r) continue;
+      if ((c.id === "meadow-long" || c.id === "meadow-back") &&
+        (!this.redsCrestPending || this.reds >= this.redNeed)) continue;
       this.shownCues.add(c.id);
       if (this.tipLesson === "move-look" && this.tipT > 0) {
         this.queuedCue ??= c;
@@ -1509,6 +1579,7 @@ export class Sim {
   }
 
   private showRecovery() {
+    this.meadowHint = null;
     this.recoveryPending = false;
     this.tipLesson = "recovery";
     this.tipText = "";
@@ -1516,6 +1587,7 @@ export class Sim {
   }
 
   private showCue(cue: Cue) {
+    this.meadowHint = null;
     this.tipText = cue.text ?? "";
     this.tipLesson = cue.lesson ?? null;
     this.tipT = 4.5;
@@ -1544,6 +1616,45 @@ export class Sim {
     if (this.checkpointTrail.length === 1) this.recoveryPending = true;
   }
 
+  private playTip(guide: number | null) {
+    const { player, level, tipLesson, promptDevice } = this;
+    if (level.id === "keep" && !this.found.has("keep-lookout")) {
+      const step = lookoutLesson(player.grounded ? player.support : this.coyoteSupport, player.pos, this.camYaw, promptDevice);
+      if (step) return player.grounded ? step : null;
+    }
+    if (level.id === "meadow" && player.grounded && !this.found.has("meadow-mastery")) {
+      const timber = timberLesson(player.support, this.masteryQualified, this.camYaw, promptDevice);
+      if (timber) return timber;
+    }
+    if (this.meadowHint === "ring" && this.tipT > 0) return this.tipText;
+    // A fast crossing can trigger the jump lesson on the terrace below the
+    // red trail. Keep the final pickup and the return instruction in sync.
+    const altarReady = this.reds >= this.redNeed && this.redsCrestPending;
+    if (player.grounded && player.support >= 7 && player.support <= 14 && this.lastMeadowRed) {
+      return `${this.reds}/${this.redNeed} reds · ${redsHint(this)}`;
+    }
+    if (this.tipT > 0 && tipLesson && tipLesson !== "recovery" && !(level.id === "meadow" && altarReady)) {
+      return lessonText(tipLesson, promptDevice);
+    }
+    if (altarReady) return `${this.reds}/${this.redNeed} reds · ${ALTAR_READY}`;
+    if (level.id === "meadow" && player.grounded && player.support === 0 && this.redsCrestPending) {
+      const altar = this.stars.find((s) => s.reds > 0);
+      if (altar && Math.hypot(player.pos.x - altar.x, player.pos.z - altar.z) < 1.6) {
+        return `Red coin altar · Bring all ${altar.reds} here, then jump.`;
+      }
+    }
+    if (this.tipT <= 0) return null;
+    if (this.meadowHint === "objective") {
+      // Let the scenery lead while exploring the side path. After earning
+      // its crest, the suggestion for the next route can appear immediately.
+      const surface = player.grounded ? player.support : this.coyoteSupport;
+      if (!this.found.has("meadow-secret") && onFlowerPath(surface, player.pos)) return null;
+      return nextMeadowObjective(this.found, this, surface === level.returnPortal?.supportIndex)?.text;
+    }
+    if (tipLesson) return tipLesson === "recovery" ? lessonText(tipLesson, promptDevice) : null;
+    return routeTip(this.tipText, guide, player.pos, this.camYaw);
+  }
+
   private pushHud(force: boolean) {
     const hud = useHud.getState();
     const portal = this.portalEligible();
@@ -1556,10 +1667,7 @@ export class Sim {
     const guide = this.level.id === "keep" && this.mode === "play" && !this.pendingConfirm &&
       (!this.near || locked) && !this.found.has("meadow-summit")
       ? meadowBearing(this.player.pos, this.camYaw) : null;
-    const tip = this.tipLesson ? lessonText(this.tipLesson, this.promptDevice)
-      : routeTip(this.tipText, guide, this.player.pos, this.camYaw);
-    const showTip = this.tipT > 0 && this.mode === "play" &&
-      (this.tipLesson !== "timber-trail" || this.player.grounded);
+    const tip = this.mode === "play" ? this.playTip(guide) : null;
     const found = [...this.found];
     const next = {
       ready: true,
@@ -1568,6 +1676,8 @@ export class Sim {
       course: this.level.name,
       subtitle: this.level.subtitle,
       health: this.player.health,
+      grounded: this.player.grounded,
+      action: this.player.action,
       coins: this.player.coins,
       stars: this.found.size,
       found,
@@ -1582,6 +1692,7 @@ export class Sim {
       masteryQualified: this.masteryQualified,
       reds: this.reds,
       redNeed: this.redNeed,
+      lastMeadowRed: this.lastMeadowRed,
       redsRelevant: this.redsCrestPending,
       prompt,
       promptLocked: locked,
@@ -1592,7 +1703,7 @@ export class Sim {
       announcement: this.announcement,
       systemReducedMotion: this.systemReducedMotion,
       banner: this.bannerT > 0 ? this.level.name : null,
-      tip: showTip && tip ? tip : null,
+      tip: tip || null,
       muted: this.muted,
       error: hud.error,
       saveWarning: this.saveWarning,
@@ -1601,6 +1712,8 @@ export class Sim {
       !force &&
       hud.mode === next.mode &&
       hud.health === next.health &&
+      hud.grounded === next.grounded &&
+      hud.action === next.action &&
       hud.coins === next.coins &&
       hud.stars === next.stars &&
       hud.reds === next.reds &&
@@ -1624,6 +1737,7 @@ export class Sim {
       hud.checkpointRank === next.checkpointRank &&
       hud.meadowBearing === next.meadowBearing &&
       hud.masteryQualified === next.masteryQualified &&
+      hud.lastMeadowRed === next.lastMeadowRed &&
       hud.found.length === next.found.length
     ) {
       return;

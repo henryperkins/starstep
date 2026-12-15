@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { courtyardGoal, LESSON_IDS, lessonText } from "@/game/lessons";
+import { courtyardGoal, LESSON_IDS, lessonText, lookoutLesson, timberLesson } from "@/game/lessons";
 import { LEVELS } from "@/game/levels";
 
 test("courtyard guidance follows unfinished routes and distinguishes locked and open gates", () => {
@@ -16,7 +16,10 @@ test("courtyard guidance follows unfinished routes and distinguishes locked and 
 test("the same jump lesson gives usable instructions across devices", () => {
   assert.equal(lessonText("long-jump", "key"), "Run, hold Shift, then press Space to long jump.");
   assert.equal(lessonText("long-jump", "pad"), "Run, hold X (□), then press A (✕) to long jump.");
-  assert.equal(lessonText("long-jump", "touch"), "Run, hold Crouch, then press Jump to long jump.");
+  assert.equal(lessonText("long-jump", "touch"), "Run and slide from Dive to Jump for a long jump.");
+  assert.match(lessonText("backflip", "touch"), /Stand still.*slide from Dive to Jump/);
+  assert.match(lessonText("pound", "touch"), /Hold Dive in the air/);
+  assert.match(lessonText("dive", "touch"), /Tap Dive.*Hold it to crouch/);
   assert.equal(lessonText("move-look", "touch"), "Move with the stick. Drag the screen to look.");
 });
 
@@ -27,4 +30,15 @@ test("no lesson text contains an unreplaced placeholder", () => {
     assert.ok(text.length > 0, `${id}/${device}`);
     assert.doesNotMatch(text, /[{}]|undefined|null/, `${id}/${device}`);
   }
+});
+
+test("the current platform, camera and input select the lesson", () => {
+  const approach = { x: 14, z: 16 };
+  assert.match(lookoutLesson(8, approach, 0, "pad")!, /step ahead.*A \(✕\)/);
+  assert.match(lookoutLesson(8, approach, -Math.PI / 2, "touch")!, /step left.*Jump/);
+  assert.equal(lookoutLesson(11, approach, 0, "key"), null);
+  assert.equal(timberLesson(15, false, 0, "key"), null);
+  assert.match(timberLesson(19, false, -Math.PI / 2, "pad")!, /Deck left.*X \(□\).*A \(✕\)/);
+  assert.match(timberLesson(19, false, 0, "touch")!, /Slide from Dive to Jump/);
+  assert.doesNotMatch(timberLesson(19, true, 0, "key")!, /Shift/);
 });

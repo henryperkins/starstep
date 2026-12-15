@@ -8,8 +8,10 @@
 | --- | --- |
 | Which alpha did the owner accept? | [M0 and M1 ledger](roadmap-status.md), [device matrix](m1-device-matrix.md) and [human test kit](m1-human-test-kit.md) |
 | What changed in the M2 graybox? | [Candidate history](m2-candidate-readiness.md), [signed freeze and waivers](m2-graybox-freeze.md), [frozen values](m2-graybox-freeze.json) and [interface proposal](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) |
+| What happens after a crest or a miss? | [M2 route playtests, accessibility and save recovery](m2-gameplay-polish.md) |
 | How do I repeat a test or go back to an earlier build? | [Graybox test kit](m2-graybox-test-kit.md), [results matrix](m2-graybox-matrix.md) and [rollback procedure](m2-rollback-procedure.md) |
 | What did the camera and collision tests cover? | [Collision report](collision-report.md), [camera report](camera-report.md), [M2 HUD review](m2-camera-hud-review.md) and [Smart Follow](smart-follow.md) |
+| What changed in the Phase 1 graphics presets? | [Phase 1 graphics verification and preset contract](graphics-phase1.md) |
 | What did the Skykeep review cover? | [Visual verdict](skykeep-visual-review.md), [ART-02 evidence](art-02-reconciliation.md) and [phase ledger](../preproduction/stage7/phase-acceptance.json) |
 | How can I reproduce a run? | [Recording and inspection guide](replay-diagnostics.md), [tooling results](replay-tooling-status.md) and [original alpha trace](alpha-replay-trace.json) |
 

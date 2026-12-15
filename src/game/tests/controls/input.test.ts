@@ -44,6 +44,36 @@ test("slow mouse and touch drags keep the initial motion and never fire a click 
   }
 }));
 
+test("only a close pair of short playfield touches resets the camera, once", () => withInput((input) => {
+  const drag = new LookDrag();
+  function tap(timeStamp: number, x = 20, duration = 45, kind: "up" | "cancel" = "up", move = 0) {
+    const event = { pointerId: 1, pointerType: "touch", clientX: x, clientY: 20, timeStamp };
+    drag.down(event, input);
+    if (move) drag.move({ ...event, clientX: x + move }, input);
+    drag.up({ pointerId: 1, timeStamp: timeStamp + duration }, input, kind);
+    input.beginFrame();
+    const a = input.sample();
+    input.clearEdges();
+    assert.equal(a.attackPressed, false);
+    assert.equal(a.camReset, false);
+    return a.camResetPressed;
+  }
+  assert.equal(tap(0), false);
+  assert.equal(tap(160, 30), true);
+  assert.equal(input.device, "touch");
+  assert.equal(tap(250), false);
+  assert.equal(tap(650), false);
+  assert.equal(tap(730, 130), false);
+  assert.equal(tap(810, 130, 260), false);
+  assert.equal(tap(1100, 130), false);
+  assert.equal(tap(1180, 130, 30, "cancel"), false);
+  assert.equal(tap(1260, 130), false);
+  assert.equal(tap(1340, 130, 40, "up", 18), false);
+  assert.equal(tap(1420, 130), false);
+  drag.cancel(input);
+  assert.equal(tap(1500, 130), false);
+}));
+
 test("every keyboard alias produces a hold and a fresh edge", () => withInput((input) => {
   for (const action of Object.keys(BINDINGS) as (keyof typeof BINDINGS)[]) {
     for (const code of BINDINGS[action].keys) {

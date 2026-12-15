@@ -1,0 +1,16 @@
+.graphics-choice[aria-pressed="true"] {
+  background: var(--color-keep-teal);
+  color: var(--color-keep-paper);
+}
+
+.graphics-panel {
+  padding: 4px;
+  margin-inline: -4px;
+}
+
+@media (max-height: 430px) {
+  .graphics-panel { margin-top: 6px; }
+  .graphics-panel [role="status"] { margin-bottom: 6px; }
+  .graphics-panel [data-menu-row] { gap: 4px; }
+  .graphics-choice { padding-block: 4px; }
+}

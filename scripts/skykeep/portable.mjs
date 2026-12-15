@@ -9,7 +9,10 @@ import react from "@vitejs/plugin-react";
 
 const root = resolve(import.meta.dirname, "../..");
 const horizon = process.argv.includes("--horizon");
-const destination = join(root, "artifacts/game-qa/skykeep", horizon ? "horizon" : "");
+const graphics = process.argv.includes("--graphics");
+assert(!(horizon && graphics), "Choose either the horizon study or the graphics build");
+const destination = graphics ? join(root, "artifacts/game-qa/graphics-phase1")
+  : join(root, "artifacts/game-qa/skykeep", horizon ? "horizon" : "");
 const skies = horizon ? ["horizon.webp", "clouds.webp"] : [];
 if (horizon) {
   const openingBytes = ["basin.glb", "greensward.webp", "stonework.webp"].reduce(
@@ -48,6 +51,7 @@ const result = await build({
   configFile: false,
   envDir: false,
   publicDir: false,
+  define: graphics ? { "import.meta.env.VITE_STARSTEP_GRAPHICS_DEFAULT": JSON.stringify("high") } : {},
   resolve: {
     alias: {
       ...(horizon ? { "@/game/render": join(import.meta.dirname, "horizon-review.mjs") } : {}),
@@ -108,6 +112,6 @@ const html =
   "</script></body></html>";
 assert(!/C:[/\\]Users|BEGIN PRIVATE KEY|sk-proj-|sourceMappingURL=/.test(html));
 mkdirSync(destination, { recursive: true });
-const path = join(destination, horizon ? "Skykeep-Horizon.html" : "STARSTEP-Skykeep.html");
+const path = join(destination, graphics ? "STARSTEP-Graphics.html" : horizon ? "Skykeep-Horizon.html" : "STARSTEP-Skykeep.html");
 writeFileSync(path, html);
 console.log(path, Buffer.byteLength(html));

@@ -265,7 +265,7 @@ const meadow: Level = {
   cues: [
     { id: "meadow-hop", lesson: "jump-hold", x: 0, z: 5.5, r: 3.2 },
     { id: "meadow-chain", lesson: "chain", x: 0, z: -4.2, r: 3 },
-    { id: "meadow-long", lesson: "long-jump", x: -6.2, z: 14.2, r: 2.6 },
+    { id: "meadow-long", lesson: "jump-hold", x: -6.2, z: 14.2, r: 2.6 },
     { id: "meadow-back", lesson: "backflip", x: 3.4, z: 10.4, r: 1.6 },
     { id: "meadow-mastery-cue", lesson: "timber-trail", x: 15.3, z: 11.4, r: 2.2 },
   ],

@@ -34,10 +34,14 @@ export function contextCue(h: {
 
 export function runLossLines(h: {
   reds: number; redNeed: number; redsRelevant: boolean; masteryQualified: boolean; masteryPending: boolean;
+  checkpointRank?: number; coins?: number;
 }) {
   const lines: string[] = [];
   if (h.redsRelevant && h.reds > 0) lines.push(`You will lose ${h.reds} of ${h.redNeed} red coins collected this run.`);
   if (h.masteryQualified && h.masteryPending) lines.push("You will lose your Timber Trail qualification for this run.");
+  if (h.checkpointRank && h.coins) lines.push(`Your coin total and checkpoint ${h.checkpointRank} will reset.`);
+  else if (h.checkpointRank) lines.push(`Checkpoint ${h.checkpointRank} will reset.`);
+  else if (h.coins && h.coins > h.reds) lines.push("Your coin total will reset.");
   return lines;
 }
 

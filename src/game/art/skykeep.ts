@@ -9,6 +9,7 @@ import { addGateGarden, towerTiles } from "./skykeep-garden";
 import { wallBadge } from "./terrain-paint";
 import { mountOpening } from "./skykeep-opening";
 import { addDirection, directionEnamel } from "./skykeep-paving";
+import { filterSurface } from "./surface-shading";
 
 type Arch = Extract<Prop, { k: "arch" }>;
 type Finishes = Map<string, THREE.Material>;
@@ -575,16 +576,20 @@ export function addSkykeep(
   sim: Sim,
   ramp: THREE.Texture,
   cache: Finishes,
+  filtering: number,
   canvas: HTMLCanvasElement,
   registerCover: (parts: THREE.Object3D[]) => void,
+  onIllustrated?: () => void,
 ) {
   const finish: MaterialFactory = (key, options) => {
     // Roles include their map variant (gate + lock, seal finish, etc.).
-    // This cache belongs to the world, with one immutable toon ramp.
+    // This cache belongs to one world, with a fixed ramp and filtering level.
     const variant = "toon-A/" + key;
     const found = cache.get(variant);
     if (found) return found;
     const mat = new THREE.MeshToonMaterial({ gradientMap: ramp, ...options() });
+    // Unlocks create a new tablet after both the load and illustrated passes.
+    filterSurface(mat, filtering);
     mat.name = "skykeep-" + key;
     cache.set(variant, mat);
     return mat;
@@ -625,7 +630,7 @@ export function addSkykeep(
     root.add(arches);
   }
   const wallIvy = addGateGarden(root, ramp);
-  const opening = mountOpening(root, ramp, canvas, registerCover);
+  const opening = mountOpening(root, ramp, canvas, registerCover, onIllustrated);
   const { facade, refresh } = addRestoration(root, sim, finish);
   // Directly behind an arch the signed boom looks down along K01, inside
   // its shallow relief. Cull only the front dressing when behind its lip.

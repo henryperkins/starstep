@@ -29,9 +29,15 @@ Crest cards pause play until you continue or return. Meadow Rise's summit portal
 
 Hiding the game suspends sound and drops queued cues. Returning to the tab leaves play and sound paused until you deliberately resume play.
 
+## Touch controls
+
+Use the left stick to move. On the right, tap **Jump** to hop or hold it for more height. Tap **Dive** while moving to dive. Hold **Dive** to crouch on the ground or pound in the air.
+
+Slide one thumb from **Dive** onto **Jump** to long jump while running or backflip from a standstill. You can also hold Dive and press Jump with another finger. The ring and the symbol inside each button show the gesture.
+
 ## Camera
 
-**Smart Follow** eases behind Pip on a steady run. Keep holding the same direction to run straight while you look around. Release and steer again, or turn the stick deliberately, to use the new view. Drag, use Q/E or move the right stick to orbit. R, Cam or the controller’s View button puts the camera behind Pip.
+**Smart Follow** eases behind Pip on a steady run. Keep holding the same direction to run straight while you look around. Release and steer again, or turn the stick deliberately, to use the new view. Drag, use Q/E or move the right stick to orbit. Double-tap the playfield, press R or use the controller’s View button to put the camera behind Pip.
 
 Choose **Free Camera** in Settings from the title or pause menu to turn off automatic rotation. The choice lasts until reload. Reduced motion on the device or in the game selects Free Camera while it is active. Both modes protect the view of Pip near walls and trees.
 

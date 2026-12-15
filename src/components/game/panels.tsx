@@ -30,6 +30,7 @@ export function ControlsPanel() {
           </div>
         ))}
       </dl>
+      <p>On touch, tap Jump to hop or hold it for height. Slide from Dive to Jump to long jump while running or backflip while standing still.</p>
       <p>Hold a direction to keep running straight while you look around. Change direction to steer from the new view.</p>
       <table className="w-full table-fixed text-left">
         <thead>
@@ -46,8 +47,8 @@ export function ControlsPanel() {
               <th scope="row" className="py-2 pr-2 font-medium">{actionNames[action]}</th>
               {devices.map((device) => (
                 <td key={device} className="py-2">
-                  {device === "touch" && <TouchIcon name={action} />}
-                  {bindingLabel(action, device)}
+                  {device === "touch" && action !== "camReset" && <TouchIcon name={action === "crouch" ? "attack" : action} />}
+                  {device === "touch" && action === "attack" ? "Tap Dive" : bindingLabel(action, device)}
                 </td>
               ))}
             </tr>
@@ -75,7 +76,9 @@ export function JournalPanel({ hud }: { hud: Hud }) {
                 <div className="flex gap-2">
                   <span aria-hidden className="text-keep-bronze">{row.status === "saved" ? "★" : row.status === "pending" ? "◐" : "☆"}</span>
                   <div className="min-w-0">
-                    <p className="font-semibold">{row.name}</p>
+                    <p className="font-semibold">{row.name}
+                      {row.suggested && <span className="ml-2 text-xs font-bold text-keep-teal">Try next</span>}
+                    </p>
                     <p className="text-xs text-keep-muted">{row.category} · {STATUS_LABEL[row.status]}</p>
                     {row.hint && <p className="mt-1 text-sm">{row.hint}</p>}
                     {row.runReds && <p className="mt-1 text-sm font-semibold text-keep-coral-deep">{row.runReds}</p>}

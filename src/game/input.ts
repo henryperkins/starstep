@@ -4,11 +4,11 @@ export type InputDevice = "key" | "pad" | "touch";
 
 export const BINDINGS = {
   jump: { keys: ["Space"], pad: 0, touch: "Jump" },
-  crouch: { keys: ["ShiftLeft", "ShiftRight", "KeyC"], pad: 2, touch: "Crouch" },
+  crouch: { keys: ["ShiftLeft", "ShiftRight", "KeyC"], pad: 2, touch: "Hold Dive" },
   attack: { keys: ["KeyF", "KeyK"], pad: 1, touch: "Dive" },
   interact: { keys: ["KeyG", "Enter"], pad: 3, touch: "Enter" },
   pause: { keys: ["Escape", "KeyP"], pad: 9, touch: "Pause" },
-  camReset: { keys: ["KeyR"], pad: 8, touch: "Cam" },
+  camReset: { keys: ["KeyR"], pad: 8, touch: "Double-tap the view" },
 } as const satisfies Record<BindingAction, { keys: readonly [string, ...string[]]; pad: number; touch: string }>;
 
 const padLabels = { 0: "A (✕)", 1: "B (○)", 2: "X (□)", 3: "Y (△)", 8: "View", 9: "Menu" };
@@ -100,6 +100,11 @@ export function setTouchButton(name: TouchName, down: boolean) {
   for (const listener of touchListeners) listener(name, down);
 }
 
+export function tapTouchButton(name: TouchName) {
+  setTouchButton(name, true);
+  setTouchButton(name, false);
+}
+
 export function releaseTouch() {
   for (const name of EDGE_NAMES) {
     setTouchButton(name, false);
@@ -179,7 +184,14 @@ export class Input {
   private steer = 0;
   private steerOn = false;
   private padNeedsNeutral = false;
-  private onTouch = (name: TouchName, down: boolean) => this.agg[name].set("touch", down);
+  private touchJumpCrouched = false;
+  private onTouch = (name: TouchName, down: boolean) => {
+    if (down) this.device = "touch";
+    // A slide can reach Jump and lift between two ticks. Preserve the modifier
+    // that was down at takeoff even if both touches have since ended.
+    if (name === "jump" && down && touchBus.crouch) this.touchJumpCrouched = true;
+    this.agg[name].set("touch", down);
+  };
   private forcedPad: { jump: boolean } | null = null;
 
   private onDown = (e: KeyboardEvent) => {
@@ -261,6 +273,7 @@ export class Input {
     this.lookX = 0;
     this.lookY = 0;
     this.click = false;
+    this.touchJumpCrouched = false;
     this.steerOn = false;
     this.steer = 0;
     releaseTouch();
@@ -403,6 +416,7 @@ export class Input {
   }
 
   clearEdges() {
+    this.touchJumpCrouched = false;
     for (const name of EDGE_NAMES) this.agg[name].drain();
   }
 
@@ -419,7 +433,7 @@ export class Input {
       moveX: this.moveX,
       moveY: this.moveY,
       jump: this.hold.jump,
-      crouch: this.hold.crouch,
+      crouch: this.hold.crouch || (this.touchJumpCrouched && jumpSeq.includes(true)),
       attack: this.hold.attack,
       interact: this.hold.interact,
       pause: this.hold.pause,
@@ -494,10 +508,12 @@ export class LookDrag {
   private y = 0;
   private moved = false;
   private pointer = "";
+  private startedAt = 0;
+  private lastTap: { x: number; y: number; at: number } | null = null;
 
   /** False when this pointer is ignored, so a second finger cannot steal the drag. */
   down(
-    e: { pointerId: number; pointerType: string; button?: number; clientX: number; clientY: number },
+    e: { pointerId: number; pointerType: string; button?: number; clientX: number; clientY: number; timeStamp?: number },
     input: Input,
   ) {
     if (this.id !== -1) return false;
@@ -507,6 +523,7 @@ export class LookDrag {
     this.y = e.clientY;
     this.moved = false;
     this.pointer = e.pointerType === "touch" ? "touch" : "mouse";
+    this.startedAt = e.timeStamp ?? performance.now();
     input.setLooking(true);
     return true;
   }
@@ -530,15 +547,27 @@ export class LookDrag {
     this.id = -1;
     this.moved = false;
     this.pointer = "";
+    this.lastTap = null;
     input.setLooking(false);
     input.dropLook();
     return previous;
   }
 
   /** Cancel releases the drag and does not attack. */
-  up(e: { pointerId: number }, input: Input, kind: "up" | "cancel") {
+  up(e: { pointerId: number; timeStamp?: number }, input: Input, kind: "up" | "cancel") {
     if (e.pointerId !== this.id) return;
-    if (kind === "up" && this.pointer === "mouse" && !this.moved) input.requestAttack();
+    const tap = kind === "up" && !this.moved;
+    if (tap && this.pointer === "mouse") input.requestAttack();
+    const previous = this.lastTap;
+    this.lastTap = null;
+    const at = e.timeStamp ?? performance.now();
+    if (tap && this.pointer === "touch" && at - this.startedAt <= 240) {
+      if (previous && at - previous.at <= 320 && Math.hypot(this.x - previous.x, this.y - previous.y) <= 32) {
+        tapTouchButton("camReset");
+      } else {
+        this.lastTap = { x: this.x, y: this.y, at };
+      }
+    }
     this.id = -1;
     input.setLooking(false);
   }
