@@ -1,13 +1,15 @@
 // Run against the dev server, e.g. node scripts/playable-art.e2e.mjs <origin> <capture-directory>
+import { expectedHero, waitForHero } from "./stage7-assets/hero-profile.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { openingFiles } from "./skykeep/review.mjs";
+import { claimOutput, openingFiles } from "./skykeep/review.mjs";
 import { chromium } from "playwright";
 import { mountCameraFixture } from "./alpha-camera-check.mjs";
 
 const [origin = "http://127.0.0.1:8080", dir = "screenshots/playable-art"] = process.argv.slice(2);
-mkdirSync(dir, { recursive: true });
+if (process.argv[3]) claimOutput(dir);
+else mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
@@ -22,7 +24,7 @@ page.on("console", (m) => {
 
 try {
   await mountCameraFixture(page, origin);
-  await page.waitForSelector('canvas[data-pip-model="craft"]');
+  await waitForHero(page);
   const results = await page.evaluate(async () => {
     const { world, sim, canvas, Input } = window.__camQa;
     const input = new Input();
@@ -246,7 +248,7 @@ try {
       game = n === 2;
     await page.emulateMedia({ reducedMotion: system ? "reduce" : "no-preference" });
     await mountCameraFixture(page, origin);
-    await page.waitForSelector('canvas[data-pip-model="craft"][data-skykeep="illustrated"]');
+    await waitForHero(page, "illustrated");
     const sample = await page.evaluate((game) => {
       const { world, canvas, sim, pose } = window.__camQa;
       pose({ course: "keep", pos: { x: 0, y: 0.58, z: 16 } });
@@ -333,7 +335,7 @@ try {
     );
     release.resolve();
     await until(delivered.promise, file);
-    await page.waitForSelector('canvas[data-pip-model="craft"]');
+    await waitForHero(page);
     const staleKeepRoots = await page.evaluate(async () => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const { world, sim, canvas } = window.__camQa;
@@ -399,12 +401,61 @@ try {
     await page.unroute(assetPath);
     failureCases.push({ file, staleKeepRoots, liveBasinCount, playable });
   }
-  assert.equal(
-    warnings.filter((line) => line.includes("Using the fallback courtyard")).length,
-    files.length,
-  );
+  // A real Three.js childadded listener can fail after parenting but before
+  // the lawn, water and stone have been handed off to the World.
+  await mountCameraFixture(page, origin);
+  await waitForHero(page, "illustrated");
+  const interrupted = await page.evaluate(async () => {
+    const { world, sim, canvas } = window.__camQa;
+    const load = course => { sim.load(course, false); world.load(sim); };
+    const settle = async () => {
+      for (let i = 0; i < 300 && canvas.dataset.skykeep === "loading"; i++)
+        await new Promise(requestAnimationFrame);
+      return canvas.dataset.skykeep;
+    };
+    load("meadow");
+    const root = world.levelRoot;
+    const released = new Map();
+    const track = resource => {
+      if (!resource || released.has(resource)) return;
+      released.set(resource, 0);
+      resource.addEventListener("dispose", () => released.set(resource, released.get(resource) + 1));
+    };
+    const failOnce = ({ child }) => {
+      if (!child.getObjectByName("BasinStone")) return;
+      root.removeEventListener("childadded", failOnce);
+      child.traverse(node => {
+        if (!node.isMesh) return;
+        track(node.geometry);
+        for (const material of [node.material].flat()) {
+          track(material);
+          track(material.map);
+        }
+      });
+      throw Error("Intentional partial installation");
+    };
+    root.addEventListener("childadded", failOnce);
+    load("keep");
+    const failed = await settle();
+    world.sync(sim, 1 / 60);
+    world.render(sim);
+    const visible = !!root.getObjectByName("basin-fallback")?.visible &&
+      !root.getObjectByName("BasinStone") && !!root.getObjectByName("fountain-inlay")?.visible;
+    load("meadow");
+    load("keep");
+    const recovered = await settle();
+    const result = { failed, visible, recovered, tracked: released.size,
+      once: [...released.values()].every(n => n === 1) };
+    window.__camQa.dispose();
+    return result;
+  });
+  assert.equal(interrupted.failed, "fallback");
+  assert.ok(interrupted.visible && interrupted.tracked > 0 && interrupted.once);
+  assert.equal(interrupted.recovered, "illustrated");
+  assert.equal(warnings.filter(line => line.includes("Using the fallback courtyard")).length, files.length + 1);
   // Corrupt model bytes should leave a visible, controllable fallback.
-  await page.route(/pip-craft\.glb$/, (route) => route.fulfill({ body: "invalid GLB" }));
+  await page.route(url => url.pathname.endsWith(expectedHero().url) && !url.searchParams.has("url"),
+    route => route.fulfill({ body: "invalid GLB" }));
   const fallback = page.waitForEvent("console", (m) => m.text().includes("Using the fallback Pip"));
   await Promise.all([mountCameraFixture(page, origin), fallback]);
   assert.equal(
@@ -423,7 +474,7 @@ try {
   await page.evaluate(() => window.__camQa.dispose());
   assert.deepEqual(errors, []);
   assert.equal(warnings.filter((line) => line.includes("Using the fallback Pip")).length, 1);
-  const evidence = { transitions: results.transitions, remounts, motion, failureCases, errors };
+  const evidence = { transitions: results.transitions, remounts, motion, failureCases, interrupted, errors };
   writeFileSync(join(dir, "lifecycle.json"), JSON.stringify(evidence, null, 2) + "\n");
   console.log(
     JSON.stringify({

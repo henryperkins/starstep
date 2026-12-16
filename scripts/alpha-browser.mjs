@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { createWriteStream, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { chromium } from "playwright";
 import { runM1BrowserChecks } from "./alpha-m1-checks.mjs";
 import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
@@ -17,14 +18,19 @@ import {
 
 const mode = process.argv.includes("--production") ? "production" : "dev";
 const m2Camera = process.argv.includes("--m2-camera");
-const m2Ui = process.argv.includes("--m2-ui");
+const journeys = process.argv.includes("--m2-journeys");
+const studies = process.argv.includes("--m2-studies");
+const m2Ui = process.argv.includes("--m2-ui") || journeys || studies;
+assert.ok([journeys, studies, process.argv.includes("--m2-ui")].filter(Boolean).length <= 1,
+  "Run journeys and studies separately from the complete UI checks");
 const m1Only = process.argv.includes("--m1-only");
 const accelerated = process.argv.includes("--accelerated");
-if (accelerated) assert.ok(m1Only && !m2Camera && !m2Ui, "Use --accelerated with --m1-only");
+if (accelerated) assert.ok(!m2Camera && (m1Only || m2Ui), "Use --accelerated with M1 or M2 UI checks");
 const dir = process.env.STARSTEP_QA_DIR || (m2Camera
   ? `artifacts/game-qa/m2-camera-${execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim()}`
-  : m2Ui ? `artifacts/game-qa/m2-ui-${mode}` : "artifacts/game-qa");
-mkdirSync(dir, { recursive: true });
+  : m2Ui ? `artifacts/game-qa/m2-${journeys ? "journeys" : studies ? "studies" : "ui"}-${mode}-${Date.now()}` : "artifacts/game-qa");
+mkdirSync(dirname(dir), { recursive: true });
+mkdirSync(dir, { recursive: !m2Ui });
 // The live preview owns 8080. A QA run must bind its own port and must not
 // treat another process that already answers there as this candidate.
 const port = Number(process.env.STARSTEP_QA_PORT || (m2Camera ? await findQaPort() : qaPort(mode)));
@@ -92,7 +98,7 @@ try {
   }
   if (m2Ui) {
     const { runM2UiChecks } = await import("./m2-ui-check.mjs");
-    await runM2UiChecks({ browser, origin, dir, mode });
+    await runM2UiChecks({ browser, origin, dir, mode, journeys, studies, accelerated });
   }
   for (const { name, width, height, touch } of m1Only || m2Camera || m2Ui ? [] : viewports) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });

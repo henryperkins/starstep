@@ -6,6 +6,7 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { prepareHero, waitForHero } from "../stage7-assets/hero-profile.mjs";
 import { chromium } from "playwright";
 import {
   browserOptions,
@@ -154,8 +155,9 @@ try {
       report.errors.push(m.text());
   });
   await page.addInitScript(() => performance.setResourceTimingBufferSize(2500));
+  await prepareHero(page);
   await page.goto(reviewOrigin + "/?diag=1", { waitUntil: "domcontentloaded" });
-  await page.waitForSelector('canvas[data-pip-model="craft"][data-skykeep="illustrated"]');
+  await waitForHero(page, "illustrated");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(dir, "title.png") });
   await ready(page);

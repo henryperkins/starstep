@@ -76,7 +76,11 @@
       starts: audio.starts, stateChanges: audio.states.slice(),
     };
   }
-  const assets = (canvas) => ({ pipModel: canvas?.dataset.pipModel ?? null, skykeep: canvas?.dataset.skykeep ?? null });
+  const hero = window.__pipProof?.expected ?? { model: "craft" };
+  const assets = (canvas) => ({
+    pipModel: canvas?.dataset.pipModel ?? null, skykeep: canvas?.dataset.skykeep ?? null,
+    ...(hero.model === "production" ? { pipSha256: window.__pipProof.observed } : {}),
+  });
   function renderState() {
     const canvas = document.querySelector("canvas");
     const gl = canvas?.getContext("webgl2");
@@ -108,7 +112,8 @@
       // seconds. Observe all resources in the meantime. Keep the original
       // transition time and require exact equality of the sampled views.
       groundedAt ??= state.tick;
-      if (art.pipModel === "craft" && art.skykeep === (course === "keep" ? "illustrated" : null)) {
+      if (art.pipModel === hero.model && art.pipSha256 === hero.sha256 &&
+          art.skykeep === (course === "keep" ? "illustrated" : null)) {
         if (++readyFrames >= 3 && state.tick - groundedAt >= 0.52) return true;
       } else readyFrames = 0;
     });

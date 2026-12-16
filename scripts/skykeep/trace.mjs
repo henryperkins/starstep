@@ -1,5 +1,6 @@
 // Cross-check the same legal inputs with the illustrated, unillustrated and
 // failed courtyard. Exercise renderer sync on every tick, including returns.
+import { waitForHero } from "../stage7-assets/hero-profile.mjs";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -49,7 +50,7 @@ try {
         qa.world.load(qa.sim);
         if (qa.world.artEnabled || qa.canvas.dataset.skykeep) throw Error("Expected graybox");
       });
-    } else await page.waitForSelector('canvas[data-pip-model="craft"][data-skykeep="' + art + '"]');
+    } else await waitForHero(page, art);
     const traces = await page.evaluate(async () => {
       const { runReplay, world } = window.__camQa;
       const routes = await import("/src/game/m2-routes.ts");

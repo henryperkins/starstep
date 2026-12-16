@@ -67,7 +67,9 @@
   gap: 0.25rem;
 }
 
-@media (max-height: 510px) and (min-width: 600px) {
+/* Keep all four sliders and both sound actions in reach on short phones. */
+@media (max-height: 510px) and (min-width: 600px),
+       (max-height: 650px) and (orientation: portrait) {
   .game-settings {
     margin-top: 0.4rem;
     font-size: 0.875rem;
@@ -85,6 +87,14 @@
   .setting-range label { display: contents; }
   .setting-range label span:last-child { grid-column: 3; text-align: right; }
   .setting-range input { grid-area: 1 / 2; min-width: 0; }
+}
+
+@media (max-height: 650px) and (orientation: portrait) {
+  .game-settings { row-gap: 0.25rem; }
+  .game-settings button { min-height: 2.75rem; }
+  .game-settings #sound-help p { margin-top: 0.125rem; }
+  .game-settings [data-menu-row] button { font-size: 0.875rem; }
+  .setting-range label { line-height: 1rem; }
 }
 
 [data-menu-theme="dark"] :focus-visible {

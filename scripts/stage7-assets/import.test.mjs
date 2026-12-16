@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fixture, specifications } from "./fixtures.mjs";
+import { emptyHeroRoot, fixture, specifications, pendingRegister } from "./fixtures.mjs";
 import { checkManifest } from "./manifest.mjs";
 
 const script = fileURLToPath(new URL("../asset-contract-check.mjs", import.meta.url));
@@ -19,16 +19,26 @@ const cli = (...args) => {
   assert.equal(r.status, report.ok ? 0 : 1);
   return report;
 };
-test("production preflight cannot succeed on missing Pip or with no manifest", () => {
-  const r = cli("--production");
+test("absence fixture keeps decisions and isolates delivered evidence from the checkout", () => {
+  const approval = { status: "approved", disposition: "author" };
+  const source = { m2: [{ id: "hero.pip", approval, evidence: {
+    validation_status: "passed", runtime_path: pipAsset.runtime_path,
+  } }] };
+  assert.deepEqual(pendingRegister(source).m2, [{ id: "hero.pip", approval, evidence: {} }]);
+  assert.equal(source.m2[0].evidence.validation_status, "passed");
+});
+test("production preflight cannot succeed on missing Pip or with no manifest", (t) => {
+  const r = cli("--root", emptyHeroRoot(t), "--production");
   assert.equal(r.ok, false);
   assert.equal(r.glbInspection.status, "not_authored_yet");
   assert.ok(r.findings.some((f) => f.code === "required"));
   assert.ok(r.findings.some((f) => f.code === "manifest"));
+  assert.deepEqual(r.findings.map(f => f.code).sort(), ["manifest", "required"]);
   assert.equal(r.productionCertified, false);
 });
-test("an explicit missing GLB has a different status and fails even in preparation", () => {
-  const r = cli("--glb", join(tmpdir(), "no-such-asset-probe.glb"));
+test("an explicit missing GLB has a different status and fails even in preparation", (t) => {
+  const root = emptyHeroRoot(t);
+  const r = cli("--root", root, "--glb", join(root, pipAsset.runtime_path));
   assert.equal(r.glbInspection.status, "missing");
   assert.equal(r.ok, false);
 });
