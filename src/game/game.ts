@@ -9,6 +9,7 @@ import { createSessionDiagnostics } from "@/game/session-diagnostics";
 import { World, type RenderCounts } from "@/game/render";
 import { directViews } from "@/game/view-director";
 import { launchGraphics, reportGraphics } from "@/game/graphics-store";
+import { sceneryDefaults, useScenery } from "@/game/scenery";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
 
@@ -63,6 +64,7 @@ export class Game {
       const stableBuffer = navigator.vendor?.startsWith("Apple") &&
         (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches);
       world = new World(canvas, { stableBuffer, requested: launchGraphics() });
+      useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
       world.load(this.sim);
       world.sync(this.sim, 0.016);
       world.render(this.sim);

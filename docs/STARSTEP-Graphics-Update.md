@@ -8,13 +8,13 @@ Open **Settings → Graphics** to choose Performance, Balanced or High. Reopen t
 
 ## Try this candidate
 
-**Compare one effect.** Use **Settings → Graphics → Scenery** on the title screen or from Pause. Enable **Skykeep hills**, then return to the same view. Switch it off and on at the fork, on the roof and in motion. The normal sky remains procedural. **Reset scenery** clears the session choices. Reloading clears them too. Your device preset and saved crests stay separate.
+**Play with the new scenery.** Start normally on Balanced or High. Look past the towers at the mountains, run through Meadow and cross the spring. In **Settings → Graphics → Scenery**, toggle **Distant scenery** from the title screen or Pause to compare the same view. **All effects off** clears the fifteen switches. **Reset scenery** and reloading restore the active preset’s defaults. Your saved crests stay separate.
 
-**Restore the courtyard.** Confirm a crest in Skykeep or return after saving one in a course. Look beside the west path. An outlined seal marks a pending save. Flowers, water glow, inlays, banners and the collection frame follow confirmed progress on every preset. Turn on **Wildlife** to see animals return as the gardens fill.
+**Restore the courtyard.** Confirm a crest in Skykeep or return after saving one in a course. Look beside the west path. An outlined seal marks a pending save. Flowers, water glow, inlays, banners and the collection frame follow confirmed progress on every preset. With **Wildlife** active, animals return as the gardens fill.
 
 **Try the camera.** Enable **Course introductions** before starting or entering a course. Skip with the on-screen action, Enter, Space or a controller. For a photo, pause and choose **Photo mode**. Drag, use the arrow keys or move the right stick. Pan, zoom or reset, then choose **Save photo** for a PNG without the controls. **Exit photo mode** always returns to Pause. Resume deliberately.
 
-The effects are prototypes for comparison. Keep existing geometry, camera behavior and signed art references fixed. Use the checklists below for physical playtests and for any decision to change the default.
+The new defaults apply to this local build. Device qualification and the signed art decisions remain open.
 
 **Goal.** Keep the next safe landing easy to see and give players a reason to look around when they return to Skykeep. Look for the same gust in Meadow and Pip’s scarf, ripples where boots touch the spring and a visible change when a crest is saved.
 
@@ -39,7 +39,7 @@ The six phases describe scope. The sequence below also guides review. Recheck th
 
 1. Keep the [Phase 1 recovery, preset and gate fixes](verification/graphics-phase1.md#december-15-review-follow-up) together. Repeat the regression tests on the merge candidate.
 2. Establish visual, frame-time, GPU and memory baselines on the target devices. Include both Timber Trail jumps.
-3. Compare the two skies in Phase 2 with all other treatments fixed. Keep the procedural sky as the default during review.
+3. Compare the two skies in Phase 2 with all other treatments fixed. The procedural sky alone is the Performance default and comparison view.
 4. Establish the presentation clock, independent randomness, resource cleanup and contact events described in Phases 3 and 4.
 5. Prototype the first confirmed crest in Skykeep from Phase 5. Test it both in place and on return, including saves that fail and later succeed.
 6. Expand wind, vegetation, water, restoration and presentation one effect at a time. Measure each against the previous playable build before combining effects.
@@ -90,7 +90,7 @@ High uses a **soft** desktop pixel budget of 3840 × 2160. On a 2560 × 1440 CSS
 
 **First comparison.** Keep the procedural sky as the control. Compare it to one lightweight layered horizon in Skykeep. Hold the preset, lighting, fog, camera, route, time and HUD constant. Leave cloud shadows, grading, extra haze, shafts, bloom and reflections off for this comparison. Use identical frames at spawn, the fork, the west turn, Lookout and the roof, then review the turn and jumps at normal speed in both phone orientations and on desktop.
 
-The [earlier review](verification/skykeep-visual-review.md#sky-recommendation) found the strongest gameplay contrast with the procedural sky. The [horizon study](preproduction/skykeep-opening/README.md#horizon-study) recorded 499,176 raw bytes for the opening with Clouds and 625,986 with Islands against a provisional 500,000-byte allocation. Record actual compressed transfer, time to play, GPU time and memory alongside the new comparison. Reject false footholds, seams, weaker route or landing contrast, and budget regressions. Retain the procedural default unless the alternative earns an explicit environment decision.
+The [earlier review](verification/skykeep-visual-review.md#sky-recommendation) found the strongest gameplay contrast with the procedural sky. The [horizon study](preproduction/skykeep-opening/README.md#horizon-study) recorded 499,176 raw bytes for the opening with Clouds and 625,986 with Islands against a provisional 500,000-byte allocation. The current [landscapes](../src/game/art/horizon.ts) use vertex colors over the procedural sky and require no image download. Balanced and High show these landscapes in the local build. The environment decision for release remains open.
 
 **Before adding cost.** On lower-end integrated graphics, iPhone Safari and Android Chrome, record the device, browser, renderer, requested and effective preset, actual buffer, frame times, GPU timings where available, texture and render-target memory, and resource counts. Compare cold and warm routes with a 30-minute session, 20 transitions and five remounts. Check thermal slowdown, stalls and whether memory levels off. Label estimates and missing counters. The short 16.8 ms sample above cannot establish sustained capacity for extra passes. Use the [M2 performance targets](#how-to-integrate-and-verify).
 
@@ -184,13 +184,13 @@ Derive persistent scenery from the set of confirmed IDs (`durableFound`) in the 
 
 ## How effects scale
 
-These are the intended treatments for Phases 2–6. The [Phase 1 preset table](#graphics-choices) describes the fixed renderer settings. In the local candidate the fifteen [scenery switches](../src/game/scenery.ts) start off. Switching presets never enables the experimental sky. Performance holds the cloud pattern still. High adds optional ivy motion with wind, sunbeams and localized lava shimmer. Every preset uses a painted glow and a stylized reflection inside the spring. No selective post-processing pass is enabled.
+The [active preset](../src/game/scenery.ts) sets the scenery on launch. Course introductions are opt-in on all three. The painted crest glow and stylized spring reflections use local effects without a full-screen pass.
 
 | Choice | Atmosphere and motion | Water, light and feedback |
 | --- | --- | --- |
-| **Performance** | Procedural sky, simplified distant silhouettes, fixed dappled light, sparse wind and wildlife. | Painted reflections and glow, short contact effects and the complete saved restoration state. |
-| **Balanced** | Layered horizon where it fits, traveling cloud shadows, coordinated gusts, nearby plants and a limited number of animals. | Local ripples, lightweight underwater light patterns, restrained particle trails and soft halos. |
-| **High** | More landscape depth, animated canopy and ivy detail, richer wildlife and soft sun shafts. | Selective bloom, more detailed stylized reflections, splash droplets and localized heat distortion within measured limits. |
+| **Performance** | Procedural sky with nature sounds. | Crest glow, spring ripples and pickup glints. |
+| **Balanced** | Adds layered landscapes in all four courses, course colors, haze, moving cloud shadows, wind and wildlife. | Adds spring reflections, footprints and surface reactions. |
+| **High** | Adds denser scenery, ivy motion and sunbeams. | Adds localized heat shimmer above lava and more particles. |
 
 All presets retain the same gameplay, progress, photo controls, skip options, hazard markings and landing information. With **reduced motion**, keep stable lighting, still foliage, clear surface colors, static restoration changes and visible pickup confirmation. Suppress moving shafts, cloud shadows, heat shimmer, decorative swarms, trails and camera sweeps. A player can still deliberately frame a photo. Keep sound and motion settings independent.
 

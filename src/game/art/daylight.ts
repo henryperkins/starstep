@@ -92,6 +92,7 @@ function glows(root: T.Group, stars: T.Mesh[]) {
 export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog: T.Fog, preset: Preset) {
   const sunlight = { value: new T.Vector2() };
   const shaded = new WeakMap<T.Material, T.Material["onBeforeCompile"]>();
+  let floors: T.Mesh[] | undefined;
   let rays: T.Group | undefined, lights: T.Group | undefined;
   let currentGrade = "";
   function ground(material: T.Material) {
@@ -100,9 +101,20 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
     // when the late illustration has just replaced the shader callback.
     const original = material.onBeforeCompile;
     const key = material.customProgramCacheKey();
-    material.customProgramCacheKey = () => key + "/daylight";
+    const grass = material instanceof T.MeshToonMaterial && material.map?.name === "meadow-grass";
+    material.customProgramCacheKey = () => key + (grass ? "/daylight/grass" : "/daylight");
     material.onBeforeCompile = (shader, renderer) => {
       original.call(material, shader, renderer);
+      if (grass) {
+        // This painting normally sits under the courtyard contact wash.
+        // Mute the lime highlights on open slopes so the grass lip reads.
+        shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `
+          #include <map_fragment>
+          vec3 blade = diffuseColor.rgb;
+          float light = dot(blade,vec3(.23,.66,.11));
+          diffuseColor.rgb = mix(blade,vec3(light),.23)*vec3(.71,.72,.84);
+        `);
+      }
       shader.uniforms.patchSun = sunlight;
       shader.vertexShader = "varying vec2 lawnPosition;\n" + shader.vertexShader.replace(
         "#include <project_vertex>",
@@ -134,8 +146,9 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
     fog.far = options.haze ? mist[level.id][1] : 78;
     const dapple = options.shadows && (level.id === "keep" || level.id === "meadow");
     sunlight.value.set(still || preset === "performance" ? 0 : time, dapple ? 1 : 0);
-    if (dapple) for (const mesh of root.children) {
-      if (mesh instanceof T.Mesh && floorNames.has(mesh.name)) ground(mesh.material);
+    if (dapple || level.id === "meadow") {
+      floors ??= root.children.filter((m): m is T.Mesh => m instanceof T.Mesh && floorNames.has(m.name));
+      for (const mesh of floors) if (dapple || mesh.name === "terrain-meadow") ground(mesh.material as T.Material);
     }
 
     const shafts = preset === "high" && options.shafts && !still;

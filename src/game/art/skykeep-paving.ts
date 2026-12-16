@@ -1,6 +1,6 @@
 import * as T from "three";
-import { paint } from "./skykeep-paint";
-import { LEVELS, type Prop } from "../levels";
+import { paint } from "@/game/art/skykeep-paint";
+import { LEVELS, type Prop } from "@/game/levels";
 
 const tau = Math.PI * 2;
 
@@ -62,15 +62,21 @@ export function addDirection(
 // Keep the original K00 silhouette. A low frequency color layer follows the
 // world and the painted blades repeat at a separate, much finer scale.
 export function lawnGeometry() {
-  const geo = new T.PlaneGeometry(48, 42, 96, 84);
-  geo.rotateX(-Math.PI / 2).translate(0, 0, 2);
+  // Only the contact shadow at the basin needs a half-metre grid. Keep
+  // those extra rows local and interpolate the broad lawn washes elsewhere.
+  const geo = new T.PlaneGeometry(48, 42, 54, 48);
+  geo.rotateX(-Math.PI / 2);
   const { position, uv } = geo.attributes;
   const colors = [];
+  const stride = geo.parameters.widthSegments + 1;
+  const distance = (i: number) => i - Math.max(-3, Math.min(3, i / 2));
+  const angle = 0.29;
   const soft = (d: number, width: number) => Math.exp((-d * d) / (width * width));
   for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i),
-      z = position.getZ(i);
-    const angle = 0.29;
+    // The spring sits 24m from the left edge and 29m from the back.
+    const x = distance(i % stride - (24 + 3));
+    const z = 10 + distance(Math.floor(i / stride) - (29 + 3));
+    position.setXYZ(i, x, 0, z);
     uv.setXY(
       i,
       (x * Math.cos(angle) + z * Math.sin(angle)) / 6.6,

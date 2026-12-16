@@ -16,6 +16,17 @@ const finishes = ["BasinStone", "BasinMetal", "BasinEnamel"];
 type Opening = { bytes: ArrayBuffer; grass: HTMLImageElement; stone: HTMLImageElement };
 const openings = new WeakMap<T.Texture, Opening>();
 
+// Reuse the decoded lawn on the terraces. Only a fully installed opening
+// enters this cache. Early exits and failed loads keep Meadow's own paint.
+export function meadowGrass(ramp: T.Texture) {
+  const opening = openings.get(ramp);
+  if (!opening) return;
+  const map = paintingMap(opening.grass);
+  map.name = "meadow-grass";
+  map.repeat.setScalar(11.4 / 7.4);
+  return map;
+}
+
 async function fetchBasin(signal: AbortSignal) {
   const response = await fetch(basinURL, { signal });
   if (!response.ok) throw Error("Basin request " + response.status);
