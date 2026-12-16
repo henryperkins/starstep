@@ -10,11 +10,24 @@ import { pathToFileURL } from "node:url";
 import { brotliCompressSync } from "node:zlib";
 import { chromium } from "playwright";
 import { browserOptions, claimOutput, digest, identity, walkToMeadowGate } from "./review.mjs";
+import { expectedHero, prepareHero, waitForHero } from "../stage7-assets/hero-profile.mjs";
+import { pins } from "../stage7-assets/catalog.mjs";
+import { sourceIdentity } from "../m2-ui-pair.mjs";
+import { buildInventory } from "../device-harness/server.mjs";
 
 const dir = claimOutput(join("artifacts/game-qa/skykeep/review", "profile-" + Date.now()));
 console.log(dir);
 const count = Number(process.argv[2] ?? 8);
 assert(Number.isInteger(count) && count >= 1 && count <= 50);
+const buildRecord = process.env.STARSTEP_QA_BUILD_RECORD;
+const source = sourceIdentity();
+const outputDigest = buildInventory(process.cwd()).digest;
+if (buildRecord) {
+  const pair = JSON.parse(readFileSync(buildRecord, "utf8"));
+  assert.ok(pair.passed, "UI pair is incomplete");
+  assert.deepEqual(pair.source, source, "Sources changed since the UI build");
+  assert.equal(pair.outputDigest, outputDigest, "Preview changed since the UI build");
+}
 const production = join(process.cwd(), ".vercel/output");
 const app = (
   await import(pathToFileURL(join(production, "functions/__server.func/index.mjs")).href)
@@ -22,6 +35,9 @@ const app = (
 const types = {
   ".css": "text/css",
   ".js": "text/javascript",
+  ".mp3": "audio/mpeg",
+  ".ogg": "audio/ogg",
+  ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
   ".glb": "model/gltf-binary",
@@ -31,7 +47,9 @@ const types = {
 };
 const build = identity();
 const report = {
-  ...build,
+  ...(buildRecord ? { ...build, source } : { assets: build.assets }),
+  outputDigest, matchedBuild: !!buildRecord,
+  hero: expectedHero(),
   started: new Date().toISOString(),
   latencyMs: 100,
   downloadMbps: 10,
@@ -87,7 +105,7 @@ const summary = (values) => {
     max: at(1),
   };
 };
-function observe(instrument) {
+function observe({ instrument, model }) {
   const raf = window.requestAnimationFrame.bind(window);
   const now = () => performance.now();
   const log = (window.study = {
@@ -116,7 +134,7 @@ function observe(instrument) {
   };
   raf(ready);
   new MutationObserver((_, obs) => {
-    if (document.querySelector("canvas[data-pip-model=craft][data-skykeep=illustrated]")) {
+    if (document.querySelector("canvas[data-pip-model=" + model + "][data-skykeep=illustrated]")) {
       obs.disconnect();
       oncePainted("art");
     }
@@ -293,7 +311,8 @@ async function trial(browser, url, i) {
     if (m.type() === "error" || m.text().includes("Using the fallback"))
       run.errors.push(m.text().slice(0, 200));
   });
-  await page.addInitScript(observe, run.instrument);
+  await prepareHero(page);
+  await page.addInitScript(observe, { instrument: run.instrument, model: report.hero.model });
   const now = () => page.evaluate(() => performance.now());
   const change = async (label) => {
     phase = label;
@@ -303,7 +322,7 @@ async function trial(browser, url, i) {
   };
   const button = (name) => page.getByRole("button", { name, exact: true });
   const arrived = async (course) => {
-    await page.waitForFunction((id) => {
+    await page.waitForFunction(({ id, model }) => {
       const game = window.__controlsTest;
       if (!game) return false;
       const s = game.snapshot();
@@ -312,11 +331,11 @@ async function trial(browser, url, i) {
         s.mode === "play" &&
         game.getPos().g &&
         !!document.querySelector(
-          "canvas[data-pip-model=craft]" +
+          "canvas[data-pip-model=" + model + "]" +
             (id === "keep" ? "[data-skykeep=illustrated]" : ":not([data-skykeep])"),
         )
       );
-    }, course);
+    }, { id: course, model: report.hero.model });
     return page.evaluate(
       () =>
         new Promise((resolve) =>
@@ -326,6 +345,7 @@ async function trial(browser, url, i) {
   };
   try {
     await page.goto(url, { waitUntil: "domcontentloaded" });
+    await waitForHero(page, "illustrated");
     await page.waitForFunction(() => window.study.times.title && window.study.times.art);
     assert.equal(await page.evaluate(() => typeof window.__controlsTest.pose), "undefined");
     await button("Start").click();
@@ -369,12 +389,32 @@ async function trial(browser, url, i) {
     run.startup = run.requests
       .filter((r) => r.phase === "startup" || r.phase === "hub")
       .reduce((a, r) => a + (r.transfer ?? 0), 0);
-    for (const name of ["basin-", "greensward-", "stonework-", "pip-craft-"]) {
+    const seen = new Set();
+    run.duplicates = [];
+    run.uniqueRaw = 0;
+    for (const request of run.requests) {
+      const file = report.files[request.path];
+      if (!file || !(request.transfer > 0) || request.status !== 200) continue;
+      if (seen.has(file.sha256)) run.duplicates.push({ path: request.path, transfer: request.transfer });
+      else run.uniqueRaw += file.raw;
+      seen.add(file.sha256);
+    }
+    const expected = {
+      "basin-": build.assets["src/game/art/assets/basin.glb"],
+      "greensward-": build.assets["src/game/art/assets/greensward.webp"],
+      "stonework-": build.assets["src/game/art/assets/stonework.webp"],
+      ...(report.hero.model === "production" ? { "hero/pip.glb": report.hero.sha256 }
+        : { "pip-craft-": pins.references["docs/preproduction/specimens/pip-craft/pip-craft.glb"] }),
+    };
+    for (const [name, hash] of Object.entries(expected)) {
       const requests = run.requests.filter(
         (r) => r.path.startsWith("/assets/" + name) && r.transfer > 0,
       );
       assert(requests.length && requests[0].status === 200, name);
-      for (const r of requests) assert(r.transfer >= report.files[r.path].body, r.path);
+      for (const r of requests) {
+        assert(r.transfer >= report.files[r.path].body, r.path);
+        assert.equal(report.files[r.path].sha256, hash, "Unreviewed output " + r.path);
+      }
     }
     console.log(
       i,
@@ -423,7 +463,9 @@ try {
       back: summary(transitions.map((b) => b.returnMs)),
     };
   }
-  assert.equal(identity().observed, report.observed);
+  assert.equal(identity().observed, build.expected);
+  assert.deepEqual(sourceIdentity(), source);
+  assert.equal(buildInventory(process.cwd()).digest, outputDigest);
   console.log(stats);
   report.completed = true;
 } finally {

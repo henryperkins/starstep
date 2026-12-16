@@ -32,7 +32,15 @@ test("candidate identity rejects stale art, fallback, errors and missing or dupl
     frames: ["start.png", "turn.png"],
     required: ["start.png", "turn.png"],
   };
-  verifyCapture(good);
+  const study = { model: "craft" };
+  const delivery = { model: "production", sha256: "b".repeat(64) };
+  const production = { ...good, hero: "production", heroSha256: delivery.sha256 };
+  verifyCapture(good, study);
+  verifyCapture(production, delivery);
+  assert.throws(() => verifyCapture(good, delivery));
+  assert.throws(() => verifyCapture(production, study));
+  for (const heroSha256 of [undefined, "a".repeat(64)])
+    assert.throws(() => verifyCapture({ ...production, heroSha256 }, delivery));
   for (const delta of [
     { sha: "" },
     { observed: "cd".repeat(32) },
@@ -44,7 +52,7 @@ test("candidate identity rejects stale art, fallback, errors and missing or dupl
     { frames: [...good.frames, "turn.png"] },
     { errors: ["console"] },
   ]) {
-    assert.throws(() => verifyCapture({ ...good, ...delta }), JSON.stringify(delta));
+    assert.throws(() => verifyCapture({ ...good, ...delta }, study), JSON.stringify(delta));
   }
 });
 test("the on-disk frame set must contain both unmodified members of every pair", (t) => {

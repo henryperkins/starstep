@@ -1,5 +1,6 @@
 // A diagnostic draw uses the game's own scene, loaded assets, HUD, and controls.
 // Held poses and progress fixtures are never submitted as legal input replays.
+import { expectedHero, prepareHero, waitForHero } from "../stage7-assets/hero-profile.mjs";
 import { chromium } from "playwright";
 import { join } from "node:path";
 import { writeFileSync } from "node:fs";
@@ -13,7 +14,7 @@ const views = [
 ];
 
 export async function ready(page, button = "Start") {
-  await page.waitForSelector('canvas[data-pip-model="craft"][data-skykeep="illustrated"]');
+  await waitForHero(page, "illustrated");
   await page.getByRole("button", { name: button, exact: true }).click();
   await page.waitForFunction(
     () =>
@@ -121,6 +122,7 @@ async function sample() {
   const { x, y, z } = state.player.pos;
   return {
     hero: canvas.dataset.pipModel,
+    heroSha256: window.__pipProof?.observed ?? null,
     keep: canvas.dataset.skykeep,
     viewport: [innerWidth, innerHeight],
     dpr: devicePixelRatio,
@@ -461,10 +463,12 @@ async function gates({ page, shot }) {
 // Read actual HUD colours after rotation, including both warning states.
 // Check opaque panels directly and composite pale control glyphs over the
 // lightest and darkest scenes, including a dark glyph over a pale control.
-function readHud(returning = true) {
-  const facade = window.__camQa.world.scene.getObjectByName("crest-restoration");
-  if (returning && (!facade.visible || !facade.getObjectByName("restoration-beacon").visible))
-    throw Error("The restoration face is hidden from the courtyard");
+export function readHud(returning = true) {
+  if (returning) {
+    const facade = window.__camQa.world.scene.getObjectByName("crest-restoration");
+    if (!facade.visible || !facade.getObjectByName("restoration-beacon").visible)
+      throw Error("The restoration face is hidden from the courtyard");
+  }
   const colours = [];
   const parse = (colour) => {
     const rgba = colour.match(/^rgba?\(([^)]+)\)$/);
@@ -504,13 +508,14 @@ function readHud(returning = true) {
       for (const bg of backgrounds) samples.push(over(stop, bg));
     }
     if (!samples.length) samples.push(...backgrounds);
-    for (const paper of samples) {
-      const a = luminance(over(parse(ink), paper)),
-        b = luminance(paper);
-      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      if (ratio < min) throw Error(part + " contrast " + ratio + " for " + ink + " on " + paper);
-      colours.push({ part, fg: ink, bg: paper, min, ratio });
-    }
+    for (const paper of samples) compare(part, ink, paper, min);
+  }
+  function compare(part, ink, paper, min) {
+    const a = luminance(over(parse(ink), paper)),
+      b = luminance(paper);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < min) throw Error(part + " contrast " + ratio + " for " + ink + " on " + paper);
+    colours.push({ part, fg: ink, bg: paper, min, ratio });
   }
   for (const part of ["location", "score", "pause", "warning", "cue"]) {
     const panel = document.querySelector(
@@ -524,8 +529,20 @@ function readHud(returning = true) {
       throw Error("Health count");
     if (innerHeight > innerWidth && part !== "cue" && panel.getBoundingClientRect().width > 90.1)
       throw Error("Wide portrait panel " + part);
-    for (const el of [panel, ...panel.querySelectorAll("p,button,svg,.text-keep-gold")]) {
+    for (const el of [panel, ...panel.querySelectorAll("p,button,svg,[data-meadow-guide],.text-keep-gold")]) {
       if (part === "pause" && el === panel) continue;
+      // The compass and its name have their own backgrounds inside the cream panel.
+      if (el.matches("[data-meadow-guide]")) {
+        check("meadow-label", getComputedStyle(el).color, el, 4.5);
+        continue;
+      }
+      if (el.matches("[data-meadow-guide] svg")) {
+        const paper = parse(getComputedStyle(el.querySelector("circle")).fill);
+        const paths = el.querySelectorAll("path");
+        if (!paths.length) throw Error("Missing compass needle");
+        for (const path of paths) compare("meadow-needle", getComputedStyle(path).fill, paper, 3);
+        continue;
+      }
       check(
         part,
         getComputedStyle(el).color,
@@ -1018,7 +1035,8 @@ export async function review({
           const file = stamp + "-" + label + ".png";
           const state = await page.evaluate(sample);
           assert.equal(state.keep, "illustrated");
-          assert.equal(state.hero, "craft");
+          assert.equal(state.hero, expectedHero().model);
+          if (expectedHero().model === "production") assert.equal(state.heroSha256, expectedHero().sha256);
           const pair = {};
           for (const gray of [false, true]) {
             const path = gray ? file.replace(".png", "-gray.png") : file;
@@ -1042,6 +1060,7 @@ export async function review({
               return set.call(this, k, v);
             };
           });
+        await prepareHero(page);
         await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded" });
         await ready(page);
         if (!report.served) {

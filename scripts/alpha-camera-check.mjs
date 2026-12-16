@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
+import { prepareHero } from "./stage7-assets/hero-profile.mjs";
 import { readRenderer } from "./webgl-renderer.mjs";
 
 const timeout = 90000;
@@ -11,6 +12,7 @@ function writeDataUrlPng(path, dataUrl) {
 }
 
 export async function mountCameraFixture(page, origin) {
+  await prepareHero(page);
   const target = origin + "/__starstep-camera-qa?diag=1";
   await page.route(target, (route) =>
     route.fulfill({

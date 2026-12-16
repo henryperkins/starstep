@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { assertCampaign, assertTurretView, createResourceCheck } from "./checks.mjs";
+import { assertCampaign, assertTurretView, createResourceCheck, m2Ids } from "./checks.mjs";
 
 function fixture(count) {
-  const found = Array.from({ length: count }, (_, i) => "crest-" + i).sort();
+  const found = m2Ids.slice(0, count);
   return {
     verified: true, startSave: null, expected: { found },
     result: { found, durableFound: found, mode: "play", course: "keep", saveWarning: null },
@@ -17,6 +17,11 @@ test("the verified empty-save campaign must persist all eleven different earned 
   const valid = fixture(11);
   assert.doesNotThrow(() => assertCampaign(valid));
   assert.throws(() => assertCampaign(fixture(8)));
+  const impostor = fixture(11);
+  impostor.expected.found[0] = "clouds-fake";
+  impostor.persisted.stars = impostor.expected.found.slice();
+  assert.throws(() => assertCampaign(impostor));
+  assert.throws(() => assertCampaign({ ...valid, persisted: { ...valid.persisted, v: 2 } }));
   assert.throws(() => assertCampaign({ ...valid, verified: false }));
   assert.throws(() => assertCampaign({ ...valid, startSave: valid.persisted }));
   const unexpected = fixture(11);
@@ -37,6 +42,20 @@ function grounded(textures = 44, geometries = 51) {
     metrics: { textures, geometries },
   };
 }
+
+test("the soak must keep study and production assets distinct on both samples and on remount", () => {
+  const study = grounded();
+  const production = { model: "production", sha256: "f".repeat(64) };
+  const next = grounded();
+  next.assets = { ...next.assets, pipModel: "production", pipSha256: production.sha256 };
+  const resource = createResourceCheck(production);
+  assert.throws(() => resource.compare(study, study, 0));
+  assert.doesNotThrow(() => resource.compare(next, next, 0));
+  assert.throws(() => createResourceCheck().compare(next, next, 0));
+  assert.throws(() => resource.compare(next, study, 0));
+  next.assets.pipSha256 = "0".repeat(64);
+  assert.throws(() => resource.compare(next, next, 1));
+});
 
 test("the narrow turret control rejects the wide pennant view and a different lifetime's camera", () => {
   const narrow = grounded();

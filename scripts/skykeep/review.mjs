@@ -1,4 +1,5 @@
 // Run from the repository root. This module is also used by the offline checks.
+import { expectedHero } from "../stage7-assets/hero-profile.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -132,15 +133,19 @@ export function identity() {
 }
 
 /**
- * @typedef {{sha:string, expected:string, observed:string, hero:string, keep:string,
+ * @typedef {{sha:string, expected:string, observed:string, hero:string, heroSha256?:string|null, keep:string,
  * errors:string[], frames:string[], required:string[]}} CaptureRecord
  * @param {CaptureRecord} record
  */
-export function verifyCapture(record) {
+export function verifyCapture(record, profile = expectedHero()) {
   assert.match(record.sha, /^[\da-f]{40}$/);
   assert.match(record.expected, /^[\da-f]{64}$/);
   assert.equal(record.observed, record.expected, "Candidate changed during review");
-  assert.equal(record.hero, "craft", "Pip unavailable");
+  assert.equal(record.hero, profile.model, "Pip unavailable");
+  if (profile.model === "production") {
+    assert.match(profile.sha256, /^[0-9a-f]{64}$/);
+    assert.equal(record.heroSha256, profile.sha256, "Pip digest mismatch");
+  }
   assert.equal(record.keep, "illustrated", "Courtyard unavailable");
   assert.deepEqual(record.errors, []);
   assert(record.required.length > 0, "No captures requested");

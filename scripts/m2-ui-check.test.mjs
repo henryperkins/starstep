@@ -25,7 +25,7 @@ test("an interrupted UI suite retains the earlier failure and identifies the unf
       return {
         newPage: async () => ({
           setDefaultTimeout() {}, on() {}, async screenshot() {},
-          async route() { throw Error("first case failed"); },
+          async addInitScript() { throw Error("first case failed"); },
         }),
         async close() {},
       };
@@ -35,9 +35,14 @@ test("an interrupted UI suite retains the earlier failure and identifies the unf
   const report = JSON.parse(readFileSync(join(dir, "m2-ui-summary.json"), "utf8"));
   assert.equal(report.complete, false);
   assert.equal(report.passed, false);
-  assert.equal(report.running, "continue");
+  assert.equal(report.mode, "dev");
+  assert.equal(report.journeys, false);
+  assert.equal(report.studies, false);
+  assert.equal(report.accelerated, false);
+  assert.equal(report.running, "loading-and-title");
   assert.equal(report.scenarios.length, 1);
-  assert.equal(report.scenarios[0].name, "loading-and-title");
+  assert.equal(report.scenarios[0].name, "meadow-c2-damage-respawn");
+  assert.equal(report.scenarios[0].passed, false);
   assert.match(report.scenarios[0].error, /first case failed/);
   assert.ok(report.scenarios[0].elapsedMs >= 0);
 });

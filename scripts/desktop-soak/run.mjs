@@ -16,7 +16,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { arch, cpus, release, totalmem, version as osVersion } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -24,7 +24,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { assertPortFree, candidateMatches, QA_ID_PATH, stopProcessTree } from "../qa-port.mjs";
 import { classifyRenderer } from "../webgl-renderer.mjs";
-import { assertCampaign, assertTurretView, createResourceCheck, groundedView } from "./checks.mjs";
+import { assertCampaign, assertTurretView, createResourceCheck, groundedView as checkView } from "./checks.mjs";
+import { observePip, resolveHero } from "../stage7-assets/hero-profile.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..");
@@ -32,6 +33,7 @@ const PORT = 8092; // probe.js only activates on this origin.
 const { values: args } = parseArgs({
   options: {
     candidate: { type: "string" },
+    profile: { type: "string", default: "m2-study" },
     cli: { type: "string", default: process.env.AGENT_BROWSER ?? "agent-browser" },
     chrome: { type: "string", default: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" },
     "expect-renderer": { type: "string" },
@@ -46,6 +48,8 @@ const git = (...rest) => spawnSync("git", ["-C", checkout, ...rest], { encoding:
 const head = git("rev-parse", "HEAD");
 assert.equal(head.status, 0, "Not a Git checkout: " + checkout);
 const candidate = head.stdout.trim();
+const hero = resolveHero(args.profile, checkout);
+const groundedView = record => checkView(record, hero);
 assert.equal(git("status", "--porcelain", "--untracked-files=all").stdout, "", "The candidate checkout must be clean.");
 assert.ok(existsSync(join(checkout, "node_modules", "vite", "package.json")), "Run npm ci in the candidate checkout first.");
 const cliVersion = spawnSync(args.cli, ["--version"], { encoding: "utf8", windowsHide: true });
@@ -58,6 +62,9 @@ const out = resolve(args.out ?? join(repoRoot, "artifacts", "game-qa",
   `${candidate}-desktop-soak-${stamp}${rehearsal ? "-rehearsal" : ""}`));
 assert.ok(!existsSync(out), "Output directory already exists: " + out);
 mkdirSync(join(out, "screenshots"), { recursive: true });
+const init = join(out, "probe.js");
+const observe = `if (location.origin === "http://127.0.0.1:${PORT}") (${observePip})(${JSON.stringify(hero)});\n`;
+writeFileSync(init, observe + readFileSync(join(here, "probe.js"), "utf8"), { flag: "wx" });
 
 const identity = `${candidate}-desktop-soak-${randomBytes(16).toString("hex")}`;
 const session = `starstep-soak-${candidate.slice(0, 7)}-${randomBytes(4).toString("hex")}`;
@@ -76,6 +83,7 @@ let startTime;
 let firstReady;
 let initialStorage;
 const report = {
+  profile: args.profile, hero,
   candidate, attempt: basename(out), rehearsal, startedAt: new Date().toISOString(),
   acceptanceScope: "Automated hardware-backed desktop Chrome dev session. No human input or physical audio listening.",
   environment: {
@@ -144,7 +152,7 @@ const screen = (name) => command(["screenshot", join(out, "screenshots", name + 
 const sceneKey = (record) => record.state.course + "/" + record.state.mode;
 const maximums = {};
 const transientMaximums = {};
-const resourceCheck = createResourceCheck();
+const resourceCheck = createResourceCheck(hero);
 const observations = {};
 const warmedObservations = {};
 const warmedSamples = [];
@@ -295,7 +303,7 @@ function prepareRenderer() {
   const home = groundedView(before);
   assert.deepEqual(groundedView(restored), home);
   assert.deepEqual(groundedView(look).spawn, home.spawn);
-  assertTurretView(look, report.rendererPreparations[0].look);
+  assertTurretView(look, report.rendererPreparations[0].look, hero);
   assert.deepEqual(groundedView(recentered), home);
   assert.deepEqual(home, groundedView(report.rendererPreparations[0].before));
   assertSave();
@@ -405,7 +413,7 @@ try {
   writeFileSync(join(out, "server-identity.txt"), identity);
   report.serverIdentity = identity;
   command(["--executable-path", args.chrome, "--args", "--enable-gpu,--use-angle=d3d11",
-    "--init-script", join(here, "probe.js"), "open", "about:blank"]);
+    "--init-script", init, "open", "about:blank"]);
   browserOpen = true;
   command(["set", "viewport", "1280", "800"]);
   command(["profiler", "start", "--categories", "devtools.timeline,v8.execute,blink.user_timing,loading"]);

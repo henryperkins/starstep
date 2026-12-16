@@ -3,6 +3,11 @@ import { renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { overlapping, undersized, unionArea } from "./ui-geometry.mjs";
 import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
+import { checkFirstVisit, checkMeadowRecovery, checkMutedReds } from "./m2-play-check.mjs";
+import { retryRun } from "./m2-journey.mjs";
+import { readRenderer } from "./webgl-renderer.mjs";
+import { readHud } from "./skykeep/review-scenes.mjs";
+import { prepareHero, waitForHero } from "./stage7-assets/hero-profile.mjs";
 
 const SAVE = "starstep-save-v1";
 const PREFS = "starstep-prefs-v1";
@@ -17,6 +22,20 @@ const frames = (page, count = 3) => page.evaluate((n) => new Promise((resolve) =
 }), count);
 const waitMode = (page, expected) => page.waitForFunction((mode) => window.__controlsTest?.snapshot().mode === mode, expected);
 const read = (page, key) => page.evaluate((name) => localStorage.getItem(name), key);
+
+// Start can be enabled while the study is still loading. At the two artwork
+// checkpoints wait for installation and a draw, then record what was visible.
+async function settledArt(page, course = "keep") {
+  await waitForHero(page, course === "keep" ? "illustrated" : undefined);
+  await frames(page, 2);
+  const state = await page.locator("canvas").evaluate(canvas => ({
+    course: window.__controlsTest.snapshot().course,
+    model: canvas.dataset.pipModel,
+    skykeep: canvas.dataset.skykeep ?? null,
+  }));
+  assert.equal(state.course, course);
+  return state;
+}
 
 async function enter(page, label = "Start") {
   await button(page, label).click();
@@ -131,25 +150,22 @@ async function checkTargets(page, selector) {
   return result.rects.length;
 }
 
-// Playwright serializes this predicate into the page. After the westward
-// approach to the crest, Smart Follow can point W almost entirely along X.
-export function movedAfterRetry(start, now = window.__controlsTest.snapshot()) {
-  return now.mode === "play" && now.course === start.course && now.grounded &&
-    now.action === "run" && Math.hypot(now.x - start.x, now.z - start.z) > 0.35;
-}
+export { retryRun as movedAfterRetry };
 
-export async function runM2UiChecks({ browser, origin, dir, mode }) {
+export async function runM2UiChecks({ browser, origin, dir, mode, journeys = false, studies = false, accelerated = false, only }) {
   const scenarios = [];
   const file = join(dir, "m2-ui-summary.json");
   function record(running, complete = false) {
     const passed = complete && scenarios.length > 0 && scenarios.every((entry) => entry.passed);
-    const report = { passed, complete, mode, running, scenarios };
+    const report = { passed, complete, mode, journeys, studies, accelerated, only, running, scenarios };
     // Keep the previous valid record if the parent times out during a write.
     writeFileSync(file + ".tmp", JSON.stringify(report, null, 2) + "\n");
     renameSync(file + ".tmp", file);
   }
+  record(null);
   const url = origin + "/?diag=1&record=1";
   const run = async (name, check, options = {}) => {
+    if (only && only !== name) return;
     record(name);
     const started = performance.now();
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
@@ -161,14 +177,18 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       if (message.type() === "error" && !(name === "boot-retry" && message.text().includes("Error creating WebGL context"))) errors.push(message.text());
     });
     try {
+      await prepareHero(page);
       const result = await check(page);
+      await waitForHero(page);
       if (mode === "production") {
         const exposed = await page.evaluate(() => ["pose", "project", "holdFrame", "landingAnchor"]
           .filter((name) => typeof window.__controlsTest?.[name] === "function"));
         assert.deepEqual(exposed, [], "camera fixture hooks are dev-only");
       }
       assert.deepEqual(errors, [], name + ": unexpected browser errors");
-      scenarios.push({ ...result, name, passed: true, elapsedMs: Math.round(performance.now() - started) });
+      const renderer = await readRenderer(page);
+      if (accelerated) assert.equal(renderer.softwareWebGL, false, "hardware renderer required for " + name);
+      scenarios.push({ ...result, ...renderer, name, passed: true, elapsedMs: Math.round(performance.now() - started) });
     } catch (error) {
       await page.screenshot({ path: join(dir, `${name}-failure.png`), timeout: 5000 }).catch((captureError) => {
         errors.push(`Failure screenshot: ${captureError.message}`);
@@ -177,6 +197,8 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     } finally {
       try {
         record(null);
+        const last = scenarios.at(-1);
+        console.log(name, last.passed ? "passed" : last.error, last.elapsedMs + "ms");
       } finally {
         await context.close();
       }
@@ -185,6 +207,49 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
   const image = (page, name) => page.screenshot({ path: join(dir, `${mode}-${name}.png`) });
   const visit = (page) => page.goto(url, { waitUntil: "domcontentloaded" });
   const save = (page, raw) => page.addInitScript(({ raw, SAVE }) => localStorage.setItem(SAVE, raw), { raw, SAVE });
+
+  if (studies) {
+    const { compareScenery, checkPhoto } = await import("./m2-scenery-check.mjs");
+    for (const preset of ["performance", "balanced", "high"]) {
+      await run("scenery-" + preset, page => compareScenery(page, url, dir, preset));
+    }
+    await run("photo-pause-and-export", page => checkPhoto(page, url, dir));
+    record(null, true);
+    assert.deepEqual(scenarios.filter(s => !s.passed), [], file);
+    return;
+  }
+  await run("meadow-c2-damage-respawn", page => checkMeadowRecovery(page, url, dir, mode));
+  if (journeys) {
+    await run("muted-reduced-reds", page => checkMutedReds(page, url, dir));
+    for (const camera of ["smart", "free"]) {
+      for (const branch of ["return", "continue", "denied", "lookout-first"]) {
+        await run(camera + "-" + branch, async page => {
+          if (branch === "denied") await denyStorage(page, { save: true });
+          return checkFirstVisit(page, url, dir, camera, branch);
+        });
+      }
+    }
+    // Reduced motion forces Free. Start muted once, then verify what the game
+    // actually retained on reload, including when a later write is denied.
+    for (const branch of ["return", "continue", "denied", "lookout-first"]) {
+      await run("quiet-" + branch, async page => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.addInitScript(key => {
+          if (localStorage.getItem(key) === null && !sessionStorage.getItem("seeded")) {
+            localStorage.setItem(key, JSON.stringify({ v: 1, stars: [], muted: true }));
+            sessionStorage.setItem("seeded", "1");
+          }
+        }, SAVE);
+        if (branch === "denied") await denyStorage(page, { save: true });
+        const result = await checkFirstVisit(page, url, dir, "free", branch, true);
+        assert.equal((await snapshot(page)).muted, true);
+        return result;
+      });
+    }
+    record(null, true);
+    assert.deepEqual(scenarios.filter(s => !s.passed), [], file);
+    return;
+  }
 
   await run("loading-and-title", async (page) => {
     let release;
@@ -203,6 +268,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     }
     await page.getByText("Opening Skykeep…", { exact: true }).waitFor({ state: "hidden" });
     await page.unrouteAll({ behavior: "wait" });
+    const titleArt = await settledArt(page);
     await image(page, "desktop-title");
     await button(page, "Start").dblclick();
     await waitMode(page, "play");
@@ -210,6 +276,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
       const starts = await page.evaluate(() => window.__starstepQA.finishRecording().events.filter((entry) => entry.command === "start").length);
       assert.equal(starts, 1);
     }
+    return { titleArt };
   });
   await run("continue", async (page) => {
     await save(page, JSON.stringify({ v: 1, stars: ["keep-roof", "meadow-summit"], muted: false }));
@@ -710,6 +777,46 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     assert.equal(await smart.getAttribute("aria-pressed"), "true");
     await image(page, "camera-smart");
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await run("sound-settings-reload", async (page) => {
+    const slider = id => page.locator("#prefs-" + id);
+    const help = page.locator("#sound-help");
+    const results = [];
+    const check = async (label, hint, muted, levels) => {
+      await button(page, "Test sound").click();
+      await help.getByText(hint, { exact: true }).waitFor();
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await button(page, "Settings").click();
+      await help.getByText(hint, { exact: true }).waitFor();
+      assert.equal((await snapshot(page)).muted, muted);
+      const actual = await Promise.all(["volume", "music", "effects"].map(id => slider(id).inputValue().then(Number)));
+      assert.deepEqual(actual, levels);
+      const save = JSON.parse(await read(page, SAVE));
+      assert.deepEqual(save, { v: 1, stars: [], muted });
+      results.push({ label, muted, levels: actual, hint });
+      await image(page, "sound-" + label);
+      const visible = await help.evaluate(node => {
+        const panel = node.closest(".game-settings").getBoundingClientRect();
+        const status = node.getBoundingClientRect();
+        return status.bottom <= panel.bottom + 1 && status.top >= panel.top - 1;
+      });
+      assert.ok(visible, label + " hint clipped at 320×568");
+    };
+    await visit(page);
+    await button(page, "Settings").click();
+    await button(page, "Mute").click();
+    await check("muted", "Unmute to hear the test.", true, [1, .65, 1]);
+    await button(page, "Unmute").click();
+    await slider("volume").press("Home");
+    await check("master", "Raise master volume to hear sound.", false, [0, .65, 1]);
+    await slider("volume").press("End");
+    await slider("music").press("Home");
+    await slider("effects").press("Home");
+    await check("channels", "Raise music or sound effects to hear sound.", false, [1, 0, 0]);
+    await slider("effects").press("ArrowRight");
+    assert.doesNotMatch(await help.textContent(), /Raise music/);
+    return { results };
+  }, { viewport: { width: 320, height: 568 } });
+
   await run("prefs-commit", async (page) => {
     await denyStorage(page);
     await visit(page);
@@ -796,7 +903,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     const start = await snapshot(page);
     await page.keyboard.down("w");
     try {
-      await page.waitForFunction(movedAfterRetry, start, { timeout: 4000 });
+      await page.waitForFunction(retryRun, start, { timeout: 4000 });
     } finally {
       await page.keyboard.up("w");
     }
@@ -1300,10 +1407,18 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     });
   }
 
-  for (const [width, height] of [[1280, 800], [1280, 720], [390, 844], [844, 390], [640, 360]]) {
+  const layouts = [
+    [1280, 800], [1280, 720], [320, 568], [360, 800], [375, 667],
+    [390, 844], [393, 852, 47], [430, 932, 59], [844, 390], [640, 360],
+  ];
+  for (const [width, height, top = 0] of layouts) {
     const touch = width < 1000;
     const size = `${width}x${height}`;
     await run(`layout-${size}`, async (page) => {
+      if (top) {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top } });
+      }
       const warningLayout = !touch && mode === "dev";
       if (warningLayout) await denyStorage(page, { save: true });
       await visit(page);
@@ -1313,8 +1428,15 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
         if (touch) targets[name] = await checkTargets(page, selector);
         await image(page, `${size}-${name}`);
       }
+      const titleArt = await settledArt(page);
       await measure("title", "button");
       await enter(page);
+      const colours = await page.evaluate(readHud, false);
+      assert.ok(colours.length > 0, "no HUD contrast checks");
+      if (top) {
+        const location = await page.locator('[data-keep-part="location"]').boundingBox();
+        assert.ok(location.y >= top, `HUD overlaps the ${top}px inset`);
+      }
       if (warningLayout) {
         await walkToCourtyard(page);
         await button(page, "Continue exploring").click();
@@ -1329,6 +1451,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
         await cue.getByText("Tap Space to hop. Hold Space to jump higher.", { exact: true }).waitFor();
         assert.equal(await cue.count(), 1, "the save warning must leave one readable route cue");
       }
+      const hudArt = await settledArt(page, warningLayout ? "meadow" : "keep");
       await measure("hud", 'button, [role="group"][aria-label="Move joystick"]');
       const hud = await page.locator("[data-hud-surface]").evaluateAll((elements) => elements
         .filter((element) => element.getClientRects().length > 0)
@@ -1357,12 +1480,12 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
         await measure(panel.toLowerCase().replaceAll(" ", "-"), '[role="dialog"] button, [role="dialog"] input');
         await button(page, "Back").click();
       }
-      return { area, targets };
+      return { area, targets, top, colours, titleArt, hudArt };
     }, { viewport: { width, height }, hasTouch: touch, isMobile: touch });
   }
   const failed = scenarios.filter((entry) => !entry.passed);
   record(null, true);
-  assert.ok(scenarios.length, "no UI scenarios ran");
+  assert.ok(scenarios.length, "No matching UI scenario");
   assert.deepEqual(failed, [], file);
   console.log(JSON.stringify({ mode, m2Ui: true, scenarios: scenarios.length, evidence: file }));
 }

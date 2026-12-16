@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { mountCameraFixture } from "./alpha-camera-check.mjs";
+import { prepareHero, waitForHero } from "./stage7-assets/hero-profile.mjs";
 import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
 import { smartFollowCheck } from "./smart-follow-check.mjs";
 
@@ -110,6 +111,7 @@ export async function m2CameraCheck({ browser, origin, dir }) {
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   try {
     await mountCameraFixture(page, origin);
+    await waitForHero(page, "illustrated");
     async function pose([width, height], setup) {
       await page.setViewportSize({ width, height });
       return page.evaluate(({ width, height, setup }) => {
@@ -221,6 +223,7 @@ const landingPoses = [
 async function enterFreshHudScene(page) {
   // Clear the previous posed routes' transient cues and jump chain before each case.
   await page.reload({ waitUntil: "domcontentloaded" });
+  await waitForHero(page, "illustrated");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "play");
 }
@@ -351,7 +354,9 @@ async function lookoutTouch(browser, origin, dir, mode) {
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   const stages = [];
   try {
+    await prepareHero(page);
     await page.goto(origin + "/?diag=1&record=1", { waitUntil: "domcontentloaded" });
+    await waitForHero(page, "illustrated");
     await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "title");
     await page.evaluate(() => window.__starstepQA.startTrace(true));
     if (free) {
@@ -445,7 +450,9 @@ export async function m2CameraHudCheck({ browser, origin, dir }) {
       await page.addInitScript(() => {
         localStorage.setItem("starstep-save-v1", JSON.stringify({ v: 1, stars: ["meadow-summit"], muted: false }));
       });
+      await prepareHero(page);
       await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded" });
+      await waitForHero(page, "illustrated");
       await page.getByRole("button", { name: "Continue", exact: true }).click();
       await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "play");
       for (const scenario of scenarios.filter((entry) => entry.viewport[0] === width && entry.viewport[1] === height)) {
@@ -530,7 +537,9 @@ export async function m2CrestBrowserCheck({ browser, origin, dir }) {
         return write.call(this, key, raw);
       };
     });
+    await prepareHero(page);
     await page.goto(origin + "/?diag=1", { waitUntil: "domcontentloaded" });
+    await waitForHero(page, "illustrated");
     await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "title");
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.waitForFunction(() => {

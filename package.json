@@ -28,14 +28,17 @@
     "replay:check": "node --experimental-strip-types --import ./scripts/game-test-register.mjs scripts/replay-tool.mjs check",
     "replay:inspect": "node --experimental-strip-types --import ./scripts/game-test-register.mjs scripts/replay-tool.mjs inspect",
     "camera:m2": "node scripts/alpha-browser.mjs --m2-camera",
-    "ui:m2": "node scripts/alpha-browser.mjs --m2-ui && node scripts/alpha-browser.mjs --m2-ui --production",
+    "journeys:m2": "node scripts/alpha-browser.mjs --m2-journeys",
+    "studies:m2": "node scripts/alpha-browser.mjs --m2-studies",
+    "ui:m2": "node scripts/m2-ui-pair.mjs",
     "soak:desktop": "node scripts/desktop-soak/run.mjs",
     "device:serve": "node scripts/device-harness/server.mjs",
     "budget:measure": "node scripts/device-harness/budget.mjs",
     "verify:game": "node scripts/game-verify.mjs",
     "verify:alpha": "node scripts/alpha-verify.mjs",
     "verify:m1": "node scripts/alpha-verify.mjs --m1",
-    "verify:m2": "node scripts/alpha-verify.mjs --m2"
+    "verify:m2": "node scripts/alpha-verify.mjs --m2",
+    "verify:m2:candidate": "node scripts/alpha-verify.mjs --m2 --production-pip"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",

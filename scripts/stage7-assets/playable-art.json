@@ -6,7 +6,7 @@
   "src/components/game/touch-layer.tsx": "f7cac1a837b4d53ef28086f0cc6cf166b744cdf970d57c570c4b93cac3cdf332",
   "src/components/game/touch-icon.tsx": "72e8ee998ca3985cf2a33bfb6f977bb9eced050dcd7ba66f29249d0333b62dba",
   "src/components/game/touch-layer.css": "26fc7ded73f024a9d685eacc67d976b8ae21297c6e30ae5a1fd4a8a8843c9062",
-  "src/styles.css": "c4c8c9352fddf7a0fcb8c1a7b00c993d55de361d7462e31715d1ec056d6ae781",
+  "src/styles.css": "8403501029a06dfbeba4e93ecad688f420c7842d07c46eae9c0c2360f709dda4",
   "src/game/bridge.ts": "e696cc574c2a6e18583fdcc181f779d7e895158f2e87cdc140220aff0e2b92ef",
   "src/game/camera-control.ts": "15dd2029eb3da013bbe580e85ece7bc0b780654a674b571ed01d4261f8d8d872",
   "src/game/camera-cover.ts": "ae88d945066bb0cc14dc664afc2820883a95631da4fe576718e3ddcf0e289559",

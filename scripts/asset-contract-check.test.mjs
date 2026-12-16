@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { inspectGlbContract, parseCsv, validateAssetContracts } from "./asset-contract-check.mjs";
+import { emptyHeroRoot } from "./stage7-assets/fixtures.mjs";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(REPO_ROOT, "scripts/asset-contract-check.mjs");
@@ -80,7 +81,7 @@ test("parseCsv handles quoted fields containing commas and escaped quotes", () =
   assert.deepEqual(rows[1], { id: "b", note: 'say "hi"' });
 });
 
-test("repo preproduction packages pass asset-contract validation with 57 M2 + 6 deferred M3 IDs and unauthored GLB status", () => {
+test("repository packages agree on 57 M2 + 6 deferred M3 IDs, budgets, rig and clips", () => {
   const report = validateAssetContracts({ rootDir: REPO_ROOT });
   assert.equal(report.ok, true, JSON.stringify(report.findings, null, 2));
   assert.equal(report.inventory.totalRows, 63);
@@ -94,8 +95,13 @@ test("repo preproduction packages pass asset-contract validation with 57 M2 + 6 
   assert.equal(report.pipAgreement.clipCount, 18);
   assert.equal(report.crossArchiveSync.assetOrderCopyMatches, true);
   assert.equal(report.crossArchiveSync.transferBudgetsCopyMatches, true);
-  assert.equal(report.glbInspection.status, "not_authored_yet");
   assert.deepEqual(report.findings, []);
+});
+
+test("preparation accepts the absence of an undelivered hero", t => {
+  const report = validateAssetContracts({ rootDir: emptyHeroRoot(t) });
+  assert.equal(report.ok, true, JSON.stringify(report.findings));
+  assert.equal(report.glbInspection.status, "not_authored_yet");
 });
 
 test("rejects duplicate ID, invalid budget group, and M2/Pip budget disagreement", () => {
@@ -180,12 +186,14 @@ test("inspectGlbContract rejects names without skin or keyframe data and still r
   assert.ok(badResult.findings.some((f) => f.message.includes("missing required clips")));
 });
 
-test("CLI exits 0 and emits valid JSON report for repository root", () => {
-  const result = spawnSync(process.execPath, [SCRIPT, "--root", REPO_ROOT], { encoding: "utf8" });
+test("CLI verifies archives and live inventory with no hero delivery", t => {
+  const result = spawnSync(process.execPath, [SCRIPT, "--root", emptyHeroRoot(t)], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const parsed = JSON.parse(result.stdout);
   assert.equal(parsed.ok, true);
   assert.equal(parsed.inventory.m2Count, 57);
   assert.equal(parsed.inventory.deferredM3Count, 6);
+  assert.equal(parsed.stage7.ok, true);
+  assert.deepEqual(parsed.findings, []);
   assert.equal(parsed.glbInspection.status, "not_authored_yet");
 });

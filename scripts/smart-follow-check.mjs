@@ -4,8 +4,9 @@ import { join } from "node:path";
 
 // Run in the existing disposable development fixture. The camera campaign
 // supplies only input. World consumes exactly the same pose as in play.
+import { waitForHero } from "./stage7-assets/hero-profile.mjs";
 export async function smartFollowCheck(page, dir) {
-  await page.waitForSelector('canvas[data-pip-model="craft"]');
+  await waitForHero(page);
   const runs = [];
   for (const [width, height] of [[1280, 800], [390, 844]]) {
     await page.setViewportSize({ width, height });

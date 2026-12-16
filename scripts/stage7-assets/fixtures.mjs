@@ -1,6 +1,33 @@
 // Test data only. A strip of diagnostic triangles, no Pip model or production clips.
-import { readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
+
+// Preserve approvals. Deliveries and their private evidence exist only on the
+// actual candidate, not on a fixture representing preparation before delivery.
+export function pendingRegister(register) {
+  return { ...register, m2: register.m2.map(row => ({ ...row, evidence: {} })) };
+}
+
+export function emptyHeroRoot(t) {
+  const source = resolve(import.meta.dirname, "../..");
+  const root = mkdtempSync(join(tmpdir(), "starstep-undelivered-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const pins = JSON.parse(readFileSync(new URL("pins.json", import.meta.url)));
+  const playable = JSON.parse(readFileSync(new URL("playable-art.json", import.meta.url)));
+  const paths = Object.keys({ ...pins.gameFiles, ...pins.required, ...pins.references, ...playable });
+  const copy = path => cpSync(join(source, path), join(root, path), { recursive: true });
+  copy("docs/preproduction");
+  copy("node_modules/lucide-react/LICENSE");
+  const { runtime_path: hero } = specifications().pipAsset;
+  for (const path of paths) {
+    if (!path.startsWith("docs/preproduction/") && path !== hero && path !== "qa/pip-import.json") copy(path);
+  }
+  const register = join(root, "docs/preproduction/stage7/asset-inventory.json");
+  writeFileSync(register, JSON.stringify(pendingRegister(JSON.parse(readFileSync(register)))));
+  return root;
+}
 
 const read = (name) =>
   JSON.parse(

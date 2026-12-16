@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { waitForHero } from "../stage7-assets/hero-profile.mjs";
 import { mountCameraFixture } from "../alpha-camera-check.mjs";
 import { claimOutput, identity, verifyServer, reviewOrigin, browserOptions } from "./review.mjs";
 const root = resolve(import.meta.dirname, "../..") + "/";
@@ -45,7 +46,7 @@ try {
     });
     await mountCameraFixture(page, reviewOrigin);
     if (!result.served) result.served = await verifyServer(page);
-    await page.waitForSelector('canvas[data-pip-model="craft"]');
+    await waitForHero(page);
 
     await page.waitForSelector("canvas[data-skykeep=illustrated]", { timeout: 12000 });
     const data = await page.evaluate(

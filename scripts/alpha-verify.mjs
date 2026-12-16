@@ -1,14 +1,20 @@
 #!/usr/bin/env node
 // Local acceptance runner. No hosted CI, production credentials, or deployment.
 import { execFileSync, spawnSync } from "node:child_process";
-import { closeSync, mkdirSync, openSync, readdirSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { platform, release, arch } from "node:os";
 import { QA_DEV_PORT, QA_ID_PATH, QA_PREVIEW_PORT } from "./qa-port.mjs";
+import { checkUiPair, sourceIdentity } from "./m2-ui-pair.mjs";
+import { buildInventory } from "./device-harness/server.mjs";
+import assert from "node:assert/strict";
 
 const m2 = process.argv.includes("--m2");
+const productionHero = m2 && process.argv.includes("--production-pip");
+const uiFlags = process.argv.includes("--accelerated-ui") ? ["--accelerated"] : [];
 const m1 = m2 || process.argv.includes("--m1");
-const M2_CHECKS = ["course-check", "freeze-check", "browser-m2-camera", "browser-m2-ui-dev", "browser-m2-ui-production"];
+const M2_CHECKS = ["course-check", "freeze-check", "browser-m2-camera", "browser-m2-ui-dev", "browser-m2-ui-production",
+  "browser-m2-pair", "validator-install", "production-import", "asset-inventory", "production-manifest"];
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const root = git("rev-parse", "--show-toplevel");
 process.chdir(root);
@@ -23,6 +29,10 @@ const dir = resolve(root, "artifacts/game-qa", sha + "-" + new Date().toISOStrin
 mkdirSync(dir, { recursive: true });
 const env = { ...process.env, DATABASE_URL: "", VITE_GROK_EXTENSIONS: "1", STARSTEP_QA_DIR: dir };
 delete env.VITE_AUTH_ENABLED;
+if (m2) {
+  env.STARSTEP_HERO_PROFILE = productionHero ? "m2-production" : "m2-study";
+  env.STARSTEP_QA_SHA = env.VITE_STARSTEP_REVISION = sha;
+}
 for (const key of ["VITE_PUBLIC_HOSTNAME", "VITE_PROJECT_ID", "X_CREATOR", "X_CREATOR_ID", "VITE_OG_SERVICE_URL"]) delete env[key];
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const summary = {
@@ -45,7 +55,7 @@ function run(name, command, args, enabled = true, overrides = {}) {
   }
   const file = resolve(dir, name + ".log");
   const fd = openSync(file, "w");
-  // A whole software-rendered UI suite shares this budget across 33–40
+  // A whole software-rendered UI suite shares this budget across 40–47
   // fresh contexts. Individual browser actions keep their own timeouts.
   const uiSuite = name === "browser-m2-ui-dev" || name === "browser-m2-ui-production";
   const timeoutMs = (uiSuite ? 30 : 20) * 60 * 1000;
@@ -65,11 +75,24 @@ function run(name, command, args, enabled = true, overrides = {}) {
 }
 record();
 const installed = run("install", npm, ["ci"]);
+if (m2) {
+  summary.heroProfile = env.STARSTEP_HERO_PROFILE;
+  summary.uiBackend = uiFlags.length ? "accelerated" : "software";
+  const validator = run("validator-install", npm, ["ci", "--prefix", "scripts/stage7-assets", "--ignore-scripts"], installed);
+  if (productionHero) {
+    run("production-import", process.execPath, ["scripts/stage7-assets/hero-profile.mjs"], validator);
+    run("asset-inventory", process.execPath, ["scripts/stage7-assets/inventory.mjs", "--gate"], validator);
+    run("production-manifest", process.execPath, ["--experimental-strip-types", "scripts/stage7-assets/runtime.mjs",
+      "--check", "assets/manifest.json"], validator);
+  }
+}
 run("typecheck", npm, ["run", "typecheck"], installed);
 run("lint", npm, ["run", "lint"], installed);
 run("test", npm, ["test"], installed);
 run("game", npm, ["run", "verify:game"], installed);
+if (m2) summary.source = sourceIdentity();
 const built = run("build", npm, ["run", "build"], installed, { VITE_AUTH_ENABLED: "false" });
+if (m2 && built) summary.outputDigest = buildInventory(root).digest;
 const browser = run("browser-install", npm, ["exec", "--", "playwright", "install", "chromium"], installed);
 run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
 run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
@@ -80,8 +103,22 @@ if (m2) {
   run("course-check", npm, ["run", "course:check"], installed);
   run("freeze-check", npm, ["run", "freeze:graybox"], installed);
   run("browser-m2-camera", process.execPath, ["scripts/alpha-browser.mjs", "--m2-camera"], browser, browserEnv("m2-camera"));
-  run("browser-m2-ui-dev", process.execPath, ["scripts/alpha-browser.mjs", "--m2-ui"], browser, browserEnv("m2-ui-dev"));
-  run("browser-m2-ui-production", process.execPath, ["scripts/alpha-browser.mjs", "--m2-ui", "--production"], browser && built, browserEnv("m2-ui-production"));
+  const devUI = run("browser-m2-ui-dev", process.execPath, ["scripts/alpha-browser.mjs", "--m2-ui", ...uiFlags], browser, browserEnv("m2-ui-dev"));
+  const prodUI = run("browser-m2-ui-production", process.execPath, ["scripts/alpha-browser.mjs", "--m2-ui", "--production", ...uiFlags], browser && built, browserEnv("m2-ui-production"));
+  const pair = { name: "browser-m2-pair", status: "blocked" };
+  if (devUI && prodUI) {
+    try {
+      const result = mode => JSON.parse(readFileSync(resolve(dir, "m2-ui-" + mode, "m2-ui-summary.json"), "utf8"));
+      checkUiPair(result("dev"), result("production"), productionHero ? "production" : "craft");
+      assert.deepEqual(sourceIdentity(), summary.source, "Inputs changed after the build");
+      assert.equal(buildInventory(root).digest, summary.outputDigest, "Preview output changed");
+      pair.status = "pass";
+    } catch (error) {
+      pair.status = "fail";
+      pair.error = String(error);
+    }
+  }
+  summary.checks.push(pair);
   summary.legalAllCrests = "11-crest input-only replay with reload and the preserved 5,460-tick eight-crest replay run inside the test check";
   summary.replayTests = [
     "m2-replay.test.ts: the deterministic M2 campaign earns and reloads all 11 unique crests through real gates",
@@ -102,6 +139,7 @@ summary.milestoneM1 = m1 && summary.passed
   ? "automated candidate checks passed; physical-device traversal, camera and long-soak evidence still required"
   : "not accepted; native M1 browser checks and physical-device evidence required";
 if (m2) {
+  summary.m2ProductionChecks = !productionHero ? "study only" : summary.passed ? "passed" : "blocked or failed";
   summary.milestoneM2Stage6 = summary.passed
     ? "automated Stage 6 checks passed; human graybox and owner review still required"
     : "blocked or failed";
