@@ -59,15 +59,22 @@ export function verifyGame(root) {
   return Object.entries(pins.gameFiles).map(([path, hash]) => inspectFile(root, path, hash, false));
 }
 
-// PR #3 (0bc9b6f) updates the build tools. Only the inventory can use this successor.
-const reviewedLock = "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803";
+// Inventory only. Keep the most recent lock last for diagnostics on unknown files.
+const reviewedLocks = [
+  "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803", // PR #3
+  "c0213f023db4a928549c7b7ec1634a315dba8fd7f240119b9061e6281980fc1c", // PR #10
+];
 // Inventory only. A playable preview is not an attestation of the signed renderer.
 const playableArt = JSON.parse(readFileSync(new URL("playable-art.json", import.meta.url)));
 
 function inventoryLock(root, path, signedSha256) {
   const bytes = readFileSync(repositoryFile(root, path));
   const original = inspectBytes(path, bytes, signedSha256);
-  const file = original.verified ? original : inspectBytes(path, bytes, reviewedLock);
+  let file = original;
+  for (const expected of reviewedLocks) {
+    if (file.verified) break;
+    file = inspectBytes(path, bytes, expected);
+  }
   const entry = JSON.parse(bytes).packages?.["node_modules/lucide-react"];
   return {
     ...file,
