@@ -29,4 +29,8 @@ Use a separate, clean checkout of the exact candidate with Node 22 and npm. Keep
 
 A nonzero exit means a check failed or was blocked. Keep `summary.json`, logs, screenshots and the matching commit together under `artifacts/game-qa/<sha>-<timestamp>/`. For M1, retain `m1-browser-summary.json` and `m1-resource-lifecycle.json` too. Links into that ignored directory in earlier reports require the original local evidence.
 
+The two M2 interface stages each have 30 minutes for the full software-rendered suite. Other stages retain the 20-minute limit. Each stage records its elapsed time and limit in milliseconds. In `m2-ui-dev/` and `m2-ui-production/`, `m2-ui-summary.json` records the current scenario and completed results as the suite runs. A partial report has `complete: false` and cannot pass. Check both reports and the overall exit code.
+
+The keyboard check after **Retry save** waits for Pip to stop before pressing W. Smart Follow can turn west on the approach, so the check requires a grounded run of more than 0.35 horizontal units in the same course within four seconds.
+
 Record physical controls, human traversal and device performance separately. Check the [roadmap](../STARSTEP-Roadmap.md) and the relevant owner record for acceptance criteria and waivers. A local verification run does not publish or deploy the game.
