@@ -71,7 +71,7 @@ const previewRuntime = [
   "src/game/view-director.ts",
   "src/game/viewing.ts",
 ];
-const reviewed = "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803";
+const reviewed = "c0213f023db4a928549c7b7ec1634a315dba8fd7f240119b9061e6281980fc1c";
 
 test("the reviewed lock and playable art support the inventory but cannot attest the signed game", () => {
   const result = inventoryReport({ gate: true });
@@ -108,7 +108,12 @@ test("the reviewed lock and playable art support the inventory but cannot attest
   const mismatches = verifyGame(repo).filter((p) => !p.verified);
   assert.deepEqual(
     mismatches.map((p) => p.path).sort(),
-    [path, menu, renderer, ...previewRuntime.filter((file) => Object.hasOwn(pins.gameFiles, file))].sort(),
+    [
+      path,
+      menu,
+      renderer,
+      ...previewRuntime.filter((file) => Object.hasOwn(pins.gameFiles, file)),
+    ].sort(),
   );
   for (const p of mismatches) assert.equal(p.expectedSha256, pins.gameFiles[p.path]);
 });
@@ -158,6 +163,33 @@ test("the playable inventory rejects drift in the renderer, menu, runtime module
     writeFileSync(target, readFileSync(target, "utf8").replace(/\r?\n/g, "\r\n"));
   }
   assert.ok(inventoryReport(opts).ok);
+});
+
+test("the previous reviewed lock still verifies, but a partial semver update does not", (t) => {
+  const opts = fixture(t);
+  const target = join(opts.root, path);
+  const lock = JSON.parse(readFileSync(target, "utf8"));
+  const semver = lock.packages["node_modules/semver"];
+  assert.equal(semver.version, "6.3.2");
+  semver.version = "6.3.1";
+  writeFileSync(target, JSON.stringify(lock, null, 2) + "\n");
+  const partial = inventoryReport(opts);
+  assert.equal(partial.ok, false);
+  assert.ok(partial.findings.some((f) => f.code === "drift" && f.location === path));
+
+  semver.resolved = "https://registry.npmjs.org/semver/-/semver-6.3.1.tgz";
+  semver.integrity =
+    "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==";
+  writeFileSync(target, JSON.stringify(lock, null, 2) + "\n");
+  const previous = inventoryReport(opts);
+  assert.ok(previous.ok, JSON.stringify(previous.findings));
+  const entry = previous.provenance.find((p) => p.path === path);
+  assert.equal(entry.source, "reviewed_successor");
+  assert.equal(
+    entry.expectedSha256,
+    "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803",
+  );
+  assert.equal(entry.signedSha256, pins.gameFiles[path]);
 });
 
 test("the inventory tolerates checkout line endings but rejects unreviewed locks and Lucide drift", (t) => {
