@@ -45,14 +45,20 @@ function run(name, command, args, enabled = true, overrides = {}) {
   }
   const file = resolve(dir, name + ".log");
   const fd = openSync(file, "w");
+  // A whole software-rendered UI suite shares this budget across 33–40
+  // fresh contexts. Individual browser actions keep their own timeouts.
+  const uiSuite = name === "browser-m2-ui-dev" || name === "browser-m2-ui-production";
+  const timeoutMs = (uiSuite ? 30 : 20) * 60 * 1000;
+  const started = performance.now();
   let result;
   try {
-    result = spawnSync(command, args, { env: { ...env, ...overrides }, stdio: ["ignore", fd, fd], shell: process.platform === "win32" && command === npm, timeout: 20 * 60 * 1000 });
+    result = spawnSync(command, args, { env: { ...env, ...overrides }, stdio: ["ignore", fd, fd], shell: process.platform === "win32" && command === npm, timeout: timeoutMs });
   } finally {
     closeSync(fd);
   }
-  const status = result.status === 0 ? "pass" : "fail";
-  summary.checks.push({ name, status, exitCode: result.status, signal: result.signal, error: result.error?.message, log: name + ".log" });
+  const status = !result.error && result.status === 0 ? "pass" : "fail";
+  const elapsedMs = Math.round(performance.now() - started);
+  summary.checks.push({ name, status, elapsedMs, timeoutMs, exitCode: result.status, signal: result.signal, error: result.error?.message, log: name + ".log" });
   console.log(name + ": " + status + " (" + file + ")");
   record();
   return status === "pass";

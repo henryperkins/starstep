@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { overlapping, undersized, unionArea } from "./ui-geometry.mjs";
 import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
@@ -131,10 +131,27 @@ async function checkTargets(page, selector) {
   return result.rects.length;
 }
 
+// Playwright serializes this predicate into the page. After the westward
+// approach to the crest, Smart Follow can point W almost entirely along X.
+export function movedAfterRetry(start, now = window.__controlsTest.snapshot()) {
+  return now.mode === "play" && now.course === start.course && now.grounded &&
+    now.action === "run" && Math.hypot(now.x - start.x, now.z - start.z) > 0.35;
+}
+
 export async function runM2UiChecks({ browser, origin, dir, mode }) {
   const scenarios = [];
+  const file = join(dir, "m2-ui-summary.json");
+  function record(running, complete = false) {
+    const passed = complete && scenarios.length > 0 && scenarios.every((entry) => entry.passed);
+    const report = { passed, complete, mode, running, scenarios };
+    // Keep the previous valid record if the parent times out during a write.
+    writeFileSync(file + ".tmp", JSON.stringify(report, null, 2) + "\n");
+    renameSync(file + ".tmp", file);
+  }
   const url = origin + "/?diag=1&record=1";
   const run = async (name, check, options = {}) => {
+    record(name);
+    const started = performance.now();
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
@@ -151,14 +168,18 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
         assert.deepEqual(exposed, [], "camera fixture hooks are dev-only");
       }
       assert.deepEqual(errors, [], name + ": unexpected browser errors");
-      scenarios.push({ name, passed: true, ...result });
+      scenarios.push({ ...result, name, passed: true, elapsedMs: Math.round(performance.now() - started) });
     } catch (error) {
       await page.screenshot({ path: join(dir, `${name}-failure.png`), timeout: 5000 }).catch((captureError) => {
         errors.push(`Failure screenshot: ${captureError.message}`);
       });
-      scenarios.push({ name, passed: false, error: String(error), errors });
+      scenarios.push({ name, passed: false, error: String(error), errors, elapsedMs: Math.round(performance.now() - started) });
     } finally {
-      await context.close();
+      try {
+        record(null);
+      } finally {
+        await context.close();
+      }
     }
   };
   const image = (page, name) => page.screenshot({ path: join(dir, `${mode}-${name}.png`) });
@@ -767,10 +788,15 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     assert.equal(await attempts(), before + 1);
     assert.equal(await retry.isVisible(), true, "the save is still denied");
 
-    const z = (await snapshot(page)).z;
+    // Let go of all momentum from the courtyard approach before pressing W.
+    await page.waitForFunction(() => {
+      const state = window.__controlsTest.snapshot();
+      return state.grounded && state.action === "idle" && state.vx === 0 && state.vz === 0;
+    }, undefined, { timeout: 4000 });
+    const start = await snapshot(page);
     await page.keyboard.down("w");
     try {
-      await page.waitForFunction((start) => window.__controlsTest.snapshot().z < start - 0.35, z, { timeout: 4000 });
+      await page.waitForFunction(movedAfterRetry, start, { timeout: 4000 });
     } finally {
       await page.keyboard.up("w");
     }
@@ -1335,8 +1361,8 @@ export async function runM2UiChecks({ browser, origin, dir, mode }) {
     }, { viewport: { width, height }, hasTouch: touch, isMobile: touch });
   }
   const failed = scenarios.filter((entry) => !entry.passed);
-  const file = join(dir, "m2-ui-summary.json");
-  writeFileSync(file, JSON.stringify({ passed: failed.length === 0, mode, scenarios }, null, 2) + "\n");
+  record(null, true);
+  assert.ok(scenarios.length, "no UI scenarios ran");
   assert.deepEqual(failed, [], file);
   console.log(JSON.stringify({ mode, m2Ui: true, scenarios: scenarios.length, evidence: file }));
 }
