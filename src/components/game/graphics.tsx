@@ -2,7 +2,7 @@ import { Check, ChevronRight } from "lucide-react";
 import { graphicsDisplay, presetNames, presets, type Preset } from "@/game/graphics";
 import { selectGraphics, useGraphics } from "@/game/graphics-store";
 import { MenuAction } from "./menu-action";
-import { originalScenery, toggleScenery, useScenery, type Scenery } from "@/game/scenery";
+import { originalScenery, sceneryDefaults, toggleScenery, useScenery, type Scenery } from "@/game/scenery";
 import "./graphics.css";
 
 const descriptions: Record<Preset, string> = {
@@ -44,7 +44,7 @@ export function GraphicsPanel({ scenery }: { scenery: () => void }) {
         <MenuAction action="scenery" className="graphics-choice text-left" onClick={scenery}>
           <span className="flex-1">Scenery
             <span className="block text-sm leading-snug font-normal">
-              Try a different sky, breeze or water effect.
+              Adjust the sky, wind, water and nature sounds.
             </span>
           </span>
           <ChevronRight className="size-5 shrink-0" aria-hidden />
@@ -57,7 +57,7 @@ export function GraphicsPanel({ scenery }: { scenery: () => void }) {
 type Choice = [keyof Scenery, string, ("high" | "motion")?];
 const groups: [string, Choice[]][] = [
   ["Sky and light", [
-    ["horizon", "Skykeep hills"], ["shadows", "Cloud shadows"],
+    ["horizon", "Distant scenery"], ["shadows", "Cloud shadows"],
     ["haze", "Distant haze"], ["palette", "Course colors"],
     ["shafts", "Sunbeams", "high"], ["halos", "Crest glow"],
   ]],
@@ -73,10 +73,11 @@ const groups: [string, Choice[]][] = [
 
 export function SceneryPanel({ reduced }: { reduced: boolean }) {
   const settings = useScenery();
-  const high = useGraphics(state => state.active === "high");
+  const preset = useGraphics(state => state.active);
+  const high = preset === "high";
   return (
     <div className="graphics-panel mt-3 min-h-0 overflow-y-auto overscroll-contain">
-      <p className="text-sm">Try one change at a time. These choices last until you close or reload the game.</p>
+      <p className="text-sm">{presetNames[preset]} sets the scenery each time you open the game. Changes here last for this session.</p>
       {reduced && <p className="mt-1 text-sm font-semibold">Reduced motion keeps the scenery still.</p>}
       {groups.map(([title, choices]) => (
         <section key={title} className="mt-3">
@@ -99,9 +100,14 @@ export function SceneryPanel({ reduced }: { reduced: boolean }) {
           </div>
         </section>
       ))}
-      <MenuAction action="scenery-reset" className="mt-3 w-full" onClick={() => useScenery.setState(originalScenery)}>
-        Reset scenery
-      </MenuAction>
+      <div className="mt-3 grid grid-cols-2 gap-2" data-menu-row>
+        <MenuAction action="scenery-original" className="scene-choice" onClick={() => useScenery.setState(originalScenery)}>
+          All effects off
+        </MenuAction>
+        <MenuAction action="scenery-reset" className="scene-choice" onClick={() => useScenery.setState(sceneryDefaults(preset))}>
+          Reset scenery
+        </MenuAction>
+      </div>
     </div>
   );
 }

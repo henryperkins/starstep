@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { ChaseView } from "@/game/camera-visibility";
 import { CameraCover } from "@/game/camera-cover";
-import { skykeepHorizon } from "@/game/art/horizon";
+import { landscape } from "@/game/art/horizon";
 import { daylight } from "@/game/art/daylight";
 import { windField } from "@/game/art/wind";
 import { wildlife } from "@/game/art/wildlife";
@@ -30,6 +30,7 @@ import { M2_CREST_MANIFEST, RESTORE_FACADE } from "@/game/catalog";
 import { projectRestoreSeals } from "@/game/course-rules";
 import { mountPip } from "./art/pip";
 import { addSkykeep } from "./art/skykeep";
+import { meadowGrass } from "./art/skykeep-opening";
 import { addTerrain, type FirstPaint } from "./art/terrain";
 import { addTimberGuide, onTimberCatch } from "./art/timber-guide";
 import { shadeSurfaces } from "./art/surface-shading";
@@ -61,6 +62,9 @@ function gradient(detailed: boolean) {
 }
 
 const PAINT: Record<string, string> = {
+  "#d6dfe4": "slate",
+  "#594653": "basalt",
+  "#e2efff": "enamel",
   "#6fbf4a": "grass",
   "#8d5a32": "dirt",
   "#d9d2c3": "stone",
@@ -143,6 +147,47 @@ function paintTex(kind: string, paintCache: Map<string, THREE.CanvasTexture>) {
       g.bezierCurveTo(x + 4, 40, x - 4, 80, x + 2, 128);
       g.stroke();
     }
+  } else if (kind === "slate" || kind === "basalt") {
+    // The pale, chisel-cut treads stay cool against the dusk and molten floor.
+    const slate = kind === "slate";
+    const size = slate ? 64 : 32;
+    g.fillStyle = slate ? "#87919d" : "#382f43";
+    g.fillRect(0, 0, 128, 128);
+    for (let y = 0; y < 128; y += size) {
+      for (let x = (y / size) % 2 ? -32 : 0; x < 128; x += 64) {
+        const key = y + ((x + 128) % 128);
+        const bevel = g.createLinearGradient(0, y, 0, y + size);
+        bevel.addColorStop(0, slate ? "#fcf7dc" : "#d69b75");
+        bevel.addColorStop(0.08, slate ? "#e7e8db" : "#865861");
+        bevel.addColorStop(0.86, slate ? (rnd(key) > 0.5 ? "#c2d0dc" : "#becacd") : "#594653");
+        bevel.addColorStop(1, slate ? "#91a6b3" : "#423343");
+        g.fillStyle = bevel;
+        g.beginPath();
+        g.roundRect(x + 0.8, y + 0.8, 62.4, size - 1.6, 2 + rnd(key) * 3);
+        g.fill();
+        for (let j = 0; j < 16; j++) {
+          g.fillStyle = j % 3 ? "#fff3cb30" : "#29233f1c";
+          g.fillRect(x + 5 + rnd(key + j + 1) * 48, y + 4 + rnd(key - j - 7) * (size - 9), 1 + j % 6, 1.4);
+        }
+      }
+    }
+  } else if (kind === "enamel") {
+    // Interleaved wind curls in low relief. Repeat across both edges.
+    g.fillStyle = "#e5f1fc";
+    g.fillRect(0, 0, 128, 128);
+    const curl = new Path2D("M-6 39 C22 43 51 16 68 27 C84 37 59 47 57 36 M14 49 Q38 48 53 39");
+    for (const [x, y] of [[0, 0], [128, 0], [-64, 64], [64, 64]]) {
+      g.setTransform(1, 0, 0, 1, x, y);
+      g.lineCap = "round";
+      g.strokeStyle = "#bfd9ed";
+      g.lineWidth = 4;
+      g.stroke(curl);
+      g.translate(0, 2);
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 3.5;
+      g.stroke(curl);
+    }
+    g.resetTransform();
   } else if (kind === "brick") {
     g.fillStyle = "#a84d38";
     g.fillRect(0, 0, 128, 128);
@@ -227,9 +272,18 @@ function paintTex(kind: string, paintCache: Map<string, THREE.CanvasTexture>) {
   return tex;
 }
 
-function tileBox(w: number, h: number, d: number) {
+function tileBox(w: number, h: number, d: number, brass = false) {
   const geo = new THREE.BoxGeometry(w, h, d);
   const uv = geo.attributes.uv;
+  if (brass) {
+    // Keep the moving and fixed rims in the cap's own draw and bounds.
+    const tint = new THREE.Color(), colors = [];
+    for (let i = 0; i < uv.count; i++) {
+      tint.setHex(geo.attributes.normal.getY(i) ? 0xffffff : uv.getY(i) ? 0xffdc72 : 0x9e501b);
+      colors.push(tint.r, tint.g, tint.b);
+    }
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  }
   const faces: [number, number][] = [
     [d, h],
     [d, h],
@@ -444,22 +498,30 @@ export class World {
       uniforms: {
         top: { value: new THREE.Color("#79c6ef") },
         bottom: { value: new THREE.Color("#e7f4c8") },
+        painted: { value: false },
         sunlight: { value: high ? new THREE.Vector3().copy(sunOffset) : new THREE.Vector3(0.62, 0.48, 0.28) },
         uTime: { value: 0 },
       },
       vertexShader: "varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 bottom; uniform vec3 sunlight; uniform float uTime;
+        uniform bool painted;
         void main(){
           vec3 n = normalize(vP);
           float h = n.y * 0.5 + 0.5;
-          vec3 col = mix(bottom, top, smoothstep(0.02, 0.78, h));
+          float gradient = painted ? smoothstep(.29,.74,h) : smoothstep(.02,.78,h);
+          vec3 col = mix(bottom, top, gradient);
           vec3 sunDir = normalize(sunlight);
           float glow = pow(max(dot(n, sunDir), 0.0), 7.0);
           float sun = pow(max(dot(n, sunDir), 0.0), 220.0);
           col += vec3(1.0, 0.9, 0.65) * glow * 0.42;
           col = mix(col, vec3(1.0, 0.98, 0.9), sun);
+          if (painted) {
+            gl_FragColor = vec4(col, 1.0);
+            #include <colorspace_fragment>
+            return;
+          }
           float wisps = sin(n.x * 9.0 + uTime * 0.04) * sin(n.z * 7.0 + n.y * 3.0 + uTime * 0.03);
-          float band = smoothstep(0.38, 0.62, h) * smoothstep(0.96, 0.62, h);
+          float band = smoothstep(0.38, 0.62, h) * (1.0 - smoothstep(0.62, 0.96, h));
           float cool = smoothstep(0.35, 0.7, top.b);
           col = mix(col, vec3(1.0, 0.99, 0.97), smoothstep(0.2, 0.72, wisps) * band * 0.62 * cool);
           gl_FragColor = vec4(col, 1.0);
@@ -467,6 +529,9 @@ export class World {
     });
     const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 28, 16), this.skyMat);
     sky.frustumCulled = false;
+    // Opaque terrain fills most of the viewport. Let its depth reject sky
+    // fragments before running the sky shader.
+    sky.renderOrder = 100;
     this.scene.add(sky);
 
     this.buildHero();
@@ -541,6 +606,7 @@ export class World {
       const map = kind ? paintTex(kind, this.paintCache) : null;
       m = new THREE.MeshToonMaterial({
         color: map ? "#ffffff" : hex,
+        vertexColors: kind === "enamel",
         map: map ?? null,
         gradientMap: this.grad,
         emissive: emissive ?? "#000000",
@@ -699,7 +765,9 @@ export class World {
     };
 
     const critter = this.artEnabled
-      ? addTerrain(this.levelRoot, sim, this.grad, this.firstFrame && sim.mode === "title" ? this.initialPaint : undefined)
+      ? addTerrain(this.levelRoot, sim, this.grad,
+        this.firstFrame && sim.mode === "title" ? this.initialPaint : undefined,
+        level.id === "meadow" ? meadowGrass(this.grad) : undefined)
       : null;
     sim.solids.forEach((s, index) => {
       if (this.artEnabled && !s.move && (level.id === "keep" || level.id === "meadow")) return;
@@ -708,12 +776,14 @@ export class World {
       const sz = s.max[2] - s.min[2];
       const cx = (s.min[0] + s.max[0]) / 2;
       const cz = (s.min[2] + s.max[2]) / 2;
-      const pal = PAL[s.mat];
+      const brass = this.artEnabled && level.id === "clouds";
+      const pal = brass ? { top: "#e2efff", side: PAL[s.mat].side }
+        : this.artEnabled && s.mat === "brick" ? { top: "#d6dfe4", side: "#594653" } : PAL[s.mat];
       const topH = Math.min(0.22, sy * 0.5);
       const bodyH = Math.max(0.05, sy - topH);
       if (s.move) {
         const side = new THREE.Mesh(tileBox(sx, bodyH, sz), this.toon(pal.side));
-        const top = new THREE.Mesh(tileBox(sx * 1.02, topH, sz * 1.02), this.toon(pal.top));
+        const top = new THREE.Mesh(tileBox(sx * 1.02, topH, sz * 1.02, brass), this.toon(pal.top));
         side.castShadow = true;
         side.receiveShadow = true;
         top.receiveShadow = true;
@@ -726,30 +796,46 @@ export class World {
       }
       const body = tileBox(sx, bodyH, sz);
       body.translate(cx, s.min[1] + bodyH / 2, cz);
-      const cap = tileBox(sx * 1.012, topH, sz * 1.012);
+      const cap = tileBox(sx * 1.012, topH, sz * 1.012, brass);
       cap.translate(cx, s.max[1] - topH / 2, cz);
       push(pal.side, body);
       push(pal.top, cap);
     });
 
-    for (const [color, geos] of buckets) {
-      const merged = mergeGeometries(geos, false);
-      geos.forEach((geo) => geo.dispose());
-      if (!merged) continue;
-      const mesh = new THREE.Mesh(merged, this.toon(color));
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      this.levelRoot.add(mesh);
-      this.cover.add(mesh);
-    }
+    const flush = (solid: boolean) => {
+      for (const [color, geos] of buckets) {
+        const merged = mergeGeometries(geos, false);
+        geos.forEach((geo) => geo.dispose());
+        if (!merged) continue;
+        const mesh = new THREE.Mesh(merged, this.toon(color));
+        mesh.castShadow = mesh.receiveShadow = solid;
+        this.levelRoot.add(mesh);
+        if (solid) this.cover.add(mesh);
+      }
+      buckets.clear();
+    };
+    flush(true);
 
     for (const prop of level.props) {
       if (this.artEnabled) {
         if (prop.k === "tree" || prop.k === "bush") continue;
         if (level.id === "keep" && ["arch", "fountain", "tower", "post", "marker"].includes(prop.k)) continue;
       }
-      this.addProp(prop);
+      if (prop.k === "wisp") {
+        const { x, y, z, s = 1 } = prop;
+        push("#fffdf8", new THREE.SphereGeometry(0.55 * s, 8, 6)
+          .scale(1.2, 0.55, 1).translate(x, y + 0.22 * s, z));
+        push("#e7eef8", new THREE.SphereGeometry(0.36 * s, 8, 6)
+          .scale(1, 0.6, 1).translate(x + 0.4 * s, y + 0.12 * s, z + 0.08 * s));
+        push("#fffdf8", new THREE.SphereGeometry(0.3 * s, 7, 5)
+          .scale(1, 0.58, 1).translate(x - 0.34 * s, y + 0.1 * s, z - 0.06 * s));
+      } else if (prop.k === "halo") {
+        push("#e7c56a", new THREE.TorusGeometry(prop.r, 0.07, 6, 28)
+          .rotateX(Math.PI / 2).translate(prop.x, prop.y + 0.05, prop.z));
+      } else this.addProp(prop);
     }
+    // Three batches of decoration for all islands, with no extra shadow pass.
+    flush(false);
     if (level.id === "keep") {
       if (this.artEnabled) {
         this.skykeep = addSkykeep(
@@ -964,25 +1050,6 @@ export class World {
       cap.position.set(prop.x, prop.y + 0.92 * scale, prop.z);
       this.levelRoot.add(p, cap);
       this.cover.add(p, cap);
-    } else if (prop.k === "wisp") {
-      const s = prop.s ?? 1;
-      const puff = this.toon("#fffdf8");
-      const shade = this.toon("#e7eef8");
-      const a = new THREE.Mesh(new THREE.SphereGeometry(0.55 * s, 8, 6), puff);
-      a.position.set(prop.x, prop.y + 0.22 * s, prop.z);
-      a.scale.set(1.2, 0.55, 1);
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.36 * s, 8, 6), shade);
-      b.position.set(prop.x + 0.4 * s, prop.y + 0.12 * s, prop.z + 0.08 * s);
-      b.scale.y = 0.6;
-      const c = new THREE.Mesh(new THREE.SphereGeometry(0.3 * s, 7, 5), puff);
-      c.position.set(prop.x - 0.34 * s, prop.y + 0.1 * s, prop.z - 0.06 * s);
-      c.scale.y = 0.58;
-      this.levelRoot.add(a, b, c);
-    } else if (prop.k === "halo") {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(prop.r, 0.07, 6, 28), this.toon("#e7c56a"));
-      ring.rotation.x = Math.PI / 2;
-      ring.position.set(prop.x, prop.y + 0.05, prop.z);
-      this.levelRoot.add(ring);
     } else if (prop.k === "lava") {
       this.lavaMat = new THREE.ShaderMaterial({
         uniforms: { uTime: { value: 0 } },
@@ -1228,9 +1295,10 @@ export class World {
       const revealed = !s.requiresMastery || sim.masteryQualified || s.got;
       const active = revealed && !s.got && (s.reds === 0 || sim.reds >= s.reds);
       mesh.visible = active;
-      // In the courtyard the plinth hoop would cut through the landing pose.
+      // The dormant red-coin plinths sit at the spawn in all three courses.
+      // Hide their hoops until the reward is there so Pip's head stays clear.
       this.starRings[i].visible = revealed && !(this.skykeep && sim.found.has(s.id)) &&
-        !(sim.level.id === "meadow" && (s.got || (s.reds && !active)));
+        !(s.reds && !active) && !(sim.level.id === "meadow" && s.got);
       if (!active) return;
       mesh.position.y = s.y + (sim.reducedMotion ? 0 : Math.sin(time * 2 + i) * 0.12);
       mesh.rotation.y = sim.reducedMotion ? sim.camYaw : time * 1.4;
@@ -1542,9 +1610,10 @@ export class World {
 
   render(sim: Sim, camera = this.camera) {
     const options = useScenery.getState();
-    const showHills = this.artEnabled && sim.level.id === "keep" && options.horizon;
+    const showHills = this.artEnabled && options.horizon;
+    this.skyMat.uniforms.painted.value = showHills;
     if (showHills && !this.horizon) {
-      this.horizon = skykeepHorizon();
+      this.horizon = landscape(sim.level.id, this.plan.effective === "high");
       this.levelRoot.add(this.horizon);
     }
     if (this.horizon) this.horizon.visible = showHills;
@@ -1654,6 +1723,15 @@ export class World {
     this.cover.clear();
     this.skykeep?.dispose();
     this.disposeTree(this.levelRoot);
+    if (this.skykeep && !this.disposed) {
+      // Keep the painted canvases for a fast return but let the driver
+      // reclaim the gate and garden textures during the course.
+      const maps = new Set<THREE.Texture>();
+      for (const finish of this.skykeepFinishes.values()) {
+        if ("map" in finish && finish.map instanceof THREE.Texture) maps.add(finish.map);
+      }
+      for (const map of maps) map.dispose();
+    }
     this.lavaMat = null;
     this.levelRoot.clear();
     this.movers = [];

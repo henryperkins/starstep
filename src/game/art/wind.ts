@@ -12,11 +12,13 @@ export function meadowTufts(level: Level, preset: Preset) {
   const tint = new T.Color();
   for (let i = 0; i < 8; i++) {
     const a = i * 2.4;
-    const x = Math.cos(a), z = Math.sin(a), w = 0.024;
-    const height = 0.08 + rng() * 0.115;
-    positions.push(x * 0.05 - z * w, 0, z * 0.05 + x * w,
-      x * 0.05 + z * w, 0, z * 0.05 - x * w, x * 0.155, height, z * 0.155);
-    for (const c of [0x63823b, 0x486d37, i % 2 ? 0xc8d961 : 0x9ac042]) {
+    const x = Math.cos(a), z = Math.sin(a), w = 0.016 + i * 0.0016;
+    const height = 0.084 + rng() * 0.118;
+    // Short outer blades fan away from the darker, upright heart.
+    const r = 0.027 + 0.004 * i, reach = 0.076 + 0.014 * i;
+    positions.push(x * r - z * w, 0, z * r + x * w,
+      x * r + z * w, 0, z * r - x * w, x * reach - z * w, height * (1.2 - i * 0.07), z * reach + x * w);
+    for (const c of [0x527635, 0x385829, i % 3 ? 0xb9d460 : 0xf3db75]) {
       tint.setHex(c); colors.push(tint.r, tint.g, tint.b);
     }
   }
@@ -42,6 +44,7 @@ export function meadowTufts(level: Level, preset: Preset) {
     const z = base.min[2] + 0.36 + rng() * (base.max[2] - base.min[2] - 0.72);
     if (level.id === "keep" && (
       Math.hypot(x, z - 10) < 5 || (Math.abs(x) < 10 && z < 4) ||
+      (z < 13.4 && Math.abs(x + 7.5 - Math.max(0, z - 8) * 0.79) < 1.75) ||
       (Math.abs(x) < 3 && z > 10) || z < -11.4)) continue;
     if (level.id === "meadow" && (x > 12 || (Math.abs(x) < 1.6 && z > 3))) continue;
     if (level.solids.some(s => s.max[1] > base.max[1] && s.min[0] - 0.3 < x &&
@@ -62,7 +65,7 @@ function flex(mesh: T.Mesh, high: boolean) {
   if (mesh.name === "meadow-wildflowers" || mesh.name === "courtyard-blooms")
     return "smoothstep(0.,.27,position.y)*.048";
   if (mesh.name.startsWith("orchard-") && mesh.name !== "orchard-Hedge")
-    return mesh.name === "orchard-Shrub" ? "smoothstep(.3,1.,position.y)*.034" : "smoothstep(1.6,3.7,position.y)*.091";
+    return mesh.name === "orchard-Shrub" ? "smoothstep(.1,.55,position.y)*.034" : "smoothstep(.64,1.85,position.y)*.091";
   if (high && mesh.geometry.hasAttribute("ivyFlex")) return "ivyFlex*.047";
 }
 
@@ -70,21 +73,24 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
   const gust = { value: new T.Vector2() }, bend = { value: new T.Vector4() };
   const animated = new WeakSet<T.Material>();
   let tuft: T.InstancedMesh | undefined;
+  let childCount = -1;
+  const plants: { mesh: T.Mesh; amount: string }[] = [];
 
   function attach(mesh: T.Mesh, amount: string) {
     const material = mesh.material as T.Material;
     if (animated.has(material)) return;
     const leaf = amount.startsWith("ivyFlex");
     const field = mesh.name === "wind-grass";
+    const soft = field || mesh.name === "meadow-wildflowers" || mesh.name === "courtyard-blooms";
     const base = material.onBeforeCompile;
     const key = material.customProgramCacheKey();
     material.customProgramCacheKey = () => key + "/breeze/" + amount;
     material.onBeforeCompile = (shader, renderer) => {
       base.call(material, shader, renderer);
       shader.uniforms.breeze = gust;
-      if (field) shader.uniforms.touchGrass = bend;
+      if (soft) shader.uniforms.touchGrass = bend;
       shader.vertexShader = "uniform vec2 breeze;\n" +
-        (field ? "uniform vec4 touchGrass;\n" : "") + (leaf ? "attribute float ivyFlex;\n" : "") +
+        (soft ? "uniform vec4 touchGrass;\n" : "") + (leaf ? "attribute float ivyFlex;\n" : "") +
         shader.vertexShader.replace("#include <begin_vertex>", `
           #include <begin_vertex>
           vec4 windAnchor=vec4(position,1.);
@@ -99,9 +105,12 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
             flexDir=normalize(flexDir*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz));
           #endif
           transformed.xz+=flexDir*(${amount})*push*breeze.y;
-          ${field ? `float k=(1.-smoothstep(.1,1.18,distance(field,touchGrass.xyz)))*touchGrass.w;
-            transformed.y*=1.-.77*k;
-            transformed.xz+=.065*k*smoothstep(.0,.13,position.y)*normalize(position.xz);` : ""}
+          ${soft ? `vec3 away=field-touchGrass.xyz;
+            float k=(1.-smoothstep(.10,.95,length(away)))*touchGrass.w;
+            vec2 local=away.xz*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz);
+            float tip=smoothstep(.0,${field ? ".13" : ".28"},position.y);
+            transformed.y*=1.-${field ? ".71" : ".33"}*k;
+            transformed.xz+=.16*k*tip*local/max(.15,length(local));` : ""}
         `);
     };
     material.needsUpdate = true;
@@ -124,11 +133,17 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
       }
       if (tuft) tuft.visible = needed;
       gust.value.set(time, live ? (preset === "performance" ? 0.66 : 1) : 0);
-      if (needed) for (const mesh of root.children) {
-        if (!(mesh instanceof T.Mesh)) continue;
-        const amount = flex(mesh, preset === "high");
-        if (amount) attach(mesh, amount);
+      if (!needed) return;
+      if (childCount !== root.children.length) {
+        childCount = root.children.length;
+        plants.length = 0;
+        for (const mesh of root.children) {
+          if (!(mesh instanceof T.Mesh)) continue;
+          const amount = flex(mesh, preset === "high");
+          if (amount) plants.push({ mesh, amount });
+        }
       }
+      for (const { mesh, amount } of plants) attach(mesh, amount);
     },
   };
 }

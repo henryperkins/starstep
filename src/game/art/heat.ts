@@ -6,9 +6,13 @@ import { seedStream } from "@/game/presentation";
 // foreground actors and the HUD never enter a refraction texture.
 export const lavaPaint = `
   vec3 lavaAt(vec2 uv, float time) {
-    float w=sin(uv.x*16.0+time*1.3)*0.5+0.5;
-    float w2=sin(uv.y*12.0-time+uv.x*5.0)*0.5+0.5;
-    return mix(vec3(0.75,0.16,0.04), vec3(1.0,0.72,0.18), w*w2);
+    vec2 p=uv*88.;
+    vec2 flow=p+vec2(sin(.56*p.y+time*.36),cos(.77*p.x-time*.29));
+    float seam=abs(sin(flow.x+flow.y*.37)+.73*cos(flow.y*1.7)+.22*sin(p.y*3.-time*.45));
+    vec3 crust=mix(vec3(.57,.13,.12),vec3(.94,.31,.092),1.-smoothstep(.08,1.55,seam));
+    // Fade the fine seams into a broad wash at grazing angles.
+    float hot=(1.-smoothstep(.024,.24,seam))*(1.-smoothstep(.08,.56,fwidth(seam)));
+    return mix(crust,vec3(1.,.67,.19),hot);
   }
 `;
 

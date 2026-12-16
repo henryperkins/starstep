@@ -13,9 +13,10 @@ type Batch = {
   index: number[];
 };
 
-// Only source pixels survive a course transition. All GPU resources are
-// attached to the current world so its disposal path can reclaim them.
+// Only CPU-side source art survives a course transition. Meshes, materials
+// and uploaded buffers belong to each visit and are disposed on exit.
 const sources = new WeakMap<T.Texture, Map<Role, HTMLCanvasElement>>();
+const carvings = new WeakMap<T.Texture, { name: string; geometry: T.BufferGeometry }[]>();
 
 function source(role: Role, ramp: T.Texture): HTMLCanvasElement {
   let images = sources.get(ramp);
@@ -334,10 +335,13 @@ function dressCanopy(geo: T.BufferGeometry, shrub: boolean) {
   geo.userData.leafCount = count;
 }
 
-export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture, pending?: FirstPaint): T.Mesh | null {
+export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture, pending?: FirstPaint, grass?: T.Texture): T.Mesh | null {
   const keep = sim.level.id === "keep";
   for (const [role, geometry] of terrainGeometry(sim.level.id, sim.solids, keep)) {
-    const mesh = new T.Mesh(geometry, material(role, ramp, pending));
+    const surface = role === "meadow" && grass
+      ? new T.MeshToonMaterial({ map: grass, gradientMap: ramp, vertexColors: true, color: 0xf4ffed })
+      : material(role, ramp, pending);
+    const mesh = new T.Mesh(geometry, surface);
     mesh.name = "terrain-" + role;
     mesh.castShadow = mesh.receiveShadow = true;
     root.add(mesh);
@@ -360,15 +364,19 @@ export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture, pending?: F
   // The same source carvings that export Orchard.glb and MossCritter.glb
   // share one painted atlas, without a second download or async mount race.
   const atlas = material("orchard", ramp, pending);
-  const [critter, ...orchard] = models(atlas);
+  let shapes = carvings.get(ramp);
+  if (!shapes) {
+    shapes = models(atlas).map(({ name, geometry }) => ({ name, geometry }));
+    carvings.set(ramp, shapes);
+  }
+  const [critter, ...orchard] = shapes;
   for (const model of orchard) {
     const group = anchors.filter((p) => p.name === model.name);
-    if (!group.length) {
-      model.geometry.dispose();
-      continue;
-    }
-    if (keep) dressCanopy(model.geometry, model.name === "Shrub");
-    const mesh = new T.InstancedMesh(model.geometry, atlas, group.length);
+    if (!group.length) continue;
+    if (model.name !== "Hedge" && model.geometry.userData.leafCount === undefined)
+      dressCanopy(model.geometry, model.name === "Shrub");
+    // The contact shading pass writes vertex colours. Never shade a template.
+    const mesh = new T.InstancedMesh(model.geometry.clone(), atlas, group.length);
     mesh.name = "orchard-" + model.name;
     group.forEach(({ x, y, z, scale }, i) => {
       mesh.setMatrixAt(i, new T.Matrix4().makeScale(scale, scale, scale).setPosition(x, y, z));
@@ -377,7 +385,8 @@ export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture, pending?: F
     mesh.castShadow = mesh.receiveShadow = true;
     root.add(mesh);
   }
-  if (sim.enemies.length) return critter;
-  critter.geometry.dispose();
-  return null;
+  if (!sim.enemies.length) return null;
+  const enemy = new T.Mesh(critter.geometry.clone(), atlas);
+  enemy.name = critter.name;
+  return enemy;
 }

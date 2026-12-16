@@ -11,7 +11,7 @@ const root = resolve(import.meta.dirname, "../..");
 const horizon = process.argv.includes("--horizon");
 const graphics = process.argv.includes("--graphics");
 assert(!(horizon && graphics), "Choose either the horizon study or the graphics build");
-const destination = graphics ? join(root, "artifacts/game-qa/graphics-phase1")
+const destination = graphics ? join(root, "artifacts/game-qa", process.argv.includes("--scenery") ? "living-skykeep" : "graphics-phase1")
   : join(root, "artifacts/game-qa/skykeep", horizon ? "horizon" : "");
 const skies = horizon ? ["horizon.webp", "clouds.webp"] : [];
 if (horizon) {
