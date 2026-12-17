@@ -20,7 +20,7 @@
   "src/game/levels.ts": "714316db814e211c599d8b73c6d7d65b14cf9139e32397f65cfe3ae18b0cfd2e",
   "src/game/objectives.ts": "94ff1a04b47c1292706ea7b01cecd0880c8507d31ea11a881ea8ca412cde8663",
   "src/game/replay-recording.ts": "3ffeee6384f50c6e682837f50fa858b7522dc743d7a02dd178353abb4c631efa",
-  "src/game/sim.ts": "94573a43ebc5edfa28e2d5965f0774d22c16ee42a653d98587fdc2124d0a23b9",
+  "src/game/sim.ts": "0d891a44ba3ffb34041bc99423239ef1dffe58df4eebc18a26431ab43628e9f8",
   "src/game/store.ts": "2047875d206737ad1043b1de1ea21479a21e898f6f11a5b657fbca1b63a108b6",
   "src/game/view-clip.ts": "46d0b02d6efb96ef7fbe9a0246fd18e48fa0f5240045357bc66e97047e34da07",
   "src/components/game/game-menu.tsx": "163b7de536384f9489ee9fdabdacdccc2e4ac928f9ef39355e12bf33c53e0574",
@@ -82,7 +82,7 @@
   "src/game/view-director.ts": "18763c1dc0ecb691beb3d974e0f20a75c9b8d5b607203e30b807fc98ab1410a3",
   "src/game/viewing.ts": "3151ce43e78ab7c4142225b99cfb72c46bb6fc8dfd859d196a794f3e84285d07",
   "src/game/catalog.ts": "91877cc24394f6896bd278f2fb18b851564c1eefc5dd3808efedfeb3a6f5a7b1",
-  "src/game/course-rules.ts": "6a71d4b0b9a61120576559cdaa2ffcd1850fb10e36a680c2800616516e9df07a",
+  "src/game/course-rules.ts": "8791a7d7c1d7fe17d62c3b0b0c9b48819d5acaec2f9ffdd7db9ef93ad8a67e4d",
   "src/game/course-validation.ts": "7a3d20a2a1adaabe0a829d8f39f0f7df991e9c30017e1a62c217d378ae96b81d",
   "src/game/graybox-freeze.ts": "ba3744d0a1c036cf8f384c7ca9e3bb24a5f160247d94c64d2c670ee29c21e6ad",
   "src/game/m2-test-fixture.ts": "0d93dcfb2943d81b059fb0ca6fa7f1e058bdab6c1a986f0644634b10ec763a75"

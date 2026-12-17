@@ -4,9 +4,9 @@ import { FOLLOW, RunCamera, type CameraMode, type CameraRules } from "@/game/cam
 import { m2Context } from "@/game/content/m2-context";
 import { surfaceContact, type Contact, type RuntimeSolid } from "@/game/contact";
 import {
-  beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
+  advanceAttempt, beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
   hasRunProgress, landLongJumpAttempt, recordWallKick, resolveTickInteraction, spawnIsClear,
-  type ConfirmKind, type LongJumpState, type PendingConfirm,
+  type AttemptEvent, type AttemptRule, type AttemptState, type ConfirmKind, type LongJumpState, type PendingConfirm,
 } from "@/game/course-rules";
 import {
   STAR_MAX,
@@ -240,10 +240,38 @@ export class Sim {
   private practiceCueT = 0;
   private longJump: LongJumpState | null = null;
   private wallPractice = { lastWall: -1, distinctCount: 0 };
+  /** The course's bound attempt rules (M3) and each one's progress, keyed by its mastery crest. */
+  private attemptRules: readonly AttemptRule[] = [];
+  private attempts = new Map<string, AttemptState>();
   coyoteSupport = -1;
   checkpointRank = 0;
   get masteryQualified() {
     return this.level.id === "meadow" && this.longJump?.status === "qualified";
+  }
+  /** Progress of the bound attempt rule for `crestId` in this course, or null where none is bound. */
+  attemptState(crestId: string): AttemptState | null {
+    const state = this.attempts.get(crestId);
+    return state ? { ...state } : null;
+  }
+  /** A mastery crest's eligibility: its bound rule where one exists, else M2's long-jump helper. */
+  private qualifiedFor(crestId: string) {
+    return this.attempts.get(crestId)?.qualified ?? this.masteryQualified;
+  }
+  /**
+   * Feed one actual simulation event to the course's bound rules. Only the
+   * simulation calls this, so nothing the renderer sees can advance an attempt.
+   */
+  private attempt(event: AttemptEvent) {
+    for (const rule of this.attemptRules) {
+      const { state, justQualified } = advanceAttempt(rule, this.attempts.get(rule.crestId)!, event);
+      this.attempts.set(rule.crestId, state);
+      const name = justQualified && !this.found.has(rule.crestId) ? this.stars.find(({ id }) => id === rule.crestId)?.name : undefined;
+      if (name) {
+        const message = `${name} qualified. Walk to the crest.`;
+        this.showPractice(message);
+        this.announce(message);
+      }
+    }
   }
   get redsCrestPending() {
     return this.stars.some((crest) => crest.reds > 0 && !this.found.has(crest.id));
@@ -575,6 +603,8 @@ export class Sim {
       coyoteSupport: this.coyoteSupport,
       longJump: this.longJump,
       wallPractice: this.wallPractice,
+      // M2 binds no rules, so its hashed state keeps its exact shape.
+      ...(this.attemptRules.length ? { attempts: [...this.attempts] } : {}),
       crestName: this.crestName,
       checkpointTrail: this.checkpointTrail.map(({ id }) => id),
       redNeed: this.redNeed,
@@ -602,6 +632,9 @@ export class Sim {
     const practice = level.longJump;
     this.longJump = practice ? createLongJumpState(practice.fromSupport, practice.toSupport, practice.retainAfterRecovery) : null;
     this.wallPractice = { lastWall: -1, distinctCount: 0 };
+    // Restart and exit both reload the course, which resets every attempt.
+    this.attemptRules = this.context.attempts[id] ?? [];
+    this.attempts = new Map(this.attemptRules.map(({ crestId }) => [crestId, { next: 0, qualified: false }]));
     this.practiceCue = null;
     this.practiceCueT = 0;
     this.solids = level.solids.map((s) => ({ ...s, ox: 0, oy: 0, oz: 0, px: 0, py: 0, pz: 0 }));
@@ -952,6 +985,7 @@ export class Sim {
 
     if (a.crouchPressed && !p.grounded && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
       if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+      this.attempt({ kind: "override" });
       p.action = "pound";
       p.actionT = 0;
       p.vel.x *= MOVEMENT_RULES.poundSpeedRetention;
@@ -964,6 +998,7 @@ export class Sim {
       const hs = Math.hypot(p.vel.x, p.vel.z);
       if (hs > MOVEMENT_RULES.diveMinSpeed) {
         if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+        this.attempt({ kind: "override" });
         const ix = p.vel.x / hs;
         const iz = p.vel.z / hs;
         p.vel.x = ix * TUNE.diveSpeed;
@@ -1032,6 +1067,7 @@ export class Sim {
     if (!prevG && p.grounded) {
       this.emit(surfaceContact("impact", this.level.id, p.support, this.solids[p.support],
         p.pos.x, p.pos.z, p.yaw, { x: vx, y: incomingY, z: vz }, dt));
+      this.attempt({ kind: "land", support: p.support, preLandAction: p.action });
       if (this.longJump) {
         const landing = landLongJumpAttempt(this.longJump, p.action, p.support);
         this.longJump = landing.state;
@@ -1199,6 +1235,7 @@ export class Sim {
         this.wallReady = false;
         this.wallLatch = this.contactWall;
         if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+        this.attempt({ kind: "kick", support: this.contactWall });
         if (this.level.wallPracticeSupports) {
           const practice = recordWallKick(this.wallPractice, this.contactWall, this.level.wallPracticeSupports);
           this.wallPractice = practice.state;
@@ -1244,6 +1281,7 @@ export class Sim {
       p.action = "jump";
     }
     if (this.longJump) this.longJump = beginLongJumpAttempt(this.longJump, p.grounded ? p.support : this.coyoteSupport, p.action);
+    this.attempt({ kind: "launch", support: p.grounded ? p.support : this.coyoteSupport, action: p.action });
     p.actionT = 0;
     p.grounded = false;
     p.coyote = 0;
@@ -1514,6 +1552,7 @@ export class Sim {
     const p = this.player;
     if (p.invuln > 0 || this.mode !== "play") return false;
     if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "damage");
+    this.attempt({ kind: "damage" });
     p.health -= n;
     p.invuln = 1.3;
     p.vel.x = kx;
@@ -1535,6 +1574,7 @@ export class Sim {
 
   private respawn() {
     if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "respawn");
+    this.attempt({ kind: "respawn" });
     this.wallPractice = { lastWall: -1, distinctCount: 0 };
     this.practiceCue = null;
     this.practiceCueT = 0;
@@ -1604,7 +1644,7 @@ export class Sim {
     for (const s of this.stars) {
       if (s.got) continue;
       if (s.reds > 0 && this.reds < s.reds) continue;
-      if (s.requiresMastery && (!this.masteryQualified || !p.grounded || p.support !== s.requiredSupportIndex)) continue;
+      if (s.requiresMastery && (!this.qualifiedFor(s.id) || !p.grounded || p.support !== s.requiredSupportIndex)) continue;
       const d = Math.hypot(p.pos.x - s.x, p.pos.y - s.y, p.pos.z - s.z);
       if (d < 1.12) {
         s.got = true;
