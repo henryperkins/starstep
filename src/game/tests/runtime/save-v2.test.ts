@@ -448,7 +448,7 @@ test("the upgrade watch subscribes before any V1 read and asks older pages to re
   const t = tabs({ [SAVE_KEY]: v1(["keep-roof"]) });
   const w = t.watch();
   assert.equal(t.handlers.size, 1);
-  assert.deepEqual(t.o.reads, [], "no read before the subscription");
+  assert.equal(t.o.reads.length, 0, "no read before the subscription");
   assert.equal(t.announced(), 1);
   await w.start();
   assert.ok(t.o.reads.includes(SAVE_KEY));
