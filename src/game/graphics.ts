@@ -7,6 +7,20 @@ export const presetNames = { performance: "Performance", balanced: "Balanced", h
 export type GraphicsIssue = "unavailable" | "invalid" | "newer" | null;
 export type Preference = { preset: Preset; issue: GraphicsIssue };
 
+/** Shared by the legacy graphics record and Save V2 when there is no stored choice. */
+export function defaultGraphicsPreset(): Preset {
+  // Match the device token, not "CPU iPhone OS" in an iPod user agent.
+  if (typeof navigator !== "undefined" &&
+      (navigator.platform === "iPhone" || /\(iPhone\b/i.test(navigator.userAgent))) {
+    return "high";
+  }
+  try {
+    return import.meta.env.VITE_STARSTEP_GRAPHICS_DEFAULT === "high" ? "high" : "balanced";
+  } catch {
+    return "balanced";
+  }
+}
+
 export function readGraphics(storage: StorageAccess, initial: Preset = "balanced"): Preference {
   let raw: string | null | undefined;
   try {

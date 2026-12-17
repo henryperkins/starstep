@@ -1,5 +1,5 @@
 import { M2_CREST_MANIFEST } from "@/game/catalog";
-import { GRAPHICS_KEY, presets, readGraphics, type Preset } from "@/game/graphics";
+import { defaultGraphicsPreset, GRAPHICS_KEY, presets, readGraphics, type Preset } from "@/game/graphics";
 import { PREFS_KEY, PrefsRepository } from "@/game/prefs";
 import { gateState, NO_LEGACY_ACCESS, type CampaignDef, type CrestId, type LegacyGate } from "@/game/progression";
 import { browserStorage, SAVE_KEY, SaveRepository, type LoadStatus, type StorageAccess, type StoragePort } from "@/game/save";
@@ -36,6 +36,10 @@ export type LockRequester = {
 export const DEFAULT_SETTINGS_V2: Readonly<SettingsV2> = {
   muted: false, volume: 1, music: 0.65, effects: 1, sensitivity: 1, reducedMotion: false, preset: "balanced",
 };
+export function initialSettingsV2(): SettingsV2 {
+  return { ...DEFAULT_SETTINGS_V2, preset: defaultGraphicsPreset() };
+}
+
 const SAVE_FIELDS = ["v", "campaign", "revision", "stars", "legacyAccess", "migration", "settings", "completed"];
 const SETTING_FIELDS = Object.keys(DEFAULT_SETTINGS_V2) as (keyof SettingsV2)[];
 const RANGES = { volume: [0, 1], music: [0, 1], effects: [0, 1], sensitivity: [0.4, 2] } as const;
@@ -176,7 +180,7 @@ function projectV1(read: StorageAccess): Projection {
   if (prefs.warning) notes.push(SAVE_WARNINGS.prefs);
   const mix = loadMix(read);
   if (mix.warning) notes.push(SAVE_WARNINGS.mix);
-  const graphics = readGraphics(read, DEFAULT_SETTINGS_V2.preset);
+  const graphics = readGraphics(read, defaultGraphicsPreset());
   if (graphics.issue) notes.push(SAVE_WARNINGS.graphics);
   const confirmed = progress.status === "loaded" ? [...progress.save.stars] : [];
   return {
@@ -189,7 +193,8 @@ function projectV1(read: StorageAccess): Projection {
       settings: {
         muted: progress.status === "loaded" ? progress.save.muted : DEFAULT_SETTINGS_V2.muted,
         volume: prefs.prefs.volume, music: mix.mix.music, effects: mix.mix.effects,
-        sensitivity: prefs.prefs.sensitivity, reducedMotion: prefs.prefs.reducedMotion, preset: graphics.preset,
+        sensitivity: prefs.prefs.sensitivity, reducedMotion: prefs.prefs.reducedMotion,
+        preset: graphics.issue ? DEFAULT_SETTINGS_V2.preset : graphics.preset,
       },
       completed: false,
     },
@@ -198,7 +203,7 @@ function projectV1(read: StorageAccess): Projection {
 
 const freshSave = (): SaveV2 => ({
   v: 2, campaign: "m3-16", revision: 0, stars: [], legacyAccess: [],
-  migration: { confirmedV1Ids: [], watchV1: true }, settings: { ...DEFAULT_SETTINGS_V2 }, completed: false,
+  migration: { confirmedV1Ids: [], watchV1: true }, settings: initialSettingsV2(), completed: false,
 });
 const copyChanges = ({ earned, settings }: SaveChanges): SaveChanges => ({
   ...(earned ? { earned: [...earned] } : {}),

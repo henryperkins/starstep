@@ -81,6 +81,76 @@ test("an M3 context never persists through V1 storage", () => {
   assert.throws(() => new Sim(undefined, "smart", ring), /Save V2/);
 });
 
+test("a fresh iPhone keeps High through the first M3 save and honors later choices on reopen", async (t) => {
+  t.mock.getter(globalThis, "navigator", () => ({ platform: "iPhone" } as Navigator));
+  const state = useGraphics.getState();
+  t.after(() => {
+    launchGraphics(() => undefined, "balanced");
+    useGraphics.setState(state);
+  });
+  const o = origin();
+  const open = await openCampaign(o.storage, campaign, o.host);
+  t.after(() => open.dispose());
+  useGraphics.setState({ safeBoot: true });
+  assert.equal(launchGraphics(undefined, undefined, open.preset), "balanced");
+  assert.equal(open.preset.read().preset, "high", "safe boot is temporary");
+  useGraphics.setState({ safeBoot: false });
+  assert.equal(launchGraphics(undefined, undefined, open.preset), "high");
+  await flush();
+  assert.equal(o.map.size, 0, "launch alone does not create a save");
+  open.port.save({ settings: { volume: 0.4 } });
+  await flush();
+  assert.equal(o.stored().settings.preset, "high");
+  selectGraphics("balanced");
+  await flush();
+  assert.equal(o.stored().settings.preset, "balanced");
+  const reopened = await openCampaign(o.storage, campaign, o.host);
+  t.after(() => reopened.dispose());
+  assert.equal(launchGraphics(undefined, undefined, reopened.preset), "balanced");
+  assert.deepEqual([...o.map.keys()], [V2_KEY]);
+  assert.deepEqual(o.outside, []);
+});
+
+test("iPhone imports an explicit V1 preset, defaults missing graphics to High and keeps damaged records safe", async (t) => {
+  t.mock.getter(globalThis, "navigator", () => ({ platform: "iPhone" } as Navigator));
+  for (const [raw, preset, warning] of [
+    [null, "high", false],
+    [JSON.stringify({ v: 1, preset: "balanced" }), "balanced", false],
+    [JSON.stringify({ v: 1, preset: "performance" }), "performance", false],
+    ["{", "balanced", true],
+    [JSON.stringify({ v: 2, preset: "high" }), "balanced", true],
+  ] as const) {
+    const progress = v1(["keep-roof"]);
+    const o = origin({ [SAVE_KEY]: progress, ...(raw === null ? {} : { [GRAPHICS_KEY]: raw }) });
+    const open = await openCampaign(o.storage, campaign, o.host);
+    t.after(() => open.dispose());
+    assert.equal(open.preset.read().preset, preset);
+    assert.equal(open.session.view().warnings.includes(SAVE_WARNINGS.graphics), warning);
+    open.port.save({ settings: { muted: true } });
+    await flush();
+    assert.equal(o.stored().settings.preset, preset);
+    assert.deepEqual(o.stored().stars, ["keep-roof"]);
+    assert.equal(o.map.get(SAVE_KEY), progress);
+    assert.equal(o.map.get(GRAPHICS_KEY) ?? null, raw);
+    assert.deepEqual(o.outside, []);
+  }
+});
+
+test("an unreadable or newer M3 save is not treated as a fresh iPhone", async (t) => {
+  t.mock.getter(globalThis, "navigator", () => ({ platform: "iPhone" } as Navigator));
+  for (const raw of ["{", JSON.stringify({ v: 3 })]) {
+    const o = origin({ [V2_KEY]: raw });
+    const open = await openCampaign(o.storage, campaign, o.host);
+    t.after(() => open.dispose());
+    assert.ok(open.port.blocked);
+    assert.equal(open.preset.read().preset, "balanced");
+    open.port.save({ settings: { muted: true } });
+    await flush();
+    assert.equal(o.map.get(V2_KEY), raw);
+    assert.ok(o.adapter.every(({ op }) => op === "read"));
+  }
+});
+
 test("the upgrade watch subscribes before the first read, then the session starts from the loaded snapshot", async () => {
   const o = origin({ [SAVE_KEY]: v1(["keep-roof"], true) });
   let readsAtSubscribe = -1;

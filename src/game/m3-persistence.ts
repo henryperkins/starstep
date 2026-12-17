@@ -3,7 +3,7 @@ import type { PresetStore } from "@/game/graphics-store";
 import type { CampaignContext } from "@/game/progression";
 import { createSaveSession, type SessionEvent } from "@/game/save-events";
 import {
-  createUpgradeWatch, DEFAULT_SETTINGS_V2, loadCampaignSave,
+  createUpgradeWatch, DEFAULT_SETTINGS_V2, initialSettingsV2, loadCampaignSave,
   type CampaignStorage, type LegacySignal, type M3Definition, type SaveChanges, type SaveResult, type SaveV2, type SettingsV2, type UpgradeHost,
 } from "@/game/save-v2";
 
@@ -48,7 +48,8 @@ export async function openCampaign(storage: CampaignStorage, campaign: M3Definit
   ready(session);
   void watch.start();
   const live = session;
-  const settings = (): SettingsV2 => live.view().durable?.settings ?? loaded.durable?.settings ?? { ...DEFAULT_SETTINGS_V2 };
+  const fallback = loaded.status === "empty" ? initialSettingsV2() : DEFAULT_SETTINGS_V2;
+  const settings = (): SettingsV2 => live.view().durable?.settings ?? loaded.durable?.settings ?? fallback;
 
   const port: CampaignPersistence = {
     kind: "save-v2",

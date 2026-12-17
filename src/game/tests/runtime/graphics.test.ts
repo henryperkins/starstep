@@ -321,6 +321,47 @@ test("graphics panel distinguishes pending choices from device fallback and lock
   assert.equal(retry.note, "Started in Balanced for this session.");
 });
 
+test("only iPhone starts on High by default and saved graphics still take precedence", () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const state = useGraphics.getState();
+  const data = new Map<string, string>();
+  const storage: StorageAccess = () => ({
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, raw) => { data.set(key, raw); },
+  });
+  const device = (platform: string, userAgent: string) => {
+    Object.defineProperty(globalThis, "navigator", { configurable: true, value: { platform, userAgent } });
+  };
+  try {
+    useGraphics.setState({ safeBoot: false });
+    device("MacIntel", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
+    assert.equal(launchGraphics(storage), "high");
+    assert.equal(data.size, 0);
+    device("iPad", "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)");
+    assert.equal(launchGraphics(storage), "balanced");
+    device("iPod", "Mozilla/5.0 (iPod touch; CPU iPhone OS 15_7 like Mac OS X)");
+    assert.equal(launchGraphics(storage), "balanced");
+    device("Linux armv8l", "Mozilla/5.0 (Linux; Android 15)");
+    assert.equal(launchGraphics(storage), "balanced");
+    device("MacIntel", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
+    assert.equal(launchGraphics(storage), "balanced");
+    device("iPhone", "Mozilla/5.0 Mobile");
+    assert.equal(launchGraphics(storage), "high");
+    useGraphics.setState({ safeBoot: true });
+    assert.equal(launchGraphics(storage), "balanced");
+    assert.equal(data.size, 0);
+    useGraphics.setState({ safeBoot: false });
+    selectGraphics("balanced", storage);
+    assert.equal(launchGraphics(storage), "balanced");
+    selectGraphics("performance", storage);
+    assert.equal(launchGraphics(storage), "performance");
+  } finally {
+    useGraphics.setState(state);
+    if (previous) Object.defineProperty(globalThis, "navigator", previous);
+    else delete (globalThis as { navigator?: unknown }).navigator;
+  }
+});
+
 test("graphics store launches defaults, defers selections, and reports limited plans", () => {
   const reset = () => useGraphics.setState({
     preference: { preset: "balanced", issue: null }, requested: "balanced", active: "balanced", limited: false, safeBoot: false,

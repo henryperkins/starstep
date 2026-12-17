@@ -2,7 +2,7 @@
 
 **December 15, 2026 · Local graphics candidate after PR #7 · Device qualification and visual decisions open**
 
-Open **Settings → Graphics** to choose Performance, Balanced or High. Reopen the game to apply the choice. With no saved preference, the regular game requests Balanced and the standalone graphics build requests High. **Active** shows what the device is running.
+Open **Settings → Graphics** to choose Performance, Balanced or High. Reopen the game to apply the choice. With no saved preference, the regular game starts on High on iPhone and Balanced on other devices. The standalone graphics build requests High on all devices. **Active** shows what the device is running.
 
 [Phase 1 verification](verification/graphics-phase1.md) · [Candidate checks](verification/graphics-followup.md) · [Graphics choices](#graphics-choices) · [Sky comparison](#phase-2-sky-distance-and-light)
 
