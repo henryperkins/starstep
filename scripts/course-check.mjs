@@ -3,7 +3,10 @@
 import { readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { m2Context } from "../src/game/content/m2-context.ts";
-import { levelFor } from "../src/game/progression.ts";
+import {
+  assertNoReviewFlags, buildReviewContext, reviewSelection, reviewSummary,
+} from "../src/game/content/review-context.ts";
+import { levelFor, validateCampaign } from "../src/game/progression.ts";
 import { Sim } from "../src/game/sim.ts";
 import { validateCatalog, validateBlueprint, validateBlueprintOverlays } from "../src/game/course-validation.ts";
 import { runReplay } from "../src/game/diagnostics.ts";
@@ -40,7 +43,22 @@ try {
   const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   const checkoutDirty = Boolean(execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim());
   let report;
-  if (!args.length) {
+  if (args[0] === "--review") {
+    // Stage-aware review check. The build, device and soak runners must receive the same inputs.
+    if (args.length !== 4 || args[2] !== "--art") {
+      throw new Error("Usage: course:check -- --review <ring|ember|crown> --art <graybox|illustrated>");
+    }
+    const selected = reviewSelection({ VITE_STARSTEP_REVIEW_STAGE: args[1], VITE_STARSTEP_REVIEW_ART: args[3] });
+    for (const [name, value] of [["VITE_STARSTEP_REVIEW_STAGE", selected.stage], ["VITE_STARSTEP_REVIEW_ART", selected.treatment]]) {
+      if (process.env[name] && process.env[name] !== value) throw new Error(`${name}=${process.env[name]} disagrees with the ${value} review flag`);
+    }
+    const context = buildReviewContext(selected.stage, selected.treatment);
+    const catalog = validateCatalog(context);
+    const campaign = validateCampaign(context.campaign);
+    report = { revision, checkoutDirty, review: reviewSummary(context, selected.treatment), ...catalog, campaign, ok: catalog.ok && !campaign.length };
+  } else if (!args.length) {
+    // The default check is the signed M2 check; review inputs belong to a --review run.
+    assertNoReviewFlags(process.env);
     report = { revision, checkoutDirty, ...validateCatalog(m2Context) };
   } else if (args.length === 2 && ["keep", "meadow"].includes(args[0])) {
     const [course, file] = args;
