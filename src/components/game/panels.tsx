@@ -67,7 +67,7 @@ export function JournalPanel({ hud }: { hud: Hud }) {
           <div>
             <h3 className="font-display text-xl leading-tight">{course.name}</h3>
             <p className="text-sm font-semibold text-keep-teal">
-              {course.locked ? `Locked · needs ${course.need} ${course.need === 1 ? "crest" : "crests"}` : course.active ? "Current course" : "Open"}
+              {course.locked ? `Locked · needs ${course.requirement}` : course.active ? "Current course" : "Open"}
             </p>
           </div>
           <ul className="divide-y divide-keep-ink/25">

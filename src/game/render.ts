@@ -26,7 +26,6 @@ import {
   type Vec3,
 } from "@/game/view-clip";
 import { disposeOwned, type Disposable } from "@/game/resources";
-import { M2_CREST_MANIFEST, RESTORE_FACADE } from "@/game/catalog";
 import { projectRestoreSeals } from "@/game/course-rules";
 import { mountPip } from "./art/pip";
 import { addSkykeep } from "./art/skykeep";
@@ -359,6 +358,7 @@ export type WorldOptions = {
   random?: () => number;
   particleLimit?: number;
   art?: "stage7" | "graybox";
+  studyPip?: boolean;
   stableBuffer?: boolean;
   requested?: Preset;
 };
@@ -537,12 +537,13 @@ export class World {
     this.buildHero();
     this.hero.add(this.fallbackHero);
     canvas.dataset.pipModel = "procedural";
-    if (this.artEnabled) {
+    if (this.artEnabled || options?.studyPip) {
       const craft = new THREE.Group();
       this.hero.add(craft);
-      this.pip = mountPip(craft, this.grad, () => {
+      this.pip = mountPip(craft, this.grad, (digest) => {
         this.fallbackHero.visible = false;
         canvas.dataset.pipModel = "craft";
+        if (digest) canvas.dataset.pipDigest = digest;
       });
     }
     this.scene.add(this.hero);
@@ -832,6 +833,29 @@ export class World {
       } else if (prop.k === "halo") {
         push("#e7c56a", new THREE.TorusGeometry(prop.r, 0.07, 6, 28)
           .rotateX(Math.PI / 2).translate(prop.x, prop.y + 0.05, prop.z));
+      } else if (prop.k === "marker" && prop.kind === "jump-cue") {
+        // Dashed gold for a held jump, distinct from the continuous long-jump line.
+        for (const dx of [-1.3, -0.65, 0, 0.65, 1.3]) {
+          push("#543329", new THREE.BoxGeometry(0.56, 0.018, 0.32).translate(prop.x + dx, prop.y, prop.z));
+          push("#ffdd62", new THREE.BoxGeometry(0.44, 0.019, 0.19).translate(prop.x + dx, prop.y + 0.003, prop.z));
+        }
+      } else if (prop.k === "marker" && prop.kind === "wall-cue" && prop.walls) {
+        this.addProp(prop);
+        // Echo the floor diamond on the recommended first and second contacts.
+        // These guides use the inner faces of the real paired solids.
+        prop.walls.forEach((index, i) => {
+          const wall = level.solids[index], side = i ? -1 : 1;
+          const x = i ? wall.min[0] : wall.max[0];
+          const y = prop.y + (i ? 4.45 : 1.95);
+          const target = (inner: number, outer: number, inset: number) =>
+            new THREE.RingGeometry(inner, outer, 4).rotateY(side * Math.PI / 2).translate(x + side * inset, y, prop.z);
+          push("#543329", target(0.20, 0.76, 0.012));
+          push("#ffef9c", target(0.31, 0.64, 0.02));
+        });
+      } else if ((level.id === "clouds" || level.id === "ember") && prop.k === "marker" && prop.kind === "stripe" && sim.context.treatment) {
+        // Keep the edge readable under the runner's feet and against the white cloud tops.
+        push("#184574", new THREE.BoxGeometry(3.2, 0.018, 0.27).translate(prop.x, prop.y, prop.z));
+        push("#66edda", new THREE.BoxGeometry(2.95, 0.019, 0.09).translate(prop.x, prop.y + 0.003, prop.z));
       } else this.addProp(prop);
     }
     // Three batches of decoration for all islands, with no extra shadow pass.
@@ -859,7 +883,9 @@ export class World {
         name.startsWith("fountain-") || (name.startsWith("terrain-") && name !== "terrain-courtyard"),
       ));
     }
-    if (this.artEnabled) this.courseMarks = addCourseMarks(this.levelRoot, sim, this.grad);
+    if (this.artEnabled || sim.context.treatment) {
+      this.courseMarks = addCourseMarks(this.levelRoot, sim, this.grad, this.artEnabled);
+    }
     if (this.artEnabled && level.id === "meadow") this.timberGuide = addTimberGuide(this.levelRoot);
     if (level.returnPortal) {
       const portal = new THREE.Group();
@@ -1062,13 +1088,13 @@ export class World {
       });
       const lava = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), this.lavaMat);
       lava.rotation.x = -Math.PI / 2;
-      lava.position.y = 0.08;
+      lava.position.set(0, 0.08, prop.centerZ ?? 0);
       this.levelRoot.add(lava);
     }
   }
 
   private addRestoration(sim: Sim) {
-    const [width, height] = RESTORE_FACADE.tileSize;
+    const [width, height] = sim.context.campaign.facade.tileSize;
     const geometry = new THREE.BoxGeometry(width, height, 0.055);
     const outlineGeometry = new THREE.BoxGeometry(width + 0.11, height + 0.11, 0.025);
     const finishes = {
@@ -1076,7 +1102,7 @@ export class World {
       pending: this.toon("#ffd890", "#b66d12"),
       lit: this.toon("#e9b94f", "#9d6a1e"),
     };
-    const projection = projectRestoreSeals(M2_CREST_MANIFEST, sim.found, sim.durableFound);
+    const projection = projectRestoreSeals(sim.manifest, sim.found, sim.durableFound, sim.context.campaign.facade);
     const root = new THREE.Group();
     root.name = "crest-restoration";
     const tiles = projection.seals.map(({ id, x, y, z }) => {
@@ -1091,7 +1117,7 @@ export class World {
     });
     const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.49), finishes.inactive);
     beacon.name = "restoration-beacon";
-    beacon.position.set(...RESTORE_FACADE.beacon);
+    beacon.position.set(...sim.context.campaign.facade.beacon);
     root.add(beacon);
     this.levelRoot.add(root);
     this.restoration = { tiles, beacon, finishes };
@@ -1101,7 +1127,7 @@ export class World {
   private syncRestoration(sim: Sim) {
     if (!this.restoration) return;
     const { tiles, beacon, finishes } = this.restoration;
-    const projection = projectRestoreSeals(M2_CREST_MANIFEST, sim.found, sim.durableFound);
+    const projection = projectRestoreSeals(sim.manifest, sim.found, sim.durableFound, sim.context.campaign.facade);
     for (const [i, seal] of projection.seals.entries()) {
       tiles[i].face.material = seal.state === "lit" ? finishes.lit : finishes.inactive;
       tiles[i].outline.visible = seal.state === "pending";
@@ -1130,7 +1156,7 @@ export class World {
   }
 
   private followSun(sim: Sim) {
-    const focus = sim.mode === "title" && this.artEnabled ? this.hero.position : sim.player.pos;
+    const focus = sim.mode === "title" && this.pip ? this.hero.position : sim.player.pos;
     const target = this.sun.target.position;
     if (this.plan.stabilize) placeShadow(target, focus, this.plan.shadowSize);
     else target.set(focus.x, 0, focus.z);
@@ -1244,7 +1270,7 @@ export class World {
     blobMat.map!.offset.x = p.grounded ? 0 : 0.5;
     if (sim.mode === "title") {
       this.blob.visible = false;
-      if (this.artEnabled) {
+      if (this.pip) {
         // Title staging is entirely outside the simulation and chase camera.
         this.hero.position.set(8.85, TUNE.halfY, 20.3);
         this.hero.rotation.set(0, -0.24, 0);
@@ -1292,7 +1318,7 @@ export class World {
     sim.stars.forEach((s, i) => {
       const mesh = this.starMeshes[i];
       if (!mesh) return;
-      const revealed = !s.requiresMastery || sim.masteryQualified || s.got;
+      const revealed = !s.requiresMastery || sim.qualifiedFor(s.id) || s.got;
       const active = revealed && !s.got && (s.reds === 0 || sim.reds >= s.reds);
       mesh.visible = active;
       // The dormant red-coin plinths sit at the spawn in all three courses.
@@ -1493,7 +1519,7 @@ export class World {
       this.camera.fov = CAMERA_LENS.fov;
       this.camera.updateProjectionMatrix();
     }
-    if (sim.mode === "title" && this.artEnabled) {
+    if (sim.mode === "title" && this.pip) {
       const w = this.renderer.domElement.clientWidth || 1;
       const h = this.renderer.domElement.clientHeight || 1;
       const narrow = w < 1024 && w <= h;

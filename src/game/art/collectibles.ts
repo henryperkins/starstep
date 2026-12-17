@@ -44,16 +44,15 @@ export function redCoinGeometry() {
 }
 
 function addRedAltar(root: THREE.Group, sim: Sim) {
-  if (sim.level.id !== "meadow") return;
   const altar = sim.stars.find((star) => star.reds > 0);
-  if (!altar) return;
+  if (!altar || (sim.level.id !== "meadow" && altar.requiredSupportIndex == null)) return;
   const base = new THREE.Mesh(
     new THREE.CircleGeometry(1.12, 8, Math.PI / 8),
     new THREE.MeshBasicMaterial({ color: 0x194943 }),
   );
-  base.name = "meadow-red-altar";
+  base.name = `${sim.level.id}-red-altar`;
   base.rotation.x = -Math.PI / 2;
-  base.position.set(altar.x, sim.solids[0].max[1] + 0.015, altar.z);
+  base.position.set(altar.x, sim.solids[altar.requiredSupportIndex ?? 0].max[1] + 0.015, altar.z);
   const sockets = new THREE.InstancedMesh(new THREE.RingGeometry(0.105, 0.17, 4),
     new THREE.MeshBasicMaterial({ color: 0xffdfa1 }), altar.reds);
   const gems = new THREE.InstancedMesh(new THREE.CircleGeometry(0.11, 4),
@@ -113,8 +112,8 @@ export function compassCrest(ramp: THREE.Texture) {
 }
 
 // Inlaid route marks, never additional collision or activation surfaces.
-export function addCourseMarks(root: THREE.Group, sim: Sim, ramp: THREE.Texture) {
-  if (sim.level.id === "meadow") root.add(wildflowers(sim.solids));
+export function addCourseMarks(root: THREE.Group, sim: Sim, ramp: THREE.Texture, illustrated = true) {
+  if (illustrated && sim.level.id === "meadow") root.add(wildflowers(sim.solids));
   const syncAltar = addRedAltar(root, sim);
   const marks = sim.level.checkpoints.map((cp) => {
     const floor = sim.solids[cp.supportIndex].max[1];

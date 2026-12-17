@@ -67,9 +67,15 @@ export function contentFingerprint(legacyCamera = false, context: CampaignContex
   // Ignore presentation-only props/colors/names. Bind the context's gameplay levels, in bound order, and tuning.
   return replayDigest({
     tune: TUNE,
+    // M2's signed hashes predate ordered attempts and campaign prerequisites.
+    ...(context.campaign.id === "m2" ? {} : {
+      campaign: context.campaign.id, gates: context.campaign.gates,
+      attempts: context.boundOrder.map((id) => context.attempts[id] ?? []),
+    }),
     ...(legacyCamera ? {} : { steering: "held-direction-v1", follow: FOLLOW, orbit: CHASE_CAMERA }),
     levels: context.boundOrder.map((id) => levelFor(context, id)).map((level) => ({
       id: level.id, spawn: level.spawn, killY: level.killY, lava: level.lava,
+      ...(level.lavaRecovery ? { lavaRecovery: level.lavaRecovery } : {}),
       solids: level.solids.map(({ min, max, move }) => ({ min, max, move })),
       coins: level.coins,
       stars: level.stars.map(({ id, x, y, z, reds, requiresMastery, requiredSupportIndex }) =>

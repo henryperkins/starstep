@@ -18,6 +18,7 @@ export type CampaignDef = {
 export type CampaignContext = {
   campaign: CampaignDef;
   stage: "m2" | "ring" | "ember" | "crown" | "integrated";
+  treatment?: "graybox" | "illustrated";
   boundOrder: readonly CourseId[];
   levels: Readonly<Partial<Record<CourseId, Level>>>;
   assets: Readonly<Partial<Record<CourseId, readonly string[]>>>;
@@ -30,6 +31,14 @@ export type GateState = {
 
 /** No validated legacy grant: gates open only through normal eligibility. */
 export const NO_LEGACY_ACCESS: ReadonlySet<LegacyGate> = new Set();
+
+/** Human-readable requirement for the same gate the simulation just evaluated. */
+export function gateRequirement(campaign: CampaignDef, gate: GateState) {
+  const names = gate.missingIds.map((id) => campaign.objectives.find((o) => o.id === id)?.name ?? id);
+  const total = `${gate.requiredCount} ${gate.requiredCount === 1 ? "crest" : "crests"}`;
+  if (!names.length) return total;
+  return gate.missingCount ? `${total} including ${names.join(", ")}` : names.join(", ");
+}
 
 /** The context's level for a bound course. Unbound access throws; there is no fallback level. */
 export function levelFor(context: CampaignContext, id: CourseId): Level {

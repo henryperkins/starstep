@@ -26,7 +26,8 @@ export async function bootReview(
   const selected = reviewSelection(env);
   if (!selected) throw new Error("The review entry needs a review build: set VITE_STARSTEP_REVIEW_STAGE and VITE_STARSTEP_REVIEW_ART");
   const context = buildReviewContext(selected.stage, selected.treatment, bindings);
-  log(reviewSummary(context, selected.treatment));
+  const summary = reviewSummary(context, selected.treatment);
+  log(summary);
   if (signal?.aborted) return null;
   // Save V2 validates the campaign-wide record; a review context narrows only what gameplay counts.
   const campaign = await openCampaign(storage, m3Campaign as M3Definition, host);
@@ -34,7 +35,7 @@ export async function bootReview(
     campaign.dispose();
     return null;
   }
-  return { context, campaign };
+  return { context, campaign, summary };
 }
 
 export function browserReviewDeps(): ReviewDeps {

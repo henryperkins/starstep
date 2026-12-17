@@ -1,9 +1,11 @@
 import { m3Campaign } from "@/game/content/campaign";
 import { buildM3Keep } from "@/game/content/keep-m3";
+import { buildRing } from "@/game/content/ring";
+import { buildEmber } from "@/game/content/ember";
 import type { AttemptRule } from "@/game/course-rules";
 import { LEVELS, type CourseId, type Level } from "@/game/levels";
 import { validateCampaign, type CampaignContext, type CampaignDef } from "@/game/progression";
-import { replayDigest } from "@/game/replay-recording";
+import { contentFingerprint, replayDigest } from "@/game/replay-recording";
 
 export type ReviewStage = "ring" | "ember" | "crown";
 export type ReviewTreatment = "graybox" | "illustrated";
@@ -30,11 +32,29 @@ const keepArea = (assets: readonly string[]) => (): AreaBinding =>
   ({ level: buildM3Keep(LEVELS.keep, m3Campaign), attempts: [], assets });
 const meadowArea = (): AreaBinding => ({ level: structuredClone(LEVELS.meadow), attempts: [], assets: [MEADOW_MUSIC] });
 
-/** The M3 areas built so far. Ring and Ember join in D13 and Crown in D15. */
+/** Course factories keep mutable geometry and rule steps local to each review. */
 export const m3AreaBindings: AreaBindings = {
   keep: { graybox: keepArea([KEEP_MUSIC]), illustrated: keepArea([...KEEP_OPENING, KEEP_MUSIC]) },
   meadow: { graybox: meadowArea, illustrated: meadowArea },
+  clouds: { graybox: () => ({ ...buildRing(), assets: [] }) },
+  ember: { graybox: () => ({ ...buildEmber(), assets: [] }) },
 };
+
+function validateAttempts({ level, attempts }: AreaBinding, campaign: CampaignDef) {
+  const mastery = campaign.objectives.filter((o) => o.course === level.id && o.kind === "mastery");
+  // Timber Trail keeps the signed long-jump helper. New mastery crests require one ordered rule each.
+  const required = mastery.filter((o) => !(o.id === "meadow-mastery" && level.longJump));
+  if (attempts.length !== required.length) throw new Error(`${level.id} must bind one attempt per mastery crest`);
+  for (const { id } of required) {
+    const rule = attempts.find((r) => r.crestId === id);
+    const star = level.stars.find((s) => s.id === id);
+    const last = rule?.steps.at(-1);
+    if (!rule || !star?.requiresMastery || last?.kind !== "land" || last.support !== star.requiredSupportIndex ||
+      rule.steps[0].kind !== "launch" || rule.steps.some(({ support }) => !Number.isInteger(support) || !level.solids[support])) {
+      throw new Error(`Invalid mastery attempt or landing support for ${id}`);
+    }
+  }
+}
 
 /** The M3 campaign limited to the bound areas: absent objectives never count and no finale exists without Crown. */
 function reviewCampaign(stage: ReviewStage, bound: readonly CourseId[]): CampaignDef {
@@ -88,13 +108,14 @@ export function buildReviewContext(
     if (expected.join() !== actual.join()) {
       throw new Error(`${id} crests [${actual.join(", ")}] do not match the campaign's [${expected.join(", ")}]`);
     }
+    validateAttempts(binding, campaign);
     levels[id] = withoutUnbuilt(binding.level, bound);
     assets[id] = [...binding.assets];
     attempts[id] = [...binding.attempts];
   }
   const findings = validateCampaign(campaign);
   if (findings.length) throw new Error(`Invalid ${stage} review campaign: ${findings.join("; ")}`);
-  return { campaign, stage, boundOrder: bound, levels, assets, attempts };
+  return { campaign, stage, treatment, boundOrder: bound, levels, assets, attempts };
 }
 
 /** Findings that keep a context out of an integrated candidate; empty when it binds the whole campaign. */
@@ -134,6 +155,8 @@ export function assertNoReviewFlags(env: Env) {
 /** What a review build logs: its stage, treatment, included crests and a digest of its bound assets. */
 export function reviewSummary(context: CampaignContext, treatment: ReviewTreatment) {
   return {
+    campaign: context.campaign.id, revision: context.campaign.revision,
+    courses: context.boundOrder, content: contentFingerprint(false, context),
     stage: context.stage,
     treatment,
     includedIds: context.campaign.objectives.map(({ id }) => id),

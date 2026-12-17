@@ -82,7 +82,10 @@ export async function openCampaign(storage: CampaignStorage, campaign: M3Definit
 
 export type OpenCampaign = Awaited<ReturnType<typeof openCampaign>>;
 /** What an M3 entry hands `Game`: the selected context and its already-open campaign. */
-export type CampaignBoot = { context: CampaignContext; campaign: OpenCampaign };
+export type CampaignBoot = {
+  context: CampaignContext; campaign: OpenCampaign;
+  summary: ReturnType<typeof import("@/game/content/review-context").reviewSummary>;
+};
 
 /** Storage, focus and page-restore signals from this page; asks older pages to reload over BroadcastChannel when available. */
 export function browserUpgradeHost(): UpgradeHost {

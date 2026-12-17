@@ -72,7 +72,14 @@ export class Game {
       // Touch WebKit can stop presenting a live WebGL context when its buffer changes size.
       const stableBuffer = navigator.vendor?.startsWith("Apple") &&
         (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches);
-      world = new World(canvas, { stableBuffer, requested: launchGraphics(undefined, undefined, campaign?.preset) });
+      // A review's treatment is fixed at build time, including on URLs with a legacy art switch.
+      const context = boot?.context;
+      world = new World(canvas, {
+        stableBuffer, requested: launchGraphics(undefined, undefined, campaign?.preset),
+        art: context ? context.treatment === "graybox" ? "graybox" : "stage7" : undefined,
+        studyPip: !!context,
+      });
+      if (boot) canvas.dataset.review = JSON.stringify(boot.summary);
       useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
       world.load(this.sim);
       world.sync(this.sim, 0.016);
@@ -154,7 +161,7 @@ export class Game {
         gpu = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
       } catch { /* Renderer identity can be unavailable after context loss. */ }
       return {
-        sourceRevision, content: contentFingerprint(),
+        sourceRevision, content: contentFingerprint(false, this.sim.context),
         wallElapsedMs: stoppedAt - traceStart,
         boot: {
           navigationToTitleSubmissionMs: titleSubmittedAt,

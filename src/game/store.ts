@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { InputDevice } from "@/game/input";
 import type { CameraMode } from "@/game/camera-control";
 import type { CourseId } from "@/game/levels";
+import type { CampaignContext, LegacyGate } from "@/game/progression";
 import type { PendingConfirm } from "@/game/course-rules";
 import type { Action } from "@/game/sim";
 import { DEFAULT_PREFS, type PrefsV1 } from "@/game/prefs";
@@ -10,6 +11,8 @@ export type Mode = "title" | "play" | "pause" | "crest";
 export type Announcement = { id: number; text: string };
 
 export type Hud = {
+  /** Absent in the signed game. A review shows only its own courses and earned IDs. */
+  review?: { context: CampaignContext; legacy: ReadonlySet<LegacyGate> };
   ready: boolean;
   mode: Mode;
   courseId: CourseId;

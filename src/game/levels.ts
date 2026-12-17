@@ -59,13 +59,14 @@ export type Prop =
   | { k: "bush"; x: number; y: number; z: number; s?: number }
   | { k: "arch"; x: number; y: number; z: number; tint: string; label: string }
   | { k: "fountain"; x: number; y: number; z: number }
-  | { k: "lava" }
+  | { k: "lava"; centerZ?: number }
   | { k: "tower"; x: number; y: number; z: number; h: number; r: number }
   | { k: "post"; x: number; y: number; z: number }
   | { k: "rock"; x: number; y: number; z: number; s?: number }
   | { k: "wisp"; x: number; y: number; z: number; s?: number }
   | { k: "halo"; x: number; y: number; z: number; r: number }
-  | { k: "marker"; kind: "direction" | "stripe" | "wall-cue"; x: number; y: number; z: number };
+  | { k: "marker"; kind: "direction" | "stripe" | "jump-cue" | "wall-cue"; x: number; y: number; z: number;
+      walls?: readonly [number, number] };
 
 export type Level = {
   id: CourseId;
@@ -79,6 +80,8 @@ export type Level = {
   spawn: Spawn;
   killY: number;
   lava: boolean;
+  /** A full return on contact instead of the original lava rebound. */
+  lavaRecovery?: "checkpoint";
   longJump?: Omit<LongJumpState, "status">;
   wallPracticeSupports?: readonly [number, number];
   solids: Solid[];

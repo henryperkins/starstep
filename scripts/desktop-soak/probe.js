@@ -2,6 +2,7 @@
 // Inactive outside the soak origin (127.0.0.1:8092).
 (() => {
   if (location.hostname !== "127.0.0.1" || location.port !== "8092") return;
+  const section = window.__soakSection ?? null;
   const frames = (callback) => new Promise((resolve, reject) => {
     const start = performance.now();
     const step = (now) => {
@@ -17,10 +18,42 @@
   });
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const snapshot = () => window.__controlsTest?.snapshot();
-  const storage = () => JSON.parse(localStorage.getItem("starstep-save-v1"));
+  const storage = () => JSON.parse(localStorage.getItem(section ? "starstep-save-v2" : "starstep-save-v1"));
+  function savedMute(muted) {
+    return frames((_now, elapsed) => {
+      const saved = storage();
+      if ((section ? saved?.settings.muted : saved?.muted) === muted && snapshot()?.muted === muted) return saved;
+      if (elapsed > 5000) throw Error("Mute change was not saved");
+    });
+  }
   const audio = { contexts: [], states: [], starts: 0 };
+  const loops = new Set();
+  const decoded = new WeakMap();
+  const tracks = new Set(section ? Object.values(section.music).flat() : []);
   if (window.AudioContext) {
     const NativeAudioContext = window.AudioContext;
+    if (section) {
+      // Match the actual decoded bytes to a running loop. Fetch alone misses
+      // a decode error, and the shared foley loop is not a course soundtrack.
+      const decode = NativeAudioContext.prototype.decodeAudioData;
+      NativeAudioContext.prototype.decodeAudioData = function (bytes, ...args) {
+        const hash = crypto.subtle.digest("SHA-256", bytes); // before decode detaches the buffer
+        const pending = Reflect.apply(decode, this, [bytes, ...args]);
+        Promise.all([pending, hash]).then(([buffer, digest]) => {
+          decoded.set(buffer, Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join(""));
+        }, () => {}); // The original promise still rejects. This buffer can never qualify.
+        return pending;
+      };
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const result = Reflect.apply(start, this, args);
+        if (this.loop) {
+          loops.add(this);
+          this.addEventListener("ended", () => loops.delete(this), { once: true });
+        }
+        return result;
+      };
+    }
     window.AudioContext = new Proxy(NativeAudioContext, {
       construct(target, args) {
         const context = Reflect.construct(target, args);
@@ -76,16 +109,44 @@
       starts: audio.starts, stateChanges: audio.states.slice(),
     };
   }
-  const hero = window.__pipProof?.expected ?? { model: "craft" };
+  const hero = section?.hero ?? window.__pipProof?.expected ?? { model: "craft" };
+  const expectedKeep = section ? section.skykeep : "illustrated";
   const assets = (canvas) => ({
     pipModel: canvas?.dataset.pipModel ?? null, skykeep: canvas?.dataset.skykeep ?? null,
-    ...(hero.model === "production" ? { pipSha256: window.__pipProof.observed } : {}),
+    ...(section ? { musicSha256: [...loops].filter((source) => source.context.state === "running")
+      .map((source) => decoded.get(source.buffer)).filter((id) => tracks.has(id)).sort() } : {}),
+    ...(hero.model === "production" ? { pipSha256: window.__pipProof?.observed ?? null }
+      : section ? { pipSha256: canvas?.dataset.pipDigest ?? null } : {}),
   });
+  const readyAssets = (art, course) => art.pipModel === hero.model && art.pipSha256 === hero.sha256 &&
+    art.skykeep === (course === "keep" ? expectedKeep : null) &&
+    (!section || art.musicSha256.join() === (snapshot()?.mode === "title" ? "" : section.music[course].join()));
+
+  // Before the route starts, after remount and on reload, observe the game
+  // that actually opened. Never use expected identity as the observation.
+  function readyTitle() {
+    return frames((_now, elapsed) => {
+      const canvas = document.querySelector("canvas");
+      const art = assets(canvas);
+      if (snapshot()?.mode === "title" && readyAssets(art, "keep")) return renderState();
+      if (art.skykeep === "fallback" || elapsed > 15000) throw Error("Title assets did not match: " + JSON.stringify(art));
+    });
+  }
+  async function playSectionRoute() {
+    if (!section || storage() !== null) throw Error("Expected a new M3 section origin");
+    const [{ sectionRoute }, { playSection }, { browserReviewDeps }] = await Promise.all([
+      import("/src/game/m3-routes.ts"), import("/src/game/m3-route-runner.ts"), import("/src/game/review-boot.ts"),
+    ]);
+    const route = sectionRoute(section.identity.stage);
+    const { snapshot: result, ...proof } = await playSection(route, section.identity.treatment, browserReviewDeps());
+    return { ...proof, result, expected: route.expected, persisted: storage() };
+  }
   function renderState() {
     const canvas = document.querySelector("canvas");
     const gl = canvas?.getContext("webgl2");
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    return { state: snapshot(), assets: assets(canvas), metrics: window.__starstepRender?.(), timeOrigin: performance.timeOrigin,
+    return { state: snapshot(), assets: assets(canvas), review: JSON.parse(canvas?.dataset.review ?? "null"),
+      metrics: window.__starstepRender?.(), timeOrigin: performance.timeOrigin,
       renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
       viewport: [innerWidth, innerHeight, devicePixelRatio], canvas: canvas && [canvas.width, canvas.height] };
   }
@@ -112,8 +173,7 @@
       // seconds. Observe all resources in the meantime. Keep the original
       // transition time and require exact equality of the sampled views.
       groundedAt ??= state.tick;
-      if (art.pipModel === hero.model && art.pipSha256 === hero.sha256 &&
-          art.skykeep === (course === "keep" ? "illustrated" : null)) {
+      if (readyAssets(art, course)) {
         if (++readyFrames >= 3 && state.tick - groundedAt >= 0.52) return true;
       } else readyFrames = 0;
     });
@@ -126,6 +186,7 @@
       trace = qa.stopTrace();
     }
     const sample = trace.resources[0];
+    if (section && trace.content !== section.identity.content) throw Error("Recorded a different course fingerprint");
     if (trace.truncated || !sample?.camera || sample.course !== course || sample.mode !== "play") {
       throw Error("No matching camera and renderer counters for " + course);
     }
@@ -166,8 +227,11 @@
   });
 
   async function gate(course) {
-    const destination = { meadow: -8, clouds: 0, ember: 8 }[course];
-    const approachLane = course === "clouds" ? 4 : destination;
+    const target = section ? section.gates[course] : {
+      meadow: { x: -8, lane: -8, z: -9.2 }, clouds: { x: 0, lane: 4, z: -9.2 }, ember: { x: 8, lane: 8, z: -9.2 },
+    }[course];
+    if (!target) throw Error("Unbound destination: " + course);
+    const { x: destination, lane: approachLane, z: gateZ } = target;
     const from = snapshot();
     if (from.course !== "keep" || Math.abs(from.x) > 1 || Math.abs(from.z - 16) > 1) {
       throw Error("Gate travel requires the normal hub spawn: " + JSON.stringify(from));
@@ -181,18 +245,18 @@
       });
       await frames((_now, elapsed) => {
         const { x, z } = snapshot();
-        if (z <= -8.8) return true;
+        if (z <= gateZ + .4) return true;
         if (elapsed > 7000) throw Error("Gate corridor unreachable: " + JSON.stringify({ x, z, course }));
         keys("KeyW", ...(x - approachLane > .65 ? ["KeyA"] : approachLane - x > .65 ? ["KeyD"] : []));
       });
-      if (course === "clouds") await frames((_now, elapsed) => {
+      if (approachLane !== destination) await frames((_now, elapsed) => {
         const { x } = snapshot();
         if (Math.abs(x - destination) <= .7) return true;
         if (elapsed > 2400) throw Error("Gate approach unreachable");
         keys(x < destination ? "KeyD" : "KeyA");
       });
       const beforeInteract = snapshot();
-      if (Math.hypot(beforeInteract.x - destination, beforeInteract.z + 9.2) >= 1.75) {
+      if (Math.hypot(beforeInteract.x - destination, beforeInteract.z - gateZ) >= 1.75) {
         throw Error("Missed gate trigger: " + JSON.stringify(beforeInteract));
       }
       const prompt = [...document.querySelectorAll("p")].find((p) => p.textContent.startsWith("G ·"))?.textContent ?? null;
@@ -223,7 +287,7 @@
   // relative to each course's starting platform, then short jumps vary the load.
   async function traverse(seconds) {
     const from = snapshot();
-    const bounds = {
+    const bounds = section ? section.bounds[from.course] : {
       keep: { x: 3, front: 13, back: 18 },
       meadow: { x: 3.8, front: 5.5, back: 18 },
       clouds: { x: 2.4, front: -3, back: 3 },
@@ -339,7 +403,7 @@
     await settled("play", snapshot().course, true);
   }
   window.__desktopSoak = {
-    snapshot, storage, audioState, interruptions, errors, renderState, cold, settled, settledResources, gate, traverse,
+    snapshot, storage, savedMute, readyTitle, playSectionRoute, audioState, interruptions, errors, renderState, cold, settled, settledResources, gate, traverse,
     returnHub, remount, contextInterruption, restart, click, keys, wait,
   };
 })();

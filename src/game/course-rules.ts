@@ -1,4 +1,4 @@
-import { RESTORE_FACADE } from "@/game/catalog";
+import { RESTORE_FACADE, type FacadeLayout } from "@/game/catalog";
 import type { CrestId } from "@/game/progression";
 import type { Aabb, Action } from "@/game/sim";
 
@@ -152,9 +152,10 @@ type SealState = "inactive" | "pending" | "lit";
 export type SealProjection = Point & { id: string; state: SealState };
 export function projectRestoreSeals(
   manifest: readonly string[], found: ReadonlySet<string>, durableFound: ReadonlySet<string>,
+  facade: FacadeLayout = RESTORE_FACADE,
 ): { beacon: SealState; seals: SealProjection[] } {
   const firstRow = Math.ceil(manifest.length / 2);
-  const { rowY, facadeZ, spacingX } = RESTORE_FACADE;
+  const { rowY, facadeZ, spacingX } = facade;
   const seals = manifest.map((id, i): SealProjection => {
     const row = i < firstRow ? 0 : 1;
     const column = row === 0 ? i : i - firstRow;

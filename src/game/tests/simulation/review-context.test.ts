@@ -75,7 +75,8 @@ test("a review fails on an absent in-scope binding or a level whose crests disag
 });
 
 test("an illustrated review never falls back to a graybox binding", () => {
-  assert.throws(() => buildReviewContext("ring", "illustrated", fixtures), /clouds has no illustrated binding/);
+  const grayOnly = { ...fixtures, clouds: { graybox: fixtures.clouds!.graybox } };
+  assert.throws(() => buildReviewContext("ring", "illustrated", grayOnly), /clouds has no illustrated binding/);
 });
 
 test("each treatment binds an explicit asset list that exists in the checkout", () => {
@@ -155,6 +156,16 @@ test("the review summary names the stage, treatment, included crests and an asse
   assert.match(summary.assetDigest, /^[0-9a-f]{8}$/);
   const moved = { ...ring, assets: { ...ring.assets, meadow: ["src/game/music/skykeep.mp3"] } };
   assert.notEqual(reviewSummary(moved, "graybox").assetDigest, summary.assetDigest);
+});
+
+test("the M3 fingerprint distinguishes eligibility and ordered mastery, while leaving M2 untouched", () => {
+  const ring = buildReviewContext("ring", "graybox");
+  const fingerprint = contentFingerprint(false, ring);
+  const rule = ring.attempts.clouds![0];
+  const altered = { ...rule, retainAfterRecovery: !rule.retainAfterRecovery };
+  assert.notEqual(contentFingerprint(false, { ...ring, attempts: { ...ring.attempts, clouds: [altered] } }), fingerprint);
+  const gates = ring.campaign.gates.map((gate) => ({ ...gate, requires: [] }));
+  assert.notEqual(contentFingerprint(false, { ...ring, campaign: { ...ring.campaign, gates } }), fingerprint);
 });
 
 test("a Keep solid edited inside an assembled M3 context changes its projection, never the signed M2 game", (t) => {

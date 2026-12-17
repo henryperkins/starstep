@@ -11,16 +11,18 @@ async function loadPip(signal: AbortSignal) {
   const bytes = await response.arrayBuffer();
   // A different vertex order would invalidate the authored skin regions.
   if (bytes.byteLength !== 333756) throw new Error("Unexpected Pip GLB length");
+  let verified: string | undefined;
   if (globalThis.crypto?.subtle) {
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
     const sha = Array.from(digest, (v) => v.toString(16).padStart(2, "0")).join("");
     if (sha !== PIP_SHA256) throw new Error("Unexpected Pip GLB revision");
+    verified = sha;
   }
   signal.throwIfAborted();
-  return new GLTFLoader().parseAsync(bytes, "");
+  return { scene: (await new GLTFLoader().parseAsync(bytes, "")).scene, verified };
 }
 
-export function mountPip(parent: THREE.Group, ramp: THREE.Texture, ready: () => void) {
+export function mountPip(parent: THREE.Group, ramp: THREE.Texture, ready: (digest?: string) => void) {
   const cancel = new AbortController();
   const { signal } = cancel;
   let pending = true;
@@ -33,7 +35,7 @@ export function mountPip(parent: THREE.Group, ramp: THREE.Texture, ready: () => 
 
   // Fetch and parse once per World, not once per course. The fallback stays
   // visible until the mesh, its atlas and the entire rig are ready together.
-  void loadPip(signal).then(({ scene }) => {
+  void loadPip(signal).then(({ scene, verified }) => {
     const source = scene.getObjectByName("Pip");
     if (!(source instanceof THREE.Mesh) || !(source.material instanceof THREE.MeshStandardMaterial)) {
       throw new Error("Pip mesh missing");
@@ -59,7 +61,7 @@ export function mountPip(parent: THREE.Group, ramp: THREE.Texture, ready: () => 
     animate = animatePip(rig, window.matchMedia?.("(prefers-reduced-motion: reduce)"));
     parent.add(rig.mesh);
     pending = false;
-    ready();
+    ready(verified);
   }).catch((error: unknown) => {
     pending = false;
     release();

@@ -21,10 +21,10 @@ import type { Actions, TickSource, InputDevice } from "@/game/input";
 import {
   CHECKPOINT_REACHED, courtyardGoal, lessonText, lookoutLesson, meadowBearing, routeTip, timberLesson, type LessonId,
 } from "@/game/lessons";
-import { ALTAR_READY, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
+import { altarHint, masteryRetry, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
 import type { CampaignPersistence, SaveView } from "@/game/m3-persistence";
 import {
-  gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext, type Destination, type GateState, type LegacyGate,
+  gateRequirement, gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext, type Destination, type GateState, type LegacyGate,
 } from "@/game/progression";
 import { useHud, type Announcement } from "@/game/store";
 
@@ -230,6 +230,7 @@ export class Sim {
   /** Save V2: every M3 context persists through its session and never touches V1. */
   private v2: CampaignPersistence | null = null;
   private legacy: ReadonlySet<LegacyGate> = NO_LEGACY_ACCESS;
+  readonly manifest: readonly string[];
   private submitted = new Set<string>();
   private submittedMuted = false;
   prefs: PrefsV1;
@@ -246,7 +247,8 @@ export class Sim {
   coyoteSupport = -1;
   checkpointRank = 0;
   get masteryQualified() {
-    return this.level.id === "meadow" && this.longJump?.status === "qualified";
+    return (this.level.id === "meadow" && this.longJump?.status === "qualified") ||
+      this.attemptRules.some(({ crestId }) => this.attempts.get(crestId)?.qualified);
   }
   /** Progress of the bound attempt rule for `crestId` in this course, or null where none is bound. */
   attemptState(crestId: string): AttemptState | null {
@@ -254,8 +256,9 @@ export class Sim {
     return state ? { ...state } : null;
   }
   /** A mastery crest's eligibility: its bound rule where one exists, else M2's long-jump helper. */
-  private qualifiedFor(crestId: string) {
-    return this.attempts.get(crestId)?.qualified ?? this.masteryQualified;
+  qualifiedFor(crestId: string) {
+    return this.attempts.get(crestId)?.qualified ??
+      (crestId === "meadow-mastery" && this.level.id === "meadow" && this.longJump?.status === "qualified");
   }
   /**
    * Feed one actual simulation event to the course's bound rules. Only the
@@ -322,6 +325,7 @@ export class Sim {
     storage?: StorageAccess | CampaignPersistence, camera: CameraRules = "smart", context: CampaignContext = m2Context,
   ) {
     this.context = context;
+    this.manifest = context.campaign.objectives.map(({ id }) => id);
     this.level = levelFor(context, "keep");
     this.checkpoint = { ...this.level.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
     this.legacyCamera = camera === "legacy";
@@ -342,7 +346,7 @@ export class Sim {
       return;
     }
     if (context.campaign.id !== "m2") throw new Error(`The ${context.campaign.id} campaign persists only through Save V2`);
-    this.saves = new SaveRepository(context.campaign.objectives.map(({ id }) => id), storage);
+    this.saves = new SaveRepository(this.manifest, storage);
     const loaded = this.saves.load();
     this.found = new Set(loaded.save.stars);
     if (loaded.warning === null) this.durableFound = new Set(loaded.save.stars);
@@ -465,7 +469,7 @@ export class Sim {
       reds: this.reds,
       redsCrestPending: this.redsCrestPending,
       masteryQualified: this.masteryQualified,
-      masteryCrestPending: this.level.id === "meadow" && !this.found.has("meadow-mastery"),
+      masteryCrestPending: this.stars.some((s) => s.requiresMastery && !s.got && this.qualifiedFor(s.id)),
     });
     const hasUnsavedProgress = kind !== "restart" && this.saveWarning !== null;
     if (!runProgress && !hasUnsavedProgress) return false;
@@ -531,7 +535,7 @@ export class Sim {
       this.suggestMeadow();
     } else if (this.level.id === "keep") {
       this.tipLesson = null;
-      this.tipText = courtyardGoal(this.found, this.level.doors) ?? "Meadow Rise · Find the leaf gate left of the fountain.";
+      this.tipText = this.courtyardGoal() ?? "Meadow Rise · Find the leaf gate left of the fountain.";
       this.tipT = 5;
     }
   }
@@ -678,8 +682,8 @@ export class Sim {
   }
 
   private showArrival() {
-    const { level, found } = this;
-    const goal = level.id === "keep" ? courtyardGoal(found, level.doors) : null;
+    const { level } = this;
+    const goal = level.id === "keep" ? this.courtyardGoal() : null;
     this.tipLesson = goal === null ? level.arrivalLesson ?? null : null;
     this.tipText = goal ?? level.tip;
     // A return or Continue must not queue the original turn toward Meadow again.
@@ -694,6 +698,19 @@ export class Sim {
     this.tipText = "";
     this.meadowHint = "objective";
     this.tipT = 6;
+  }
+
+  private courtyardGoal() {
+    if (!this.v2) return courtyardGoal(this.found, this.level.doors);
+    if (!this.found.has("meadow-summit")) return null;
+    for (const door of this.level.doors) {
+      const route = this.context.campaign.objectives.find((o) => o.course === door.course && o.kind === "route");
+      if (!route || this.found.has(route.id)) continue;
+      const gate = this.gateFor(door.course);
+      if (!gate.open) return `${door.label} needs ${gateRequirement(this.context.campaign, gate)}.`;
+      return `Take the ${door.x === 0 ? "middle" : "right"} gate to ${door.label}.`;
+    }
+    return "";
   }
 
   private placeAt(sp: { x: number; y: number; z: number; yaw: number }) {
@@ -1146,9 +1163,9 @@ export class Sim {
       sfx.ready();
     }
     if (interaction === "none" && a.interactPressed && this.near && door?.open === false) {
-      const { label, need } = this.near;
+      const { label } = this.near;
       sfx.denied();
-      this.announce(`${label} needs ${need} ${need === 1 ? "crest" : "crests"}`);
+      this.announce(`${label} needs ${gateRequirement(this.context.campaign, door)}`);
     }
     this.touchCheckpoints();
 
@@ -1159,7 +1176,13 @@ export class Sim {
     if (this.level.lava) {
       const feet = p.pos.y - TUNE.halfY;
       const lava = HAZARD_TUNE.lava;
-      if (feet < lava.feetHeight) this.damage(lava.damage, Math.sign(p.pos.x) * lava.knockbackX, lava.knockbackY, 0);
+      if (feet < lava.feetHeight) {
+        // The high stair has no shore to return to after a rebound. Restore the
+        // last safe footing even during invulnerability. A fatal hit already did.
+        if (this.level.lavaRecovery === "checkpoint") {
+          if (!this.damage(lava.damage, 0, 0, 0)) this.respawn();
+        } else this.damage(lava.damage, Math.sign(p.pos.x) * lava.knockbackX, lava.knockbackY, 0);
+      }
     }
 
     for (const e of this.enemies) {
@@ -1590,7 +1613,7 @@ export class Sim {
     this.tipT = 0;
     // A failed climb can leave an expired or unrelated lesson on screen.
     // Teach the jump at the actual recovery point, even after a long detour.
-    if (this.masteryQualified && !this.found.has("meadow-mastery")) {
+    if (this.level.id === "meadow" && this.masteryQualified && !this.found.has("meadow-mastery")) {
       this.tipText = TIMBER_QUALIFIED;
       this.tipT = 6;
     } else if (this.redsCrestPending && this.reds > 0) {
@@ -1627,7 +1650,7 @@ export class Sim {
         this.emit({ kind: "coin", x: c.x, y: c.y, z: c.z });
         if (c.red && this.reds >= this.redNeed && !this.redAnnounced) {
           this.redAnnounced = true;
-          if (this.redsCrestPending) this.announce(`All ${this.redNeed} red coins collected. ${ALTAR_READY}`);
+          if (this.redsCrestPending) this.announce(`All ${this.redNeed} red coins collected. ${altarHint(this.v2 ? this.level.id : undefined)}`);
           sfx.ready();
         } else sfx.coin(c.red);
       } else if (d < 1.7 && d > 0.001) {
@@ -1701,7 +1724,13 @@ export class Sim {
       const p = this.player;
       if (this.portalEligible()) this.meadowHint = "on-ring";
       else if (this.meadowHint === "on-ring" || this.tipT === 0 ||
-        (p.grounded && p.support !== this.level.returnPortal?.supportIndex)) this.suggestMeadow();
+        (p.grounded && p.support !== this.level.returnPortal?.supportIndex)) {
+        if (this.level.id === "meadow") this.suggestMeadow();
+        else {
+          this.meadowHint = null;
+          this.tipT = 0;
+        }
+      }
     }
     if (this.queuedCue && this.tipT === 0) {
       this.showCue(this.queuedCue);
@@ -1786,10 +1815,21 @@ export class Sim {
     if (player.grounded && player.support >= 7 && player.support <= 14 && this.lastMeadowRed) {
       return `${this.reds}/${this.redNeed} reds · ${redsHint(this)}`;
     }
-    if (this.tipT > 0 && tipLesson && tipLesson !== "recovery" && !(level.id === "meadow" && altarReady)) {
+    // An ordinary jump can reach a mastery deck. Explain how to retry there,
+    // even after the one-shot lesson has expired or the player climbed backwards.
+    if (player.grounded) {
+      for (const { crestId, steps } of this.attemptRules) {
+        if (this.found.has(crestId) || this.attempts.get(crestId)?.next !== 0) continue;
+        if (steps.some((step) => step.kind !== "launch" && step.support === player.support)) {
+          const retry = masteryRetry(crestId);
+          if (retry) return retry;
+        }
+      }
+    }
+    if (this.tipT > 0 && tipLesson && tipLesson !== "recovery" && !((level.id === "meadow" || this.v2) && altarReady)) {
       return lessonText(tipLesson, promptDevice);
     }
-    if (altarReady) return `${this.reds}/${this.redNeed} reds · ${ALTAR_READY}`;
+    if (altarReady) return `${this.reds}/${this.redNeed} reds · ${altarHint(this.v2 ? level.id : undefined)}`;
     if (level.id === "meadow" && player.grounded && player.support === 0 && this.redsCrestPending) {
       const altar = this.stars.find((s) => s.reds > 0);
       if (altar && Math.hypot(player.pos.x - altar.x, player.pos.z - altar.z) < 1.6) {
@@ -1811,22 +1851,25 @@ export class Sim {
   private pushHud(force: boolean) {
     const hud = useHud.getState();
     const portal = this.portalEligible();
+    const gate = !portal && this.near ? this.gateFor(this.near.course) : null;
+    const locked = gate?.open === false;
     const prompt = portal ? "Return to Skykeep" : this.near
-      ? this.found.size < this.near.need
-        ? `Need ${this.near.need} ${this.near.need === 1 ? "crest" : "crests"}`
+      ? locked
+        ? `Need ${gateRequirement(this.context.campaign, gate)}`
         : `Enter ${this.near.label}`
       : null;
-    const locked = Boolean(!portal && this.near && this.found.size < this.near.need);
     // Keep both halves of a gate tablet legible on a narrow approach.
     const gateDetail = portal || !this.near ? null : locked ? this.near.label
-      : this.near.need === 0 ? "No crests needed"
+      : gate?.legacy ? "Previously unlocked" : this.near.need === 0 ? "No crests needed"
       : `Opens at ${this.near.need} ${this.near.need === 1 ? "crest" : "crests"}`;
     const guide = this.level.id === "keep" && this.mode === "play" && !this.pendingConfirm &&
       (!this.near || locked) && !this.found.has("meadow-summit")
       ? meadowBearing(this.player.pos, this.camYaw) : null;
     const tip = this.mode === "play" ? this.playTip(guide) : null;
-    const found = [...this.found];
+    const found = this.v2 ? this.manifest.filter((id) => this.found.has(id)) : [...this.found];
+    const durableFound = this.v2 ? this.manifest.filter((id) => this.durableFound.has(id)) : [...this.durableFound];
     const next = {
+      review: this.v2 ? { context: this.context, legacy: this.legacy } : undefined,
       ready: true,
       mode: this.mode,
       courseId: this.level.id,
@@ -1836,9 +1879,9 @@ export class Sim {
       grounded: this.player.grounded,
       action: this.player.action,
       coins: this.player.coins,
-      stars: this.found.size,
+      stars: found.length,
       found,
-      durableFound: [...this.durableFound],
+      durableFound,
       prefs: this.prefs,
       cameraMode: this.cameraMode,
       prefsWarning: this.prefsWarning,
