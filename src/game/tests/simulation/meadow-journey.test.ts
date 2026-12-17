@@ -36,21 +36,42 @@ function journey(mode: "smart" | "free") {
     play([25], [102, "KeyA", "KeyW"], mode === "smart" ? [154, "KeyD", "KeyW"] : [154, "KeyW"], [1, "KeyG"], [25]);
     assert.equal(sim.level.id, "meadow");
   }
-  function summit() {
+  function reachSummit() {
     enter();
     assert.match(cue(), /terraces/);
     play([130, "KeyW"], [36, "KeyW", "Space"], [35, "KeyW"], [36, "KeyW", "Space"],
       [34, "KeyW"], [36, "KeyW", "Space"], [10, "KeyW"], [11, "KeyW", "Space"], [25]);
     assert.equal(sim.crestId, "meadow-summit");
+  }
+  function summit() {
+    reachSummit();
     assert.equal(sim.continueFromCrest(), true);
     input.cancelAll();
     play([30]);
     assert.match(cue(), /ring under the gem/);
   }
-  return { ...f, play, summit, enter };
+  return { ...f, play, summit, reachSummit, enter };
 }
 
 for (const mode of ["smart", "free"] as const) {
+  test(`${mode}: interrupting the summit reward keeps the ring explanation and next objective on resume`, (t) => {
+    const { input, sim, play, reachSummit } = journey(mode);
+    t.after(() => input.dispose());
+    reachSummit();
+    const reward = hud().announcement;
+    sim.pause();
+    assert.equal(sim.mode, "pause");
+    play([360]);
+    assert.ok(sim.pauseAction("resume"));
+    play([30]);
+    assert.match(cue(), /ring under the gem/);
+    play([290]);
+    assert.match(cue(), /Meadow Reds/);
+    assert.ok(active("meadow-reds").suggested);
+    assert.equal(hud().announcement, reward, "resuming must not award or announce the crest twice");
+    assert.deepEqual([...sim.durableFound], ["meadow-summit"]);
+  });
+
   test(`${mode}: the next stone step follows the view, including after a miss`, (t) => {
     const { input, sim, play } = journey(mode);
     t.after(() => input.dispose());

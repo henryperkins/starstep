@@ -38,12 +38,19 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
 
   useLayoutEffect(() => {
     const root = ref.current;
-    if (!root || !enabled || root.contains(document.activeElement)) return;
+    if (!root || !enabled) return;
+    const focused = document.activeElement;
+    if (root.contains(focused) && !focused?.matches(":disabled")) return;
     const remembered = focusBySurface.current.get(surface);
     if (!remembered) return;
-    const list = actions(root);
-    // A successful retry removes the focused action from this surface.
-    if (!list.some((item) => item.dataset.pauseAction === remembered)) list[0]?.focus();
+    const previous = [...root.querySelectorAll<HTMLElement>("[data-pause-action]")]
+      .find((item) => item.dataset.pauseAction === remembered);
+    // A system motion change can disable the focused camera. Prefer its
+    // sibling. A successful save can remove Retry altogether.
+    if (previous && !previous.matches(":disabled")) return;
+    const row = previous?.closest<HTMLElement>("[data-menu-row]");
+    const sibling = row && actions(row)[0];
+    (sibling ?? actions(root)[0])?.focus();
   });
 
   useLayoutEffect(() => {
@@ -52,10 +59,14 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
     // Sample before the first visible frame. A held activation cannot
     // carry over, but a new press on the very first frame can skip.
     const firstPad = (): Gamepad | undefined =>
-      [...(navigator.getGamepads?.() ?? [])].find((item) => item !== null);
+      navigator.getGamepads?.().find((item) => item && item.connected !== false) ?? undefined;
     const initial = firstPad();
     let previous = initial ? readPadMenu(initial) : null;
     let activePad = initial?.index ?? -1;
+    const disconnect = (event: GamepadEvent) => {
+      // The browser can reuse the same index before the next poll.
+      if (event.gamepad.index === activePad) previous = null;
+    };
     let raf: number;
     const tick = () => {
       const pad = firstPad();
@@ -64,7 +75,8 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
         activePad = pad.index;
         const current = readPadMenu(pad);
         const edge = menuEdges(previous, current);
-        previous = current;
+        // A replacement must release every menu command before it can act.
+        if (previous || !Object.values(current).some(Boolean)) previous = current;
         if (edge.back && back) {
           back();
         } else {
@@ -93,8 +105,12 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
       }
       raf = requestAnimationFrame(tick);
     };
+    window.addEventListener("gamepaddisconnected", disconnect);
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      window.removeEventListener("gamepaddisconnected", disconnect);
+      cancelAnimationFrame(raf);
+    };
   }, [surface, enabled, back]);
 
   return {
@@ -105,9 +121,14 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
       focusBySurface.current.set(surface, action);
     },
     onClickCapture(event: MouseEvent<HTMLDivElement>) {
-      if (event.target instanceof Element) {
-        event.target.closest<HTMLButtonElement>("button[data-pause-action]")?.focus();
-      }
+      if (!enabled || !(event.target instanceof Element)) return;
+      const target = event.target.closest<HTMLElement>("[data-pause-action]");
+      if (target) return target.focus();
+      // Reading text in a scrollable card can move focus to the document
+      // or the scroller. Keep Escape and controller activation on this panel.
+      const remembered = focusBySurface.current.get(surface);
+      actions(event.currentTarget).find((item) => item.dataset.pauseAction === remembered)
+        ?.focus({ preventScroll: true });
     },
     onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
       if (event.key === "Escape" && back) {

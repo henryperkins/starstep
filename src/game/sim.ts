@@ -399,6 +399,15 @@ export class Sim {
 
   continueFromCrest(): boolean {
     if (this.mode !== "crest" || this.pendingConfirm) return false;
+    this.prepareExploration();
+    this.mode = "play";
+    this.crestName = null;
+    this.crestId = null;
+    this.pushHud(true);
+    return true;
+  }
+
+  private prepareExploration() {
     this.practiceCue = null;
     this.practiceCueT = 0;
     this.recoveryPending = false;
@@ -414,11 +423,6 @@ export class Sim {
       this.tipText = courtyardGoal(this.found, this.level.doors) ?? "Meadow Rise · Find the leaf gate left of the fountain.";
       this.tipT = 5;
     }
-    this.mode = "play";
-    this.crestName = null;
-    this.crestId = null;
-    this.pushHud(true);
-    return true;
   }
 
   returnFromCrest(): boolean {
@@ -635,6 +639,9 @@ export class Sim {
 
   pause() {
     if (this.mode !== "play" && this.mode !== "crest") return;
+    // Back, tab suspension and graphics loss can all close the reward.
+    // Prepare its guidance while the crest ID is known. Timers freeze in Pause.
+    if (this.mode === "crest") this.prepareExploration();
     this.runCamera.release();
     this.mode = "pause";
     this.crestName = null;
