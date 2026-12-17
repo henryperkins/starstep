@@ -1,0 +1,320 @@
+import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { GRAPHICS_KEY, presets, readGraphics, type Preset } from "@/game/graphics";
+import { PREFS_KEY, PrefsRepository } from "@/game/prefs";
+import { gateState, NO_LEGACY_ACCESS, type CampaignDef, type CrestId, type LegacyGate } from "@/game/progression";
+import { browserStorage, SAVE_KEY, SaveRepository, type LoadStatus, type StorageAccess, type StoragePort } from "@/game/save";
+import { loadMix, MIX_KEY } from "@/game/sound-mix";
+
+/** The only live M3 progress and settings record. M3 never writes or deletes a V1 key. */
+export const V2_KEY = "starstep-save-v2";
+
+export type SettingsV2 = {
+  muted: boolean; volume: number; music: number; effects: number;
+  sensitivity: number; reducedMotion: boolean; preset: Preset;
+};
+export type SaveV2 = {
+  v: 2; campaign: "m3-16"; revision: number; stars: CrestId[]; legacyAccess: LegacyGate[];
+  migration: { confirmedV1Ids: CrestId[]; watchV1: boolean };
+  settings: SettingsV2; completed: boolean;
+};
+export type SaveChanges = { earned?: readonly CrestId[]; settings?: Partial<SettingsV2> };
+export type SaveResult = {
+  status: LoadStatus; durable: SaveV2 | null; pending: SaveChanges;
+  verified: boolean; warnings: readonly string[];
+};
+export type CampaignStorage = {
+  read: StorageAccess;
+  exclusive<T>(key: string, update: (port: StoragePort) => T): Promise<T>;
+};
+export type M3Definition = CampaignDef & { id: "m3-16"; finale: "crown-finale" };
+/** The part of the Web Locks API the adapter needs. */
+export type LockRequester = {
+  request<T>(name: string, options: { mode: "exclusive" }, callback: () => T | Promise<T>): Promise<T>;
+};
+
+export const DEFAULT_SETTINGS_V2: Readonly<SettingsV2> = {
+  muted: false, volume: 1, music: 0.65, effects: 1, sensitivity: 1, reducedMotion: false, preset: "balanced",
+};
+const SAVE_FIELDS = ["v", "campaign", "revision", "stars", "legacyAccess", "migration", "settings", "completed"];
+const SETTING_FIELDS = Object.keys(DEFAULT_SETTINGS_V2) as (keyof SettingsV2)[];
+const RANGES = { volume: [0, 1], music: [0, 1], effects: [0, 1], sensitivity: [0.4, 2] } as const;
+const M2_IDS: ReadonlySet<string> = new Set(M2_CREST_MANIFEST);
+
+const warnings = {
+  coordination: "Progress could not be saved because this browser could not coordinate open tabs. It will retry.",
+  unavailable: "Progress could not be saved on this device. It will retry.",
+  uncertain: "Progress may not have been saved. It will be checked again.",
+  corrupt: "The saved campaign is damaged. Progress cannot be saved until it is recovered.",
+  unsupported: "The saved campaign comes from another version. Progress cannot be saved without a compatible game.",
+  v1Blocked: "Older progress is damaged or from another version, so it was not imported. Progress cannot be saved until it is recovered.",
+  v1Unreadable: "Older progress could not be read, so it was not imported. Progress cannot be saved until it can be read.",
+  v1Unchecked: "Older progress could not be checked for new crests. It will be checked again.",
+  prefs: "The saved volume, sensitivity and motion settings were damaged or from another version, so defaults are used.",
+  mix: "The saved music and effects levels were damaged or from another version, so defaults are used.",
+  graphics: "The saved graphics preset was damaged or from another version, so Balanced is used.",
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const exactFields = (value: Record<string, unknown>, fields: readonly string[]) =>
+  Object.keys(value).length === fields.length && fields.every((field) => Object.hasOwn(value, field));
+const uniqueStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string") && new Set(value).size === value.length;
+
+/** Inherited access, from the confirmed V1 crests alone. */
+export function grantsFor(confirmed: readonly CrestId[]): LegacyGate[] {
+  return confirmed.length === 0 ? [] : confirmed.length < 3 ? ["clouds"] : ["clouds", "ember"];
+}
+
+function settingProblem(field: string, value: unknown): string | null {
+  if (!SETTING_FIELDS.includes(field as keyof SettingsV2)) return `unknown setting ${field}`;
+  if (field === "muted" || field === "reducedMotion") return typeof value === "boolean" ? null : `${field} must be true or false`;
+  if (field === "preset") return presets.includes(value as Preset) ? null : `unsupported preset ${String(value)}`;
+  const [min, max] = RANGES[field as keyof typeof RANGES];
+  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? null : `${field} out of range`;
+}
+
+/** Whether the finale's set satisfies the Crown gate, with no legacy exception. */
+function victoryHolds(stars: readonly CrestId[], campaign: M3Definition) {
+  const before = new Set(stars.filter((id) => id !== campaign.finale));
+  return gateState(campaign, "crown", before, NO_LEGACY_ACCESS).open;
+}
+
+export type V2Check =
+  | { ok: true; save: SaveV2 }
+  | { ok: false; status: "corrupt" | "unsupported"; reason: string };
+
+/**
+ * The one validator for reads, proposed merges and readback. Stored records need a
+ * positive revision; only the in-memory V1 projection may use revision 0.
+ */
+export function validateV2(value: unknown, campaign: M3Definition, { projection = false } = {}): V2Check {
+  const corrupt = (reason: string): V2Check => ({ ok: false, status: "corrupt", reason });
+  if (!isRecord(value)) return corrupt("not a save object");
+  if (typeof value.v === "number" && value.v > 2) return { ok: false, status: "unsupported", reason: `newer save version ${value.v}` };
+  if (value.v !== 2) return corrupt("not a version 2 save");
+  if (value.campaign !== campaign.id) return { ok: false, status: "unsupported", reason: `another campaign ${String(value.campaign)}` };
+  if (!exactFields(value, SAVE_FIELDS)) return corrupt("unrecognized fields");
+  const { revision, stars, legacyAccess, migration, settings, completed } = value;
+  if (typeof revision !== "number" || !Number.isSafeInteger(revision) || (projection ? revision !== 0 : revision < 1)) return corrupt("invalid revision");
+  const known = new Set(campaign.objectives.map(({ id }) => id));
+  if (!uniqueStrings(stars) || stars.some((id) => !known.has(id))) return corrupt("invalid crests");
+  if (!isRecord(migration) || !exactFields(migration, ["confirmedV1Ids", "watchV1"]) || typeof migration.watchV1 !== "boolean") return corrupt("invalid migration record");
+  const confirmed = migration.confirmedV1Ids;
+  if (!uniqueStrings(confirmed) || confirmed.some((id) => !M2_IDS.has(id) || !stars.includes(id))) return corrupt("invalid confirmed V1 crests");
+  if (!Array.isArray(legacyAccess) || JSON.stringify(legacyAccess) !== JSON.stringify(grantsFor(confirmed))) return corrupt("legacy access does not match confirmed V1 crests");
+  if (!isRecord(settings) || !exactFields(settings, SETTING_FIELDS)) return corrupt("invalid settings");
+  for (const field of SETTING_FIELDS) {
+    const problem = settingProblem(field, settings[field]);
+    if (problem) return corrupt(problem);
+  }
+  if (typeof completed !== "boolean" || completed !== stars.includes(campaign.finale)) return corrupt("completion does not match the finale");
+  if (completed && !victoryHolds(stars, campaign)) return corrupt("the finale lacks its prerequisites");
+  return { ok: true, save: value as SaveV2 };
+}
+
+export function collectionComplete(save: SaveV2, campaign: CampaignDef) {
+  return campaign.objectives.every(({ id }) => save.stars.includes(id));
+}
+
+type V2Read =
+  | { state: "absent" }
+  | { state: "valid"; save: SaveV2 }
+  | { state: "invalid"; status: "corrupt" | "unsupported" }
+  | { state: "unavailable" };
+
+function readV2(read: StorageAccess, campaign: M3Definition): V2Read {
+  let raw: string | null;
+  try {
+    const port = read();
+    if (!port) return { state: "unavailable" };
+    raw = port.getItem(V2_KEY);
+  } catch {
+    return { state: "unavailable" };
+  }
+  if (raw === null) return { state: "absent" };
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return { state: "invalid", status: "corrupt" };
+  }
+  const check = validateV2(value, campaign);
+  return check.ok ? { state: "valid", save: check.save } : { state: "invalid", status: check.status };
+}
+
+type Projection =
+  | { kind: "fresh" }
+  | { kind: "blocked"; status: "corrupt" | "unsupported" | "unavailable"; warning: string }
+  | { kind: "projected"; save: SaveV2; warnings: string[] };
+
+function present(read: StorageAccess, key: string) {
+  try {
+    return read()?.getItem(key) != null;
+  } catch {
+    return false;
+  }
+}
+
+/** The first V2 snapshot the four V1 records imply, held in memory at revision 0. */
+function projectV1(read: StorageAccess): Projection {
+  const progress = new SaveRepository(M2_CREST_MANIFEST, read).load();
+  if (progress.status === "unavailable") return { kind: "blocked", status: "unavailable", warning: warnings.v1Unreadable };
+  if (progress.status === "corrupt" || progress.status === "unsupported") return { kind: "blocked", status: progress.status, warning: warnings.v1Blocked };
+  if (progress.status === "empty" && ![PREFS_KEY, MIX_KEY, GRAPHICS_KEY].some((key) => present(read, key))) return { kind: "fresh" };
+  const notes: string[] = [];
+  const prefs = new PrefsRepository(read).load();
+  if (prefs.warning) notes.push(warnings.prefs);
+  const mix = loadMix(read);
+  if (mix.warning) notes.push(warnings.mix);
+  const graphics = readGraphics(read, DEFAULT_SETTINGS_V2.preset);
+  if (graphics.issue) notes.push(warnings.graphics);
+  const confirmed = progress.status === "loaded" ? [...progress.save.stars] : [];
+  return {
+    kind: "projected",
+    warnings: notes,
+    save: {
+      v: 2, campaign: "m3-16", revision: 0, stars: [...confirmed], legacyAccess: grantsFor(confirmed),
+      // Any origin may have served M2, so watch V1 even when its progress key is absent.
+      migration: { confirmedV1Ids: confirmed, watchV1: true },
+      settings: {
+        muted: progress.status === "loaded" ? progress.save.muted : DEFAULT_SETTINGS_V2.muted,
+        volume: prefs.prefs.volume, music: mix.mix.music, effects: mix.mix.effects,
+        sensitivity: prefs.prefs.sensitivity, reducedMotion: prefs.prefs.reducedMotion, preset: graphics.preset,
+      },
+      completed: false,
+    },
+  };
+}
+
+const freshSave = (): SaveV2 => ({
+  v: 2, campaign: "m3-16", revision: 0, stars: [], legacyAccess: [],
+  migration: { confirmedV1Ids: [], watchV1: true }, settings: { ...DEFAULT_SETTINGS_V2 }, completed: false,
+});
+const copyChanges = ({ earned, settings }: SaveChanges): SaveChanges => ({
+  ...(earned ? { earned: [...earned] } : {}),
+  ...(settings ? { settings: { ...settings } } : {}),
+});
+
+/** Read V2 first. Without one, project V1 in memory. Never writes. */
+export async function loadCampaignSave(storage: CampaignStorage, campaign: M3Definition): Promise<SaveResult> {
+  const v2 = readV2(storage.read, campaign);
+  if (v2.state === "valid") return { status: "loaded", durable: v2.save, pending: {}, verified: true, warnings: [] };
+  if (v2.state === "invalid") return { status: v2.status, durable: null, pending: {}, verified: false, warnings: [warnings[v2.status]] };
+  if (v2.state === "unavailable") return { status: "unavailable", durable: null, pending: {}, verified: false, warnings: [warnings.unavailable] };
+  const projection = projectV1(storage.read);
+  if (projection.kind === "fresh") return { status: "empty", durable: null, pending: {}, verified: false, warnings: [] };
+  if (projection.kind === "blocked") return { status: projection.status, durable: null, pending: {}, verified: false, warnings: [projection.warning] };
+  return { status: "loaded", durable: projection.save, pending: {}, verified: false, warnings: projection.warnings };
+}
+
+function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveChanges): SaveResult {
+  const read: StorageAccess = () => port;
+  const pending = copyChanges(changes);
+  const v2 = readV2(read, campaign);
+  if (v2.state === "invalid") return { status: v2.status, durable: null, pending, verified: false, warnings: [warnings[v2.status]] };
+  if (v2.state === "unavailable") return { status: "unavailable", durable: null, pending, verified: false, warnings: [warnings.unavailable] };
+  let base: SaveV2;
+  let projected = false;
+  const notes: string[] = [];
+  if (v2.state === "valid") base = v2.save;
+  else {
+    // Recheck absence inside the lock; retry once so an unreadable record is never masked.
+    let projection = projectV1(read);
+    if (projection.kind === "blocked" && projection.status === "unavailable") projection = projectV1(read);
+    if (projection.kind === "blocked") return { status: projection.status, durable: null, pending, verified: false, warnings: [projection.warning] };
+    base = projection.kind === "fresh" ? freshSave() : projection.save;
+    if (projection.kind === "projected") {
+      projected = true;
+      notes.push(...projection.warnings);
+    }
+  }
+  const stored = v2.state === "valid";
+  // The last validated snapshot: the stored record, or V1's in-memory projection; nothing on a fresh origin.
+  const lastDurable = stored || projected ? base : null;
+  const status: LoadStatus = lastDurable ? "loaded" : "empty";
+  const reject = (warning: string): SaveResult =>
+    ({ status, durable: lastDurable, pending, verified: false, warnings: [...notes, warning] });
+
+  const known = new Set(campaign.objectives.map(({ id }) => id));
+  const earned = changes.earned ?? [];
+  const unknown = earned.find((id) => !known.has(id));
+  if (unknown !== undefined) return reject(`Progress could not be saved: unknown crest ${unknown}.`);
+  for (const [field, value] of Object.entries(changes.settings ?? {})) {
+    const problem = settingProblem(field, value);
+    if (problem) return reject(`Settings could not be saved: ${problem}.`);
+  }
+
+  const stars = [...base.stars];
+  const confirmed = [...base.migration.confirmedV1Ids];
+  const add = (list: CrestId[], id: CrestId) => { if (!list.includes(id)) list.push(id); };
+  for (const id of earned) add(stars, id);
+  if (base.migration.watchV1) {
+    const older = new SaveRepository(M2_CREST_MANIFEST, read).load();
+    if (older.status === "loaded") for (const id of older.save.stars) { add(confirmed, id); add(stars, id); }
+    else if (older.status !== "empty") notes.push(warnings.v1Unchecked);
+  }
+  const candidate: SaveV2 = {
+    v: 2, campaign: "m3-16", revision: base.revision + 1, stars, legacyAccess: grantsFor(confirmed),
+    migration: { confirmedV1Ids: confirmed, watchV1: base.migration.watchV1 },
+    settings: { ...base.settings, ...changes.settings }, completed: stars.includes(campaign.finale),
+  };
+  if (candidate.completed && !victoryHolds(stars, campaign)) return reject("The finale cannot be saved without its prerequisites. Progress is kept for this session.");
+  const unchanged = JSON.stringify({ ...candidate, revision: base.revision }) === JSON.stringify(base);
+  if (unchanged) return { status, durable: lastDurable, pending: {}, verified: stored, warnings: notes };
+  const check = validateV2(candidate, campaign);
+  if (!check.ok) return reject(`Progress could not be saved: ${check.reason}.`);
+  const raw = JSON.stringify(candidate);
+  try {
+    port.setItem(V2_KEY, raw);
+    if (port.getItem(V2_KEY) !== raw) return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, warnings.uncertain] };
+  } catch {
+    return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, warnings.unavailable] };
+  }
+  return { status: "loaded", durable: candidate, pending: {}, verified: true, warnings: notes };
+}
+
+/**
+ * Merge `changes` into the latest durable record under the origin-wide V2 lock and
+ * write it once with exact readback. Without coordination nothing is written and
+ * the changes stay pending; there is no unlocked fallback.
+ */
+export async function commitCampaignSave(storage: CampaignStorage, campaign: M3Definition, changes: SaveChanges): Promise<SaveResult> {
+  try {
+    return await storage.exclusive(V2_KEY, (port) => commitLocked(port, campaign, changes));
+  } catch {
+    return { status: "unavailable", durable: null, pending: copyChanges(changes), verified: false, warnings: [warnings.coordination] };
+  }
+}
+
+/** Storage coordinated by a lock manager. Without one, every exclusive request fails. */
+export function lockedStorage(read: StorageAccess, locks: LockRequester | undefined): CampaignStorage {
+  return {
+    read,
+    exclusive<T>(key: string, update: (port: StoragePort) => T): Promise<T> {
+      if (!locks || typeof locks.request !== "function") return Promise.reject(new Error("navigator.locks is unavailable"));
+      return locks.request(key, { mode: "exclusive" }, () => {
+        const port = read();
+        if (!port) throw new Error("storage is unavailable");
+        return update(port);
+      });
+    },
+  };
+}
+
+/** The page's storage behind an origin-wide Web Lock (absent in insecure contexts). */
+export function browserCampaignStorage(): CampaignStorage {
+  const locks = typeof navigator === "undefined" ? undefined : (navigator as { locks?: LockRequester }).locks;
+  return lockedStorage(browserStorage, locks);
+}
+
+export const RAW_RECORD_KEYS = [SAVE_KEY, PREFS_KEY, MIX_KEY, GRAPHICS_KEY, V2_KEY] as const;
+
+/** Operator rollback evidence: the five exact records, unparsed, for an off-origin copy. Never written back here. */
+export function rawRecords(read: StorageAccess, build: string) {
+  const port = read();
+  if (!port) throw new Error("storage is unavailable");
+  const records: Record<string, string | null> = {};
+  for (const key of RAW_RECORD_KEYS) records[key] = port.getItem(key);
+  return { format: "starstep-raw-1" as const, build, records };
+}
