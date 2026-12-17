@@ -1,7 +1,7 @@
 import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } from "@/game/audio";
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { FOLLOW, RunCamera, type CameraMode, type CameraRules } from "@/game/camera-control";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { m2Context } from "@/game/content/m2-context";
 import { surfaceContact, type Contact, type RuntimeSolid } from "@/game/contact";
 import {
   beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
@@ -9,7 +9,6 @@ import {
   type ConfirmKind, type LongJumpState, type PendingConfirm,
 } from "@/game/course-rules";
 import {
-  LEVELS,
   STAR_MAX,
   type CheckpointDef,
   type CourseId,
@@ -23,6 +22,9 @@ import {
   CHECKPOINT_REACHED, courtyardGoal, lessonText, lookoutLesson, meadowBearing, routeTip, timberLesson, type LessonId,
 } from "@/game/lessons";
 import { ALTAR_READY, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
+import {
+  gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext, type Destination, type GateState,
+} from "@/game/progression";
 import { useHud, type Announcement } from "@/game/store";
 
 import { SaveRepository } from "@/game/save";
@@ -172,9 +174,13 @@ function overlap(b: Aabb, a: Aabb) {
 }
 
 export class Sim {
+  /** The campaign and levels this simulation plays, fixed for its lifetime. */
+  readonly context: CampaignContext;
   mode: "title" | "play" | "pause" | "crest" = "title";
   time = 0;
-  level: Level = LEVELS.keep;
+  // Field initializers run before the constructor body, so these two cannot read
+  // the context here. The constructor assigns them from its Keep.
+  level: Level;
   solids: RuntimeSolid[] = [];
   colliders: Aabb[] = [];
   coins: LiveCoin[] = [];
@@ -185,7 +191,7 @@ export class Sim {
   reds = 0;
   redNeed = 8;
   redAnnounced = false;
-  checkpoint: CheckpointDef = { ...LEVELS.keep.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
+  checkpoint: CheckpointDef;
   private checkpointTrail: CheckpointDef[] = [];
   camYaw = 0;
   /** World-space basis latched at the beginning of a movement gesture. */
@@ -276,10 +282,15 @@ export class Sim {
     coins: 0,
   };
 
-  constructor(storage?: ConstructorParameters<typeof SaveRepository>[1], camera: CameraRules = "smart") {
+  constructor(
+    storage?: ConstructorParameters<typeof SaveRepository>[1], camera: CameraRules = "smart", context: CampaignContext = m2Context,
+  ) {
+    this.context = context;
+    this.level = levelFor(context, "keep");
+    this.checkpoint = { ...this.level.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
     this.legacyCamera = camera === "legacy";
     this.selectedCamera = camera === "smart" ? "smart" : "free";
-    this.saves = new SaveRepository(M2_CREST_MANIFEST, storage);
+    this.saves = new SaveRepository(context.campaign.objectives.map(({ id }) => id), storage);
     const loaded = this.saves.load();
     this.found = new Set(loaded.save.stars);
     if (loaded.warning === null) this.durableFound = new Set(loaded.save.stars);
@@ -505,8 +516,14 @@ export class Sim {
     };
   }
 
+  /** The bound campaign's gate for `destination`, over this session's crests (pending included). */
+  gateFor(destination: Destination): GateState {
+    // D12 supplies validated legacy grants. Until then no exception applies.
+    return gateState(this.context.campaign, destination, this.found, NO_LEGACY_ACCESS);
+  }
+
   load(id: CourseId, announce = true) {
-    const level = LEVELS[id];
+    const level = levelFor(this.context, id);
     this.level = level;
     this.pendingConfirm = null;
     this.near = null;
@@ -1006,9 +1023,10 @@ export class Sim {
     this.touchCoins();
     const crestEarnedThisTick = this.touchStars();
     this.findNearbyDoor();
+    const door = this.near && this.gateFor(this.near.course);
     const interaction = resolveTickInteraction({
       crestEarnedThisTick, mode: this.mode, interactPressed: a.interactPressed, portalEligible: this.portalEligible(),
-      doorEligible: this.near !== null && this.found.size >= this.near.need, transitionLocked: this.pendingConfirm !== null,
+      doorEligible: door?.open === true, transitionLocked: this.pendingConfirm !== null,
     });
     if (interaction === "portal") {
       if (!this.requestConfirm("return-hub")) this.hub();
@@ -1019,7 +1037,7 @@ export class Sim {
       this.bannerT = 2.6;
       sfx.ready();
     }
-    if (interaction === "none" && a.interactPressed && this.near && this.found.size < this.near.need) {
+    if (interaction === "none" && a.interactPressed && this.near && door?.open === false) {
       const { label, need } = this.near;
       sfx.denied();
       this.announce(`${label} needs ${need} ${need === 1 ? "crest" : "crests"}`);

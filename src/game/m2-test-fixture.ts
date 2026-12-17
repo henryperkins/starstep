@@ -1,10 +1,12 @@
+import { m2Context } from "@/game/content/m2-context";
 import { Input } from "@/game/input";
 import type { CourseId, Spawn } from "@/game/levels";
+import type { CampaignContext } from "@/game/progression";
 import { Sim } from "@/game/sim";
 
 Object.assign(globalThis, { window: new EventTarget(), document: new EventTarget() });
 
-export function courseFixture(course: CourseId, pos?: Omit<Spawn, "yaw">) {
+export function courseFixture(course: CourseId, pos?: Omit<Spawn, "yaw">, context: CampaignContext = m2Context) {
   const storage = new Map<string, string>();
   let denial = false;
   const access = () => ({
@@ -14,7 +16,7 @@ export function courseFixture(course: CourseId, pos?: Omit<Spawn, "yaw">) {
       storage.set(key, value);
     },
   });
-  const sim = new Sim(access);
+  const sim = new Sim(access, "smart", context);
   const input = new Input();
   sim.start();
   if (course !== "keep") sim.load(course, false);

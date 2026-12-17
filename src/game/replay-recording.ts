@@ -1,9 +1,9 @@
 import type { Actions, Input, InputDevice, TickSource } from "@/game/input";
 import { FOLLOW, type CameraMode } from "@/game/camera-control";
 import { CHASE_CAMERA } from "@/game/camera-lens";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
-import { LEVELS } from "@/game/levels";
+import { m2Context } from "@/game/content/m2-context";
 import { normalizePrefs, PREFS_KEY, type PrefsV1 } from "@/game/prefs";
+import { levelFor, type CampaignContext } from "@/game/progression";
 import { SAVE_KEY, SaveRepository, type SaveV1, type StorageAccess } from "@/game/save";
 import { Sim, TUNE } from "@/game/sim";
 import { applyCrestCommand, type CrestReplayCommand, type Snapshot } from "@/game/diagnostics";
@@ -63,12 +63,12 @@ export function replayDigest(value: unknown) {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-export function contentFingerprint(legacyCamera = false) {
-  // Ignore presentation-only props/colors/names. Bind the gameplay catalog and tuning.
+export function contentFingerprint(legacyCamera = false, context: CampaignContext = m2Context) {
+  // Ignore presentation-only props/colors/names. Bind the context's gameplay levels, in bound order, and tuning.
   return replayDigest({
     tune: TUNE,
     ...(legacyCamera ? {} : { steering: "held-direction-v1", follow: FOLLOW, orbit: CHASE_CAMERA }),
-    levels: Object.values(LEVELS).map((level) => ({
+    levels: context.boundOrder.map((id) => levelFor(context, id)).map((level) => ({
       id: level.id, spawn: level.spawn, killY: level.killY, lava: level.lava,
       solids: level.solids.map(({ min, max, move }) => ({ min, max, move })),
       coins: level.coins,
@@ -116,10 +116,10 @@ export function applyRecordedCommand(sim: Sim, command: ReplayCommand) {
   return applyCrestCommand(sim, command);
 }
 
-const knownIds: readonly string[] = M2_CREST_MANIFEST;
+const knownIds = (context: CampaignContext): readonly string[] => context.campaign.objectives.map(({ id }) => id);
 
-function readSave(storage: StorageAccess): SaveV1 | null {
-  const result = new SaveRepository(knownIds, storage).load();
+function readSave(storage: StorageAccess, context: CampaignContext): SaveV1 | null {
+  const result = new SaveRepository(knownIds(context), storage).load();
   if (result.warning) throw new Error(result.warning);
   return result.status === "empty" ? null : { ...result.save, stars: [...result.save.stars].sort() };
 }
@@ -130,11 +130,11 @@ export function createRecorder(sim: Sim, storage: StorageAccess, sourceRevision:
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_RECORD_EVENTS) throw new Error("invalid recording limit");
   let invalidReason: string | null = sim.mode === "title" && sim.time === 0 ? null : "recording must begin at initial title";
   let startSave: SaveV1 | null = null;
-  try { startSave = readSave(storage); } catch (err) { invalidReason = String(err); }
+  try { startSave = readSave(storage, sim.context); } catch (err) { invalidReason = String(err); }
   const startPrefs = { ...sim.prefs };
   const cameraMode = sim.legacyCamera ? undefined : sim.cameraMode;
   const initial = stateHash(sim);
-  const content = contentFingerprint(sim.legacyCamera);
+  const content = contentFingerprint(sim.legacyCamera, sim.context);
   const events: RecordedEvent[] = [];
   let sealed: Recording | null = null;
   const invalidate = (reason: string) => { if (!invalidReason && !sealed) invalidReason = reason; };
@@ -162,7 +162,7 @@ export function createRecorder(sim: Sim, storage: StorageAccess, sourceRevision:
       if (sealed) return structuredClone(sealed);
       let saved: SaveV1 | null = null;
       try {
-        saved = readSave(storage);
+        saved = readSave(storage, sim.context);
         const expectedSave = { v: 1, stars: [...sim.found].sort(), muted: sim.snapshot().muted };
         const effective = saved ?? { v: 1, stars: [], muted: false };
         if (JSON.stringify(effective) !== JSON.stringify(expectedSave)) invalidate("saved progress differs from simulation (external write or failed persistence)");
@@ -192,12 +192,12 @@ function numberIn(value: unknown, limit: number) {
   return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= limit;
 }
 function hashLike(value: unknown) { return typeof value === "string" && /^[a-f0-9]{8}$/.test(value); }
-function saveValid(value: unknown) {
+function saveValid(value: unknown, known: readonly string[]) {
   if (value === null) return;
   const save = obj(value);
   exact(save, ["v", "stars", "muted"]);
   if (save.v !== 1 || typeof save.muted !== "boolean" || !Array.isArray(save.stars)) throw new Error("invalid V1 save");
-  if (save.stars.length > knownIds.length || save.stars.some((id) => typeof id !== "string" || !knownIds.includes(id)) || new Set(save.stars).size !== save.stars.length) throw new Error("invalid save crest IDs");
+  if (save.stars.length > known.length || save.stars.some((id) => typeof id !== "string" || !known.includes(id)) || new Set(save.stars).size !== save.stars.length) throw new Error("invalid save crest IDs");
 }
 function vector(value: unknown, limit: number) {
   const v = obj(value);
@@ -206,7 +206,7 @@ function vector(value: unknown, limit: number) {
 }
 
 /** Validate before creating a simulation, and reject arbitrary extra/mutation fields. */
-export function validateRecording(value: unknown): Recording {
+export function validateRecording(value: unknown, context: CampaignContext = m2Context): Recording {
   const r = obj(value);
   const fields = ["manifestVersion", "tickHz", "content", "sourceRevision", "startSave", "initial", "events", "expected", "saved", "invalidReason"];
   if ("cameraMode" in r) {
@@ -225,7 +225,8 @@ export function validateRecording(value: unknown): Recording {
   if (r.manifestVersion !== 2 || r.tickHz !== 60 || !hashLike(r.content) || !hashLike(r.initial)) throw new Error("unsupported recording format");
   if (r.invalidReason !== null) throw new Error("recording marked invalid: " + String(r.invalidReason));
   if (r.sourceRevision !== null && (typeof r.sourceRevision !== "string" || !/^[a-f0-9]{40}$/.test(r.sourceRevision))) throw new Error("invalid source revision");
-  saveValid(r.startSave); saveValid(r.saved);
+  const known = knownIds(context);
+  saveValid(r.startSave, known); saveValid(r.saved, known);
   if (!Array.isArray(r.events) || r.events.length < 1 || r.events.length > MAX_RECORD_EVENTS) throw new Error("recording event count outside limits");
   let ticks = 0;
   for (const [index, value] of r.events.entries()) {
@@ -258,17 +259,19 @@ export type RecordingResult =
   | { ok: true; ticks: number; events: number; snapshot: Snapshot; saved: SaveV1 | null }
   | { ok: false; event: number; tick: number; reason: string; snapshot?: Snapshot };
 
-export function checkRecording(value: unknown, observe?: (sim: Sim, tick: number, event: number) => void): RecordingResult {
+export function checkRecording(
+  value: unknown, observe?: (sim: Sim, tick: number, event: number) => void, context: CampaignContext = m2Context,
+): RecordingResult {
   let eventIndex = 0, tick = 0;
   let sim: Sim | undefined;
   try {
-    const r = validateRecording(value);
-    if (r.content !== contentFingerprint(r.cameraMode === undefined)) throw new Error("gameplay content/tuning fingerprint changed");
+    const r = validateRecording(value, context);
+    if (r.content !== contentFingerprint(r.cameraMode === undefined, context)) throw new Error("gameplay content/tuning fingerprint changed");
     const memory = new Map<string, string>();
     if (r.startSave) memory.set(SAVE_KEY, JSON.stringify(r.startSave));
     if (r.startPrefs) memory.set(PREFS_KEY, JSON.stringify(r.startPrefs));
     const storage = () => ({ getItem: (key: string) => memory.get(key) ?? null, setItem: (key: string, raw: string) => { memory.set(key, raw); } });
-    sim = new Sim(storage, r.cameraMode ?? "legacy");
+    sim = new Sim(storage, r.cameraMode ?? "legacy", context);
     if (stateHash(sim) !== r.initial) throw new Error("initial state diverged");
     for (const event of r.events) {
       eventIndex++;
@@ -284,9 +287,9 @@ export function checkRecording(value: unknown, observe?: (sim: Sim, tick: number
     }
     const snapshot = sim.snapshot();
     if (replayDigest(snapshot) !== replayDigest(r.expected)) throw new Error("terminal snapshot differs");
-    const saved = readSave(storage);
+    const saved = readSave(storage, context);
     if (JSON.stringify(saved) !== JSON.stringify(r.saved)) throw new Error("durable save differs");
-    const reload = new Sim(storage).snapshot();
+    const reload = new Sim(storage, "smart", context).snapshot();
     if (reload.mode !== "title" || reload.course !== "keep" || JSON.stringify(reload.found) !== JSON.stringify(snapshot.found) || reload.muted !== snapshot.muted || reload.saveWarning) throw new Error("reload differs");
     return { ok: true, ticks: tick, events: eventIndex, snapshot, saved };
   } catch (err) {

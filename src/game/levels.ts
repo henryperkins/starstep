@@ -1,7 +1,11 @@
 import type { LongJumpState, RankedCheckpointDef } from "@/game/course-rules";
 import type { LessonId } from "@/game/lessons";
+import type { Destination } from "@/game/progression";
 
-export type CourseId = "keep" | "meadow" | "clouds" | "ember";
+/** Every declared course. `crown` is the bounded M3 finale and has no signed M2 level. */
+export type CourseId = "keep" | "meadow" | "clouds" | "ember" | "crown";
+/** The four courses of the signed M2 game. */
+export type M2CourseId = Exclude<CourseId, "crown">;
 
 export type Mat = "grass" | "stone" | "wood" | "cloud" | "brick" | "crate" | "sand" | "roof";
 
@@ -29,7 +33,7 @@ export type EnemyDef = {
   axis: "x" | "z";
 };
 export type DoorDef = {
-  course: CourseId;
+  course: Destination;
   x: number;
   y: number;
   z: number;
@@ -432,9 +436,9 @@ const ember: Level = {
   ],
 };
 
-export const LEVELS: Record<CourseId, Level> = { keep, meadow, clouds, ember };
+export const LEVELS: Record<M2CourseId, Level> = { keep, meadow, clouds, ember };
 
-export const COURSE_ORDER: CourseId[] = ["keep", "meadow", "clouds", "ember"];
+export const COURSE_ORDER: M2CourseId[] = ["keep", "meadow", "clouds", "ember"];
 
 export const ALL_STARS: { id: string; name: string; course: string; courseId: CourseId }[] =
   COURSE_ORDER.flatMap((id) =>

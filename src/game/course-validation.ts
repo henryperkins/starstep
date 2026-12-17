@@ -1,4 +1,6 @@
-import { LEVELS, plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
+import { m2Context } from "@/game/content/m2-context";
+import { plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
+import { levelFor, type CampaignContext } from "@/game/progression";
 import { TUNE } from "@/game/sim";
 
 type Point = { x: number; y: number; z: number };
@@ -29,14 +31,16 @@ function clearance(p: Point, solids: Solid[]) {
   return { intersects, supports };
 }
 
-export function validateCatalog(catalog: Record<CourseId, Level> = LEVELS) {
+/** Static checks over the levels a context binds, in its bound order. */
+export function validateCatalog(context: CampaignContext = m2Context) {
   const findings: Finding[] = [];
   const add = (location: string, message: string, severity: Finding["severity"] = "error") => findings.push({ severity, location, message });
   const seen = new Set<string>();
-  const ids = Object.keys(catalog) as CourseId[];
-  const total = Object.values(catalog).reduce((n, level) => n + level.stars.length, 0);
+  const ids = context.boundOrder;
+  const catalog = (id: CourseId) => levelFor(context, id);
+  const total = ids.reduce((n, id) => n + catalog(id).stars.length, 0);
   for (const id of ids) {
-    const level = catalog[id];
+    const level = catalog(id);
     if (level.id !== id) add(id, "course key and id differ");
     if (!finite(level.killY)) add(id, "invalid kill plane");
     for (const [index, solid] of level.solids.entries()) {
@@ -77,12 +81,12 @@ export function validateCatalog(catalog: Record<CourseId, Level> = LEVELS) {
     }
   }
   const reachable = new Set<CourseId>();
-  if (catalog.keep) reachable.add("keep");
+  if (ids.includes("keep")) reachable.add("keep");
   let changed = true;
   while (changed) {
     changed = false;
-    const count = [...reachable].reduce((n, id) => n + catalog[id].stars.length, 0);
-    for (const id of [...reachable]) for (const gate of catalog[id].doors) {
+    const count = [...reachable].reduce((n, id) => n + catalog(id).stars.length, 0);
+    for (const id of [...reachable]) for (const gate of catalog(id).doors) {
       if (ids.includes(gate.course) && gate.need <= count && !reachable.has(gate.course)) { reachable.add(gate.course); changed = true; }
     }
   }
@@ -98,10 +102,10 @@ function record(value: unknown): Record<string, unknown> {
 /** The reviewed v0.3 blueprint schema is append-only and static. It intentionally
  * does not implement proposed crests, ranks, portal, props, or mastery triggers.
  */
-export function validateBlueprint(course: "keep" | "meadow", value: unknown) {
+export function validateBlueprint(course: "keep" | "meadow", value: unknown, context: CampaignContext = m2Context) {
   const data = record(value);
   if (data.schema !== "starstep-preproduction-blueprint/v0.3" || data.status !== "proposal_not_runtime" || !Array.isArray(data.solids)) throw new Error("unsupported v0.3 blueprint");
-  const level = LEVELS[course];
+  const level = levelFor(context, course);
   const pinned = course === "keep" ? 8 : 15;
   if (level.solids.some((s) => s.move)) throw new Error("static blueprint cannot replace moving-platform metadata");
   if (data.solids.length < level.solids.length || data.solids.length > 1000) throw new Error("invalid solid count");
@@ -128,8 +132,7 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown) {
     }
     solids.push(computed);
   }
-  const catalog = { ...LEVELS, [course]: { ...level, solids } };
-  const staticChecks = validateCatalog(catalog);
+  const staticChecks = validateCatalog({ ...context, levels: { ...context.levels, [course]: { ...level, solids } } });
   return {
     ok: !findings.length && staticChecks.ok, course, sourceCommit: typeof data.sourceCommit === "string" ? data.sourceCommit : null,
     existing: pinned, added: solids.length - pinned, findings, staticChecks, solids,
@@ -139,7 +142,9 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown) {
 
 export type OverlayCourse = "keep" | "meadow";
 
-export function validateBlueprintOverlays(entries: readonly { course: OverlayCourse; value: unknown }[]) {
+export function validateBlueprintOverlays(
+  entries: readonly { course: OverlayCourse; value: unknown }[], context: CampaignContext = m2Context,
+) {
   if (!entries.length) throw new Error("at least one overlay is required");
   const seen = new Set<OverlayCourse>();
   const overlays: {
@@ -152,11 +157,11 @@ export function validateBlueprintOverlays(entries: readonly { course: OverlayCou
   }[] = [];
   const findings: string[] = [];
   const solidsByCourse: Partial<Record<OverlayCourse, Solid[]>> = {};
-  const catalog: Record<CourseId, Level> = { ...LEVELS };
+  const levels: Partial<Record<CourseId, Level>> = { ...context.levels };
   for (const entry of entries) {
     if (seen.has(entry.course)) throw new Error("duplicate overlay course: " + entry.course);
     seen.add(entry.course);
-    const result = validateBlueprint(entry.course, entry.value);
+    const result = validateBlueprint(entry.course, entry.value, context);
     overlays.push({
       course: result.course,
       ok: result.ok,
@@ -167,9 +172,9 @@ export function validateBlueprintOverlays(entries: readonly { course: OverlayCou
     });
     for (const f of result.findings) findings.push(result.course + ": " + f);
     solidsByCourse[result.course] = result.solids;
-    catalog[result.course] = { ...LEVELS[result.course], solids: result.solids };
+    levels[result.course] = { ...levelFor(context, result.course), solids: result.solids };
   }
-  const staticChecks = validateCatalog(catalog);
+  const staticChecks = validateCatalog({ ...context, levels });
   return {
     ok: !findings.length && overlays.every((o) => o.ok) && staticChecks.ok,
     overlays,

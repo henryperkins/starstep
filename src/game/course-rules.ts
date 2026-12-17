@@ -1,4 +1,5 @@
 import { RESTORE_FACADE } from "@/game/catalog";
+import type { CrestId } from "@/game/progression";
 import type { Aabb, Action } from "@/game/sim";
 
 type Point = { x: number; y: number; z: number };
@@ -76,6 +77,15 @@ export function landLongJumpAttempt(state: LongJumpState, preLandAction: Action,
   }
   return { state: cancelLongJumpAttempt(state, "override"), justQualified: false };
 }
+
+// D13 attempt rules. Campaign contexts bind them per course; the evaluator is D13's.
+export type AttemptStep =
+  | { kind: "launch"; support: number; action: Action }
+  | { kind: "kick"; support: number }
+  | { kind: "land"; support: number; preLandAction?: Action };
+export type AttemptEvent = AttemptStep | { kind: "override" | "damage" | "respawn" | "reset" };
+export type AttemptRule = { crestId: CrestId; steps: readonly AttemptStep[]; retainAfterRecovery: boolean };
+export type AttemptState = { next: number; qualified: boolean };
 
 export type WallPracticeState = { lastWall: number; distinctCount: number };
 export function recordWallKick(state: WallPracticeState, wallSupport: number, allowedWalls: readonly [number, number]) {

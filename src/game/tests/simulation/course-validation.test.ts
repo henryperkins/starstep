@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { m2Context } from "@/game/content/m2-context";
 import { LEVELS } from "@/game/levels";
 import { validateCatalog, validateBlueprint, validateBlueprintOverlays } from "@/game/course-validation";
 
@@ -14,7 +15,7 @@ test("static catalog detects duplicate global crest IDs and impossible threshold
   const catalog = structuredClone(LEVELS);
   catalog.meadow.stars[0].id = catalog.keep.stars[0].id;
   catalog.keep.doors[0].need = 999;
-  const report = validateCatalog(catalog);
+  const report = validateCatalog({ ...m2Context, levels: catalog });
   assert.equal(report.ok, false);
   assert.ok(report.findings.some((f) => f.message.includes("duplicate global crest")));
   assert.ok(report.findings.some((f) => f.message.includes("invalid gate threshold")));

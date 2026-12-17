@@ -1,8 +1,10 @@
 import type { M2_CREST_MANIFEST } from "@/game/catalog";
+import { m2Context } from "@/game/content/m2-context";
 import { ALL_STARS, COURSE_ORDER, LEVELS, type CourseId } from "@/game/levels";
 import {
   HEDGE_HINT, MEADOW_HINTS, nextMeadowObjective, redsHint as meadowRedsHint, TIMBER_QUALIFIED, type MeadowRun,
 } from "@/game/objectives";
+import { levelFor } from "@/game/progression";
 
 type Category = "Main route" | "Exploration" | "Collection" | "Movement lesson" | "Mastery";
 type Presentation = { category: Category; hint: string };
@@ -40,7 +42,8 @@ export function buildJournal(h: MeadowRun & {
     const active = courseId === h.courseId;
     const need = LEVELS.keep.doors.find((door) => door.course === courseId)?.need ?? 0;
     return {
-      courseId, active, need, locked: found.size < need, name: LEVELS[courseId].name,
+      // The M2 journal names only signed courses; D17 derives it from the running campaign.
+      courseId, active, need, locked: found.size < need, name: levelFor(m2Context, courseId).name,
       rows: ALL_STARS.filter((s) => s.courseId === courseId).map(({ id, name }) => {
         const details = presentation.get(id);
         if (!details) throw new Error(`Missing journal presentation for ${id}`);

@@ -1,4 +1,6 @@
+import { m2Context } from "@/game/content/m2-context";
 import { Input } from "@/game/input";
+import type { CampaignContext } from "@/game/progression";
 import { SAVE_KEY, Sim } from "@/game/sim";
 
 export type Snapshot = ReturnType<Sim["snapshot"]>;
@@ -105,14 +107,16 @@ export function applyCrestCommand(sim: Sim, command: CrestReplayCommand): boolea
   return sim.confirmPending(token, command === "retry-save" ? "retry-save" : "execute");
 }
 
-export function runReplay(replay: Replay, observe?: (snapshot: Snapshot, tick: number, sim: Sim) => void): Snapshot {
+export function runReplay(
+  replay: Replay, observe?: (snapshot: Snapshot, tick: number, sim: Sim) => void, context: CampaignContext = m2Context,
+): Snapshot {
   const version: number = replay.manifestVersion;
   if (version !== 1 && version !== 2) {
     throw new Error(`unsupported replay manifest ${version}`);
   }
   writeStartSave(replay.startSave);
   // Both versions of the authored keyboard routes predate steady steering.
-  const sim = new Sim(undefined, "legacy");
+  const sim = new Sim(undefined, "legacy", context);
   const input = new Input();
   try {
     let tickNumber = 0;
@@ -157,9 +161,9 @@ function differs(a: Snapshot, b: Snapshot) {
 }
 
 /** Two runs must match. expected fields are then exact. A mismatch fails the gate. */
-export function checkReplay(replay: Replay): ReplayResult {
-  const first = runReplay(replay);
-  const second = runReplay(replay);
+export function checkReplay(replay: Replay, context: CampaignContext = m2Context): ReplayResult {
+  const first = runReplay(replay, undefined, context);
+  const second = runReplay(replay, undefined, context);
   const drift = differs(first, second);
   if (drift) {
     return {
