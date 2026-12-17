@@ -40,7 +40,8 @@ const SETTING_FIELDS = Object.keys(DEFAULT_SETTINGS_V2) as (keyof SettingsV2)[];
 const RANGES = { volume: [0, 1], music: [0, 1], effects: [0, 1], sensitivity: [0.4, 2] } as const;
 const M2_IDS: ReadonlySet<string> = new Set(M2_CREST_MANIFEST);
 
-const warnings = {
+/** Player-facing save warnings. Compare by identity to classify a result. */
+export const SAVE_WARNINGS = Object.freeze({
   coordination: "Progress could not be saved because this browser could not coordinate open tabs. It will retry.",
   unavailable: "Progress could not be saved on this device. It will retry.",
   uncertain: "Progress may not have been saved. It will be checked again.",
@@ -52,7 +53,7 @@ const warnings = {
   prefs: "The saved volume, sensitivity and motion settings were damaged or from another version, so defaults are used.",
   mix: "The saved music and effects levels were damaged or from another version, so defaults are used.",
   graphics: "The saved graphics preset was damaged or from another version, so Balanced is used.",
-};
+});
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -159,16 +160,16 @@ function present(read: StorageAccess, key: string) {
 /** The first V2 snapshot the four V1 records imply, held in memory at revision 0. */
 function projectV1(read: StorageAccess): Projection {
   const progress = new SaveRepository(M2_CREST_MANIFEST, read).load();
-  if (progress.status === "unavailable") return { kind: "blocked", status: "unavailable", warning: warnings.v1Unreadable };
-  if (progress.status === "corrupt" || progress.status === "unsupported") return { kind: "blocked", status: progress.status, warning: warnings.v1Blocked };
+  if (progress.status === "unavailable") return { kind: "blocked", status: "unavailable", warning: SAVE_WARNINGS.v1Unreadable };
+  if (progress.status === "corrupt" || progress.status === "unsupported") return { kind: "blocked", status: progress.status, warning: SAVE_WARNINGS.v1Blocked };
   if (progress.status === "empty" && ![PREFS_KEY, MIX_KEY, GRAPHICS_KEY].some((key) => present(read, key))) return { kind: "fresh" };
   const notes: string[] = [];
   const prefs = new PrefsRepository(read).load();
-  if (prefs.warning) notes.push(warnings.prefs);
+  if (prefs.warning) notes.push(SAVE_WARNINGS.prefs);
   const mix = loadMix(read);
-  if (mix.warning) notes.push(warnings.mix);
+  if (mix.warning) notes.push(SAVE_WARNINGS.mix);
   const graphics = readGraphics(read, DEFAULT_SETTINGS_V2.preset);
-  if (graphics.issue) notes.push(warnings.graphics);
+  if (graphics.issue) notes.push(SAVE_WARNINGS.graphics);
   const confirmed = progress.status === "loaded" ? [...progress.save.stars] : [];
   return {
     kind: "projected",
@@ -200,8 +201,8 @@ const copyChanges = ({ earned, settings }: SaveChanges): SaveChanges => ({
 export async function loadCampaignSave(storage: CampaignStorage, campaign: M3Definition): Promise<SaveResult> {
   const v2 = readV2(storage.read, campaign);
   if (v2.state === "valid") return { status: "loaded", durable: v2.save, pending: {}, verified: true, warnings: [] };
-  if (v2.state === "invalid") return { status: v2.status, durable: null, pending: {}, verified: false, warnings: [warnings[v2.status]] };
-  if (v2.state === "unavailable") return { status: "unavailable", durable: null, pending: {}, verified: false, warnings: [warnings.unavailable] };
+  if (v2.state === "invalid") return { status: v2.status, durable: null, pending: {}, verified: false, warnings: [SAVE_WARNINGS[v2.status]] };
+  if (v2.state === "unavailable") return { status: "unavailable", durable: null, pending: {}, verified: false, warnings: [SAVE_WARNINGS.unavailable] };
   const projection = projectV1(storage.read);
   if (projection.kind === "fresh") return { status: "empty", durable: null, pending: {}, verified: false, warnings: [] };
   if (projection.kind === "blocked") return { status: projection.status, durable: null, pending: {}, verified: false, warnings: [projection.warning] };
@@ -212,8 +213,8 @@ function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveCh
   const read: StorageAccess = () => port;
   const pending = copyChanges(changes);
   const v2 = readV2(read, campaign);
-  if (v2.state === "invalid") return { status: v2.status, durable: null, pending, verified: false, warnings: [warnings[v2.status]] };
-  if (v2.state === "unavailable") return { status: "unavailable", durable: null, pending, verified: false, warnings: [warnings.unavailable] };
+  if (v2.state === "invalid") return { status: v2.status, durable: null, pending, verified: false, warnings: [SAVE_WARNINGS[v2.status]] };
+  if (v2.state === "unavailable") return { status: "unavailable", durable: null, pending, verified: false, warnings: [SAVE_WARNINGS.unavailable] };
   let base: SaveV2;
   let projected = false;
   const notes: string[] = [];
@@ -252,7 +253,7 @@ function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveCh
   if (base.migration.watchV1) {
     const older = new SaveRepository(M2_CREST_MANIFEST, read).load();
     if (older.status === "loaded") for (const id of older.save.stars) { add(confirmed, id); add(stars, id); }
-    else if (older.status !== "empty") notes.push(warnings.v1Unchecked);
+    else if (older.status !== "empty") notes.push(SAVE_WARNINGS.v1Unchecked);
   }
   // Old writers can add nothing once every original crest is confirmed; a quiet interval proves nothing.
   const watchV1 = base.migration.watchV1 && !M2_CREST_MANIFEST.every((id) => confirmed.includes(id));
@@ -269,9 +270,9 @@ function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveCh
   const raw = JSON.stringify(candidate);
   try {
     port.setItem(V2_KEY, raw);
-    if (port.getItem(V2_KEY) !== raw) return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, warnings.uncertain] };
+    if (port.getItem(V2_KEY) !== raw) return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, SAVE_WARNINGS.uncertain] };
   } catch {
-    return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, warnings.unavailable] };
+    return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, SAVE_WARNINGS.unavailable] };
   }
   return { status: "loaded", durable: candidate, pending: {}, verified: true, warnings: notes };
 }
@@ -285,7 +286,7 @@ export async function commitCampaignSave(storage: CampaignStorage, campaign: M3D
   try {
     return await storage.exclusive(V2_KEY, (port) => commitLocked(port, campaign, changes));
   } catch {
-    return { status: "unavailable", durable: null, pending: copyChanges(changes), verified: false, warnings: [warnings.coordination] };
+    return { status: "unavailable", durable: null, pending: copyChanges(changes), verified: false, warnings: [SAVE_WARNINGS.coordination] };
   }
 }
 
@@ -345,7 +346,7 @@ export function createUpgradeWatch(
   }
 
   function settle(result: SaveResult) {
-    const reread = result.verified && !result.warnings.includes(warnings.v1Unchecked);
+    const reread = result.verified && !result.warnings.includes(SAVE_WARNINGS.v1Unchecked);
     if (reread) {
       const confirmed = new Set(result.durable?.migration.confirmedV1Ids ?? []);
       for (const { raw, ids } of observed) {
