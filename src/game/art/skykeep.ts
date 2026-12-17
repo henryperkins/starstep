@@ -36,12 +36,17 @@ function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch) {
       bevelSize: 0.023,
       bevelThickness: 0.025,
     });
-    const { uv } = stone.attributes;
+    const { uv, normal } = stone.attributes;
     const color = new THREE.Color(tint);
+    // Keep the pale faces distinct from the wall. Shade the existing cuts
+    // in vertex color so the enamel still has a light surround in shadow.
     const colors = new Float32Array(uv.count * 3);
     for (let i = 0; i < uv.count; i++) {
       uv.setXY(i, uv.getX(i) / 1.5, uv.getY(i) / 1.5);
-      color.toArray(colors, i * 3);
+      const shade = Math.abs(normal.getZ(i)) > 0.99 ? 1 : 0.5;
+      colors[i * 3] = color.r * shade;
+      colors[i * 3 + 1] = color.g * shade;
+      colors[i * 3 + 2] = color.b * shade;
     }
     stone.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     batch.push(stone.translate(x, y, z - depth / 2 + 0.025));
@@ -69,15 +74,15 @@ function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch) {
   // The painted tablet and its backing can clear the view independently
   // of the surrounding arch. Keep the remaining stonework batched.
   block(0, 1.96, 0.025, 2.74, 0.16, "#88775e", panel);
-  block(0, 1.94, 0.025, 0.32, 0.29, "#dfd0b2", panel);
-  block(0, 1.84, 0.37, 0.49, 0.33, "#fff4db", panel);
+  block(0, 1.94, 0.025, 0.32, 0.29, "#b39b87", panel);
+  block(0, 1.84, 0.37, 0.49, 0.33, "#fffff8", panel);
   for (const side of [-1, 1]) {
     const cx = side * 1.12;
-    block(cx, 0.41, 0.025, 0.29, 0.36, "#dfd0b2");
-    block(cx, 0.4, 0.34, 0.44, 0.35, "#fff7de");
+    block(cx, 0.41, 0.025, 0.29, 0.36, "#b39b87");
+    block(cx, 0.4, 0.34, 0.44, 0.35, "#fffff8");
     for (let j = 0; j < 4; j++)
-      block(cx, 0.31, 0.49 + 0.44 * j, 0.87 + 0.44 * j, 0.3, j % 2 ? "#f4e7cf" : "#fff9eb");
-    block(cx, 0.41, 2.25, 2.39, 0.36, "#fff9e8");
+      block(cx, 0.31, 0.49 + 0.44 * j, 0.87 + 0.44 * j, 0.3, j % 2 ? "#e6dac8" : "#fffff8");
+    block(cx, 0.41, 2.25, 2.39, 0.36, "#fffff8");
   }
   for (let i = 0; i < 7; i++) {
     const a = (i * Math.PI) / 7 + 0.034,
@@ -89,7 +94,7 @@ function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch) {
     carve(
       [point(a, false), point(a, true), point(b, true), point(b, false)],
       i === 3 ? 0.36 : 0.3,
-      i % 2 ? "#fff8e7" : "#eddcc0",
+      i % 2 ? "#fffff8" : "#e6dac8",
     );
   }
   const geometry = mergeGeometries(panel);
