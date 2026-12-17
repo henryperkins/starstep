@@ -8,9 +8,10 @@ import { build } from "vite";
 import react from "@vitejs/plugin-react";
 
 const root = resolve(import.meta.dirname, "../..");
+const ring = process.argv.includes("--ring-framing");
 const horizon = process.argv.includes("--horizon");
 const graphics = process.argv.includes("--graphics");
-assert(!(horizon && graphics), "Choose either the horizon study or the graphics build");
+assert([ring, horizon, graphics].filter(Boolean).length <= 1, "Choose one review build");
 const destination = graphics ? join(root, "artifacts/game-qa", process.argv.includes("--scenery") ? "living-skykeep" : "graphics-phase1")
   : join(root, "artifacts/game-qa/skykeep", horizon ? "horizon" : "");
 const skies = horizon ? ["horizon.webp", "clouds.webp"] : [];
@@ -72,6 +73,11 @@ const result = await build({
       import {PreviewHostBridge} from "@/components/preview-host-bridge";
       import {AuthProvider} from "@/lib/auth/provider";
       import {Route} from "@/routes/index";
+      ${ring ? `
+      import {World} from "@/game/render";
+      import * as clip from "@/game/view-clip";
+      import {installSideRoom} from "../scripts/skykeep/ring-framing.mjs";
+      installSideRoom(World,clip);` : ""}
       const root=createRootRoute({component:()=><><PreviewHostBridge/><AuthProvider><Outlet/></AuthProvider></>});
       const game=Route.update({id:"/",path:"/",getParentRoute:()=>root});
       const router=createRouter({history:createMemoryHistory({initialEntries:["/"]}),routeTree:root.addChildren([game])});
@@ -112,6 +118,6 @@ const html =
   "</script></body></html>";
 assert(!/C:[/\\]Users|BEGIN PRIVATE KEY|sk-proj-|sourceMappingURL=/.test(html));
 mkdirSync(destination, { recursive: true });
-const path = join(destination, graphics ? "STARSTEP-Graphics.html" : horizon ? "Skykeep-Horizon.html" : "STARSTEP-Skykeep.html");
+const path = join(destination, ring ? "STARSTEP-Ring-Isles.html" : graphics ? "STARSTEP-Graphics.html" : horizon ? "Skykeep-Horizon.html" : "STARSTEP-Skykeep.html");
 writeFileSync(path, html);
 console.log(path, Buffer.byteLength(html));

@@ -12,7 +12,7 @@ const browser = process.argv.includes("--webkit")
   ? await webkit.launch()
   : await chromium.launch(browserOptions);
 const errors = [];
-const file = pathToFileURL(join(dir, "STARSTEP-Skykeep.html")).href;
+const file = pathToFileURL(join(dir, process.argv.includes("--ring-framing") ? "STARSTEP-Ring-Isles.html" : "STARSTEP-Skykeep.html")).href;
 const art = "canvas[data-skykeep=illustrated][data-pip-model=craft]";
 async function open(options) {
   const page = await browser.newPage(options);
