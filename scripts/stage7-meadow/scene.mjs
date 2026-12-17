@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import { GameOverlay } from "@/components/game-overlay.tsx";
 import { useHud } from "@/game/store.ts";
 import css from "@/styles.css?inline";
-import { freezeManifest } from "@/game/graybox-freeze.ts";
+import { freezeManifest, signedM2 } from "@/game/graybox-freeze.ts";
 import { runReplay, applyCrestCommand } from "@/game/diagnostics.ts";
 import { replayDigest } from "@/game/replay-recording.ts";
 import { Sim, SAVE_KEY } from "@/game/sim.ts";
@@ -136,7 +136,7 @@ export async function mount({
   quick,
 }) {
   check(!localStorage.length && replay.startSave === null, "Disposable empty start");
-  check(pack(freezeManifest()) === pack(freeze), "Signed freeze mismatch");
+  check(pack(freezeManifest(signedM2)) === pack(freeze), "Signed freeze mismatch");
   const course = freeze.courses.find((c) => c.id === "meadow");
   document.head.appendChild(document.createElement("style")).textContent = css;
   const canvas = document.querySelector("canvas");

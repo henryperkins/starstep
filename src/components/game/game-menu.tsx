@@ -9,8 +9,7 @@ import { ConfirmCard, CrestCard } from "@/components/game/rewards";
 import { GraphicsPanel, SceneryPanel } from "@/components/game/graphics";
 import { unlock, useSound } from "@/game/audio";
 import { requestCancelConfirm, requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart, requestUiCapture } from "@/game/bridge";
-import { titleAction } from "@/game/hud-model";
-import { STAR_MAX } from "@/game/levels";
+import { crestTotal, titleAction } from "@/game/hud-model";
 import { effectiveReducedMotion } from "@/game/prefs";
 import { silenceReason } from "@/game/sound-mix";
 import type { Hud } from "@/game/store";
@@ -91,7 +90,7 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
     <>
       <h2 id="game-menu-heading" className="font-display text-4xl leading-none">Paused</h2>
       <p className="mt-1 text-sm text-keep-muted">
-        {hud.stars >= STAR_MAX ? "Every crest is home." : `${hud.stars} of ${STAR_MAX} crests in the keep.`}
+        {!hud.review && hud.stars >= crestTotal(hud) ? "Every crest is home." : `${hud.stars} of ${crestTotal(hud)} crests in the keep.`}
       </p>
       <div className="pause-actions mt-4 grid gap-2">
         <MenuAction action="resume" tone="primary" onClick={requestResume}>Resume</MenuAction>

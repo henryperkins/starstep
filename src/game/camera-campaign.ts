@@ -1,6 +1,8 @@
 import type { CameraMode } from "@/game/camera-control";
+import { m2Context } from "@/game/content/m2-context";
 import { Input, setTouchMove } from "@/game/input";
 import { m2Campaign } from "@/game/m2-routes";
+import type { CampaignContext } from "@/game/progression";
 import { applyRecordedCommand, captureTick, createRecorder } from "@/game/replay-recording";
 import { Sim } from "@/game/sim";
 
@@ -37,13 +39,15 @@ const directions = new Set(["KeyW", "KeyS", "KeyD", "KeyA", "ArrowLeft"]);
 // through Input's ordinary polling path. No simulation state is exposed.
 type Drive = (input: Input, x: number, y: number, keys: readonly string[], tick: number) => void;
 
-export function cameraCampaign(mode: CameraMode, observe?: (sim: Sim, tick: number) => void, drive?: Drive) {
+export function cameraCampaign(
+  mode: CameraMode, observe?: (sim: Sim, tick: number) => void, drive?: Drive, context: CampaignContext = m2Context,
+) {
   const memory = new Map<string, string>();
   const storage = () => ({
     getItem: (key: string) => memory.get(key) ?? null,
     setItem: (key: string, value: string) => { memory.set(key, value); },
   });
-  const sim = new Sim(storage, mode);
+  const sim = new Sim(storage, mode, context);
   const input = new Input();
   const recorder = createRecorder(sim, storage);
   const release = () => {

@@ -2,7 +2,124 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { assertCampaign, assertTurretView, createResourceCheck, m2Ids } from "./checks.mjs";
+import { assertCampaign, assertIdentity, assertTurretView, createResourceCheck, m2Ids, soakBinding } from "./checks.mjs";
+
+const sectionArgs = { profile: "ring", hero: "study", art: "graybox" };
+const bind = (args = sectionArgs) => soakBinding(args, undefined, {});
+
+test("M3 sections select legal fixtures, V2, navigation and two warm tours from the named bindings", () => {
+  const ring = bind();
+  const ember = bind({ ...sectionArgs, profile: "ember" });
+  assert.deepEqual(ring.order, ["meadow", "clouds"]);
+  assert.deepEqual(ember.order, ["meadow", "clouds", "ember"]);
+  assert.equal(ring.warmup, 4);
+  assert.equal(ember.warmup, 6);
+  assert.equal(ring.section.identity.includedIds.length, 11);
+  assert.equal(ember.section.identity.includedIds.length, 15);
+  assert.equal(ring.section.gates.ember, undefined);
+  assert.equal(ember.section.gates.ember.x, 8);
+  assert.equal(ember.section.bounds.ember.back, 8);
+  assert.equal(ring.section.skykeep, null);
+  assert.equal(ring.section.identity.campaign, "m3-16");
+  assert.notEqual(ring.section.inputs, ember.section.inputs);
+  assert.equal(ring.env.VITE_STARSTEP_REVIEW_STAGE, "ring");
+  assert.equal(ember.env.VITE_STARSTEP_REVIEW_ART, "graybox");
+  assert.equal(ember.hero.model, "craft");
+  assert.match(ring.hero.sha256, /^[0-9a-f]{64}$/);
+  assert.match(ring.scope, /course evidence/i);
+  const m2 = bind({ profile: "m2-study" });
+  assert.equal(m2.section, null);
+  assert.equal(m2.warmup, 6);
+  assert.deepEqual(m2.order, ["meadow", "clouds", "ember"]);
+});
+
+test("unknown, undeclared, incomplete and conflicting section profiles cannot fall back to M2", () => {
+  for (const changes of [
+    { profile: "unknown" }, { profile: "m2-study" }, { hero: undefined }, { hero: "craft" },
+    { art: undefined }, { art: "stage7" }, { art: "illustrated" }, { profile: "crown" },
+    { profile: "integrated" }, { profile: "integrated", art: "illustrated" },
+  ]) assert.throws(() => bind({ ...sectionArgs, ...changes }));
+  assert.throws(() => soakBinding(sectionArgs, undefined, { VITE_STARSTEP_REVIEW_STAGE: "ember" }));
+  assert.throws(() => soakBinding({ profile: "m2-study" }, undefined, { VITE_STARSTEP_REVIEW_ART: "graybox" }));
+});
+
+test("an M3 run checks the live course set, treatment, study GLB digest and ready state on every renderer", () => {
+  const { hero, section } = bind();
+  const record = { ...grounded(), review: section.identity, assets: {
+    skykeep: null, pipModel: "craft", pipSha256: hero.sha256, musicSha256: section.music.keep,
+  } };
+  assert.match(section.music.keep[0], /^[0-9a-f]{64}$/);
+  assert.notDeepEqual(section.music.keep, section.music.meadow);
+  assert.deepEqual(section.music.clouds, []);
+  assert.doesNotThrow(() => assertIdentity({ ...record, state: { ...record.state, mode: "title" },
+    assets: { ...record.assets, musicSha256: [] } }, hero, section));
+  const check = createResourceCheck(hero, section);
+  assert.doesNotThrow(() => check.compare(record, record, 0));
+  for (const mutate of [
+    (item) => { item.review = null; },
+    (item) => { item.review.campaign = "m2"; },
+    (item) => { item.review.stage = "ember"; },
+    (item) => { item.review.treatment = "illustrated"; },
+    (item) => { item.review.courses.push("ember"); },
+    (item) => { item.review.includedIds.pop(); },
+    (item) => { item.review.content = "changed"; },
+    (item) => { item.review.assetDigest = "unmatched"; },
+    (item) => { item.state.course = "ember"; },
+    (item) => { item.assets.pipModel = "procedural"; },
+    (item) => { item.assets.pipSha256 = "0".repeat(64); },
+    (item) => { item.assets.musicSha256 = []; },
+    (item) => { item.assets.musicSha256 = section.music.meadow; },
+    (item) => { item.assets.musicSha256 = [...section.music.meadow, ...section.music.keep]; },
+    (item) => { item.assets.skykeep = "illustrated"; },
+  ]) {
+    const bad = structuredClone(record);
+    mutate(bad);
+    assert.throws(() => check.compare(record, bad, 1));
+    assert.throws(() => check.compare(bad, bad, 1));
+  }
+  assert.throws(() => assertIdentity(record, { model: "craft" }, null));
+});
+
+test("a V1 record of the same size, out-of-section IDs, pending writes and stale settings fail the V2 tour", () => {
+  const { section } = bind();
+  const found = [...section.identity.includedIds].sort();
+  const valid = {
+    ...fixture(11), identity: section.identity, content: section.identity.content, inputs: section.inputs, ticks: section.ticks,
+    pending: {}, awards: found.map((id) => ({ id })), expected: { found },
+    result: { ...fixture(11).result, found, durableFound: found, health: 8, pendingConfirm: null },
+    portals: ["clouds"],
+    persisted: { v: 2, campaign: "m3-16", revision: 11, stars: found, completed: false, settings: section.settings,
+      legacyAccess: [], migration: { confirmedV1Ids: [], watchV1: true } },
+  };
+  assert.doesNotThrow(() => assertCampaign(valid, section));
+  // A matching but incomplete fixture and build must also fail.
+  const impostor = structuredClone({ fixture: valid, section });
+  impostor.section.identity.includedIds = m2Ids;
+  impostor.fixture.expected.found = impostor.fixture.result.found = impostor.fixture.result.durableFound = m2Ids;
+  impostor.fixture.persisted.stars = m2Ids;
+  impostor.fixture.awards = m2Ids.map((id) => ({ id }));
+  assert.throws(() => assertCampaign(impostor.fixture, impostor.section));
+  for (const mutate of [
+    (f) => { f.portals = []; },
+    (f) => { f.result.pendingConfirm = { token: 1 }; },
+    (f) => { f.result.health = 6; },
+    (f) => { f.persisted.migration.watchV1 = false; },
+    (f) => { f.persisted = fixture(11).persisted; },
+    (f) => { f.persisted.stars = [...found.slice(1), "ember-secret"]; },
+    (f) => { f.persisted.stars = [...found, found[0]]; },
+    (f) => { f.result.durableFound = []; },
+    (f) => { f.awards.pop(); },
+    (f) => { f.pending = { earned: ["clouds-far"] }; },
+    (f) => { f.persisted.settings.muted = true; },
+    (f) => { f.persisted.completed = true; },
+    (f) => { f.persisted.legacyAccess = ["clouds"]; },
+    (f) => { f.inputs = "drift"; },
+  ]) {
+    const bad = structuredClone(valid);
+    mutate(bad);
+    assert.throws(() => assertCampaign(bad, section));
+  }
+});
 
 function fixture(count) {
   const found = m2Ids.slice(0, count);
@@ -177,4 +294,82 @@ test("the page probe waits for submitted illustrations, keeps loading peaks and 
   const rejected = assert.rejects(window.__desktopSoak.settledResources("keep"), /fallback/);
   await render(1);
   await rejected;
+});
+
+test("M3 waits for the bound music to decode and start, ignoring silent titles and unrelated foley", async () => {
+  const { section, hero } = bind();
+  const scene = grounded();
+  const frames = [];
+  const canvas = { isConnected: true, dataset: { review: JSON.stringify(section.identity),
+    pipModel: hero.model, pipDigest: hero.sha256 }, getContext: () => null };
+  class Context {
+    state = "running";
+    addEventListener() {}
+    async decodeAudioData(bytes) {
+      if (!bytes.byteLength) throw Error("bad file");
+      return {};
+    }
+  }
+  class Source extends EventTarget {
+    loop = true;
+    start() {}
+  }
+  const window = {
+    AudioContext: Context, __soakSection: { ...section, hero },
+    addEventListener() {}, __controlsTest: { snapshot: () => scene.state },
+    __starstepRender: () => scene.metrics,
+    __starstepQA: { startTrace() {}, stopTrace: () => ({ content: section.identity.content,
+      resources: [{ ...scene.state, camera: scene.camera, counts: scene.metrics }] }) },
+  };
+  let now = 0;
+  runInNewContext(readFileSync(new URL("probe.js", import.meta.url), "utf8"), {
+    window, crypto: globalThis.crypto, OscillatorNode: class { start() {} }, AudioBufferSourceNode: Source,
+    document: { addEventListener() {}, querySelectorAll: () => [], querySelector: () => canvas },
+    location: { hostname: "127.0.0.1", port: "8092" }, innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
+    requestAnimationFrame: (callback) => frames.push(callback), performance: { now: () => now, getEntriesByType: () => [] },
+  });
+  const render = async (ms) => {
+    now += ms;
+    scene.state.tick = now / 1000;
+    for (const fn of frames.splice(0)) fn(now);
+    await new Promise((resolve) => setImmediate(resolve));
+  };
+  const d = window.__desktopSoak;
+  scene.state.mode = "title";
+  const title = d.readyTitle();
+  await render(17);
+  assert.deepEqual([...(await title).assets.musicSha256], []);
+  scene.state.mode = "play";
+  const ctx = new window.AudioContext();
+  const track = async (name) => {
+    const data = readFileSync(new URL("../../src/game/music/" + name + ".mp3", import.meta.url));
+    const source = new Source();
+    source.context = ctx;
+    source.buffer = await ctx.decodeAudioData(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+    return source;
+  };
+  const missing = async () => {
+    const outcome = d.settledResources("keep").then(() => "accepted", (error) => error.message);
+    // Let the stationary camera settle first. A single late frame would time
+    // out even if the probe had wrongly accepted the soundtrack.
+    for (let i = 0; i < 7; i++) await render(200);
+    await render(16000);
+    assert.match(await outcome, /failed to settle/);
+  };
+  await assert.rejects(ctx.decodeAudioData(new ArrayBuffer(0)), /bad file/);
+  await missing();
+  (await track("foley")).start();
+  const keep = await track("skykeep");
+  await missing(); // decoded but never started
+  const wrong = await track("meadow");
+  wrong.start();
+  await missing();
+  wrong.dispatchEvent(new Event("ended"));
+  keep.start();
+  const ready = d.settledResources("keep");
+  for (let i = 0; i < 40; i++) await render(200);
+  await render(16000); // resolve a missing success as a bounded failure
+  assert.deepEqual([...(await ready).assets.musicSha256], section.music.keep);
+  keep.dispatchEvent(new Event("ended"));
+  await missing();
 });

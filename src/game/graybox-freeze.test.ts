@@ -4,9 +4,12 @@ import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { checkReplay } from "@/game/diagnostics";
-import { freezeManifest } from "@/game/graybox-freeze";
+import { m2Context } from "@/game/content/m2-context";
+import { freezeManifest, signedM2 } from "@/game/graybox-freeze";
 import { LEVELS } from "@/game/levels";
+import * as m2Routes from "@/game/m2-routes";
 import { m2Courtyard, m2TimberTrail } from "@/game/m2-routes";
+import { replayDigest } from "@/game/replay-recording";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { CONTACT_TUNE, HAZARD_TUNE, MOVEMENT_RULES, TUNE } from "@/game/sim";
 
@@ -23,8 +26,33 @@ Object.assign(globalThis, {
 // A failure here means graybox geometry, camera or a legal route changed. Do not
 // edit the JSON to pass: reopen the affected row in m2-graybox-freeze.md, rerun its
 // fixtures and human rows, then regenerate with `npm run freeze:graybox -- --write`.
+// Byte comparison after line-ending normalization: key order and formatting are signed too.
 test("the committed freeze matches the live graybox", () => {
-  assert.deepEqual(freezeManifest(), JSON.parse(readFileSync(FREEZE, "utf8")));
+  const committed = readFileSync(FREEZE, "utf8").replace(/\r\n/g, "\n");
+  assert.equal(JSON.stringify(freezeManifest(signedM2), null, 2) + "\n", committed);
+});
+
+test("signedM2 binds the M2 context to the 14 signed routes in their established order", () => {
+  assert.equal(signedM2.context, m2Context);
+  assert.deepEqual(signedM2.routes.map(([name]) => name), [
+    "alphaRoute", "roofRoute", "meadowRoute", "ringRoute", "emberRoute", ...Object.keys(m2Routes),
+  ]);
+  const signed = JSON.parse(readFileSync(FREEZE, "utf8")).legalReplays;
+  const live = signedM2.routes.map(([name, route]) => ({
+    name, ticks: route.tickInputs.length, digest: replayDigest(route.tickInputs), manifestVersion: route.manifestVersion,
+    seed: route.seed ?? null, startSave: route.startSave, expected: route.expected,
+  }));
+  assert.deepEqual(live, signed);
+});
+
+test("a mutated copy of an M2 support fails the freeze while the signed binding stays intact", () => {
+  const committed = JSON.parse(readFileSync(FREEZE, "utf8"));
+  const levels = structuredClone(LEVELS);
+  levels.keep.solids[3].max[1] += 0.25;
+  const copy = { ...signedM2, context: { ...m2Context, levels } };
+  assert.notDeepEqual(freezeManifest(copy), committed);
+  assert.deepEqual(freezeManifest(signedM2), committed);
+  assert.equal(LEVELS.keep.solids[3].max[1], 1);
 });
 
 test("rest pitch is the Sim's spawn pitch", (t) => {
@@ -36,9 +64,11 @@ test("rest pitch is the Sim's spawn pitch", (t) => {
 });
 
 test("the freeze covers every course, crest and legal route", () => {
-  const freeze = freezeManifest();
+  const freeze = freezeManifest(signedM2);
   assert.deepEqual(freeze.courses.map(({ id }) => id), ["keep", "meadow", "clouds", "ember"]);
   assert.equal(freeze.courses.flatMap(({ stars }) => stars).length, 11);
+  assert.equal(freeze.crestManifest.length, 11);
+  assert.equal(freeze.legalReplays.length, 14);
   assert.ok(freeze.courses.every(({ solids }) => solids.every((solid, index) => solid.index === index)));
   const names = freeze.legalReplays.map(({ name }) => name);
   for (const name of ["alphaRoute", "emberRoute", "m2Campaign", "m2LegacyCampaign"]) assert.ok(names.includes(name), name);
@@ -46,11 +76,11 @@ test("the freeze covers every course, crest and legal route", () => {
 });
 
 function assertMutation<T, K extends keyof T>(subject: T, key: K, value: T[K], protectedField = true) {
-  const baseline = freezeManifest();
+  const baseline = freezeManifest(signedM2);
   const original = subject[key];
   try {
     subject[key] = value;
-    assert.equal(isDeepStrictEqual(freezeManifest(), baseline), !protectedField, String(key));
+    assert.equal(isDeepStrictEqual(freezeManifest(signedM2), baseline), !protectedField, String(key));
   } finally {
     subject[key] = original;
   }
@@ -94,13 +124,13 @@ test("the freeze detects movement tuning changes", () => {
 });
 
 test("the freeze detects a speed threshold that prevents Timber Trail qualification", () => {
-  const baseline = freezeManifest();
+  const baseline = freezeManifest(signedM2);
   const original = MOVEMENT_RULES.longJumpMinSpeed;
   assert.equal(checkReplay(m2TimberTrail).ok, true);
   try {
     MOVEMENT_RULES.longJumpMinSpeed = 100;
     assert.equal(checkReplay(m2TimberTrail).snapshot?.found.includes("meadow-mastery"), false);
-    assert.equal(isDeepStrictEqual(freezeManifest(), baseline), false, "long jump eligibility");
+    assert.equal(isDeepStrictEqual(freezeManifest(signedM2), baseline), false, "long jump eligibility");
   } finally {
     MOVEMENT_RULES.longJumpMinSpeed = original;
   }

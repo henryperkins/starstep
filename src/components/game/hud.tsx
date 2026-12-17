@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Coins, Flag, Pause, Star } from "lucide-react";
 import { requestConfirm, requestPause, requestRetryBoot, requestRetrySave } from "@/game/bridge";
-import { contextCue, crestTally, graphicsReloadRisk, redTracker } from "@/game/hud-model";
+import { contextCue, crestTally, crestTotal, graphicsReloadRisk, redTracker } from "@/game/hud-model";
 import { CHECKPOINT_REACHED, directionName } from "@/game/lessons";
 import { HEALTH_MAX } from "@/game/sim";
 import { useGraphics } from "@/game/graphics-store";
@@ -31,7 +31,7 @@ function MeadowGuide({ angle }: { angle: number }) {
 }
 
 export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void }) {
-  const crest = crestTally(hud.found, hud.durableFound);
+  const crest = crestTally(hud.found, hud.durableFound, crestTotal(hud));
   const reds = redTracker(hud);
   const playing = hud.mode === "play" && !hud.pendingConfirm;
   return (

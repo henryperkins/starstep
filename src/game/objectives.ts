@@ -16,6 +16,16 @@ export const MEADOW_HINTS = {
 type MeadowId = keyof typeof MEADOW_HINTS;
 
 export const ALTAR_READY = "Jump at the altar by the entrance.";
+export function altarHint(course?: string) {
+  if (course === "clouds") return "Jump at the red altar on the wide island by checkpoint 2.";
+  if (course === "ember") return "Jump at the red altar left of checkpoint 2.";
+  return ALTAR_READY;
+}
+export function masteryRetry(crest: string) {
+  if (crest === "clouds-mastery") return "Try again from the wide runway. Long jump from both stripes in a row.";
+  if (crest === "ember-mastery") return "Return to the stripe. Long jump, then kick off the left wall and the right.";
+  return null;
+}
 export const TIMBER_QUALIFIED = "Qualified this run. Return to the marked deck for the crest.";
 export const HEDGE_HINT = "Look for wildflowers off the main path.";
 

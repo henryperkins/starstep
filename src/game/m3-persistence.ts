@@ -1,0 +1,113 @@
+import type { MixStore } from "@/game/audio";
+import type { PresetStore } from "@/game/graphics-store";
+import type { CampaignContext } from "@/game/progression";
+import { createSaveSession, type SessionEvent } from "@/game/save-events";
+import {
+  createUpgradeWatch, DEFAULT_SETTINGS_V2, loadCampaignSave,
+  type CampaignStorage, type LegacySignal, type M3Definition, type SaveChanges, type SaveResult, type SaveV2, type SettingsV2, type UpgradeHost,
+} from "@/game/save-v2";
+
+/** What an M3 `Sim` persists through instead of V1: the loaded snapshot and the session's save queue. */
+export type CampaignPersistence = {
+  readonly kind: "save-v2";
+  /** The loaded record: stored V2, V1's in-memory projection, or null on a fresh origin. */
+  readonly initial: SaveV2 | null;
+  /** Set when the load found data that blocks writes until recovered. */
+  readonly blocked: string | null;
+  save(changes: SaveChanges): void;
+  retry(): void;
+};
+export type SaveView = { durable: SaveV2 | null; pending: SaveChanges; warnings: readonly string[] };
+type Applies = { applySave(view: SaveView): void };
+
+const BLOCKING: readonly SaveResult["status"][] = ["corrupt", "unsupported", "unavailable"];
+
+/**
+ * Open an M3 campaign. The upgrade watch subscribes before anything reads storage;
+ * then the record loads, a save session starts from it, and the watch reconciles
+ * V1 once through that session (reopen). Settings and progress for the session go
+ * only through this object.
+ */
+export async function openCampaign(storage: CampaignStorage, campaign: M3Definition, host: UpgradeHost, generation = 1) {
+  let session: ReturnType<typeof createSaveSession> | null = null;
+  const early: LegacySignal[] = [];
+  let ready!: (value: ReturnType<typeof createSaveSession>) => void;
+  const started = new Promise<ReturnType<typeof createSaveSession>>((resolve) => { ready = resolve; });
+  const watch = createUpgradeWatch(storage, campaign, {
+    listen: (handler) => host.listen((signal) => {
+      if (session) session.observe(signal);
+      else early.push(signal);
+      handler(signal);
+    }),
+    announce: host.announce ? () => host.announce?.() : undefined,
+  }, () => undefined, async () => (await started).reconcile());
+
+  const loaded = await loadCampaignSave(storage, campaign);
+  session = createSaveSession({ storage, campaign, initial: loaded, generation });
+  for (const signal of early.splice(0)) session.observe(signal);
+  ready(session);
+  void watch.start();
+  const live = session;
+  const settings = (): SettingsV2 => live.view().durable?.settings ?? loaded.durable?.settings ?? { ...DEFAULT_SETTINGS_V2 };
+
+  const port: CampaignPersistence = {
+    kind: "save-v2",
+    initial: loaded.durable,
+    blocked: BLOCKING.includes(loaded.status) ? loaded.warnings[0] ?? null : null,
+    save: (changes) => { live.save(changes); },
+    retry: () => { live.retry(); },
+  };
+  const mix: MixStore = {
+    load: () => ({ mix: { music: settings().music, effects: settings().effects }, warning: null }),
+    save: ({ music, effects }) => { live.save({ settings: { music, effects } }); return null; },
+  };
+  const preset: PresetStore = {
+    read: () => ({ preset: settings().preset, issue: null }),
+    save: (next) => { live.save({ settings: { preset: next } }); return { preset: next, issue: null }; },
+  };
+  return {
+    port, mix, preset, session: live, watch,
+    /** Apply queued outcomes at an event boundary. Returns the outcome events applied. */
+    drain(sim: Applies): SessionEvent[] {
+      const events = live.drain();
+      if (events.length) sim.applySave(live.view());
+      return events;
+    },
+    dispose() {
+      watch.dispose();
+      live.dispose();
+    },
+  };
+}
+
+export type OpenCampaign = Awaited<ReturnType<typeof openCampaign>>;
+/** What an M3 entry hands `Game`: the selected context and its already-open campaign. */
+export type CampaignBoot = {
+  context: CampaignContext; campaign: OpenCampaign;
+  summary: ReturnType<typeof import("@/game/content/review-context").reviewSummary>;
+};
+
+/** Storage, focus and page-restore signals from this page; asks older pages to reload over BroadcastChannel when available. */
+export function browserUpgradeHost(): UpgradeHost {
+  return {
+    listen(handler) {
+      const onStorage = (event: StorageEvent) => handler({ kind: "storage", key: event.key, newValue: event.newValue });
+      const onFocus = () => handler({ kind: "focus" });
+      const onShow = () => handler({ kind: "pageshow" });
+      window.addEventListener("storage", onStorage);
+      window.addEventListener("focus", onFocus);
+      window.addEventListener("pageshow", onShow);
+      return () => {
+        window.removeEventListener("storage", onStorage);
+        window.removeEventListener("focus", onFocus);
+        window.removeEventListener("pageshow", onShow);
+      };
+    },
+    announce() {
+      if (typeof BroadcastChannel === "undefined") return;
+      const channel = new BroadcastChannel("starstep");
+      channel.postMessage({ type: "save-v2-active" });
+      channel.close();
+    },
+  };
+}

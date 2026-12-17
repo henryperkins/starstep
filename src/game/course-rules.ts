@@ -1,4 +1,5 @@
-import { RESTORE_FACADE } from "@/game/catalog";
+import { RESTORE_FACADE, type FacadeLayout } from "@/game/catalog";
+import type { CrestId } from "@/game/progression";
 import type { Aabb, Action } from "@/game/sim";
 
 type Point = { x: number; y: number; z: number };
@@ -77,6 +78,50 @@ export function landLongJumpAttempt(state: LongJumpState, preLandAction: Action,
   return { state: cancelLongJumpAttempt(state, "override"), justQualified: false };
 }
 
+// D13 attempt rules. Campaign contexts bind them per course; the evaluator is D13's.
+export type AttemptStep =
+  | { kind: "launch"; support: number; action: Action }
+  | { kind: "kick"; support: number }
+  | { kind: "land"; support: number; preLandAction?: Action };
+export type AttemptEvent = AttemptStep | { kind: "override" | "damage" | "respawn" | "reset" };
+export type AttemptRule = { crestId: CrestId; steps: readonly AttemptStep[]; retainAfterRecovery: boolean };
+export type AttemptState = { next: number; qualified: boolean };
+
+const ATTEMPT_START: AttemptState = { next: 0, qualified: false };
+
+function matchesStep(step: AttemptStep | undefined, event: AttemptStep) {
+  if (!step || step.kind !== event.kind || step.support !== event.support) return false;
+  if (step.kind === "launch") return event.kind === "launch" && step.action === event.action;
+  if (step.kind === "land") return event.kind === "land" && (step.preLandAction === undefined || step.preLandAction === event.preLandAction);
+  return true;
+}
+
+/**
+ * Advance one mastery attempt by an actual simulation event. Matching steps advance
+ * in order and a fresh valid first step restarts; any other contact, an override,
+ * damage, respawn or reset ends an incomplete attempt. A repeated kick on the same
+ * wall is rejected outright. A completed qualification ends only on reset, or on
+ * damage or respawn unless the rule retains it. The crest itself is awarded
+ * separately, on actual eligible contact.
+ */
+export function advanceAttempt(rule: AttemptRule, state: AttemptState, event: AttemptEvent): { state: AttemptState; justQualified: boolean } {
+  if (state.qualified) {
+    const recovery = event.kind === "damage" || event.kind === "respawn";
+    const keep = event.kind !== "reset" && (!recovery || rule.retainAfterRecovery);
+    return { state: keep ? state : ATTEMPT_START, justQualified: false };
+  }
+  if (event.kind !== "launch" && event.kind !== "kick" && event.kind !== "land") return { state: ATTEMPT_START, justQualified: false };
+  const previous = rule.steps[state.next - 1];
+  const repeatedWall = event.kind === "kick" && previous?.kind === "kick" && previous.support === event.support;
+  let next = 0;
+  if (!repeatedWall) {
+    if (matchesStep(rule.steps[state.next], event)) next = state.next + 1;
+    else if (matchesStep(rule.steps[0], event)) next = 1;
+  }
+  const qualified = next === rule.steps.length;
+  return { state: { next, qualified }, justQualified: qualified };
+}
+
 export type WallPracticeState = { lastWall: number; distinctCount: number };
 export function recordWallKick(state: WallPracticeState, wallSupport: number, allowedWalls: readonly [number, number]) {
   if (!allowedWalls.includes(wallSupport) || wallSupport === state.lastWall) return { state, alternatingSuccess: false };
@@ -107,9 +152,10 @@ type SealState = "inactive" | "pending" | "lit";
 export type SealProjection = Point & { id: string; state: SealState };
 export function projectRestoreSeals(
   manifest: readonly string[], found: ReadonlySet<string>, durableFound: ReadonlySet<string>,
+  facade: FacadeLayout = RESTORE_FACADE,
 ): { beacon: SealState; seals: SealProjection[] } {
   const firstRow = Math.ceil(manifest.length / 2);
-  const { rowY, facadeZ, spacingX } = RESTORE_FACADE;
+  const { rowY, facadeZ, spacingX } = facade;
   const seals = manifest.map((id, i): SealProjection => {
     const row = i < firstRow ? 0 : 1;
     const column = row === 0 ? i : i - firstRow;

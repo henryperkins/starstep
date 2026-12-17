@@ -1,15 +1,14 @@
 import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } from "@/game/audio";
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { FOLLOW, RunCamera, type CameraMode, type CameraRules } from "@/game/camera-control";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { m2Context } from "@/game/content/m2-context";
 import { surfaceContact, type Contact, type RuntimeSolid } from "@/game/contact";
 import {
-  beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
+  advanceAttempt, beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
   hasRunProgress, landLongJumpAttempt, recordWallKick, resolveTickInteraction, spawnIsClear,
-  type ConfirmKind, type LongJumpState, type PendingConfirm,
+  type AttemptEvent, type AttemptRule, type AttemptState, type ConfirmKind, type LongJumpState, type PendingConfirm,
 } from "@/game/course-rules";
 import {
-  LEVELS,
   STAR_MAX,
   type CheckpointDef,
   type CourseId,
@@ -22,10 +21,15 @@ import type { Actions, TickSource, InputDevice } from "@/game/input";
 import {
   CHECKPOINT_REACHED, courtyardGoal, lessonText, lookoutLesson, meadowBearing, routeTip, timberLesson, type LessonId,
 } from "@/game/lessons";
-import { ALTAR_READY, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
+import { altarHint, masteryRetry, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
+import type { CampaignPersistence, SaveView } from "@/game/m3-persistence";
+import {
+  gateRequirement, gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext, type Destination, type GateState, type LegacyGate,
+} from "@/game/progression";
 import { useHud, type Announcement } from "@/game/store";
 
-import { SaveRepository } from "@/game/save";
+import { SaveRepository, type StorageAccess } from "@/game/save";
+import { DEFAULT_SETTINGS_V2, saveFailure } from "@/game/save-v2";
 import { effectiveReducedMotion, normalizePrefs, PrefsRepository, type PrefsPatch, type PrefsV1 } from "@/game/prefs";
 export { SAVE_KEY } from "@/game/save";
 
@@ -172,9 +176,13 @@ function overlap(b: Aabb, a: Aabb) {
 }
 
 export class Sim {
+  /** The campaign and levels this simulation plays, fixed for its lifetime. */
+  readonly context: CampaignContext;
   mode: "title" | "play" | "pause" | "crest" = "title";
   time = 0;
-  level: Level = LEVELS.keep;
+  // Field initializers run before the constructor body, so these two cannot read
+  // the context here. The constructor assigns them from its Keep.
+  level: Level;
   solids: RuntimeSolid[] = [];
   colliders: Aabb[] = [];
   coins: LiveCoin[] = [];
@@ -185,7 +193,7 @@ export class Sim {
   reds = 0;
   redNeed = 8;
   redAnnounced = false;
-  checkpoint: CheckpointDef = { ...LEVELS.keep.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
+  checkpoint: CheckpointDef;
   private checkpointTrail: CheckpointDef[] = [];
   camYaw = 0;
   /** World-space basis latched at the beginning of a movement gesture. */
@@ -216,8 +224,15 @@ export class Sim {
   fx: Fx[] = [];
   effectEpoch = 0;
   private muted = false;
-  private saves: SaveRepository;
-  private preferences: PrefsRepository;
+  /** V1 repositories: the signed M2 path only. */
+  private saves: SaveRepository | null = null;
+  private preferences: PrefsRepository | null = null;
+  /** Save V2: every M3 context persists through its session and never touches V1. */
+  private v2: CampaignPersistence | null = null;
+  private legacy: ReadonlySet<LegacyGate> = NO_LEGACY_ACCESS;
+  readonly manifest: readonly string[];
+  private submitted = new Set<string>();
+  private submittedMuted = false;
   prefs: PrefsV1;
   prefsWarning: string | null;
   pendingConfirm: PendingConfirm | null = null;
@@ -226,10 +241,40 @@ export class Sim {
   private practiceCueT = 0;
   private longJump: LongJumpState | null = null;
   private wallPractice = { lastWall: -1, distinctCount: 0 };
+  /** The course's bound attempt rules (M3) and each one's progress, keyed by its mastery crest. */
+  private attemptRules: readonly AttemptRule[] = [];
+  private attempts = new Map<string, AttemptState>();
   coyoteSupport = -1;
   checkpointRank = 0;
   get masteryQualified() {
-    return this.level.id === "meadow" && this.longJump?.status === "qualified";
+    return (this.level.id === "meadow" && this.longJump?.status === "qualified") ||
+      this.attemptRules.some(({ crestId }) => this.attempts.get(crestId)?.qualified);
+  }
+  /** Progress of the bound attempt rule for `crestId` in this course, or null where none is bound. */
+  attemptState(crestId: string): AttemptState | null {
+    const state = this.attempts.get(crestId);
+    return state ? { ...state } : null;
+  }
+  /** A mastery crest's eligibility: its bound rule where one exists, else M2's long-jump helper. */
+  qualifiedFor(crestId: string) {
+    return this.attempts.get(crestId)?.qualified ??
+      (crestId === "meadow-mastery" && this.level.id === "meadow" && this.longJump?.status === "qualified");
+  }
+  /**
+   * Feed one actual simulation event to the course's bound rules. Only the
+   * simulation calls this, so nothing the renderer sees can advance an attempt.
+   */
+  private attempt(event: AttemptEvent) {
+    for (const rule of this.attemptRules) {
+      const { state, justQualified } = advanceAttempt(rule, this.attempts.get(rule.crestId)!, event);
+      this.attempts.set(rule.crestId, state);
+      const name = justQualified && !this.found.has(rule.crestId) ? this.stars.find(({ id }) => id === rule.crestId)?.name : undefined;
+      if (name) {
+        const message = `${name} qualified. Walk to the crest.`;
+        this.showPractice(message);
+        this.announce(message);
+      }
+    }
   }
   get redsCrestPending() {
     return this.stars.some((crest) => crest.reds > 0 && !this.found.has(crest.id));
@@ -276,10 +321,32 @@ export class Sim {
     coins: 0,
   };
 
-  constructor(storage?: ConstructorParameters<typeof SaveRepository>[1], camera: CameraRules = "smart") {
+  constructor(
+    storage?: StorageAccess | CampaignPersistence, camera: CameraRules = "smart", context: CampaignContext = m2Context,
+  ) {
+    this.context = context;
+    this.manifest = context.campaign.objectives.map(({ id }) => id);
+    this.level = levelFor(context, "keep");
+    this.checkpoint = { ...this.level.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
     this.legacyCamera = camera === "legacy";
     this.selectedCamera = camera === "smart" ? "smart" : "free";
-    this.saves = new SaveRepository(M2_CREST_MANIFEST, storage);
+    if (typeof storage === "object") {
+      this.v2 = storage;
+      const settings = storage.initial?.settings ?? DEFAULT_SETTINGS_V2;
+      this.found = new Set(storage.initial?.stars ?? []);
+      this.durableFound = new Set(this.found);
+      this.legacy = new Set(storage.initial?.legacyAccess ?? []);
+      this.muted = this.submittedMuted = settings.muted;
+      this.saveWarning = storage.blocked;
+      setMuted(this.muted);
+      this.prefs = { v: 1, volume: settings.volume, reducedMotion: settings.reducedMotion, sensitivity: settings.sensitivity };
+      this.prefsWarning = null;
+      setVolume(this.prefs.volume);
+      this.load("keep", false);
+      return;
+    }
+    if (context.campaign.id !== "m2") throw new Error(`The ${context.campaign.id} campaign persists only through Save V2`);
+    this.saves = new SaveRepository(this.manifest, storage);
     const loaded = this.saves.load();
     this.found = new Set(loaded.save.stars);
     if (loaded.warning === null) this.durableFound = new Set(loaded.save.stars);
@@ -318,7 +385,11 @@ export class Sim {
   }
 
   private persist(announceResult = true) {
-    const result = this.saves.save({ v: 1, stars: [...this.found], muted: this.muted });
+    if (this.v2) {
+      this.submitV2();
+      return;
+    }
+    const result = this.saves!.save({ v: 1, stars: [...this.found], muted: this.muted });
     if (result.ok) {
       const savedPendingProgress = result.save.stars.some((id) => this.found.has(id) && !this.durableFound.has(id));
       this.saveWarning = null;
@@ -334,12 +405,56 @@ export class Sim {
   }
 
   retrySave() {
+    if (this.v2) {
+      this.submitV2();
+      this.v2.retry();
+      return;
+    }
     this.persist();
   }
 
+  /** Queue only what changed: new crests and an explicit mute change. Outcomes arrive through `applySave`. */
+  private submitV2() {
+    const earned = [...this.found].filter((id) => !this.durableFound.has(id) && !this.submitted.has(id));
+    const muted = this.muted !== this.submittedMuted;
+    if (!earned.length && !muted) return;
+    for (const id of earned) this.submitted.add(id);
+    this.submittedMuted = this.muted;
+    this.v2!.save({ ...(earned.length ? { earned } : {}), ...(muted ? { settings: { muted: this.muted } } : {}) });
+  }
+
+  /** Apply drained Save V2 outcomes at an event boundary, never mid-tick. */
+  applySave(view: SaveView) {
+    if (!this.v2) return;
+    const before = this.durableFound;
+    const durable = view.durable?.stars ?? [];
+    this.durableFound = new Set(durable);
+    for (const id of durable) this.found.add(id);
+    for (const crest of this.stars) if (this.found.has(crest.id)) crest.got = true;
+    this.legacy = new Set(view.durable?.legacyAccess ?? []);
+    const saved = durable.some((id) => !before.has(id) && this.submitted.has(id));
+    for (const id of durable) this.submitted.delete(id);
+    const failure = saveFailure(view.warnings);
+    if (failure && failure !== this.saveWarning) this.announce(failure);
+    else if (!failure && saved) this.announce("Progress saved.");
+    this.saveWarning = failure;
+    this.pushHud(true);
+  }
+
   updatePrefs(patch: PrefsPatch): boolean {
+    if (this.v2) {
+      const next = normalizePrefs({ ...this.prefs, ...patch }) ?? this.prefs;
+      const changed = (["volume", "sensitivity", "reducedMotion"] as const).filter((field) => next[field] !== this.prefs[field]);
+      this.prefs = next;
+      this.prefsWarning = null;
+      if (changed.length) this.v2.save({ settings: Object.fromEntries(changed.map((field) => [field, next[field]])) });
+      setVolume(this.prefs.volume);
+      if (this.reducedMotion) this.shake = 0;
+      this.pushHud(true);
+      return true;
+    }
     const next = { ...this.prefs, ...patch };
-    const result = this.preferences.save(next);
+    const result = this.preferences!.save(next);
     this.prefsWarning = result.ok ? null : result.warning;
     this.prefs = result.ok ? result.prefs : normalizePrefs(next) ?? this.prefs;
     setVolume(this.prefs.volume);
@@ -354,7 +469,7 @@ export class Sim {
       reds: this.reds,
       redsCrestPending: this.redsCrestPending,
       masteryQualified: this.masteryQualified,
-      masteryCrestPending: this.level.id === "meadow" && !this.found.has("meadow-mastery"),
+      masteryCrestPending: this.stars.some((s) => s.requiresMastery && !s.got && this.qualifiedFor(s.id)),
     });
     const hasUnsavedProgress = kind !== "restart" && this.saveWarning !== null;
     if (!runProgress && !hasUnsavedProgress) return false;
@@ -373,7 +488,7 @@ export class Sim {
     if (!pending || pending.token !== token) return false;
     if (choice === "retry-save") {
       if (!pending.hasUnsavedProgress) return false;
-      this.persist();
+      this.retrySave();
       if (this.saveWarning) return false;
       this.pendingConfirm = pending.hasRunProgress ? {
         kind: this.mode === "crest" ? "crest-return" : "return-hub",
@@ -420,7 +535,7 @@ export class Sim {
       this.suggestMeadow();
     } else if (this.level.id === "keep") {
       this.tipLesson = null;
-      this.tipText = courtyardGoal(this.found, this.level.doors) ?? "Meadow Rise · Find the leaf gate left of the fountain.";
+      this.tipText = this.courtyardGoal() ?? "Meadow Rise · Find the leaf gate left of the fountain.";
       this.tipT = 5;
     }
   }
@@ -492,6 +607,8 @@ export class Sim {
       coyoteSupport: this.coyoteSupport,
       longJump: this.longJump,
       wallPractice: this.wallPractice,
+      // M2 binds no rules, so its hashed state keeps its exact shape.
+      ...(this.attemptRules.length ? { attempts: [...this.attempts] } : {}),
       crestName: this.crestName,
       checkpointTrail: this.checkpointTrail.map(({ id }) => id),
       redNeed: this.redNeed,
@@ -505,14 +622,23 @@ export class Sim {
     };
   }
 
+  /** The bound campaign's gate for `destination`, over this session's crests (pending included). */
+  gateFor(destination: Destination): GateState {
+    // Only a validated Save V2 record carries legacy grants; M2 has none.
+    return gateState(this.context.campaign, destination, this.found, this.legacy);
+  }
+
   load(id: CourseId, announce = true) {
-    const level = LEVELS[id];
+    const level = levelFor(this.context, id);
     this.level = level;
     this.pendingConfirm = null;
     this.near = null;
     const practice = level.longJump;
     this.longJump = practice ? createLongJumpState(practice.fromSupport, practice.toSupport, practice.retainAfterRecovery) : null;
     this.wallPractice = { lastWall: -1, distinctCount: 0 };
+    // Restart and exit both reload the course, which resets every attempt.
+    this.attemptRules = this.context.attempts[id] ?? [];
+    this.attempts = new Map(this.attemptRules.map(({ crestId }) => [crestId, { next: 0, qualified: false }]));
     this.practiceCue = null;
     this.practiceCueT = 0;
     this.solids = level.solids.map((s) => ({ ...s, ox: 0, oy: 0, oz: 0, px: 0, py: 0, pz: 0 }));
@@ -556,8 +682,8 @@ export class Sim {
   }
 
   private showArrival() {
-    const { level, found } = this;
-    const goal = level.id === "keep" ? courtyardGoal(found, level.doors) : null;
+    const { level } = this;
+    const goal = level.id === "keep" ? this.courtyardGoal() : null;
     this.tipLesson = goal === null ? level.arrivalLesson ?? null : null;
     this.tipText = goal ?? level.tip;
     // A return or Continue must not queue the original turn toward Meadow again.
@@ -572,6 +698,19 @@ export class Sim {
     this.tipText = "";
     this.meadowHint = "objective";
     this.tipT = 6;
+  }
+
+  private courtyardGoal() {
+    if (!this.v2) return courtyardGoal(this.found, this.level.doors);
+    if (!this.found.has("meadow-summit")) return null;
+    for (const door of this.level.doors) {
+      const route = this.context.campaign.objectives.find((o) => o.course === door.course && o.kind === "route");
+      if (!route || this.found.has(route.id)) continue;
+      const gate = this.gateFor(door.course);
+      if (!gate.open) return `${door.label} needs ${gateRequirement(this.context.campaign, gate)}.`;
+      return `Take the ${door.x === 0 ? "middle" : "right"} gate to ${door.label}.`;
+    }
+    return "";
   }
 
   private placeAt(sp: { x: number; y: number; z: number; yaw: number }) {
@@ -863,6 +1002,7 @@ export class Sim {
 
     if (a.crouchPressed && !p.grounded && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
       if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+      this.attempt({ kind: "override" });
       p.action = "pound";
       p.actionT = 0;
       p.vel.x *= MOVEMENT_RULES.poundSpeedRetention;
@@ -875,6 +1015,7 @@ export class Sim {
       const hs = Math.hypot(p.vel.x, p.vel.z);
       if (hs > MOVEMENT_RULES.diveMinSpeed) {
         if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+        this.attempt({ kind: "override" });
         const ix = p.vel.x / hs;
         const iz = p.vel.z / hs;
         p.vel.x = ix * TUNE.diveSpeed;
@@ -943,6 +1084,7 @@ export class Sim {
     if (!prevG && p.grounded) {
       this.emit(surfaceContact("impact", this.level.id, p.support, this.solids[p.support],
         p.pos.x, p.pos.z, p.yaw, { x: vx, y: incomingY, z: vz }, dt));
+      this.attempt({ kind: "land", support: p.support, preLandAction: p.action });
       if (this.longJump) {
         const landing = landLongJumpAttempt(this.longJump, p.action, p.support);
         this.longJump = landing.state;
@@ -1006,9 +1148,10 @@ export class Sim {
     this.touchCoins();
     const crestEarnedThisTick = this.touchStars();
     this.findNearbyDoor();
+    const door = this.near && this.gateFor(this.near.course);
     const interaction = resolveTickInteraction({
       crestEarnedThisTick, mode: this.mode, interactPressed: a.interactPressed, portalEligible: this.portalEligible(),
-      doorEligible: this.near !== null && this.found.size >= this.near.need, transitionLocked: this.pendingConfirm !== null,
+      doorEligible: door?.open === true, transitionLocked: this.pendingConfirm !== null,
     });
     if (interaction === "portal") {
       if (!this.requestConfirm("return-hub")) this.hub();
@@ -1019,10 +1162,10 @@ export class Sim {
       this.bannerT = 2.6;
       sfx.ready();
     }
-    if (interaction === "none" && a.interactPressed && this.near && this.found.size < this.near.need) {
-      const { label, need } = this.near;
+    if (interaction === "none" && a.interactPressed && this.near && door?.open === false) {
+      const { label } = this.near;
       sfx.denied();
-      this.announce(`${label} needs ${need} ${need === 1 ? "crest" : "crests"}`);
+      this.announce(`${label} needs ${gateRequirement(this.context.campaign, door)}`);
     }
     this.touchCheckpoints();
 
@@ -1033,7 +1176,13 @@ export class Sim {
     if (this.level.lava) {
       const feet = p.pos.y - TUNE.halfY;
       const lava = HAZARD_TUNE.lava;
-      if (feet < lava.feetHeight) this.damage(lava.damage, Math.sign(p.pos.x) * lava.knockbackX, lava.knockbackY, 0);
+      if (feet < lava.feetHeight) {
+        // The high stair has no shore to return to after a rebound. Restore the
+        // last safe footing even during invulnerability. A fatal hit already did.
+        if (this.level.lavaRecovery === "checkpoint") {
+          if (!this.damage(lava.damage, 0, 0, 0)) this.respawn();
+        } else this.damage(lava.damage, Math.sign(p.pos.x) * lava.knockbackX, lava.knockbackY, 0);
+      }
     }
 
     for (const e of this.enemies) {
@@ -1109,6 +1258,7 @@ export class Sim {
         this.wallReady = false;
         this.wallLatch = this.contactWall;
         if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+        this.attempt({ kind: "kick", support: this.contactWall });
         if (this.level.wallPracticeSupports) {
           const practice = recordWallKick(this.wallPractice, this.contactWall, this.level.wallPracticeSupports);
           this.wallPractice = practice.state;
@@ -1154,6 +1304,7 @@ export class Sim {
       p.action = "jump";
     }
     if (this.longJump) this.longJump = beginLongJumpAttempt(this.longJump, p.grounded ? p.support : this.coyoteSupport, p.action);
+    this.attempt({ kind: "launch", support: p.grounded ? p.support : this.coyoteSupport, action: p.action });
     p.actionT = 0;
     p.grounded = false;
     p.coyote = 0;
@@ -1424,6 +1575,7 @@ export class Sim {
     const p = this.player;
     if (p.invuln > 0 || this.mode !== "play") return false;
     if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "damage");
+    this.attempt({ kind: "damage" });
     p.health -= n;
     p.invuln = 1.3;
     p.vel.x = kx;
@@ -1445,6 +1597,7 @@ export class Sim {
 
   private respawn() {
     if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "respawn");
+    this.attempt({ kind: "respawn" });
     this.wallPractice = { lastWall: -1, distinctCount: 0 };
     this.practiceCue = null;
     this.practiceCueT = 0;
@@ -1460,7 +1613,7 @@ export class Sim {
     this.tipT = 0;
     // A failed climb can leave an expired or unrelated lesson on screen.
     // Teach the jump at the actual recovery point, even after a long detour.
-    if (this.masteryQualified && !this.found.has("meadow-mastery")) {
+    if (this.level.id === "meadow" && this.masteryQualified && !this.found.has("meadow-mastery")) {
       this.tipText = TIMBER_QUALIFIED;
       this.tipT = 6;
     } else if (this.redsCrestPending && this.reds > 0) {
@@ -1497,7 +1650,7 @@ export class Sim {
         this.emit({ kind: "coin", x: c.x, y: c.y, z: c.z });
         if (c.red && this.reds >= this.redNeed && !this.redAnnounced) {
           this.redAnnounced = true;
-          if (this.redsCrestPending) this.announce(`All ${this.redNeed} red coins collected. ${ALTAR_READY}`);
+          if (this.redsCrestPending) this.announce(`All ${this.redNeed} red coins collected. ${altarHint(this.v2 ? this.level.id : undefined)}`);
           sfx.ready();
         } else sfx.coin(c.red);
       } else if (d < 1.7 && d > 0.001) {
@@ -1514,7 +1667,7 @@ export class Sim {
     for (const s of this.stars) {
       if (s.got) continue;
       if (s.reds > 0 && this.reds < s.reds) continue;
-      if (s.requiresMastery && (!this.masteryQualified || !p.grounded || p.support !== s.requiredSupportIndex)) continue;
+      if (s.requiresMastery && (!this.qualifiedFor(s.id) || !p.grounded || p.support !== s.requiredSupportIndex)) continue;
       const d = Math.hypot(p.pos.x - s.x, p.pos.y - s.y, p.pos.z - s.z);
       if (d < 1.12) {
         s.got = true;
@@ -1526,9 +1679,14 @@ export class Sim {
         this.crestId = s.id;
         const priorWarning = this.saveWarning;
         this.persist(false);
-        const saveState = this.durableFound.has(s.id) ? "Saved." : "Not saved yet.";
         const warning = this.saveWarning && this.saveWarning !== priorWarning ? ` ${this.saveWarning}` : "";
-        this.announce(`Crest earned: ${s.name}. ${saveState}${warning}`);
+        if (this.v2) {
+          // The save completes asynchronously; applySave announces the result.
+          this.announce(`Crest earned: ${s.name}.${warning}`);
+        } else {
+          const saveState = this.durableFound.has(s.id) ? "Saved." : "Not saved yet.";
+          this.announce(`Crest earned: ${s.name}. ${saveState}${warning}`);
+        }
         this.shake = 0.2;
         sfx.star();
         this.emit({ kind: "star", x: s.x, y: s.y, z: s.z });
@@ -1566,7 +1724,13 @@ export class Sim {
       const p = this.player;
       if (this.portalEligible()) this.meadowHint = "on-ring";
       else if (this.meadowHint === "on-ring" || this.tipT === 0 ||
-        (p.grounded && p.support !== this.level.returnPortal?.supportIndex)) this.suggestMeadow();
+        (p.grounded && p.support !== this.level.returnPortal?.supportIndex)) {
+        if (this.level.id === "meadow") this.suggestMeadow();
+        else {
+          this.meadowHint = null;
+          this.tipT = 0;
+        }
+      }
     }
     if (this.queuedCue && this.tipT === 0) {
       this.showCue(this.queuedCue);
@@ -1651,10 +1815,21 @@ export class Sim {
     if (player.grounded && player.support >= 7 && player.support <= 14 && this.lastMeadowRed) {
       return `${this.reds}/${this.redNeed} reds · ${redsHint(this)}`;
     }
-    if (this.tipT > 0 && tipLesson && tipLesson !== "recovery" && !(level.id === "meadow" && altarReady)) {
+    // An ordinary jump can reach a mastery deck. Explain how to retry there,
+    // even after the one-shot lesson has expired or the player climbed backwards.
+    if (player.grounded) {
+      for (const { crestId, steps } of this.attemptRules) {
+        if (this.found.has(crestId) || this.attempts.get(crestId)?.next !== 0) continue;
+        if (steps.some((step) => step.kind !== "launch" && step.support === player.support)) {
+          const retry = masteryRetry(crestId);
+          if (retry) return retry;
+        }
+      }
+    }
+    if (this.tipT > 0 && tipLesson && tipLesson !== "recovery" && !((level.id === "meadow" || this.v2) && altarReady)) {
       return lessonText(tipLesson, promptDevice);
     }
-    if (altarReady) return `${this.reds}/${this.redNeed} reds · ${ALTAR_READY}`;
+    if (altarReady) return `${this.reds}/${this.redNeed} reds · ${altarHint(this.v2 ? level.id : undefined)}`;
     if (level.id === "meadow" && player.grounded && player.support === 0 && this.redsCrestPending) {
       const altar = this.stars.find((s) => s.reds > 0);
       if (altar && Math.hypot(player.pos.x - altar.x, player.pos.z - altar.z) < 1.6) {
@@ -1676,22 +1851,25 @@ export class Sim {
   private pushHud(force: boolean) {
     const hud = useHud.getState();
     const portal = this.portalEligible();
+    const gate = !portal && this.near ? this.gateFor(this.near.course) : null;
+    const locked = gate?.open === false;
     const prompt = portal ? "Return to Skykeep" : this.near
-      ? this.found.size < this.near.need
-        ? `Need ${this.near.need} ${this.near.need === 1 ? "crest" : "crests"}`
+      ? locked
+        ? `Need ${gateRequirement(this.context.campaign, gate)}`
         : `Enter ${this.near.label}`
       : null;
-    const locked = Boolean(!portal && this.near && this.found.size < this.near.need);
     // Keep both halves of a gate tablet legible on a narrow approach.
     const gateDetail = portal || !this.near ? null : locked ? this.near.label
-      : this.near.need === 0 ? "No crests needed"
+      : gate?.legacy ? "Previously unlocked" : this.near.need === 0 ? "No crests needed"
       : `Opens at ${this.near.need} ${this.near.need === 1 ? "crest" : "crests"}`;
     const guide = this.level.id === "keep" && this.mode === "play" && !this.pendingConfirm &&
       (!this.near || locked) && !this.found.has("meadow-summit")
       ? meadowBearing(this.player.pos, this.camYaw) : null;
     const tip = this.mode === "play" ? this.playTip(guide) : null;
-    const found = [...this.found];
+    const found = this.v2 ? this.manifest.filter((id) => this.found.has(id)) : [...this.found];
+    const durableFound = this.v2 ? this.manifest.filter((id) => this.durableFound.has(id)) : [...this.durableFound];
     const next = {
+      review: this.v2 ? { context: this.context, legacy: this.legacy } : undefined,
       ready: true,
       mode: this.mode,
       courseId: this.level.id,
@@ -1701,9 +1879,9 @@ export class Sim {
       grounded: this.player.grounded,
       action: this.player.action,
       coins: this.player.coins,
-      stars: this.found.size,
+      stars: found.length,
       found,
-      durableFound: [...this.durableFound],
+      durableFound,
       prefs: this.prefs,
       cameraMode: this.cameraMode,
       prefsWarning: this.prefsWarning,

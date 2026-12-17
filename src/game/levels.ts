@@ -1,7 +1,11 @@
 import type { LongJumpState, RankedCheckpointDef } from "@/game/course-rules";
 import type { LessonId } from "@/game/lessons";
+import type { Destination } from "@/game/progression";
 
-export type CourseId = "keep" | "meadow" | "clouds" | "ember";
+/** Every declared course. `crown` is the bounded M3 finale and has no signed M2 level. */
+export type CourseId = "keep" | "meadow" | "clouds" | "ember" | "crown";
+/** The four courses of the signed M2 game. */
+export type M2CourseId = Exclude<CourseId, "crown">;
 
 export type Mat = "grass" | "stone" | "wood" | "cloud" | "brick" | "crate" | "sand" | "roof";
 
@@ -29,7 +33,7 @@ export type EnemyDef = {
   axis: "x" | "z";
 };
 export type DoorDef = {
-  course: CourseId;
+  course: Destination;
   x: number;
   y: number;
   z: number;
@@ -55,13 +59,14 @@ export type Prop =
   | { k: "bush"; x: number; y: number; z: number; s?: number }
   | { k: "arch"; x: number; y: number; z: number; tint: string; label: string }
   | { k: "fountain"; x: number; y: number; z: number }
-  | { k: "lava" }
+  | { k: "lava"; centerZ?: number }
   | { k: "tower"; x: number; y: number; z: number; h: number; r: number }
   | { k: "post"; x: number; y: number; z: number }
   | { k: "rock"; x: number; y: number; z: number; s?: number }
   | { k: "wisp"; x: number; y: number; z: number; s?: number }
   | { k: "halo"; x: number; y: number; z: number; r: number }
-  | { k: "marker"; kind: "direction" | "stripe" | "wall-cue"; x: number; y: number; z: number };
+  | { k: "marker"; kind: "direction" | "stripe" | "jump-cue" | "wall-cue"; x: number; y: number; z: number;
+      walls?: readonly [number, number] };
 
 export type Level = {
   id: CourseId;
@@ -75,6 +80,8 @@ export type Level = {
   spawn: Spawn;
   killY: number;
   lava: boolean;
+  /** A full return on contact instead of the original lava rebound. */
+  lavaRecovery?: "checkpoint";
   longJump?: Omit<LongJumpState, "status">;
   wallPracticeSupports?: readonly [number, number];
   solids: Solid[];
@@ -432,9 +439,9 @@ const ember: Level = {
   ],
 };
 
-export const LEVELS: Record<CourseId, Level> = { keep, meadow, clouds, ember };
+export const LEVELS: Record<M2CourseId, Level> = { keep, meadow, clouds, ember };
 
-export const COURSE_ORDER: CourseId[] = ["keep", "meadow", "clouds", "ember"];
+export const COURSE_ORDER: M2CourseId[] = ["keep", "meadow", "clouds", "ember"];
 
 export const ALL_STARS: { id: string; name: string; course: string; courseId: CourseId }[] =
   COURSE_ORDER.flatMap((id) =>

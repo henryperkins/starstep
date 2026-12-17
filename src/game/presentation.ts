@@ -14,11 +14,13 @@ export const density = {
 } satisfies Record<Preset, Record<string, number>>;
 
 export function seedStream(seed: number) {
+  // A missing course seed must fail, not silently coerce to stream zero.
+  if (!Number.isInteger(seed)) throw new RangeError(`invalid presentation seed: ${seed}`);
   let value = seed >>> 0;
   return () => (value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
 
-const seeds: Record<CourseId, number> = { keep: 731, meadow: 437, ember: 59, clouds: 941 };
+const seeds: Record<CourseId, number> = { keep: 731, meadow: 437, ember: 59, clouds: 941, crown: 613 };
 
 /** Observes rendered play. Never writes to the simulation or advances while held. */
 export class PresentationClock {

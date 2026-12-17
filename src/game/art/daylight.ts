@@ -8,10 +8,13 @@ const palettes = {
   meadow: [0x5eafe9, 0xeaf7ae, 0xdcebc6],
   clouds: [0x6885da, 0xe3ecff, 0xdedfff],
   ember:  [0xc36b78, 0xffd294, 0xe19372],
+  // Provisional: inherited from Keep. D15 replaces the Crown grade and haze.
+  crown:  [0x629fe0, 0xfde9af, 0xffeccb],
 } satisfies Record<CourseId, number[]>;
 
 // Distances exceed the longest traversable gaps. No extra render passes.
-const mist = { keep: [25, 64], meadow: [24, 60], clouds: [32, 72], ember: [26, 66] };
+const mist = { keep: [25, 64], meadow: [24, 60], clouds: [32, 72], ember: [26, 66], crown: [25, 64] } satisfies
+  Record<CourseId, [number, number]>;
 const floorNames = new Set(["terrain-courtyard", "terrain-meadow", "terrain-timber",
   "terrain-pad", "terrain-lookout", "terrain-sand"]);
 
