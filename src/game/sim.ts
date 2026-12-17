@@ -22,12 +22,14 @@ import {
   CHECKPOINT_REACHED, courtyardGoal, lessonText, lookoutLesson, meadowBearing, routeTip, timberLesson, type LessonId,
 } from "@/game/lessons";
 import { ALTAR_READY, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
+import type { CampaignPersistence, SaveView } from "@/game/m3-persistence";
 import {
-  gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext, type Destination, type GateState,
+  gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext, type Destination, type GateState, type LegacyGate,
 } from "@/game/progression";
 import { useHud, type Announcement } from "@/game/store";
 
-import { SaveRepository } from "@/game/save";
+import { SaveRepository, type StorageAccess } from "@/game/save";
+import { DEFAULT_SETTINGS_V2, saveFailure } from "@/game/save-v2";
 import { effectiveReducedMotion, normalizePrefs, PrefsRepository, type PrefsPatch, type PrefsV1 } from "@/game/prefs";
 export { SAVE_KEY } from "@/game/save";
 
@@ -222,8 +224,14 @@ export class Sim {
   fx: Fx[] = [];
   effectEpoch = 0;
   private muted = false;
-  private saves: SaveRepository;
-  private preferences: PrefsRepository;
+  /** V1 repositories: the signed M2 path only. */
+  private saves: SaveRepository | null = null;
+  private preferences: PrefsRepository | null = null;
+  /** Save V2: every M3 context persists through its session and never touches V1. */
+  private v2: CampaignPersistence | null = null;
+  private legacy: ReadonlySet<LegacyGate> = NO_LEGACY_ACCESS;
+  private submitted = new Set<string>();
+  private submittedMuted = false;
   prefs: PrefsV1;
   prefsWarning: string | null;
   pendingConfirm: PendingConfirm | null = null;
@@ -283,13 +291,29 @@ export class Sim {
   };
 
   constructor(
-    storage?: ConstructorParameters<typeof SaveRepository>[1], camera: CameraRules = "smart", context: CampaignContext = m2Context,
+    storage?: StorageAccess | CampaignPersistence, camera: CameraRules = "smart", context: CampaignContext = m2Context,
   ) {
     this.context = context;
     this.level = levelFor(context, "keep");
     this.checkpoint = { ...this.level.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
     this.legacyCamera = camera === "legacy";
     this.selectedCamera = camera === "smart" ? "smart" : "free";
+    if (typeof storage === "object") {
+      this.v2 = storage;
+      const settings = storage.initial?.settings ?? DEFAULT_SETTINGS_V2;
+      this.found = new Set(storage.initial?.stars ?? []);
+      this.durableFound = new Set(this.found);
+      this.legacy = new Set(storage.initial?.legacyAccess ?? []);
+      this.muted = this.submittedMuted = settings.muted;
+      this.saveWarning = storage.blocked;
+      setMuted(this.muted);
+      this.prefs = { v: 1, volume: settings.volume, reducedMotion: settings.reducedMotion, sensitivity: settings.sensitivity };
+      this.prefsWarning = null;
+      setVolume(this.prefs.volume);
+      this.load("keep", false);
+      return;
+    }
+    if (context.campaign.id !== "m2") throw new Error(`The ${context.campaign.id} campaign persists only through Save V2`);
     this.saves = new SaveRepository(context.campaign.objectives.map(({ id }) => id), storage);
     const loaded = this.saves.load();
     this.found = new Set(loaded.save.stars);
@@ -329,7 +353,11 @@ export class Sim {
   }
 
   private persist(announceResult = true) {
-    const result = this.saves.save({ v: 1, stars: [...this.found], muted: this.muted });
+    if (this.v2) {
+      this.submitV2();
+      return;
+    }
+    const result = this.saves!.save({ v: 1, stars: [...this.found], muted: this.muted });
     if (result.ok) {
       const savedPendingProgress = result.save.stars.some((id) => this.found.has(id) && !this.durableFound.has(id));
       this.saveWarning = null;
@@ -345,12 +373,56 @@ export class Sim {
   }
 
   retrySave() {
+    if (this.v2) {
+      this.submitV2();
+      this.v2.retry();
+      return;
+    }
     this.persist();
   }
 
+  /** Queue only what changed: new crests and an explicit mute change. Outcomes arrive through `applySave`. */
+  private submitV2() {
+    const earned = [...this.found].filter((id) => !this.durableFound.has(id) && !this.submitted.has(id));
+    const muted = this.muted !== this.submittedMuted;
+    if (!earned.length && !muted) return;
+    for (const id of earned) this.submitted.add(id);
+    this.submittedMuted = this.muted;
+    this.v2!.save({ ...(earned.length ? { earned } : {}), ...(muted ? { settings: { muted: this.muted } } : {}) });
+  }
+
+  /** Apply drained Save V2 outcomes at an event boundary, never mid-tick. */
+  applySave(view: SaveView) {
+    if (!this.v2) return;
+    const before = this.durableFound;
+    const durable = view.durable?.stars ?? [];
+    this.durableFound = new Set(durable);
+    for (const id of durable) this.found.add(id);
+    for (const crest of this.stars) if (this.found.has(crest.id)) crest.got = true;
+    this.legacy = new Set(view.durable?.legacyAccess ?? []);
+    const saved = durable.some((id) => !before.has(id) && this.submitted.has(id));
+    for (const id of durable) this.submitted.delete(id);
+    const failure = saveFailure(view.warnings);
+    if (failure && failure !== this.saveWarning) this.announce(failure);
+    else if (!failure && saved) this.announce("Progress saved.");
+    this.saveWarning = failure;
+    this.pushHud(true);
+  }
+
   updatePrefs(patch: PrefsPatch): boolean {
+    if (this.v2) {
+      const next = normalizePrefs({ ...this.prefs, ...patch }) ?? this.prefs;
+      const changed = (["volume", "sensitivity", "reducedMotion"] as const).filter((field) => next[field] !== this.prefs[field]);
+      this.prefs = next;
+      this.prefsWarning = null;
+      if (changed.length) this.v2.save({ settings: Object.fromEntries(changed.map((field) => [field, next[field]])) });
+      setVolume(this.prefs.volume);
+      if (this.reducedMotion) this.shake = 0;
+      this.pushHud(true);
+      return true;
+    }
     const next = { ...this.prefs, ...patch };
-    const result = this.preferences.save(next);
+    const result = this.preferences!.save(next);
     this.prefsWarning = result.ok ? null : result.warning;
     this.prefs = result.ok ? result.prefs : normalizePrefs(next) ?? this.prefs;
     setVolume(this.prefs.volume);
@@ -384,7 +456,7 @@ export class Sim {
     if (!pending || pending.token !== token) return false;
     if (choice === "retry-save") {
       if (!pending.hasUnsavedProgress) return false;
-      this.persist();
+      this.retrySave();
       if (this.saveWarning) return false;
       this.pendingConfirm = pending.hasRunProgress ? {
         kind: this.mode === "crest" ? "crest-return" : "return-hub",
@@ -518,8 +590,8 @@ export class Sim {
 
   /** The bound campaign's gate for `destination`, over this session's crests (pending included). */
   gateFor(destination: Destination): GateState {
-    // D12 supplies validated legacy grants. Until then no exception applies.
-    return gateState(this.context.campaign, destination, this.found, NO_LEGACY_ACCESS);
+    // Only a validated Save V2 record carries legacy grants; M2 has none.
+    return gateState(this.context.campaign, destination, this.found, this.legacy);
   }
 
   load(id: CourseId, announce = true) {
@@ -1544,9 +1616,14 @@ export class Sim {
         this.crestId = s.id;
         const priorWarning = this.saveWarning;
         this.persist(false);
-        const saveState = this.durableFound.has(s.id) ? "Saved." : "Not saved yet.";
         const warning = this.saveWarning && this.saveWarning !== priorWarning ? ` ${this.saveWarning}` : "";
-        this.announce(`Crest earned: ${s.name}. ${saveState}${warning}`);
+        if (this.v2) {
+          // The save completes asynchronously; applySave announces the result.
+          this.announce(`Crest earned: ${s.name}.${warning}`);
+        } else {
+          const saveState = this.durableFound.has(s.id) ? "Saved." : "Not saved yet.";
+          this.announce(`Crest earned: ${s.name}. ${saveState}${warning}`);
+        }
         this.shake = 0.2;
         sfx.star();
         this.emit({ kind: "star", x: s.x, y: s.y, z: s.z });

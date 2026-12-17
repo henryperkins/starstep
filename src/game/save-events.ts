@@ -6,6 +6,7 @@ import {
 export type Outcome = "confirmed" | "failed" | "uncertain" | "reread-confirmed" | "conflict";
 type EventBody =
   | { kind: "tick" }
+  | { kind: "observation"; signal: "storage" | "focus" | "pageshow"; key: string | null; value: string | null }
   | { kind: "command"; command: string }
   | { kind: "request"; requestId: string; parent: string | null; changes: SaveChanges }
   | { kind: "outcome"; requestId: string; outcome: Outcome; revision: number | null };
@@ -58,16 +59,24 @@ export function createSaveSession({
   }
 
   function send(kind: Request["kind"], changes: SaveChanges, parent: string | null) {
+    return dispatch(kind, changes, parent).id;
+  }
+
+  function dispatch(kind: Request["kind"], changes: SaveChanges, parent: string | null) {
     if (disposed) throw new Error("This save session was disposed");
     const id = `${generation}.${++counter}`;
     requests.set(id, { id, parent, kind, changes: copy(changes), order: counter, answered: false, settled: kind === "reread" });
     append({ kind: "request", requestId: id, parent, changes: copy(changes) });
     const run = kind === "commit" ? commit(storage, campaign, copy(changes)) : load(storage, campaign);
-    run.then(
-      (result) => { if (!disposed) inbox.push({ requestId: id, result }); },
-      () => { if (!disposed) inbox.push({ requestId: id, result: { status: "unavailable", durable: null, pending: copy(changes), verified: false, warnings: [SAVE_WARNINGS.unavailable] } }); },
+    const settled = run.then(
+      (result) => { if (!disposed) inbox.push({ requestId: id, result }); return result; },
+      () => {
+        const result: SaveResult = { status: "unavailable", durable: null, pending: copy(changes), verified: false, warnings: [SAVE_WARNINGS.unavailable] };
+        if (!disposed) inbox.push({ requestId: id, result });
+        return result;
+      },
     );
-    return id;
+    return { id, result: settled };
   }
 
   /** Whether the durable record holds a request's changes, counting a later request's newer setting as covering an older one. */
@@ -123,6 +132,14 @@ export function createSaveSession({
     },
     /** Submit actual awards or explicit setting changes. */
     save: (changes: SaveChanges) => send("commit", changes, null),
+    /** A V1 reconciliation pass: an empty commit whose result is also returned to the caller. */
+    reconcile: () => dispatch("commit", {}, null).result,
+    /** Record what another page did, as this page learned it. */
+    observe(signal: { kind: "storage"; key: string | null; newValue: string | null } | { kind: "focus" } | { kind: "pageshow" }) {
+      append(signal.kind === "storage"
+        ? { kind: "observation", signal: "storage", key: signal.key, value: signal.newValue }
+        : { kind: "observation", signal: signal.kind, key: null, value: null });
+    },
     /** Resubmit everything still pending, naming the latest unsettled request as parent. */
     retry() {
       const outstanding = [...requests.values()].filter((r) => r.kind === "commit" && !r.settled);

@@ -10,6 +10,10 @@ import { DEFAULT_MIX, loadMix, saveMix, silenceReason, type SoundMix } from "@/g
 import type { Hud } from "@/game/store";
 
 type Status = "idle" | "blocked" | "running" | "unavailable";
+/** Where channel levels persist: V1's mix record by default, or an M3 session's Save V2 settings. */
+export type MixStore = { load(): { mix: SoundMix; warning: string | null }; save(mix: SoundMix): string | null };
+const v1Mix: MixStore = { load: () => loadMix(), save: (mix) => saveMix(mix) };
+let mixStore: MixStore = v1Mix;
 type SoundState = { mix: SoundMix; warning: string | null; status: Status; musicFailed: boolean };
 export const useSound = create<SoundState>(() => ({
   mix: DEFAULT_MIX, warning: null, status: "idle", musicFailed: false,
@@ -100,7 +104,7 @@ export function setAudioScene(hud: Pick<Hud, "mode" | "courseId" | "pendingConfi
 export function setChannel(channel: keyof SoundMix, level: number) {
   if (!Number.isFinite(level)) return;
   const mix = { ...useSound.getState().mix, [channel]: Math.max(0, Math.min(level, 1)) };
-  useSound.setState({ mix, warning: saveMix(mix) });
+  useSound.setState({ mix, warning: mixStore.save(mix) });
   syncOutput();
 }
 
@@ -190,8 +194,9 @@ export function testSound() {
   else if (window.navigator?.userActivation?.isActive) testUntil = performance.now() + 600;
 }
 
-export function installAudio() {
-  useSound.setState({ ...loadMix(), status: "idle", musicFailed: false });
+export function installAudio(store: MixStore = v1Mix) {
+  mixStore = store;
+  useSound.setState({ ...store.load(), status: "idle", musicFailed: false });
   const retry = (event: Event) => {
     // Menu buttons unlock on click. Changing the action during pointerdown could mute on release.
     if (area && event.isTrusted && !backgroundSuspended && useSound.getState().status === "blocked") unlock();
@@ -208,5 +213,6 @@ export function installAudio() {
     track = null;
     area = null;
     duck = false;
+    mixStore = v1Mix;
   };
 }

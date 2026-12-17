@@ -11,7 +11,7 @@ import { validateBlueprint, validateBlueprintOverlays, validateCatalog } from "@
 import { checkReplay, runReplay, type ReplayV2 } from "@/game/diagnostics";
 import { Input } from "@/game/input";
 import { COURSE_ORDER, LEVELS, type CourseId, type Level } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture, memoryCampaign, v2Record } from "@/game/m2-test-fixture";
 import { openingFocus } from "@/game/photo-camera";
 import { PresentationClock, seedStream } from "@/game/presentation";
 import {
@@ -349,14 +349,15 @@ test("a simulation spawns and loads through its own context", () => {
 test("a simulation restores only the saved crests its campaign knows", () => {
   const stars = ["keep-roof", "clouds-secret"];
   assert.deepEqual([...new Sim(savedCrests(stars)).found], ["keep-roof"]);
-  assert.deepEqual([...new Sim(savedCrests(stars), "smart", m3OnSignedLevels).found], stars);
+  assert.throws(() => new Sim(savedCrests(stars), "smart", m3OnSignedLevels), /Save V2/, "an M3 campaign never reads V1");
+  assert.deepEqual([...new Sim(memoryCampaign(v2Record(stars)), "smart", m3OnSignedLevels).found], stars);
 });
 
 test("Sim.gateFor applies its campaign to the session crests, a pending summit included", () => {
   const m2 = new Sim(savedCrests(["keep-roof", "keep-courtyard"]));
   assert.deepEqual(m2.gateFor("clouds"), open(1));
   assert.deepEqual(m2.gateFor("ember"), closed(3, 1));
-  const m3 = new Sim(savedCrests(["keep-roof", "keep-courtyard"]), "smart", m3OnSignedLevels);
+  const m3 = new Sim(memoryCampaign(v2Record(["keep-roof", "keep-courtyard"])), "smart", m3OnSignedLevels);
   assert.deepEqual(m3.gateFor("clouds"), closed(3, 1, ["meadow-summit"]));
   m3.found.add("meadow-summit");
   assert.equal(m3.durableFound.has("meadow-summit"), false);
@@ -401,12 +402,11 @@ test("a camera campaign plays on the context it is given", () => {
 });
 
 test("recordings fingerprint, validate, replay and reload the context they were made on", (t) => {
-  // An M3 campaign over a relocated Keep: both its saves and its geometry differ from M2's.
-  const context: CampaignContext = { ...m3OnSignedLevels, levels: { ...LEVELS, keep: movedKeep } };
-  assert.notEqual(contentFingerprint(false, context), contentFingerprint(false));
-  assert.notEqual(contentFingerprint(true, context), contentFingerprint(true));
-  const storage = savedCrests(["keep-roof", "clouds-secret"]);
-  const sim = new Sim(storage, "smart", context);
+  // The signed campaign over a relocated Keep: its geometry differs from the signed game's.
+  assert.notEqual(contentFingerprint(false, relocated), contentFingerprint(false));
+  assert.notEqual(contentFingerprint(true, relocated), contentFingerprint(true));
+  const storage = savedCrests(["keep-roof"]);
+  const sim = new Sim(storage, "smart", relocated);
   const input = new Input();
   t.after(() => input.dispose());
   const recorder = createRecorder(sim, storage);
@@ -423,16 +423,27 @@ test("recordings fingerprint, validate, replay and reload the context they were 
   for (let n = 0; n < 30; n++) step();
   const recording = recorder.finish();
   assert.equal(recording.invalidReason, null);
-  assert.deepEqual(recording.startSave?.stars, ["clouds-secret", "keep-roof"]);
-  assert.equal(recording.content, contentFingerprint(false, context));
-  // Validation, playback, save readback and reload all keep the M3-only crest.
-  const replayed = checkRecording(recording, undefined, context);
+  assert.deepEqual(recording.startSave?.stars, ["keep-roof"]);
+  assert.equal(recording.content, contentFingerprint(false, relocated));
+  const replayed = checkRecording(recording, undefined, relocated);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
-  if (replayed.ok) assert.deepEqual(replayed.snapshot.found, ["clouds-secret", "keep-roof"]);
-  assert.throws(() => validateRecording(recording), /invalid save crest IDs/);
+  if (replayed.ok) assert.deepEqual(replayed.snapshot.found, ["keep-roof"]);
   const signed = checkRecording(recording);
   assert.equal(signed.ok, false);
-  if (!signed.ok) assert.match(signed.reason, /invalid save crest IDs/);
+  if (!signed.ok) assert.match(signed.reason, /fingerprint changed/);
+});
+
+test("an M3 session is never recorded in the V1 format and never reads V1", () => {
+  const sim = new Sim(memoryCampaign(v2Record(["keep-roof"])), "smart", m3OnSignedLevels);
+  const reads: string[] = [];
+  const v1 = savedCrests(["keep-roof"]);
+  const spy: StorageAccess = () => ({
+    getItem: (key) => { reads.push(key); return v1()!.getItem(key); },
+    setItem: () => { throw new Error("an M3 recorder never writes V1"); },
+  });
+  const recorder = createRecorder(sim, spy);
+  assert.match(recorder.finish().invalidReason ?? "", /Save V2/);
+  assert.deepEqual(reads, [], "neither the start nor the finish reads V1 storage");
 });
 
 test("course validation reads the levels its context binds", () => {

@@ -1,8 +1,10 @@
 import { m2Context } from "@/game/content/m2-context";
 import { Input } from "@/game/input";
 import type { CourseId, Spawn } from "@/game/levels";
+import type { CampaignPersistence } from "@/game/m3-persistence";
 import type { CampaignContext } from "@/game/progression";
 import type { StorageAccess } from "@/game/save";
+import { DEFAULT_SETTINGS_V2, type SaveChanges, type SaveV2 } from "@/game/save-v2";
 import { Sim } from "@/game/sim";
 
 Object.assign(globalThis, { window: new EventTarget(), document: new EventTarget() });
@@ -18,6 +20,20 @@ export function memoryStorage(): StorageAccess {
   return () => port;
 }
 
+/** A valid V2 record with default settings, for M3 test sessions. */
+export function v2Record(stars: string[], patch: Partial<SaveV2> = {}): SaveV2 {
+  return {
+    v: 2, campaign: "m3-16", revision: 1, stars, legacyAccess: [], migration: { confirmedV1Ids: [], watchV1: true },
+    settings: { ...DEFAULT_SETTINGS_V2 }, completed: false, ...patch,
+  };
+}
+
+/** An M3 session port that only records what the simulation submits. */
+export function memoryCampaign(initial: SaveV2 | null = null): CampaignPersistence & { saves: SaveChanges[] } {
+  const saves: SaveChanges[] = [];
+  return { kind: "save-v2", initial, blocked: null, saves, save: (changes) => { saves.push(changes); }, retry: () => {} };
+}
+
 export function courseFixture(course: CourseId, pos?: Omit<Spawn, "yaw">, context: CampaignContext = m2Context) {
   const storage = new Map<string, string>();
   let denial = false;
@@ -28,7 +44,8 @@ export function courseFixture(course: CourseId, pos?: Omit<Spawn, "yaw">, contex
       storage.set(key, value);
     },
   });
-  const sim = new Sim(access, "smart", context);
+  // M3 contexts persist only through Save V2.
+  const sim = context.campaign.id === "m2" ? new Sim(access, "smart", context) : new Sim(memoryCampaign(), "smart", context);
   const input = new Input();
   sim.start();
   if (course !== "keep") sim.load(course, false);

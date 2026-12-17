@@ -26,6 +26,7 @@ export type CampaignStorage = {
   read: StorageAccess;
   exclusive<T>(key: string, update: (port: StoragePort) => T): Promise<T>;
 };
+/** The full 16-crest campaign. Saves always validate against it; a review build narrows gameplay, never the record. */
 export type M3Definition = CampaignDef & { id: "m3-16"; finale: "crown-finale" };
 /** The part of the Web Locks API the adapter needs. */
 export type LockRequester = {
@@ -112,6 +113,13 @@ export function validateV2(value: unknown, campaign: M3Definition, { projection 
   if (typeof completed !== "boolean" || completed !== stars.includes(campaign.finale)) return corrupt("completion does not match the finale");
   if (completed && !victoryHolds(stars, campaign)) return corrupt("the finale lacks its prerequisites");
   return { ok: true, save: value as SaveV2 };
+}
+
+const informational = () => [SAVE_WARNINGS.prefs, SAVE_WARNINGS.mix, SAVE_WARNINGS.graphics, SAVE_WARNINGS.v1Unchecked] as readonly string[];
+
+/** The warning that means a save failed or is blocked, ignoring informational migration notes. */
+export function saveFailure(warnings: readonly string[]): string | null {
+  return warnings.find((warning) => !informational().includes(warning)) ?? null;
 }
 
 export function collectionComplete(save: SaveV2, campaign: CampaignDef) {
@@ -325,6 +333,7 @@ function claimedIds(raw: string): CrestId[] {
  */
 export function createUpgradeWatch(
   storage: CampaignStorage, campaign: M3Definition, host: UpgradeHost, onResult: (result: SaveResult) => void,
+  reconcile: () => Promise<SaveResult> = () => commitCampaignSave(storage, campaign, {}),
 ) {
   let unsubscribe: (() => void) | null = host.listen(signal);
   host.announce?.();
@@ -372,7 +381,7 @@ export function createUpgradeWatch(
     running = (async () => {
       do {
         again = false;
-        const result = await commitCampaignSave(storage, campaign, {});
+        const result = await reconcile();
         if (disposed) return;
         settle(result);
       } while (again && watching && !disposed);

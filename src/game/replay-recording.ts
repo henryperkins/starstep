@@ -130,7 +130,10 @@ export function createRecorder(sim: Sim, storage: StorageAccess, sourceRevision:
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_RECORD_EVENTS) throw new Error("invalid recording limit");
   let invalidReason: string | null = sim.mode === "title" && sim.time === 0 ? null : "recording must begin at initial title";
   let startSave: SaveV1 | null = null;
-  try { startSave = readSave(storage, sim.context); } catch (err) { invalidReason = String(err); }
+  // An M3 session persists through Save V2; this V1 format cannot replay it and must never read V1 for it.
+  const v1Session = sim.context.campaign.id === "m2";
+  if (!v1Session) invalidReason = "M3 sessions persist through Save V2; the V1 recording format cannot replay them";
+  else try { startSave = readSave(storage, sim.context); } catch (err) { invalidReason = String(err); }
   const startPrefs = { ...sim.prefs };
   const cameraMode = sim.legacyCamera ? undefined : sim.cameraMode;
   const initial = stateHash(sim);
@@ -161,7 +164,7 @@ export function createRecorder(sim: Sim, storage: StorageAccess, sourceRevision:
     finish(): Recording {
       if (sealed) return structuredClone(sealed);
       let saved: SaveV1 | null = null;
-      try {
+      if (v1Session) try {
         saved = readSave(storage, sim.context);
         const expectedSave = { v: 1, stars: [...sim.found].sort(), muted: sim.snapshot().muted };
         const effective = saved ?? { v: 1, stars: [], muted: false };

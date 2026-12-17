@@ -9,6 +9,9 @@ import { createSessionDiagnostics } from "@/game/session-diagnostics";
 import { World, type RenderCounts } from "@/game/render";
 import { directViews } from "@/game/view-director";
 import { launchGraphics, reportGraphics } from "@/game/graphics-store";
+import type { CampaignBoot } from "@/game/m3-persistence";
+import { m2Context } from "@/game/content/m2-context";
+import { browserStorage } from "@/game/save";
 import { sceneryDefaults, useScenery } from "@/game/scenery";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
@@ -45,14 +48,20 @@ function downloadJson(name: string, data: unknown) {
 
 export class Game {
   private input = new Input();
-  private sim = new Sim();
+  private sim: Sim;
   private world: World;
   private look = new LookDrag();
   private raf = 0;
   private dead = false;
   private contextLost = false;
 
-  constructor(canvas: HTMLCanvasElement) {
+  /**
+   * M2 persists through its V1 records. An M3 entry passes `boot`: its context and a
+   * campaign already open on Save V2, which the caller disposes after this game.
+   */
+  constructor(canvas: HTMLCanvasElement, boot: CampaignBoot | null = null) {
+    const campaign = boot?.campaign ?? null;
+    this.sim = boot ? new Sim(boot.campaign.port, "smart", boot.context) : new Sim(browserStorage, "smart", m2Context);
     // In the browser the title menu owns activation. Headless replays use Sim's title bindings.
     this.sim.uiCaptured = true;
     const query = new URLSearchParams(window.location.search);
@@ -63,7 +72,7 @@ export class Game {
       // Touch WebKit can stop presenting a live WebGL context when its buffer changes size.
       const stableBuffer = navigator.vendor?.startsWith("Apple") &&
         (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches);
-      world = new World(canvas, { stableBuffer, requested: launchGraphics() });
+      world = new World(canvas, { stableBuffer, requested: launchGraphics(undefined, undefined, campaign?.preset) });
       useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
       world.load(this.sim);
       world.sync(this.sim, 0.016);
@@ -75,7 +84,7 @@ export class Game {
       throw err;
     }
     this.world = world;
-    const disposeAudio = installAudio();
+    const disposeAudio = installAudio(campaign?.mix);
     setAudioScene(useHud.getState());
     const unsubscribeAudio = useHud.subscribe(setAudioScene);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -105,6 +114,7 @@ export class Game {
       markPlay();
       if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
       recorder?.command(command);
+      campaign?.session.command(command);
       trace?.tick(this.sim, ticks);
     };
     let resuming = false;
@@ -456,6 +466,8 @@ export class Game {
       let steps = 0;
       const fixed = 1 / 60;
       while (acc >= fixed && steps < 4) {
+        // Save outcomes land only between ticks, in the order they arrived.
+        campaign?.drain(this.sim);
         const before = this.sim.level.id;
         const mode = this.sim.mode;
         const pending = this.sim.pendingConfirm;
@@ -464,6 +476,7 @@ export class Game {
         const recorded = recorder?.active() ? captureTick(this.input, first, captured) : null;
         const tickStartedAt = trace ? performance.now() : 0;
         this.sim.step(fixed, first, this.input);
+        campaign?.session.tick();
         markPlay();
         ticks++;
         if (recorded) recorder?.tick(recorded);

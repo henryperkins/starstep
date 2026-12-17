@@ -5,37 +5,21 @@ import { m3Campaign } from "@/game/content/campaign";
 import { buildM3Keep } from "@/game/content/keep-m3";
 import {
   assertNoReviewFlags, buildReviewContext, m3AreaBindings, reviewSelection, reviewSummary, validateIntegratedContext,
-  type AreaBindings, type ReviewStage,
+  type ReviewStage,
 } from "@/game/content/review-context";
 import { validateCatalog } from "@/game/course-validation";
 import { checkReplay } from "@/game/diagnostics";
 import { freezeManifest, signedM2 } from "@/game/graybox-freeze";
-import { LEVELS, plat, type CourseId, type Level, type StarDef } from "@/game/levels";
-import { memoryStorage } from "@/game/m2-test-fixture";
+import { LEVELS } from "@/game/levels";
+import { memoryCampaign, memoryStorage } from "@/game/m2-test-fixture";
 import { exploreCampaign, validateCampaign, type CampaignContext } from "@/game/progression";
 import { contentFingerprint } from "@/game/replay-recording";
 import { Sim } from "@/game/sim";
+import { area, fixtureBindings, fixtureLevel, star } from "@/game/tests/m3-fixtures";
 
 const FREEZE = new URL("../../../../docs/verification/m2-graybox-freeze.json", import.meta.url);
 
-function fixtureLevel(id: CourseId, stars: StarDef[]): Level {
-  const reds = stars.some((star) => star.reds);
-  return {
-    id, name: `${id} fixture`, subtitle: "", tip: "", skyTop: "#000000", skyBottom: "#000000", fog: "#000000",
-    spawn: { x: 0, y: 1.1, z: 0, yaw: 0 }, killY: -10, lava: false,
-    solids: [plat(0, 0, 0, 20, 20, 1, "stone")],
-    coins: reds ? Array.from({ length: 8 }, (_, i) => ({ id: `${id}-r${i}`, x: i - 4, y: 1, z: 4, red: true })) : [],
-    stars, enemies: [], doors: [], checkpoints: [], props: [],
-  };
-}
-const star = (id: string, reds?: number): StarDef => ({ id, name: id, x: 0, y: 1.5, z: -4, ...(reds ? { reds } : {}) });
-const area = (level: Level) => () => ({ level, attempts: [], assets: [] });
-const fixtures: AreaBindings = {
-  ...m3AreaBindings,
-  clouds: { graybox: area(fixtureLevel("clouds", [star("clouds-far"), star("clouds-secret"), star("clouds-reds", 8), star("clouds-mastery")])) },
-  ember: { graybox: area(fixtureLevel("ember", [star("ember-vault"), star("ember-secret"), star("ember-reds", 8), star("ember-mastery")])) },
-  crown: { graybox: area(fixtureLevel("crown", [star("crown-finale")])) },
-};
+const fixtures = fixtureBindings;
 const ids = (context: CampaignContext) => context.campaign.objectives.map(({ id }) => id);
 
 test("buildM3Keep is an independent Keep with the M3 thresholds on the unmoved M2 gates", () => {
@@ -119,7 +103,7 @@ test("each binding call returns independent levels, so one review cannot edit an
 });
 
 test("a Ring review boots, opens Ring only through its gate and rejects an unbound transition", () => {
-  const sim = new Sim(memoryStorage(), "smart", buildReviewContext("ring", "graybox", fixtures));
+  const sim = new Sim(memoryCampaign(), "smart", buildReviewContext("ring", "graybox", fixtures));
   assert.equal(sim.level.id, "keep");
   assert.deepEqual(sim.gateFor("clouds"), { open: false, requiredCount: 3, missingCount: 3, missingIds: ["meadow-summit"], legacy: false });
   assert.throws(() => sim.gateFor("ember"), /no gate/);

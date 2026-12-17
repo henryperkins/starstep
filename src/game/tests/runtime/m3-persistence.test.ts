@@ -1,0 +1,276 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { setChannel, installAudio, useSound } from "@/game/audio";
+import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { m3Campaign } from "@/game/content/campaign";
+import { buildReviewContext, reviewSummary } from "@/game/content/review-context";
+import { GRAPHICS_KEY } from "@/game/graphics";
+import { launchGraphics, selectGraphics, useGraphics } from "@/game/graphics-store";
+import { Input } from "@/game/input";
+import { openCampaign } from "@/game/m3-persistence";
+import { memoryStorage } from "@/game/m2-test-fixture";
+import { PREFS_KEY } from "@/game/prefs";
+import { bootReview } from "@/game/review-boot";
+import { SAVE_KEY } from "@/game/save";
+import { SAVE_WARNINGS, V2_KEY, type CampaignStorage, type LegacySignal, type M3Definition, type SaveV2 } from "@/game/save-v2";
+import { Sim } from "@/game/sim";
+import { MIX_KEY } from "@/game/sound-mix";
+import { fixtureBindings } from "@/game/tests/m3-fixtures";
+
+const V1_KEYS = [SAVE_KEY, PREFS_KEY, MIX_KEY, GRAPHICS_KEY];
+const ring = buildReviewContext("ring", "graybox", fixtureBindings);
+// The record is campaign-wide; the Ring review narrows only what gameplay counts.
+const campaign = m3Campaign as M3Definition;
+
+/** One origin. The adapter reads through `storage`; any other code would reach the page's localStorage spy. */
+function origin(records: Record<string, string> = {}) {
+  const map = new Map(Object.entries(records));
+  const adapter: { key: string; op: "read" | "write" }[] = [];
+  const outside: { key: string; op: "read" | "write" }[] = [];
+  const port = {
+    getItem: (key: string) => { adapter.push({ key, op: "read" }); return map.get(key) ?? null; },
+    setItem: (key: string, value: string) => { adapter.push({ key, op: "write" }); map.set(key, value); },
+    removeItem: (key: string) => { map.delete(key); },
+  };
+  Object.assign(globalThis, {
+    localStorage: {
+      getItem: (key: string) => { outside.push({ key, op: "read" }); return map.get(key) ?? null; },
+      setItem: (key: string, value: string) => { outside.push({ key, op: "write" }); map.set(key, value); },
+      removeItem: (key: string) => { map.delete(key); },
+    },
+  });
+  let tail: Promise<unknown> = Promise.resolve();
+  let lock: "ok" | "deny" = "ok";
+  const storage: CampaignStorage = {
+    read: () => port,
+    exclusive<T>(_key: string, update: (p: typeof port) => T): Promise<T> {
+      const run = tail.then(() => {
+        if (lock === "deny") throw new Error("lock request denied");
+        return update(port);
+      });
+      tail = run.then(() => undefined, () => undefined);
+      return run;
+    },
+  };
+  const handlers = new Set<(signal: LegacySignal) => void>();
+  const host = { listen: (handler: (signal: LegacySignal) => void) => { handlers.add(handler); return () => { handlers.delete(handler); }; } };
+  return {
+    map, adapter, outside, storage, host, handlers,
+    setLock: (mode: "ok" | "deny") => { lock = mode; },
+    stored: () => JSON.parse(map.get(V2_KEY)!) as SaveV2,
+  };
+}
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const v1 = (stars: string[], muted = false) => JSON.stringify({ v: 1, stars, muted });
+
+/** Stand Pip on a crest and run one tick from active play. */
+function earn(sim: Sim, id: string) {
+  const crest = sim.stars.find((s) => s.id === id)!;
+  if (sim.mode === "title") sim.start();
+  Object.assign(sim.player.pos, { x: crest.x, y: crest.y, z: crest.z });
+  const input = new Input();
+  input.setOverride([]);
+  input.beginFrame();
+  sim.step(1 / 60, true, input);
+  input.clearEdges();
+  input.dispose();
+}
+
+test("an M3 context never persists through V1 storage", () => {
+  assert.throws(() => new Sim(memoryStorage(), "smart", ring), /Save V2/);
+  assert.throws(() => new Sim(undefined, "smart", ring), /Save V2/);
+});
+
+test("the upgrade watch subscribes before the first read, then the session starts from the loaded snapshot", async () => {
+  const o = origin({ [SAVE_KEY]: v1(["keep-roof"], true) });
+  let readsAtSubscribe = -1;
+  const open = await openCampaign(o.storage, campaign, {
+    listen: (handler) => { readsAtSubscribe = o.adapter.length; return o.host.listen(handler); },
+  });
+  assert.equal(readsAtSubscribe, 0);
+  const sim = new Sim(open.port, "smart", ring);
+  assert.deepEqual([...sim.durableFound], ["keep-roof"]);
+  assert.equal(sim.snapshot().muted, true);
+  assert.deepEqual(sim.gateFor("clouds"), { open: true, requiredCount: 3, missingCount: 0, missingIds: [], legacy: true });
+  open.dispose();
+});
+
+test("awards and explicit settings reach V2 only; legacy keys are never read outside the adapter", async (t) => {
+  const o = origin({
+    [SAVE_KEY]: v1(["keep-roof"]),
+    [PREFS_KEY]: JSON.stringify({ v: 1, volume: 0.8, reducedMotion: false, sensitivity: 1 }),
+    [MIX_KEY]: JSON.stringify({ v: 1, music: 0.5, effects: 1 }),
+    [GRAPHICS_KEY]: JSON.stringify({ v: 1, preset: "performance" }),
+  });
+  const open = await openCampaign(o.storage, campaign, o.host);
+  t.after(() => open.dispose());
+  const disposeAudio = installAudio(open.mix);
+  t.after(disposeAudio);
+  assert.deepEqual(useSound.getState().mix, { music: 0.5, effects: 1 });
+  assert.equal(launchGraphics(undefined, undefined, open.preset), "performance");
+  const sim = new Sim(open.port, "smart", ring);
+  const before = new Map(o.map);
+
+  earn(sim, "keep-courtyard");
+  assert.equal(sim.mode, "crest");
+  await flush();
+  open.drain(sim);
+  assert.ok(sim.durableFound.has("keep-courtyard"));
+  const migrated = o.adapter.length;
+
+  sim.updatePrefs({ volume: 0.3 });
+  setChannel("music", 0.2);
+  selectGraphics("high");
+  sim.toggleMute();
+  await flush();
+  open.drain(sim);
+
+  const saved = o.stored();
+  assert.deepEqual(saved.stars, ["keep-roof", "keep-courtyard"]);
+  assert.deepEqual(saved.settings, { muted: true, volume: 0.3, music: 0.2, effects: 1, sensitivity: 1, reducedMotion: false, preset: "high" });
+  assert.equal(useGraphics.getState().preference.preset, "high");
+  assert.deepEqual(Object.keys(saved).sort(), ["campaign", "completed", "legacyAccess", "migration", "revision", "settings", "stars", "v"]);
+  for (const key of V1_KEYS) assert.equal(o.map.get(key), before.get(key), `${key} unchanged`);
+  assert.deepEqual(o.outside, [], "nothing read or wrote the page's storage outside the adapter");
+  assert.ok(o.adapter.every(({ key, op }) => op === "read" || key === V2_KEY), "the adapter writes only V2");
+  const afterMigration = o.adapter.slice(migrated).filter(({ key }) => key === PREFS_KEY || key === MIX_KEY || key === GRAPHICS_KEY);
+  assert.deepEqual(afterMigration, [], "no legacy preference reads after migration");
+});
+
+test("once V1 watching ends, no V1 key is read at all", async (t) => {
+  const o = origin({ [SAVE_KEY]: v1([...M2_CREST_MANIFEST]) });
+  const open = await openCampaign(o.storage, campaign, o.host);
+  t.after(() => open.dispose());
+  const sim = new Sim(open.port, "smart", ring);
+  sim.updatePrefs({ sensitivity: 1.5 });
+  await flush();
+  open.drain(sim);
+  assert.equal(o.stored().migration.watchV1, false);
+  const mark = o.adapter.length;
+  sim.toggleMute();
+  await flush();
+  open.drain(sim);
+  await open.watch.settled();
+  assert.deepEqual(o.adapter.slice(mark).filter(({ key }) => V1_KEYS.includes(key)), []);
+  assert.equal(o.handlers.size, 0, "the upgrade watch released its listeners");
+});
+
+test("reload continues in Skykeep from the durable record", async () => {
+  const o = origin();
+  const first = await openCampaign(o.storage, campaign, o.host);
+  const sim = new Sim(first.port, "smart", ring);
+  earn(sim, "keep-courtyard");
+  await flush();
+  first.drain(sim);
+  first.dispose();
+  const again = await openCampaign(o.storage, campaign, o.host);
+  const reloaded = new Sim(again.port, "smart", ring);
+  assert.equal(reloaded.mode, "title");
+  assert.equal(reloaded.level.id, "keep");
+  assert.deepEqual([...reloaded.durableFound], ["keep-courtyard"]);
+  again.dispose();
+});
+
+test("a denied write keeps the crest pending for gates, warns, and a retry confirms it", async () => {
+  const o = origin({ [V2_KEY]: JSON.stringify({
+    v: 2, campaign: "m3-16", revision: 1, stars: ["keep-roof", "meadow-summit"], legacyAccess: [],
+    migration: { confirmedV1Ids: [], watchV1: true },
+    settings: { muted: false, volume: 1, music: 0.65, effects: 1, sensitivity: 1, reducedMotion: false, preset: "balanced" }, completed: false,
+  }) });
+  const open = await openCampaign(o.storage, campaign, o.host);
+  const sim = new Sim(open.port, "smart", ring);
+  o.setLock("deny");
+  earn(sim, "keep-courtyard");
+  await flush();
+  open.drain(sim);
+  assert.equal(sim.saveWarning, SAVE_WARNINGS.coordination);
+  assert.ok(!sim.durableFound.has("keep-courtyard"));
+  assert.equal(sim.gateFor("clouds").open, true, "the pending crest still counts toward the gate");
+  o.setLock("ok");
+  sim.retrySave();
+  await flush();
+  open.drain(sim);
+  assert.equal(sim.saveWarning, null);
+  assert.ok(sim.durableFound.has("keep-courtyard"));
+  assert.deepEqual(o.stored().stars, ["keep-roof", "meadow-summit", "keep-courtyard"]);
+  open.dispose();
+});
+
+test("session events record the boot reconciliation, each request and its outcome in order", async () => {
+  const o = origin({ [SAVE_KEY]: v1(["keep-roof"]) });
+  const open = await openCampaign(o.storage, campaign, o.host);
+  const sim = new Sim(open.port, "smart", ring);
+  await flush();
+  open.drain(sim);
+  earn(sim, "keep-lookout");
+  await flush();
+  open.drain(sim);
+  const kinds = open.session.events().map((e) => e.kind);
+  assert.deepEqual(kinds.filter((k) => k === "request" || k === "outcome"), ["request", "outcome", "request", "outcome"]);
+  open.dispose();
+});
+
+test("a Ring review keeps out-of-scope V1 crests durable without counting them toward its gates", async () => {
+  const o = origin({ [SAVE_KEY]: v1(["ember-vault", "ember-reds"]) });
+  const open = await openCampaign(o.storage, campaign, o.host);
+  const sim = new Sim(open.port, "smart", ring);
+  assert.deepEqual([...sim.durableFound].sort(), ["ember-reds", "ember-vault"]);
+  assert.deepEqual(sim.gateFor("clouds"), { open: true, requiredCount: 3, missingCount: 0, missingIds: [], legacy: true },
+    "two V1 crests grant Ring access, but neither counts as a Ring-stage crest");
+  sim.found = new Set([...sim.found, "keep-roof", "keep-courtyard"]);
+  assert.equal(gateCount(sim), 2);
+  open.dispose();
+});
+
+function gateCount(sim: Sim) {
+  return sim.context.campaign.objectives.filter(({ id }) => sim.found.has(id)).length;
+}
+
+const REVIEW_RING = { VITE_STARSTEP_REVIEW_STAGE: "ring", VITE_STARSTEP_REVIEW_ART: "graybox" };
+
+test("a review build takes its context from the build flags and opens Save V2 before any simulation exists", async () => {
+  const o = origin({ [SAVE_KEY]: v1(["keep-roof"], true) });
+  const logged: unknown[] = [];
+  const boot = await bootReview(REVIEW_RING, { storage: o.storage, host: o.host, bindings: fixtureBindings, log: (summary) => logged.push(summary) });
+  assert.ok(boot);
+  assert.equal(boot.context.stage, "ring");
+  assert.deepEqual(boot.campaign.port.initial?.stars, ["keep-roof"], "the loaded snapshot reaches the session");
+  assert.deepEqual(logged, [reviewSummary(boot.context, "graybox")]);
+  const sim = new Sim(boot.campaign.port, "smart", boot.context);
+  assert.deepEqual([...sim.durableFound], ["keep-roof"]);
+  assert.equal(sim.snapshot().muted, true);
+  assert.deepEqual(o.outside, []);
+  boot.campaign.dispose();
+});
+
+test("without both review flags, or for an unbuilt stage, the review entry refuses before reading storage", async () => {
+  const o = origin({ [V2_KEY]: "{}", [SAVE_KEY]: v1(["keep-roof"]) });
+  const deps = { storage: o.storage, host: o.host, bindings: fixtureBindings, log: () => undefined };
+  await assert.rejects(bootReview({}, deps), /review build/);
+  await assert.rejects(bootReview({ VITE_STARSTEP_REVIEW_STAGE: "ring" }, deps), /both/);
+  await assert.rejects(bootReview({ VITE_STARSTEP_REVIEW_STAGE: "ring", VITE_STARSTEP_REVIEW_ART: "illustrated" }, deps), /no illustrated binding/);
+  assert.deepEqual(o.adapter, [], "a stored record never chooses the campaign");
+  assert.equal(o.handlers.size, 0);
+});
+
+test("a stale mount releases its campaign and constructs nothing; the next mount converges", async (t) => {
+  const o = origin({ [SAVE_KEY]: v1(["keep-roof"]) });
+  const rejections: unknown[] = [];
+  const onRejection = (reason: unknown) => { rejections.push(reason); };
+  process.on("unhandledRejection", onRejection);
+  t.after(() => { process.off("unhandledRejection", onRejection); });
+  const deps = { storage: o.storage, host: o.host, bindings: fixtureBindings, log: () => undefined };
+  const stale = new AbortController();
+  const first = bootReview(REVIEW_RING, { ...deps, signal: stale.signal });
+  stale.abort();
+  assert.equal(await first, null);
+  assert.equal(o.handlers.size, 0, "the stale mount released its listeners");
+  const second = await bootReview(REVIEW_RING, deps);
+  assert.ok(second);
+  assert.deepEqual([...new Sim(second.campaign.port, "smart", second.context).durableFound], ["keep-roof"]);
+  await second.campaign.watch.settled();
+  second.campaign.dispose();
+  await flush();
+  assert.deepEqual(rejections, []);
+  assert.equal(o.map.has(V2_KEY), false, "booting alone commits nothing; only awards and explicit settings do");
+});

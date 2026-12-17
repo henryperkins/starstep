@@ -187,6 +187,12 @@ export default defineConfig(({ command, isPreview }) => ({
     strictPort: true,
   },
   resolve: { tsconfigPaths: true },
+  // Build flags alone choose an M3 review entry. Unset, both compile to "" and
+  // ordinary builds drop the review entry altogether.
+  define: {
+    "import.meta.env.VITE_STARSTEP_REVIEW_STAGE": JSON.stringify(process.env.VITE_STARSTEP_REVIEW_STAGE ?? ""),
+    "import.meta.env.VITE_STARSTEP_REVIEW_ART": JSON.stringify(process.env.VITE_STARSTEP_REVIEW_ART ?? ""),
+  },
   plugins: [
     qaIdentityPlugin(),
     pgliteBootstrapPlugin(),
