@@ -254,9 +254,11 @@ function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveCh
     if (older.status === "loaded") for (const id of older.save.stars) { add(confirmed, id); add(stars, id); }
     else if (older.status !== "empty") notes.push(warnings.v1Unchecked);
   }
+  // Old writers can add nothing once every original crest is confirmed; a quiet interval proves nothing.
+  const watchV1 = base.migration.watchV1 && !M2_CREST_MANIFEST.every((id) => confirmed.includes(id));
   const candidate: SaveV2 = {
     v: 2, campaign: "m3-16", revision: base.revision + 1, stars, legacyAccess: grantsFor(confirmed),
-    migration: { confirmedV1Ids: confirmed, watchV1: base.migration.watchV1 },
+    migration: { confirmedV1Ids: confirmed, watchV1 },
     settings: { ...base.settings, ...changes.settings }, completed: stars.includes(campaign.finale),
   };
   if (candidate.completed && !victoryHolds(stars, campaign)) return reject("The finale cannot be saved without its prerequisites. Progress is kept for this session.");
@@ -285,6 +287,112 @@ export async function commitCampaignSave(storage: CampaignStorage, campaign: M3D
   } catch {
     return { status: "unavailable", durable: null, pending: copyChanges(changes), verified: false, warnings: [warnings.coordination] };
   }
+}
+
+/** What another page did, as this page learns it. Events only request reconciliation. */
+export type LegacySignal =
+  | { kind: "storage"; key: string | null; newValue: string | null }
+  | { kind: "focus" }
+  | { kind: "pageshow" };
+export type UpgradeHost = {
+  /** Subscribe to storage, focus and page-restore signals; returns the unsubscribe. */
+  listen(handler: (signal: LegacySignal) => void): () => void;
+  /** Ask older pages to reload. Never relied on: old writers may not listen. */
+  announce?(): void;
+};
+export type UpgradeState = {
+  watching: boolean;
+  complete: boolean;
+  /** Event payloads whose crests a validated reread did not confirm, kept for recovery. */
+  discrepancies: readonly { raw: string; missing: readonly CrestId[] }[];
+};
+
+function claimedIds(raw: string): CrestId[] {
+  try {
+    const value: unknown = JSON.parse(raw);
+    return isRecord(value) && Array.isArray(value.stars) ? value.stars.filter((id): id is string => typeof id === "string" && M2_IDS.has(id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Keep reconciling V1 while an old M2 page may still confirm crests. Subscribes before
+ * any V1 read. Every signal triggers a locked reconciliation that rereads V1; payloads
+ * never grant. Signals during a pass queue one more pass. Watching ends only when the
+ * durable record stops watching.
+ */
+export function createUpgradeWatch(
+  storage: CampaignStorage, campaign: M3Definition, host: UpgradeHost, onResult: (result: SaveResult) => void,
+) {
+  let unsubscribe: (() => void) | null = host.listen(signal);
+  host.announce?.();
+  let running: Promise<void> | null = null;
+  let again = false;
+  let disposed = false;
+  let watching = true;
+  let complete = false;
+  let observed: { raw: string; ids: CrestId[] }[] = [];
+  const discrepancies: { raw: string; missing: CrestId[] }[] = [];
+
+  function signal(event: LegacySignal) {
+    if (disposed || !watching) return;
+    if (event.kind === "storage") {
+      if (event.key !== null && event.key !== SAVE_KEY) return;
+      if (event.newValue) observed.push({ raw: event.newValue, ids: claimedIds(event.newValue) });
+    }
+    void request();
+  }
+
+  function settle(result: SaveResult) {
+    const reread = result.verified && !result.warnings.includes(warnings.v1Unchecked);
+    if (reread) {
+      const confirmed = new Set(result.durable?.migration.confirmedV1Ids ?? []);
+      for (const { raw, ids } of observed) {
+        const missing = [...new Set(ids)].filter((id) => !confirmed.has(id));
+        if (missing.length && !discrepancies.some((d) => d.raw === raw)) discrepancies.push({ raw, missing });
+      }
+      observed = [];
+    }
+    complete = reread && observed.length === 0;
+    if (result.durable && !result.durable.migration.watchV1) {
+      watching = false;
+      unsubscribe?.();
+      unsubscribe = null;
+    }
+    onResult(result);
+  }
+
+  function request(): Promise<void> {
+    if (running) {
+      again = true;
+      return running;
+    }
+    running = (async () => {
+      do {
+        again = false;
+        const result = await commitCampaignSave(storage, campaign, {});
+        if (disposed) return;
+        settle(result);
+      } while (again && watching && !disposed);
+    })().finally(() => { running = null; });
+    return running;
+  }
+
+  return {
+    /** Reconcile on launch or reopen. */
+    start: () => request(),
+    /** Resolves when no pass is running or queued. */
+    async settled() {
+      while (running) await running;
+    },
+    state: (): UpgradeState => ({ watching, complete, discrepancies: discrepancies.map((d) => ({ ...d, missing: [...d.missing] })) }),
+    dispose() {
+      disposed = true;
+      unsubscribe?.();
+      unsubscribe = null;
+    },
+  };
 }
 
 /** Storage coordinated by a lock manager. Without one, every exclusive request fails. */

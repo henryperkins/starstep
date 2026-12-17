@@ -6,8 +6,8 @@ import { GRAPHICS_KEY } from "@/game/graphics";
 import { PREFS_KEY } from "@/game/prefs";
 import { SAVE_KEY, SaveRepository, type StorageAccess } from "@/game/save";
 import {
-  collectionComplete, commitCampaignSave, DEFAULT_SETTINGS_V2, loadCampaignSave, lockedStorage, rawRecords,
-  V2_KEY, validateV2, type CampaignStorage, type LockRequester, type M3Definition, type SaveV2,
+  collectionComplete, commitCampaignSave, createUpgradeWatch, DEFAULT_SETTINGS_V2, loadCampaignSave, lockedStorage, rawRecords,
+  V2_KEY, validateV2, type CampaignStorage, type LegacySignal, type LockRequester, type M3Definition, type SaveResult, type SaveV2,
 } from "@/game/save-v2";
 import { MIX_KEY } from "@/game/sound-mix";
 
@@ -22,10 +22,16 @@ function origin(records: Record<string, string> = {}) {
   const writes: [string, string][] = [];
   let write: "ok" | "quota" | "mismatch" = "ok";
   let unreadable: string | null = null;
+  const reads: string[] = [];
+  const after = new Map<string, () => void>();
   const port = {
     getItem: (key: string) => {
       if (key === unreadable) throw new Error("read blocked");
-      return map.get(key) ?? null;
+      reads.push(key);
+      const value = map.get(key) ?? null;
+      const hook = after.get(key);
+      if (hook) { after.delete(key); hook(); }
+      return value;
     },
     setItem: (key: string, value: string) => {
       if (write === "quota") throw new DOMException("full", "QuotaExceededError");
@@ -54,7 +60,9 @@ function origin(records: Record<string, string> = {}) {
     },
   };
   return {
-    map, writes, storage,
+    map, writes, storage, reads,
+    /** Run `hook` once, right after the next read of `key` returns (another tab acting mid-operation). */
+    afterRead: (key: string, hook: () => void) => { after.set(key, hook); },
     access: (() => port) as StorageAccess,
     setWrite: (mode: typeof write) => { write = mode; },
     setUnreadable: (key: string | null) => { unreadable = key; },
@@ -410,4 +418,184 @@ test("the raw operator snapshot holds the five exact records without parsing the
 test("collection completion needs all 16 IDs", () => {
   assert.equal(collectionComplete(record({ stars: ALL, completed: true }), M3), true);
   assert.equal(collectionComplete(record({ stars: ALL.slice(0, 15), completed: true }), M3), false);
+});
+
+/** Two pages on one origin: the signed M2 V1 writer and an M3 upgrade watch, with manual event delivery. */
+function tabs(records: Record<string, string> = {}) {
+  const o = origin(records);
+  const m2 = new SaveRepository(M2_CREST_MANIFEST, o.access);
+  const handlers = new Set<(signal: LegacySignal) => void>();
+  let announced = 0;
+  const results: SaveResult[] = [];
+  const watch = () => createUpgradeWatch(o.storage, M3, {
+    listen: (handler) => { handlers.add(handler); return () => { handlers.delete(handler); }; },
+    announce: () => { announced++; },
+  }, (result) => results.push(result));
+  /** M2 confirms `stars` by exact readback and returns the storage event other pages would receive. */
+  const m2Confirms = (stars: string[]): LegacySignal => {
+    const saved = m2.save({ v: 1, stars, muted: false });
+    assert.equal(saved.ok, true);
+    return { kind: "storage", key: SAVE_KEY, newValue: o.map.get(SAVE_KEY) ?? null };
+  };
+  const deliver = async (signal: LegacySignal, w: ReturnType<typeof watch>) => {
+    for (const handler of [...handlers]) handler(signal);
+    await w.settled();
+  };
+  return { o, watch, m2Confirms, deliver, handlers, results, announced: () => announced };
+}
+
+test("the upgrade watch subscribes before any V1 read and asks older pages to reload once", async () => {
+  const t = tabs({ [SAVE_KEY]: v1(["keep-roof"]) });
+  const w = t.watch();
+  assert.equal(t.handlers.size, 1);
+  assert.deepEqual(t.o.reads, [], "no read before the subscription");
+  assert.equal(t.announced(), 1);
+  await w.start();
+  assert.ok(t.o.reads.includes(SAVE_KEY));
+  w.dispose();
+  assert.equal(t.handlers.size, 0);
+});
+
+test("an M2 confirmation between migration's V1 read and its V2 write is caught inside the lock", async () => {
+  const t = tabs({ [SAVE_KEY]: v1(["keep-roof", "meadow-summit"]) });
+  t.o.afterRead(SAVE_KEY, () => { t.m2Confirms(["clouds-far"]); });
+  await commitCampaignSave(t.o.storage, M3, { earned: ["clouds-secret"], settings: { music: 0.3 } });
+  assert.deepEqual(t.o.stored().migration.confirmedV1Ids, ["keep-roof", "meadow-summit", "clouds-far"]);
+  assert.deepEqual(t.o.stored().legacyAccess, ["clouds", "ember"]);
+});
+
+test("an M2 confirmation just after V2 readback converges through its storage event", async () => {
+  const t = tabs({ [SAVE_KEY]: v1(["keep-roof", "meadow-summit"]) });
+  const w = t.watch();
+  await w.start();
+  let event: LegacySignal | null = null;
+  // Fire on the readback that follows M3's write, not on the commit's first V2 read.
+  const arm = () => t.o.afterRead(V2_KEY, () => { if (t.o.writes.length) event = t.m2Confirms(["clouds-far"]); else arm(); });
+  arm();
+  await commitCampaignSave(t.o.storage, M3, { earned: ["clouds-secret"], settings: { music: 0.3 } });
+  assert.deepEqual(t.o.stored().legacyAccess, ["clouds"], "the write landed before M2's confirmation");
+  assert.ok(event);
+  await t.deliver(event, w);
+  const save = t.o.stored();
+  assert.deepEqual(save.migration.confirmedV1Ids, ["keep-roof", "meadow-summit", "clouds-far"]);
+  assert.deepEqual(save.legacyAccess, ["clouds", "ember"]);
+  assert.ok(save.stars.includes("clouds-secret"), "the M3-only award survives");
+  assert.equal(save.settings.music, 0.3, "V2 settings survive");
+  assert.equal(w.state().complete, true);
+  const reload = await loadCampaignSave(t.o.storage, M3);
+  assert.deepEqual(reload.durable, save);
+  w.dispose();
+});
+
+test("backgrounded pages reconcile on focus and on page restore", async () => {
+  for (const kind of ["focus", "pageshow"] as const) {
+    const t = tabs({ [SAVE_KEY]: v1(["keep-roof"]) });
+    await commitCampaignSave(t.o.storage, M3, { earned: ["keep-courtyard"] });
+    const w = t.watch();
+    await w.start();
+    t.m2Confirms(["meadow-summit", "clouds-far"]);
+    assert.deepEqual(t.o.stored().legacyAccess, ["clouds"], "no event reached the backgrounded page");
+    await t.deliver({ kind }, w);
+    assert.deepEqual(t.o.stored().legacyAccess, ["clouds", "ember"], kind);
+    w.dispose();
+  }
+});
+
+test("with M3 closed, the next launch reconciles M2's later confirmation", async () => {
+  const t = tabs({ [SAVE_KEY]: v1(["keep-roof", "meadow-summit"]) });
+  const first = t.watch();
+  await first.start();
+  await commitCampaignSave(t.o.storage, M3, { earned: ["ember-secret"] });
+  first.dispose();
+  t.m2Confirms(["clouds-far"]);
+  const relaunch = t.watch();
+  await relaunch.start();
+  const save = t.o.stored();
+  assert.deepEqual(save.legacyAccess, ["clouds", "ember"]);
+  assert.deepEqual(save.stars, ["keep-roof", "meadow-summit", "ember-secret", "clouds-far"]);
+  relaunch.dispose();
+});
+
+test("duplicate, delayed and shorter V1 events never add writes or delete crests", async () => {
+  const t = tabs({ [SAVE_KEY]: v1(["keep-roof"]) });
+  const w = t.watch();
+  await w.start();
+  await commitCampaignSave(t.o.storage, M3, { earned: ["keep-courtyard"] });
+  const event = t.m2Confirms(["meadow-summit"]);
+  await t.deliver(event, w);
+  const revision = t.o.stored().revision;
+  for (let i = 0; i < 3; i++) await t.deliver(event, w);
+  assert.equal(t.o.stored().revision, revision, "duplicates are no-ops");
+  t.o.map.set(SAVE_KEY, v1(["keep-roof"]));
+  await t.deliver({ kind: "storage", key: SAVE_KEY, newValue: v1(["keep-roof"]) }, w);
+  assert.deepEqual(t.o.stored().migration.confirmedV1Ids, ["keep-roof", "meadow-summit"], "a shorter V1 deletes nothing");
+  await t.deliver({ kind: "storage", key: "starstep-prefs-v1", newValue: "{}" }, w);
+  assert.equal(t.o.stored().revision, revision, "unrelated keys do not reconcile");
+  w.dispose();
+});
+
+test("a failed reconciliation warns, keeps watching and converges on retry", async () => {
+  const t = tabs({ [SAVE_KEY]: v1(["keep-roof"]) });
+  await commitCampaignSave(t.o.storage, M3, { earned: ["keep-courtyard"] });
+  const w = t.watch();
+  await w.start();
+  const event = t.m2Confirms(["meadow-summit", "clouds-far"]);
+  t.o.setLock("deny");
+  await t.deliver(event, w);
+  assert.equal(w.state().complete, false);
+  assert.equal(w.state().watching, true);
+  assert.ok(t.results.at(-1)!.warnings.length);
+  assert.deepEqual(t.o.stored().legacyAccess, ["clouds"]);
+  t.o.setLock("ok");
+  await t.deliver({ kind: "focus" }, w);
+  assert.deepEqual(t.o.stored().legacyAccess, ["clouds", "ember"]);
+  assert.equal(w.state().complete, true);
+  w.dispose();
+});
+
+test("an event for a transient crest that is absent on reread grants nothing and is kept for recovery", async () => {
+  const t = tabs({ [SAVE_KEY]: v1(["keep-roof", "meadow-summit"]) });
+  await commitCampaignSave(t.o.storage, M3, { earned: ["keep-courtyard"] });
+  const w = t.watch();
+  await w.start();
+  const claimed = v1(["keep-roof", "meadow-summit", "clouds-far"]);
+  await t.deliver({ kind: "storage", key: SAVE_KEY, newValue: claimed }, w);
+  assert.ok(!t.o.stored().stars.includes("clouds-far"));
+  assert.deepEqual(t.o.stored().legacyAccess, ["clouds"]);
+  assert.deepEqual(w.state().discrepancies, [{ raw: claimed, missing: ["clouds-far"] }]);
+  w.dispose();
+});
+
+test("watching stops only once all 11 original crests are confirmed, then V1 is never read", async () => {
+  const ten = M2_CREST_MANIFEST.slice(0, 10);
+  const t = tabs({ [SAVE_KEY]: v1(ten) });
+  await commitCampaignSave(t.o.storage, M3, { earned: ["clouds-secret"] });
+  assert.equal(t.o.stored().migration.watchV1, true);
+  const w = t.watch();
+  await w.start();
+  await t.deliver(t.m2Confirms([M2_CREST_MANIFEST[10]]), w);
+  assert.equal(t.o.stored().migration.watchV1, false);
+  assert.equal(w.state().watching, false);
+  assert.equal(t.handlers.size, 0, "listeners released");
+  t.o.reads.length = 0;
+  await commitCampaignSave(t.o.storage, M3, { earned: ["ember-secret"] });
+  assert.deepEqual(t.o.reads.filter((key) => key !== V2_KEY), [], "no V1 key is read after watching stops");
+  w.dispose();
+});
+
+test("signals during a pass queue exactly one more pass", async () => {
+  const t = tabs({ [SAVE_KEY]: v1(["keep-roof"]) });
+  await commitCampaignSave(t.o.storage, M3, { earned: ["keep-courtyard"] });
+  const w = t.watch();
+  await w.start();
+  const passes = t.results.length;
+  t.o.pauseNextLock();
+  for (const handler of [...t.handlers]) handler({ kind: "focus" });
+  t.m2Confirms(["meadow-summit"]);
+  for (let i = 0; i < 3; i++) for (const handler of [...t.handlers]) handler({ kind: "storage", key: SAVE_KEY, newValue: t.o.map.get(SAVE_KEY)! });
+  t.o.release();
+  await w.settled();
+  assert.equal(t.results.length - passes, 2, "the paused pass plus one follow-up");
+  assert.deepEqual(t.o.stored().migration.confirmedV1Ids, ["keep-roof", "meadow-summit"]);
+  w.dispose();
 });
