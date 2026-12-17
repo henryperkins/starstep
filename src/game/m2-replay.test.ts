@@ -4,10 +4,12 @@ import { LEGACY_M1_CREST_IDS, M2_CREST_MANIFEST } from "@/game/catalog";
 import { contextCue } from "@/game/hud-model";
 import { lessonText } from "@/game/lessons";
 import { checkReplay, runReplay, type ReplayV2, type Snapshot } from "@/game/diagnostics";
+import { signedM2 } from "@/game/graybox-freeze";
 import { LEVELS } from "@/game/levels";
 import {
   m2Campaign, m2Courtyard, m2Entry, m2LongPractice, m2Lookout, m2SummitPortal, m2TimberTrail, m2WallPractice,
 } from "@/game/m2-routes";
+import { memoryStorage } from "@/game/m2-test-fixture";
 import { SAVE_KEY, Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
 
@@ -168,4 +170,17 @@ test("the deterministic M2 campaign earns and reloads all 11 unique crests throu
   for (const id of ["meadow-reds", "clouds-reds", "ember-reds"]) assert.equal(earned.get(id)?.reds, 8, id);
   assert.equal(end.saveWarning, null);
   assert.deepEqual(new Sim().snapshot().durableFound, end.found);
+});
+
+test("all 14 signed M2 fixtures pass on disposable storage and reload from the store they wrote", () => {
+  const before = JSON.stringify([...memory]);
+  for (const [name, route] of signedM2.routes) {
+    const result = checkReplay(route, signedM2.context, memoryStorage);
+    assert.ok(result.ok, `${name}: ${result.ok ? "" : result.reason}`);
+    assert.ok(result.storage, `${name}: the run's store is returned for reload`);
+    const reload = new Sim(result.storage, undefined, signedM2.context).snapshot();
+    assert.equal(reload.mode, "title", name);
+    assert.deepEqual(reload.durableFound, result.snapshot.durableFound, name);
+  }
+  assert.equal(JSON.stringify([...memory]), before, "no fixture touched the shared localStorage");
 });

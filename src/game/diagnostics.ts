@@ -1,6 +1,7 @@
 import { m2Context } from "@/game/content/m2-context";
 import { Input } from "@/game/input";
 import type { CampaignContext } from "@/game/progression";
+import type { StorageAccess } from "@/game/save";
 import { SAVE_KEY, Sim } from "@/game/sim";
 
 export type Snapshot = ReturnType<Sim["snapshot"]>;
@@ -23,9 +24,10 @@ export type ReplayV1 = ReplayBase & { manifestVersion: 1; tickInputs: ReplayTick
 export type ReplayV2 = ReplayBase & { manifestVersion: 2; tickInputs: (ReplayTick & { command?: CrestReplayCommand })[] };
 export type Replay = ReplayV1 | ReplayV2;
 
+/** `storage` is the first run's origin when the caller supplied one, for reload checks. */
 export type ReplayResult =
-  | { ok: true; snapshot: Snapshot }
-  | { ok: false; snapshot: Snapshot; reason: string };
+  | { ok: true; snapshot: Snapshot; storage?: StorageAccess }
+  | { ok: false; snapshot: Snapshot; reason: string; storage?: StorageAccess };
 
 export type ControlsProbe = {
   getYaw: () => number;
@@ -88,9 +90,11 @@ export function controlsSurface(sim: Sim, input: Input, dev: boolean): ControlsP
   };
 }
 
-function writeStartSave(save: Replay["startSave"]) {
-  const storage = globalThis.localStorage;
+/** Replays use the given origin's storage, or the page's localStorage when none is given. */
+function writeStartSave(save: Replay["startSave"], access?: StorageAccess) {
+  const storage = access ? access() : globalThis.localStorage;
   if (!storage) throw new Error("replay requires localStorage");
+  if (!("removeItem" in storage) || typeof storage.removeItem !== "function") throw new Error("replay storage cannot clear a save");
   if (save) storage.setItem(SAVE_KEY, JSON.stringify(save));
   else storage.removeItem(SAVE_KEY);
   const raw = storage.getItem(SAVE_KEY);
@@ -109,14 +113,15 @@ export function applyCrestCommand(sim: Sim, command: CrestReplayCommand): boolea
 
 export function runReplay(
   replay: Replay, observe?: (snapshot: Snapshot, tick: number, sim: Sim) => void, context: CampaignContext = m2Context,
+  storage?: StorageAccess,
 ): Snapshot {
   const version: number = replay.manifestVersion;
   if (version !== 1 && version !== 2) {
     throw new Error(`unsupported replay manifest ${version}`);
   }
-  writeStartSave(replay.startSave);
+  writeStartSave(replay.startSave, storage);
   // Both versions of the authored keyboard routes predate steady steering.
-  const sim = new Sim(undefined, "legacy", context);
+  const sim = new Sim(storage, "legacy", context);
   const input = new Input();
   try {
     let tickNumber = 0;
@@ -160,24 +165,30 @@ function differs(a: Snapshot, b: Snapshot) {
   return null;
 }
 
-/** Two runs must match. expected fields are then exact. A mismatch fails the gate. */
-export function checkReplay(replay: Replay, context: CampaignContext = m2Context): ReplayResult {
-  const first = runReplay(replay, undefined, context);
-  const second = runReplay(replay, undefined, context);
+/**
+ * Two runs must match. expected fields are then exact. A mismatch fails the gate.
+ * With `origin`, each run gets its own fresh store and the result returns the
+ * first run's store, so a caller reloads from exactly what that run wrote.
+ */
+export function checkReplay(replay: Replay, context: CampaignContext = m2Context, origin?: () => StorageAccess): ReplayResult {
+  const storage = origin?.();
+  const first = runReplay(replay, undefined, context, storage);
+  const second = runReplay(replay, undefined, context, origin?.());
   const drift = differs(first, second);
   if (drift) {
     return {
       ok: false,
       snapshot: first,
       reason: `nondeterministic ${drift}: ${JSON.stringify(first[drift])} vs ${JSON.stringify(second[drift])}`,
+      storage,
     };
   }
   for (const key of Object.keys(replay.expected) as (keyof Snapshot)[]) {
     const want = replay.expected[key];
     const got = first[key];
     if (JSON.stringify(want) !== JSON.stringify(got)) {
-      return { ok: false, snapshot: first, reason: `${key}: expected ${JSON.stringify(want)} got ${JSON.stringify(got)}` };
+      return { ok: false, snapshot: first, reason: `${key}: expected ${JSON.stringify(want)} got ${JSON.stringify(got)}`, storage };
     }
   }
-  return { ok: true, snapshot: first };
+  return { ok: true, snapshot: first, storage };
 }

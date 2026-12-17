@@ -9,7 +9,7 @@ import { Sim } from "@/game/sim.ts";
 import { Input, releaseTouch, setTouchButton, setTouchMove } from "@/game/input.ts";
 import { World } from "@/game/render.ts";
 import { useHud } from "@/game/store.ts";
-import { freezeManifest } from "@/game/graybox-freeze.ts";
+import { freezeManifest, signedM2 } from "@/game/graybox-freeze.ts";
 import { nearRectIntersectsAabb, visualSolidBoxes } from "@/game/view-clip.ts";
 import { replayDigest } from "@/game/replay-recording.ts";
 import css from "@/styles.css?inline";
@@ -64,7 +64,7 @@ let prepared;
 export async function load() {
   if (prepared) return prepared;
   check(replayDigest(keys.map((keys) => ({ keys }))) === pins.replayDigest, "Wrong route");
-  check(pack(freezeManifest()) === pack(pins.freeze), "Freeze mismatch");
+  check(pack(freezeManifest(signedM2)) === pack(pins.freeze), "Freeze mismatch");
   const cssNode = document.createElement("style");
   cssNode.textContent = css;
   document.head.append(cssNode);

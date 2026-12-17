@@ -2,7 +2,8 @@
 // Offline geometry inspection. Never writes level definitions or user saves.
 import { readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { LEVELS } from "../src/game/levels.ts";
+import { m2Context } from "../src/game/content/m2-context.ts";
+import { levelFor } from "../src/game/progression.ts";
 import { Sim } from "../src/game/sim.ts";
 import { validateCatalog, validateBlueprint, validateBlueprintOverlays } from "../src/game/course-validation.ts";
 import { runReplay } from "../src/game/diagnostics.ts";
@@ -18,12 +19,13 @@ function replay() {
   const acquisitions = [];
   let previous = [], tick = 0;
   try {
+    // The existing blueprint and replay checks are M2 checks: bind the signed M2 context explicitly.
     const snapshot = runReplay(emberRoute, (s, n) => {
       tick = n;
       for (const id of s.found) if (!previous.includes(id)) acquisitions.push({ id, tick: n });
       previous = s.found;
-    });
-    const reloaded = new Sim().snapshot();
+    }, m2Context);
+    const reloaded = new Sim(undefined, undefined, m2Context).snapshot();
     return { ok: emberRoute.expected.found.every((id) => snapshot.found.includes(id)) &&
       snapshot.found.length === emberRoute.expected.found.length &&
       snapshot.course === "keep" && snapshot.mode === "play" && !snapshot.saveWarning &&
@@ -39,21 +41,22 @@ try {
   const checkoutDirty = Boolean(execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim());
   let report;
   if (!args.length) {
-    report = { revision, checkoutDirty, ...validateCatalog() };
+    report = { revision, checkoutDirty, ...validateCatalog(m2Context) };
   } else if (args.length === 2 && ["keep", "meadow"].includes(args[0])) {
     const [course, file] = args;
     if (statSync(file).size > 4_000_000) throw new Error("blueprint exceeds byte limit");
     const { solids, ...validation } = validateBlueprint(course, JSON.parse(readFileSync(file, "utf8")));
     if (!validation.ok) report = { revision, checkoutDirty, ...validation, replay: "blocked by static validation" };
     else {
-      const original = LEVELS[course].solids;
+      const level = levelFor(m2Context, course);
+      const original = level.solids;
       const baseline = replay();
       let candidate;
       try {
-        LEVELS[course].solids = solids;
+        level.solids = solids;
         candidate = replay();
       } finally {
-        LEVELS[course].solids = original;
+        level.solids = original;
       }
       const identical = baseline.ok && candidate.ok && JSON.stringify(baseline) === JSON.stringify(candidate);
       report = { revision, checkoutDirty, ...validation, ok: validation.ok && identical, originalReplayUnchanged: identical, baseline, candidate };
@@ -77,14 +80,14 @@ try {
     if (!validation.ok) {
       report = { revision, checkoutDirty, overlays: overlaysWithFiles, ...validation, replay: "blocked by static validation" };
     } else {
-      const originals = Object.fromEntries(Object.keys(solidsByCourse).map((c) => [c, LEVELS[c].solids]));
+      const originals = Object.fromEntries(Object.keys(solidsByCourse).map((c) => [c, levelFor(m2Context, c).solids]));
       const baseline = replay();
       let candidate;
       try {
-        for (const [course, solids] of Object.entries(solidsByCourse)) LEVELS[course].solids = solids;
+        for (const [course, solids] of Object.entries(solidsByCourse)) levelFor(m2Context, course).solids = solids;
         candidate = replay();
       } finally {
-        for (const [course, solids] of Object.entries(originals)) LEVELS[course].solids = solids;
+        for (const [course, solids] of Object.entries(originals)) levelFor(m2Context, course).solids = solids;
       }
       const acquisitionsMatch =
         baseline.ok && candidate.ok && JSON.stringify(baseline.acquisitions) === JSON.stringify(candidate.acquisitions);

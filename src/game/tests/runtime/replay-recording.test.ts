@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
+import { m2Context } from "@/game/content/m2-context";
 import { Input, setTouchButton, setTouchMove, releaseTouch } from "@/game/input";
 import { Sim } from "@/game/sim";
 import { m2LegacyCampaign } from "@/game/m2-routes";
@@ -258,4 +259,10 @@ test("transition metrics keep completed and superseded first-submission timings 
   trace.transitionLoaded({ tick: 6, from: "keep", to: "keep", reason: "restart", firstVisitThisMount: false, worldLoadMs: 2, startMs: 160 });
   const report = trace.report();
   assert.deepEqual(report.transitions.map((t) => [t.firstSubmissionMs, t.superseded]), [[30, false], [null, true], [null, false]]);
+});
+
+// Accepted reference digests measured on 818a15d before the campaign context existed.
+test("the M2 context keeps both accepted Recording V2 content fingerprints", () => {
+  assert.equal(contentFingerprint(true, m2Context), "2d720900");
+  assert.equal(contentFingerprint(false, m2Context), "8b36028d");
 });

@@ -7,7 +7,7 @@ import { useHud } from "@/game/store.ts";
 import sheet from "@/styles.css?inline";
 import { World } from "@/game/render.ts";
 import { Sim, SAVE_KEY } from "@/game/sim.ts";
-import { freezeManifest } from "@/game/graybox-freeze.ts";
+import { freezeManifest, signedM2 } from "@/game/graybox-freeze.ts";
 import { m2Entry } from "@/game/m2-routes.ts";
 import { runReplay } from "@/game/diagnostics.ts";
 import { replayDigest } from "@/game/replay-recording.ts";
@@ -233,7 +233,7 @@ function fixed() {
 export async function mount({ pipBytes, orchardBytes, freeze, referenceMaps }) {
   check(!localStorage.length, "expected disposable empty storage");
   check(
-    encode(freezeManifest()) === encode(freeze),
+    encode(freezeManifest(signedM2)) === encode(freeze),
     "served simulation does not match signed freeze",
   );
   const meadow = freeze.courses.find((c) => c.id === "meadow");

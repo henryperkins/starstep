@@ -4,24 +4,27 @@
 // regenerate after owner sign-off or a reopened, justified row; never hand-edit the JSON.
 import { readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { freezeManifest } from "../src/game/graybox-freeze.ts";
+import { freezeManifest, signedM2 } from "../src/game/graybox-freeze.ts";
+import { compareSignedBlobs, SIGNED_FREEZE_COMMIT, SIGNED_ROUTE_FILES } from "./signed-route-blobs.mjs";
 
 Object.assign(globalThis, {
   window: { addEventListener() {}, removeEventListener() {} },
   document: { addEventListener() {}, removeEventListener() {} },
 });
 const file = new URL("../docs/verification/m2-graybox-freeze.json", import.meta.url);
-const live = freezeManifest();
+const live = freezeManifest(signedM2);
+const encoded = JSON.stringify(live, null, 2) + "\n";
 
 if (process.argv.includes("--write")) {
-  writeFileSync(file, JSON.stringify(live, null, 2) + "\n");
+  writeFileSync(file, encoded);
   console.log(JSON.stringify({ freeze: "written", courses: live.courses.length, legalReplays: live.legalReplays.length }));
   process.exit(0);
 }
 
-let committed;
+let committed, committedText;
 try {
-  committed = JSON.parse(readFileSync(file, "utf8"));
+  committedText = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  committed = JSON.parse(committedText);
 } catch (error) {
   console.error(`No readable freeze baseline: ${error.message}`);
   process.exit(1);
@@ -37,8 +40,23 @@ function diff(path, a, b) {
   differences.push({ path, committed: a, live: b });
 }
 diff("freeze", committed, live);
+// Equal values can still differ in key order or formatting, which the signed bytes fix.
+if (!differences.length && encoded !== committedText) differences.push({ path: "freeze", committed: "signed bytes", live: "same values, different serialization" });
 if (differences.length) {
   console.error(JSON.stringify({ freeze: "changed", differences }, null, 2));
   process.exit(1);
 }
-console.log(JSON.stringify({ freeze: "unchanged", courses: live.courses.length, legalReplays: live.legalReplays.length }));
+// The manifest's eight-hex route digests are diagnostic; the signed blobs fix every input.
+let routes;
+try {
+  routes = compareSignedBlobs(SIGNED_FREEZE_COMMIT, SIGNED_ROUTE_FILES);
+} catch (error) {
+  console.error(JSON.stringify({ freeze: "unverified", routes: `cannot read signed route blobs: ${error.message}` }));
+  process.exit(1);
+}
+const changedRoutes = routes.filter(({ same }) => !same);
+if (changedRoutes.length) {
+  console.error(JSON.stringify({ freeze: "changed", routes: changedRoutes }, null, 2));
+  process.exit(1);
+}
+console.log(JSON.stringify({ freeze: "unchanged", courses: live.courses.length, legalReplays: live.legalReplays.length, routes: "unchanged" }));

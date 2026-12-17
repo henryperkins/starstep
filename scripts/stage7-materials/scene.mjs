@@ -2,7 +2,7 @@ import * as T from "three";
 import { World } from "@/game/render.ts";
 import { Sim, SAVE_KEY } from "@/game/sim.ts";
 import { Input } from "@/game/input.ts";
-import { freezeManifest } from "@/game/graybox-freeze.ts";
+import { freezeManifest, signedM2 } from "@/game/graybox-freeze.ts";
 import { runReplay } from "@/game/diagnostics.ts";
 import { m2SummitPortal } from "@/game/m2-routes.ts";
 import { meadowRoute } from "@/game/meadow-route.ts";
@@ -18,7 +18,7 @@ const steps = 1 / 60;
 export const trace = (s) => encode(s.replayState());
 
 export function checkSource() {
-  check(encode(freezeManifest()) === encode(freeze), "Signed freeze mismatch");
+  check(encode(freezeManifest(signedM2)) === encode(freeze), "Signed freeze mismatch");
   check(localStorage.getItem(SAVE_KEY) === null, "Use a fresh origin with no saved game");
 }
 export function clearTrial() {

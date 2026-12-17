@@ -70,6 +70,11 @@ const previewRuntime = [
   "src/game/view-clip.ts",
   "src/game/view-director.ts",
   "src/game/viewing.ts",
+  "src/game/catalog.ts",
+  "src/game/course-rules.ts",
+  "src/game/course-validation.ts",
+  "src/game/graybox-freeze.ts",
+  "src/game/m2-test-fixture.ts",
 ];
 const reviewed = "c0213f023db4a928549c7b7ec1634a315dba8fd7f240119b9061e6281980fc1c";
 

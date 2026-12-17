@@ -1,12 +1,14 @@
 import { alphaRoute } from "@/game/alpha-route";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
-import { M2_CREST_MANIFEST, RESTORE_FACADE } from "@/game/catalog";
+import type { FacadeLayout } from "@/game/catalog";
+import { m2Context } from "@/game/content/m2-context";
 import { CHECKPOINT_FEET_TOLERANCE } from "@/game/course-rules";
 import type { Replay } from "@/game/diagnostics";
 import { emberRoute } from "@/game/ember-route";
-import { COURSE_ORDER, LEVELS, type Level, type Prop } from "@/game/levels";
+import type { Level, Prop } from "@/game/levels";
 import * as m2Routes from "@/game/m2-routes";
 import { meadowRoute } from "@/game/meadow-route";
+import { levelFor, type CampaignContext } from "@/game/progression";
 import { replayDigest } from "@/game/replay-recording";
 import { ringRoute } from "@/game/ring-route";
 import { roofRoute } from "@/game/roof-route";
@@ -36,20 +38,31 @@ export type GrayboxFreeze = {
   hazards: typeof HAZARD_TUNE;
   checkpointFeetTolerance: number;
   courses: FrozenCourse[];
-  restoration: typeof RESTORE_FACADE;
+  restoration: FacadeLayout;
   crestManifest: string[];
   legalReplays: (Pick<Replay, "manifestVersion" | "startSave" | "expected"> & {
     name: string; ticks: number; digest: string; seed: number | null;
   })[];
 };
 
-const legacyRoutes: [string, Replay][] = [
-  ["alphaRoute", alphaRoute], ["roofRoute", roofRoute], ["meadowRoute", meadowRoute],
-  ["ringRoute", ringRoute], ["emberRoute", emberRoute],
-];
+/** A campaign context and its legal routes, in the order the freeze records them. */
+export type FreezeBinding = { context: CampaignContext; routes: readonly (readonly [string, Replay])[] };
+
+/**
+ * Test-only: the signed M2 game. The five authored legacy routes come first, then the
+ * M2 route module's exports in namespace order. Never append an M3 route here or to
+ * those six modules.
+ */
+export const signedM2: FreezeBinding = {
+  context: m2Context,
+  routes: [
+    ["alphaRoute", alphaRoute], ["roofRoute", roofRoute], ["meadowRoute", meadowRoute],
+    ["ringRoute", ringRoute], ["emberRoute", emberRoute], ...Object.entries(m2Routes),
+  ],
+};
 
 /** Ordered geometry, anchors, camera and legal-route identity for the Stage 6 graybox freeze. */
-export function freezeManifest(): GrayboxFreeze {
+export function freezeManifest({ context, routes }: FreezeBinding): GrayboxFreeze {
   const manifest: GrayboxFreeze = {
     version: 2,
     camera: { ...CAMERA_LENS, ...CHASE_CAMERA },
@@ -58,8 +71,8 @@ export function freezeManifest(): GrayboxFreeze {
     contacts: CONTACT_TUNE,
     hazards: HAZARD_TUNE,
     checkpointFeetTolerance: CHECKPOINT_FEET_TOLERANCE,
-    courses: COURSE_ORDER.map((id) => {
-      const level = LEVELS[id];
+    courses: context.boundOrder.map((id) => {
+      const level = levelFor(context, id);
       return {
         id,
         spawn: level.spawn,
@@ -83,9 +96,9 @@ export function freezeManifest(): GrayboxFreeze {
           .map(({ k, x, y, z }) => ({ k, x, y, z })),
       };
     }),
-    restoration: RESTORE_FACADE,
-    crestManifest: [...M2_CREST_MANIFEST],
-    legalReplays: [...legacyRoutes, ...Object.entries(m2Routes)].map(([name, route]) => ({
+    restoration: context.campaign.facade,
+    crestManifest: context.campaign.objectives.map(({ id }) => id),
+    legalReplays: routes.map(([name, route]) => ({
       name, ticks: route.tickInputs.length, digest: replayDigest(route.tickInputs),
       manifestVersion: route.manifestVersion, seed: route.seed ?? null, startSave: route.startSave, expected: route.expected,
     })),
