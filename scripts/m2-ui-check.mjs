@@ -97,10 +97,12 @@ async function installPad(page) {
   await page.addInitScript(() => {
     const pad = { index: 0, id: "Stage 6 standard controller fixture", mapping: "standard", axes: [0, 0, 0, 0] };
     const set = (buttons) => {
+      pad.connected = buttons !== null;
+      if (!pad.connected) return;
       pad.buttons = Array.from({ length: 17 }, (_, i) => ({ pressed: buttons.includes(i), value: Number(buttons.includes(i)) }));
     };
     set([]);
-    Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [pad] });
+    Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [pad.connected ? pad : null] });
     window.__m2Pad = set;
   });
 }
@@ -113,6 +115,17 @@ async function holdPad(page, buttons) {
 async function tapPad(page, button) {
   await holdPad(page, [button]);
   await holdPad(page, []);
+}
+
+async function checkFocusRing(page, name, color) {
+  assert.equal(await active(page), name);
+  const ring = await page.evaluate(() => {
+    const style = getComputedStyle(document.activeElement);
+    return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor };
+  });
+  assert.equal(ring.style, "solid", `${name} needs a visible outline after pointer → controller`);
+  assert.ok(ring.width >= 2);
+  assert.equal(ring.color, color);
 }
 
 function fullyInView(locator) {
@@ -222,7 +235,7 @@ export async function runM2UiChecks({ browser, origin, dir, mode, journeys = fal
   if (journeys) {
     await run("muted-reduced-reds", page => checkMutedReds(page, url, dir));
     for (const camera of ["smart", "free"]) {
-      for (const branch of ["return", "continue", "denied", "lookout-first"]) {
+      for (const branch of ["return", "continue", "denied", "lookout-first", "interrupted"]) {
         await run(camera + "-" + branch, async page => {
           if (branch === "denied") await denyStorage(page, { save: true });
           return checkFirstVisit(page, url, dir, camera, branch);
@@ -345,6 +358,31 @@ export async function runM2UiChecks({ browser, origin, dir, mode, journeys = fal
     assert.deepEqual(state.durableFound, ["keep-roof"]);
     assert.equal(state.grounded, true, "the spawn fall ends on the ground");
     await holdPad(page, []);
+    await holdPad(page, null);
+    await holdPad(page, [0, 9]);
+    assert.equal((await snapshot(page)).mode, "play", "reconnecting with Menu held must not pause");
+    await holdPad(page, [0]);
+    assert.ok((await snapshot(page)).grounded, "reconnecting with Jump held must not launch Pip");
+    await holdPad(page, []);
+    await tapPad(page, 9);
+    await dialog(page, "Paused").waitFor();
+    assert.equal(await active(page), "Resume", "a fresh press after neutral still works");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await active(page), "Course Journal");
+    // No empty poll between disconnect and reuse of index zero.
+    await page.evaluate(() => {
+      const gamepad = navigator.getGamepads()[0];
+      window.dispatchEvent(Object.assign(new Event("gamepaddisconnected"), { gamepad }));
+      window.__m2Pad([0]);
+    });
+    await frames(page);
+    assert.equal(await active(page), "Course Journal", "held south on a replacement must not activate the menu");
+    await holdPad(page, [1]);
+    assert.equal(await active(page), "Course Journal", "changing held buttons is not a neutral sample");
+    await holdPad(page, []);
+    await tapPad(page, 0);
+    await dialog(page, "Course Journal").waitFor();
+    assert.equal(await active(page), "Back");
   });
   for (const [kind, raw] of [["corrupt", "not JSON"], ["future", '{"v":7,"test":"unchanged"}']]) {
     await run(`protected-${kind}`, async (page) => {
@@ -412,6 +450,9 @@ export async function runM2UiChecks({ browser, origin, dir, mode, journeys = fal
     await interruptGraphics(page);
     assert.ok((await page.getByRole("alert").textContent()).includes(before.saveWarning));
     assert.equal(await active(page), "Retry save");
+    await page.getByRole("heading", { name: "Graphics interrupted" }).click();
+    await tapPad(page, 13);
+    await checkFocusRing(page, "Retry save", "rgb(226, 163, 27)");
     await image(page, "graphics-interrupted");
     await tapPad(page, 0);
     assert.equal(await page.evaluate(() => window.__m2Writes.save), 2, "failed retry attempted a real write");
@@ -532,6 +573,15 @@ export async function runM2UiChecks({ browser, origin, dir, mode, journeys = fal
     async function check(panel, parent) {
       await button(page, panel).click();
       await dialog(page, panel).waitFor();
+      await dialog(page, panel).getByRole("heading", { name: panel, exact: true }).click();
+      await frames(page);
+      assert.equal(await active(page), "Back", `${panel}: reading the heading must not drop menu focus`);
+      if (panel === "Settings") {
+        await tapPad(page, 14);
+        await checkFocusRing(page, "Graphics", "rgb(26, 39, 68)");
+        await tapPad(page, 15);
+        assert.equal(await active(page), "Back");
+      }
       if (panel === "Course Journal") {
         const journal = await dialog(page, panel).evaluate((root) => ({
           first: root.querySelector("section h3")?.textContent,
@@ -758,10 +808,12 @@ export async function runM2UiChecks({ browser, origin, dir, mode, journeys = fal
     await page.reload({ waitUntil: "domcontentloaded" });
     await button(page, "Settings").tap();
     assert.equal(await smart.getAttribute("aria-pressed"), "true", "a new session starts in Smart Follow");
+    await smart.focus();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.getByText("Your device already asks for reduced motion.").waitFor();
     assert.equal(await free.getAttribute("aria-pressed"), "true");
     assert.equal(await smart.isDisabled(), true);
+    assert.equal(await active(page), "Free Camera", "focus follows the available camera when Smart Follow is disabled");
     await image(page, "camera-reduced");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.getByText("Your device already asks for reduced motion.").waitFor({ state: "hidden" });

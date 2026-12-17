@@ -203,9 +203,16 @@ export async function checkFirstVisit(page, url, dir, camera, branch, quiet = fa
     if (branch !== "denied") earned.push("meadow-summit");
     assert.deepEqual(crest.durableFound, earned);
     await proof.image("summit");
-    if (branch === "continue") {
-      await button(page, "Continue exploring").click();
+    if (branch === "continue" || branch === "interrupted") {
+      if (branch === "interrupted") {
+        await page.keyboard.press("Escape");
+        await button(page, "Resume").click();
+      } else {
+        await button(page, "Continue exploring").click();
+      }
       assert.equal((await walk(page, [[35]])).course, "meadow");
+      await page.getByText(/ring under the gem/).waitFor();
+      await proof.image("ring");
       await button(page, "Pause").click();
     }
     await button(page, "Return to Skykeep").click();

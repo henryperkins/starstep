@@ -147,6 +147,92 @@ test("held controller input cannot re-press after cancellation until neutral", (
   input.beginFrame();
   assert.deepEqual(input.sample().jumpSeq, [true]);
 }));
+
+test("a disconnected pad releases once and cannot move, look or act on reconnect until neutral", (t) => withInput((input) => {
+  const pad = {
+    index: 0, id: "standard", axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false })),
+  };
+  let connected = true;
+  const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true, value: { getGamepads: () => [connected ? pad : null] },
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "navigator", original);
+    else Reflect.deleteProperty(globalThis, "navigator");
+  });
+  const poll = () => {
+    input.beginFrame();
+    const sample = input.sample();
+    input.clearEdges();
+    return sample;
+  };
+  poll();
+  pad.buttons[0].pressed = true;
+  assert.deepEqual(poll().jumpSeq, [true]);
+  connected = false;
+  assert.deepEqual(poll().jumpSeq, [false]);
+  input.cancelAll();
+  assert.deepEqual(poll().jumpSeq, []);
+  key("keydown", "KeyW");
+  connected = true;
+  pad.buttons[9].pressed = true;
+  pad.axes = [-1, 0, 1, 0];
+  const held = poll();
+  assert.deepEqual(held.jumpSeq, []);
+  assert.equal(held.pausePressed, false);
+  assert.equal(held.moveX, 0);
+  assert.equal(held.moveY, 1, "keyboard still works");
+  assert.equal(input.stickLook.x, 0);
+  assert.equal(input.device, "key");
+  key("keyup", "KeyW");
+  pad.buttons[0].pressed = pad.buttons[9].pressed = false;
+  assert.equal(poll().moveX, 0, "buttons up alone is not neutral");
+  pad.axes = [0, 0, 0, 0];
+  poll();
+  pad.buttons[0].pressed = true;
+  pad.axes = [1, 0, -1, 0];
+  const fresh = poll();
+  assert.deepEqual(fresh.jumpSeq, [true]);
+  assert.equal(fresh.moveX, 1);
+  assert.equal(input.stickLook.x, -1);
+  assert.equal(input.device, "pad");
+  assert.deepEqual(poll().jumpSeq, []);
+}));
+
+test("cancelling a drag drops pending look motion without swallowing a completed drag", () => withInput((input) => {
+  const drag = new LookDrag();
+  for (const pointerType of ["touch", "mouse"]) {
+    for (const kind of ["cancel", "up"] as const) {
+      assert.ok(drag.down({ pointerId: 4, pointerType, button: 0, clientX: 10, clientY: 30 }, input));
+      drag.move({ pointerId: 4, clientX: 42, clientY: 11 }, input);
+      drag.up({ pointerId: 4 }, input, kind);
+      assert.equal(input.looking, false);
+      assert.deepEqual(input.consumeLook(), kind === "cancel" ? { x: 0, y: 0 } : { x: 32, y: -19 });
+      input.beginFrame();
+      assert.equal(input.sample().attackPressed, false);
+    }
+  }
+}));
+
+test("pointer cancel keeps earlier completed movement only until the next tick", () => withInput((input) => {
+  const drag = new LookDrag();
+  const start = { pointerId: 4, pointerType: "touch", clientX: 10, clientY: 30 };
+  for (const consumeFirst of [false, true]) {
+    drag.down(start, input);
+    drag.move({ pointerId: 4, clientX: 42, clientY: 11 }, input);
+    drag.up(start, input, "up");
+    const second = { ...start, pointerId: 5 };
+    drag.down(second, input);
+    if (consumeFirst) assert.deepEqual(input.consumeLook(), { x: 32, y: -19 });
+    drag.move({ pointerId: 5, clientX: 25, clientY: 40 }, input);
+    drag.up(second, input, "cancel");
+    assert.deepEqual(input.consumeLook(), consumeFirst ? { x: 0, y: 0 } : { x: 32, y: -19 });
+    assert.deepEqual(input.peekLook(), { x: 0, y: 0 });
+  }
+}));
+
 for (const hz of [30, 60, 120, 144]) {
   test("tap delivered once at " + hz + " Hz", () => withInput((input) => {
     let accumulator = 0;

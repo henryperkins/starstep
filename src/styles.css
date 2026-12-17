@@ -31,8 +31,10 @@
     overscroll-behavior: none;
   }
 
+  /* D-pad navigation after a pointer click can keep the browser in pointer mode. */
   button:focus-visible,
-  input:focus-visible {
+  input:focus-visible,
+  [data-pause-action]:focus {
     outline: 2px solid var(--color-keep-ink);
     outline-offset: 2px;
   }
@@ -97,7 +99,7 @@
   .setting-range label { line-height: 1rem; }
 }
 
-[data-menu-theme="dark"] :focus-visible {
+[data-menu-theme="dark"] :is(:focus-visible, [data-pause-action]:focus) {
   outline-color: var(--color-keep-gold);
 }
 

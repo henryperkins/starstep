@@ -125,9 +125,46 @@ try {
       const face = facade.children[0];
       const pending = facade.getObjectByName("pending-" + face.name);
       const inactive = face.material;
-      const retained = countDisposals(inactive.map);
       const marker = world.scene.getObjectByName("practice-marker-direction").material;
-      const markerDisposed = countDisposals(marker.map);
+      // World keeps the painted canvas and material, but evicts the GPU copy
+      // on each Skykeep exit. Follow both lifetimes through real draws.
+      const gl = world.renderer.getContext();
+      const paint = [];
+      const watchPaint = (name, material) => {
+        const { map } = material;
+        const image = map.image;
+        const releases = countDisposals(map);
+        const finishes = countDisposals(material);
+        let handle;
+        return (here, exits, closed) => {
+          check(!handle || !gl.isTexture(handle), name + " old GPU copy still live");
+          check(releases() === exits + Number(closed), name + " texture release count");
+          check(finishes() === Number(closed), name + " material lifetime");
+          check(material.map === map && map.image === image, name + " replaced canvas");
+          // Three r187 removes texture properties on eviction and repopulates
+          // them on upload. Check the actual WebGL handle, not just the event.
+          const properties = world.renderer.properties;
+          handle = properties.has(map) && properties.get(map).__webglTexture;
+          const uploaded = !!handle && gl.isTexture(handle);
+          check(uploaded === here, name + " GPU residency");
+          if (here) check(world.scene.getObjectByName(name)?.material === material, name + " cache");
+          return { releases: releases(), finishes: finishes(), uploaded };
+        };
+      };
+      const checkMarker = watchPaint("practice-marker-direction", marker);
+      const checkSeal = watchPaint(face.name, inactive);
+      let exits = 0;
+      const checkPaint = (closed = false) => {
+        if (paint.at(-1)?.course === "keep" && !closed) exits++;
+        const course = closed ? "disposed" : sim.level.id;
+        const here = course === "keep";
+        paint.push({
+          course, exits,
+          marker: checkMarker(here, exits, closed),
+          seal: checkSeal(here, exits, closed),
+        });
+      };
+      checkPaint();
       sim.found.add(face.name);
       world.sync(sim, 0);
       check(pending.visible && face.material === inactive, "pending seal misrepresented");
@@ -161,11 +198,8 @@ try {
       sim.durableFound.clear();
       for (const dir of [-1, 1]) {
         await load("keep");
-        check(
-          !markerDisposed() &&
-            world.scene.getObjectByName("practice-marker-direction").material === marker,
-          "west inlay cache",
-        );
+        world.render(sim);
+        checkPaint();
         const x = sim.player.pos.x,
           z = sim.player.pos.z;
         const thigh = pip.skeleton.getBoneByName("thigh.L");
@@ -179,6 +213,7 @@ try {
       capture("keep-jump");
       await load("meadow");
       capture("meadow");
+      checkPaint();
       const critters = world.enemyRoots.map((root) => root.getObjectByName("MossCritter"));
       check(critters.length === 4 && critters.every(Boolean), "Meadow patrols");
       const first = critters[0];
@@ -210,6 +245,7 @@ try {
         for (const course of ["clouds", "ember", "keep", "meadow"]) {
           await load(course);
           world.render(sim);
+          checkPaint();
           const frame = { ...world.renderCounts(), programs: world.renderer.info.programs.length };
           if (pass >= 2) transitions.push({ course, ...frame });
           const previous = counts[course];
@@ -226,12 +262,12 @@ try {
         }
       }
       check(atlasDisposed() === 1 && geoDisposed() === 1, "critter resources");
-      check(!retained() && !pipDisposed(), "shared texture released early");
+      check(!pipDisposed(), "Pip atlas released early");
       world.dispose();
       world.dispose();
-      check(retained() === 1 && pipDisposed() === 1, "shared texture disposal");
-      check(markerDisposed() === 1, "west inlay disposal");
-      return { shots, counts, transitions };
+      checkPaint(true);
+      check(pipDisposed() === 1, "Pip atlas disposal");
+      return { shots, counts, transitions, paint };
     } finally {
       input.dispose();
     }
@@ -474,7 +510,9 @@ try {
   await page.evaluate(() => window.__camQa.dispose());
   assert.deepEqual(errors, []);
   assert.equal(warnings.filter((line) => line.includes("Using the fallback Pip")).length, 1);
-  const evidence = { transitions: results.transitions, remounts, motion, failureCases, interrupted, errors };
+  const evidence = {
+    transitions: results.transitions, paint: results.paint, remounts, motion, failureCases, interrupted, errors,
+  };
   writeFileSync(join(dir, "lifecycle.json"), JSON.stringify(evidence, null, 2) + "\n");
   console.log(
     JSON.stringify({

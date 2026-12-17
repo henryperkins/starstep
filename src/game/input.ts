@@ -177,12 +177,15 @@ export class Input {
   };
   private lookX = 0;
   private lookY = 0;
+  private beforeDragX = 0;
+  private beforeDragY = 0;
   looking = false;
   stickLook = { x: 0, y: 0 };
   device: InputDevice = initialDevice();
   private click = false;
   private steer = 0;
   private steerOn = false;
+  private padIndex: number | null = null;
   private padNeedsNeutral = false;
   private touchJumpCrouched = false;
   private onTouch = (name: TouchName, down: boolean) => {
@@ -248,11 +251,17 @@ export class Input {
     this.cancelAll();
   };
 
+  private onPadDisconnect = (event: GamepadEvent) => {
+    // A replacement can occupy the same slot between two animation frames.
+    if (event.gamepad.index === this.padIndex) this.padNeedsNeutral = true;
+  };
+
   constructor() {
     touchListeners.add(this.onTouch);
     for (const name of EDGE_NAMES) this.agg[name].set("touch", touchBus[name]);
     window.addEventListener("keydown", this.onDown);
     window.addEventListener("keyup", this.onUp);
+    window.addEventListener("gamepaddisconnected", this.onPadDisconnect);
     window.addEventListener("blur", this.onBlur);
     document.addEventListener("visibilitychange", this.onBlur);
   }
@@ -262,6 +271,7 @@ export class Input {
     releaseTouch();
     window.removeEventListener("keydown", this.onDown);
     window.removeEventListener("keyup", this.onUp);
+    window.removeEventListener("gamepaddisconnected", this.onPadDisconnect);
     window.removeEventListener("blur", this.onBlur);
     document.removeEventListener("visibilitychange", this.onBlur);
   }
@@ -270,8 +280,7 @@ export class Input {
   cancelAll() {
     this.keys.clear();
     this.looking = false;
-    this.lookX = 0;
-    this.lookY = 0;
+    this.dropLook();
     this.click = false;
     this.touchJumpCrouched = false;
     this.steerOn = false;
@@ -286,8 +295,8 @@ export class Input {
   }
 
   dropLook() {
-    this.lookX = 0;
-    this.lookY = 0;
+    this.beforeDragX = this.lookX = 0;
+    this.beforeDragY = this.lookY = 0;
   }
 
   setOverride(codes: string[]) {
@@ -308,7 +317,18 @@ export class Input {
   }
 
   setLooking(down: boolean) {
+    if (down && !this.looking) {
+      this.beforeDragX = this.lookX;
+      this.beforeDragY = this.lookY;
+    }
     this.looking = down;
+  }
+
+  /** Discard only the current pointer's unconsumed movement. */
+  cancelDrag() {
+    this.lookX = this.beforeDragX;
+    this.lookY = this.beforeDragY;
+    this.looking = false;
   }
 
   requestAttack() {
@@ -326,11 +346,9 @@ export class Input {
   }
 
   consumeLook() {
-    const x = this.lookX;
-    const y = this.lookY;
-    this.lookX = 0;
-    this.lookY = 0;
-    return { x, y };
+    const look = this.peekLook();
+    this.dropLook();
+    return look;
   }
 
   private keySet() {
@@ -348,7 +366,8 @@ export class Input {
     if (this.steerOn) mx += this.steer;
 
     let pad = this.pollPad();
-    if (this.padNeedsNeutral) {
+    // Empty slots release existing holds, but only a connected pad can re-arm.
+    if (this.padNeedsNeutral && (this.padIndex !== null || this.forcedPad)) {
       const active = Object.values(pad).some(Boolean) || Boolean(this.stickLook.x || this.stickLook.y);
       if (!active) this.padNeedsNeutral = false;
       else {
@@ -479,9 +498,11 @@ export class Input {
       out.jump = this.forcedPad.jump;
       return out;
     }
-    if (!pads) return out;
-    for (const gp of pads) {
-      if (!gp) continue;
+    const gp = pads?.find((pad) => pad && pad.connected !== false);
+    const index = gp ? gp.index ?? 0 : null;
+    if (this.padIndex !== null && this.padIndex !== index) this.padNeedsNeutral = true;
+    this.padIndex = index;
+    if (gp) {
       const left = radial(gp.axes[0] ?? 0, gp.axes[1] ?? 0);
       out.x += left.x;
       out.y += -left.y;
@@ -492,7 +513,6 @@ export class Input {
       for (const name of EDGE_NAMES) out[name] = b(BINDINGS[name].pad);
       out.camLeft = out.camLeft || b(14);
       out.camRight = out.camRight || b(15);
-      break;
     }
     return out;
   }
@@ -556,7 +576,13 @@ export class LookDrag {
   /** Cancel releases the drag and does not attack. */
   up(e: { pointerId: number; timeStamp?: number }, input: Input, kind: "up" | "cancel") {
     if (e.pointerId !== this.id) return;
-    const tap = kind === "up" && !this.moved;
+    if (kind === "cancel") {
+      this.id = -1;
+      this.lastTap = null;
+      input.cancelDrag();
+      return;
+    }
+    const tap = !this.moved;
     if (tap && this.pointer === "mouse") input.requestAttack();
     const previous = this.lastTap;
     this.lastTap = null;
