@@ -31,12 +31,13 @@ const KEEP_OPENING = ["src/game/art/assets/basin.glb", "src/game/art/assets/gree
 const keepArea = (assets: readonly string[]) => (): AreaBinding =>
   ({ level: buildM3Keep(LEVELS.keep, m3Campaign), attempts: [], assets });
 const meadowArea = (): AreaBinding => ({ level: structuredClone(LEVELS.meadow), attempts: [], assets: [MEADOW_MUSIC] });
+const ringArea = (assets: readonly string[]) => (): AreaBinding => ({ ...buildRing(), assets });
 
 /** Course factories keep mutable geometry and rule steps local to each review. */
 export const m3AreaBindings: AreaBindings = {
   keep: { graybox: keepArea([KEEP_MUSIC]), illustrated: keepArea([...KEEP_OPENING, KEEP_MUSIC]) },
   meadow: { graybox: meadowArea, illustrated: meadowArea },
-  clouds: { graybox: () => ({ ...buildRing(), assets: [] }) },
+  clouds: { graybox: ringArea([]), illustrated: ringArea(["src/game/art/ring.ts"]) },
   ember: { graybox: () => ({ ...buildEmber(), assets: [] }) },
 };
 

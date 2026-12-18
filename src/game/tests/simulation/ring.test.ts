@@ -39,6 +39,17 @@ test("four independent trips from the title earn the four Ring crests, save, ret
   assert.deepEqual(awarded, new Set(objectives.map((o) => o.id)));
 });
 
+test("the illustrated review matches the graybox through the shuttle miss, crest and return", async () => {
+  const run = async (treatment: "graybox" | "illustrated") => {
+    const ringTrace: ReturnType<Sim["replayState"]>[] = [];
+    const result = await playFresh(ringRetry, sim => {
+      if (sim.level.id === "clouds") ringTrace.push(sim.replayState());
+    }, treatment);
+    return { ringTrace, awards: result.awards, portals: result.portals, content: result.content };
+  };
+  assert.deepEqual(await run("illustrated"), await run("graybox"));
+});
+
 test("Ring journal, gate prompt and tally agree on partial saves, prerequisites and inherited access", () => {
   const ctx = ring();
   const hubs = ["keep-roof", "keep-courtyard", "keep-lookout"];

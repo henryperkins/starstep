@@ -318,7 +318,7 @@ test("without both review flags, or for an unbuilt stage, the review entry refus
   const deps = { storage: o.storage, host: o.host, bindings: fixtureBindings, log: () => undefined };
   await assert.rejects(bootReview({}, deps), /review build/);
   await assert.rejects(bootReview({ VITE_STARSTEP_REVIEW_STAGE: "ring" }, deps), /both/);
-  await assert.rejects(bootReview({ VITE_STARSTEP_REVIEW_STAGE: "ring", VITE_STARSTEP_REVIEW_ART: "illustrated" }, deps), /no illustrated binding/);
+  await assert.rejects(bootReview({ VITE_STARSTEP_REVIEW_STAGE: "ember", VITE_STARSTEP_REVIEW_ART: "illustrated" }, deps), /ember has no illustrated binding/);
   assert.deepEqual(o.adapter, [], "a stored record never chooses the campaign");
   assert.equal(o.handlers.size, 0);
 });

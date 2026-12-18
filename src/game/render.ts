@@ -380,6 +380,7 @@ export class World {
   private readonly pip?: ReturnType<typeof mountPip>;
   private readonly skykeepFinishes = new Map<string, THREE.Material>();
   private skykeep?: ReturnType<typeof addSkykeep>;
+  private ring?: ReturnType<typeof import("./art/ring").buildRingArt>;
   private courseMarks?: ReturnType<typeof addCourseMarks>;
   private timberGuide?: ReturnType<typeof addTimberGuide>;
   private parts: Record<string, THREE.Object3D> = {};
@@ -747,6 +748,10 @@ export class World {
   load(sim: Sim) {
     this.disposeLevel();
     const level = sim.level;
+    const ringFallback = this.artEnabled && sim.context.treatment === "illustrated" && level.id === "clouds"
+      ? new THREE.Group() : null;
+    const solidsRoot = ringFallback ?? this.levelRoot;
+    if (ringFallback) this.levelRoot.add(ringFallback);
     this.presentation.enter(level.id);
     this.reframe = true;
     this.effectEpoch = -1;
@@ -790,8 +795,8 @@ export class World {
         top.receiveShadow = true;
         side.position.set(cx, s.min[1] + bodyH / 2, cz);
         top.position.set(cx, s.max[1] - topH / 2, cz);
-        this.levelRoot.add(side, top);
-        this.cover.add(side, top);
+        solidsRoot.add(side, top);
+        if (!ringFallback) this.cover.add(side, top);
         this.movers.push({ index, top, side, baseTop: top.position.clone(), baseSide: side.position.clone() });
         return;
       }
@@ -810,8 +815,8 @@ export class World {
         if (!merged) continue;
         const mesh = new THREE.Mesh(merged, this.toon(color));
         mesh.castShadow = mesh.receiveShadow = solid;
-        this.levelRoot.add(mesh);
-        if (solid) this.cover.add(mesh);
+        (solid ? solidsRoot : this.levelRoot).add(mesh);
+        if (solid && !ringFallback) this.cover.add(mesh);
       }
       buckets.clear();
     };
@@ -961,6 +966,30 @@ export class World {
       this.levelRoot.add(root);
       this.enemyRoots.push(root);
     }
+    if (ringFallback) this.loadRingArt(sim, ringFallback);
+  }
+
+  private loadRingArt(sim: Sim, fallback: THREE.Group) {
+    const { dataset } = this.renderer.domElement;
+    const active = () => !this.disposed && fallback.parent === this.levelRoot;
+    dataset.ringArt = "loading";
+    void import("./art/ring").then(({ buildRingArt }) => {
+      if (!active()) return;
+      const ring = buildRingArt(sim.level, this.grad);
+      ring.sync(sim.solids, 0, false);
+      this.cover.add(...ring.supports);
+      this.levelRoot.add(ring.root);
+      this.ring = ring;
+      this.movers = [];
+      this.disposeTree(fallback);
+      fallback.removeFromParent();
+      dataset.ringArt = "illustrated";
+    }).catch((error: unknown) => {
+      if (!active()) return;
+      this.cover.add(...fallback.children);
+      dataset.ringArt = "fallback";
+      console.error("Ring Isles illustration failed to load", error);
+    });
   }
 
   private coinsMesh(count: number, geo: THREE.BufferGeometry, material: THREE.Material) {
@@ -1306,6 +1335,7 @@ export class World {
       m.side.position.set(m.baseSide.x + s.ox, m.baseSide.y + s.oy, m.baseSide.z + s.oz);
       m.top.position.set(m.baseTop.x + s.ox, m.baseTop.y + s.oy, m.baseTop.z + s.oz);
     }
+    this.ring?.sync(sim.solids, time, !sim.reducedMotion && useScenery.getState().wind);
 
     this.poseCoins(this.coins, sim, false);
     this.poseCoins(this.reds, sim, true);
@@ -1749,6 +1779,8 @@ export class World {
     this.cover.clear();
     this.skykeep?.dispose();
     this.disposeTree(this.levelRoot);
+    this.ring = undefined;
+    delete this.renderer.domElement.dataset.ringArt;
     if (this.skykeep && !this.disposed) {
       // Keep the painted canvases for a fast return but let the driver
       // reclaim the gate and garden textures during the course.

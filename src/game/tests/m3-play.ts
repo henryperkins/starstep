@@ -3,7 +3,7 @@ import { playSection, stepSection, type ObserveSection } from "@/game/m3-route-r
 import type { SectionRoute, SectionTick } from "@/game/m3-routes";
 import { memoryCampaign } from "@/game/m2-test-fixture";
 import { Input } from "@/game/input";
-import { buildReviewContext, type ReviewStage } from "@/game/content/review-context";
+import { buildReviewContext, type ReviewStage, type ReviewTreatment } from "@/game/content/review-context";
 import { bootReview, type ReviewDeps } from "@/game/review-boot";
 import { V2_KEY } from "@/game/save-v2";
 import { Sim } from "@/game/sim";
@@ -24,7 +24,7 @@ export function playBranch(stage: ReviewStage, ticks: SectionTick[], observe?: O
   }
 }
 
-export async function playFresh(route: SectionRoute, observe?: ObserveSection) {
+export async function playFresh(route: SectionRoute, observe?: ObserveSection, treatment: ReviewTreatment = "graybox") {
   const records = new Map<string, string>();
   const port = {
     getItem: (key: string) => records.get(key) ?? null,
@@ -35,7 +35,7 @@ export async function playFresh(route: SectionRoute, observe?: ObserveSection) {
     storage: { read: () => port, exclusive: async (_key, update) => update(port) },
     host: { listen: () => () => {} }, log: () => {},
   };
-  const result = await playSection(route, "graybox", deps, observe);
+  const result = await playSection(route, treatment, deps, observe);
   const { snapshot, awards } = result;
   assert.ok(result.verified);
   assert.deepEqual(result.pending, {});
@@ -54,7 +54,7 @@ export async function playFresh(route: SectionRoute, observe?: ObserveSection) {
   assert.equal(stored.completed, false);
   assert.deepEqual(stored.legacyAccess, []);
   const reload = await bootReview({
-    VITE_STARSTEP_REVIEW_STAGE: route.stage, VITE_STARSTEP_REVIEW_ART: "graybox",
+    VITE_STARSTEP_REVIEW_STAGE: route.stage, VITE_STARSTEP_REVIEW_ART: treatment,
   }, deps);
   assert.ok(reload);
   try {

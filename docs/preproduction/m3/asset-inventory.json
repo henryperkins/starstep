@@ -1,0 +1,71 @@
+{
+  "schema": "starstep-m3-study-assets/v1",
+  "recorded": "2026-12-18",
+  "baseRevision": "fcd8a5906f0c38777cab0d847b6e86574028dedf",
+  "scope": "O07 override: local study only. Nothing in this record releases a production order or records a device or owner verdict.",
+  "productionCertified": false,
+  "ring": {
+    "review": "ring/illustrated",
+    "hero": "craft",
+    "contentDigest": "0811c974",
+    "assetListDigest": "211d0ae3",
+    "source": "src/game/art/ring.ts",
+    "sourceSha256LF": "6abf1ff1a46098e5e171688d36aa54095df0fd216a96088210092183ac132fd5",
+    "sourceBytesLF": 7027,
+    "specimen": "Pale cloudstone slab tiles with painted seams, darker layered slate sides and inset brass. The upper surface covers the existing collider, without an overhang. Both edges of the shuttle move with the same simulation offset. No new support, marker anchor or hazard.",
+    "keyframe": "First grounded Ring arrival, then the first crossing to checkpoint 1. Compare the same gate approach with the graybox. Keep the existing blue takeoff stripes, landing disc, dark cap edge and reward silhouettes legible. Wisps are below the kill plane and add no support even when wind is on.",
+    "reuse": {
+      "hero": "docs/preproduction/specimens/pip-craft/pip-craft.glb",
+      "gameplayArt": "Existing takeoff stripes, checkpoint plates, coins, crests, landing disc and return portal.",
+      "audio": "Existing procedural Ring wind and shared movement/reward cues. Wind stays on the effects bus and follows the existing soundscape switch, mute and pause. No new recorded audio, music or external sources."
+    },
+    "cost": {
+      "kit": {
+        "meshes": 3,
+        "materials": 2,
+        "triangles": 6536,
+        "geometryAttributeAndIndexBytes": 501528,
+        "newTextures": 0,
+        "newImageOrAudioBytes": 0
+      },
+      "builtClientChunk": {
+        "name": "ring-5PChumXl.js",
+        "sha256": "d3f37aeb34e34ce923f4e208068653a9c910911f87027eec63448d7eaa5f4f0d",
+        "rawBytes": 3273,
+        "gzipBytes": 1760,
+        "requestsBeforeStarting": 0,
+        "requestsOnFirstEntry": 1
+      },
+      "submittedArrivalFrames": [
+        { "viewport": [1280, 800], "treatment": "graybox", "calls": 40, "triangles": 27284, "geometries": 27, "textures": 16 },
+        { "viewport": [1280, 800], "treatment": "illustrated", "calls": 38, "triangles": 42660, "geometries": 28, "textures": 12 },
+        { "viewport": [390, 844], "treatment": "graybox", "calls": 38, "triangles": 27076, "geometries": 26, "textures": 14 },
+        { "viewport": [390, 844], "treatment": "illustrated", "calls": 35, "triangles": 42410, "geometries": 27, "textures": 12 },
+        { "viewport": [844, 390], "treatment": "illustrated", "requestedPreset": "performance", "calls": 40, "triangles": 36648, "geometries": 27, "textures": 12 }
+      ],
+      "limits": "Whole-view headless counts, not GPU time or sustained device measurements. Gzip size is the compressed chunk, not a measured network transfer."
+    },
+    "verification": {
+      "browser": "Edge 160.0.4443.21 on Windows; desktop and emulated portrait/landscape",
+      "localEvidence": [
+        "artifacts/game-qa/ring-d14-baseline",
+        "artifacts/game-qa/ring-d14-dev-qa/report.json",
+        "artifacts/game-qa/ring-d14-built-qa/report.json",
+        "artifacts/game-qa/ring-d14-gates.json",
+        "artifacts/game-qa/ring-d14-pixels.json"
+      ],
+      "play": "In dev and the built preview, entered through the gate from an isolated migrated save, crossed the first gap and reached checkpoint 1. The desktop fall cost two health and returned to support 1. Pause stopped the wind; mute kept it stopped, and unmute resumed it. No unexpected page or console errors in these runs.",
+      "loader": "Left while the import was delayed, released the import in Skykeep, then visited Ring twice. The stale load did not attach; the two matched reentry frames reported 38 calls, 42660 triangles, 28 geometries and 12 textures each. A blocked import logged an error and kept the base level playable with the fallback marker.",
+      "gate": "Actual tablet materials match the M2 masks 100/110/110/111 and M3's locked three-hub case, equal-count Summit exchange and one-crest inherited access.",
+      "open": "The full ART/RI-V01–05 motion set, production rights/imports, clean-candidate soak, physical traversal and O08 remain open. Grayscale captures and native route checks are evidence, not an art verdict."
+    }
+  },
+  "deferredOrders": [
+    { "id": "terrain.cloud.crown", "status": "deferred", "study": "Ring cloudstone treads, layered sides and inset paint" },
+    { "id": "prop.cloud.wisp", "status": "deferred", "study": "Batched cloud lobes below the fall boundary; optional drift" },
+    { "id": "prop.cloud.mover.rim", "status": "deferred", "study": "Integrated inset trim following the live shuttle" },
+    { "id": "terrain.ember.basalt", "status": "deferred" },
+    { "id": "prop.ember.lava.surface", "status": "deferred" },
+    { "id": "prop.ember.wall.chevron", "status": "deferred" }
+  ]
+}
