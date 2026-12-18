@@ -36,7 +36,7 @@ test("M3 sections select legal fixtures, V2, navigation and two warm tours from 
 test("unknown, undeclared, incomplete and conflicting section profiles cannot fall back to M2", () => {
   for (const changes of [
     { profile: "unknown" }, { profile: "m2-study" }, { hero: undefined }, { hero: "craft" },
-    { art: undefined }, { art: "stage7" }, { art: "illustrated" }, { profile: "crown" },
+    { art: undefined }, { art: "stage7" }, { profile: "crown" },
     { profile: "integrated" }, { profile: "integrated", art: "illustrated" },
   ]) assert.throws(() => bind({ ...sectionArgs, ...changes }));
   assert.throws(() => soakBinding(sectionArgs, undefined, { VITE_STARSTEP_REVIEW_STAGE: "ember" }));
@@ -46,7 +46,7 @@ test("unknown, undeclared, incomplete and conflicting section profiles cannot fa
 test("an M3 run checks the live course set, treatment, study GLB digest and ready state on every renderer", () => {
   const { hero, section } = bind();
   const record = { ...grounded(), review: section.identity, assets: {
-    skykeep: null, pipModel: "craft", pipSha256: hero.sha256, musicSha256: section.music.keep,
+    skykeep: null, pipModel: "craft", pipSha256: hero.sha256, musicSha256: section.music.keep, ringArt: null, emberArt: null,
   } };
   assert.match(section.music.keep[0], /^[0-9a-f]{64}$/);
   assert.notDeepEqual(section.music.keep, section.music.meadow);
@@ -78,6 +78,17 @@ test("an M3 run checks the live course set, treatment, study GLB digest and read
     assert.throws(() => check.compare(bad, bad, 1));
   }
   assert.throws(() => assertIdentity(record, { model: "craft" }, null));
+});
+
+test("an illustrated section cannot qualify a renderer with pending, fallback or stale course art", () => {
+  const { hero, section } = bind({ ...sectionArgs, profile: "ember", art: "illustrated" });
+  const record = { state: { course: "ember", mode: "play" }, review: section.identity, assets: {
+    skykeep: null, pipModel: "craft", pipSha256: hero.sha256, musicSha256: [], ringArt: null, emberArt: "illustrated",
+  } };
+  assert.doesNotThrow(() => assertIdentity(record, hero, section));
+  for (const assets of [{ emberArt: "loading" }, { emberArt: "fallback" }, { ringArt: "illustrated" }]) {
+    assert.throws(() => assertIdentity({ ...record, assets: { ...record.assets, ...assets } }, hero, section));
+  }
 });
 
 test("a V1 record of the same size, out-of-section IDs, pending writes and stale settings fail the V2 tour", () => {

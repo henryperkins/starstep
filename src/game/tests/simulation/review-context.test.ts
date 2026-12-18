@@ -89,7 +89,16 @@ test("each treatment binds an explicit asset list that exists in the checkout", 
   ]);
   assert.deepEqual(meadow.graybox!().assets, ["src/game/music/meadow.mp3"]);
   assert.deepEqual(meadow.illustrated!().assets, ["src/game/music/meadow.mp3"]);
-  for (const binding of [keep.graybox!(), keep.illustrated!(), meadow.graybox!()]) {
+  const graybox = buildReviewContext("ember", "graybox");
+  const illustrated = buildReviewContext("ember", "illustrated");
+  assert.deepEqual(illustrated.boundOrder, graybox.boundOrder);
+  assert.deepEqual(illustrated.levels, graybox.levels);
+  assert.deepEqual(illustrated.attempts, graybox.attempts);
+  assert.deepEqual(illustrated.assets.clouds, ["src/game/art/ring.ts"]);
+  assert.deepEqual(illustrated.assets.ember, ["src/game/art/ember.ts"]);
+  const bindings = [keep.graybox!(), keep.illustrated!(), meadow.graybox!(),
+    m3AreaBindings.clouds!.illustrated!(), m3AreaBindings.ember!.illustrated!()];
+  for (const binding of bindings) {
     for (const path of binding.assets) assert.ok(existsSync(new URL(`../../../../${path}`, import.meta.url)), path);
   }
 });

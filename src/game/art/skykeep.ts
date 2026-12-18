@@ -102,7 +102,7 @@ function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch) {
   return geometry;
 }
 
-function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: MaterialFactory) {
+function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: MaterialFactory, sim: Sim) {
   const shape = new THREE.Shape();
   shape.moveTo(-0.955, 0.51);
   shape.lineTo(0.955, 0.51);
@@ -118,13 +118,14 @@ function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: Materia
       map: paint(512, 640, (c) => tablet(c, door, open)),
       side: THREE.DoubleSide,
     }));
-  let unlocked = door.need === 0;
+  const isOpen = (state: Sim) => state.context.treatment ? state.gateFor(door.course).open : state.found.size >= door.need;
+  let unlocked = isOpen(sim);
   const sign = new THREE.Mesh(geo, material(unlocked));
   sign.name = "gate-" + door.course;
   sign.position.set(arch.x, arch.y, arch.z + 0.128);
   root.add(sign);
-  return (found: number) => {
-    const open = found >= door.need;
+  return (state: Sim) => {
+    const open = isOpen(state);
     if (open !== unlocked) {
       unlocked = open;
       sign.material = material(open);
@@ -629,7 +630,7 @@ export function addSkykeep(
   };
   const stones: THREE.BufferGeometry[] = [];
   const stoneFinish = finish("limestone", () => ({ vertexColors: true, map: limestone() }));
-  const tablets: Array<(found: number) => void> = [];
+  const tablets: Array<(state: Sim) => void> = [];
   const systemMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
   let roofPost: ReturnType<typeof addRoofPost> | undefined;
   let water: THREE.Mesh | undefined;
@@ -644,7 +645,7 @@ export function addSkykeep(
       backing.name = "gate-backing-" + door.course;
       backing.castShadow = backing.receiveShadow = true;
       root.add(backing);
-      tablets.push(addTablet(root, prop, door, finish));
+      tablets.push(addTablet(root, prop, door, finish, sim));
     } else if (prop.k === "post") {
       roofPost = addRoofPost(root, prop, finish);
     } else if (prop.k === "tower") {
@@ -673,7 +674,7 @@ export function addSkykeep(
   const sync = (state: Sim, elapsed: number) => {
     refresh(state);
     roofPost?.(state);
-    for (const update of tablets) update(state.found.size);
+    for (const update of tablets) update(state);
     const still = state.prefs.reducedMotion || !!systemMotion?.matches;
     const time = still ? 0 : elapsed;
     present(time, still);

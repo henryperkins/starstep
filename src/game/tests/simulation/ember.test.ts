@@ -61,7 +61,7 @@ test("four legal fresh trips enter Ember through its six-crest gate, return and 
       supports.add(sim.player.support);
       for (const coin of sim.coins) if (coin.red && coin.got) reds.add(coin.id);
       steps.add(sim.attemptState("ember-mastery")!.next);
-    });
+    }, "illustrated");
     assert.equal(result.awards.at(-1)?.id, route.target);
     awarded.add(result.awards.at(-1)!.id);
     assert.ok(supports.has(0) && supports.has(3));

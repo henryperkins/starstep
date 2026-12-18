@@ -86,6 +86,7 @@ export type OpenCampaign = Awaited<ReturnType<typeof openCampaign>>;
 export type CampaignBoot = {
   context: CampaignContext; campaign: OpenCampaign;
   summary: ReturnType<typeof import("@/game/content/review-context").reviewSummary>;
+  artKits?: typeof import("@/game/content/review-context").reviewArtKits;
 };
 
 /** Storage, focus and page-restore signals from this page; asks older pages to reload over BroadcastChannel when available. */

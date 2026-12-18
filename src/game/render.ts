@@ -11,11 +11,12 @@ import { springLight, springRadius } from "@/game/art/spring-light";
 import { terrainTracks, debris } from "@/game/art/tracks";
 import { animateBurst, burst, type Particle } from "@/game/art/surface-bursts";
 import { pickupGlints } from "@/game/art/glints";
-import { heat, lavaPaint } from "@/game/art/heat";
+import { heat, lavaFragment } from "@/game/art/heat";
+import { mountCourseIllustration, type CourseArtBinding } from "@/game/art/course-illustration";
 import { overWater } from "@/game/contact";
 import { useScenery } from "@/game/scenery";
 import { breezeAt, density, PresentationClock, seedStream } from "@/game/presentation";
-import type { Mat, Prop } from "@/game/levels";
+import type { CourseId, Mat, Prop } from "@/game/levels";
 import { TUNE, type Sim } from "@/game/sim";
 import {
   landingSurface,
@@ -361,6 +362,7 @@ export type WorldOptions = {
   studyPip?: boolean;
   stableBuffer?: boolean;
   requested?: Preset;
+  artKits?: Readonly<Partial<Record<CourseId, CourseArtBinding>>>;
 };
 
 export class World {
@@ -380,6 +382,8 @@ export class World {
   private readonly pip?: ReturnType<typeof mountPip>;
   private readonly skykeepFinishes = new Map<string, THREE.Material>();
   private skykeep?: ReturnType<typeof addSkykeep>;
+  private readonly artKits: WorldOptions["artKits"];
+  private courseArt?: ReturnType<typeof mountCourseIllustration>;
   private courseMarks?: ReturnType<typeof addCourseMarks>;
   private timberGuide?: ReturnType<typeof addTimberGuide>;
   private parts: Record<string, THREE.Object3D> = {};
@@ -408,6 +412,8 @@ export class World {
   private glints?: ReturnType<typeof pickupGlints>;
   private shimmer?: ReturnType<typeof heat>;
   private lavaMat: THREE.ShaderMaterial | null = null;
+  private forgePaint?: string;
+  private lavaCenterZ = 0;
   private blob: THREE.Mesh;
   private squash = 0;
   private wasGrounded = false;
@@ -437,6 +443,7 @@ export class World {
     // Keep shake repeatable even when a decorative pool changes size.
     this.shakeRandom = options?.random ?? seedStream(0x5348414b);
     this.artEnabled = (options?.art ?? new URLSearchParams(window.location.search).get("art")) !== "graybox";
+    this.artKits = options?.artKits;
     this.requested = options?.requested ?? "balanced";
     const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: smoothing(this.requested, mobile), alpha: false, powerPreference: "high-performance" });
@@ -747,6 +754,10 @@ export class World {
   load(sim: Sim) {
     this.disposeLevel();
     const level = sim.level;
+    const kit = this.artEnabled ? this.artKits?.[level.id] : undefined;
+    const fallback = kit ? new THREE.Group() : null;
+    const solidsRoot = fallback ?? this.levelRoot;
+    if (fallback) this.levelRoot.add(fallback);
     this.presentation.enter(level.id);
     this.reframe = true;
     this.effectEpoch = -1;
@@ -790,8 +801,8 @@ export class World {
         top.receiveShadow = true;
         side.position.set(cx, s.min[1] + bodyH / 2, cz);
         top.position.set(cx, s.max[1] - topH / 2, cz);
-        this.levelRoot.add(side, top);
-        this.cover.add(side, top);
+        solidsRoot.add(side, top);
+        if (!fallback) this.cover.add(side, top);
         this.movers.push({ index, top, side, baseTop: top.position.clone(), baseSide: side.position.clone() });
         return;
       }
@@ -810,8 +821,8 @@ export class World {
         if (!merged) continue;
         const mesh = new THREE.Mesh(merged, this.toon(color));
         mesh.castShadow = mesh.receiveShadow = solid;
-        this.levelRoot.add(mesh);
-        if (solid) this.cover.add(mesh);
+        (solid ? solidsRoot : this.levelRoot).add(mesh);
+        if (solid && !fallback) this.cover.add(mesh);
       }
       buckets.clear();
     };
@@ -849,8 +860,15 @@ export class World {
           const y = prop.y + (i ? 4.45 : 1.95);
           const target = (inner: number, outer: number, inset: number) =>
             new THREE.RingGeometry(inner, outer, 4).rotateY(side * Math.PI / 2).translate(x + side * inset, y, prop.z);
-          push("#543329", target(0.20, 0.76, 0.012));
-          push("#ffef9c", target(0.31, 0.64, 0.02));
+          const faces = kit?.status === "emberArt" ? fallback : null;
+          if (faces) {
+            for (const [ink, geometry] of [
+              ["#543329", target(0.20, 0.76, 0.012)], ["#ffef9c", target(0.31, 0.64, 0.02)],
+            ] as const) faces.add(new THREE.Mesh(geometry, this.toon(ink)));
+          } else {
+            push("#543329", target(0.20, 0.76, 0.012));
+            push("#ffef9c", target(0.31, 0.64, 0.02));
+          }
         });
       } else if ((level.id === "clouds" || level.id === "ember") && prop.k === "marker" && prop.kind === "stripe" && sim.context.treatment) {
         // Keep the edge readable under the runner's feet and against the white cloud tops.
@@ -961,6 +979,33 @@ export class World {
       this.levelRoot.add(root);
       this.enemyRoots.push(root);
     }
+
+    if (kit && fallback) this.loadCourseArt(sim, kit, fallback);
+  }
+
+  private loadCourseArt(sim: Sim, kit: CourseArtBinding, fallback: THREE.Group) {
+    const { dataset } = this.renderer.domElement;
+    const level = sim.level;
+    dataset[kit.status] = "loading";
+    this.courseArt = mountCourseIllustration(kit, level, this.grad, art => {
+      if (art.lavaPaint && !this.lavaMat) throw new Error("Illustration needs the course's existing lava surface");
+      art.sync(sim, this.presentation.time, !sim.reducedMotion && useScenery.getState().wind);
+      this.cover.add(...art.supports);
+      this.levelRoot.add(art.root);
+      this.disposeTree(fallback);
+      fallback.removeFromParent();
+      this.movers = [];
+      if (art.lavaPaint && this.lavaMat) {
+        this.forgePaint = art.lavaPaint;
+        this.lavaMat.fragmentShader = lavaFragment(this.forgePaint);
+        this.lavaMat.needsUpdate = true;
+      }
+      dataset[kit.status] = "illustrated";
+    }, error => {
+      this.cover.add(...fallback.children);
+      dataset[kit.status] = "fallback";
+      console.error(`${level.name} illustration failed to load`, error);
+    });
   }
 
   private coinsMesh(count: number, geo: THREE.BufferGeometry, material: THREE.Material) {
@@ -1077,18 +1122,15 @@ export class World {
       this.levelRoot.add(p, cap);
       this.cover.add(p, cap);
     } else if (prop.k === "lava") {
+      this.lavaCenterZ = prop.centerZ ?? 0;
       this.lavaMat = new THREE.ShaderMaterial({
         uniforms: { uTime: { value: 0 } },
         vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-        fragmentShader: `varying vec2 vUv; uniform float uTime;
-          ${lavaPaint}
-          void main(){
-            gl_FragColor=vec4(lavaAt(vUv, uTime),1.0);
-          }`,
+        fragmentShader: lavaFragment(),
       });
       const lava = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), this.lavaMat);
       lava.rotation.x = -Math.PI / 2;
-      lava.position.set(0, 0.08, prop.centerZ ?? 0);
+      lava.position.set(0, 0.08, this.lavaCenterZ);
       this.levelRoot.add(lava);
     }
   }
@@ -1306,6 +1348,7 @@ export class World {
       m.side.position.set(m.baseSide.x + s.ox, m.baseSide.y + s.oy, m.baseSide.z + s.oz);
       m.top.position.set(m.baseTop.x + s.ox, m.baseTop.y + s.oy, m.baseTop.z + s.oz);
     }
+    this.courseArt?.sync(sim, time, !sim.reducedMotion && useScenery.getState().wind);
 
     this.poseCoins(this.coins, sim, false);
     this.poseCoins(this.reds, sim, true);
@@ -1672,8 +1715,9 @@ export class World {
         options.reflections, sim.reducedMotion);
       this.tracks?.show(time);
       this.glints?.show(sim.player.pos, camera, time, sim.reducedMotion);
-      const hot = this.artEnabled && this.lavaMat && this.plan.effective === "high" && options.heat && !sim.reducedMotion;
-      if (hot) this.shimmer ??= heat(this.levelRoot, sim.level);
+      const hot = this.artEnabled && this.lavaMat && this.plan.effective === "high" && options.heat && !sim.reducedMotion &&
+        this.renderer.domElement.dataset.emberArt !== "loading";
+      if (hot) this.shimmer ??= heat(this.levelRoot, sim.level, this.forgePaint, this.forgePaint ? this.lavaCenterZ : 0);
       this.shimmer?.(time, !!hot);
       // Issue the shader links as a batch before the first draw waits on
       // uniforms. Include the actual cover variants used in this frame.
@@ -1748,6 +1792,10 @@ export class World {
     this.initialPaint.base.length = this.initialPaint.finish.length = 0;
     this.cover.clear();
     this.skykeep?.dispose();
+    this.courseArt?.dispose();
+    this.courseArt = undefined;
+    delete this.renderer.domElement.dataset.ringArt;
+    delete this.renderer.domElement.dataset.emberArt;
     this.disposeTree(this.levelRoot);
     if (this.skykeep && !this.disposed) {
       // Keep the painted canvases for a fast return but let the driver
@@ -1759,6 +1807,8 @@ export class World {
       for (const map of maps) map.dispose();
     }
     this.lavaMat = null;
+    this.forgePaint = undefined;
+    this.lavaCenterZ = 0;
     this.levelRoot.clear();
     this.movers = [];
     this.starMeshes = [];

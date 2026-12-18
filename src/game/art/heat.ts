@@ -16,12 +16,18 @@ export const lavaPaint = `
   }
 `;
 
-export function heat(root: T.Group, level: Level) {
+export function lavaFragment(paint = lavaPaint) {
+  return `varying vec2 vUv; uniform float uTime;
+    ${paint}
+    void main(){ gl_FragColor=vec4(lavaAt(vUv, uTime),1.0); }`;
+}
+
+export function heat(root: T.Group, level: Level, paint = lavaPaint, centerZ = 0) {
   const count = 46, rng = seedStream(844);
   const geom = new T.PlaneGeometry(1, 1);
   const t = { value: 0 };
   const air = new T.InstancedMesh(geom, new T.ShaderMaterial({
-    depthWrite: false, transparent: true, uniforms: { clock: t },
+    depthWrite: false, transparent: true, uniforms: { clock: t, centerZ: { value: centerZ } },
     vertexShader: `
       varying vec2 arc;
       varying vec3 at;
@@ -40,13 +46,13 @@ export function heat(root: T.Group, level: Level) {
       varying vec2 arc;
       varying vec3 at;
       varying float seed;
-      uniform float clock;
-      ${lavaPaint}
+      uniform float clock, centerZ;
+      ${paint}
       void main() {
         vec3 v=at-cameraPosition;
         if(v.y>=-.04)discard;
         vec3 below=cameraPosition+v*(.08-cameraPosition.y)/v.y;
-        vec2 base=.5+vec2(below.x,-below.z)/90.;
+        vec2 base=.5+vec2(below.x,centerZ-below.z)/90.;
         float wave=sin(25.*arc.y+4.*sin(arc.x*7.+clock)-4.*clock+seed);
         float visible=(1.-smoothstep(.0,.5,abs(arc.x-.5)))*(1.-smoothstep(.0,.9,arc.y));
         vec3 color=lavaAt(base+vec2(.014*wave,.009*wave),clock);

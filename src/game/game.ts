@@ -78,6 +78,7 @@ export class Game {
         stableBuffer, requested: launchGraphics(undefined, undefined, campaign?.preset),
         art: context ? context.treatment === "graybox" ? "graybox" : "stage7" : undefined,
         studyPip: !!context,
+        artKits: boot?.artKits,
       });
       if (boot) canvas.dataset.review = JSON.stringify(boot.summary);
       useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));

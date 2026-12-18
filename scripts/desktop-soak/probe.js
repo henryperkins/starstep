@@ -113,14 +113,18 @@
   const expectedKeep = section ? section.skykeep : "illustrated";
   const assets = (canvas) => ({
     pipModel: canvas?.dataset.pipModel ?? null, skykeep: canvas?.dataset.skykeep ?? null,
-    ...(section ? { musicSha256: [...loops].filter((source) => source.context.state === "running")
+    ...(section ? { ringArt: canvas?.dataset.ringArt ?? null, emberArt: canvas?.dataset.emberArt ?? null,
+      musicSha256: [...loops].filter((source) => source.context.state === "running")
       .map((source) => decoded.get(source.buffer)).filter((id) => tracks.has(id)).sort() } : {}),
     ...(hero.model === "production" ? { pipSha256: window.__pipProof?.observed ?? null }
       : section ? { pipSha256: canvas?.dataset.pipDigest ?? null } : {}),
   });
+  const illustrated = section?.identity.treatment === "illustrated";
   const readyAssets = (art, course) => art.pipModel === hero.model && art.pipSha256 === hero.sha256 &&
     art.skykeep === (course === "keep" ? expectedKeep : null) &&
-    (!section || art.musicSha256.join() === (snapshot()?.mode === "title" ? "" : section.music[course].join()));
+    (!section || (art.ringArt === (illustrated && course === "clouds" ? "illustrated" : null) &&
+      art.emberArt === (illustrated && course === "ember" ? "illustrated" : null) &&
+      art.musicSha256.join() === (snapshot()?.mode === "title" ? "" : section.music[course].join())));
 
   // Before the route starts, after remount and on reload, observe the game
   // that actually opened. Never use expected identity as the observation.
@@ -162,7 +166,7 @@
       const state = snapshot();
       const art = assets(canvas);
       if (state?.course !== course || state.mode !== "play" || !state.grounded ||
-        !canvas.isConnected || art.skykeep === "fallback" || elapsed > 15000) {
+        !canvas.isConnected || [art.skykeep, art.ringArt, art.emberArt].includes("fallback") || elapsed > 15000) {
         throw Error("Scene failed to settle: " + JSON.stringify({ course, state, art }));
       }
       for (const [name, value] of Object.entries(window.__starstepRender())) {

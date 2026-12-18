@@ -12,6 +12,11 @@ import { grokPwaPlugin } from "./scripts/grok-pwa-plugin.mjs";
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
 
+const reviewStage = process.env.VITE_STARSTEP_REVIEW_STAGE ?? "";
+const reviewArt = process.env.VITE_STARSTEP_REVIEW_ART ?? "";
+const emberReview = reviewStage === "ember" && (reviewArt === "illustrated" || reviewArt === "graybox")
+  ? join(import.meta.dirname, "artifacts", "game-qa", `ember-${reviewArt}`) : null;
+
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
   try {
@@ -190,8 +195,8 @@ export default defineConfig(({ command, isPreview }) => ({
   // Build flags alone choose an M3 review entry. Unset, both compile to "" and
   // ordinary builds drop the review entry altogether.
   define: {
-    "import.meta.env.VITE_STARSTEP_REVIEW_STAGE": JSON.stringify(process.env.VITE_STARSTEP_REVIEW_STAGE ?? ""),
-    "import.meta.env.VITE_STARSTEP_REVIEW_ART": JSON.stringify(process.env.VITE_STARSTEP_REVIEW_ART ?? ""),
+    "import.meta.env.VITE_STARSTEP_REVIEW_STAGE": JSON.stringify(reviewStage),
+    "import.meta.env.VITE_STARSTEP_REVIEW_ART": JSON.stringify(reviewArt),
   },
   plugins: [
     qaIdentityPlugin(),
@@ -212,6 +217,13 @@ export default defineConfig(({ command, isPreview }) => ({
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
             serverDir: "./server",
+            // Both the bundle and Nitro's last-build index belong to this review.
+            ...(emberReview ? {
+              rootDir: emberReview,
+              output: { dir: join(emberReview, ".output") },
+              serverDir: join(import.meta.dirname, "server"),
+              publicAssets: [{ dir: join(import.meta.dirname, "public") }],
+            } : {}),
           }),
         ]
       : []),

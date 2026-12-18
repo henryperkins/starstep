@@ -6,6 +6,7 @@ import type { AttemptRule } from "@/game/course-rules";
 import { LEVELS, type CourseId, type Level } from "@/game/levels";
 import { validateCampaign, type CampaignContext, type CampaignDef } from "@/game/progression";
 import { contentFingerprint, replayDigest } from "@/game/replay-recording";
+import type { BuildCourseArt, CourseArtBinding } from "@/game/art/course-illustration";
 
 export type ReviewStage = "ring" | "ember" | "crown";
 export type ReviewTreatment = "graybox" | "illustrated";
@@ -32,12 +33,31 @@ const keepArea = (assets: readonly string[]) => (): AreaBinding =>
   ({ level: buildM3Keep(LEVELS.keep, m3Campaign), attempts: [], assets });
 const meadowArea = (): AreaBinding => ({ level: structuredClone(LEVELS.meadow), attempts: [], assets: [MEADOW_MUSIC] });
 
+export const reviewArtKits = {
+  clouds: {
+    asset: "src/game/art/ring.ts", status: "ringArt",
+    load: () => import("@/game/art/ring").then<BuildCourseArt>(({ buildRingArt }) => (level, ramp) => {
+      const { sync, ...art } = buildRingArt(level, ramp);
+      return { ...art, sync: (sim, time, wind) => sync(sim.solids, time, wind) };
+    }),
+  },
+  ember: {
+    asset: "src/game/art/ember.ts", status: "emberArt",
+    load: () => import("@/game/art/ember").then(({ buildEmberArt }) => buildEmberArt),
+  },
+} satisfies Partial<Record<CourseId, CourseArtBinding>>;
+
+const studyArea = (build: () => Omit<AreaBinding, "assets">, kit: CourseArtBinding) => ({
+  graybox: (): AreaBinding => ({ ...build(), assets: [] }),
+  illustrated: (): AreaBinding => ({ ...build(), assets: [kit.asset] }),
+});
+
 /** Course factories keep mutable geometry and rule steps local to each review. */
 export const m3AreaBindings: AreaBindings = {
   keep: { graybox: keepArea([KEEP_MUSIC]), illustrated: keepArea([...KEEP_OPENING, KEEP_MUSIC]) },
   meadow: { graybox: meadowArea, illustrated: meadowArea },
-  clouds: { graybox: () => ({ ...buildRing(), assets: [] }) },
-  ember: { graybox: () => ({ ...buildEmber(), assets: [] }) },
+  clouds: studyArea(buildRing, reviewArtKits.clouds),
+  ember: studyArea(buildEmber, reviewArtKits.ember),
 };
 
 function validateAttempts({ level, attempts }: AreaBinding, campaign: CampaignDef) {

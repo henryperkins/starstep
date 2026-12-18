@@ -1,5 +1,5 @@
 import { m3Campaign } from "@/game/content/campaign";
-import { buildReviewContext, m3AreaBindings, reviewSelection, reviewSummary, type AreaBindings } from "@/game/content/review-context";
+import { buildReviewContext, m3AreaBindings, reviewArtKits, reviewSelection, reviewSummary, type AreaBindings } from "@/game/content/review-context";
 import { browserUpgradeHost, openCampaign, type CampaignBoot } from "@/game/m3-persistence";
 import { browserCampaignStorage, type CampaignStorage, type M3Definition, type UpgradeHost } from "@/game/save-v2";
 
@@ -35,7 +35,7 @@ export async function bootReview(
     campaign.dispose();
     return null;
   }
-  return { context, campaign, summary };
+  return { context, campaign, summary, artKits: selected.treatment === "illustrated" ? reviewArtKits : undefined };
 }
 
 export function browserReviewDeps(): ReviewDeps {

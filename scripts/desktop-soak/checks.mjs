@@ -150,7 +150,12 @@ export function assertIdentity(record, hero, section) {
   if (section) assert.ok(section.identity.courses.includes(state.course), "Unbound course");
   const skykeep = section ? section.skykeep : "illustrated";
   const expected = { pipModel: hero.model, skykeep: state.course === "keep" ? skykeep : null };
-  if (section) expected.musicSha256 = state.mode === "title" ? [] : section.music[state.course];
+  if (section) {
+    const illustrated = section.identity.treatment === "illustrated";
+    expected.ringArt = illustrated && state.course === "clouds" ? "illustrated" : null;
+    expected.emberArt = illustrated && state.course === "ember" ? "illustrated" : null;
+    expected.musicSha256 = state.mode === "title" ? [] : section.music[state.course];
+  }
   assert.ok(hero.model === "production" || hero.model === "craft");
   if (section || hero.model === "production") {
     assert.match(hero.sha256, /^[a-f0-9]{64}$/);
