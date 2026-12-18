@@ -14,6 +14,7 @@ import { m2Context } from "@/game/content/m2-context";
 import { browserStorage } from "@/game/save";
 import { sceneryDefaults, useScenery } from "@/game/scenery";
 import { Sim } from "@/game/sim";
+import { nextArtFallback } from "@/game/hud-model";
 import { useHud } from "@/game/store";
 
 declare global {
@@ -61,6 +62,7 @@ export class Game {
    */
   constructor(canvas: HTMLCanvasElement, boot: CampaignBoot | null = null) {
     const campaign = boot?.campaign ?? null;
+    useHud.setState({ artFallback: null });
     this.sim = boot ? new Sim(boot.campaign.port, "smart", boot.context) : new Sim(browserStorage, "smart", m2Context);
     // In the browser the title menu owns activation. Headless replays use Sim's title bindings.
     this.sim.uiCaptured = true;
@@ -79,6 +81,11 @@ export class Game {
         art: context ? context.treatment === "graybox" ? "graybox" : "stage7" : undefined,
         studyPip: !!context,
         artKits: boot?.artKits,
+        onArtStatus: (course, status) => {
+          if (this.dead) return;
+          const next = nextArtFallback(useHud.getState().artFallback, course, status);
+          if (next !== useHud.getState().artFallback) useHud.setState({ artFallback: next });
+        },
       });
       if (boot) canvas.dataset.review = JSON.stringify(boot.summary);
       useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
@@ -565,6 +572,7 @@ export class Game {
     this.disposeExtras();
     this.input.dispose();
     this.world.dispose();
+    if (useHud.getState().artFallback) useHud.setState({ artFallback: null });
     bindGame(null);
     if (window.__controlsTest) delete window.__controlsTest;
   }

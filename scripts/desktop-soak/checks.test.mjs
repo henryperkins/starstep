@@ -86,9 +86,21 @@ test("an illustrated section cannot qualify a renderer with pending, fallback or
     skykeep: null, pipModel: "craft", pipSha256: hero.sha256, musicSha256: [], ringArt: null, emberArt: "illustrated",
   } };
   assert.doesNotThrow(() => assertIdentity(record, hero, section));
-  for (const assets of [{ emberArt: "loading" }, { emberArt: "fallback" }, { ringArt: "illustrated" }]) {
+  for (const assets of [{ emberArt: null }, { emberArt: "loading" }, { emberArt: "fallback" }, { ringArt: "illustrated" }]) {
     assert.throws(() => assertIdentity({ ...record, assets: { ...record.assets, ...assets } }, hero, section));
   }
+  const ring = bind({ ...sectionArgs, art: "illustrated" });
+  const ringRecord = { state: { course: "clouds", mode: "play" }, review: ring.section.identity, assets: {
+    skykeep: null, pipModel: "craft", pipSha256: ring.hero.sha256, musicSha256: [], ringArt: "illustrated", emberArt: null,
+  } };
+  assert.doesNotThrow(() => assertIdentity(ringRecord, ring.hero, ring.section));
+  for (const ringArt of [null, "loading", "fallback"]) {
+    assert.throws(() => assertIdentity({ ...ringRecord, assets: { ...ringRecord.assets, ringArt } }, ring.hero, ring.section));
+  }
+  assert.throws(() => assertIdentity({
+    ...ringRecord, state: { course: "keep", mode: "play" },
+    assets: { ...ringRecord.assets, skykeep: ring.section.skykeep, musicSha256: ring.section.music.keep },
+  }, ring.hero, ring.section));
 });
 
 test("a V1 record of the same size, out-of-section IDs, pending writes and stale settings fail the V2 tour", () => {

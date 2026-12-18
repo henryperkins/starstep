@@ -58,25 +58,27 @@ function masonry(batch: Paint, solid: Solid, index: number) {
   const joint = west ? galleryJoint : brick ? clayJoint : bed;
   const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
   const visibleBase = Math.max(low, 0);
-  const spring = top - 0.18;
+  const spring = Math.max(low, top - 0.18);
   for (let side = 0; side < corners.length; side++) {
     const [x, z] = corners[side], [nx, nz] = corners[(side + 1) % corners.length];
     const width = Math.hypot(nx - x, nz - z);
+    if (width <= 0) continue;
     const face: Face = (u, y) => [nx + (x - nx) * u / width, y, nz + (z - nz) * u / width];
-    batch.rect(face, 0, width, low, visibleBase, dark);
+    batch.rect(face, 0, width, low, Math.min(visibleBase, spring), dark);
     batch.rect(face, 0, width, spring, top, cap);
-    const rows = Math.ceil((spring - visibleBase) / (west ? 0.44 : brick ? 0.64 : 0.92));
+    if (spring <= visibleBase) continue;
+    const rows = Math.max(1, Math.ceil((spring - visibleBase) / (west ? 0.44 : brick ? 0.64 : 0.92)));
     const rowHeight = (spring - visibleBase) / rows;
-    const block = width / Math.ceil(width / (west ? 0.96 : brick ? 1.65 : 2.4));
+    const block = width / Math.max(1, Math.ceil(width / (west ? 0.96 : brick ? 1.65 : 2.4)));
     for (let row = 0; row < rows; row++) {
       const bottom = visibleBase + row * rowHeight;
       const ceiling = row === rows - 1 ? spring : bottom + rowHeight;
-      const mortar = row === 0 ? bottom : bottom + 0.026;
+      const mortar = row === 0 ? bottom : Math.min(ceiling, bottom + 0.026);
       batch.rect(face, 0, width, bottom, mortar, joint);
       // Stagger the blocks and drift the vertical joints, but keep the entire face flat.
       for (let edge = 0, next = block * (row % 2 ? 0.5 : 1); edge < width; next += block) {
         const end = next > width - 0.25 ? width : Math.min(width, next + block * (random() - 0.5) * 0.19);
-        const start = edge === 0 ? 0 : edge + 0.033;
+        const start = edge === 0 ? 0 : Math.min(end, edge + 0.033);
         const ink = color(palette);
         batch.rect(face, edge, start, mortar, ceiling, joint);
         batch.rect(face, start, end, mortar, ceiling, ink, shade(ink));
@@ -86,17 +88,17 @@ function masonry(batch: Paint, solid: Solid, index: number) {
   }
 
   const tread: Face = (x, z) => [x, top, -z];
-  const cols = Math.ceil((x1 - x0) / 2.6), rows = Math.ceil((z1 - z0) / 1.8);
+  const cols = Math.max(1, Math.ceil((x1 - x0) / 2.6)), rows = Math.max(1, Math.ceil((z1 - z0) / 1.8));
   const dx = (x1 - x0) / cols, dz = (z1 - z0) / rows;
   // The joints partition the same plane: no bevel extends into a gap or into the kick lane.
   for (let row = 0; row < rows; row++) {
     const start = -z1 + dz * row;
     const end = row === rows - 1 ? -z0 : start + dz;
-    const seam = row === 0 ? start : start + 0.022;
+    const seam = row === 0 ? start : Math.min(end, start + 0.022);
     batch.rect(tread, x0, x1, start, seam, treadJoint);
     for (let col = 0; col < cols; col++) {
       const left = x0 + col * dx, right = col === cols - 1 ? x1 : left + dx;
-      const cut = col === 0 ? left : left + 0.022;
+      const cut = col === 0 ? left : Math.min(right, left + 0.022);
       const ink = color(limestone);
       batch.rect(tread, left, cut, seam, end, treadJoint);
       batch.rect(tread, cut, right, seam, end, ink, shade(ink));
@@ -177,10 +179,13 @@ export function buildEmberArt(level: Level, ramp: THREE.Texture): CourseArt {
   inlays.receiveShadow = true;
   root.add(walls, inlays);
 
+  let disposed = false;
   return {
     root, supports: [walls, inlays], lavaPaint: forgeLava,
     sync() {}, // The active Ember level has no moving supports.
     dispose() {
+      if (disposed) return;
+      disposed = true;
       root.removeFromParent();
       disposeOwned([walls.geometry, inlays.geometry, stoneMat, inkMat]);
     },

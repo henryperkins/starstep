@@ -38,29 +38,40 @@ function carve(batch: CarvedStone, solid: Solid, index: number) {
   const { min: [x0, floor, z0], max: [x1, top, z1], move } = solid;
   const random = seedStream(0x52494e47 + index);
   const w = x1 - x0, d = z1 - z0, h = top - floor;
-  const edge = 0.045, rim = move ? 0.18 : 0.12;
+  const rim = Math.min(move ? 0.18 : 0.12, w / 2, d / 2);
+  const edge = Math.min(0.045, rim);
   const dark = new THREE.Color("#405d68");
   const gold = new THREE.Color(move ? "#dcb270" : "#bc9a6b");
   const patina = new THREE.Color(move ? "#a27545" : "#947d5c");
   for (const [inset, width, color, shade] of [[0, edge, dark, dark], [edge, rim - edge, gold, patina]] as const) {
+    if (width <= 0) continue;
     batch.plate(x0 + inset, x1 - inset, top, z0 + inset, z0 + inset + width, color, shade);
     batch.plate(x0 + inset, x1 - inset, top, z1 - inset - width, z1 - inset, shade, color);
-    batch.plate(x0 + inset, x0 + inset + width, top, z0 + inset + width, z1 - inset - width, shade, color);
-    batch.plate(x1 - inset - width, x1 - inset, top, z0 + inset + width, z1 - inset - width, color, shade);
+    if (z1 - inset - width > z0 + inset + width) {
+      batch.plate(x0 + inset, x0 + inset + width, top, z0 + inset + width, z1 - inset - width, shade, color);
+      batch.plate(x1 - inset - width, x1 - inset, top, z0 + inset + width, z1 - inset - width, color, shade);
+    }
   }
 
   // Each tile, seam and inlay meets the next at the collision height.
-  const rows = Math.ceil((d - 2 * rim) / 1.9), columns = Math.ceil((w - 2 * rim) / 2.05);
-  const dw = (w - 2 * rim) / columns, dd = (d - 2 * rim) / rows;
-  const seam = 0.024;
-  for (let row = 0; row < rows; row++) {
-    const z = z0 + rim + dd * row;
-    batch.plate(x0 + rim, x1 - rim, top, z, z + seam, seams);
-    for (let col = 0; col < columns; col++) {
-      const x = x0 + rim + dw * col;
-      const color = new THREE.Color(stone[Math.floor(random() * stone.length)]);
-      batch.plate(x, x + seam, top, z + seam, z + dd, seams);
-      batch.plate(x + seam, x + dw, top, z + seam, z + dd, color, color.clone().multiplyScalar(0.92));
+  const innerW = w - 2 * rim, innerD = d - 2 * rim;
+  if (innerW > 0 && innerD > 0) {
+    const rows = Math.max(1, Math.ceil(innerD / 1.9)), columns = Math.max(1, Math.ceil(innerW / 2.05));
+    const dw = innerW / columns, dd = innerD / rows;
+    const seam = 0.024;
+    for (let row = 0; row < rows; row++) {
+      const z = z0 + rim + dd * row;
+      const zEnd = row === rows - 1 ? z1 - rim : z + dd;
+      const zTile = row === 0 ? z : Math.min(zEnd, z + seam);
+      if (row > 0 && zTile > z) batch.plate(x0 + rim, x1 - rim, top, z, zTile, seams);
+      for (let col = 0; col < columns; col++) {
+        const x = x0 + rim + dw * col;
+        const xEnd = col === columns - 1 ? x1 - rim : x + dw;
+        const xTile = col === 0 ? x : Math.min(xEnd, x + seam);
+        const color = new THREE.Color(stone[Math.floor(random() * stone.length)]);
+        if (col > 0 && xTile > x) batch.plate(x, xTile, top, zTile, zEnd, seams);
+        if (xEnd > xTile && zEnd > zTile) batch.plate(xTile, xEnd, top, zTile, zEnd, color, color.clone().multiplyScalar(0.92));
+      }
     }
   }
 
@@ -139,6 +150,7 @@ export function buildRingArt(level: Level, ramp: THREE.Texture) {
   wisps.name = "ring-wisps";
   root.add(wisps);
 
+  let disposed = false;
   return {
     root,
     supports,
@@ -151,6 +163,8 @@ export function buildRingArt(level: Level, ramp: THREE.Texture) {
       wisps.position.z = wind ? 0.34 * Math.sin(time * 0.23) : 0;
     },
     dispose() {
+      if (disposed) return;
+      disposed = true;
       root.removeFromParent();
       disposeOwned([...supports.map(mesh => mesh.geometry), material, wisps.geometry, wisps.material]);
     },

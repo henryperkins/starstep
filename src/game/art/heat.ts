@@ -22,7 +22,12 @@ export function lavaFragment(paint = lavaPaint) {
     void main(){ gl_FragColor=vec4(lavaAt(vUv, uTime),1.0); }`;
 }
 
-export function heat(root: T.Group, level: Level, paint = lavaPaint, centerZ = 0) {
+export function lavaCenterZ(level: Level) {
+  const lava = level.props.find((prop) => prop.k === "lava");
+  return lava?.k === "lava" ? (lava.centerZ ?? 0) : 0;
+}
+
+export function heat(root: T.Group, level: Level, paint = lavaPaint, centerZ = lavaCenterZ(level)) {
   const count = 46, rng = seedStream(844);
   const geom = new T.PlaneGeometry(1, 1);
   const t = { value: 0 };

@@ -53,6 +53,7 @@ export type Hud = {
   errorKind: "boot" | "graphics" | null;
   bootAttempt: number;
   saveWarning: string | null;
+  artFallback: { course: "clouds" | "ember"; text: string } | null;
 };
 
 export const useHud = create<Hud>(() => ({
@@ -96,4 +97,5 @@ export const useHud = create<Hud>(() => ({
   errorKind: null,
   bootAttempt: 0,
   saveWarning: null,
+  artFallback: null,
 }));

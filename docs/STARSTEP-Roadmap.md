@@ -28,7 +28,9 @@ Latest commit already implements ordered button streams, close-wall camera clipp
 | M5 — Release candidate / 1.0 | Signed-off evidence, versioned artifact, release/rollback runbook | Exact candidate build passes release checklist; approve deployment separately |
 | M6 — Post-release | Feedback-driven fixes and bounded improvements | Reproducible issues, versioned migrations and regression tests |
 
-Dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 → M6.** Design/art concept work and replay/diagnostics may proceed in parallel after M0, but campaign expansion cannot start before M2 acceptance. Do not implement a finale for an undecided manifest. A content-complete beta means no new mechanics or courses unless a blocking defect requires redesign.
+Default dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 → M6.** Design/art concept work and replay/diagnostics may proceed in parallel after M0, but campaign expansion normally waits for M2 acceptance. Do not implement a finale for an undecided manifest. A content-complete beta means no new mechanics or courses unless a blocking defect requires redesign.
+
+The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#m3-development-o07-gate-overridden) allows D11–D18 development and local verification on the 16-crest study-Pip campaign before M2 exit. It does not waive formal scope ratification, production, device, or owner acceptance gates.
 
 ### Global constraints
 

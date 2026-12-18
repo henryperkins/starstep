@@ -11,8 +11,8 @@
     "contentDigest": "0811c974",
     "assetListDigest": "211d0ae3",
     "source": "src/game/art/ring.ts",
-    "sourceSha256LF": "6abf1ff1a46098e5e171688d36aa54095df0fd216a96088210092183ac132fd5",
-    "sourceBytesLF": 7027,
+    "sourceSha256LF": "edb8371b18bde79915f7d719732d43e8b127ad0c2d275a59e14d25bcd0531312",
+    "sourceBytesLF": 7871,
     "specimen": "Pale cloudstone slab tiles with painted seams, darker layered slate sides and inset brass. The upper surface covers the existing collider, without an overhang. Both edges of the shuttle move with the same simulation offset. No new support, marker anchor or hazard.",
     "keyframe": "First grounded Ring arrival, then the first crossing to checkpoint 1. Compare the same gate approach with the graybox. Keep the existing blue takeoff stripes, landing disc, dark cap edge and reward silhouettes legible. Wisps are below the kill plane and add no support even when wind is on.",
     "reuse": {
@@ -24,16 +24,16 @@
       "kit": {
         "meshes": 3,
         "materials": 2,
-        "triangles": 6536,
-        "geometryAttributeAndIndexBytes": 501528,
+        "triangles": 6408,
+        "geometryAttributeAndIndexBytes": 487704,
         "newTextures": 0,
         "newImageOrAudioBytes": 0
       },
       "builtClientChunk": {
-        "name": "ring-5PChumXl.js",
-        "sha256": "d3f37aeb34e34ce923f4e208068653a9c910911f87027eec63448d7eaa5f4f0d",
-        "rawBytes": 3273,
-        "gzipBytes": 1760,
+        "name": "ring-C_pjEWmk.js",
+        "sha256": "35acdf233744f9953addc68d7064a32c327f541385fc0b9658a0080dc822ea42",
+        "rawBytes": 3572,
+        "gzipBytes": 1933,
         "requestsBeforeStarting": 0,
         "requestsOnFirstEntry": 1
       },
@@ -44,7 +44,7 @@
         { "viewport": [390, 844], "treatment": "illustrated", "calls": 35, "triangles": 42410, "geometries": 27, "textures": 12 },
         { "viewport": [844, 390], "treatment": "illustrated", "requestedPreset": "performance", "calls": 40, "triangles": 36648, "geometries": 27, "textures": 12 }
       ],
-      "limits": "Whole-view headless counts, not GPU time or sustained device measurements. Gzip size is the compressed chunk, not a measured network transfer."
+      "limits": "Whole-view headless counts in submittedArrivalFrames are from the 4bdc0c9 checkpoint (before removing 128 triangles of asymmetric N/W inner seam plates in src/game/art/ring.ts), not GPU time or sustained device measurements. Gzip size is calculated separately (level 9), not a measured network transfer."
     },
     "verification": {
       "browser": "Edge 160.0.4443.21 on Windows; desktop and emulated portrait/landscape",
@@ -68,8 +68,8 @@
     "contentDigest": "00c9167e",
     "assetListDigest": "54c78354",
     "source": "src/game/art/ember.ts",
-    "sourceSha256LF": "17fdf3a69fb8215cb758b956c41f9891721cd46fb4c2fb2b490295c5e8a121db",
-    "sourceBytesLF": 8861,
+    "sourceSha256LF": "18ef365851745e4944c4b2f38bc7a6c513028c937aa2820553e41a83a74557f6",
+    "sourceBytesLF": 9158,
     "provenance": "Original procedural study. Vertex paint and the lava surface shader are authored in source; no external art, textures, production GLBs or sampled audio were added.",
     "specimen": "Continuous ivory treads over cool basalt and terracotta. Engraved chevrons and anvil stamp have depth bias, not depth. Lava is a single field of connected seams and crust; only radiance breathes. Optional heat and embers sample it without affecting the base plane.",
     "keyframe": "First held takeoff and airborne crossing, with near approach, true next tread, and surrounding lava. Pair with both Vault contacts, both lip routes and the earned crest on the deck.",
@@ -91,18 +91,18 @@
         "notes": "Masonry: 14,468 triangles; engravings: 153. Counts exclude the shared lava plane, toon ramp, and optional heat instance batch."
       },
       "builtClientChunk": {
-        "name": "ember-Cs-Dk7fY.js",
-        "sha256": "b8c37576bcdb5ae7d25a420689ab75f55274942f82df4e2a30d705cb4aaa5124",
-        "rawBytes": 4198,
-        "gzipBytes": 2215,
+        "name": "ember-DC5Jp0kV.js",
+        "sha256": "f4809fe3deef4845d096978eaf077bd58a81fa360f0fdc24eb183aca0ba8a904",
+        "rawBytes": 4374,
+        "gzipBytes": 2273,
         "requestsAtTitleAndEarlierCourses": 0,
         "requestsOnFirstEntry": 1
       },
       "reusedRingChunk": {
-        "name": "ring-aeXFfcDC.js",
-        "sha256": "5a63bea508a241c99c391f440905a600e543fb6fbb706db986bdaff9f34c9e54",
-        "rawBytes": 3365,
-        "gzipBytes": 1799
+        "name": "ring-C_pjEWmk.js",
+        "sha256": "35acdf233744f9953addc68d7064a32c327f541385fc0b9658a0080dc822ea42",
+        "rawBytes": 3572,
+        "gzipBytes": 1933
       },
       "submittedArrivalFrames": [
         { "viewport": [1280, 800], "preset": "high", "heatAndEmbers": true, "calls": 41, "triangles": 60861, "geometries": 35, "textures": 15 },
@@ -110,7 +110,7 @@
         { "viewport": [390, 844], "preset": "balanced", "heatAndEmbers": false, "calls": 34, "triangles": 58627, "geometries": 30, "textures": 15 },
         { "viewport": [844, 390], "preset": "performance", "heatAndEmbers": false, "calls": 45, "triangles": 54995, "geometries": 32, "textures": 15 }
       ],
-      "limits": "Local submitted-frame counts, not sustained GPU or device memory measurements. Gzip size is calculated separately; the preview serves an uncompressed body."
+      "limits": "Local submitted-frame counts, not sustained GPU or device memory measurements. Gzip size is calculated separately (level 9) rather than measured over the wire; Nitro preview serves Brotli when accepted."
     },
     "verification": {
       "report": "../../verification/m3-d14-ember-study.md",

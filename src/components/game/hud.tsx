@@ -73,6 +73,13 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
           </button>}
         </div>
       </div>
+      {playing && hud.artFallback && (
+        <div data-art-fallback={hud.artFallback.course} data-hud-surface role="status"
+          className="mt-2 flex w-fit max-w-full items-center gap-2 rounded-2xl border border-keep-coral-deep bg-keep-paper px-3 py-1.5 text-xs font-semibold text-keep-ink shadow-sm">
+          <span aria-hidden className="size-2 shrink-0 rounded-full bg-keep-coral-deep" />
+          <span>{hud.artFallback.text}</span>
+        </div>
+      )}
       {playing && hud.saveWarning && (
         <div data-keep-part="warning" data-hud-surface className="pointer-events-auto mt-2 ml-auto flex w-fit max-w-full items-center gap-2 rounded-2xl border border-keep-ink bg-keep-paper p-2 text-xs text-keep-ink shadow-sm">
           <p className="max-w-48 px-1">{hud.saveWarning}</p>

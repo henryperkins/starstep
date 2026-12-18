@@ -363,6 +363,7 @@ export type WorldOptions = {
   stableBuffer?: boolean;
   requested?: Preset;
   artKits?: Readonly<Partial<Record<CourseId, CourseArtBinding>>>;
+  onArtStatus?: (course: "clouds" | "ember", status: "loading" | "illustrated" | "fallback" | null) => void;
 };
 
 export class World {
@@ -383,6 +384,8 @@ export class World {
   private readonly skykeepFinishes = new Map<string, THREE.Material>();
   private skykeep?: ReturnType<typeof addSkykeep>;
   private readonly artKits: WorldOptions["artKits"];
+  private readonly onArtStatus: WorldOptions["onArtStatus"];
+  private activeCourseArt?: "clouds" | "ember";
   private courseArt?: ReturnType<typeof mountCourseIllustration>;
   private courseMarks?: ReturnType<typeof addCourseMarks>;
   private timberGuide?: ReturnType<typeof addTimberGuide>;
@@ -444,6 +447,7 @@ export class World {
     this.shakeRandom = options?.random ?? seedStream(0x5348414b);
     this.artEnabled = (options?.art ?? new URLSearchParams(window.location.search).get("art")) !== "graybox";
     this.artKits = options?.artKits;
+    this.onArtStatus = options?.onArtStatus;
     this.requested = options?.requested ?? "balanced";
     const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: smoothing(this.requested, mobile), alpha: false, powerPreference: "high-performance" });
@@ -986,7 +990,10 @@ export class World {
   private loadCourseArt(sim: Sim, kit: CourseArtBinding, fallback: THREE.Group) {
     const { dataset } = this.renderer.domElement;
     const level = sim.level;
+    const course: "clouds" | "ember" = kit.status === "emberArt" ? "ember" : "clouds";
+    this.activeCourseArt = course;
     dataset[kit.status] = "loading";
+    this.onArtStatus?.(course, "loading");
     this.courseArt = mountCourseIllustration(kit, level, this.grad, art => {
       if (art.lavaPaint && !this.lavaMat) throw new Error("Illustration needs the course's existing lava surface");
       art.sync(sim, this.presentation.time, !sim.reducedMotion && useScenery.getState().wind);
@@ -1001,9 +1008,11 @@ export class World {
         this.lavaMat.needsUpdate = true;
       }
       dataset[kit.status] = "illustrated";
+      this.onArtStatus?.(course, "illustrated");
     }, error => {
       this.cover.add(...fallback.children);
       dataset[kit.status] = "fallback";
+      this.onArtStatus?.(course, "fallback");
       console.error(`${level.name} illustration failed to load`, error);
     });
   }
@@ -1717,7 +1726,7 @@ export class World {
       this.glints?.show(sim.player.pos, camera, time, sim.reducedMotion);
       const hot = this.artEnabled && this.lavaMat && this.plan.effective === "high" && options.heat && !sim.reducedMotion &&
         this.renderer.domElement.dataset.emberArt !== "loading";
-      if (hot) this.shimmer ??= heat(this.levelRoot, sim.level, this.forgePaint, this.forgePaint ? this.lavaCenterZ : 0);
+      if (hot) this.shimmer ??= heat(this.levelRoot, sim.level, this.forgePaint, this.lavaCenterZ);
       this.shimmer?.(time, !!hot);
       // Issue the shader links as a batch before the first draw waits on
       // uniforms. Include the actual cover variants used in this frame.
@@ -1794,6 +1803,10 @@ export class World {
     this.skykeep?.dispose();
     this.courseArt?.dispose();
     this.courseArt = undefined;
+    if (this.activeCourseArt) {
+      this.onArtStatus?.(this.activeCourseArt, null);
+      this.activeCourseArt = undefined;
+    }
     delete this.renderer.domElement.dataset.ringArt;
     delete this.renderer.domElement.dataset.emberArt;
     this.disposeTree(this.levelRoot);

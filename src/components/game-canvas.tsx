@@ -60,11 +60,5 @@ export function GameCanvas() {
     }
   }, [bootAttempt]);
 
-  return <>
-    <canvas key={bootAttempt} ref={ref} className="peer absolute inset-0 h-full w-full touch-none" aria-label="Starstep playfield" tabIndex={-1} />
-    {(import.meta.env.VITE_STARSTEP_REVIEW_STAGE || import.meta.env.VITE_STARSTEP_REVIEW_ART) &&
-      <p role="status" className="pointer-events-none absolute bottom-2 left-1/2 z-10 hidden w-max max-w-[90%] -translate-x-1/2 rounded bg-slate-950 px-2 py-1 text-center text-xs text-white peer-data-[ring-art=fallback]:block peer-data-[ember-art=fallback]:block">
-        Illustration unavailable. Playing the graybox.
-      </p>}
-  </>;
+  return <canvas key={bootAttempt} ref={ref} className="absolute inset-0 h-full w-full touch-none" aria-label="Starstep playfield" tabIndex={-1} />;
 }

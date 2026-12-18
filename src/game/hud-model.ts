@@ -5,6 +5,19 @@ import { LEVELS, STAR_MAX } from "@/game/levels";
 import { gateState, levelFor } from "@/game/progression";
 import type { Hud } from "@/game/store";
 
+export type ArtFallbackCourse = "clouds" | "ember";
+export type ArtStatus = "loading" | "illustrated" | "fallback" | null;
+export const ART_FALLBACK_TEXT = "Illustration unavailable. Playing the graybox.";
+
+export function nextArtFallback(
+  current: Hud["artFallback"],
+  course: ArtFallbackCourse,
+  status: ArtStatus,
+): Hud["artFallback"] {
+  if (status === "fallback") return { course, text: ART_FALLBACK_TEXT };
+  return current?.course === course ? null : current;
+}
+
 export function crestTotal(h: Pick<Hud, "review">) {
   return h.review?.context.campaign.objectives.length ?? STAR_MAX;
 }

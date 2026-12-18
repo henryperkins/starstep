@@ -112,3 +112,33 @@ test("an import rejection or interrupted installation leaves only the playable f
   assert.deepEqual(errors, [fault, fault]);
   ramp.dispose();
 });
+
+test("buildEmberArt stays finite and strictly within AABB bounds on thin and narrow solids", t => {
+  const { level } = buildEmber();
+  const solids = [
+    ...level.solids,
+    { min: [30, 0, 0] as [number, number, number], max: [32, 0.1, 2] as [number, number, number], mat: "stone" as const },
+    ...Array.from({ length: 40 }, (_, i) => {
+      const w = 0.08 + i * 0.05;
+      return { min: [40 + i * 4, 0, 0] as [number, number, number], max: [40 + i * 4 + w, 2, w] as [number, number, number], mat: "brick" as const };
+    }),
+  ];
+  const ramp = new THREE.Texture();
+  const art = buildEmberArt({ ...level, solids }, ramp);
+  t.after(() => { art.dispose(); ramp.dispose(); });
+  const positions = art.supports[0].geometry.getAttribute("position");
+  const normals = art.supports[0].geometry.getAttribute("normal");
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+    assert.ok(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z), `non-finite vertex ${i}: ${x},${y},${z}`);
+    assert.ok(Number.isFinite(normals.getX(i)) && Number.isFinite(normals.getY(i)) && Number.isFinite(normals.getZ(i)), `non-finite normal ${i}`);
+    const inside = solids.some(({ min: [x0, y0, z0], max: [x1, y1, z1] }) =>
+      x >= x0 - 1e-5 && x <= x1 + 1e-5 && y >= y0 - 1e-5 && y <= y1 + 1e-5 && z >= z0 - 1e-5 && z <= z1 + 1e-5);
+    assert.ok(inside, `vertex ${i} (${x}, ${y}, ${z}) escaped all solid AABBs`);
+  }
+  let released = 0;
+  for (const mesh of art.supports) mesh.geometry.addEventListener("dispose", () => { released++; });
+  art.dispose();
+  art.dispose();
+  assert.equal(released, art.supports.length);
+});

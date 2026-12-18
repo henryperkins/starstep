@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { contextCue, crestCard, crestTally, graphicsReloadRisk, redTracker, runLossLines, titleAction } from "@/game/hud-model";
+import { contextCue, crestCard, crestTally, graphicsReloadRisk, nextArtFallback, redTracker, runLossLines, titleAction } from "@/game/hud-model";
 import { useHud } from "@/game/store";
 
 const meadow = {
@@ -87,4 +87,17 @@ test("crest acquisition can cross two thresholds without claiming an unsuccessfu
   assert.deepEqual(crestCard(h), { countText: "3 of 11 crests", saved: false, opened: ["Ring Isles", "Ember Stair"] });
   assert.deepEqual(crestCard({ ...h, crestFoundBefore: 1, durableFound: found }).opened, ["Ember Stair"]);
   assert.deepEqual(crestTally([...found, "keep-roof"], h.durableFound), { text: "3/11", unsaved: "Not saved yet" });
+});
+
+test("course art fallback notice surfaces only on fallback and clears on recovery or course exit", () => {
+  assert.equal(useHud.getInitialState().artFallback, null);
+  const emberFallback = nextArtFallback(null, "ember", "fallback");
+  assert.deepEqual(emberFallback, {
+    course: "ember",
+    text: "Illustration unavailable. Playing the graybox.",
+  });
+  assert.deepEqual(nextArtFallback(emberFallback, "clouds", null), emberFallback, "unrelated course clear keeps active fallback");
+  assert.equal(nextArtFallback(emberFallback, "ember", "illustrated"), null);
+  assert.equal(nextArtFallback(emberFallback, "ember", null), null);
+  assert.equal(nextArtFallback(null, "clouds", "loading"), null);
 });

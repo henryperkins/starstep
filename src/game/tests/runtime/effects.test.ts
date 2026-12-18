@@ -8,6 +8,7 @@ import { debris, imprintScale, terrainTracks } from "@/game/art/tracks";
 import { meadowTufts } from "@/game/art/wind";
 import { wildlife } from "@/game/art/wildlife";
 import { SPRING, surfaceContact, type Contact } from "@/game/contact";
+import { buildEmber } from "@/game/content/ember";
 import { LEVELS } from "@/game/levels";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { density, seedStream } from "@/game/presentation";
@@ -161,6 +162,11 @@ test("wind stays inset on grass and all heat sources avoid the Ember treads", ()
   }
   show(1, false);
   assert.equal(air.visible, false);
+  const m3Group = new T.Group();
+  heat(m3Group, buildEmber().level);
+  const m3Air = m3Group.children[0] as T.InstancedMesh;
+  assert.equal((air.material as T.ShaderMaterial).uniforms.centerZ.value, 0);
+  assert.equal((m3Air.material as T.ShaderMaterial).uniforms.centerZ.value, -22);
 });
 
 test("visitors require open flower beds and repeated gusts reuse both pools", () => {

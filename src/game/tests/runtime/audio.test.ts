@@ -5,6 +5,7 @@ import { DEFAULT_PREFS, PREFS_KEY } from "@/game/prefs";
 import { SAVE_KEY } from "@/game/save";
 import { createScore, type Track } from "@/game/music";
 import { createFoley } from "@/game/foley";
+import { soundscape } from "@/game/soundscape";
 import {
   audioDebug, installAudio, resumeAudioFromBackground, setAudioScene, setMuted, setVolume,
   sfx, suspendAudioForBackground, testSound, unlock, useSound,
@@ -234,6 +235,52 @@ test("a suspended start drops gameplay cues, retries on input and stays silent a
   assert.equal(closed, 1);
   assert.equal(handlers.size, 0);
   assert.equal(audioDebug().state, "not-created");
+});
+
+test("the Ember forge ambience fades on pause or return and never stacks on reentry", () => {
+  let now = 0;
+  let starts = 0;
+  const stops: number[] = [];
+  const ctx = {
+    get currentTime() { return now; },
+    createBuffer: () => ({ getChannelData: () => new Float32Array(512) }),
+    createBufferSource: () => ({
+      connect() {}, disconnect() {}, loop: false, buffer: null, onended: null,
+      start() { starts++; },
+      stop(at: number) { stops.push(at); },
+    }),
+    createBiquadFilter: () => ({
+      type: "", frequency: { value: 0 }, Q: { value: 0 }, connect() {}, disconnect() {},
+    }),
+    createGain: () => {
+      const gain = {
+        value: 0,
+        setTargetAtTime(level: number) { gain.value = level; },
+        cancelAndHoldAtTime() {},
+        cancelScheduledValues() {},
+      };
+      return { gain, connect() {}, disconnect() {} };
+    },
+  };
+  const output = { connect() {}, disconnect() {} };
+  const bed = soundscape(ctx as unknown as AudioContext, output as unknown as GainNode);
+  const zero = { x: 0, y: 0, z: 0 };
+  bed.listen("ember", zero, 0, [], 1);
+  assert.equal(starts, 1);
+  bed.listen("ember", zero, 1, [], 1);
+  assert.equal(starts, 1, "same course reuses one bed");
+  bed.fade();
+  assert.equal(stops.length, 1, "pause or return fades the bed");
+  now += 1;
+  bed.listen("ember", zero, 2, [], 1);
+  assert.equal(starts, 2, "reentry schedules the old bed to stop and starts one new bed");
+  assert.equal(stops.length, 1);
+  bed.listen("keep", zero, 3, [], 1);
+  assert.equal(starts, 3, "return to Skykeep swaps beds");
+  assert.equal(stops.length, 2);
+  bed.fade();
+  bed.fade();
+  assert.equal(stops.length, 3, "fade is idempotent and releases the last bed once");
 });
 
 test("the fountain stays in Skykeep and late loading never schedules a missed landing", async () => {
