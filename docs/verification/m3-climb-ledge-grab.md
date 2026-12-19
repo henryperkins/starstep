@@ -55,7 +55,7 @@ The illustration uses a golden procedural lattice, ordinary Skykeep stone and pa
 
 ## Browser evidence
 
-The original screenshot and journey links below reference the locally retained, Git-ignored `screenshots/pip-climb/` evidence directory. A compact set of current review captures and journey records is [available in the repository](#reviewable-browser-evidence).
+The screenshot and journey links in this record reference locally retained, Git-ignored evidence directories: `screenshots/pip-climb/` for the original captures and `screenshots/pip-climb-review-2/` for the second review follow-up.
 
 Both Ring review treatments rendered and completed the practice corner from the title using ordinary inputs at 1280 × 800 and 390 × 844. Desktop runs used key presses and the chase camera. With a forward approach, A steered left and D steered right. Portrait runs used an emulated iPhone 12 (390 × 844 CSS pixels, DPR 3), with simultaneous stick and action-button touch contacts.
 
