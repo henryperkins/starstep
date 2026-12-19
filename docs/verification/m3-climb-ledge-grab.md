@@ -1,0 +1,103 @@
+# M3 · Pip wall climb and ledge grab
+
+December 19, 2026 · Local verification on the uncommitted `pip-wall-climb-ledge-grab` working tree based on `db63b5eaae6ccaae02101fc7df8285708ddb82c0`. [Approved design](../superpowers/specs/2026-12-19-pip-wall-climb-ledge-grab-design.md) · [Implementation plan](../superpowers/plans/2026-12-19-pip-wall-climb-ledge-grab.md) · [Signed M2 freeze](m2-graybox-freeze.md)
+
+The M3 review context enables the two abilities. Skykeep's west lawn contains the catch block (solid 15, x −21.4 to −19.0, z 18.4 to 20.8, top 3.2) and the trellis (solid 16, x −22.5 to −19.5, z 2.6 to 5.0, top 6.4, climbable on its +z face). The 767-tick [practice route](../../src/game/m3-routes.ts) goes from the title through the catch, pull-up, climb, lowering and return to the lawn. It awards no crest and finishes at eight health.
+
+## Code and compatibility checks
+
+| Command | Result |
+| --- | --- |
+| `npm run typecheck` | Passed |
+| `npm run lint` | Passed with the existing unused-import warning for `validateRecording` in `campaign.test.ts` |
+| `npm run test` | Passed. 602 script tests, 59 library tests and 558 game tests (502 original plus 56 new). |
+| `npm run build` with Ring graybox flags | Passed |
+| `npm run build` with Ring illustrated flags | Passed |
+| `npm run build` with ordinary settings | Passed |
+| `git diff --exit-code 61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961 -- src/game/{alpha-route,roof-route,meadow-route,ring-route,ember-route,m2-routes}.ts` | Passed. All signed route sources match. |
+| `npm run course:check` | Passed. No findings. |
+| `npm run freeze:graybox` | Passed. Four courses, 14 legal replays, unchanged freeze and routes. |
+| `node --experimental-strip-types --import ./scripts/game-test-register.mjs --test src/game/graybox-freeze.test.ts src/game/m2-replay.test.ts src/game/camera-campaign.test.ts src/game/tests/runtime/replay.test.ts src/game/tests/runtime/replay-recording.test.ts` | 67 passed, including the pinned capture digest. |
+| `git status --short docs/verification/m2-graybox-freeze.json` | Empty |
+| `validateCatalog(buildReviewContext(stage, "graybox"))` for Ring and Ember | No findings for either stage |
+
+The first full script-suite run detected drift in the current reviewed-playable inventory. A detached checkout of `db63b5e` passed 602/602 script tests. The renderer selects the complete playable candidate by its hash, so changing the renderer and related inputs requires updating `scripts/stage7-assets/playable-art.json` as described in `scripts/audio/README.md`. The changed current file hashes and the new lattice module were reconciled. Historical signed pins and the graybox freeze retain their original values. The full script suite then passed.
+
+The only two pre-existing test expectations edited are the lesson count (10 to 13) and the M3 Skykeep solids assertion (17 solids, with M2's original 15 in order). The M2 game expectations and signed artifacts all pass.
+
+| Content fingerprint | Before | Verified |
+| --- | --- | --- |
+| M2 legacy camera | `2d720900` | `2d720900` |
+| M2 held-direction camera | `8b36028d` | `8b36028d` |
+| Ring graybox | `0811c974` | `33837602` |
+| Ember graybox | `00c9167e` | `0efe757d` |
+
+All twelve [baseline M3 routes](../../src/game/tests/simulation/m3-baseline.test.ts) retain their exact total ticks, last award ticks and position/action digests. The wall-kick comparisons cover the signed Skykeep drill and early, on-time and late timings at Skykeep, Ember's practice pair and the Twin Chimneys. A practice-corner recording verifies with all four attached actions. Altering its climb tuning invalidates the recording. Both a Timber Trail grab and a Ring mastery landing grab leave mastery locked.
+
+Additional regression probes cover an explicit crouched Jump taking precedence over lowering, a narrow marked face, a partial shelf blocking a descent, immediate grip removal on damage, HUD visibility and suppression after the third catch, and Pip's hand reach and standing rig reset. A complete practice route driven through the standard gamepad's polled axes and button bindings also passes.
+
+## Final movement tuning
+
+`CLIMB_TUNE` is separate from the signed movement and contact tuning. Values are in world units and seconds.
+
+| Name | Value | Name | Value |
+| --- | ---: | --- | ---: |
+| grabMaxRise | 1.65 | hangFeet | 1.4 |
+| grabMinDrop | 0.6 | hangHoldSeconds | 0.18 |
+| mantleSeconds | 0.24 | mantleRise | 0.6 |
+| standInset | 0.05 | regripSeconds | 0.22 |
+| climbUp | 3 | climbDown | 3.6 |
+| climbSide | 2.4 | pushThreshold | 0.6 |
+| axisDeadband | 0.35 | lowerReach | 0.6 |
+| minClimbHeight | 2.4 | minClimbDepth | 0.7 |
+
+The illustration uses a golden procedural lattice, ordinary Skykeep stone and painted wood. Climb steps use actual movement and the wall material. The craft rig extends its reach and lifts the sculpt through the lip pose so the hands meet the visible ledge. The fixed-step collider continues to use the approved hang height.
+
+## Browser evidence
+
+The screenshot and journey links below reference the locally retained, Git-ignored `screenshots/pip-climb/` evidence directory.
+
+Both Ring review treatments rendered and completed the practice corner from the title using ordinary inputs at 1280 × 800 and 390 × 844. Desktop runs used key presses and the chase camera. With a forward approach, A steered left and D steered right. Portrait runs used an emulated iPhone 12 (390 × 844 CSS pixels, DPR 3), with simultaneous stick and action-button touch contacts.
+
+Each journey caught the stone lip, pulled onto the block, took the trellis, pulled onto its top, lowered off the south edge, climbed down and returned to the lawn. All ended at eight health with zero crests. The landing indicator remained on the surface below Pip during the hang. The illustrated stone and wood match Skykeep's materials, the golden lattice is visible from the chase camera, and no scenery intersects either practice piece in the captured views. All three lessons fit within the portrait viewport. The hang buttons showed `letGo` and `pullUp`, and the climb buttons showed `letGo` and `kick`. The browser error lists were empty and Web Audio was running.
+
+| Treatment and viewport | Catch and pull-up | Trellis climb and return | Journey record |
+| --- | --- | --- | --- |
+| Graybox desktop | [Approach](../../screenshots/pip-climb/graybox-desktop-approach.png) · [Hang](../../screenshots/pip-climb/graybox-desktop-hang.png) · [Pull-up](../../screenshots/pip-climb/graybox-desktop-block-mantle.png) · [Block top](../../screenshots/pip-climb/graybox-desktop-block-top.png) | [Climb](../../screenshots/pip-climb/graybox-desktop-climb.png) · [Trellis pull-up](../../screenshots/pip-climb/graybox-desktop-trellis-mantle.png) · [Top](../../screenshots/pip-climb/graybox-desktop-trellis-top.png) · [Lower](../../screenshots/pip-climb/graybox-desktop-lower.png) · [Descent](../../screenshots/pip-climb/graybox-desktop-descent.png) · [Lawn](../../screenshots/pip-climb/graybox-desktop-ground.png) | [JSON](../../screenshots/pip-climb/graybox-desktop-journey.json) |
+| Graybox touch | [Approach](../../screenshots/pip-climb/graybox-touch-approach.png) · [Hang](../../screenshots/pip-climb/graybox-touch-hang.png) · [Pull-up](../../screenshots/pip-climb/graybox-touch-block-mantle.png) · [Block top](../../screenshots/pip-climb/graybox-touch-block-top.png) | [Climb](../../screenshots/pip-climb/graybox-touch-climb.png) · [Trellis pull-up](../../screenshots/pip-climb/graybox-touch-trellis-mantle.png) · [Top](../../screenshots/pip-climb/graybox-touch-trellis-top.png) · [Lower](../../screenshots/pip-climb/graybox-touch-lower.png) · [Descent](../../screenshots/pip-climb/graybox-touch-descent.png) · [Lawn](../../screenshots/pip-climb/graybox-touch-ground.png) | [JSON](../../screenshots/pip-climb/graybox-touch-journey.json) |
+| Illustrated desktop | [Approach](../../screenshots/pip-climb/illustrated-desktop-approach.png) · [Hang](../../screenshots/pip-climb/illustrated-desktop-hang.png) · [Pull-up](../../screenshots/pip-climb/illustrated-desktop-block-mantle.png) · [Block top](../../screenshots/pip-climb/illustrated-desktop-block-top.png) | [Climb](../../screenshots/pip-climb/illustrated-desktop-climb.png) · [Trellis pull-up](../../screenshots/pip-climb/illustrated-desktop-trellis-mantle.png) · [Top](../../screenshots/pip-climb/illustrated-desktop-trellis-top.png) · [Lower](../../screenshots/pip-climb/illustrated-desktop-lower.png) · [Descent](../../screenshots/pip-climb/illustrated-desktop-descent.png) · [Lawn](../../screenshots/pip-climb/illustrated-desktop-ground.png) | [JSON](../../screenshots/pip-climb/illustrated-desktop-journey.json) |
+| Illustrated touch | [Approach](../../screenshots/pip-climb/illustrated-touch-approach.png) · [Hang](../../screenshots/pip-climb/illustrated-touch-hang.png) · [Pull-up](../../screenshots/pip-climb/illustrated-touch-block-mantle.png) · [Block top](../../screenshots/pip-climb/illustrated-touch-block-top.png) | [Climb](../../screenshots/pip-climb/illustrated-touch-climb.png) · [Trellis pull-up](../../screenshots/pip-climb/illustrated-touch-trellis-mantle.png) · [Top](../../screenshots/pip-climb/illustrated-touch-trellis-top.png) · [Lower](../../screenshots/pip-climb/illustrated-touch-lower.png) · [Descent](../../screenshots/pip-climb/illustrated-touch-descent.png) · [Lawn](../../screenshots/pip-climb/illustrated-touch-ground.png) | [JSON](../../screenshots/pip-climb/illustrated-touch-journey.json) |
+
+### Build smoke and playable output
+
+For each review treatment, the dev server, build and built-output preview used `VITE_STARSTEP_REVIEW_STAGE=ring` and `VITE_STARSTEP_REVIEW_ART=graybox` or `illustrated`. The dev smoke ran against the live review server. After `npm run build` and `npm run preview:restart`, `node scripts/browser-smoke.mjs` ran against the built output with the corresponding dev JSON passed as `--baseline`. The ordinary build and preview ran with both review variables unset, followed by the standalone smoke. Each smoke ran both viewport sizes. All five pass with HTTP 200, visible title content, a canvas, no horizontal overflow, no browser errors and empty brand and auth warning lists. Both review comparisons report `divergesFromBaseline: false`.
+
+| Build | Desktop smoke | Mobile smoke | Verdict |
+| --- | --- | --- | --- |
+| Ring graybox dev | [Image](../../screenshots/pip-climb/graybox-dev.png) | [Image](../../screenshots/pip-climb/graybox-dev-mobile.png) | [JSON](../../screenshots/pip-climb/graybox-dev.json) |
+| Ring graybox built | [Image](../../screenshots/pip-climb/graybox-built.png) | [Image](../../screenshots/pip-climb/graybox-built-mobile.png) | [JSON](../../screenshots/pip-climb/graybox-built.json) |
+| Ring illustrated dev | [Image](../../screenshots/pip-climb/illustrated-dev.png) | [Image](../../screenshots/pip-climb/illustrated-dev-mobile.png) | [JSON](../../screenshots/pip-climb/illustrated-dev.json) |
+| Ring illustrated built | [Image](../../screenshots/pip-climb/illustrated-built.png) | [Image](../../screenshots/pip-climb/illustrated-built-mobile.png) | [JSON](../../screenshots/pip-climb/illustrated-built.json) |
+| Ordinary M2 built | [Image](../../screenshots/pip-climb/m2-built.png) | [Image](../../screenshots/pip-climb/m2-built-mobile.png) | [JSON](../../screenshots/pip-climb/m2-built.json) |
+
+Some of the fixed-time smoke captures show the title during asset loading. The interactive journeys waited for the craft model and active controls. The built reviews were additionally played from the title with read-only production probes, keyboard movement, a change to portrait layout and a touch Jump to pull up. Both reached the lawn again after the trellis descent with clean browser errors. An illustrated browser automation wait timed out during the climb while two software-rendered sessions were active. The same game state was resumed with short polling after closing the other session, completing the descent successfully.
+
+| Built review | Loaded title | Hang and glyphs | Climb, top and return | Journey record |
+| --- | --- | --- | --- | --- |
+| Graybox | [Ready](../../screenshots/pip-climb/graybox-built-ready.png) | [Desktop](../../screenshots/pip-climb/graybox-built-hang.png) · [Portrait](../../screenshots/pip-climb/graybox-built-hang-touch.png) | [Climb](../../screenshots/pip-climb/graybox-built-climb-touch.png) · [Top](../../screenshots/pip-climb/graybox-built-trellis-top-touch.png) · [Lawn](../../screenshots/pip-climb/graybox-built-ground-touch.png) | [JSON](../../screenshots/pip-climb/graybox-built-journey.json) |
+| Illustrated | [Ready](../../screenshots/pip-climb/illustrated-built-ready.png) | [Desktop](../../screenshots/pip-climb/illustrated-built-hang.png) · [Portrait](../../screenshots/pip-climb/illustrated-built-hang-touch.png) | [Climb](../../screenshots/pip-climb/illustrated-built-climb-touch.png) · [Top](../../screenshots/pip-climb/illustrated-built-trellis-top-touch.png) · [Lawn](../../screenshots/pip-climb/illustrated-built-ground-touch.png) | [JSON](../../screenshots/pip-climb/illustrated-built-journey.json) |
+
+The ordinary built game reached the same west lawn through the Start button and movement keys. Its canvas carried no M3 review metadata. The practice pieces are absent from the ordinary context, and jumping across the catch block's location produced only `idle`, `jump` and `run` actions. Pip stayed at eight health. At 390 × 844 the buttons retained `attack` and `jump`, with no climb lesson or new glyph. [Loaded title](../../screenshots/pip-climb/m2-built-ready.png) · [West lawn](../../screenshots/pip-climb/m2-built-west-lawn.png) · [After jump](../../screenshots/pip-climb/m2-built-west-jump.png) · [Portrait](../../screenshots/pip-climb/m2-built-west-touch.png) · [Journey record](../../screenshots/pip-climb/m2-built-journey.json).
+
+The physical-device and physical-controller passes, listening to the sound mix on speakers, and manually replaying every scenario in the design's “Try it as Pip” checklist were not run. Automated fixed-step tests exercise those mechanics, including the standard gamepad polling path. Browser coverage here is the Ring practice-corner journey in both treatments and ordinary M2 entry.
+
+## Known consequences
+
+The following consequences were accepted in the [approved design](../superpowers/specs/2026-12-19-pip-wall-climb-ledge-grab-design.md#known-consequences). The reach figures below are the design's measurements and estimates. The full enlarged jump envelope was not remeasured for this task.
+
+- Kicking off a climbable wall and taking hold of it again is faster than climbing. Accepted for this version.
+- On an ordinary ledge, a late kick changes. Once Pip has caught the edge, Jump pulls him up, where today the same press kicks him away from it. An early press, or pushing away with Jump, still kicks. Wall-kick chains and practice walls are not affected.
+- A near miss after a wall kick is not caught. In Ember's north shaft about 30 of 370 failing kick timings would have been caught at the top. Pip can still kick again, as today.
+- A running jump from the ground now catches Skykeep's top crate, skipping the two lower ones.
+- The content fingerprint and replay state shape of every M3 review context change. Records that quote the old M3 fingerprints describe the earlier content.
+- With the grab, measured reach grows: a level long jump from 5.52 to about 5.92, a level held jump from 4.71 to about 4.93, and the highest ledge from a running jump from 2.92 to about 3.42. The other jumps gain the same 0.5 of height: a double jump reaches about 4.32 above its takeoff, a backflip 5.02 and a triple jump 5.46. Any M3 gap meant to need a long jump should be checked against the larger numbers.

@@ -28,7 +28,8 @@ test("buildM3Keep is an independent Keep with the M3 thresholds on the unmoved M
   assert.notEqual(keep, LEVELS.keep);
   assert.deepEqual(keep.doors.map(({ course, need }) => [course, need]), [["meadow", 0], ["clouds", 3], ["ember", 6]]);
   assert.deepEqual(keep.doors.map(({ x, y, z }) => [x, y, z]), LEVELS.keep.doors.map(({ x, y, z }) => [x, y, z]));
-  assert.deepEqual(keep.solids, LEVELS.keep.solids);
+  assert.deepEqual(keep.solids.slice(0, LEVELS.keep.solids.length), LEVELS.keep.solids);
+  assert.equal(keep.solids.length, LEVELS.keep.solids.length + 2);
   keep.solids[0].min[0] -= 1;
   keep.doors[1].need = 99;
   assert.deepEqual(LEVELS.keep, before);

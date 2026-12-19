@@ -114,6 +114,8 @@ export function createCues(
       } else call(460, 885, 0, 0.175);
     },
     step(material?: Mat) { contact(material, 0.26); },
+    grab() { contact("wood", 0.5); call(520, 700, 0.01, 0.09); },
+    mantle() { air(900, 0.12, 0.09, 0, 1400); call(430, 760, 0.03, 0.16); },
     land(material?: Mat) { contact(material, 1); },
     dive() {
       air(2100, 0.23, 0.16, 0, 360);

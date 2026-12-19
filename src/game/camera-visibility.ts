@@ -1,4 +1,5 @@
 import { CHASE_CAMERA } from "@/game/camera-lens";
+import { isAttached } from "@/game/climb";
 import { TUNE, type Aabb, type Sim } from "@/game/sim";
 import { cameraFrame, clipView, landingSurface, sightlineClear, type CameraFrustum, type Vec3 } from "@/game/view-clip";
 
@@ -7,7 +8,7 @@ type View = {
   clear: boolean; room: boolean;
 };
 type ChaseSubject = Readonly<Pick<Sim, "camYaw" | "camPitch" | "snapCam" | "camManual" | "cameraMode">> & {
-  player: Readonly<Pick<Sim["player"], "pos" | "vel" | "grounded">>;
+  player: Readonly<Pick<Sim["player"], "pos" | "vel" | "grounded"> & Partial<Pick<Sim["player"], "action">>>;
   colliders: readonly Aabb[];
 };
 const arc = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -265,8 +266,9 @@ export class ChaseView {
 
   frame(subject: ChaseSubject, boxes: readonly Aabb[], lens: CameraFrustum, shake: Vec3, dt: number) {
     const { camYaw: yaw, camPitch: pitch, player: { pos: body, grounded, vel } } = subject;
+    const settled = grounded || isAttached(subject.player.action ?? "");
     const last = subject.snapCam ? null : this.last;
-    if (grounded || !last) this.groundY = body.y;
+    if (settled || !last) this.groundY = body.y;
     // Follow part of the jump, leaving the launch surface and landing in view.
     const lift = Math.min(0.73, Math.max(0, body.y - this.groundY) * 0.5);
     this.lift = last ? this.lift + (lift - this.lift) * (1 - Math.exp(-14 * dt)) : 0;
@@ -285,12 +287,12 @@ export class ChaseView {
     const manual = changed ? subject.camManual > 0 : !moving && this.held;
     this.held = manual;
     if (!last) this.reach = CHASE_CAMERA.distance;
-    if (grounded && !manual) {
+    if (settled && !manual) {
       const distance = subject.cameraMode === "smart" ? stairReach(body, yaw, lens, boxes) : CHASE_CAMERA.distance;
       this.reach += (distance - this.reach) * ease;
     }
     const propose = proposals(body, look, boxes, lens, last, ease, this.reach);
-    const ahead = last && !manual && !grounded && vel.y < 0 ? descendingBoot(body, vel, boxes) : null;
+    const ahead = last && !manual && !settled && vel.y < 0 ? descendingBoot(body, vel, boxes) : null;
     const retain = last && moving && !manual ? (steppingUp ? 1 : 1 - ease) : 0;
     // Player input is never rate limited. Only constrain the *additional*
     // movement needed to navigate around an obstacle.
@@ -314,7 +316,7 @@ export class ChaseView {
     // When stepping off a deck, the boots can stay visible while the deck
     // hides the entire landing. Lift gradually on the same heading until
     // there is a clear ray to the real lower support. Leave open jumps alone.
-    if (last && !manual && !grounded && vel.y < 0 && body.y < this.groundY && goal.clear) {
+    if (last && !manual && !settled && vel.y < 0 && body.y < this.groundY && goal.clear) {
       const hit = landingSurface(body, TUNE.halfY, subject.colliders, 3);
       if (hit && this.groundY - TUNE.halfY - hit.y > TUNE.step) {
         const marker = { x: body.x, y: hit.y + 0.04, z: body.z };

@@ -1,4 +1,5 @@
 import { MathUtils } from "three";
+import { CLIMB_TUNE, isAttached } from "@/game/climb";
 import type { Sim } from "../sim";
 import type { PipRig } from "./pip-rig";
 
@@ -8,7 +9,8 @@ const { sin, cos, max, min } = Math;
 export type PipMotionInput = Pick<Sim, "mode" | "time" | "level" | "player" | "crestId" | "prefs">;
 type Pose = "idle" | "walk" | "run" | "jump_takeoff" | "jump_air" | "land" | "jump_chain_2"
   | "jump_chain_3" | "jump_long" | "jump_backflip" | "wall_kick" | "ground_pound" | "dive"
-  | "slide" | "bonk" | "hurt" | "recover" | "celebrate_crest";
+  | "slide" | "bonk" | "hurt" | "recover" | "celebrate_crest"
+  | "ledge_hang" | "wall_climb" | "ledge_mantle";
 
 function selectPose(sim: PipMotionInput, contact: number, recovery: number, speed: number): Pose {
   const p = sim.player;
@@ -16,6 +18,9 @@ function selectPose(sim: PipMotionInput, contact: number, recovery: number, spee
   if (p.action === "hurt") return "hurt";
   if (p.action === "bonk" && p.stun > 0) return "bonk";
   if (p.action === "slide") return "slide";
+  if (p.action === "ledge") return "ledge_hang";
+  if (p.action === "mantle" || p.action === "lower") return "ledge_mantle";
+  if (p.action === "climb") return "wall_climb";
   if (recovery > 0 && p.action === "idle") return "recover";
   if (sim.mode === "title") return "idle";
   if (p.grounded) {
@@ -39,6 +44,9 @@ function selectPose(sim: PipMotionInput, contact: number, recovery: number, spee
 // Read the live action, speed and support on every frame. Only secondary
 // motion and short contact accents have local clocks. Never move the Sim.
 export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
+  const reachRest = rig.limbs.map(({ elbow, paw }) => ({
+    elbow: elbow.position.clone(), paw: paw.position.clone(),
+  }));
   let lastGrounded = false, contact = 0, recovery = 0, cheer = 0;
   let lastX = 0, lastY = 0, lastZ = 0;
   let course: string | undefined;
@@ -63,6 +71,15 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
     const speed = Math.hypot(p.vel.x, p.vel.z);
     const pose = selectPose(sim, contact, recovery, speed);
     rig.mesh.userData.pose = pose;
+    const progress = clamp(p.actionT / CLIMB_TUNE.mantleSeconds, 0, 1);
+    const mantle = p.action === "lower" ? 1 - progress : progress;
+    const holdingLip = pose === "ledge_hang" ? 1 :
+      pose === "ledge_mantle" ? 1 - smoothstep(mantle, 0, CLIMB_TUNE.mantleRise) : 0;
+    // Pip has short arms and a large head. Lift the sculpt and extend the
+    // reach through the hang, blending back to the ordinary standing rig.
+    const gripLift = 0.48 * holdingLip;
+    if (reset || p.grounded) rig.mesh.position.y = gripLift;
+    else rig.mesh.position.y += (gripLift - rig.mesh.position.y) * (1 - Math.exp(-30 * dt));
     const reduce = sim.prefs.reducedMotion || systemMotion?.matches;
     const resting = !reduce && !reset && pose === "idle" && speed < 0.05 &&
       (sim.mode === "title" || (p.grounded && p.stun <= 0 && !p.crouch));
@@ -79,7 +96,7 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
     const lift = pose === "land" ? contact / 0.09 : pose === "recover" ? recovery / 0.12 : 0;
     const recoiling = pose === "hurt" || pose === "bonk";
     const diving = pose === "dive" || pose === "slide" || pose === "jump_long";
-    const airborne = !p.grounded && sim.mode !== "title";
+    const airborne = !p.grounded && sim.mode !== "title" && !isAttached(p.action);
     const celebrating = pose === "celebrate_crest";
     cheer = celebrating ? min(1.15, cheer + dt) : 0;
     const salute = reduce ? 0 : sin(Math.PI * smoothstep(cheer, 0.03, 0.58));
@@ -98,7 +115,7 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
     const pulse = p.invuln <= 0 ? 0 : reduce ? 0.1 : 0.13 + 0.065 * sin(sim.time * 10);
     rig.mesh.material.emissive.setRGB(pulse, pulse * 0.18, pulse * 0.06);
     let supportLift = Infinity;
-    for (const limb of rig.limbs) {
+    for (const [index, limb] of rig.limbs.entries()) {
       const s = limb.sign;
       const swing = s * step;
       const pass = max(0, s * cos(phase)) * stride;
@@ -150,6 +167,21 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
           arm = push ? -1.3 : 0.43; spread = 0.42 + 0.47 * release;
           break;
         }
+        case "ledge_hang":
+          arm = -2.35; elbow = -0.1; spread = 0.1; hip = 0.08; knee = 0.2;
+          break;
+        case "wall_climb": {
+          const reach = s * sin(phase);
+          arm = -2.1 - 0.5 * reach; elbow = -0.5 + 0.3 * reach; spread = 0.3;
+          hip = -0.5 + 0.45 * reach; knee = 0.9 - 0.4 * reach;
+          break;
+        }
+        case "ledge_mantle": {
+          const tuck = sin(Math.PI * mantle);
+          arm = -2.35 + 2.65 * mantle; elbow = -0.1 - 0.5 * tuck; spread = 0.1 + 0.2 * mantle;
+          hip = -0.9 * tuck; knee = 1.1 * tuck;
+          break;
+        }
         case "ground_pound":
           hip = -1.04 + 0.81 * smoothstep(p.actionT, 0.02, 0.18);
           knee = -hip * 0.8; arm = -0.25; spread = 1.42; elbow = -0.53;
@@ -181,6 +213,9 @@ export function animatePip(rig: PipRig, systemMotion?: MediaQueryList) {
       limb.knee.rotation.x = knee;
       limb.ankle.rotation.x = toe - hip - knee;
       limb.upper.rotation.set(arm, 0, s * spread);
+      const extension = 1 + 0.5 * holdingLip;
+      limb.elbow.position.copy(reachRest[index].elbow).multiplyScalar(extension);
+      limb.paw.position.copy(reachRest[index].paw).multiplyScalar(extension);
       limb.elbow.rotation.x = elbow;
       limb.paw.rotation.z = s * spread * 0.16;
       limb.ear.rotation.z = s * (0.036 * flutter + 0.16 * lift - 0.32 * recoil) + (s > 0 ? 0.19 * twitch : 0);

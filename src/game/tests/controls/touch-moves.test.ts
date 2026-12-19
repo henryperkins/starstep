@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { setTouchMove } from "@/game/input";
 import { courseFixture } from "@/game/m2-test-fixture";
-import { TOUCH_HOLD_MS, TouchMoves, type MoveButton, type MoveFeedback } from "@/game/touch-moves";
+import { moveGlyph, TOUCH_HOLD_MS, TouchMoves, type MoveButton, type MoveFeedback } from "@/game/touch-moves";
 
 function setup(t: TestContext) {
   t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -144,4 +144,21 @@ test("late hold timer cannot turn a long press into a dive and new presses repla
   moves.press("attack", 2, 300);
   wait(TOUCH_HOLD_MS - 1);
   assert.equal(feedback.attack, "press");
+});
+
+test("while Pip is attached the buttons show what they will do", () => {
+  assert.equal(moveGlyph("jump", "idle", "ledge"), "pullUp");
+  assert.equal(moveGlyph("jump", "idle", "climb"), "kick");
+  assert.equal(moveGlyph("attack", "idle", "ledge"), "letGo");
+  assert.equal(moveGlyph("attack", "hold", "climb"), "letGo");
+  for (const action of ["mantle", "lower"] as const) {
+    assert.equal(moveGlyph("jump", "idle", action), "jump");
+    assert.equal(moveGlyph("attack", "idle", action), "attack");
+  }
+  assert.equal(moveGlyph("jump", "hold", "jump"), "leap");               // unattached glyphs are as before
+  assert.equal(moveGlyph("jump", "combo", "long"), "long");
+  assert.equal(moveGlyph("jump", "slide", "back"), "back");
+  assert.equal(moveGlyph("attack", "hold", "pound"), "pound");
+  assert.equal(moveGlyph("attack", "hold", "idle"), "crouch");
+  assert.equal(moveGlyph("attack", "press", "run"), "attack");
 });

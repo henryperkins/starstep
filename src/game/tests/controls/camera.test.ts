@@ -544,3 +544,21 @@ test("landingSurface projects onto highest safe collider under feet, tracks move
     input.dispose();
   }
 });
+
+test("an attached Pip is framed as if standing: no jump lift and no fall look-ahead", () => {
+  const looks = (speed: number, player: { grounded: boolean; action?: "climb" }) => {
+    const camera = new ChaseView();
+    let look = still;
+    for (let tick = 0; tick < 60; tick++) {
+      ({ look } = camera.frame({
+        player: { pos: { x: 0, y: 4 + tick * speed / 60, z: 0 }, vel: { x: 0, y: speed, z: 0 }, ...player },
+        colliders: [], camYaw: 0, camPitch: 0.32, snapCam: tick === 0, camManual: 0, cameraMode: "smart",
+      }, [], DESKTOP, still, 1 / 60));
+    }
+    return look;
+  };
+  for (const speed of [3, -3.6]) {
+    assert.deepEqual(looks(speed, { grounded: false, action: "climb" }), looks(speed, { grounded: true }));
+  }
+  assert.notDeepEqual(looks(3, { grounded: false }), looks(3, { grounded: true }), "a plain jump still lifts the view");
+});
