@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { createServer } from "node:http";
 import test from "node:test";
 import {
@@ -104,4 +105,28 @@ test("stopProcessTree terminates a parent and child server tree and frees the QA
     await stopProcessTree(parent);
   }
   await assertPortFree(QA_PREVIEW_PORT);
+});
+
+test("stopProcessTree escalates when a non-detached server ignores SIGTERM", {
+  skip: process.platform === "win32",
+  timeout: 15000,
+}, async (t) => {
+  const script = `
+    process.on("SIGTERM", () => {});
+    const server = require("node:net").createServer();
+    server.listen(0, "127.0.0.1", () => process.send(server.address().port));
+  `;
+  const child = spawn(process.execPath, ["-e", script], {
+    detached: false,
+    stdio: ["ignore", "ignore", "inherit", "ipc"],
+  });
+  t.after(() => child.kill("SIGKILL"));
+  const [port] = await once(child, "message", { signal: t.signal });
+  // Advance the grace period, keeping the child, signals and socket real.
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"] });
+  const stopping = stopProcessTree(child);
+  t.mock.timers.runAll();
+  await stopping;
+  assert.equal(child.signalCode, "SIGKILL");
+  await assertPortFree(port);
 });

@@ -38,13 +38,13 @@ async function waitGroupGone(pid, timeoutMs) {
   }
 }
 
-/** Terminate a spawned server and all descendant processes across Windows and POSIX. */
+/** Stop a spawned server. On POSIX, spawn detached to include its descendants. */
 export async function stopProcessTree(child) {
   if (!child?.pid) return;
-  const exited =
-    child.exitCode !== null || child.signalCode !== null
-      ? Promise.resolve()
-      : new Promise((resolve) => child.once("exit", () => resolve()));
+  const hasExited = () => child.exitCode !== null || child.signalCode !== null;
+  const exited = hasExited()
+    ? Promise.resolve()
+    : new Promise((resolve) => child.once("exit", () => resolve()));
   if (process.platform === "win32") {
     spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
     await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
@@ -67,7 +67,8 @@ export async function stopProcessTree(child) {
   const deadline = Date.now() + 5000;
   signalTree("SIGTERM");
   await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
-  if (await waitGroupGone(child.pid, Math.max(0, deadline - Date.now()))) return;
+  // A non-detached child can still be running even when no group has its PID.
+  if (hasExited() && (await waitGroupGone(child.pid, Math.max(0, deadline - Date.now())))) return;
   signalTree("SIGKILL");
   await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 2000))]);
   await waitGroupGone(child.pid, 2000);
