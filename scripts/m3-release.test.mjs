@@ -143,9 +143,9 @@ function fixture(path, stage = "ember", art = "illustrated") {
   writeFileSync(join(assets, "routes-stale.js"), route("ember", "illustrated"));
   writeFileSync(
     join(assets, "review-boot-2.js"),
-    'save("starstep-save-v2","m3-16");import("./ring-3.js");import("./ember-4.js")',
+    'save("starstep-save-v2","m3-16");import("./ring-study.js");import("./ember-study.js")',
   );
-  for (const name of ["ring-3", "ember-4"])
+  for (const name of ["ring-study", "ember-study"])
     writeFileSync(join(assets, name + ".js"), "export default 1");
   return output;
 }
@@ -167,7 +167,7 @@ test("read the entry actually served, reject wrong stage, art, save writer and m
   writeFileSync(boot, source.replace("save-v2", "save-v1"));
   await assert.rejects(verifyOutput(output), /V2/);
   writeFileSync(boot, source);
-  rmSync(join(output, "static/assets/ember-4.js"));
+  rmSync(join(output, "static/assets/ember-study.js"));
   await assert.rejects(verifyOutput(output), /ember/i);
 });
 
