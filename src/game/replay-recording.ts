@@ -1,6 +1,7 @@
 import type { Actions, Input, InputDevice, TickSource } from "@/game/input";
 import { FOLLOW, type CameraMode } from "@/game/camera-control";
 import { CHASE_CAMERA } from "@/game/camera-lens";
+import { CLIMB_TUNE } from "@/game/climb";
 import { m2Context } from "@/game/content/m2-context";
 import { normalizePrefs, PREFS_KEY, type PrefsV1 } from "@/game/prefs";
 import { levelFor, type CampaignContext } from "@/game/progression";
@@ -73,10 +74,15 @@ export function contentFingerprint(legacyCamera = false, context: CampaignContex
       attempts: context.boundOrder.map((id) => context.attempts[id] ?? []),
     }),
     ...(legacyCamera ? {} : { steering: "held-direction-v1", follow: FOLLOW, orbit: CHASE_CAMERA }),
+    ...(context.moves ? {
+      moves: context.moves,
+      climbTune: CLIMB_TUNE,
+      wallPractice: context.boundOrder.map((id) => levelFor(context, id).wallPracticeSupports ?? null),
+    } : {}),
     levels: context.boundOrder.map((id) => levelFor(context, id)).map((level) => ({
       id: level.id, spawn: level.spawn, killY: level.killY, lava: level.lava,
       ...(level.lavaRecovery ? { lavaRecovery: level.lavaRecovery } : {}),
-      solids: level.solids.map(({ min, max, move }) => ({ min, max, move })),
+      solids: level.solids.map(({ min, max, move, climb }) => ({ min, max, move, ...(climb ? { climb } : {}) })),
       coins: level.coins,
       stars: level.stars.map(({ id, x, y, z, reds, requiresMastery, requiredSupportIndex }) =>
         ({ id, x, y, z, reds, requiresMastery, requiredSupportIndex })),

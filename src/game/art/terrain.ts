@@ -207,7 +207,7 @@ export function terrainGeometry(course: Level["id"], solids: readonly Solid[], o
           if (keep && i === 7 && cap && face !== 2) tint.set(0xed9675);
           else if (keep && (mat === "wood" || mat === "crate") && face === 3) tint.set(0x775563);
           else if (keep && mat === "wood" && face !== 2) tint.set(v ? 0xffe3c1 : 0x9c736c);
-          else if (keep && i >= 13 && role !== "wallContact")
+          else if (keep && (i === 13 || i === 14) && role !== "wallContact")
             tint.set(cap ? 0xfff4d4 : v ? 0xc5dbdc : 0x9fa8ad);
           else if (role === "masonry" && !v) tint.set(0xc6aea2);
           else if (role === "sand" && !cap) tint.set(0xe1ad85);

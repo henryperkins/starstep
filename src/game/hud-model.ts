@@ -1,4 +1,5 @@
 import { hasRunProgress } from "@/game/course-rules";
+import { isAttached } from "@/game/climb";
 import { bindingLabel, type InputDevice } from "@/game/input";
 import { CHECKPOINT_REACHED } from "@/game/lessons";
 import { LEVELS, STAR_MAX } from "@/game/levels";
@@ -42,11 +43,16 @@ export function redTracker(h: { redsRelevant: boolean; reds: number; redNeed: nu
   return h.redsRelevant ? `${h.reds}/${h.redNeed}` : null;
 }
 
+export function cueVisible(h: Pick<Hud, "grounded" | "prompt" | "action" | "tip">) {
+  return h.grounded || Boolean(h.prompt) || (Boolean(h.tip) && isAttached(h.action));
+}
+
 export function contextCue(h: {
   prompt: string | null; promptLocked: boolean; promptDevice: InputDevice;
-  practiceCue: string | null; tip: string | null;
+  practiceCue: string | null; tip: string | null; action?: Hud["action"];
 }) {
   if (h.prompt) return { text: h.prompt, glyph: h.promptLocked ? null : bindingLabel("interact", h.promptDevice) };
+  if (h.action && isAttached(h.action)) return h.tip ? { text: h.tip, glyph: null } : null;
   // The flag in the course header confirms the checkpoint. Keep the next jump readable.
   const text = h.practiceCue === CHECKPOINT_REACHED ? h.tip : h.practiceCue ?? h.tip;
   return text ? { text, glyph: null } : null;

@@ -1,5 +1,6 @@
 import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } from "@/game/audio";
 import { CHASE_CAMERA } from "@/game/camera-lens";
+import { canMantle, climbFeet, climbs, CLIMB_TUNE, faceSpan, fits, grabPose, hangPose, isAttached, mantlePose, mantleSupport, normalOf, resolveClearPose, standPose, type Vec } from "@/game/climb";
 import { FOLLOW, RunCamera, type CameraMode, type CameraRules } from "@/game/camera-control";
 import { m2Context } from "@/game/content/m2-context";
 import { surfaceContact, type Contact, type RuntimeSolid } from "@/game/contact";
@@ -125,7 +126,14 @@ export type Action =
   | "dive"
   | "slide"
   | "bonk"
-  | "hurt";
+  | "hurt"
+  | "ledge"
+  | "mantle"
+  | "climb"
+  | "lower";
+
+const BODY = { halfX: TUNE.halfX, halfY: TUNE.halfY, gap: CONTACT_TUNE.separation, lift: CONTACT_TUNE.ledgeSeparation };
+const CATCHES: ReadonlySet<Action> = new Set(["jump", "double", "triple", "long", "back"]);
 
 export type Aabb = {
   minX: number;
@@ -293,6 +301,12 @@ export class Sim {
   private wallLatch = -1;
   private wallClear = 0;
   private contactWall = -1;
+  private grip = -1;
+  private regrip = 0;
+  private steerX = 0;
+  private steerZ = 0;
+  private moveLessons = { hang: 0, climb: 0, lower: 0 };
+  private get moves() { return this.context.moves; }
   promptDevice: InputDevice = "key";
   /** Set when storage throws. Null after a later write succeeds. */
   saveWarning: string | null = null;
@@ -609,6 +623,7 @@ export class Sim {
       wallPractice: this.wallPractice,
       // M2 binds no rules, so its hashed state keeps its exact shape.
       ...(this.attemptRules.length ? { attempts: [...this.attempts] } : {}),
+      ...(this.moves ? { grip: this.grip, regrip: this.regrip } : {}),
       crestName: this.crestName,
       checkpointTrail: this.checkpointTrail.map(({ id }) => id),
       redNeed: this.redNeed,
@@ -636,6 +651,7 @@ export class Sim {
     const practice = level.longJump;
     this.longJump = practice ? createLongJumpState(practice.fromSupport, practice.toSupport, practice.retainAfterRecovery) : null;
     this.wallPractice = { lastWall: -1, distinctCount: 0 };
+    this.moveLessons = { hang: 0, climb: 0, lower: 0 };
     // Restart and exit both reload the course, which resets every attempt.
     this.attemptRules = this.context.attempts[id] ?? [];
     this.attempts = new Map(this.attemptRules.map(({ crestId }) => [crestId, { next: 0, qualified: false }]));
@@ -716,6 +732,8 @@ export class Sim {
   private placeAt(sp: { x: number; y: number; z: number; yaw: number }) {
     this.fx.length = 0;
     this.effectEpoch++;
+    this.grip = -1;
+    this.regrip = 0;
     const p = this.player;
     p.pos.x = sp.x;
     p.pos.y = sp.y;
@@ -902,15 +920,19 @@ export class Sim {
 
   private stepPlay(dt: number, first: boolean, a: Actions, input: TickSource) {
     const p = this.player;
+    if (this.grip >= 0 && !isAttached(p.action)) this.leaveAttached(true);
+    const beforeCarry = this.grip >= 0 ? { ...p.pos } : undefined;
     this.shiftPlatforms(dt);
-    if (p.support >= 0) {
-      const s = this.solids[p.support];
+    const carried = p.support >= 0 ? p.support : this.grip;
+    if (carried >= 0) {
+      const s = this.solids[carried];
       if (s) {
         p.pos.x += s.ox - s.px;
         p.pos.y += s.oy - s.py;
         p.pos.z += s.oz - s.pz;
       }
     }
+    this.clearReleasedOverlap();
 
     const standingOn = p.grounded ? p.support : -1;
     const atX = p.pos.x, atZ = p.pos.z;
@@ -966,6 +988,7 @@ export class Sim {
       p.coyote = TUNE.coyote;
       this.coyoteSupport = p.support;
     } else p.coyote = Math.max(0, p.coyote - dt);
+    this.regrip = Math.max(0, this.regrip - dt);
 
     const length = Math.hypot(a.moveX, a.moveY);
     const mag = Math.min(1, length);
@@ -987,6 +1010,8 @@ export class Sim {
       wx = fx * ly + rx * lx;
       wz = fz * ly + rz * lx;
     }
+    this.steerX = mag > MOVEMENT_RULES.runDeadzone ? wx : 0;
+    this.steerZ = mag > MOVEMENT_RULES.runDeadzone ? wz : 0;
 
     const jumpLike =
       p.action === "jump" ||
@@ -995,95 +1020,106 @@ export class Sim {
       p.action === "back" ||
       p.action === "wall";
 
-    if (p.action === "slide") {
-      p.slideT -= dt;
-      if (p.slideT <= 0) p.action = "idle";
-    }
+    let prevG = p.grounded, vx = 0, vy = 0, vz = 0, incomingY = 0;
+    if (this.grip < 0 && this.moves?.climb && this.buffer <= 0 && !a.jumpSeq.includes(true)) this.tryLower();
+    if (this.grip >= 0) {
+      prevG = false;
+      this.stepAttached(dt, a, wx, wz, mag, beforeCarry);
+    } else {
+      if (p.action === "slide") {
+        p.slideT -= dt;
+        if (p.slideT <= 0) p.action = "idle";
+      }
 
-    if (a.crouchPressed && !p.grounded && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
-      if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
-      this.attempt({ kind: "override" });
-      p.action = "pound";
-      p.actionT = 0;
-      p.vel.x *= MOVEMENT_RULES.poundSpeedRetention;
-      p.vel.z *= MOVEMENT_RULES.poundSpeedRetention;
-      p.vel.y = TUNE.poundV;
-      sfx.drop();
-    }
-
-    if (a.attackPressed && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
-      const hs = Math.hypot(p.vel.x, p.vel.z);
-      if (hs > MOVEMENT_RULES.diveMinSpeed) {
+      if (a.crouchPressed && !p.grounded && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
         if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
         this.attempt({ kind: "override" });
-        const ix = p.vel.x / hs;
-        const iz = p.vel.z / hs;
-        p.vel.x = ix * TUNE.diveSpeed;
-        p.vel.z = iz * TUNE.diveSpeed;
-        p.vel.y = Math.max(p.vel.y, TUNE.diveV);
-        p.action = "dive";
+        p.action = "pound";
         p.actionT = 0;
-        p.grounded = false;
-        sfx.dive();
+        p.vel.x *= MOVEMENT_RULES.poundSpeedRetention;
+        p.vel.z *= MOVEMENT_RULES.poundSpeedRetention;
+        p.vel.y = TUNE.poundV;
+        sfx.drop();
+      }
+
+      if (a.attackPressed && p.action !== "pound" && p.action !== "dive" && p.action !== "slide") {
+        const hs = Math.hypot(p.vel.x, p.vel.z);
+        if (hs > MOVEMENT_RULES.diveMinSpeed) {
+          if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+          this.attempt({ kind: "override" });
+          const ix = p.vel.x / hs;
+          const iz = p.vel.z / hs;
+          p.vel.x = ix * TUNE.diveSpeed;
+          p.vel.z = iz * TUNE.diveSpeed;
+          p.vel.y = Math.max(p.vel.y, TUNE.diveV);
+          p.action = "dive";
+          p.actionT = 0;
+          p.grounded = false;
+          sfx.dive();
+        }
+      }
+
+      this.playJumps(a.jumpSeq, wx, wz, dt);
+
+      const rising = p.vel.y > 0;
+      const hold = a.jump && rising && jumpLike;
+      const g = !rising ? TUNE.gFall : hold ? TUNE.gRise : TUNE.gRise * MOVEMENT_RULES.jumpReleaseGravityScale;
+      if (p.action !== "pound" || p.vel.y > TUNE.poundV + MOVEMENT_RULES.poundTerminalSlack) p.vel.y -= g * dt;
+      else p.vel.y = TUNE.poundV;
+
+      const target = TUNE.run * mag;
+      const steerLock = p.action === "dive" || p.action === "long" || p.action === "pound" || p.stun > 0;
+      if (p.grounded && p.endlag <= 0 && p.action !== "pound") {
+        if (p.action === "slide") {
+          p.vel.x = approach(p.vel.x, wx * MOVEMENT_RULES.slideSpeed, MOVEMENT_RULES.slideAcceleration * dt);
+          p.vel.z = approach(p.vel.z, wz * MOVEMENT_RULES.slideSpeed, MOVEMENT_RULES.slideAcceleration * dt);
+          p.vel.x *= 1 - MOVEMENT_RULES.slideFriction * dt;
+          p.vel.z *= 1 - MOVEMENT_RULES.slideFriction * dt;
+        } else if (!steerLock && mag > MOVEMENT_RULES.runDeadzone) {
+          p.vel.x = approach(p.vel.x, wx * target, TUNE.accel * dt);
+          p.vel.z = approach(p.vel.z, wz * target, TUNE.accel * dt);
+          if (p.action === "idle" || p.action === "run" || p.action === "bonk") p.action = "run";
+        } else if (!steerLock) {
+          p.vel.x = approach(p.vel.x, 0, TUNE.friction * dt);
+          p.vel.z = approach(p.vel.z, 0, TUNE.friction * dt);
+          if (p.action === "run") p.action = "idle";
+        }
+      } else if (!p.grounded && p.action !== "pound" && !steerLock && mag > MOVEMENT_RULES.runDeadzone) {
+        const rate = p.action === "long" || p.action === "dive" ? 3 : TUNE.airAccel;
+        p.vel.x = approach(p.vel.x, wx * TUNE.run * mag, rate * dt);
+        p.vel.z = approach(p.vel.z, wz * TUNE.run * mag, rate * dt);
+      }
+
+      if (mag > MOVEMENT_RULES.steerDeadzone && p.stun <= 0 && p.action !== "dive" && p.action !== "slide" && p.action !== "long" && p.action !== "back") {
+        const face = Math.atan2(-wx, -wz);
+        p.yaw = dampAngle(p.yaw, face, p.grounded ? MOVEMENT_RULES.groundTurnRate : MOVEMENT_RULES.airTurnRate, dt);
+      } else if (p.action === "dive" || p.action === "slide" || p.action === "long") {
+        const hs = Math.hypot(p.vel.x, p.vel.z);
+        if (hs > 0.4) p.yaw = dampAngle(p.yaw, Math.atan2(-p.vel.x / hs, -p.vel.z / hs), MOVEMENT_RULES.lockedTurnRate, dt);
+      }
+
+      prevG = p.grounded;
+      vx = p.vel.x; vy = p.vel.y; vz = p.vel.z;
+      this.moveAxis("x", p.vel.x * dt);
+      if (this.grip < 0) this.moveAxis("z", p.vel.z * dt);
+      this.settleWall(dt);
+      // A sideways ledge recovery can already have zeroed vertical speed.
+      incomingY = !prevG && p.grounded ? vy : p.vel.y;
+      if (this.grip < 0) {
+        this.moveY(p.vel.y * dt);
+        this.snapGround();
       }
     }
-
-    this.playJumps(a.jumpSeq, wx, wz, dt);
-
-    const rising = p.vel.y > 0;
-    const hold = a.jump && rising && jumpLike;
-    const g = !rising ? TUNE.gFall : hold ? TUNE.gRise : TUNE.gRise * MOVEMENT_RULES.jumpReleaseGravityScale;
-    if (p.action !== "pound" || p.vel.y > TUNE.poundV + MOVEMENT_RULES.poundTerminalSlack) p.vel.y -= g * dt;
-    else p.vel.y = TUNE.poundV;
-
-    const target = TUNE.run * mag;
-    const steerLock = p.action === "dive" || p.action === "long" || p.action === "pound" || p.stun > 0;
-    if (p.grounded && p.endlag <= 0 && p.action !== "pound") {
-      if (p.action === "slide") {
-        p.vel.x = approach(p.vel.x, wx * MOVEMENT_RULES.slideSpeed, MOVEMENT_RULES.slideAcceleration * dt);
-        p.vel.z = approach(p.vel.z, wz * MOVEMENT_RULES.slideSpeed, MOVEMENT_RULES.slideAcceleration * dt);
-        p.vel.x *= 1 - MOVEMENT_RULES.slideFriction * dt;
-        p.vel.z *= 1 - MOVEMENT_RULES.slideFriction * dt;
-      } else if (!steerLock && mag > MOVEMENT_RULES.runDeadzone) {
-        p.vel.x = approach(p.vel.x, wx * target, TUNE.accel * dt);
-        p.vel.z = approach(p.vel.z, wz * target, TUNE.accel * dt);
-        if (p.action === "idle" || p.action === "run" || p.action === "bonk") p.action = "run";
-      } else if (!steerLock) {
-        p.vel.x = approach(p.vel.x, 0, TUNE.friction * dt);
-        p.vel.z = approach(p.vel.z, 0, TUNE.friction * dt);
-        if (p.action === "run") p.action = "idle";
-      }
-    } else if (!p.grounded && p.action !== "pound" && !steerLock && mag > MOVEMENT_RULES.runDeadzone) {
-      const rate = p.action === "long" || p.action === "dive" ? 3 : TUNE.airAccel;
-      p.vel.x = approach(p.vel.x, wx * TUNE.run * mag, rate * dt);
-      p.vel.z = approach(p.vel.z, wz * TUNE.run * mag, rate * dt);
-    }
-
-    if (mag > MOVEMENT_RULES.steerDeadzone && p.stun <= 0 && p.action !== "dive" && p.action !== "slide" && p.action !== "long" && p.action !== "back") {
-      const face = Math.atan2(-wx, -wz);
-      p.yaw = dampAngle(p.yaw, face, p.grounded ? MOVEMENT_RULES.groundTurnRate : MOVEMENT_RULES.airTurnRate, dt);
-    } else if (p.action === "dive" || p.action === "slide" || p.action === "long") {
-      const hs = Math.hypot(p.vel.x, p.vel.z);
-      if (hs > 0.4) p.yaw = dampAngle(p.yaw, Math.atan2(-p.vel.x / hs, -p.vel.z / hs), MOVEMENT_RULES.lockedTurnRate, dt);
-    }
-
-    const prevG = p.grounded;
-    const vx = p.vel.x, vy = p.vel.y, vz = p.vel.z;
-    this.moveAxis("x", p.vel.x * dt);
-    this.moveAxis("z", p.vel.z * dt);
-    this.settleWall(dt);
-    // A sideways ledge recovery can already have zeroed vertical speed.
-    const incomingY = !prevG && p.grounded ? vy : p.vel.y;
-    this.moveY(p.vel.y * dt);
-    this.snapGround();
 
     if (standingOn >= 0 && (!prevG || !p.grounded)) {
       this.emit(surfaceContact("departure", this.level.id, standingOn, this.solids[standingOn],
         atX, atZ, p.yaw, { x: vx, y: Math.max(0, vy), z: vz }, dt));
     }
     if (!prevG && p.grounded) {
-      this.emit(surfaceContact("impact", this.level.id, p.support, this.solids[p.support],
-        p.pos.x, p.pos.z, p.yaw, { x: vx, y: incomingY, z: vz }, dt));
+      if (p.action !== "mantle" && p.action !== "climb") {
+        this.emit(surfaceContact("impact", this.level.id, p.support, this.solids[p.support],
+          p.pos.x, p.pos.z, p.yaw, { x: vx, y: incomingY, z: vz }, dt));
+      }
       this.attempt({ kind: "land", support: p.support, preLandAction: p.action });
       if (this.longJump) {
         const landing = landLongJumpAttempt(this.longJump, p.action, p.support);
@@ -1198,6 +1234,261 @@ export class Sim {
     }
   }
 
+  /** A wall contact may turn into a grip only after the ordinary step-up declines it. */
+  private tryAttach(hit: number): boolean {
+    const p = this.player;
+    // An unconsumed Jump keeps its normal wall-kick window on contact.
+    if (!this.moves || this.grip >= 0 || this.regrip > 0 || p.stun > 0 || this.buffer > 0) return false;
+    const solid = this.solids[hit], box = this.colliders[hit];
+    const nx = p.wallX, nz = p.wallZ;
+    if (this.moves.climb && !solid.move && climbs(solid, nx, nz) &&
+      p.action !== "dive" && p.action !== "pound" && p.action !== "hurt" &&
+      (!p.grounded || ((p.action === "idle" || p.action === "run") &&
+        -(this.steerX * nx + this.steerZ * nz) >= CLIMB_TUNE.pushThreshold))) {
+      const span = faceSpan(box, nx, nz, BODY);
+      const feet = climbFeet(box);
+      const along = clamp(nx !== 0 ? p.pos.z : p.pos.x, span.min, span.max);
+      const pose = hangPose(box, nx, nz, along, BODY);
+      pose.y = clamp(p.pos.y - BODY.halfY, feet.min, feet.max) + BODY.halfY;
+      this.separateSupportContact(pose, feet.max + BODY.halfY);
+      if (fits(pose, this.colliders, BODY)) {
+        this.attach(hit, pose, "climb");
+        this.moveLessons.climb++;
+        sfx.grab();
+        return true;
+      }
+    }
+    if (!this.moves.ledgeGrab || p.grounded || !CATCHES.has(p.action) || p.vel.y > 0 ||
+      this.level.wallPracticeSupports?.includes(hit)) return false;
+    const pose = grabPose(box, this.colliders, nx, nz, p.pos, CONTACT_TUNE.ledgeAirMaxRise, BODY);
+    if (!pose) return false;
+    this.attach(hit, pose.hang, "ledge");
+    this.moveLessons.hang++;
+    sfx.grab();
+    return true;
+  }
+
+  private attach(hit: number, pose: Vec, action: "ledge" | "climb" | "lower") {
+    const p = this.player;
+    this.grip = hit;
+    Object.assign(p.pos, pose);
+    p.vel.x = p.vel.y = p.vel.z = 0;
+    p.yaw = Math.atan2(p.wallX, p.wallZ);
+    p.grounded = false;
+    p.support = -1;
+    p.coyote = 0;
+    this.buffer = 0;
+    p.action = action;
+    p.actionT = 0;
+    if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
+    this.attempt({ kind: "override" });
+  }
+
+  private leaveAttached(cooldown = false) {
+    this.grip = -1;
+    this.player.wallT = 0;
+    this.contactWall = -1;
+    this.buffer = 0;
+    if (cooldown) this.regrip = CLIMB_TUNE.regripSeconds;
+    if (this.player.grounded) this.settleWall(0);
+  }
+
+  /** Ground snap can round the feet slightly below the supporting surface. */
+  private separateSupportContact(pose: Vec, ceiling = Infinity) {
+    const p = this.player;
+    const floor = p.grounded ? this.colliders[p.support] : undefined;
+    if (!floor) return;
+    const penetration = floor.maxY - (pose.y - BODY.halfY);
+    if (penetration > 0 && penetration <= CONTACT_TUNE.separation) {
+      pose.y = Math.min(ceiling, floor.maxY + BODY.halfY + CONTACT_TUNE.separation);
+    }
+  }
+
+  private release(previous?: Vec) {
+    const p = this.player;
+    const pose = { ...p.pos };
+    this.separateSupportContact(pose);
+    const clear = resolveClearPose(pose, this.colliders, BODY, previous);
+    p.grounded = false;
+    p.support = -1;
+    p.coyote = 0;
+    this.leaveAttached(true);
+    p.action = "idle";
+    p.actionT = 0;
+    p.vel.x = p.vel.y = p.vel.z = 0;
+    if (clear) Object.assign(p.pos, clear);
+    else this.respawn();
+  }
+
+  /** A moving obstacle can keep pushing Pip after a squeeze has released his grip. */
+  private clearReleasedOverlap() {
+    const p = this.player;
+    if (!this.moves || this.grip >= 0 || this.regrip <= 0 || p.action === "wall") return;
+    const body = this.body();
+    if (!this.colliders.some((box, index) => index !== p.support && this.solids[index].move && overlap(body, box))) return;
+    const pose = { ...p.pos };
+    this.separateSupportContact(pose);
+    const clear = resolveClearPose(pose, this.colliders, BODY);
+    if (!clear) {
+      this.respawn();
+      return;
+    }
+    Object.assign(p.pos, clear);
+    const support = this.colliders[p.support];
+    if (p.grounded && (!support || !this.overCenter(support) ||
+      Math.abs(p.pos.y - (support.maxY + BODY.halfY)) > CONTACT_TUNE.ledgeSeparation)) {
+      p.grounded = false;
+      p.support = -1;
+      p.coyote = 0;
+    }
+    this.regrip = CLIMB_TUNE.regripSeconds;
+  }
+
+  private tryLower(): boolean {
+    const p = this.player;
+    if (!p.grounded || (p.action !== "idle" && p.action !== "run") ||
+      p.endlag > 0 || p.stun > 0 || this.regrip > 0 || !p.crouch) return false;
+    const hit = p.support;
+    const solid = this.solids[hit], box = this.colliders[hit];
+    if (!solid?.climb || solid.move || !this.overCenter(box)) return false;
+    for (const face of solid.climb) {
+      const { nx, nz } = normalOf(face);
+      if (this.steerX * nx + this.steerZ * nz < CLIMB_TUNE.pushThreshold) continue;
+      const distance = nx > 0 ? box.maxX - p.pos.x : nx < 0 ? p.pos.x - box.minX :
+        nz > 0 ? box.maxZ - p.pos.z : p.pos.z - box.minZ;
+      if (distance > CLIMB_TUNE.lowerReach) continue;
+      const span = faceSpan(box, nx, nz, BODY);
+      const along = clamp(nx !== 0 ? p.pos.z : p.pos.x, span.min, span.max);
+      const hang = hangPose(box, nx, nz, along, BODY);
+      const stand = standPose(box, nx, nz, along, BODY);
+      if (!fits(hang, this.colliders, BODY) || !canMantle(this.colliders, hang, stand, BODY)) continue;
+      p.wallX = nx;
+      p.wallZ = nz;
+      this.attach(hit, stand, "lower");
+      this.moveLessons.lower++;
+      sfx.mantle();
+      return true;
+    }
+    return false;
+  }
+
+  private beginMantle() {
+    this.player.action = "mantle";
+    this.player.actionT = 0;
+    sfx.mantle();
+  }
+
+  private kickOff(seq: boolean[], wx: number, wz: number, dt: number): boolean {
+    this.playJumps(seq, wx, wz, dt);
+    if (this.player.action === "wall") return true;
+    this.buffer = 0;
+    return false;
+  }
+
+  private stepAttached(dt: number, a: Actions, wx: number, wz: number, mag: number, beforeCarry?: Vec) {
+    const p = this.player;
+    const box = this.colliders[this.grip];
+    const nx = p.wallX, nz = p.wallZ;
+    const along = nx !== 0 ? p.pos.z : p.pos.x;
+    const hang = hangPose(box, nx, nz, along, BODY);
+    const stand = standPose(box, nx, nz, along, BODY);
+    const push = mag > MOVEMENT_RULES.runDeadzone ? -(wx * nx + wz * nz) : 0;
+    const jump = a.jumpSeq.includes(true);
+    p.yaw = Math.atan2(nx, nz);
+    p.vel.x = p.vel.y = p.vel.z = 0;
+    this.buffer = 0;
+    this.settleWall(dt);
+    this.contactWall = this.grip;
+    if (this.wallReady) p.wallT = MOVEMENT_RULES.wallContactSeconds;
+
+    // A moving collider can squeeze Pip while carrying him, including during a pull-up.
+    if (this.overlapsAny() >= 0) {
+      this.release(beforeCarry);
+      return;
+    }
+    if (p.action === "mantle" || p.action === "lower") {
+      const t = Math.min(1, p.actionT / CLIMB_TUNE.mantleSeconds);
+      const pose = mantlePose(hang, stand, p.action === "mantle" ? t : 1 - t);
+      if (!fits(pose, this.colliders, BODY)) {
+        this.release();
+        return;
+      }
+      Object.assign(p.pos, pose);
+      if (t >= 1) {
+        if (p.action === "mantle") {
+          const support = mantleSupport(this.colliders, stand, BODY);
+          if (support < 0) this.release();
+          else {
+            p.grounded = true;
+            p.support = support;
+            this.leaveAttached();
+          }
+        } else {
+          p.action = "climb";
+          p.actionT = 0;
+        }
+      }
+      return;
+    }
+    if (a.attackPressed || a.crouchPressed) {
+      this.release();
+      return;
+    }
+    if (p.action === "ledge") {
+      if (jump && push <= -CLIMB_TUNE.pushThreshold) {
+        this.kickOff(a.jumpSeq, wx, wz, dt);
+        return;
+      }
+      if ((jump || (push >= CLIMB_TUNE.pushThreshold && p.actionT >= CLIMB_TUNE.hangHoldSeconds)) &&
+        canMantle(this.colliders, hang, stand, BODY)) {
+        this.beginMantle();
+        return;
+      }
+      if (push < CLIMB_TUNE.pushThreshold) p.actionT = 0;
+      if (fits(hang, this.colliders, BODY)) Object.assign(p.pos, hang);
+      else this.release();
+      return;
+    }
+    if (p.action === "climb") {
+      if (jump && this.kickOff(a.jumpSeq, wx, wz, dt)) return;
+      const side = mag > MOVEMENT_RULES.runDeadzone ? (nx !== 0 ? wz : wx) : 0;
+      const vy = push >= CLIMB_TUNE.axisDeadband ? CLIMB_TUNE.climbUp * push * mag :
+        push <= -CLIMB_TUNE.axisDeadband ? CLIMB_TUNE.climbDown * push * mag : 0;
+      const vt = Math.abs(side) >= CLIMB_TUNE.axisDeadband ? CLIMB_TUNE.climbSide * side * mag : 0;
+      const axis = nx !== 0 ? "z" : "x";
+      const span = faceSpan(box, nx, nz, BODY);
+      const startY = p.pos.y;
+      p.pos[axis] = clamp(along + vt * dt, span.min, span.max);
+      if (this.overlapsAny() >= 0) p.pos[axis] = along;
+      this.moveY(vy * dt);
+      if (p.grounded) {
+        this.separateSupportContact(p.pos);
+        if (this.overlapsAny() >= 0) this.release({ ...p.pos, y: startY });
+        else this.leaveAttached();
+        return;
+      }
+      const feet = climbFeet(box);
+      const top = feet.max + BODY.halfY;
+      p.pos.y = Math.min(p.pos.y, top);
+      // A ledge can overlap the body without supporting its centre. Stop
+      // against that obstruction instead of releasing from an embedded pose.
+      if (this.overlapsAny() >= 0) p.pos.y = startY;
+      if (p.pos.y - BODY.halfY < feet.min) {
+        this.release();
+        return;
+      }
+      if (p.pos.y >= top && push >= CLIMB_TUNE.pushThreshold) {
+        const currentAlong = p.pos[axis];
+        const topHang = hangPose(box, nx, nz, currentAlong, BODY);
+        const topStand = standPose(box, nx, nz, currentAlong, BODY);
+        if (canMantle(this.colliders, topHang, topStand, BODY)) this.beginMantle();
+      }
+      const priorStep = Math.floor(p.runPhase / Math.PI);
+      p.runPhase += (Math.abs(p.pos.y - startY) + Math.abs(p.pos[axis] - along)) * 2.1;
+      if (Math.floor(p.runPhase / Math.PI) !== priorStep) sfx.step(this.solids[this.grip].mat);
+    }
+  }
+
   private playJumps(seq: boolean[], wx: number, wz: number, dt: number) {
     let pressed = false;
     const p = this.player;
@@ -1255,6 +1546,10 @@ export class Sim {
         p.action = "wall";
         p.actionT = 0;
         p.wallT = 0;
+        if (this.moves) {
+          this.grip = -1;
+          this.regrip = CLIMB_TUNE.regripSeconds;
+        }
         this.wallReady = false;
         this.wallLatch = this.contactWall;
         if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
@@ -1320,7 +1615,8 @@ export class Sim {
   private onLand() {
     const p = this.player;
     const from = p.action;
-    this.shake = Math.max(this.shake, from === "pound" ? 0.2 : from === "triple" || from === "long" ? 0.08 : 0.05);
+    const attachedArrival = from === "mantle" || from === "climb";
+    if (!attachedArrival) this.shake = Math.max(this.shake, from === "pound" ? 0.2 : from === "triple" || from === "long" ? 0.08 : 0.05);
     if (from === "pound") {
       sfx.pound();
       this.poundAoe();
@@ -1331,7 +1627,7 @@ export class Sim {
       p.action = "slide";
       p.slideT = MOVEMENT_RULES.slideSeconds;
     } else {
-      sfx.land(this.solids[p.support]?.mat);
+      if (!attachedArrival) sfx.land(this.solids[p.support]?.mat);
       if (from === "jump" || from === "wall") {
         p.chain = 1;
         p.chainT = TUNE.chain;
@@ -1460,6 +1756,7 @@ export class Sim {
       }
       if (!p.grounded && this.wallReady) p.wallT = MOVEMENT_RULES.wallContactSeconds;
       this.contactWall = hit;
+      if (this.tryAttach(hit)) return;
       if (p.action === "dive") {
         p.vel.y = Math.max(p.vel.y, MOVEMENT_RULES.diveBonkSpeed);
         p.action = "bonk";
@@ -1574,6 +1871,9 @@ export class Sim {
   private damage(n: number, kx: number, ky: number, kz: number) {
     const p = this.player;
     if (p.invuln > 0 || this.mode !== "play") return false;
+    if (this.grip >= 0) {
+      this.leaveAttached(true);
+    }
     if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "damage");
     this.attempt({ kind: "damage" });
     p.health -= n;
@@ -1798,8 +2098,37 @@ export class Sim {
     if (this.checkpointTrail.length === 1) this.recoveryPending = true;
   }
 
+  private moveLesson(): LessonId | null {
+    if (!this.moves) return null;
+    const p = this.player;
+    if (this.moves.ledgeGrab && p.action === "ledge" && this.moveLessons.hang <= 3) return "ledge-hang";
+    if (!this.moves.climb) return null;
+    if (p.grounded && this.solids[p.support]?.climb?.length && this.moveLessons.lower <= 3) return "climb-down";
+    if (this.moveLessons.climb > 3) return null;
+    if (p.action === "climb" || p.action === "lower") return "wall-climb";
+    if (!p.grounded) return null;
+    const feet = p.pos.y - BODY.halfY;
+    for (const [index, solid] of this.solids.entries()) {
+      if (!solid.climb || solid.move) continue;
+      const box = this.colliders[index];
+      if (feet < box.minY || feet > box.maxY) continue;
+      for (const face of solid.climb) {
+        const { nx, nz } = normalOf(face);
+        const distance = nx > 0 ? p.pos.x - box.maxX : nx < 0 ? box.minX - p.pos.x :
+          nz > 0 ? p.pos.z - box.maxZ : box.minZ - p.pos.z;
+        const along = nx !== 0 ? p.pos.z : p.pos.x;
+        const span = faceSpan(box, nx, nz, BODY);
+        if (distance >= 0 && distance <= 1.6 && along >= span.min && along <= span.max) return "wall-climb";
+      }
+    }
+    return null;
+  }
+
   private playTip(guide: number | null) {
     const { player, level, tipLesson, promptDevice } = this;
+    const move = this.moveLesson();
+    if (move) return lessonText(move, promptDevice);
+    if (isAttached(player.action)) return null;
     if (level.id === "keep" && !this.found.has("keep-lookout")) {
       const step = lookoutLesson(player.grounded ? player.support : this.coyoteSupport, player.pos, this.camYaw, promptDevice);
       if (step) return player.grounded ? step : null;

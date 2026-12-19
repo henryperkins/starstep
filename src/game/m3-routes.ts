@@ -119,6 +119,13 @@ export const revisitEmber = sectionTicks(...toEmber);
 export const practiceClimb = sectionTicks(...climb(A, D));
 export const chimneyApproach = sectionTicks(...toChimneys);
 
+// The M3 Skykeep practice corner, from the title: pass south of the catch block, jump a little short of it and
+// pull up, run north over it to the trellis, climb to the top, then lower back over the edge and climb down.
+export const practiceCorner = sectionTicks(
+  [1, "Enter"], [25], [52, S], [20], [185, A], [20],
+  [40, D, jump], [269, D], [20], [110, S, crouch], [25],
+);
+
 // Complete section tours for desktop qualification. Keep the timed crossing
 // first. Explore the flanks before depositing the reds so the return prompts
 // agree with the independent trips. These extra climbs also use Smart Camera.

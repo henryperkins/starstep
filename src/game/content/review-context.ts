@@ -135,7 +135,7 @@ export function buildReviewContext(
   }
   const findings = validateCampaign(campaign);
   if (findings.length) throw new Error(`Invalid ${stage} review campaign: ${findings.join("; ")}`);
-  return { campaign, stage, treatment, boundOrder: bound, levels, assets, attempts };
+  return { campaign, stage, treatment, boundOrder: bound, levels, assets, attempts, moves: { ledgeGrab: true, climb: true } };
 }
 
 /** Findings that keep a context out of an integrated candidate; empty when it binds the whole campaign. */
@@ -143,6 +143,7 @@ export function validateIntegratedContext(context: CampaignContext, campaign: Ca
   const findings: string[] = [];
   const order = campaign.order.join();
   if (context.stage !== "integrated") findings.push(`stage must be integrated, not ${context.stage}`);
+  if (!context.moves?.ledgeGrab || !context.moves.climb) findings.push("moves must enable ledgeGrab and climb");
   if (context.campaign.id !== campaign.id || context.campaign.revision !== campaign.revision) {
     findings.push(`campaign ${context.campaign.revision} is not ${campaign.revision}`);
   }

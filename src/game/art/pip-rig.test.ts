@@ -7,6 +7,8 @@ import { courseFixture } from "@/game/m2-test-fixture";
 import { PIP_SHA256, rigPip } from "./pip-rig.ts";
 import { animatePip } from "./pip-motion.ts";
 import type { Action } from "../sim";
+import { CLIMB_TUNE } from "@/game/climb";
+import { TUNE } from "@/game/sim";
 
 // Read the actual neutral vertices without creating browser GPU resources.
 function createRig() {
@@ -150,4 +152,59 @@ test("Pip selects all 18 presentation states from gameplay, without writing to t
   sim.mode = "pause";
   animate(sim, 1);
   assert.ok(rig.limbs[0].upper.quaternion.equals(pose));
+});
+
+test("Pip shows a hang, a climb and a pull-up from the action alone", (t) => {
+  const rig = createRig(), animate = animatePip(rig);
+  const { sim, input } = courseFixture("keep");
+  t.after(() => input.dispose());
+  const p = sim.player;
+  animate(sim, 0.2);
+  p.grounded = false;
+  for (const [action, pose] of [["ledge", "ledge_hang"], ["climb", "wall_climb"], ["mantle", "ledge_mantle"], ["lower", "ledge_mantle"]] as const) {
+    p.action = action;
+    p.actionT = 0.1;
+    const before = sim.replayState();
+    animate(sim, 1 / 60);
+    assert.deepEqual(sim.replayState(), before);
+    assert.equal(rig.mesh.userData.pose, pose);
+  }
+  p.action = "ledge";
+  animate(sim, 1 / 60);
+  for (const limb of rig.limbs) assert.ok(limb.upper.rotation.x < -2, "both arms reach overhead");
+  p.action = "mantle"; p.actionT = 0;
+  animate(sim, 1 / 60);
+  const start = rig.limbs[0].upper.rotation.x;
+  p.actionT = 0.24;
+  animate(sim, 1 / 60);
+  const pressed = rig.limbs[0].upper.rotation.x;
+  assert.ok(pressed > start + 1, "the arms press down through the pull-up");
+  p.action = "lower"; p.actionT = 0;
+  animate(sim, 1 / 60);
+  assert.equal(rig.limbs[0].upper.rotation.x, pressed, "lowering is the pull-up in reverse");
+});
+
+test("Pip's hands reach the lip in the hang pose and the rig resets on standing", (t) => {
+  const rig = createRig(), animate = animatePip(rig);
+  const { sim, input } = courseFixture("keep");
+  t.after(() => input.dispose());
+  const arms = rig.limbs.map((limb) => ({ elbow: limb.elbow.position.clone(), paw: limb.paw.position.clone() }));
+  const p = sim.player;
+  p.grounded = false;
+  p.action = "ledge";
+  for (let n = 0; n < 30; n++) animate(sim, 1 / 60);
+  rig.mesh.updateMatrixWorld(true);
+  for (const limb of rig.limbs) {
+    const hand = limb.paw.getWorldPosition(new THREE.Vector3());
+    assert.ok(hand.y >= CLIMB_TUNE.hangFeet - TUNE.halfY - 0.08, "hands reach the ledge height");
+    assert.ok(hand.z >= TUNE.halfX - 0.1, "hands reach forward to the face");
+  }
+  p.action = "idle";
+  p.grounded = true;
+  animate(sim, 1 / 60);
+  assert.equal(rig.mesh.position.y, 0);
+  for (const [i, limb] of rig.limbs.entries()) {
+    assert.deepEqual(limb.elbow.position, arms[i].elbow);
+    assert.deepEqual(limb.paw.position, arms[i].paw);
+  }
 });

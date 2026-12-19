@@ -124,12 +124,27 @@ const origin = `http://127.0.0.1:${port}`;
 const launch = qaServerCommand("dev", port);
 const qaId = randomUUID();
 const server = spawn(launch.command, launch.args, {
-  cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, STARSTEP_QA_ID: qaId },
+  cwd: root,
+  stdio: ["ignore", "pipe", "pipe"],
+  detached: process.platform !== "win32",
+  env: { ...process.env, STARSTEP_QA_ID: qaId },
 });
 const serverLog = createWriteStream(join(evidenceDir, "dev-server.log"));
 server.stdout?.pipe(serverLog, { end: false });
 server.stderr?.pipe(serverLog, { end: false });
 let browser;
+let stopping;
+function stop() {
+  // A signal can interrupt startup, capture or the normal cleanup below.
+  return stopping ??= stopProcessTree(server).finally(async () => {
+    serverLog.end();
+    await browser?.close();
+  });
+}
+process.on("SIGHUP", () => stop().finally(() => process.exit(129)));
+process.on("SIGINT", () => stop().finally(() => process.exit(130)));
+process.on("SIGTERM", () => stop().finally(() => process.exit(143)));
+
 try {
   let ready = false;
   for (let i = 0; i < 90; i++) {
@@ -141,7 +156,13 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   if (!ready) throw new Error("specimen dev server did not start");
-  browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  browser = await chromium.launch({
+    // Let our handlers finish stopping the detached server before exiting.
+    handleSIGHUP: false,
+    handleSIGINT: false,
+    handleSIGTERM: false,
+    args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  });
   const desktop = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   const desktopPage = await desktop.newPage();
   const desktopReport = await runProfile(desktopPage, origin, [...withTreatment(desktopShots, "A"), ...withTreatment(desktopShots, "B")], true);
@@ -189,6 +210,5 @@ try {
     frames: desktopReport.frames,
   }, null, 2));
 } finally {
-  await browser?.close();
-  await stopProcessTree(server);
+  await stop();
 }

@@ -48,6 +48,7 @@ const previewRuntime = [
   "src/game/camera-control.ts",
   "src/game/camera-cover.ts",
   "src/game/camera-visibility.ts",
+  "src/game/climb.ts",
   "src/game/contact.ts",
   "src/game/diagnostics.ts",
   "src/game/game.ts",

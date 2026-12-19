@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { m2Context } from "@/game/content/m2-context";
-import { LEVELS } from "@/game/levels";
+import { LEVELS, plat, type Level, type Solid } from "@/game/levels";
+import { buildReviewContext } from "@/game/content/review-context";
+import type { CampaignContext } from "@/game/progression";
 import { validateCatalog, validateBlueprint, validateBlueprintOverlays } from "@/game/course-validation";
 
 test("current catalog passes static spawn, IDs, red and count graph checks", () => {
@@ -72,4 +74,69 @@ test("combined v0.3 overlays validate keep and meadow together without mutating 
     /duplicate overlay course/,
   );
   assert.throws(() => validateBlueprintOverlays([]), /at least one overlay/);
+});
+
+const withKeep = (extra: Solid[], patch: Partial<Level> = {}): CampaignContext => ({
+  ...m2Context, moves: { ledgeGrab: true, climb: true },
+  levels: { ...m2Context.levels, keep: { ...LEVELS.keep, solids: [...LEVELS.keep.solids, ...extra], ...patch } },
+});
+const climbError = (context: CampaignContext, pattern: RegExp) =>
+  validateCatalog(context).findings.some((f) => f.severity === "error" && pattern.test(f.message));
+
+test("a climbable face must be named, static, thick, tall and never a wall that is kicked", () => {
+  const wall = (patch: Partial<Solid> = {}): Solid => ({ ...plat(-21, 6.4, 3.8, 3, 2.4, 6.4, "wood"), climb: ["+z"], ...patch });
+  assert.equal(climbError(withKeep([wall()]), /climb/), false);
+  assert.ok(climbError(withKeep([wall({ climb: ["up"] as unknown as Solid["climb"] })]), /unknown climb face: up/));
+  assert.ok(climbError(withKeep([wall({ climb: ["+z", "+z"] })]), /duplicate climb face: \+z/));
+  assert.ok(climbError(withKeep([wall({ move: { axis: "x", amp: 1, period: 4 } })]), /climbable solid cannot move/));
+  assert.ok(climbError(withKeep([{ ...plat(-21, 6.4, 3.8, 3, 0.6, 6.4, "wood"), climb: ["+z"] }]), /climb face \+z is thinner than 0\.7/));
+  assert.ok(climbError(withKeep([{ ...plat(-21, 2.3, 3.8, 3, 2.4, 2.3, "wood"), climb: ["+z"] }]), /climb face \+z is exposed for less than 2\.4/));
+  // A terrace against the face hides its lower 4.2. A slab that starts above the top hides nothing.
+  assert.ok(climbError(withKeep([wall(), plat(-21, 4.2, 6.1, 3, 2.2, 4.2, "stone")]), /exposed for less than 2\.4/));
+  assert.equal(climbError(withKeep([wall(), plat(-21, 8, 6.1, 3, 2.2, 1, "stone")]), /climb/), false);
+  const practice = LEVELS.keep.solids.map((s, i) => i === 13 ? { ...s, climb: ["+x" as const] } : s);
+  assert.ok(climbError(withKeep([], { solids: practice }), /practice wall/));
+  const ember = buildReviewContext("ember", "graybox");
+  ember.levels.ember!.solids[17].climb = ["+x"];
+  assert.ok(climbError(ember, /kicked by an attempt rule/));
+});
+
+test("climb faces accept exact minimum dimensions at decimal coordinates", () => {
+  const floor = plat(-21, 0.248, 4.5, 3, 1.4, 0.248, "stone");
+  const wall: Solid = {
+    min: [-22.5, 0.248, 3.1], max: [-19.5, 0.248 + 2.4, 3.8], mat: "wood", climb: ["+z"],
+  };
+  assert.equal(climbError(withKeep([wall, floor]), /thinner than|exposed for less than/), false);
+  const thin: Solid = { ...wall, max: [wall.max[0], wall.max[1], wall.max[2] - 0.001] };
+  assert.ok(climbError(withKeep([thin, floor]), /thinner than/));
+  const short: Solid = { ...wall, max: [wall.max[0], wall.max[1] - 0.001, wall.max[2]] };
+  assert.ok(climbError(withKeep([short, floor]), /exposed for less than/));
+});
+
+test("a marked face cannot share a long-jump launch support", () => {
+  const context = buildReviewContext("ember", "graybox");
+  const launch = /climb face on a long-jump launch/;
+  context.levels.ember!.solids[16].climb = ["+z"]; // The hearth launches an ordinary jump.
+  assert.equal(climbError(context, launch), false);
+  context.levels.clouds!.solids[9].climb = ["-z"]; // Ring mastery runway.
+  assert.ok(climbError(context, launch));
+  const practice = buildReviewContext("ring", "graybox");
+  const keep = practice.levels.keep!;
+  keep.solids[keep.longJump!.fromSupport].climb = ["+z"];
+  assert.ok(climbError(practice, launch));
+});
+
+test("side-by-side climb faces on one plane must be a single solid", () => {
+  const panel = (x: number, z: number): Solid => ({ ...plat(x, 6, z, 3, 3, 6, "wood"), climb: ["+z"] });
+  const left = panel(-22, 4), right = panel(-19, 4);
+  const seam = /climb faces meet at a seam/;
+  assert.ok(climbError(withKeep([left, right]), seam));
+  assert.equal(climbError(withKeep([left, panel(-19, 4.1)]), seam), false);
+  assert.equal(climbError(withKeep([left, panel(-18.9, 4)]), seam), false);
+  assert.equal(climbError(withKeep([left, { ...right, climb: undefined }]), seam), false);
+  assert.equal(climbError(withKeep([left, { ...right, climb: ["-z"] }]), seam), false);
+  const upper: Solid = { ...plat(-19, 12, 4, 3, 3, 6, "wood"), climb: ["+z"] };
+  assert.equal(climbError(withKeep([left, upper]), seam), false);
+  const west: Solid = { ...panel(-21, 7), climb: ["-x"] };
+  assert.ok(climbError(withKeep([west, { ...panel(-21, 4), climb: ["-x"] }]), seam));
 });

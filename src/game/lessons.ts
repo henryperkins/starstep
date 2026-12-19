@@ -86,6 +86,13 @@ const lessons = {
     ? "Run to the stripe. Slide from Dive to Jump. Let go to brake."
     : `Run to the stripe, hold ${bindingLabel("crouch", d)}, then press ${bindingLabel("jump", d)}. Let go to brake.`,
   recovery: () => "If you fall, you return to the last checkpoint.",
+  "ledge-hang": (d) => d === "touch"
+    ? "Tap Jump to pull up. Tap Dive to let go."
+    : `Press ${bindingLabel("jump", d)} to pull up. Press ${bindingLabel("crouch", d)} to let go.`,
+  "wall-climb": () => "Push toward the lattice to climb. Pull away to climb down.",
+  "climb-down": (d) => d === "touch"
+    ? "Hold Dive and push off the edge to climb down."
+    : `Hold ${bindingLabel("crouch", d)} and walk off the edge to climb down.`,
 } satisfies Record<string, (device: InputDevice) => string>;
 
 export type LessonId = keyof typeof lessons;

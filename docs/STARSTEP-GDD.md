@@ -69,12 +69,14 @@ Keep the current tuning as the starting baseline. Do not change gravity, input m
 | Long jump | Cross wide gaps | Crouch + run then jump; velocity/steering contract explicit; forgiving landing; safe teaching area |
 | Backflip | Gain height with short horizontal reach | Crouch + jump from low speed; visual distinction and safe landing route |
 | Wall jump | Climb using geometry | Recent valid wall contact; alternating walls supported; same-wall policy requires real separation or a different wall, not collision solver separation alone |
+| Wall climb (M3 only) | Climb marked faces up, down and sideways | Faces marked climbable only; taken by pushing in; Jump kicks away; December 19, 2026 exception |
+| Ledge grab (M3 only) | Catch an edge a jump falls slightly short of | Plain jumps only, while falling; not after a wall kick or on practice walls; December 19, 2026 exception |
 | Dive / slide | Build momentum and attack | Requires forward speed; predictable direction, landing slide and recovery; wall bonk is readable |
 | Pound | Rapid descent and enemy area attack | Air crouch; predictable landing; no unintended activation during ordinary long-jump chord |
 | Interact | Enter, return, inspect | Explicit contextual action; never accidental activation by camera drag |
 | Look/reset | Read traversal | Chase camera, drag/right stick, rotate/reset; no unsafe position through walls |
 
-Mechanics already exist except changes explicitly called out as proposed. No new core verb is required for 1.0. Avoid adding grappling, swimming, stamina, weapons or double jump in midair. Optional settings may increase input timing tolerance or reduce camera motion; they must not invalidate campaign progress. Any mastery metric should state which assist settings were used, but no content is locked behind assist settings.
+Mechanics already exist except changes explicitly called out as proposed. No new core verb is required for 1.0. The one exception is the wall climb and ledge grab the owner approved for M3 contexts on December 19, 2026 ([note](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md)). Avoid adding grappling, swimming, stamina, weapons or double jump in midair. Optional settings may increase input timing tolerance or reduce camera motion; they must not invalidate campaign progress. Any mastery metric should state which assist settings were used, but no content is locked behind assist settings.
 
 ### Input contract
 
@@ -260,7 +262,7 @@ Measure with browser performance timeline, Three.js renderer.info (draw calls/tr
 | Unreachable content or hidden gate dependencies | Catalog validation, route graph and legal all-crest replay |
 | Camera/collision mismatches | Profile camera and collision geometry, near-plane and corners, human traversal |
 | Art increases draw calls and download size | One vertical-slice style kit, measured GLB/texture budgets, defer unused courses |
-| Scope creep | Five-course cap; 16-crest fallback selected at vertical-slice gate; no new major mechanics |
+| Scope creep | Five-course cap; 16-crest fallback selected at vertical-slice gate; no new major mechanics (one approved exception: the December 19, 2026 wall climb and ledge grab, M3 only) |
 | Fragile save migration | Retain V1, explicit validation and write failure, migration tests |
 | Browser/platform variance | Real Safari and Android test matrix; adaptive quality; pause on background |
 | Existing build scaffold | Verify actual dependencies before pruning, separate PR, build/preview regression checks |

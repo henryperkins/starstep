@@ -1,0 +1,756 @@
+{
+  "meta": {
+    "coarse": true,
+    "height": 844,
+    "mode": "play",
+    "review": {
+      "assetDigest": "211d0ae3",
+      "campaign": "m3-16",
+      "content": "33837602",
+      "courses": [
+        "keep",
+        "meadow",
+        "clouds"
+      ],
+      "includedIds": [
+        "keep-roof",
+        "keep-courtyard",
+        "keep-lookout",
+        "meadow-summit",
+        "meadow-secret",
+        "meadow-reds",
+        "meadow-mastery",
+        "clouds-far",
+        "clouds-secret",
+        "clouds-reds",
+        "clouds-mastery"
+      ],
+      "revision": "m3-16-proposal-2026-12-16+review-ring",
+      "stage": "ring",
+      "treatment": "illustrated"
+    },
+    "width": 390
+  },
+  "captures": {
+    "approach": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-approach.jpg",
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "landing": {
+        "point": [
+          -20.446111111111087,
+          0.04,
+          22.146111111111153
+        ],
+        "surfaceY": 0
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 0,
+        "tick": 5.166666666666654,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": -20.446111111111087,
+        "y": 0.58,
+        "z": 22.146111111111153
+      },
+      "tip": "",
+      "yaw": -4.71238898038469
+    },
+    "hang": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-hang.jpg",
+      "glyphs": [
+        "letGo",
+        "pullUp"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          0.04,
+          21.121
+        ],
+        "surfaceY": 0
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "ledge",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 5.933333333333318,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 15,
+        "x": -20.44608015716816,
+        "y": 2.3800000000000003,
+        "z": 21.121
+      },
+      "tip": "Tap Jump to pull up. Tap Dive to let go.",
+      "yaw": 0
+    },
+    "block-mantle": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-block-mantle.jpg",
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          0.04,
+          21.121
+        ],
+        "surfaceY": 0
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "mantle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 6.2333333333333165,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 15,
+        "x": -20.44608015716816,
+        "y": 3.191342592592593,
+        "z": 21.121
+      },
+      "tip": "",
+      "yaw": 0
+    },
+    "block-top": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-block-top.jpg",
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          3.242,
+          20.43
+        ],
+        "surfaceY": 3.202
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 15,
+        "tick": 6.399999999999983,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": -20.44608015716816,
+        "y": 3.782,
+        "z": 20.43
+      },
+      "tip": "",
+      "yaw": 0
+    },
+    "climb": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-climb.jpg",
+      "glyphs": [
+        "letGo",
+        "kick"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          0.04,
+          5.321
+        ],
+        "surfaceY": 0
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "climb",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 9.56666666666672,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 16,
+        "x": -20.44608015716816,
+        "y": 2.879999999999998,
+        "z": 5.321
+      },
+      "tip": "Push toward the lattice to climb. Pull away to climb down.",
+      "yaw": 0
+    },
+    "trellis-mantle": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-trellis-mantle.jpg",
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          0.04,
+          5.321
+        ],
+        "surfaceY": 0
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "mantle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 10.58333333333344,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 16,
+        "x": -20.44608015716816,
+        "y": 6.391342592592593,
+        "z": 5.321
+      },
+      "tip": "",
+      "yaw": 0
+    },
+    "trellis-top": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-trellis-top.jpg",
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          6.44,
+          4.63
+        ],
+        "surfaceY": 6.4
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 16,
+        "tick": 10.783333333333449,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": -20.44608015716816,
+        "y": 6.98,
+        "z": 4.63
+      },
+      "tip": "Hold Dive and push off the edge to climb down.",
+      "yaw": 0
+    },
+    "lower": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-lower.jpg",
+      "glyphs": [
+        "crouch",
+        "jump"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          0.04,
+          5.321
+        ],
+        "surfaceY": 0
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "lower",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 11.100000000000133,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 16,
+        "x": -20.44608015716816,
+        "y": 6.45625,
+        "z": 5.321
+      },
+      "tip": "Push toward the lattice to climb. Pull away to climb down.",
+      "yaw": 0
+    },
+    "descent": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-descent.jpg",
+      "glyphs": [
+        "letGo",
+        "kick"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          0.04,
+          5.321
+        ],
+        "surfaceY": 0
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "climb",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 11.800000000000166,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 16,
+        "x": -20.44608015716816,
+        "y": 3.4200000000000097,
+        "z": 5.321
+      },
+      "tip": "Push toward the lattice to climb. Pull away to climb down.",
+      "yaw": 0
+    },
+    "ground": {
+      "path": "screenshots/pip-climb-review-2/illustrated-touch-ground.jpg",
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "landing": {
+        "point": [
+          -20.44608015716816,
+          0.04,
+          5.321
+        ],
+        "surfaceY": 0
+      },
+      "overflow": false,
+      "pip": "craft",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 0,
+        "tick": 12.600000000000206,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": -20.44608015716816,
+        "y": 0.58,
+        "z": 5.321
+      },
+      "tip": "Push toward the lattice to climb. Pull away to climb down.",
+      "yaw": 0
+    }
+  },
+  "trace": {
+    "audio": {
+      "currentTime": 59.390839002267576,
+      "muted": false,
+      "state": "running"
+    },
+    "graphics": {
+      "buffer": [
+        624,
+        1350
+      ],
+      "contacts": true,
+      "device": {
+        "dpr": 3,
+        "maxAnisotropy": 16,
+        "maxHeight": 8192,
+        "maxTextureSize": 8192,
+        "maxWidth": 8192,
+        "mobile": true
+      },
+      "effective": "high",
+      "filtering": 8,
+      "limited": false,
+      "rampEntries": 16,
+      "ratio": 1.6,
+      "requested": "high",
+      "shadowCenter": [
+        -20.448389439361904,
+        -0.004682664908152915,
+        5.336869780271184
+      ],
+      "shadowSize": 1024,
+      "smoothing": false,
+      "stabilize": true,
+      "stableBuffer": false,
+      "viewport": [
+        0,
+        0,
+        624,
+        1350
+      ]
+    },
+    "viewport": {
+      "dpr": 3,
+      "height": 844,
+      "width": 390
+    },
+    "wallElapsedMs": 54575.60000000149
+  },
+  "errors": {
+    "errors": [],
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 16471894574176504000
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    }
+  },
+  "console": {
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 16471894574176504000
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    },
+    "messages": [
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[starstep] review build"
+          },
+          {
+            "className": "Object",
+            "description": "Object",
+            "objectId": "-7352601463015586046.4.1",
+            "preview": {
+              "description": "Object",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "campaign",
+                  "type": "string",
+                  "value": "m3-16"
+                },
+                {
+                  "name": "revision",
+                  "type": "string",
+                  "value": "m3-16-proposal-2026-12-16+review-ring"
+                },
+                {
+                  "name": "courses",
+                  "subtype": "array",
+                  "type": "object",
+                  "value": "Array(3)"
+                },
+                {
+                  "name": "content",
+                  "type": "string",
+                  "value": "33837602"
+                },
+                {
+                  "name": "stage",
+                  "type": "string",
+                  "value": "ring"
+                }
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          }
+        ],
+        "text": "[starstep] review build {campaign: \"m3-16\", revision: \"m3-16-proposal-2026-12-16+review-ring\", courses: Array(3), content: \"33837602\", stage: \"ring\", ...}",
+        "type": "info"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[starstep] review build"
+          },
+          {
+            "className": "Object",
+            "description": "Object",
+            "objectId": "-7352601463015586046.4.2",
+            "preview": {
+              "description": "Object",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "campaign",
+                  "type": "string",
+                  "value": "m3-16"
+                },
+                {
+                  "name": "revision",
+                  "type": "string",
+                  "value": "m3-16-proposal-2026-12-16+review-ring"
+                },
+                {
+                  "name": "courses",
+                  "subtype": "array",
+                  "type": "object",
+                  "value": "Array(3)"
+                },
+                {
+                  "name": "content",
+                  "type": "string",
+                  "value": "33837602"
+                },
+                {
+                  "name": "stage",
+                  "type": "string",
+                  "value": "ring"
+                }
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          }
+        ],
+        "text": "[starstep] review build {campaign: \"m3-16\", revision: \"m3-16-proposal-2026-12-16+review-ring\", courses: Array(3), content: \"33837602\", stage: \"ring\", ...}",
+        "type": "info"
+      }
+    ]
+  }
+}

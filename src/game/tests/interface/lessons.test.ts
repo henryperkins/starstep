@@ -24,7 +24,7 @@ test("the same jump lesson gives usable instructions across devices", () => {
 });
 
 test("no lesson text contains an unreplaced placeholder", () => {
-  assert.equal(LESSON_IDS.length, 10);
+  assert.equal(LESSON_IDS.length, 13);
   for (const id of LESSON_IDS) for (const device of ["key", "pad", "touch"] as const) {
     const text = lessonText(id, device);
     assert.ok(text.length > 0, `${id}/${device}`);
@@ -41,4 +41,16 @@ test("the current platform, camera and input select the lesson", () => {
   assert.match(timberLesson(19, false, -Math.PI / 2, "pad")!, /Deck left.*X \(□\).*A \(✕\)/);
   assert.match(timberLesson(19, false, 0, "touch")!, /Slide from Dive to Jump/);
   assert.doesNotMatch(timberLesson(19, true, 0, "key")!, /Shift/);
+});
+
+test("the three attached lessons name the right buttons on each device", () => {
+  assert.equal(lessonText("ledge-hang", "key"), "Press Space to pull up. Press Shift to let go.");
+  assert.equal(lessonText("ledge-hang", "pad"), "Press A (✕) to pull up. Press X (□) to let go.");
+  assert.equal(lessonText("ledge-hang", "touch"), "Tap Jump to pull up. Tap Dive to let go.");
+  for (const device of ["key", "pad", "touch"] as const) {
+    assert.equal(lessonText("wall-climb", device), "Push toward the lattice to climb. Pull away to climb down.");
+  }
+  assert.equal(lessonText("climb-down", "key"), "Hold Shift and walk off the edge to climb down.");
+  assert.equal(lessonText("climb-down", "pad"), "Hold X (□) and walk off the edge to climb down.");
+  assert.equal(lessonText("climb-down", "touch"), "Hold Dive and push off the edge to climb down.");
 });

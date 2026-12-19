@@ -81,6 +81,24 @@ const glyphs = {
       <path className="touch-ink" d="M57 42C65 13 35-8 12 11L7 5 4 24l20-3-7-5C38 1 57 19 57 42Z" />
     </>
   ),
+  pullUp: (
+    <>
+      <g transform="translate(8 18) scale(.72)">{icons.jump}</g>
+      <path className="touch-ink" d="M16 10 32 1 48 10v6L32 7 16 16ZM9 17h46v4H9Z" />
+    </>
+  ),
+  kick: (
+    <>
+      <g transform="translate(10 -1) scale(.72)">{icons.jump}</g>
+      <path className="touch-ink" d="M3 8h5v48H3ZM14 47h32v-9l15 13-15 13v-9H14Z" />
+    </>
+  ),
+  letGo: (
+    <>
+      <g transform="translate(10 -2) scale(.68)">{icons.crouch}</g>
+      <path className="touch-ink" d="M28 39h8v11h12L32 63 16 50h12Z" />
+    </>
+  ),
 };
 
 export function TouchIcon({ name }: { name: TouchName | "locked" | keyof typeof glyphs }) {

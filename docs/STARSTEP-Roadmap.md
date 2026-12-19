@@ -244,7 +244,7 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** C2, C3 and C4/C5 if full scope. **Files:** finale content, `progression.ts`, `sim.ts`, `game-overlay.tsx`, `store.ts`, `save.ts`, campaign replays.
 
-- [ ] Implement `crown-finale` and selected manifest gate, three short capstone segments and checkpoints. Complete hub restoration, skippable victory/credits, Continue and 100% feedback. No boss/new mechanics. Return to hub is safe and idempotent; replay finale does not duplicate crest.
+- [ ] Implement `crown-finale` and selected manifest gate, three short capstone segments and checkpoints. Complete hub restoration, skippable victory/credits, Continue and 100% feedback. No boss/new mechanics (the December 19, 2026 wall climb and ledge grab are an approved M3-wide exception; Crown requires neither, see the [dated note](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md)). Return to hub is safe and idempotent; replay finale does not duplicate crest.
 - [ ] Record one legal new-save full campaign replay: enter each required course, satisfy gates, acquire finale, reload, continue. Add completionist replay(s) proving every crest, including optional courses, and no forced red/course-mastery objective. Test migrated saves, interrupted celebration and already-complete save.
 - [ ] Human completion passes for main campaign on three input modalities; measure target campaign duration and completionist sample. Freeze content; only correct defects after this milestone.
 
