@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { inventoryReport } from "../stage7-assets/inventory.mjs";
 import { sealStates } from "../stage7-assets/coverage.mjs";
 import { identity, claimOutput, digest } from "./review.mjs";
+import { previewOutput } from "../game-build.mjs";
 
 const [all, profile, tour, out, ...extra] = process.argv.slice(2);
 assert(out && !extra.length, "Expected the review, profile, tour and output directories");
@@ -46,9 +47,10 @@ const source = (path) => {
   return path;
 };
 const runtime = {};
+const staticRoot = join(previewOutput(process.cwd()), "static");
 for (const [path, file] of Object.entries(network.files)) {
   if (!path.startsWith("/assets/")) continue;
-  const bytes = readFileSync(join(".vercel/output/static", path));
+  const bytes = readFileSync(join(staticRoot, path));
   assert.equal(digest(bytes), file.sha256, path);
   const transfers = network.runs.map((run) =>
     run.requests.filter((r) => r.path === path && r.transfer > 0).map((r) => r.transfer),
@@ -68,7 +70,7 @@ const js = asset(/^routes-.*\.js$/),
   grass = asset(/^greensward-/),
   rock = asset(/^stonework-/),
   basin = asset(/^basin-/);
-const script = readFileSync(join(".vercel/output/static/assets", js), "utf8");
+const script = readFileSync(join(staticRoot, "assets", js), "utf8");
 assert(script.includes("skykeep-turret") && script.includes("roof-socket"));
 const terrain = ["terrain.ts", "terrain-paint.ts", "meadow-pass/materials.mjs"];
 const stone = [...terrain, "skykeep-opening.ts", "stonework.png", "prompts.json"];

@@ -11,11 +11,16 @@ import { grokPwaPlugin } from "./scripts/grok-pwa-plugin.mjs";
 // @ts-expect-error JS plugin alongside the TS vite config
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
+import { gameOutput } from "./scripts/game-build.mjs";
 
 const reviewStage = process.env.VITE_STARSTEP_REVIEW_STAGE ?? "";
 const reviewArt = process.env.VITE_STARSTEP_REVIEW_ART ?? "";
-const emberReview = reviewStage === "ember" && (reviewArt === "illustrated" || reviewArt === "graybox")
-  ? join(import.meta.dirname, "artifacts", "game-qa", `ember-${reviewArt}`) : null;
+const emberReview =
+  process.env.STARSTEP_M3_BUILD !== "1" &&
+  reviewStage === "ember" &&
+  (reviewArt === "illustrated" || reviewArt === "graybox")
+    ? join(import.meta.dirname, "artifacts", "game-qa", `ember-${reviewArt}`)
+    : null;
 
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
@@ -179,7 +184,7 @@ function qaIdentityPlugin(): Plugin {
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
-export default defineConfig(({ command, isPreview }) => ({
+export default defineConfig(({ command, isPreview, mode }) => ({
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -213,6 +218,11 @@ export default defineConfig(({ command, isPreview }) => ({
       ? [
           nitro({
             preset: "vercel",
+            // Only the M3 publisher can prepare the root prebuilt upload.
+            commands: { deploy: "" },
+            ...(command === "build"
+              ? { output: { dir: gameOutput(import.meta.dirname, process.env, mode) } }
+              : {}),
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.

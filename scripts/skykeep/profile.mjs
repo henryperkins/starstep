@@ -21,14 +21,13 @@ const count = Number(process.argv[2] ?? 8);
 assert(Number.isInteger(count) && count >= 1 && count <= 50);
 const buildRecord = process.env.STARSTEP_QA_BUILD_RECORD;
 const source = sourceIdentity();
-const outputDigest = buildInventory(process.cwd()).digest;
+const { digest: outputDigest, output: production } = buildInventory(process.cwd());
 if (buildRecord) {
   const pair = JSON.parse(readFileSync(buildRecord, "utf8"));
   assert.ok(pair.passed, "UI pair is incomplete");
   assert.deepEqual(pair.source, source, "Sources changed since the UI build");
   assert.equal(pair.outputDigest, outputDigest, "Preview changed since the UI build");
 }
-const production = join(process.cwd(), ".vercel/output");
 const app = (
   await import(pathToFileURL(join(production, "functions/__server.func/index.mjs")).href)
 ).default;

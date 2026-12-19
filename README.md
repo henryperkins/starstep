@@ -6,7 +6,11 @@ A small 3D platformer. Pip jumps, dives, and brings crests home.
 
 ## Local playtesting
 
-Use Node 22 and npm. On a fresh checkout, install the locked dependencies with `npm ci`. Start the game with `npm run dev`. Play the section you changed, adjust it and try it again. Use a disposable browser profile for experiments that might change player progress.
+Use Node 22 and npm 11. On a fresh checkout, install the locked dependencies with `npm ci`. Start the current game with **`npm run dev:m3`**. The workspace preview also opens illustrated Ember, with ledge grabs, climbing, four areas and 15 crests. Crown of Skykeep and the ending are still ahead.
+
+Use `npm run build:m3` and then `npm run preview` to try the built game. See [Building and publishing M3](scripts/README.md#building-and-publishing-m3) for the deployment rehearsal and release checks.
+
+Plain `npm run dev` and `npm run build` keep the signed 11-crest M2 game for its checks until the planned D17 switch. Use a disposable browser profile and a separate origin for M2. Serving it where players have [M3 saves](docs/verification/m2-rollback-procedure.md#m3-save-v2-addendum-december-16-2026) hides their progress.
 
 Local experiments can use uncommitted work and differ from the [signed baseline](docs/verification/m2-graybox-freeze.md#reopening-rule). Run focused checks where they help. A clean checkout, full campaigns, device reviews and milestone sign-off belong to candidate verification. You can keep iterating while those checks are outstanding.
 

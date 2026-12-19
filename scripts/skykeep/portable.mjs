@@ -6,6 +6,7 @@ import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
 import react from "@vitejs/plugin-react";
+import { previewOutput } from "../game-build.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const ring = process.argv.includes("--ring-framing");
@@ -24,7 +25,7 @@ if (horizon) {
   console.log({ openingBytes, islands, clouds, withClouds: openingBytes + clouds });
   assert(openingBytes + clouds <= 500000, "Clouds exceed the opening asset budget");
 }
-const output = join(root, ".vercel/output");
+const output = previewOutput(root);
 const app = (await import(pathToFileURL(join(output, "functions/__server.func/index.mjs")).href))
   .default;
 const page = await app.fetch(new Request("http://127.0.0.1/"));

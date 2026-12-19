@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { brotliCompressSync, constants as zlib, gzipSync } from "node:zlib";
 import { assertPortFree, candidateMatches, QA_ID_PATH, stopProcessTree } from "../qa-port.mjs";
+import { previewOutput } from "../game-build.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = resolve(here, "..", "..");
@@ -78,7 +79,7 @@ function walk(root) {
 
 /** Digest of the whole build output, plus raw/gzip/brotli sizes of the static files. */
 export function buildInventory(checkout) {
-  const output = join(checkout, ".vercel", "output");
+  const output = previewOutput(checkout);
   const staticRoot = join(output, "static");
   assert.ok(existsSync(staticRoot), "No production output at " + staticRoot + ". Build the candidate first.");
   const digest = createHash("sha256");
