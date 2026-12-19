@@ -163,6 +163,37 @@ test("a moving platform carries a hanging Pip, and a squeeze makes him let go", 
   }
 });
 
+test("a head-on squeeze returns Pip to the checkpoint only when escape exceeds his height", () => {
+  const mover: Solid = { ...block(), move: { axis: "z", amp: 2, period: 6 } };
+  const safe = { ...START, x: 2.5 }; // Beside the platform, outside its path.
+  const checkpoint = { ...safe, id: "safe", rank: 1, supportIndex: 0, yaw: 0, r: 3 };
+  // From the centre, a side exit needs half the width plus 0.321 for Pip and the gap.
+  for (const [width, top, sideExit] of [
+    [1, 8, 0.821],
+    [1.678, 8, 1.16], // Exactly one body height is allowed.
+    [1.68, 8, null],
+    [6, 8, null],
+    [40, 3.4, null], // The nearest exit is over the top.
+    [40, 12, null],
+  ] as const) {
+    const wall = plat(0, top, -1.6, width, 1, top, "stone");
+    const game = hanging([mover, wall], { checkpoints: [checkpoint] });
+    const { p, sim } = game;
+    try {
+      assert.equal(sim.checkpointRank, 1);
+      p.health = 5;
+      game.until([], () => p.action !== "ledge");
+      assert.equal(game.grip(), -1);
+      assert.equal(p.health, 5);
+      assert.ok(fits(p.pos, sim.colliders, BODY));
+      if (sideExit === null) assert.deepEqual(p.pos, safe, `wall width ${width}, top ${top}`);
+      else assert.ok(near(Math.abs(p.pos.x), sideExit), `slip past the ${width}-wide post`);
+    } finally {
+      game.input.dispose();
+    }
+  }
+});
+
 test("a moving obstacle entering the pull-up pose leaves Pip clear on release", () => {
   const pillar: Solid = { ...plat(1.8, 6, -3.2, 1, 1, 6, "stone"), move: { axis: "x", amp: 2, period: 3, phase: 2.4 } };
   const game = hanging([block(), pillar]);

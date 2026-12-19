@@ -112,3 +112,31 @@ test("climb faces accept exact minimum dimensions at decimal coordinates", () =>
   const short: Solid = { ...wall, max: [wall.max[0], wall.max[1] - 0.001, wall.max[2]] };
   assert.ok(climbError(withKeep([short, floor]), /exposed for less than/));
 });
+
+test("a marked face cannot share a long-jump launch support", () => {
+  const context = buildReviewContext("ember", "graybox");
+  const launch = /climb face on a long-jump launch/;
+  context.levels.ember!.solids[16].climb = ["+z"]; // The hearth launches an ordinary jump.
+  assert.equal(climbError(context, launch), false);
+  context.levels.clouds!.solids[9].climb = ["-z"]; // Ring mastery runway.
+  assert.ok(climbError(context, launch));
+  const practice = buildReviewContext("ring", "graybox");
+  const keep = practice.levels.keep!;
+  keep.solids[keep.longJump!.fromSupport].climb = ["+z"];
+  assert.ok(climbError(practice, launch));
+});
+
+test("side-by-side climb faces on one plane must be a single solid", () => {
+  const panel = (x: number, z: number): Solid => ({ ...plat(x, 6, z, 3, 3, 6, "wood"), climb: ["+z"] });
+  const left = panel(-22, 4), right = panel(-19, 4);
+  const seam = /climb faces meet at a seam/;
+  assert.ok(climbError(withKeep([left, right]), seam));
+  assert.equal(climbError(withKeep([left, panel(-19, 4.1)]), seam), false);
+  assert.equal(climbError(withKeep([left, panel(-18.9, 4)]), seam), false);
+  assert.equal(climbError(withKeep([left, { ...right, climb: undefined }]), seam), false);
+  assert.equal(climbError(withKeep([left, { ...right, climb: ["-z"] }]), seam), false);
+  const upper: Solid = { ...plat(-19, 12, 4, 3, 3, 6, "wood"), climb: ["+z"] };
+  assert.equal(climbError(withKeep([left, upper]), seam), false);
+  const west: Solid = { ...panel(-21, 7), climb: ["-x"] };
+  assert.ok(climbError(withKeep([west, { ...panel(-21, 4), climb: ["-x"] }]), seam));
+});

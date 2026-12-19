@@ -11,6 +11,7 @@
   "src/game/camera-control.ts": "15dd2029eb3da013bbe580e85ece7bc0b780654a674b571ed01d4261f8d8d872",
   "src/game/camera-cover.ts": "ae88d945066bb0cc14dc664afc2820883a95631da4fe576718e3ddcf0e289559",
   "src/game/camera-visibility.ts": "fb270713a8dd9a7139c1ee9598f23c34e6582ccd2be5932f936dabdc8a66e9a5",
+  "src/game/climb.ts": "ead2a98c2f38dbc342459ef180f7eb65c74ce832ece78df0172a8119838a99cb",
   "src/game/diagnostics.ts": "407674e11f88f665dad491f953cba97e6198d1af6ec630d12f6f84124af8b4b9",
   "src/game/game.ts": "e580c9ce9ad862c45c5ec498eec3d5729cbea902588da5fc3a7eb62d7118ade0",
   "src/game/input.ts": "5968de1a86359bcfc6930e9929f6733bc691309340184d7e73376edd9f86d434",
@@ -87,7 +88,7 @@
   "src/game/viewing.ts": "3151ce43e78ab7c4142225b99cfb72c46bb6fc8dfd859d196a794f3e84285d07",
   "src/game/catalog.ts": "91877cc24394f6896bd278f2fb18b851564c1eefc5dd3808efedfeb3a6f5a7b1",
   "src/game/course-rules.ts": "a3e762d94e935b87d7e7b01719323eac7653ff9e503cdc978cbb118d32806e00",
-  "src/game/course-validation.ts": "ccd0683ba033bf3551b717f1323aa70b37dc9057383cc8236c335077be41d9a1",
+  "src/game/course-validation.ts": "4ff6429689be3acf0c32d7bffb7231f2961a84ffa8d3d7231c72429956d69825",
   "src/game/graybox-freeze.ts": "ba3744d0a1c036cf8f384c7ca9e3bb24a5f160247d94c64d2c670ee29c21e6ad",
   "src/game/m2-test-fixture.ts": "0d93dcfb2943d81b059fb0ca6fa7f1e058bdab6c1a986f0644634b10ec763a75"
 }

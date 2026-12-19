@@ -1,6 +1,6 @@
 # STARSTEP · Wall climb and ledge grab
 
-**Status** · Approved by the owner on 2026-12-19, with the wall-kick change below; revised the same day after an independent review. Nothing is built yet. The implementation plan is [`docs/superpowers/plans/2026-12-19-pip-wall-climb-ledge-grab.md`](../plans/2026-12-19-pip-wall-climb-ledge-grab.md). Line numbers are as of `db63b5e`. Unless a longer path is given, files are under `src/game/`; the two touch files are under `src/components/game/`.
+**Status** · Approved by the owner on 2026-12-19 with the wall-kick change below and revised the same day after an independent review. PR #11 implements the [plan](../plans/2026-12-19-pip-wall-climb-ledge-grab.md). See the [verification record](../../verification/m3-climb-ledge-grab.md) for results and review changes. Line numbers are as of `db63b5e`. Unless a longer path is given, files are under `src/game/` and the two touch files are under `src/components/game/`.
 
 **First playable goal** · In an M3 review build, walk Pip to the practice corner of Skykeep. Jump a little short of the low block and watch him catch its edge and pull himself up. Then push into the trellis wall, climb to the top without letting go of the stick, and climb back down. Do it on keyboard, gamepad and touch.
 
@@ -45,7 +45,7 @@ Everything else below was the builder's proposal and was approved with the desig
 - Any M2 hash, route or freeze value changes.
 - A grab takes over from something that works today: a rising jump, the 1.15 midair step-up, a wall kick pressed slightly early, a kick in a wall-kick chain, or a kick at a practice wall.
 - Pip hangs with his boots just above the ground.
-- A mastery crest is earned with help from a grab or a climb.
+- A mastery attempt qualifies despite a grab or climb during the qualifying sequence.
 - Pip ends a pull-up inside or behind geometry.
 
 ## How it plays
@@ -73,7 +73,7 @@ The two exclusions in conditions 2 and 5 keep wall kicks as they are. Both come 
 
 When all nine hold, he snaps to the hang pose, faces the wall, stops moving and stays there until the player acts. A moving platform carries him. If the carry squeezes him into another solid, he lets go.
 
-**PR #11 exit clarification.** A squeeze returns Pip to a clear pose, preferably his position before the carry. If that position is blocked, he separates toward a clear face on the original side of the obstruction. A fully trapped pose uses the existing checkpoint recovery. A moving obstacle that continues to push him during the release window is resolved before normal movement resumes each tick. A release clears the wall-kick contact window, so a later Jump requires a fresh wall contact.
+**PR #11 exit clarification.** A squeeze returns Pip to his position before the carry if it is clear. Otherwise he moves to the nearest clear face on his original side of the obstruction, up to one body height (1.16 units) away. If no such exit is within reach, Pip returns to the last safe checkpoint or the course entrance without losing health. The same distance limit applies if a moving obstacle keeps pushing him during the release window. A release clears the wall-kick contact window, so a later Jump requires a fresh wall contact.
 
 | While hanging | Result |
 | --- | --- |
@@ -171,7 +171,7 @@ D15 plans a hub check that M3 Skykeep keeps M2's 15 solids, in order. With the t
 
 ### Course rules
 
-- Entering `ledge` or `climb` emits `override` and cancels a long-jump attempt, as the pound and the dive do (`sim.ts:1004`).
+- Grabbing a ledge or starting a climb emits `override` and cancels an incomplete mastery attempt, as a pound or dive does. Once Pip qualifies, a later grab, climb or pull-up preserves that qualification. The usual course rules still apply on damage or respawn.
 - A kick from a hang or a climb goes through the existing wall-kick branch of `tryJump()` (`sim.ts:1251`). The `kick` event, wall-practice credit and `wallReady` then behave as today.
 - A finished pull-up runs the normal landing bookkeeping with `mantle` as the preceding action. No rule accepts that action, so it cannot complete a mastery attempt.
 
@@ -179,6 +179,8 @@ D15 plans a hub check that M3 Skykeep keeps M2's 15 solids, in order. With the t
 
 - `Solid` gains an optional `climb`, a list of faces named by outward normal: `"+x"`, `"-x"`, `"+z"`, `"-z"`.
 - `course-validation.ts` rejects a climbable face unless the names are valid, the solid does not move, the solid is at least 0.7 thick behind the face, and the face is exposed for at least 2.4. Exposed height is the solid's top minus the highest surface directly in front of the face. It also rejects a climbable face on a practice wall or on a wall that an attempt rule kicks.
+- While lowering can take priority over a long jump, validation rejects climb markings on any solid used to launch a long jump in a practice or mastery rule. An ordinary jump launch is allowed.
+- Use one solid for a continuous climb wall. Sideways climbing stops at the edge of the gripped solid. Validation rejects side-by-side marked faces that point the same way, lie in the same plane and overlap in height.
 - `contentFingerprint()` binds `moves`, `CLIMB_TUNE` and each level's `wallPracticeSupports` when the context has `moves`, and binds `climb` on a solid when present. The practice walls are bound because they now change the physics. M2's two pinned fingerprints must not change (`src/game/tests/runtime/replay-recording.test.ts:266`).
 - The graybox freeze describes the signed M2 game and does not change.
 - New numbers live in one `CLIMB_TUNE` object, separate from `TUNE`, `MOVEMENT_RULES` and `CONTACT_TUNE`.
@@ -286,6 +288,7 @@ Try each on desktop and on a 390 by 844 touch layout.
 
 ## Known consequences
 
+- Do not use the top edge of a climbable face as a long-jump launch. Within 0.6 units of the edge, holding Crouch and pushing out starts lowering unless Jump is already buffered or pressed on that tick.
 - Kicking off a climbable wall and taking hold of it again is faster than climbing. Accepted for this version.
 - On an ordinary ledge, a late kick changes. Once Pip has caught the edge, Jump pulls him up, where today the same press kicks him away from it. An early press, or pushing away with Jump, still kicks. Wall-kick chains and practice walls are not affected.
 - A near miss after a wall kick is not caught. In Ember's north shaft about 30 of 370 failing kick timings would have been caught at the top. Pip can still kick again, as today.

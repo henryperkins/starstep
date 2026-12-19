@@ -91,7 +91,7 @@ export function fits(at: Vec, boxes: readonly Box[], body: Body): boolean {
   return !boxes.some((box) => overlaps(bounds, box));
 }
 
-/** Prefer undoing a squeezed carry. Otherwise find the nearest clear separating face. */
+/** Prefer undoing a squeezed carry. Otherwise separate by at most one body height. */
 export function resolveClearPose(at: Vec, boxes: readonly Box[], body: Body, previous?: Vec): Vec | null {
   if (fits(at, boxes, body)) return at;
   if (previous && fits(previous, boxes, body)) return previous;
@@ -117,8 +117,9 @@ export function resolveClearPose(at: Vec, boxes: readonly Box[], body: Body, pre
     if (exits.every((exit) => exit < at[axis])) coordinate = Math.min(...exits);
     else if (exits.every((exit) => exit > at[axis])) coordinate = Math.max(...exits);
     else continue; // Opposing blockers require an escape in another axis.
-    const candidate = { ...at, [axis]: coordinate };
     const delta = Math.abs(coordinate - at[axis]);
+    if (delta > 2 * body.halfY) continue;
+    const candidate = { ...at, [axis]: coordinate };
     if (delta >= distance || !fits(candidate, boxes, body)) continue;
     const path = sweptBody(at, candidate, body);
     // Depenetration must not pass through a different, previously clear obstacle.

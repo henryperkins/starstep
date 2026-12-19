@@ -1,10 +1,24 @@
 # M3 · Pip wall climb and ledge grab
 
-December 19, 2026 · Local verification on the uncommitted `pip-wall-climb-ledge-grab` working tree based on `db63b5eaae6ccaae02101fc7df8285708ddb82c0`. [Approved design](../superpowers/specs/2026-12-19-pip-wall-climb-ledge-grab-design.md) · [Implementation plan](../superpowers/plans/2026-12-19-pip-wall-climb-ledge-grab.md) · [Signed M2 freeze](m2-graybox-freeze.md)
+December 19, 2026 · PR #11 on `pip-wall-climb-ledge-grab`, based on `db63b5eaae6ccaae02101fc7df8285708ddb82c0`. [Approved design](../superpowers/specs/2026-12-19-pip-wall-climb-ledge-grab-design.md) · [Implementation plan](../superpowers/plans/2026-12-19-pip-wall-climb-ledge-grab.md) · [Signed M2 freeze](m2-graybox-freeze.md)
 
 The M3 review context enables the two abilities. Skykeep's west lawn contains the catch block (solid 15, x −21.4 to −19.0, z 18.4 to 20.8, top 3.2) and the trellis (solid 16, x −22.5 to −19.5, z 2.6 to 5.0, top 6.4, climbable on its +z face). The 767-tick [practice route](../../src/game/m3-routes.ts) goes from the title through the catch, pull-up, climb, lowering and return to the lawn. It awards no crest and finishes at eight health.
 
+## Final PR checks
+
+After `a782e16`, the QA teardown and head-on squeeze regressions brought the suite to 1,234 passing tests. Three more tests cover the distance limit after release, long-jump launch supports and seams between climbable faces. **All 1,237 tests passed** on Node 22 (603 script, 59 library and 575 game).
+
+- **QA teardown** now checks that the direct child exited before treating a missing process group as success. The [regression test](../../scripts/qa-port.test.mjs) uses a real listening socket and a non-detached child that ignores SIGTERM. The test has a 15-second timeout and cleans up on failure. With real timers, both detached and non-detached children stopped after the five-second grace period. In an isolated specimen run with a stubborn test server, SIGINT and SIGTERM each released the server group and its port during startup and during browser capture.
+- **Squeeze recovery** restores a clear pre-carry pose first. Otherwise Pip can move up to one body height (1.16 units) to the nearest clear face on his original side. If no exit qualifies, he returns to the checkpoint or course entrance with unchanged health. A [head-on carry](../../src/game/tests/simulation/ledge-grab.test.ts) moved Pip 0.821 units around a one-unit post and recovered him at the checkpoint against the 6- and 40-unit walls. The [post-release test](../../src/game/tests/simulation/climb-geometry.test.ts) accepts 1.16 and rejects 1.161 without a previous pose. No current course creates the head-on squeeze, so these checks use simulation fixtures.
+- **Course validation** rejects climb markings on designated long-jump launch supports and side-by-side climb panels that form one flush wall. In a simulation with two three-unit panels, Pip stopped 0.32 units before the seam. With a single six-unit wall, the same input took him 2.1 units past the centre. Lowering and mastery behavior remain unchanged. On Ring Isles a grab and pull-up after qualifying preserved the crest attempt, while falling and respawning cleared it.
+
+Typecheck and lint passed with the existing `validateRecording` warning. The ordinary catalog and both treatments of Ring and Ember had no findings. The signed freeze, 14 legal replays, 12 M3 baseline traces and three saved browser replays passed. The asset check and Stage 7 inventory gate passed with `climb.ts` added to the playable inventory and drift test. Signed pins remain unchanged.
+
+The ordinary, Ring graybox and Ring illustrated production builds passed desktop and portrait smoke checks with clean consoles and no overflow. The graybox comparison used the original graybox dev baseline. The illustrated comparison used a fresh dev run. In the illustrated build, keyboard input caught the stone block, the hang held through a resize to 390 × 844, and releasing returned Pip to the lawn at eight health. The [committed touch journeys](#reviewable-browser-evidence) remain the touch evidence. This pass did not repeat multitouch input or test physical devices.
+
 ## Code and compatibility checks
+
+The tables below record the initial implementation and earlier review passes.
 
 | Command | Result |
 | --- | --- |
@@ -23,7 +37,7 @@ The M3 review context enables the two abilities. Skykeep's west lawn contains th
 
 The first full script-suite run detected drift in the current reviewed-playable inventory. A detached checkout of `db63b5e` passed 602/602 script tests. The renderer selects the complete playable candidate by its hash, so changing the renderer and related inputs requires updating `scripts/stage7-assets/playable-art.json` as described in `scripts/audio/README.md`. The changed current file hashes and the new lattice module were reconciled. Historical signed pins and the graybox freeze retain their original values. The full script suite then passed.
 
-The only two pre-existing test expectations edited are the lesson count (10 to 13) and the M3 Skykeep solids assertion (17 solids, with M2's original 15 in order). The M2 game expectations and signed artifacts all pass.
+The only two pre-existing game test expectations edited are the lesson count (10 to 13) and the M3 Skykeep solids assertion (17 solids, with M2's original 15 in order). The M2 game expectations and signed artifacts all pass.
 
 | Content fingerprint | Before | Verified |
 | --- | --- | --- |
@@ -95,6 +109,7 @@ The physical-device and physical-controller passes, listening to the sound mix o
 
 The following consequences were accepted in the [approved design](../superpowers/specs/2026-12-19-pip-wall-climb-ledge-grab-design.md#known-consequences). The reach figures below are the design's measurements and estimates. The full enlarged jump envelope was not remeasured for this task.
 
+- Within 0.6 units of a marked top edge, Crouch and outward movement start lowering unless Jump is already buffered or pressed on the same tick. Keep long-jump launches off these supports until the lowering gesture is revisited.
 - Kicking off a climbable wall and taking hold of it again is faster than climbing. Accepted for this version.
 - On an ordinary ledge, a late kick changes. Once Pip has caught the edge, Jump pulls him up, where today the same press kicks him away from it. An early press, or pushing away with Jump, still kicks. Wall-kick chains and practice walls are not affected.
 - A near miss after a wall kick is not caught. In Ember's north shaft about 30 of 370 failing kick timings would have been caught at the top. Pip can still kick again, as today.

@@ -15,6 +15,18 @@ const point = (p: Point) => [p.x, p.y, p.z];
 function depth(a: Pick<Solid, "min" | "max">, b: Pick<Solid, "min" | "max">) {
   return Math.min(...a.min.map((n, i) => Math.min(a.max[i], b.max[i]) - Math.max(n, b.min[i])));
 }
+
+// Sideways climbing stays on the gripped solid, even across a flush joint.
+function sharesClimbSeam(a: Solid, b: Solid, face: Face) {
+  if (!b.climb?.includes(face)) return false;
+  const axis = face.endsWith("x") ? 0 : 2;
+  const along = 2 - axis;
+  const side = face.startsWith("+") ? "max" : "min";
+  return close(a[side][axis], b[side][axis]) &&
+    Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-8 &&
+    (close(a.max[along], b.min[along]) || close(b.max[along], a.min[along]));
+}
+
 function clearance(p: Point, solids: Solid[]) {
   const player = {
     min: [p.x - TUNE.halfX, p.y - TUNE.halfY, p.z - TUNE.halfX] as Solid["min"],
@@ -49,13 +61,17 @@ export function validateCatalog(context: CampaignContext = m2Context) {
       if (!triple(solid.min) || !triple(solid.max) || solid.min.some((v, axis) => v >= solid.max[axis])) add(where, "invalid AABB");
       if (!mats.has(solid.mat)) add(where, "unknown material");
       if (solid.move && (!["x", "y", "z"].includes(solid.move.axis) || !finite(solid.move.amp) || !finite(solid.move.period) || solid.move.period <= 0 || (solid.move.phase !== undefined && !finite(solid.move.phase)))) add(where, "invalid moving-platform definition");
-      if (solid.climb) {
+      if (solid.climb?.length) {
         const body = { halfX: TUNE.halfX, halfY: TUNE.halfY, gap: CONTACT_TUNE.separation, lift: CONTACT_TUNE.ledgeSeparation };
         const named = new Set<Face>();
         if (solid.move) add(where, "climbable solid cannot move");
         if (level.wallPracticeSupports?.includes(index)) add(where, "climb face on a wall-kick practice wall");
         if (context.attempts[id]?.some((rule) => rule.steps.some((step) => step.kind === "kick" && step.support === index))) {
           add(where, "climb face on a wall kicked by an attempt rule");
+        }
+        if (level.longJump?.fromSupport === index || context.attempts[id]?.some((rule) =>
+          rule.steps.some((step) => step.kind === "launch" && step.action === "long" && step.support === index))) {
+          add(where, "climb face on a long-jump launch support");
         }
         for (const face of solid.climb) {
           if (!FACES.includes(face)) {
@@ -67,6 +83,8 @@ export function validateCatalog(context: CampaignContext = m2Context) {
             continue;
           }
           named.add(face);
+          const adjacent = level.solids.findIndex((other, i) => i < index && sharesClimbSeam(solid, other, face));
+          if (adjacent >= 0) add(where, `${face} climb faces meet at a seam with solid ${adjacent}. Use one solid for the wall.`);
           const axis = face.endsWith("x") ? 0 : 2;
           const thickness = solid.max[axis] - solid.min[axis];
           if (thickness < CLIMB_TUNE.minClimbDepth && !close(thickness, CLIMB_TUNE.minClimbDepth)) {
