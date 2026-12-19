@@ -95,6 +95,8 @@ Pip attaches to a marked face:
 
 If the top of the face is 1.15 or less above his feet when he touches it, today's step-up wins and he pops onto the top.
 
+**PR #11 review clarification.** A buffered Jump also takes priority on a climbable face. It uses the existing wall-kick window and availability rules. Once the press is consumed or expires, contact can take hold as usual.
+
 On the wall the stick works as it does on the ground, laid onto the wall. Pushing into the wall climbs up, pulling away climbs down, sideways moves sideways. This uses the same camera-relative direction the run uses, so a gesture that starts as a run continues as a climb, a pull-up and a run again, and the lowering gesture continues as a climb down.
 
 | On the wall | Result |

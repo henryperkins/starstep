@@ -1235,7 +1235,8 @@ export class Sim {
   /** A wall contact may turn into a grip only after the ordinary step-up declines it. */
   private tryAttach(hit: number): boolean {
     const p = this.player;
-    if (!this.moves || this.grip >= 0 || this.regrip > 0 || p.stun > 0) return false;
+    // An unconsumed Jump keeps its normal wall-kick window on contact.
+    if (!this.moves || this.grip >= 0 || this.regrip > 0 || p.stun > 0 || this.buffer > 0) return false;
     const solid = this.solids[hit], box = this.colliders[hit];
     const nx = p.wallX, nz = p.wallZ;
     if (this.moves.climb && !solid.move && climbs(solid, nx, nz) &&
@@ -1247,6 +1248,15 @@ export class Sim {
       const along = clamp(nx !== 0 ? p.pos.z : p.pos.x, span.min, span.max);
       const pose = hangPose(box, nx, nz, along, BODY);
       pose.y = clamp(p.pos.y - BODY.halfY, feet.min, feet.max) + BODY.halfY;
+      // Ground snap can round the feet slightly below the supporting surface.
+      // Separate that shallow contact so the grip also clears the next tick's overlaps.
+      const floor = p.grounded ? this.colliders[p.support] : undefined;
+      if (floor) {
+        const penetration = floor.maxY - (pose.y - BODY.halfY);
+        if (penetration > 0 && penetration <= CONTACT_TUNE.separation) {
+          pose.y = Math.min(feet.max + BODY.halfY, floor.maxY + BODY.halfY + CONTACT_TUNE.separation);
+        }
+      }
       if (fits(pose, this.colliders, BODY)) {
         this.attach(hit, pose, "climb");
         this.moveLessons.climb++;
@@ -1254,7 +1264,7 @@ export class Sim {
         return true;
       }
     }
-    if (!this.moves.ledgeGrab || p.grounded || !CATCHES.has(p.action) || p.vel.y > 0 || this.buffer > 0 ||
+    if (!this.moves.ledgeGrab || p.grounded || !CATCHES.has(p.action) || p.vel.y > 0 ||
       this.level.wallPracticeSupports?.includes(hit)) return false;
     const pose = grabPose(box, this.colliders, nx, nz, p.pos, CONTACT_TUNE.ledgeAirMaxRise, BODY);
     if (!pose) return false;

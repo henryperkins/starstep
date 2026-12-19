@@ -101,3 +101,30 @@ The following consequences were accepted in the [approved design](../superpowers
 - A running jump from the ground now catches Skykeep's top crate, skipping the two lower ones.
 - The content fingerprint and replay state shape of every M3 review context change. Records that quote the old M3 fingerprints describe the earlier content.
 - With the grab, measured reach grows: a level long jump from 5.52 to about 5.92, a level held jump from 4.71 to about 4.93, and the highest ledge from a running jump from 2.92 to about 3.42. The other jumps gain the same 0.5 of height: a double jump reaches about 4.32 above its takeoff, a backflip 5.02 and a triple jump 5.46. Any M3 gap meant to need a long jump should be checked against the larger numbers.
+
+## PR #11 review follow-up
+
+December 19, 2026 · Verified the two review corrections on the working tree based on `987dc9f25a263c67215b55ab1a4ebe952b263a78`.
+
+- Grounded climb attachment now separates a shallow overlap with Pip's existing support using `CONTACT_TUNE.separation`. The attached pose itself clears the floor on the following tick. The grip remains within the face bounds, and the ordinary fit test still checks every collider. The added regression covers the Meadow heights 1.05 and 3.9 and the Ember height 7.8, including resting, climbing and descending to the raised slab.
+- An unconsumed Jump now defers both attachments to the existing wall-kick path. The regression compares action, position, velocity and grip on every tick through the kick for presses zero to five ticks before contact. A separate test confirms that an expired press still allows a climb. The original takeoff and post-contact Jump cases continue to pass.
+
+The three supplied review probes were run before and after the fixes. The 51 sampled floor-height cases and all 37 distinct static top heights in the current Ring and Ember review catalogs now attach successfully. Before the fix, 21 of the sampled cases and three catalog heights failed. The buffered-kick probe now matches the unmarked wall for each of its early press timings. The late presses retain the climb followed by a wall kick.
+
+| Follow-up command | Result |
+| --- | --- |
+| `npm run test` | Passed. 602 script, 59 library and 561 game tests. All 558 tests from the original PR pass, along with three new regression tests. |
+| `npm run typecheck` and `npm run lint` | Passed. One existing unused-import lint warning. |
+| `npm run course:check`, with ordinary settings and both graybox review stages | Passed. No findings. |
+| `npm run freeze:graybox` | Passed. Four courses and 14 legal replays, unchanged freeze and route sources. |
+| `npm run asset:check` and `node scripts/stage7-assets/inventory.mjs --gate` | Passed. The current playable-art hash for `sim.ts` was refreshed. |
+
+All four content fingerprints above match their values in the initial PR. The twelve M3 baseline route traces and signed M2 replay and capture gates pass. The full script suite passed on this run, including the intermittent process-tree test reported in review.
+
+All three production builds passed again. The [illustrated dev smoke](../../screenshots/pip-climb-review/illustrated-dev.json) and [illustrated built smoke](../../screenshots/pip-climb-review/illustrated-built.json) passed at 1280 × 800 and 390 × 844. The [graybox built smoke](../../screenshots/pip-climb-review/graybox-built.json) matched the initial PR's graybox dev baseline, and the [ordinary built smoke](../../screenshots/pip-climb-review/m2-built.json) passed independently. All have clean consoles and no horizontal overflow.
+
+The illustrated production game was played from the title through the catch block and trellis with keyboard inputs, portrait emulation and a touch Jump to pull up. After standing on the block, Pip ran toward the trellis, jumped, released Jump and pressed it again in the air at z 5.726, about 0.405 ahead of the wall's standing contact position. The read-only trace observed `jump` followed directly by `wall` on solid 16, with outward velocity, within six simulation ticks of the press. Pip landed, returned to the trellis, climbed, pulled up, lowered and descended to the lawn at eight health with zero crests. The browser error list was empty, and the portrait glyphs and lessons were visible.
+
+[Desktop hang](../../screenshots/pip-climb-review/illustrated-built-hang.png) · [Portrait hang](../../screenshots/pip-climb-review/illustrated-built-hang-touch.png) · [Climb](../../screenshots/pip-climb-review/illustrated-built-climb-touch.png) · [Top](../../screenshots/pip-climb-review/illustrated-built-trellis-top-touch.png) · [Lawn](../../screenshots/pip-climb-review/illustrated-built-ground-touch.png) · [Journey record, including the early press and kick snapshots](../../screenshots/pip-climb-review/illustrated-built-journey.json).
+
+The raised-floor correction was exercised with fixed-step fixtures because the current practice trellis stands at height zero. The follow-up repeats the illustrated interactive journey and the three built-output smoke checks. The original graybox and ordinary interactive journeys remain recorded above. Physical hardware and listening checks remain open.

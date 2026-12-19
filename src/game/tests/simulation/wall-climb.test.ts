@@ -35,6 +35,32 @@ test("running into a marked face climbs it at 3.0 a second, tops out and stands 
   game.input.dispose();
 });
 
+test("a climb from a raised floor clears the floor and can return to it", () => {
+  for (const top of [1.05, 3.9, 7.8]) {
+    const floor = plat(0, top, 0, 12, 20, top + 1, "stone");
+    const raisedWall: Solid = { ...plat(0, top + 6, -6, 3, 1.2, 6, "wood"), climb: ["+z"] };
+    const game = climbFixture([floor, raisedWall], { ...BEFORE, y: top + TUNE.halfY });
+    try {
+      game.tick([], 5);
+      assert.equal(game.p.support, 1, `standing at ${top}`);
+      game.until(["KeyW"], () => game.p.action === "climb", 60);
+      assert.equal(game.p.action, "climb", `attach at ${top}`);
+      assert.equal(game.grip(), 2);
+      const startY = game.p.pos.y;
+      assert.ok(startY - TUNE.halfY >= top, `clearance at ${top}`);
+      game.tick([], 5);
+      assert.equal(game.p.action, "climb", `rest at ${top}`);
+      game.tick(["KeyW"], 30);
+      assert.ok(near(game.p.pos.y - startY, CLIMB_TUNE.climbUp / 2), `climb at ${top}`);
+      game.until(["KeyS"], () => game.p.grounded, 60);
+      assert.equal(game.p.support, 1, `descent to ${top}`);
+      assert.equal(game.grip(), -1);
+    } finally {
+      game.input.dispose();
+    }
+  }
+});
+
 test("touching the face in the air takes hold; near the top the step-up wins", () => {
   const jump = climbFixture([wall()], BEFORE);
   jump.tick([], 3);
@@ -50,6 +76,47 @@ test("touching the face in the air takes hold; near the top the step-up wins", (
     assert.equal(game.p.action === "climb", climbs, String(below));
     if (climbs) assert.ok(near(game.p.pos.y, TOP_Y), "set down to the top of the face");
     else assert.equal(game.p.support, 1);
+    game.input.dispose();
+  }
+});
+
+test("a Jump buffered before a marked face contact follows the ordinary wall-kick trace", () => {
+  function kickTrace(solid: Solid, press: number) {
+    const game = climbFixture([solid], BEFORE);
+    try {
+      game.tick([], 3);
+      game.airborne({ x: 0, y: 3, z: -4.6 }, { x: 0, y: 2, z: -4 }, "jump");
+      const trace = [];
+      // The first wall contact is on tick 5. Compare through the kick itself.
+      for (let tick = 0; tick < 12; tick++) {
+        game.tick(tick === press ? ["KeyW", "Space"] : ["KeyW"]);
+        const { action, pos, vel } = game.p;
+        trace.push({ action, pos: { ...pos }, vel: { ...vel }, grip: game.grip() });
+        if (action === "wall") break;
+      }
+      return trace;
+    } finally {
+      game.input.dispose();
+    }
+  }
+
+  for (const press of [0, 1, 2, 3, 4, 5]) {
+    const plain = kickTrace(wall({ climb: undefined }), press);
+    assert.equal(plain.at(-1)?.action, "wall", `plain wall, press ${press}`);
+    assert.deepEqual(kickTrace(wall(), press), plain, `marked wall, press ${press}`);
+  }
+});
+
+test("a Jump whose buffer expires before contact still allows the climb", () => {
+  const game = climbFixture([wall()], BEFORE);
+  try {
+    game.tick([], 3);
+    game.airborne({ x: 0, y: 3, z: -3.8 }, { x: 0, y: 2, z: -4 }, "jump");
+    game.tick(["KeyW", "Space"]);
+    game.until(["KeyW"], () => game.p.action === "climb", 30);
+    assert.equal(game.p.action, "climb");
+    assert.equal(game.grip(), 1);
+  } finally {
     game.input.dispose();
   }
 });

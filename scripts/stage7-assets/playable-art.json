@@ -20,7 +20,7 @@
   "src/game/levels.ts": "77f0067ac2765c97581c3f2d0c92bb93e2bf8c085e3b020d320c6183e2ce4a54",
   "src/game/objectives.ts": "4b2888090f08cd40b22099e022620fc072276c218294e962f621a4d14f964cdc",
   "src/game/replay-recording.ts": "904c0612aea9e42ee52927d98eb944e4b2410c7d18f8626d37e94996deeee18e",
-  "src/game/sim.ts": "56d9536493f55a9f656958fde944f61d1c1ea717136e23e45f63cad1f991b2d1",
+  "src/game/sim.ts": "889441764d4e96f199b7791226314beeb8862dfae9455a86f1de62a924049efe",
   "src/game/store.ts": "b1b7c727b1bf714ac8a8e0e7cd5455903b9e189593bef547cf9f01c9603c187b",
   "src/game/view-clip.ts": "46d0b02d6efb96ef7fbe9a0246fd18e48fa0f5240045357bc66e97047e34da07",
   "src/components/game/game-menu.tsx": "d62644941ffe17bfbd5fa7ec38972e2407c6920e16d10928a2f5298bc03ad06d",
