@@ -121,6 +121,60 @@ test("a Jump whose buffer expires before contact still allows the climb", () => 
   }
 });
 
+test("an ordinary wall kick blocks a nearby marked face until the regrip window ends", () => {
+  const plain = wall({ climb: undefined });
+  const opposite: Solid = { ...plat(0, 6, -3.8, 3, 1.2, 6, "wood"), climb: ["-z"] };
+  const game = climbFixture([plain, opposite], { x: 0, y: 0.58, z: -4.9 });
+  try {
+    game.tick([], 3);
+    game.airborne({ x: 0, y: 3, z: -4.9 }, { x: 0, y: 0, z: -4 }, "jump");
+    game.until(["KeyW"], () => game.p.wallT > 0, 10);
+    assert.equal(game.sim.snapshot().wall, 1);
+    game.tick(["Space"]);
+    assert.equal(game.p.action, "wall");
+    assert.equal(game.grip(), -1);
+    const start = game.sim.time;
+    const cooldown = game.sim.replayState().regrip;
+    let reached = false;
+    for (let n = 1; n <= Math.floor(CLIMB_TUNE.regripSeconds * 60); n++) {
+      game.tick(["KeyS"]);
+      reached ||= game.sim.snapshot().wall === 2;
+      assert.equal(game.grip(), -1, `still cooling down on tick ${n}`);
+    }
+    assert.ok(reached, "the marked wall was contacted during the cooldown");
+    assert.equal(cooldown, CLIMB_TUNE.regripSeconds);
+    game.until(["KeyS"], () => game.p.action === "climb", 20);
+    assert.equal(game.p.action, "climb");
+    assert.equal(game.grip(), 2);
+    assert.ok(game.sim.time - start >= CLIMB_TUNE.regripSeconds);
+  } finally {
+    game.input.dispose();
+  }
+});
+
+test("standing after a climb clears the wall kick window, both above and below the face", () => {
+  for (const [direction, support] of [["KeyW", 1], ["KeyS", 0]] as const) {
+    const game = onWall();
+    try {
+      game.until([direction], () => game.p.grounded, 200);
+      assert.equal(game.p.support, support);
+      assert.equal(game.grip(), -1);
+      const wallT = game.p.wallT;
+      const wall = game.sim.snapshot().wall;
+      game.tick([]);
+      game.tick(["Space"]);
+      assert.equal(game.p.action, "jump");
+      game.tick([]);
+      game.tick(["Space"]);
+      assert.equal(game.p.action, "jump", `no phantom kick on support ${support}`);
+      assert.equal(wallT, 0);
+      assert.equal(wall, -1);
+    } finally {
+      game.input.dispose();
+    }
+  }
+});
+
 test("the sides stop Pip, a released stick rests, and the floor stands him up", () => {
   const game = onWall();
   const { p } = game;

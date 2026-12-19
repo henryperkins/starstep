@@ -68,10 +68,12 @@ export function validateCatalog(context: CampaignContext = m2Context) {
           }
           named.add(face);
           const axis = face.endsWith("x") ? 0 : 2;
-          if (solid.max[axis] - solid.min[axis] < CLIMB_TUNE.minClimbDepth) {
+          const thickness = solid.max[axis] - solid.min[axis];
+          if (thickness < CLIMB_TUNE.minClimbDepth && !close(thickness, CLIMB_TUNE.minClimbDepth)) {
             add(where, "climb face " + face + " is thinner than " + CLIMB_TUNE.minClimbDepth);
           }
-          if (exposedHeight(index, level.solids, face, body) < CLIMB_TUNE.minClimbHeight) {
+          const exposed = exposedHeight(index, level.solids, face, body);
+          if (exposed < CLIMB_TUNE.minClimbHeight && !close(exposed, CLIMB_TUNE.minClimbHeight)) {
             add(where, "climb face " + face + " is exposed for less than " + CLIMB_TUNE.minClimbHeight);
           }
         }

@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { fits } from "@/game/climb";
 import { buildReviewContext } from "@/game/content/review-context";
 import { plat, type Level, type Solid } from "@/game/levels";
 import { courseFixture, memoryCampaign } from "@/game/m2-test-fixture";
-import { Sim, TUNE, type Action } from "@/game/sim";
+import { CONTACT_TUNE, Sim, TUNE, type Action } from "@/game/sim";
 import { block, BLOCK_START as START, climbFixture, hanging, near } from "@/game/tests/climb-fixture";
 
 const HANG = { x: 0, y: 3.2 - 1.4 + 0.58, z: -4 + 0.32 + 0.001 };
+const BODY = { halfX: TUNE.halfX, halfY: TUNE.halfY, gap: CONTACT_TUNE.separation, lift: CONTACT_TUNE.ledgeSeparation };
 /** Drop Pip against the block in a given action and report whether he ever hangs. */
 function falling(action: Action, top: number, feet: number, solids: Solid[] = [block(top)], patch: Partial<Level> = {}) {
   const game = climbFixture(solids, START, patch);
@@ -108,32 +110,127 @@ test("Jump or Crouch still held from the jump does nothing at the catch", () => 
 test("getting hurt lets go", () => {
   // Lava reaches feet below 0.42. This edge hangs Pip's feet at 0.4.
   const solids = [plat(0, -2, 0, 40, 40, 2, "cloud"), plat(0, 1.8, -6, 4, 4, 3.8, "stone")];
-  const game = climbFixture([], { x: 0, y: 0.6 + 0.58, z: -3.6 }, { lava: true, solids });
+  const game = climbFixture([], { x: 0, y: 0.6 + 0.58, z: -3.6 }, { lava: false, solids });
   game.airborne({ x: 0, y: 0.6 + 0.58, z: -3.6 }, { x: 0, y: -1, z: -3 }, "jump");
-  game.until(["KeyW"], () => game.p.action === "hurt", 10);
+  game.until(["KeyW"], () => game.p.action === "ledge", 10);
+  assert.equal(game.p.action, "ledge");
+  assert.equal(game.grip(), 1);
+  game.sim.level.lava = true;
+  game.tick([]);
   assert.equal(game.p.action, "hurt");
   assert.equal(game.p.health, 6);
   assert.equal(game.grip(), -1);
+  assert.equal(game.p.wallT, 0);
   game.tick([]);
   assert.equal(game.grip(), -1);
   game.input.dispose();
 });
 
 test("a moving platform carries a hanging Pip, and a squeeze makes him let go", () => {
-  const mover: Solid = { ...block(), move: { axis: "x", amp: 2, period: 6 } };
-  const pillars = [plat(1.8, 6, -3.2, 1, 1, 6, "stone"), plat(-1.8, 6, -3.2, 1, 1, 6, "stone")];
-  const game = hanging([mover, ...pillars]);
-  const { p, sim } = game;
-  const offset = p.pos.x - sim.solids[1].ox;
-  let carried = 0;
-  for (let n = 0; n < 400 && p.action === "ledge"; n++) {
-    game.tick([]);
-    if (p.action === "ledge") { carried++; assert.ok(near(p.pos.x - sim.solids[1].ox, offset)); }
+  for (const period of [6, 3]) {
+    const mover: Solid = { ...block(), move: { axis: "x", amp: 2, period } };
+    const pillars = [plat(1.8, 6, -3.2, 1, 1, 6, "stone"), plat(-1.8, 6, -3.2, 1, 1, 6, "stone")];
+    const game = hanging([mover, ...pillars]);
+    const { p, sim } = game;
+    try {
+      const offset = p.pos.x - sim.solids[1].ox;
+      let carried = 0;
+      for (let n = 0; n < 400 && p.action === "ledge"; n++) {
+        game.tick([]);
+        if (p.action === "ledge") { carried++; assert.ok(near(p.pos.x - sim.solids[1].ox, offset)); }
+      }
+      assert.ok(carried > 5);
+      assert.equal(p.action, "idle");
+      assert.equal(game.grip(), -1);
+      assert.ok(fits(p.pos, sim.colliders, BODY), `clear on release with period ${period}`);
+      assert.equal(p.wallT, 0);
+      for (let n = 0; n < 90 && !p.grounded; n++) {
+        game.tick([]);
+        assert.ok(fits(p.pos, sim.colliders, BODY), `clear during fall with period ${period}`);
+      }
+      assert.equal(p.support, 0);
+      const away = p.pos.x < 0 ? "KeyD" : "KeyA";
+      for (let n = 0; n < 8; n++) {
+        const x = p.pos.x;
+        game.tick([away]);
+        assert.ok(Math.abs(p.pos.x - x) <= TUNE.run / 60 + CONTACT_TUNE.separation, "no jump through the pillar");
+        assert.ok(fits(p.pos, sim.colliders, BODY));
+        assert.ok(Math.abs(p.pos.x) < 1.3, "Pip remains between the pillars");
+      }
+    } finally {
+      game.input.dispose();
+    }
   }
-  assert.ok(carried > 5);
-  assert.equal(p.action, "idle");
-  assert.equal(game.grip(), -1);
-  game.input.dispose();
+});
+
+test("a moving obstacle entering the pull-up pose leaves Pip clear on release", () => {
+  const pillar: Solid = { ...plat(1.8, 6, -3.2, 1, 1, 6, "stone"), move: { axis: "x", amp: 2, period: 3, phase: 2.4 } };
+  const game = hanging([block(), pillar]);
+  try {
+    game.tick([]);
+    game.tick(["Space"]);
+    assert.equal(game.p.action, "mantle");
+    game.until([], () => game.p.action !== "mantle", 20);
+    assert.equal(game.p.action, "idle");
+    assert.equal(game.p.grounded, false);
+    assert.equal(game.grip(), -1);
+    assert.ok(fits(game.p.pos, game.sim.colliders, BODY));
+    assert.ok(game.p.pos.x < 0 && game.p.pos.x > -0.32, "separate on the near side of the moving pillar");
+    const maxStep = (TUNE.run + 2 * Math.PI * pillar.move!.amp / pillar.move!.period) / 60 + CONTACT_TUNE.separation;
+    for (let n = 0; n < 30; n++) {
+      const x = game.p.pos.x;
+      game.tick(["KeyA"]);
+      assert.ok(game.p.pos.x <= x && x - game.p.pos.x <= maxStep, "continued movement stays on the near side");
+      assert.ok(fits(game.p.pos, game.sim.colliders, BODY));
+    }
+    assert.equal(game.p.support, 0);
+  } finally {
+    game.input.dispose();
+  }
+});
+
+test("continued squeeze clearance also works when Pip lands on a raised floor", () => {
+  const top = 1.05;
+  const floor = plat(0, top, 0, 40, 40, top + 1, "stone");
+  const ledge = plat(0, top + 3.2, -6, 4, 4, 3.2, "stone");
+  const pillar = plat(1.8, top + 6, -3.2, 1, 1, 6, "stone", { axis: "x", amp: 2, period: 3, phase: 2.4 });
+  const game = climbFixture([floor, ledge, pillar], { ...START, y: top + TUNE.halfY });
+  try {
+    game.tick([], 3);
+    game.until(["KeyW", "Space"], () => game.p.action === "ledge", 60);
+    assert.equal(game.p.action, "ledge");
+    game.tick([]);
+    game.tick(["Space"]);
+    assert.equal(game.p.action, "mantle");
+    game.until([], () => game.p.action !== "mantle", 20);
+    assert.equal(game.grip(), -1);
+    for (let n = 0; n < 35; n++) {
+      const x = game.p.pos.x;
+      game.tick([]);
+      assert.ok(Math.abs(game.p.pos.x - x) <= 2 * Math.PI * 2 / 3 / 60 + CONTACT_TUNE.separation, "no snap across the raised floor");
+      assert.ok(fits(game.p.pos, game.sim.colliders.filter((_, index) => index !== game.p.support), BODY));
+    }
+    assert.equal(game.p.support, 1);
+    assert.equal(game.p.grounded, true);
+  } finally {
+    game.input.dispose();
+  }
+});
+
+test("Jump immediately after letting go needs a new wall contact", () => {
+  const game = hanging();
+  try {
+    game.tick([]);
+    game.tick(["KeyF"]);
+    const wallT = game.p.wallT;
+    game.tick(["Space"]);
+    assert.equal(game.p.action, "idle");
+    assert.ok(game.p.vel.y < 0);
+    assert.equal(wallT, 0);
+    assert.equal(game.sim.snapshot().wall, -1);
+  } finally {
+    game.input.dispose();
+  }
 });
 
 test("a pause keeps the hang and a course reload drops it", () => {

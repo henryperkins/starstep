@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canMantle, climbFeet, climbs, faceOf, faceSpan, fits, grabPose, hangPose, mantlePose, normalOf, standPose, type Box } from "@/game/climb";
+import { canMantle, climbFeet, climbs, faceOf, faceSpan, fits, grabPose, hangPose, mantlePose, normalOf, resolveClearPose, standPose, type Box } from "@/game/climb";
 
 const body = { halfX: 0.32, halfY: 0.58, gap: 0.001, lift: 0.002 };
 const box = (minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number): Box => ({ minX, minY, minZ, maxX, maxY, maxZ });
@@ -61,4 +61,15 @@ test("no catch where the pull-up is blocked or the ledge is too thin to stand on
   assert.equal(canMantle([floor, block()], hang, stand, body), true);
   assert.equal(fits(hang, [floor, block()], body), true);
   assert.equal(fits({ ...hang, z: -4 }, [floor, block()], body), false);
+});
+
+test("opposing squeeze blockers require a clear escape along another axis", () => {
+  const boxes = [floor, box(-2, 0, -0.65, -0.1, 6, 0.65), box(0.1, 0, -0.65, 2, 6, 0.65)];
+  const centre = { x: 0, y: 2, z: 0 };
+  assert.equal(fits(centre, boxes, body), false);
+  const clear = resolveClearPose(centre, boxes, body);
+  assert.ok(clear);
+  assert.equal(clear.x, centre.x);
+  assert.ok(near(clear.z, -0.65 - body.halfX - body.gap));
+  assert.ok(fits(clear, boxes, body));
 });

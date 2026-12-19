@@ -5,8 +5,8 @@ import type { AttemptRule } from "@/game/course-rules";
 import { releaseTouch, setTouchMove } from "@/game/input";
 import { plat } from "@/game/levels";
 import { courseFixture } from "@/game/m2-test-fixture";
-import { TUNE } from "@/game/sim";
-import { climbFixture, hanging, near } from "@/game/tests/climb-fixture";
+import { MOVEMENT_RULES, TUNE } from "@/game/sim";
+import { block, climbFixture, hanging, near } from "@/game/tests/climb-fixture";
 
 test("pushing in for 0.18 s pulls Pip up in 0.24 s to stand 0.05 inside the edge", () => {
   const game = hanging();
@@ -37,6 +37,51 @@ test("Jump pulls up at once, also with the stick sideways, and nothing cancels a
   }
 });
 
+test("pulling up clears the kick window before the next jump from the top", () => {
+  const game = hanging();
+  try {
+    game.tick([]);
+    game.tick(["Space"]);
+    game.until([], () => game.p.grounded, 20);
+    assert.equal(game.p.support, 1);
+    const wallT = game.p.wallT;
+    const wall = game.sim.snapshot().wall;
+    game.tick([]);
+    game.tick(["Space"]);
+    assert.equal(game.p.action, "jump");
+    game.tick([]);
+    game.tick(["Space"]);
+    assert.equal(game.p.action, "jump", "a second midair press needs a real wall contact");
+    assert.equal(wallT, 0);
+    assert.equal(wall, -1);
+  } finally {
+    game.input.dispose();
+  }
+});
+
+test("a pull-up at a shared corner uses the actual support, even if it moves out of reach", () => {
+  for (const moving of [false, true]) {
+    const adjacent = plat(4, 3.2, -6, 4, 4, 3.2, "stone", moving ? { axis: "x", amp: 0.5, period: 2 } : undefined);
+    const game = climbFixture([block(), adjacent], { x: 2.2, y: 0.58, z: -3 });
+    try {
+      game.tick([], 3);
+      game.airborne({ x: 2.2, y: 1.8 + 0.58, z: -3.6 }, { x: 0, y: -1, z: -3 }, "jump");
+      game.until(["KeyW"], () => game.p.action === "ledge", 10);
+      assert.equal(game.p.action, "ledge");
+      assert.equal(game.grip(), 1);
+      game.tick([]);
+      game.tick(["Space"]);
+      assert.equal(game.p.action, "mantle");
+      game.until([], () => game.p.action !== "mantle", 20);
+      assert.equal(game.grip(), -1);
+      assert.equal(game.p.grounded, !moving);
+      assert.equal(game.p.support, moving ? -1 : 2, "the completion tick identifies the actual support");
+    } finally {
+      game.input.dispose();
+    }
+  }
+});
+
 test("away and Jump is today's wall kick", () => {
   for (const keys of [["KeyS", "Space"], ["KeyS", "KeyD", "Space"]]) {
     const game = hanging();
@@ -52,6 +97,21 @@ test("away and Jump is today's wall kick", () => {
   }
 });
 
+test("a Jump tap released in the same tick cuts the kick from a hang", () => {
+  const game = hanging();
+  try {
+    game.tick([]);
+    game.input.note("jump", true);
+    game.input.note("jump", false);
+    game.tick(["KeyS"]);
+    assert.equal(game.p.action, "wall");
+    assert.equal(game.grip(), -1);
+    assert.equal(game.p.vel.y, TUNE.wallV * MOVEMENT_RULES.jumpReleaseVelocityScale);
+    assert.equal(game.p.vel.z, TUNE.wallSpeed);
+  } finally {
+    game.input.dispose();
+  }
+});
 test("45 degrees into the wall counts as pushing in; 60 degrees does not", (t) => {
   t.after(() => releaseTouch());
   for (const [degrees, pulls] of [[45, true], [60, false]] as const) {

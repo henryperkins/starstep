@@ -73,6 +73,8 @@ The two exclusions in conditions 2 and 5 keep wall kicks as they are. Both come 
 
 When all nine hold, he snaps to the hang pose, faces the wall, stops moving and stays there until the player acts. A moving platform carries him. If the carry squeezes him into another solid, he lets go.
 
+**PR #11 exit clarification.** A squeeze returns Pip to a clear pose, preferably his position before the carry. If that position is blocked, he separates toward a clear face on the original side of the obstruction. A fully trapped pose uses the existing checkpoint recovery. A moving obstacle that continues to push him during the release window is resolved before normal movement resumes each tick. A release clears the wall-kick contact window, so a later Jump requires a fresh wall contact.
+
 | While hanging | Result |
 | --- | --- |
 | Press Jump | Pull up. With the stick pushed away from the wall, an ordinary wall kick instead. |
@@ -83,7 +85,7 @@ When all nine hold, he snaps to the hang pose, faces the wall, stops moving and 
 
 After letting go or kicking away, Pip cannot catch an edge again until he has landed.
 
-The pull-up takes 0.24 s and cannot be cancelled. Pip rises until his feet clear the edge, then moves forward to stand 0.05 inside it. It ends as an ordinary arrival on that surface, without the landing thud or camera shake.
+The pull-up takes 0.24 s and cannot be cancelled. Pip rises until his feet clear the edge, then moves forward to stand 0.05 inside it. It ends as an ordinary arrival on the surface supporting his standing centre, without the landing thud or camera shake. The kick contact window clears on arrival, and Pip lets go if the standing surface has moved away.
 
 ### Wall climb
 
@@ -96,6 +98,8 @@ Pip attaches to a marked face:
 If the top of the face is 1.15 or less above his feet when he touches it, today's step-up wins and he pops onto the top.
 
 **PR #11 review clarification.** A buffered Jump also takes priority on a climbable face. It uses the existing wall-kick window and availability rules. Once the press is consumed or expires, contact can take hold as usual.
+
+Every wall kick in an enabled movement context starts the same 0.22 s regrip window. A kick from a grip processes the ordered Jump press and release transitions, including a tap completed inside one tick. Normal motion resumes on the following tick. Reaching the floor clears the previous grip's kick window.
 
 On the wall the stick works as it does on the ground, laid onto the wall. Pushing into the wall climbs up, pulling away climbs down, sideways moves sideways. This uses the same camera-relative direction the run uses, so a gesture that starts as a run continues as a climb, a pull-up and a run again, and the lowering gesture continues as a climb down.
 

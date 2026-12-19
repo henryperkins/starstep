@@ -55,7 +55,7 @@ The illustration uses a golden procedural lattice, ordinary Skykeep stone and pa
 
 ## Browser evidence
 
-The screenshot and journey links below reference the locally retained, Git-ignored `screenshots/pip-climb/` evidence directory.
+The original screenshot and journey links below reference the locally retained, Git-ignored `screenshots/pip-climb/` evidence directory. A compact set of current review captures and journey records is [available in the repository](#reviewable-browser-evidence).
 
 Both Ring review treatments rendered and completed the practice corner from the title using ordinary inputs at 1280 × 800 and 390 × 844. Desktop runs used key presses and the chase camera. With a forward approach, A steered left and D steered right. Portrait runs used an emulated iPhone 12 (390 × 844 CSS pixels, DPR 3), with simultaneous stick and action-button touch contacts.
 
@@ -128,3 +128,31 @@ The illustrated production game was played from the title through the catch bloc
 [Desktop hang](../../screenshots/pip-climb-review/illustrated-built-hang.png) · [Portrait hang](../../screenshots/pip-climb-review/illustrated-built-hang-touch.png) · [Climb](../../screenshots/pip-climb-review/illustrated-built-climb-touch.png) · [Top](../../screenshots/pip-climb-review/illustrated-built-trellis-top-touch.png) · [Lawn](../../screenshots/pip-climb-review/illustrated-built-ground-touch.png) · [Journey record, including the early press and kick snapshots](../../screenshots/pip-climb-review/illustrated-built-journey.json).
 
 The raised-floor correction was exercised with fixed-step fixtures because the current practice trellis stands at height zero. The follow-up repeats the illustrated interactive journey and the three built-output smoke checks. The original graybox and ordinary interactive journeys remain recorded above. Physical hardware and listening checks remain open.
+
+## Second PR #11 review follow-up
+
+December 19, 2026 · Local verification on the review-fix working tree based on `05f558c68b0e1ae533477cee32d0f5b63e7f76dd`.
+
+- **Squeeze recovery.** A carried grip restores the previous clear pose when possible. Otherwise the geometry helper finds the nearest clear separation along an axis, respecting the original side of each obstruction where known. Pull-up and lowering steps verify each proposed pose before applying it. When a moving obstacle continues to squeeze Pip following release, ordinary movement starts from a clear pose and the regrip window restarts. A fully trapped pose uses existing checkpoint recovery. The regressions cover the original six-second carrier, the three-second carrier that previously snapped through a pillar, a moving obstacle entering the pull-up, continued motion, and a squeeze that reaches a raised floor at 1.05. The latter caught a shallow support-rounding overlap during verification, so recovery now shares the grounded support separation used by attachment.
+- **Contact lifetime and cooldown.** A non-kick grip exit clears the wall contact and buffered press. Normal standing arrivals rearm the ordinary grounded wall rules. A second Jump immediately after a pull-up or climb landing stays an ordinary airborne jump, and Jump just after letting go needs a fresh wall contact. All M3 wall kicks now start the existing 0.22 s regrip timer. The fixture with opposing unmarked and marked walls proves contact occurs during cooldown and attachment only becomes legal after it expires. M2 never enters these movement branches.
+- **Ordered input and landing.** Attached kicks run the shared press/release handler. A same-tick tap cuts the kick's rising speed as an ordinary tap does. Gravity and movement still resume on the following tick, as planned for attached kicks. On the final pull-up tick, the standing centre identifies the highest actual supporting collider, including an adjacent one. If that support has moved away, Pip releases without a standing arrival.
+- **Validation and damage coverage.** Minimum exposed height and thickness use the existing `close()` numeric tolerance. Exact decimal-coordinate minima pass and surfaces 0.001 below each minimum fail. The damage test now establishes a real hang with lava disabled, enables lava and checks immediate release, health and the cleared wall window.
+- **QA process-tree teardown.** `stopProcessTree` now waits for the whole process group to exit after signaling, closing the race where a parent exited before its child released the QA port. The intermittent process-tree test passed 20 consecutive runs.
+
+The reviewed failures reproduced before the corrections. All focused checks then passed, including the opposing-blocker geometry case and the raised-floor continued-squeeze regression. The [climb geometry](../../src/game/tests/simulation/climb-geometry.test.ts), [ledge grab](../../src/game/tests/simulation/ledge-grab.test.ts), [pull-up](../../src/game/tests/simulation/ledge-pull-up.test.ts), [wall climb](../../src/game/tests/simulation/wall-climb.test.ts) and [validation](../../src/game/tests/simulation/course-validation.test.ts) tests retain the review regressions.
+
+| Follow-up command | Result |
+| --- | --- |
+| `npm run test` | Passed. 602 script, 59 library and 571 game tests (1,232 total). The earlier script-suite inventory path mismatch was resolved by retaining its existing reviewed runtime set and refreshing the changed `sim.ts` and `course-validation.ts` hashes. |
+| `npm run typecheck` and `npm run lint` | Passed. One existing unused-import lint warning. |
+| `npm run course:check`, including Ring and Ember graybox review contexts | Passed. No findings. |
+| `npm run freeze:graybox` | Passed. Four courses, 14 legal replays, unchanged freeze and signed route sources. |
+| `npm run asset:check` and `node scripts/stage7-assets/inventory.mjs --gate` | Passed. |
+| `npm run build` with Ring graybox and Ring illustrated flags | Passed. |
+| `node --test scripts/qa-port.test.mjs` | Passed 20 consecutive runs after the teardown race was fixed. |
+
+The Ring illustrated review passed dev and built-output smoke at 1280 × 800 and 390 × 844, with clean consoles, no horizontal overflow and no divergence from the dev baseline. The built illustrated game was played from the title through the catch, pull-up, an early buffered wall kick at the trellis, the climb, top, lowering and return on desktop and touch. The dev illustrated touch journey repeated the full practice corner at 390 × 844. Every journey finished at eight health with zero crests and empty browser error lists.
+
+[Illustrated dev smoke](../../screenshots/pip-climb-review-2/illustrated-dev.json) · [Illustrated built smoke](../../screenshots/pip-climb-review-2/illustrated-built.json) · [Ready](../../screenshots/pip-climb-review-2/illustrated-built-ready.jpg) · [Desktop hang](../../screenshots/pip-climb-review-2/illustrated-built-hang.jpg) · [Portrait hang](../../screenshots/pip-climb-review-2/illustrated-built-hang-touch.jpg) · [Early kick](../../screenshots/pip-climb-review-2/illustrated-built-trellis-kick-touch.jpg) · [Desktop climb and return](../../screenshots/pip-climb-review-2/illustrated-built-climb-desktop.jpg) · [Climb](../../screenshots/pip-climb-review-2/illustrated-built-climb-touch.jpg) · [Trellis top](../../screenshots/pip-climb-review-2/illustrated-built-trellis-top-touch.jpg) · [Lawn](../../screenshots/pip-climb-review-2/illustrated-built-ground-touch.jpg) · [Built journey record](../../screenshots/pip-climb-review-2/illustrated-built-journey.json) · [Portrait touch journey record](../../screenshots/pip-climb-review-2/illustrated-touch-journey.json).
+
+All original and first-review tests pass. All twelve existing M3 position/action traces retain their baseline ticks and digests, and the practice corner continues to pass with ordinary keyboard and standard gamepad inputs. The signed M2 content fingerprints and pinned capture digest remain unchanged.

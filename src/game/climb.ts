@@ -91,14 +91,65 @@ export function fits(at: Vec, boxes: readonly Box[], body: Body): boolean {
   return !boxes.some((box) => overlaps(bounds, box));
 }
 
+/** Prefer undoing a squeezed carry. Otherwise find the nearest clear separating face. */
+export function resolveClearPose(at: Vec, boxes: readonly Box[], body: Body, previous?: Vec): Vec | null {
+  if (fits(at, boxes, body)) return at;
+  if (previous && fits(previous, boxes, body)) return previous;
+  const occupied = sweptBody(at, at, body);
+  const blockers = boxes.filter((box) => overlaps(occupied, box));
+  const axes = [
+    { axis: "x", min: "minX", max: "maxX", half: body.halfX },
+    { axis: "y", min: "minY", max: "maxY", half: body.halfY },
+    { axis: "z", min: "minZ", max: "maxZ", half: body.halfX },
+  ] as const;
+  let best: Vec | null = null;
+  let distance = Infinity;
+  for (const { axis, min, max, half } of axes) {
+    const exits = blockers.map((box) => {
+      const low = box[min] - half - body.gap;
+      const high = box[max] + half + body.gap;
+      // Retain the original side where it is known, even after a large carry.
+      if (previous && previous[axis] + half <= box[min]) return low;
+      if (previous && previous[axis] - half >= box[max]) return high;
+      return at[axis] - low <= high - at[axis] ? low : high;
+    });
+    let coordinate: number;
+    if (exits.every((exit) => exit < at[axis])) coordinate = Math.min(...exits);
+    else if (exits.every((exit) => exit > at[axis])) coordinate = Math.max(...exits);
+    else continue; // Opposing blockers require an escape in another axis.
+    const candidate = { ...at, [axis]: coordinate };
+    const delta = Math.abs(coordinate - at[axis]);
+    if (delta >= distance || !fits(candidate, boxes, body)) continue;
+    const path = sweptBody(at, candidate, body);
+    // Depenetration must not pass through a different, previously clear obstacle.
+    if (boxes.some((other) => !overlaps(occupied, other) && overlaps(path, other))) continue;
+    best = candidate;
+    distance = delta;
+  }
+  return best;
+}
+
+/** The highest surface supporting the centre of the finished pull-up pose. */
+export function mantleSupport(boxes: readonly Box[], stand: Vec, body: Body): number {
+  const feet = stand.y - body.halfY;
+  let support = -1;
+  let top = -Infinity;
+  for (const [index, box] of boxes.entries()) {
+    if (box.maxY > top && box.maxY <= feet && feet - box.maxY <= CLIMB_TUNE.standInset &&
+      stand.x > box.minX && stand.x < box.maxX && stand.z > box.minZ && stand.z < box.maxZ) {
+      support = index;
+      top = box.maxY;
+    }
+  }
+  return support;
+}
+
 export function canMantle(boxes: readonly Box[], hang: Vec, stand: Vec, body: Body): boolean {
   const raised = { ...hang, y: stand.y };
   const rise = sweptBody(hang, raised, body);
   const across = sweptBody(raised, stand, body);
   if (boxes.some((box) => overlaps(rise, box) || overlaps(across, box))) return false;
-  const feet = stand.y - body.halfY;
-  return boxes.some((box) => box.maxY <= feet && feet - box.maxY <= CLIMB_TUNE.standInset &&
-    stand.x > box.minX && stand.x < box.maxX && stand.z > box.minZ && stand.z < box.maxZ);
+  return mantleSupport(boxes, stand, body) >= 0;
 }
 
 export function grabPose(

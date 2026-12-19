@@ -100,3 +100,15 @@ test("a climbable face must be named, static, thick, tall and never a wall that 
   ember.levels.ember!.solids[17].climb = ["+x"];
   assert.ok(climbError(ember, /kicked by an attempt rule/));
 });
+
+test("climb faces accept exact minimum dimensions at decimal coordinates", () => {
+  const floor = plat(-21, 0.248, 4.5, 3, 1.4, 0.248, "stone");
+  const wall: Solid = {
+    min: [-22.5, 0.248, 3.1], max: [-19.5, 0.248 + 2.4, 3.8], mat: "wood", climb: ["+z"],
+  };
+  assert.equal(climbError(withKeep([wall, floor]), /thinner than|exposed for less than/), false);
+  const thin: Solid = { ...wall, max: [wall.max[0], wall.max[1], wall.max[2] - 0.001] };
+  assert.ok(climbError(withKeep([thin, floor]), /thinner than/));
+  const short: Solid = { ...wall, max: [wall.max[0], wall.max[1] - 0.001, wall.max[2]] };
+  assert.ok(climbError(withKeep([short, floor]), /exposed for less than/));
+});
