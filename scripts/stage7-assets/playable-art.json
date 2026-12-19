@@ -11,7 +11,7 @@
   "src/game/camera-control.ts": "15dd2029eb3da013bbe580e85ece7bc0b780654a674b571ed01d4261f8d8d872",
   "src/game/camera-cover.ts": "ae88d945066bb0cc14dc664afc2820883a95631da4fe576718e3ddcf0e289559",
   "src/game/camera-visibility.ts": "fb270713a8dd9a7139c1ee9598f23c34e6582ccd2be5932f936dabdc8a66e9a5",
-  "src/game/climb.ts": "ead2a98c2f38dbc342459ef180f7eb65c74ce832ece78df0172a8119838a99cb",
+  "src/game/climb.ts": "53ca5ec37c7d069b2bc5796aeff42516a5ec9b1972322bfb25a0a2b027b88db9",
   "src/game/diagnostics.ts": "407674e11f88f665dad491f953cba97e6198d1af6ec630d12f6f84124af8b4b9",
   "src/game/game.ts": "e580c9ce9ad862c45c5ec498eec3d5729cbea902588da5fc3a7eb62d7118ade0",
   "src/game/input.ts": "5968de1a86359bcfc6930e9929f6733bc691309340184d7e73376edd9f86d434",

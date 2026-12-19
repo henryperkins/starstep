@@ -75,9 +75,13 @@ test("opposing squeeze blockers require a clear escape along another axis", () =
 });
 
 test("a mover pushing after release can separate Pip by at most one body height", () => {
-  const centre = { x: 0, y: 2, z: 0 };
-  // After release there is no pre-carry pose. The nearest exit is the +x face.
-  const push = (edge: number) => resolveClearPose(centre, [box(-4, 0, -4, edge, 6, 4)], body);
-  assert.deepEqual(push(0.839), { ...centre, x: 2 * body.halfY }); // 0.839 + 0.32 + 0.001
-  assert.equal(push(0.840), null);
+  // Translating the same squeeze can round the exit distance just above 1.16.
+  for (const x of [0, 10, -10]) {
+    const centre = { x, y: 2, z: 0 };
+    // After release there is no pre-carry pose. The nearest exit is the +x face.
+    const push = (edge: number) => resolveClearPose(centre, [box(x - 4, 0, -4, x + edge, 6, 4)], body);
+    const clear = push(0.839); // 0.839 + half-width + gap = 1.16
+    assert.ok(clear && near(clear.x - x, 2 * body.halfY), `at x=${x}`);
+    assert.equal(push(0.84), null);
+  }
 });

@@ -118,7 +118,8 @@ export function resolveClearPose(at: Vec, boxes: readonly Box[], body: Body, pre
     else if (exits.every((exit) => exit > at[axis])) coordinate = Math.max(...exits);
     else continue; // Opposing blockers require an escape in another axis.
     const delta = Math.abs(coordinate - at[axis]);
-    if (delta > 2 * body.halfY) continue;
+    // Allow for rounding when subtracting world coordinates at the inclusive limit.
+    if (delta > 2 * body.halfY + 1e-9) continue;
     const candidate = { ...at, [axis]: coordinate };
     if (delta >= distance || !fits(candidate, boxes, body)) continue;
     const path = sweptBody(at, candidate, body);

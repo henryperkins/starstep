@@ -141,6 +141,7 @@ function stop() {
     await browser?.close();
   });
 }
+process.on("SIGHUP", () => stop().finally(() => process.exit(129)));
 process.on("SIGINT", () => stop().finally(() => process.exit(130)));
 process.on("SIGTERM", () => stop().finally(() => process.exit(143)));
 
@@ -157,6 +158,7 @@ try {
   if (!ready) throw new Error("specimen dev server did not start");
   browser = await chromium.launch({
     // Let our handlers finish stopping the detached server before exiting.
+    handleSIGHUP: false,
     handleSIGINT: false,
     handleSIGTERM: false,
     args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
