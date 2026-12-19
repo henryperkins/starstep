@@ -55,7 +55,7 @@ The illustration uses a golden procedural lattice, ordinary Skykeep stone and pa
 
 ## Browser evidence
 
-The screenshot and journey links in this record reference locally retained, Git-ignored evidence directories: `screenshots/pip-climb/` for the original captures and `screenshots/pip-climb-review-2/` for the second review follow-up.
+The full capture directories `screenshots/pip-climb/`, `screenshots/pip-climb-review/` and `screenshots/pip-climb-review-2/` are retained locally under the repository's screenshot ignore rule. Reviewers can inspect a [tracked set of current screenshots and journey records](#reviewable-browser-evidence) directly from this pull request.
 
 Both Ring review treatments rendered and completed the practice corner from the title using ordinary inputs at 1280 × 800 and 390 × 844. Desktop runs used key presses and the chase camera. With a forward approach, A steered left and D steered right. Portrait runs used an emulated iPhone 12 (390 × 844 CSS pixels, DPR 3), with simultaneous stick and action-button touch contacts.
 
@@ -156,3 +156,27 @@ The Ring illustrated review passed dev and built-output smoke at 1280 × 800 and
 [Illustrated dev smoke](../../screenshots/pip-climb-review-2/illustrated-dev.json) · [Illustrated built smoke](../../screenshots/pip-climb-review-2/illustrated-built.json) · [Ready](../../screenshots/pip-climb-review-2/illustrated-built-ready.jpg) · [Desktop hang](../../screenshots/pip-climb-review-2/illustrated-built-hang.jpg) · [Portrait hang](../../screenshots/pip-climb-review-2/illustrated-built-hang-touch.jpg) · [Early kick](../../screenshots/pip-climb-review-2/illustrated-built-trellis-kick-touch.jpg) · [Desktop climb and return](../../screenshots/pip-climb-review-2/illustrated-built-climb-desktop.jpg) · [Climb](../../screenshots/pip-climb-review-2/illustrated-built-climb-touch.jpg) · [Trellis top](../../screenshots/pip-climb-review-2/illustrated-built-trellis-top-touch.jpg) · [Lawn](../../screenshots/pip-climb-review-2/illustrated-built-ground-touch.jpg) · [Built journey record](../../screenshots/pip-climb-review-2/illustrated-built-journey.json) · [Portrait touch journey record](../../screenshots/pip-climb-review-2/illustrated-touch-journey.json).
 
 All original and first-review tests pass. All twelve existing M3 position/action traces retain their baseline ticks and digests, and the practice corner continues to pass with ordinary keyboard and standard gamepad inputs. The signed M2 content fingerprints and pinned capture digest remain unchanged.
+
+### Reviewable browser evidence
+
+The selected screenshots and journey JSON files are committed under [evidence/m3-climb-ledge-grab](evidence/m3-climb-ledge-grab/). The illustrated captures use the second-review runtime committed in `3365311`. The graybox and ordinary builds were repeated on `0c027db`. The journey records retain the original capture paths, and the selected images below are exact copies from those captures.
+
+| Treatment | Desktop hang and climb | Portrait hang and climb | Journey record |
+| --- | --- | --- | --- |
+| Ring illustrated | [Hang](evidence/m3-climb-ledge-grab/illustrated-built-hang.jpg) · [Climb](evidence/m3-climb-ledge-grab/illustrated-built-climb-desktop.jpg) | [Hang](evidence/m3-climb-ledge-grab/illustrated-touch-hang.jpg) · [Climb](evidence/m3-climb-ledge-grab/illustrated-touch-climb.jpg) | [Built keyboard/touch journey](evidence/m3-climb-ledge-grab/illustrated-built-journey.json) · [Multitouch journey](evidence/m3-climb-ledge-grab/illustrated-touch-journey.json) |
+| Ring graybox | [Hang](evidence/m3-climb-ledge-grab/graybox-built-hang.jpg) · [Climb](evidence/m3-climb-ledge-grab/graybox-built-climb-desktop.jpg) | [Hang](evidence/m3-climb-ledge-grab/graybox-built-hang-touch.jpg) · [Climb](evidence/m3-climb-ledge-grab/graybox-built-climb-touch.jpg) | [Built keyboard/touch journey](evidence/m3-climb-ledge-grab/graybox-built-journey.json) |
+
+The illustrated touch journey shows the [trellis top and lowering lesson](evidence/m3-climb-ledge-grab/illustrated-touch-trellis-top.jpg), [simultaneous Dive and stick inputs during lowering](evidence/m3-climb-ledge-grab/illustrated-touch-lower.jpg), [descent](evidence/m3-climb-ledge-grab/illustrated-touch-descent.jpg) and [return to the lawn](evidence/m3-climb-ledge-grab/illustrated-touch-ground.jpg). The built journey captures the [early wall kick](evidence/m3-climb-ledge-grab/illustrated-built-trellis-kick-touch.jpg) and records the airborne press and resulting `wall` action in its JSON.
+
+The graybox portrait run used keyboard movement and a touch Jump to pull up, so its hang lesson reflects the last-used keyboard. The [trellis top](evidence/m3-climb-ledge-grab/graybox-built-trellis-top-touch.jpg) and [return to the lawn](evidence/m3-climb-ledge-grab/graybox-built-ground-touch.jpg) are recorded in the same journey. Both built journeys also returned to the desktop layout and climbed back down to the lawn with ordinary keyboard controls.
+
+The ordinary production journey reached the [empty west lawn](evidence/m3-climb-ledge-grab/m2-built-west-lawn.jpg), jumped across the [practice block's location](evidence/m3-climb-ledge-grab/m2-built-west-jump.jpg), and showed the original [portrait glyphs](evidence/m3-climb-ledge-grab/m2-built-west-touch.jpg). Its [journey JSON](evidence/m3-climb-ledge-grab/m2-built-journey.json) records no review metadata, eight health and an empty browser error list. The ordinary build retains the signed course layout and movement.
+
+| Build | Desktop and portrait smoke verdict |
+| --- | --- |
+| Illustrated dev | [JSON](evidence/m3-climb-ledge-grab/illustrated-dev.json) |
+| Illustrated built | [JSON](evidence/m3-climb-ledge-grab/illustrated-built.json) |
+| Graybox built | [JSON](evidence/m3-climb-ledge-grab/graybox-built.json) |
+| Ordinary M2 built | [JSON](evidence/m3-climb-ledge-grab/m2-built.json) |
+
+The smoke verdicts record successful renders at 1280 × 800 and 390 × 844, empty browser error lists and no horizontal overflow. Both review comparisons passed. The current head's full test suite also passed again on an isolated rerun. Its first concurrent invocation hit a timeout in the existing desktop-soak music-readiness test.

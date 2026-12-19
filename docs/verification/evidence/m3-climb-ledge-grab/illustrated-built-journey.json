@@ -1,0 +1,693 @@
+{
+  "captured": {
+    "ready": {
+      "glyphs": [],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "title",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 0.3333333333333333,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": 0,
+        "y": 2.1,
+        "z": 16
+      },
+      "tip": "",
+      "viewport": [
+        1280,
+        800
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-ready.jpg"
+    },
+    "west-lawn": {
+      "glyphs": [],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 0,
+        "tick": 5.499999999999986,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": -20.337777777777752,
+        "y": 0.58,
+        "z": 22.146111111111153
+      },
+      "tip": "",
+      "viewport": [
+        1280,
+        800
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-west-lawn.jpg"
+    },
+    "hang": {
+      "glyphs": [],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "ledge",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 6.21666666666665,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 15,
+        "x": -20.337749036058263,
+        "y": 2.3800000000000003,
+        "z": 21.121
+      },
+      "tip": "Press Space to pull up. Press Shift to let go.",
+      "viewport": [
+        1280,
+        800
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-hang.jpg"
+    },
+    "hang-touch": {
+      "glyphs": [
+        "letGo",
+        "pullUp"
+      ],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "ledge",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 6.816666666666648,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 15,
+        "x": -20.337749036058263,
+        "y": 2.3800000000000003,
+        "z": 21.121
+      },
+      "tip": "Press Space to pull up. Press Shift to let go.",
+      "viewport": [
+        390,
+        844
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-hang-touch.jpg"
+    },
+    "block-top-touch": {
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 15,
+        "tick": 7.416666666666646,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": -20.337749036058263,
+        "y": 3.78,
+        "z": 20.43
+      },
+      "tip": "",
+      "viewport": [
+        390,
+        844
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-block-top-touch.jpg"
+    },
+    "earlyKick": {
+      "approach": {
+        "action": "run",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 0,
+        "tick": 9.433333333333382,
+        "vx": 0,
+        "vy": 0,
+        "vz": -6.5,
+        "wall": -1,
+        "x": -20.337749036058263,
+        "y": 0.58,
+        "z": 7.675555555555582
+      },
+      "kick": {
+        "action": "wall",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 9.8333333333334,
+        "vx": 0,
+        "vy": 10.6,
+        "vz": 6.866666666666667,
+        "wall": 16,
+        "x": -20.337749036058263,
+        "y": 2.1088333333333327,
+        "z": 5.554333333333334
+      },
+      "launch": {
+        "action": "jump",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 9.633333333333391,
+        "vx": 0,
+        "vy": 4.619999999999996,
+        "vz": -6.5,
+        "wall": -1,
+        "x": -20.337749036058263,
+        "y": 1.9439999999999995,
+        "z": 6.375555555555581
+      },
+      "press": {
+        "action": "jump",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 9.733333333333396,
+        "vx": 0,
+        "vy": -1.5123333333333353,
+        "vz": -6.5,
+        "wall": -1,
+        "x": -20.337749036058263,
+        "y": 1.9607666666666663,
+        "z": 5.725555555555581
+      },
+      "seen": [
+        "jump",
+        "wall"
+      ]
+    },
+    "trellis-kick-touch": {
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "wall",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 10.083333333333414,
+        "vx": 0,
+        "vy": -4.289999999999998,
+        "vz": 6.866666666666667,
+        "wall": 16,
+        "x": -20.337749036058263,
+        "y": 2.2109999999999994,
+        "z": 7.271000000000003
+      },
+      "tip": "",
+      "viewport": [
+        390,
+        844
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-trellis-kick-touch.jpg"
+    },
+    "climb-touch": {
+      "glyphs": [
+        "letGo",
+        "kick"
+      ],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "climb",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 12.200000000000186,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 16,
+        "x": -20.337749036058263,
+        "y": 2.929999999999998,
+        "z": 5.321
+      },
+      "tip": "Push toward the lattice to climb. Pull away to climb down.",
+      "viewport": [
+        390,
+        844
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-climb-touch.jpg"
+    },
+    "trellis-top-touch": {
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 16,
+        "tick": 13.63333333333359,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": -20.337749036058263,
+        "y": 6.98,
+        "z": 4.609444444444445
+      },
+      "tip": "Hold Shift and walk off the edge to climb down.",
+      "viewport": [
+        390,
+        844
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-trellis-top-touch.jpg"
+    },
+    "ground-touch": {
+      "glyphs": [
+        "attack",
+        "jump"
+      ],
+      "overflow": false,
+      "pip": "craft",
+      "review": "{\"campaign\":\"m3-16\",\"revision\":\"m3-16-proposal-2026-12-16+review-ring\",\"courses\":[\"keep\",\"meadow\",\"clouds\"],\"content\":\"33837602\",\"stage\":\"ring\",\"treatment\":\"illustrated\",\"includedIds\":[\"keep-roof\",\"keep-courtyard\",\"keep-lookout\",\"meadow-summit\",\"meadow-secret\",\"meadow-reds\",\"meadow-mastery\",\"clouds-far\",\"clouds-secret\",\"clouds-reds\",\"clouds-mastery\"],\"assetDigest\":\"211d0ae3\"}",
+      "snapshot": {
+        "action": "idle",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": true,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": 0,
+        "tick": 15.583333333333687,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": -1,
+        "x": -20.337749036058263,
+        "y": 0.58,
+        "z": 5.341555555555555
+      },
+      "tip": "Push toward the lattice to climb. Pull away to climb down.",
+      "viewport": [
+        390,
+        844
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-ground-touch.jpg"
+    },
+    "climb-desktop": {
+      "glyphs": [],
+      "overflow": false,
+      "snapshot": {
+        "action": "climb",
+        "checkpoint": {
+          "x": 0,
+          "y": 2.1,
+          "yaw": 0,
+          "z": 16
+        },
+        "checkpointRank": 0,
+        "coins": 0,
+        "course": "keep",
+        "durableFound": [],
+        "found": [],
+        "grounded": false,
+        "health": 8,
+        "masteryQualified": false,
+        "mode": "play",
+        "muted": false,
+        "pendingConfirm": null,
+        "reds": 0,
+        "saveWarning": null,
+        "support": -1,
+        "tick": 26.349999999999785,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "wall": 16,
+        "x": -20.337749036058263,
+        "y": 2.8299999999999983,
+        "z": 5.321
+      },
+      "tip": "Push toward the lattice to climb. Pull away to climb down.",
+      "viewport": [
+        1280,
+        800
+      ],
+      "path": "screenshots/pip-climb-review-2/illustrated-built-climb-desktop.jpg"
+    }
+  },
+  "errors": {
+    "errors": [],
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 16471894574176504000
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    }
+  },
+  "console": {
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 16471894574176504000
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    },
+    "messages": [
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[starstep] review build"
+          },
+          {
+            "className": "Object",
+            "description": "Object",
+            "objectId": "-2376596562033430937.2.1",
+            "preview": {
+              "description": "Object",
+              "overflow": true,
+              "properties": [
+                {
+                  "name": "campaign",
+                  "type": "string",
+                  "value": "m3-16"
+                },
+                {
+                  "name": "revision",
+                  "type": "string",
+                  "value": "m3-16-proposal-2026-12-16+review-ring"
+                },
+                {
+                  "name": "courses",
+                  "subtype": "array",
+                  "type": "object",
+                  "value": "Array(3)"
+                },
+                {
+                  "name": "content",
+                  "type": "string",
+                  "value": "33837602"
+                },
+                {
+                  "name": "stage",
+                  "type": "string",
+                  "value": "ring"
+                }
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          }
+        ],
+        "text": "[starstep] review build {campaign: \"m3-16\", revision: \"m3-16-proposal-2026-12-16+review-ring\", courses: Array(3), content: \"33837602\", stage: \"ring\", ...}",
+        "type": "info"
+      }
+    ]
+  },
+  "desktopReturn": {
+    "action": "idle",
+    "checkpoint": {
+      "x": 0,
+      "y": 2.1,
+      "yaw": 0,
+      "z": 16
+    },
+    "checkpointRank": 0,
+    "coins": 0,
+    "course": "keep",
+    "durableFound": [],
+    "found": [],
+    "grounded": true,
+    "health": 8,
+    "masteryQualified": false,
+    "mode": "play",
+    "muted": false,
+    "pendingConfirm": null,
+    "reds": 0,
+    "saveWarning": null,
+    "support": 0,
+    "tick": 26.98333333333308,
+    "vx": 0,
+    "vy": 0,
+    "vz": 0,
+    "wall": -1,
+    "x": -20.337749036058263,
+    "y": 0.58,
+    "z": 5.321
+  }
+}
