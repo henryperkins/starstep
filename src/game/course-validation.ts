@@ -1,7 +1,8 @@
 import { m2Context } from "@/game/content/m2-context";
+import { CLIMB_TUNE, exposedHeight, FACES, type Face } from "@/game/climb";
 import { plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
 import { levelFor, type CampaignContext } from "@/game/progression";
-import { TUNE } from "@/game/sim";
+import { CONTACT_TUNE, TUNE } from "@/game/sim";
 
 type Point = { x: number; y: number; z: number };
 type Finding = { severity: "error" | "warning"; location: string; message: string };
@@ -48,6 +49,35 @@ export function validateCatalog(context: CampaignContext = m2Context) {
       if (!triple(solid.min) || !triple(solid.max) || solid.min.some((v, axis) => v >= solid.max[axis])) add(where, "invalid AABB");
       if (!mats.has(solid.mat)) add(where, "unknown material");
       if (solid.move && (!["x", "y", "z"].includes(solid.move.axis) || !finite(solid.move.amp) || !finite(solid.move.period) || solid.move.period <= 0 || (solid.move.phase !== undefined && !finite(solid.move.phase)))) add(where, "invalid moving-platform definition");
+      if (solid.climb) {
+        const body = { halfX: TUNE.halfX, halfY: TUNE.halfY, gap: CONTACT_TUNE.separation, lift: CONTACT_TUNE.ledgeSeparation };
+        const named = new Set<Face>();
+        if (solid.move) add(where, "climbable solid cannot move");
+        if (level.wallPracticeSupports?.includes(index)) add(where, "climb face on a wall-kick practice wall");
+        if (context.attempts[id]?.some((rule) => rule.steps.some((step) => step.kind === "kick" && step.support === index))) {
+          add(where, "climb face on a wall kicked by an attempt rule");
+        }
+        for (const face of solid.climb) {
+          if (!FACES.includes(face)) {
+            add(where, "unknown climb face: " + face);
+            continue;
+          }
+          if (named.has(face)) {
+            add(where, "duplicate climb face: " + face);
+            continue;
+          }
+          named.add(face);
+          const axis = face.endsWith("x") ? 0 : 2;
+          const thickness = solid.max[axis] - solid.min[axis];
+          if (thickness < CLIMB_TUNE.minClimbDepth && !close(thickness, CLIMB_TUNE.minClimbDepth)) {
+            add(where, "climb face " + face + " is thinner than " + CLIMB_TUNE.minClimbDepth);
+          }
+          const exposed = exposedHeight(index, level.solids, face, body);
+          if (exposed < CLIMB_TUNE.minClimbHeight && !close(exposed, CLIMB_TUNE.minClimbHeight)) {
+            add(where, "climb face " + face + " is exposed for less than " + CLIMB_TUNE.minClimbHeight);
+          }
+        }
+      }
     }
     for (const [index, spawn] of [level.spawn, ...level.checkpoints].entries()) {
       const where = id + "/" + (index === 0 ? "spawn" : "checkpoint/" + (index - 1));

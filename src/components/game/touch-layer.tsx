@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { TouchIcon } from "@/components/game/touch-icon";
 import { bindingLabel, releaseTouch, setTouchButton, setTouchMove, tapTouchButton } from "@/game/input";
-import { TOUCH_HOLD_MS, TouchMoves, type MoveButton, type MoveFeedback } from "@/game/touch-moves";
+import { moveGlyph, TOUCH_HOLD_MS, TouchMoves, type MoveButton, type MoveFeedback } from "@/game/touch-moves";
 import { effectiveReducedMotion } from "@/game/prefs";
 import type { Hud } from "@/game/store";
 
@@ -41,15 +41,6 @@ const descriptions = {
   attack: "Tap to dive. Hold to crouch or pound in the air. Slide to Jump for a long jump or backflip.",
 };
 
-function moveIcon(name: MoveButton, state: MoveFeedback, action: Hud["action"]) {
-  if (name === "attack") {
-    if (state !== "hold") return "attack";
-    return action === "pound" ? "pound" : "crouch";
-  }
-  if ((state === "combo" || state === "slide") && (action === "long" || action === "back")) return action;
-  return state === "hold" ? "leap" : "jump";
-}
-
 function MoveButtons({ action }: Pick<Hud, "action">) {
   const jump = useRef<HTMLButtonElement>(null);
   const [feedback, setFeedback] = useState<Record<MoveButton, MoveFeedback>>({ jump: "idle", attack: "idle" });
@@ -70,6 +61,10 @@ function MoveButtons({ action }: Pick<Hud, "action">) {
   function button(name: MoveButton) {
     const state = feedback[name];
     const held = state === "press" || state === "hold" || state === "combo";
+    const glyph = moveGlyph(name, state, action);
+    const description = glyph === "pullUp" ? "Tap to pull up. Push away and tap to kick." :
+      glyph === "kick" ? "Tap to kick away from the wall." :
+      glyph === "letGo" ? "Tap or hold to let go." : descriptions[name];
     const cancel = (event: PointerEvent<HTMLButtonElement>) => moves.end(event.pointerId, event.timeStamp, true);
     return (
       <button
@@ -80,7 +75,7 @@ function MoveButtons({ action }: Pick<Hud, "action">) {
         data-held={held}
         data-gesture={state}
         aria-label={bindingLabel(name, "touch")}
-        aria-description={descriptions[name]}
+        aria-description={description}
         className="touch-button pointer-events-auto touch-none"
         onPointerDown={(event) => {
           event.preventDefault();
@@ -97,7 +92,7 @@ function MoveButtons({ action }: Pick<Hud, "action">) {
         onClick={(event) => { if (event.detail === 0) moves.activate(name); }}
       >
         <span className="touch-face">
-          <TouchIcon name={moveIcon(name, state, action)} />
+          <TouchIcon name={glyph} />
           {(held || state === "slide") && (
             <svg className="touch-progress" aria-hidden="true" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="44" pathLength="100" />

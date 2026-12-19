@@ -12,6 +12,7 @@ import { terrainTracks, debris } from "@/game/art/tracks";
 import { animateBurst, burst, type Particle } from "@/game/art/surface-bursts";
 import { pickupGlints } from "@/game/art/glints";
 import { heat, lavaFragment } from "@/game/art/heat";
+import { latticeGeometry } from "@/game/art/climb-lattice";
 import { mountCourseIllustration, type CourseArtBinding } from "@/game/art/course-illustration";
 import { overWater } from "@/game/contact";
 import { useScenery } from "@/game/scenery";
@@ -830,6 +831,14 @@ export class World {
       }
       buckets.clear();
     };
+    const lattice = latticeGeometry(sim.solids);
+    if (lattice) {
+      const mesh = new THREE.Mesh(lattice, this.toon("#f3d27a"));
+      mesh.name = "climb-lattice";
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.levelRoot.add(mesh);
+      if (!fallback) this.cover.add(mesh);
+    }
     flush(true);
 
     for (const prop of level.props) {

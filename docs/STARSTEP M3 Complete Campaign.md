@@ -729,7 +729,7 @@ Copy M3 acceptance checklistPlanning checklist only. Actual acceptance requires 
 
 # **17. Explicit exclusions**
 
-M3 does not introduce multiplayer, cloud saves, account requirements, procedural generation, a physics-engine migration, an open-world streaming architecture, mandatory speedruns, new core movement mechanics, monetization or additional courses beyond the selected manifest.
+M3 does not introduce multiplayer, cloud saves, account requirements, procedural generation, a physics-engine migration, an open-world streaming architecture, mandatory speedruns, new core movement mechanics (except the wall climb and ledge grab approved on December 19, 2026; see the [M3 plan’s dated note](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md)), monetization or additional courses beyond the selected manifest.
 
 Advanced accessibility customization, broad browser compatibility refinement, comprehensive quality settings and release packaging belong to M4 and M5.
 

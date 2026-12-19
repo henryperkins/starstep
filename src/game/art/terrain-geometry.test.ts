@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { CameraCover } from "@/game/camera-cover";
+import { buildReviewContext } from "@/game/content/review-context";
 import { LEVELS } from "@/game/levels";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { paints } from "@/game/art/terrain-paint";
@@ -206,4 +207,24 @@ test("The playable Meadow uses one Orchard atlas with the original morph-ready M
     foliage.reduce((n, o) => n + o.count, 0),
     8,
   );
+});
+
+test("in the illustrated keep only the two practice walls take the practice paint", () => {
+  const { sim, input } = courseFixture("keep", undefined, buildReviewContext("ring", "graybox"));
+  input.dispose();
+  const grey = new T.Color(0x9fa8ad);                                 // the practice walls' shaded side (terrain.ts:211)
+  const tinted = (index: number) => {
+    const { min, max } = sim.solids[index];
+    for (const geo of terrainGeometry("keep", sim.solids, true).values()) {
+      const pos = geo.getAttribute("position"), col = geo.getAttribute("color");
+      for (let j = 0; j < pos.count; j++) {
+        const inside = [pos.getX(j), pos.getY(j), pos.getZ(j)].every((v, k) => v >= min[k] - 1e-3 && v <= max[k] + 1e-3);
+        if (inside && near(col.getX(j), grey.r) && near(col.getY(j), grey.g) && near(col.getZ(j), grey.b)) return true;
+      }
+    }
+    return false;
+  };
+  assert.equal(tinted(13), true);
+  assert.equal(tinted(15), false, "the catch block is ordinary stone");
+  assert.equal(tinted(16), false, "the trellis top is an ordinary wood pad");
 });

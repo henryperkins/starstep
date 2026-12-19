@@ -25,6 +25,19 @@ export function qaServerCommand(mode, port) {
   };
 }
 
+async function waitGroupGone(pid, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      process.kill(-pid, 0);
+    } catch (error) {
+      if (error?.code !== "EPERM") return true;
+    }
+    if (Date.now() >= deadline) return false;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
+
 /** Terminate a spawned server and all descendant processes across Windows and POSIX. */
 export async function stopProcessTree(child) {
   if (!child?.pid) return;
@@ -34,30 +47,30 @@ export async function stopProcessTree(child) {
       : new Promise((resolve) => child.once("exit", () => resolve()));
   if (process.platform === "win32") {
     spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-  } else {
+    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
+    return;
+  }
+  const signalTree = (signal) => {
     try {
-      process.kill(-child.pid, "SIGTERM");
+      process.kill(-child.pid, signal);
+      return true;
     } catch {
       try {
-        process.kill(child.pid, "SIGTERM");
+        process.kill(child.pid, signal);
+        return true;
       } catch {
         /* Server may have exited already. */
+        return false;
       }
     }
-  }
+  };
+  const deadline = Date.now() + 5000;
+  signalTree("SIGTERM");
   await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
-  if (child.exitCode === null && child.signalCode === null && process.platform !== "win32") {
-    try {
-      process.kill(-child.pid, "SIGKILL");
-    } catch {
-      try {
-        process.kill(child.pid, "SIGKILL");
-      } catch {
-        /* Already exited. */
-      }
-    }
-    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 2000))]);
-  }
+  if (await waitGroupGone(child.pid, Math.max(0, deadline - Date.now()))) return;
+  signalTree("SIGKILL");
+  await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  await waitGroupGone(child.pid, 2000);
 }
 
 /** Bind and release. An existing listener is another program, not this candidate. */

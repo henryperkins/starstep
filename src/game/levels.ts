@@ -1,3 +1,4 @@
+import type { Face } from "@/game/climb";
 import type { LongJumpState, RankedCheckpointDef } from "@/game/course-rules";
 import type { LessonId } from "@/game/lessons";
 import type { Destination } from "@/game/progression";
@@ -16,6 +17,7 @@ export type Solid = {
   max: [number, number, number];
   mat: Mat;
   move?: Move;
+  climb?: readonly Face[];
 };
 
 export type CoinDef = { id: string; x: number; y: number; z: number; red?: boolean };

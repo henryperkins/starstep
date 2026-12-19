@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Coins, Flag, Pause, Star } from "lucide-react";
 import { requestConfirm, requestPause, requestRetryBoot, requestRetrySave } from "@/game/bridge";
-import { contextCue, crestTally, crestTotal, graphicsReloadRisk, redTracker } from "@/game/hud-model";
+import { contextCue, crestTally, crestTotal, cueVisible, graphicsReloadRisk, redTracker } from "@/game/hud-model";
 import { CHECKPOINT_REACHED, directionName } from "@/game/lessons";
 import { HEALTH_MAX } from "@/game/sim";
 import { useGraphics } from "@/game/graphics-store";
@@ -93,9 +93,9 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
 }
 
 export function CueLane({ hud, needsGesture }: { hud: Hud; needsGesture: boolean }) {
-  // The landing disc can pass through the hint strip in either orientation.
-  // Preserve interaction prompts and resume the current lesson on touchdown.
-  if (!hud.grounded && !hud.prompt) return null;
+  // Ordinary jumps keep the landing disc clear. Attached movement teaches
+  // its controls while Pip is on the face.
+  if (!cueVisible(hud)) return null;
   const cue = contextCue(hud);
   if (!cue && !needsGesture) return null;
   return (

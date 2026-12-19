@@ -1,10 +1,24 @@
 import { setTouchButton, tapTouchButton } from "@/game/input";
+import type { Action } from "@/game/sim";
 
 export const TOUCH_HOLD_MS = 170;
 const TAP_FLASH_MS = 140;
 
 export type MoveButton = "attack" | "jump";
 export type MoveFeedback = "idle" | "press" | "hold" | "combo" | "tap" | "slide";
+export type MoveGlyph = "jump" | "leap" | "long" | "back" | "attack" | "crouch" | "pound" | "pullUp" | "kick" | "letGo";
+
+export function moveGlyph(name: MoveButton, state: MoveFeedback, action: Action): MoveGlyph {
+  if (name === "attack") {
+    if (action === "ledge" || action === "climb") return "letGo";
+    if (state !== "hold") return "attack";
+    return action === "pound" ? "pound" : "crouch";
+  }
+  if (action === "ledge") return "pullUp";
+  if (action === "climb") return "kick";
+  if ((state === "combo" || state === "slide") && (action === "long" || action === "back")) return action;
+  return state === "hold" ? "leap" : "jump";
+}
 
 // Only Dive waits for disambiguation. Jump starts immediately so its normal
 // press/release physics still determine height. A slide can own both buttons.

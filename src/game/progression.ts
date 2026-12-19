@@ -1,4 +1,5 @@
 import type { FacadeLayout } from "@/game/catalog";
+import type { Moves } from "@/game/climb";
 import type { AttemptRule } from "@/game/course-rules";
 import type { CourseId, Level } from "@/game/levels";
 
@@ -23,6 +24,7 @@ export type CampaignContext = {
   levels: Readonly<Partial<Record<CourseId, Level>>>;
   assets: Readonly<Partial<Record<CourseId, readonly string[]>>>;
   attempts: Readonly<Partial<Record<CourseId, readonly AttemptRule[]>>>;
+  moves?: Moves;
 };
 export type GateState = {
   open: boolean; requiredCount: number; missingCount: number;
