@@ -5,6 +5,15 @@ export function stepMenu(index: number, count: number, dir: -1 | 1) {
   return (index + dir + count) % count;
 }
 
+type ScrollBox = Pick<Element, "scrollTop" | "scrollHeight" | "clientHeight">;
+
+/** How far one press scrolls a card's text, or 0 when nothing more lies that way.
+    `covered` is the part of the window under a button resting on the text. */
+export function scrollStep(box: ScrollBox, dir: -1 | 1, covered = 0) {
+  const left = dir < 0 ? box.scrollTop : box.scrollHeight - box.clientHeight - box.scrollTop;
+  return left > 1 ? dir * Math.ceil((box.clientHeight - covered) * 0.8) : 0;
+}
+
 export type PadMenuState = { up: boolean; down: boolean; use: boolean };
 
 // A first sample is a baseline, never a newly pressed command.

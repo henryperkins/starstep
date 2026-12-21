@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
-import { menuEdges, readPadMenu, sliderStep, stepMenu } from "@/game/menu";
+import { menuEdges, readPadMenu, scrollStep, sliderStep, stepMenu } from "@/game/menu";
 
 function actions(root: HTMLElement) {
   return [...root.querySelectorAll<HTMLElement>("[data-pause-action]:not(:disabled)")];
@@ -17,14 +17,17 @@ function focusAcrossRow(target: EventTarget | null, direction: -1 | 1) {
 }
 
 function scrollPanel(root: HTMLElement, dir: -1 | 1) {
-  const panel = root.querySelector<HTMLElement>("[data-menu-scroll]");
+  // A card that is short of room scrolls in a different place. Use the part that can move.
+  const panels = [...root.querySelectorAll<HTMLElement>("[data-menu-scroll]")];
+  const panel = panels.find((item) => scrollStep(item, 1) || scrollStep(item, -1)) ?? panels[0];
   if (!panel) return false;
+  const step = scrollStep(panel, dir, parseFloat(getComputedStyle(panel).scrollPaddingBottom) || 0);
   // In the illustrated Journal, arrows can leave Back to reach the map.
   // Scroll the text while there is more to read in the chosen direction.
-  if (root.hasAttribute("data-menu-row") &&
-    (document.activeElement?.getAttribute("data-pause-action") === "back" ||
-      (dir < 0 ? panel.scrollTop <= 1 : panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1))) return false;
-  panel.scrollBy(0, dir * Math.ceil(panel.clientHeight * 0.8));
+  const journal = root.hasAttribute("data-menu-row");
+  if (journal && document.activeElement?.getAttribute("data-pause-action") === "back") return false;
+  if (!step && (journal || panel.dataset.menuScroll === "then-move")) return false;
+  panel.scrollBy(0, step);
   return true;
 }
 
