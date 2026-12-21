@@ -7,6 +7,12 @@ export function breezeAt(x: number, z: number, time: number) {
   return 0.16 * Math.sin(phase * 2.1) + 0.84 * Math.max(0, Math.sin(phase));
 }
 
+/** Every wind shape opens from its rest pose at zero seconds of air. */
+export function breath(air: number) {
+  const t = Math.min(1, Math.max(0, air));
+  return t * t * (3 - 2 * t);
+}
+
 export const density = {
   performance: { particles: 12, marks: 5, visitors: 3, motes: 8 },
   balanced: { particles: 20, marks: 9, visitors: 7, motes: 16 },
@@ -26,22 +32,31 @@ const seeds: Record<CourseId, number> = { keep: 731, meadow: 437, ember: 59, clo
 export class PresentationClock {
   private title = 0;
   private course = 0;
+  private titleAir = 0;
+  private courseAir = 0;
   time = 0;
+  /** Seconds of wind. Held in place, never reset, while the wind is off. */
+  air = 0;
   dt = 0;
   running = false;
   random = seedStream(seeds.keep);
 
   enter(id: CourseId) {
     this.course = this.time = this.dt = 0;
+    this.courseAir = this.air = 0;
     this.running = false;
     this.random = seedStream(seeds[id]);
   }
 
-  step(sim: Pick<Sim, "mode" | "pendingConfirm">, elapsed: number) {
+  step(sim: Pick<Sim, "mode" | "pendingConfirm">, elapsed: number, windy = true) {
     this.running = (sim.mode === "play" || sim.mode === "title") && !sim.pendingConfirm;
     this.dt = this.running && Number.isFinite(elapsed) ? Math.min(0.05, Math.max(0, elapsed)) : 0;
-    if (sim.mode === "title") this.title += this.dt;
+    const title = sim.mode === "title";
+    if (title) this.title += this.dt;
     else this.course += this.dt;
-    this.time = sim.mode === "title" ? this.title : this.course;
+    if (windy && title) this.titleAir += this.dt;
+    else if (windy) this.courseAir += this.dt;
+    this.time = title ? this.title : this.course;
+    this.air = title ? this.titleAir : this.courseAir;
   }
 }

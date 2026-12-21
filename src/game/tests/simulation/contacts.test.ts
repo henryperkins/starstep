@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { overWater, SPRING, surfaceContact, type Contact } from "@/game/contact";
 import { courseFixture } from "@/game/m2-test-fixture";
-import { density, PresentationClock, seedStream } from "@/game/presentation";
+import { breath, density, PresentationClock, seedStream } from "@/game/presentation";
 import { TUNE, type Sim } from "@/game/sim";
 
 function contacts(sim: Sim) {
@@ -100,6 +100,39 @@ test("water follows the illustrated disk or the smaller fallback inside K03", ()
   assert.ok(!wet(1.15, 0, SPRING.fallback));
   assert.ok(!wet(0, 0, 0));
   assert.ok(!overWater({ course: "clouds", support: 3, x: 0, z: 10 }, 1.2));
+});
+
+test("the wind holds its place while it is off, separately on the title and the course", () => {
+  const clock = new PresentationClock();
+  const state = { mode: "play", pendingConfirm: null } as Pick<Sim, "mode" | "pendingConfirm">;
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+  clock.enter("keep");
+  for (let i = 0; i < 40; i++) clock.step(state, 0.05);
+  near(clock.air, 2);
+  // Three seconds with the wind off move play on and leave the air alone.
+  for (let i = 0; i < 60; i++) clock.step(state, 0.05, false);
+  near(clock.time, 5);
+  near(clock.air, 2);
+  clock.step(state, 0.05);
+  near(clock.air, 2.05);
+  state.mode = "title";
+  clock.step(state, 0.02);
+  near(clock.air, 0.02);
+  state.mode = "pause";
+  clock.step(state, 0.05);
+  near(clock.air, 2.05);
+  clock.enter("meadow");
+  assert.equal(clock.air, 0);
+  clock.step(state, 0.05);
+  assert.equal(clock.air, 0);
+});
+
+test("the air opens from rest over its first second and never fades again", () => {
+  assert.equal(breath(0), 0);
+  assert.equal(breath(0.5), 0.5);
+  assert.equal(breath(1), 1);
+  assert.equal(breath(1800), 1);
+  assert.ok(breath(0.02) < 0.002);
 });
 
 test("presentation separates title and course time, pauses, bounds work and resets on entry", () => {

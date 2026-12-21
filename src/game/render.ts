@@ -580,6 +580,7 @@ export class World {
   private lastLandingY: number | null = null;
   private readonly shakeRandom: () => number;
   private readonly presentation = new PresentationClock();
+  private windy = false;
   private effectEpoch = -1;
   private reframe = true;
 
@@ -1541,7 +1542,8 @@ export class World {
       this.garden.dispose();
       this.garden = undefined;
     }
-    this.presentation.step(sim, elapsed);
+    this.windy = useScenery.getState().wind && !sim.reducedMotion;
+    this.presentation.step(sim, elapsed, this.windy);
     const { dt, running } = this.presentation;
     const time = sim.reducedMotion ? 0 : this.presentation.time;
     if (this.effectEpoch !== sim.effectEpoch) {
@@ -1607,8 +1609,8 @@ export class World {
       this.parts.eyeR.scale.y = blink ? 0.15 : 1.12;
     }
     // The earned-crest salute has its own brief animation over the held scenery.
-    const gust = this.wind && useScenery.getState().wind && !sim.reducedMotion
-      ? breezeAt(this.hero.position.x, this.hero.position.z, time) : 0;
+    const gust = this.wind && this.windy
+      ? breezeAt(this.hero.position.x, this.hero.position.z, this.air()) : 0;
     this.pip?.sync(sim, sim.mode === "crest" ? Math.min(elapsed, 0.05) : dt, time, gust,
       sim.mode === "title" && this.titleStacked());
 
@@ -1810,6 +1812,13 @@ export class World {
       part.life = 0;
       part.mesh.visible = false;
     }
+  }
+
+  // One reading for everything the wind moves. It holds its place while
+  // the wind is off. The earlier view returns each shape to its rest pose.
+  private air() {
+    if (produced("breeze")) return this.presentation.air;
+    return this.windy ? this.presentation.time : 0;
   }
 
   get sceneryTime() {
