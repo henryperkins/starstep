@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useChange } from "@/game/comparison";
+import { useTreatment } from "@/game/production";
 import { TouchIcon } from "@/components/game/touch-icon";
 import { bindingLabel, releaseTouch, setTouchButton, setTouchMove, tapTouchButton } from "@/game/input";
 import { moveGlyph, TOUCH_HOLD_MS, TouchMoves, type MoveButton, type MoveFeedback } from "@/game/touch-moves";
@@ -42,12 +44,29 @@ const descriptions = {
 };
 
 function MoveButtons({ action }: Pick<Hud, "action">) {
+  const rim = useChange("press");
+  const thumb = useTreatment("thumb");
+  const clarifyDive = useChange("dive");
   const jump = useRef<HTMLButtonElement>(null);
   const [feedback, setFeedback] = useState<Record<MoveButton, MoveFeedback>>({ jump: "idle", attack: "idle" });
   const [moves] = useState(() => new TouchMoves((name, state) => {
     setFeedback((last) => ({ ...last, [name]: state }));
   }));
   useLayoutEffect(() => () => moves.reset(), [moves]);
+
+  // A tap at rest registers an input but cannot start a dive. Keep the
+  // hint on its button briefly, and dismiss it on movement or a new press.
+  const [runFirst, setRunFirst] = useState(false);
+  const atRest = clarifyDive && action === "idle";
+  useEffect(() => {
+    if (!atRest || feedback.attack === "press") setRunFirst(false);
+    else if (feedback.attack === "tap") setRunFirst(true);
+  }, [atRest, feedback.attack]);
+  useEffect(() => {
+    if (!runFirst) return;
+    const id = window.setTimeout(() => setRunFirst(false), 1100);
+    return () => window.clearTimeout(id);
+  }, [runFirst, feedback.attack]);
 
   // Pointer capture keeps events on Dive even while crossing the gap.
   function slide(event: PointerEvent<HTMLButtonElement>) {
@@ -62,9 +81,17 @@ function MoveButtons({ action }: Pick<Hud, "action">) {
     const state = feedback[name];
     const held = state === "press" || state === "hold" || state === "combo";
     const glyph = moveGlyph(name, state, action);
+    const progress = (held || state === "slide") && (
+      <svg className="touch-progress" aria-hidden="true" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r={thumb ? 46 : 44} pathLength="100" />
+      </svg>
+    );
     const description = glyph === "pullUp" ? "Tap to pull up. Push away and tap to kick." :
       glyph === "kick" ? "Tap to kick away from the wall." :
-      glyph === "letGo" ? "Tap or hold to let go." : descriptions[name];
+      glyph === "letGo" ? "Tap or hold to let go." :
+      clarifyDive && name === "attack"
+        ? "Run, then tap Dive. Hold to crouch or pound in the air. Slide to Jump for a long jump or backflip."
+        : descriptions[name];
     const cancel = (event: PointerEvent<HTMLButtonElement>) => moves.end(event.pointerId, event.timeStamp, true);
     return (
       <button
@@ -74,6 +101,7 @@ function MoveButtons({ action }: Pick<Hud, "action">) {
         data-action={name}
         data-held={held}
         data-gesture={state}
+        data-at-rest={name === "attack" && atRest || undefined}
         aria-label={bindingLabel(name, "touch")}
         aria-description={description}
         className="touch-button pointer-events-auto touch-none"
@@ -93,18 +121,18 @@ function MoveButtons({ action }: Pick<Hud, "action">) {
       >
         <span className="touch-face">
           <TouchIcon name={glyph} />
-          {(held || state === "slide") && (
-            <svg className="touch-progress" aria-hidden="true" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="44" pathLength="100" />
-            </svg>
-          )}
+          {!thumb && progress}
         </span>
+        {thumb && progress}
+        {name === "attack" && atRest && (runFirst || state === "tap") && state !== "press" &&
+          <span className="touch-run-hint" role="status">Run first</span>}
       </button>
     );
   }
 
   return (
-    <div className="touch-actions absolute" style={{ "--hold-time": TOUCH_HOLD_MS + "ms" } as CSSProperties}>
+    <div className="touch-actions absolute" data-outer-rim={rim || undefined}
+      data-thumb={thumb || undefined} style={{ "--hold-time": TOUCH_HOLD_MS + "ms" } as CSSProperties}>
       {button("attack")}
       {button("jump")}
     </div>

@@ -26,8 +26,8 @@ test("buildM3Keep is an independent Keep with the M3 thresholds on the unmoved M
   const before = structuredClone(LEVELS.keep);
   const keep = buildM3Keep(LEVELS.keep, m3Campaign);
   assert.notEqual(keep, LEVELS.keep);
-  assert.deepEqual(keep.doors.map(({ course, need }) => [course, need]), [["meadow", 0], ["clouds", 3], ["ember", 6]]);
-  assert.deepEqual(keep.doors.map(({ x, y, z }) => [x, y, z]), LEVELS.keep.doors.map(({ x, y, z }) => [x, y, z]));
+  assert.deepEqual(keep.doors.map(({ course, need }) => [course, need]), [["meadow", 0], ["clouds", 3], ["ember", 6], ["crown", 12]]);
+  assert.deepEqual(keep.doors.slice(0, 3).map(({ x, y, z }) => [x, y, z]), LEVELS.keep.doors.map(({ x, y, z }) => [x, y, z]));
   assert.deepEqual(keep.solids.slice(0, LEVELS.keep.solids.length), LEVELS.keep.solids);
   assert.equal(keep.solids.length, LEVELS.keep.solids.length + 2);
   keep.solids[0].min[0] -= 1;

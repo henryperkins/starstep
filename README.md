@@ -6,7 +6,13 @@ A small 3D platformer. Pip jumps, dives, and brings crests home.
 
 ## Local playtesting
 
-Use Node 22 and npm. On a fresh checkout, install the locked dependencies with `npm ci`. Start the game with `npm run dev`. Play the section you changed, adjust it and try it again. Use a disposable browser profile for experiments that might change player progress.
+**[Priority 5 production and subsequent work](docs/verification/priority-5-production.md)** use the complete integrated M3 campaign. In Settings, open **Compare changes** to switch between Before and After on the same route. Both use all 16 crests. Keep M2 exclusively for historical regression.
+
+Use Node 22 and npm 11. On a fresh checkout, install the locked dependencies with `npm ci`. **`npm run dev`** and **`npm run dev:m3`** open the [integrated M3 campaign](docs/verification/m3-campaign-integration.md). Explore all five areas, restore the Sunwing beacon and return for any of the 16 crests you missed. The Course Journal shows which gates are open, what each locked gate needs and which crests are saved.
+
+The D17 change is local. `npm run dev:ember` opens the four-area illustrated study on port 8083. [Named packaging and publishing](scripts/README.md#building-and-publishing-m3) remain pinned to that Ember study.
+
+`npm run dev:m2` selects the signed 11-crest M2 game on port 8082. An unflagged local build also selects M2. Use a disposable browser profile and keep M2 on its own origin. Serving it where players have [M3 saves](docs/verification/m2-rollback-procedure.md#m3-save-v2-addendum-december-16-2026) hides their progress.
 
 Local experiments can use uncommitted work and differ from the [signed baseline](docs/verification/m2-graybox-freeze.md#reopening-rule). Run focused checks where they help. A clean checkout, full campaigns, device reviews and milestone sign-off belong to candidate verification. You can keep iterating while those checks are outstanding.
 

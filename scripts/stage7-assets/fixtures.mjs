@@ -16,7 +16,8 @@ export function emptyHeroRoot(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const pins = JSON.parse(readFileSync(new URL("pins.json", import.meta.url)));
   const playable = JSON.parse(readFileSync(new URL("playable-art.json", import.meta.url)));
-  const paths = Object.keys({ ...pins.gameFiles, ...pins.required, ...pins.references, ...playable });
+  const integrated = JSON.parse(readFileSync(new URL("integrated-art.json", import.meta.url)));
+  const paths = Object.keys({ ...pins.gameFiles, ...pins.required, ...pins.references, ...playable, ...integrated });
   const copy = path => cpSync(join(source, path), join(root, path), { recursive: true });
   copy("docs/preproduction");
   copy("node_modules/lucide-react/LICENSE");

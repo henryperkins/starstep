@@ -1,0 +1,6 @@
+# Preserve the archived drafts, their Markdown line breaks and original hashes.
+Records/*/Originals/*.md.txt -text whitespace=-blank-at-eol
+*.md text eol=lf
+*.json text eol=lf
+*.png -text
+*.webp -text

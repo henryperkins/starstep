@@ -20,6 +20,7 @@ const renderer = "src/game/render.ts";
 // Preview-only inputs. The signed comparison below must continue to report
 // every changed baseline file, including those used by the camera trial.
 const previewRuntime = [
+  "src/components/game/menu-action.tsx",
   "src/components/game-overlay.tsx",
   "src/components/game/camera-views.css",
   "src/components/game/camera-views.tsx",
@@ -77,6 +78,41 @@ const previewRuntime = [
   "src/game/graybox-freeze.ts",
   "src/game/m2-test-fixture.ts",
 ];
+const integratedRuntime = [
+  "src/components/game/typography.css",
+  "src/components/game/type/baloo-2-latin-wght-normal.woff2",
+  "src/components/game/type/outfit-latin-wght-normal.woff2",
+  "src/routes/__root.tsx",
+  "src/game/m3-persistence.ts",
+  "src/game/campaign-tour.ts",
+  "src/game/course-framing.ts",
+  "src/game/landing-cue.ts",
+  "src/game/content/m2-context.ts",
+  "src/game/save-events.ts",
+  "src/game/m3-route-runner.ts",
+  "src/game/m3-routes.ts",
+  "src/components/game/campaign-journal.css",
+  "src/components/game/campaign-journal.tsx",
+  "src/components/game/compare-panel.tsx",
+  "src/components/game/comparison.css",
+  "src/components/game/insignia.tsx",
+  "src/components/game/production.css",
+  "src/components/game/victory.css",
+  "src/components/game/victory.tsx",
+  "src/game/comparison.ts",
+  "src/game/production.ts",
+  "src/game/content/campaign.ts",
+  "src/game/content/credits.ts",
+  "src/game/content/crown.ts",
+  "src/game/content/ember.ts",
+  "src/game/content/keep-m3.ts",
+  "src/game/content/review-context.ts",
+  "src/game/content/ring.ts",
+  "src/game/progression.ts",
+  "src/game/review-boot.ts",
+  "src/game/save-v2.ts",
+  "src/game/victory.ts",
+];
 const reviewed = "c0213f023db4a928549c7b7ec1634a315dba8fd7f240119b9061e6281980fc1c";
 
 test("the reviewed lock and playable art support the inventory but cannot attest the signed game", () => {
@@ -87,7 +123,10 @@ test("the reviewed lock and playable art support the inventory but cannot attest
   assert.equal(lock.expectedSha256, reviewed);
   assert.equal(lock.signedSha256, pins.gameFiles[path]);
   assert.equal(lock.lucide.version, "0.510.0");
-  const art = result.provenance.filter((p) => p.source === "playable_candidate");
+  const originalTitle = result.provenance.find(p => p.path === "docs/preproduction/stage7/source/title-shell-before-production.tsx.txt");
+  assert.ok(originalTitle.verified);
+  assert.equal(originalTitle.expectedSha256, pins.required["src/routes/__root.tsx"]);
+  const art = result.provenance.filter((p) => p.source === "integrated_candidate");
   const modules = readdirSync(join(repo, "src/game/art"))
     .filter((name) => name.endsWith(".ts") && !/\.(test|d)\.ts$/.test(name))
     .map((name) => "src/game/art/" + name);
@@ -100,6 +139,7 @@ test("the reviewed lock and playable art support the inventory but cannot attest
       menu,
       renderer,
       ...previewRuntime,
+      ...integratedRuntime,
       ...modules,
       ...paintings,
       "docs/preproduction/specimens/moss-study/carvings.mjs",
@@ -143,6 +183,10 @@ test("the playable inventory rejects drift in the renderer, menu, runtime module
     renderer,
     menu,
     ...previewRuntime,
+    ...integratedRuntime,
+    "docs/preproduction/stage7/source/title-shell-before-production.tsx.txt",
+    "src/game/art/courier.ts",
+    "src/game/art/production-hero.ts",
     "src/game/art/skykeep.ts",
     "src/game/art/collectibles.ts",
     "src/game/art/wildflowers.ts",

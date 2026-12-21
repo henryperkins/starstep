@@ -1,7 +1,7 @@
 import { m2Context } from "@/game/content/m2-context";
 import { CLIMB_TUNE, exposedHeight, FACES, type Face } from "@/game/climb";
 import { plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
-import { levelFor, type CampaignContext } from "@/game/progression";
+import { gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext } from "@/game/progression";
 import { CONTACT_TUNE, TUNE } from "@/game/sim";
 
 type Point = { x: number; y: number; z: number };
@@ -44,7 +44,120 @@ function clearance(p: Point, solids: Solid[]) {
   return { intersects, supports };
 }
 
+/** The capstone's safe stops, moving envelopes and finish must agree even
+ * when either deck is at its far limit. Actual traversal is a separate check. */
+export function validateCrown(level: Level) {
+  const problems: Finding[] = [];
+  const error = (location: string, message: string) =>
+    problems.push({ severity: "error", location: "crown/" + location, message });
+  const { solids, checkpoints, stars, returnPortal: portal } = level;
+  if (level.id !== "crown" || checkpoints.length !== 3) error("stages", "expected three safe landings");
+  if (level.enemies.length || level.lava) error("stages", "the tower is a movement challenge");
+  const spawn = clearance(level.spawn, solids);
+  if (spawn.intersects.length || spawn.supports.length !== 1 || solids[spawn.supports[0]].move)
+    error("spawn", "the running start needs a clear static floor");
+  const ids = new Set<string>();
+  for (const [i, stop] of checkpoints.entries()) {
+    const floor = solids[stop.supportIndex], fits = clearance(stop, solids);
+    if (!floor || floor.move || fits.intersects.length || !fits.supports.includes(stop.supportIndex))
+      error(stop.id, "checkpoint must sit on its own static landing");
+    if (ids.has(stop.id) || stop.rank !== i + 1 || !stop.stage?.name || !stop.stage.tip || !(stop.r > 0))
+      error(stop.id, "each stage needs a unique checkpoint, ordered rank and guidance");
+    ids.add(stop.id);
+  }
+  const paths = solids.map(({ min, max, move }, i) => {
+    if (!move) return { min, max };
+    if (move.axis !== "x" || !(move.amp > 0 && move.period > 0)) error("solid/" + i, "invalid crossing shuttle");
+    return { min: [min[0] - move.amp, min[1], min[2]], max: [max[0] + move.amp, max[1], max[2]] } as Pick<Solid, "min" | "max">;
+  });
+  for (const [i, box] of paths.entries()) {
+    for (let j = 0; j < i; j++) {
+      if (depth(box, paths[j]) > 1e-8) error("solid/" + i, "overlap with solid or shuttle path " + j);
+    }
+  }
+  const marker = level.props.find(p => p.k === "marker" && p.kind === "wall-cue");
+  const walls = marker?.k === "marker" && marker.walls?.map(i => solids[i]);
+  const summit = checkpoints[2]?.supportIndex, top = solids[summit];
+  if (!walls || !top || walls.some(w => !w || w.move || w.climb?.length || !close(w.max[1], top.max[1]) || !close(w.min[2], top.max[2])))
+    error("shaft", "kick walls must meet the terrace at both rims without climb or movement");
+  const crest = stars[0];
+  if (!top || stars.length !== 1 || crest.id !== "crown-finale" || crest.requiredSupportIndex !== summit ||
+    !clearance(crest, solids).supports.includes(summit) || Math.abs(crest.y - top.max[1] - TUNE.halfY) >= 1.12)
+    error("crest", "one grounded finale must be within reach on the terrace");
+  if (!top || !portal || portal.destination !== "keep" || portal.requiredCrest !== crest?.id ||
+    portal.supportIndex !== summit || !close(portal.base[1], top.max[1]) ||
+    !clearance({ x: portal.anchor[0], y: portal.anchor[1], z: portal.anchor[2] }, solids).supports.includes(summit) ||
+    Math.abs(portal.anchor[1] - top.max[1] - TUNE.halfY) >= portal.verticalTol ||
+    Math.hypot(portal.anchor[0] - crest.x, portal.anchor[2] - crest.z) < portal.radius + 1.12)
+    error("portal", "the return ring needs separate, reachable footing beyond the crest");
+  return problems;
+}
+
 /** Static checks over the levels a context binds, in its bound order. */
+/** Check the four approaches and the precise additions allowed to the signed
+ * courtyard. All original props, triggers, positions and solids must survive. */
+function validateCourtyard(keep: Level, add: (location: string, message: string) => void) {
+  const base = levelFor(m2Context, "keep");
+  const expected = structuredClone(base);
+  expected.solids.push(plat(-20.2, 3.2, 19.6, 2.4, 2.4, 3.2, "stone"),
+    { ...plat(-21, 6.4, 3.8, 3, 2.4, 6.4, "wood"), climb: ["+z"] });
+  expected.doors.forEach((d, i) => d.need = [0, 3, 6][i]);
+  expected.doors.push({ course: "crown", x: 16.2, y: 1, z: -5.4, need: 12, label: "Crown of Skykeep" });
+  expected.props.push({ k: "arch", x: 16.2, y: 0, z: -5.4, tint: "#564189", label: "Crown" },
+    { k: "marker", kind: "crown", x: 16.2, y: .015, z: -4.2 });
+  if (JSON.stringify(expected) !== JSON.stringify(keep)) add("keep", "outside the allowed practice, threshold and east tower changes");
+  const tower = keep.doors.find(d => d.course === "crown");
+  if (!tower || !close(keep.solids[2].max[2], tower.z)) return add("keep/crown", "gate must be flush with K02");
+  for (const door of keep.doors) {
+    const p = { x: door.x, y: TUNE.halfY, z: door.z + 1.2 };
+    const space = clearance(p, keep.solids);
+    if (!space.supports.includes(0) || space.intersects.length) add("keep/" + door.course, "blocked gate approach");
+    if (door !== tower && Math.hypot(tower.x - door.x, tower.z - door.z) <= 3.7) add("keep/crown", "overlapping gate triggers");
+  }
+  for (const { min, max } of keep.solids.slice(1)) {
+    if (max[2] <= tower.z) continue;
+    const gap = Math.hypot(Math.max(min[0] - tower.x, 0, tower.x - max[0]), Math.max(0, min[2] - tower.z));
+    if (gap <= 1.85 + TUNE.halfX || (min[2] <= 8 && min[0] <= tower.x + TUNE.halfX && max[0] >= tower.x - TUNE.halfX))
+      add("keep/crown", "blocked east tower approach or interaction semicircle");
+  }
+}
+
+function validateBindings(context: CampaignContext, level: Level, add: (location: string, message: string) => void) {
+  const { id, solids, returnPortal: ring } = level;
+  if (id === "keep") validateCourtyard(level, add);
+  if (id === "meadow" && JSON.stringify(level) !== JSON.stringify(levelFor(m2Context, id))) add(id, "Meadow geometry or objectives changed");
+  const regular = id !== "keep" && id !== "crown";
+  if (level.coins.filter(c => c.red).length !== (regular ? 8 : 0)) add(id, "expected eight reds in each regular course only");
+  const hasFloor = (p: Point, index?: number) => {
+    const space = clearance(p, solids);
+    return !space.intersects.length && space.supports.some(i => (index === undefined || i === index) && !solids[i].move);
+  };
+  if (!hasFloor(level.spawn)) add(id + "/spawn", "no clear static starting floor");
+  for (const [i, stop] of level.checkpoints.entries()) {
+    if (stop.rank !== i + 1 || !Number.isInteger(stop.supportIndex) || !hasFloor(stop, stop.supportIndex))
+      add(id + "/" + stop.id, "wrong rank or unsafe checkpoint support");
+  }
+  for (const crest of level.stars) {
+    const objective = context.campaign.objectives.find(o => o.course === id && o.id === crest.id);
+    if (objective?.name !== crest.name || (objective.kind === "reds") !== (crest.reds === 8) ||
+        (objective.kind === "mastery") !== !!crest.requiresMastery) add(crest.id, "crest and campaign objective disagree");
+    if (!hasFloor(crest, crest.requiredSupportIndex)) add(crest.id, "missing clear crest support");
+  }
+  if (id === "keep") {
+    if (ring) add(id, "unexpected return portal in the courtyard");
+    return;
+  }
+  if (level.doors.length) add(id, "only the courtyard has entry gates");
+  const route = context.campaign.objectives.find(o => o.course === id && (o.kind === "route" || o.kind === "finale"));
+  if (!ring || !route || ring.requiredCrest !== route.id || ring.destination !== "keep" || !triple(ring.base) || !triple(ring.anchor))
+    return add(id + "/portal", "missing return to Skykeep or mismatched route crest");
+  const [x, y, z] = ring.anchor, floor = solids[ring.supportIndex];
+  if (!floor || floor.move || !same(ring.base, [x, floor.max[1], z]) || !hasFloor({ x, y, z }, ring.supportIndex) ||
+      !finite(ring.radius) || ring.radius <= 0 || !finite(ring.verticalTol) || ring.verticalTol <= 0 ||
+      Math.abs(y - floor.max[1] - TUNE.halfY) >= ring.verticalTol)
+    add(id + "/portal", "unsafe return ring support or interaction height");
+}
+
 export function validateCatalog(context: CampaignContext = m2Context) {
   const findings: Finding[] = [];
   const add = (location: string, message: string, severity: Finding["severity"] = "error") => findings.push({ severity, location, message });
@@ -54,6 +167,8 @@ export function validateCatalog(context: CampaignContext = m2Context) {
   const total = ids.reduce((n, id) => n + catalog(id).stars.length, 0);
   for (const id of ids) {
     const level = catalog(id);
+    if (context.stage === "integrated") validateBindings(context, level, add);
+    if (id === "crown") findings.push(...validateCrown(level));
     if (level.id !== id) add(id, "course key and id differ");
     if (!finite(level.killY)) add(id, "invalid kill plane");
     for (const [index, solid] of level.solids.entries()) {
@@ -134,9 +249,19 @@ export function validateCatalog(context: CampaignContext = m2Context) {
   while (changed) {
     changed = false;
     const count = [...reachable].reduce((n, id) => n + catalog(id).stars.length, 0);
+    const held = context.stage === "integrated" ? new Set([...reachable].flatMap(id => catalog(id).stars.map(s => s.id))) : null;
     for (const id of [...reachable]) for (const gate of catalog(id).doors) {
-      if (ids.includes(gate.course) && gate.need <= count && !reachable.has(gate.course)) { reachable.add(gate.course); changed = true; }
+      if (!ids.includes(gate.course) || reachable.has(gate.course)) continue;
+      const open = held ? gateState(context.campaign, gate.course, held, NO_LEGACY_ACCESS).open : gate.need <= count;
+      if (open) { reachable.add(gate.course); changed = true; }
     }
+  }
+  if (context.stage === "integrated") {
+    for (const id of ids) if (!reachable.has(id)) add(id, "route prerequisites prevent entry");
+    return { ok: !findings.some(f => f.severity === "error"), totalCrests: total, reachable: [...reachable], findings,
+      totalReds: ids.reduce((n, id) => n + catalog(id).coins.filter(c => c.red).length, 0),
+      returns: ids.filter(id => catalog(id).returnPortal),
+      limitation: "Static geometry and route prerequisites only. Traversal, camera and moving phases require live evidence." };
   }
   for (const id of ids) if (!reachable.has(id)) add(id, "unreachable even under optimistic count-only gate model");
   return { ok: !findings.some((f) => f.severity === "error"), totalCrests: total, reachable: [...reachable], findings, limitation: "Static checks and optimistic count-only graph, not geometry traversal, moving phase, camera, hazard, or future route-prerequisite proof." };

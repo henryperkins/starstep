@@ -1,0 +1,191 @@
+import * as T from "three";
+import { CROWN } from "@/game/content/crown";
+import type { Level, Solid } from "@/game/levels";
+import { Inlay, type Point, turn } from "@/game/art/inlay";
+import { edges } from "@/game/art/terraces";
+
+const plum = 0x522e4c, ink = 0x1e334a, lake = 0x145457, jade = 0x39a28d;
+const copper = 0xab5737, gold = 0xf6ad47, silver = 0xffedb7;
+
+// Mirror the Sunwing's three flights on the stair fascias. Each front
+// carries one extra cut diamond to mark its place in the chain.
+function scallops(b: Inlay, w: number, marks: number) {
+  const h = 0.298, gap = 0.28 + marks * 0.139;
+  b.rect(0, -h, w, 0.508, 0, ink, lake);
+  b.rect(0, -0.057, w, 0.087, 0, copper, silver);
+  b.rect(0, -0.559, w, 0.087, 0, plum, gold);
+  for (const k of [-1, 1]) {
+    const l = (w * 0.5 - gap) * k;
+    for (let i = 0; i < 3; i++) {
+      const end = w * 0.5 * k - i * 0.204 * k, y = -0.108 - 0.081 * i;
+      const start = gap * k + l * (i * 0.035);
+      const t = start + (end - start) * 0.73, v = -0.459 + i * 0.097;
+      b.quad([start, v - 0.022, 0], [t, v - 0.008, 0], [end, y, 0], [t, v + 0.069, 0],
+        i ? copper : jade, i === 2 ? silver : gold);
+      b.tri([t, v + 0.069, 0], [end, y, 0], [end, y + 0.02, 0], silver);
+    }
+    const x = k * (w * 0.5 - 0.108);
+    b.rect(x, -0.298, 0.216, 0.508, 0, plum, ink);
+    b.jewel(x, -h, 0.102, 0.202, 0, gold, copper);
+  }
+  for (let j = 0; j < marks; j++) {
+    const x = (j - (marks - 1) * 0.5) * 0.343;
+    b.jewel(x, -h, 0.166, 0.214, 0, gold, copper);
+    b.jewel(x, -h, 0.097, 0.142, 0, silver, gold);
+  }
+}
+
+// Corner laurel ends before the approach, stonework or brass rails.
+// The clock compass, landing cues, kick walls and shuttle arrows stay clear.
+function laurel(b: Inlay, s: Solid, mobile: boolean) {
+  const [x0,, z0] = s.min, [x1, y, z1] = s.max;
+  for (const i of [-1, 1]) for (const j of [-1, 1]) {
+    b.at("top", i > 0 ? x0 : x1, y, j > 0 ? z1 : z0);
+    const point = (x: number, v: number): Point => [x * i, v * j, 0];
+    if (mobile) {
+      b.quad(point(0.245, 0.315), point(0.294, 0.264), point(0.745, 0.267), point(0.603, 0.357), ink);
+      b.quad(point(0.245, 0.315), point(0.35, 0.307), point(0.347, 0.569), point(0.245, 0.695), ink);
+      b.jewel(0.305 * i, 0.319 * j, 0.096, 0.123, 0, silver, gold);
+      continue;
+    }
+    b.tri(point(0.16, 0.16), point(0.16, 1.207), point(0.71, 0.16), ink, jade, lake);
+    b.tri(point(0.16, 0.16), point(0.9, 0.16), point(0.16, 0.703), ink, lake, lake);
+    b.quad(point(0.175, 0.215), point(0.736, 0.215), point(0.549, 0.326), point(0.327, 0.359), copper, gold);
+    for (let n = 0; n < 3; n++) {
+      const v = 0.21 + n * 0.164;
+      b.quad(point(0.2, v), point(0.286, v + 0.132), point(0.225 + n * 0.077, v + 0.574),
+        point(0.221, v + 0.201), gold, n === 1 ? jade : silver);
+    }
+    b.jewel(i * 0.238, j * 0.274, 0.075, 0.11, 0, silver, gold);
+  }
+}
+
+export function heraldry(b: Inlay, index: number, s: Solid) {
+  if (index === CROWN.shaft) return;
+  laurel(b, s, !!s.move);
+  edges(b, s, (face, w, h, side) => {
+    if (index === CROWN.left && side === 1 || index === CROWN.right && side === 3) return;
+    if (index === CROWN.summit && side === 0) return;
+    if (s.move) {
+      face.rect(0, -0.363, w - 0.422, 0.239, 0, ink, lake);
+      face.rect(0, -0.471, w - 0.422, 0.046, 0, gold, copper);
+      for (const k of [-1, 1]) {
+        for (let j = 0; j < 3; j++) {
+          const x = k * (0.263 + j * 0.197);
+          for (const t of [-1, 1]) {
+            face.quad([x, -0.36, 0], [x - k * 0.109, -0.36 + t * 0.093, 0],
+              [x - k * 0.024, -0.36 + t * 0.093, 0], [x + k * 0.103, -0.36, 0], jade, silver);
+          }
+        }
+        face.jewel((w * 0.5 - 0.305) * k, -0.362, 0.113, 0.124, 0, silver, gold);
+      }
+    } else {
+      scallops(face, w, side === 0 && index >= CROWN.step && index <= CROWN.crossing ? index : 1);
+      for (const k of [-1, 1]) {
+        const x = k * (w * 0.5 - 0.105);
+        face.rect(x, -h / 2 - 0.317, 0.202, h - 0.634, 0, 0x593951, 0xcb936f);
+        face.rect(x - k * 0.072, -h / 2 - 0.317, 0.039, h - 0.634, 0, copper, silver);
+        face.tri([x - 0.1, -0.575, 0], [x, -1.201, 0], [x + 0.1, -0.575, 0], gold, copper, silver);
+      }
+    }
+  });
+}
+
+// Inlaid minute strokes on the existing cobalt chapter ring. The clear
+// centre and original jewel mounts remain open. See scripts/skykeep/sunwing.py.
+export function chapters(summit: Solid) {
+  const b = new Inlay(), s = 0.9 * 0.86;
+  b.at("front", 0, summit.max[1] - 0.86 + 0.62 * 0.86, summit.min[2] - 5.4);
+  for (let i = 0; i < 12; i++) {
+    const angle = turn * i / 12;
+    for (let j = 1; j < 6; j++) {
+      const a = angle + j * turn / 72;
+      const prominent = j === 3;
+      const r = prominent ? 2.7 : 2.865, half = prominent ? 0.028 : 0.012;
+      b.rim(0, 0, r * s, 3.071 * s, 0.336 * s, prominent ? gold : jade, 2, a - half,
+        half * 2, 0.336 * s, silver);
+    }
+  }
+  return b.mesh("sunwing-chapters");
+}
+
+// Only the red pennants in the source GLB receive weights. Account for
+// position quantization and the fact that both large flags fly to the right.
+function rigFlags(clock: T.Mesh, towers: T.InstancedMesh) {
+  const time = { value: -1 };
+  const tint = new T.Color();
+  const reds = new Set([0xee6545, 0xff9566, 0xc64038, 0x992e35]);
+  const rose = new Set([0x8b354b, 0xe56356]);
+  for (const mesh of [clock, towers]) {
+    const { position: p, color: c } = mesh.geometry.attributes;
+    const weights = new Uint8Array(p.count);
+    const large = mesh === clock;
+    for (let i = 0; i < p.count; i++) {
+      if (!(large ? reds : rose).has(tint.fromBufferAttribute(c, i).getHex())) continue;
+      const x = p.getX(i) * (large ? 16.3395 : 19.06);
+      const post = large ? Math.sign(x) * 3.97 * 0.9 : 0.04;
+      const length = large ? (x < 0 ? 1.24 : 1.39) * 0.9 : 1.6;
+      weights[i] = Math.round(255 * T.MathUtils.clamp((x - post - 0.002) / length, 0, 1));
+    }
+    mesh.geometry.setAttribute("bannerWave", new T.BufferAttribute(weights, 1, true));
+  }
+  // Both dispatches share the same glaze and the signed enamel clamp.
+  const glaze = clock.material as T.MeshToonMaterial;
+  const paint = glaze.onBeforeCompile;
+  glaze.onBeforeCompile = function(shader, renderer) {
+    paint.call(this, shader, renderer);
+    shader.uniforms.flagTime = time;
+    shader.vertexShader = "attribute float bannerWave;\nuniform float flagTime;\n" + shader.vertexShader
+      .replace("#include <begin_vertex>", `
+      #include <begin_vertex>
+      if (flagTime >= 0.0 && bannerWave > 0.0) {
+        float phase = flagTime * 2.42 - 4.1 * bannerWave;
+        #ifdef USE_INSTANCING
+          phase += instanceMatrix[3].x * 0.37;
+        #else
+          phase += 0.6 * sign(position.x);
+        #endif
+        transformed.z += 0.0095 * bannerWave * sin(phase);
+        transformed.y += 0.0045 * bannerWave * sin(phase * 1.51);
+      }
+      `);
+  };
+  glaze.needsUpdate = true;
+  return time;
+}
+
+export function coronation(
+  root: T.Group, level: Level, ramp: T.Texture, art: T.Group, supports: readonly T.Mesh[],
+  cover: (...meshes: T.Mesh[]) => void, finale: string,
+) {
+  const clock = art.getObjectByName("CrownBeacon"), towers = art.getObjectByName("crown-belfries");
+  if (!(clock instanceof T.Mesh && towers instanceof T.InstancedMesh && towers.material === clock.material)) {
+    throw new Error("Missing Crown skyline");
+  }
+  const clockwork = rigFlags(clock, towers);
+  const hall = new Inlay();
+  const decks = [CROWN.west, CROWN.east].map(index => {
+    const support = supports.find(m => m.name === "crown-shuttle-" + index);
+    if (!support) throw new Error("Missing Crown deck " + index);
+    const b = new Inlay();
+    heraldry(b, index, level.solids[index]);
+    return { support, trim: b.layer("crown-brace-" + index, ramp) };
+  });
+  level.solids.forEach((s, i) => { if (!s.move) heraldry(hall, i, s); });
+  const edges = hall.layer("crown-laurel", ramp), dial = chapters(level.solids[CROWN.summit]);
+  root.add(edges, dial, ...decks.map(d => d.trim));
+  cover(edges, ...decks.map(d => d.trim));
+  return function show(
+    stone: boolean, rails: boolean, sunwing: boolean, wind: boolean,
+    durable: ReadonlySet<string>, time: number | null,
+  ) {
+    edges.visible = stone;
+    for (const { support, trim } of decks) {
+      trim.visible = rails;
+      if (rails) trim.position.copy(support.position);
+    }
+    dial.visible = sunwing;
+    dial.material.color.setHex(durable.has(finale) ? 0xfffbeb : 0xaa8192);
+    clockwork.value = wind && time !== null ? time : -1;
+  };
+}

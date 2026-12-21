@@ -1,5 +1,5 @@
 import {
-  commitCampaignSave, loadCampaignSave, SAVE_WARNINGS,
+  campaignWriter, loadCampaignSave, preservesProgress, saveFailure, SAVE_WARNINGS,
   type CampaignStorage, type M3Definition, type SaveChanges, type SaveResult, type SaveV2, type SettingsV2,
 } from "@/game/save-v2";
 
@@ -11,11 +11,15 @@ type EventBody =
   | { kind: "request"; requestId: string; parent: string | null; changes: SaveChanges }
   | { kind: "outcome"; requestId: string; outcome: Outcome; revision: number | null };
 export type SessionEvent = { seq: number; tick: number; generation: number } & EventBody;
-type Commit = typeof commitCampaignSave;
+type Commit = ReturnType<typeof campaignWriter>["commit"];
 type Load = typeof loadCampaignSave;
+/** A recording can observe a real transaction now and deliver its result
+ * later. Ordinary sessions always hand the promise straight to the inbox. */
+export type Delivery = (id: string, kind: "commit" | "reread", run: () => Promise<SaveResult>) => Promise<SaveResult>;
 type Request = {
   id: string; parent: string | null; kind: "commit" | "reread"; changes: SaveChanges;
   order: number; answered: boolean; settled: boolean;
+  failure?: string;
 };
 
 const copy = ({ earned, settings }: SaveChanges): SaveChanges => ({
@@ -23,11 +27,6 @@ const copy = ({ earned, settings }: SaveChanges): SaveChanges => ({
   ...(settings ? { settings: { ...settings } } : {}),
 });
 const sameRecord = (a: SaveV2, b: SaveV2) => JSON.stringify(a) === JSON.stringify(b);
-/** A newer record must keep every confirmed crest, confirmed V1 crest and grant of the older one. */
-const preserves = (next: SaveV2, before: SaveV2) =>
-  before.stars.every((id) => next.stars.includes(id)) &&
-  before.migration.confirmedV1Ids.every((id) => next.migration.confirmedV1Ids.includes(id)) &&
-  before.legacyAccess.every((gate) => next.legacyAccess.includes(gate));
 
 /**
  * One M3 session's save traffic as an ordered log. The game records ticks and menu
@@ -37,10 +36,15 @@ const preserves = (next: SaveV2, before: SaveV2) =>
  * physics. Each request gets exactly one outcome.
  */
 export function createSaveSession({
-  storage, campaign, initial, generation, commit = commitCampaignSave, load = loadCampaignSave,
+  storage, campaign, initial, generation, commit, load = loadCampaignSave, confirm, delivery,
 }: {
   storage: CampaignStorage; campaign: M3Definition; initial: SaveResult; generation: number; commit?: Commit; load?: Load;
+  confirm?: ReturnType<typeof campaignWriter>["confirm"];
+  delivery?: Delivery;
 }) {
+  const writer = campaignWriter(initial);
+  const write = commit ?? writer.commit;
+  const corroborate = confirm ?? writer.confirm;
   let seq = 0;
   let tickCount = 0;
   let counter = 0;
@@ -67,7 +71,8 @@ export function createSaveSession({
     const id = `${generation}.${++counter}`;
     requests.set(id, { id, parent, kind, changes: copy(changes), order: counter, answered: false, settled: kind === "reread" });
     append({ kind: "request", requestId: id, parent, changes: copy(changes) });
-    const run = kind === "commit" ? commit(storage, campaign, copy(changes)) : load(storage, campaign);
+    const perform = () => kind === "commit" ? write(storage, campaign, copy(changes)) : load(storage, campaign);
+    const run = delivery ? delivery(id, kind, perform) : perform();
     const settled = run.then(
       (result) => { if (!disposed) inbox.push({ requestId: id, result }); return result; },
       () => {
@@ -79,31 +84,49 @@ export function createSaveSession({
     return { id, result: settled };
   }
 
-  /** Whether the durable record holds a request's changes, counting a later request's newer setting as covering an older one. */
-  function covered(request: Request) {
-    if (!durable) return false;
+  // A request may contain several crests and edits. Retire individual fields,
+  // so retrying a denied crest cannot roll a newer slider or mute choice back.
+  // The log retains the original submission independently of this pending copy.
+  function settleCovered(observer: Request) {
+    if (!durable) return;
     const record = durable;
-    if (!(request.changes.earned ?? []).every((id) => record.stars.includes(id))) return false;
-    return Object.entries(request.changes.settings ?? {}).every(([field, value]) =>
-      record.settings[field as keyof SettingsV2] === value ||
-      [...requests.values()].some((later) => later.kind === "commit" && later.order > request.order &&
-        later.changes.settings !== undefined && Object.hasOwn(later.changes.settings, field)));
-  }
-
-  function settleCovered() {
-    for (const request of requests.values()) if (!request.settled && request.kind === "commit" && covered(request)) request.settled = true;
+    // A read made before an edit can coincidentally match it. Only a
+    // transaction at or after that edit can confirm it. Unlocked rereads
+    // verify their parent, not subsequent writes still waiting on the lock.
+    const through = observer.kind === "reread" ? requests.get(observer.parent!)!.order : observer.order;
+    const newer = new Set<string>();
+    for (const request of [...requests.values()].reverse()) {
+      if (request.settled || request.kind !== "commit") continue;
+      const changes = request.changes;
+      // Earned IDs are monotone. A verified reread can cover a retry
+      // submitted after that read, even when the retry itself fails.
+      if (request.order > through && !changes.earned?.length && !changes.settings) continue;
+      const earned = changes.earned?.filter(id => !record.stars.includes(id));
+      const settings: Partial<SettingsV2> = {};
+      for (const [key, value] of Object.entries(changes.settings ?? {})) {
+        if (!newer.has(key) && (request.order > through || record.settings[key as keyof SettingsV2] !== value)) {
+          Object.assign(settings, { [key]: value });
+        }
+        newer.add(key);
+      }
+      request.changes = {
+        ...(earned?.length ? { earned } : {}),
+        ...(Object.keys(settings).length ? { settings } : {}),
+      };
+      request.settled = !Object.keys(request.changes).length;
+    }
   }
 
   /** Advance only to a newer verified record that keeps everything confirmed; an older one never undoes newer state. */
   function accept(record: SaveV2): "advanced" | "older" | "same" | "conflict" {
     if (!durable || durable.revision === 0) {
-      if (durable && !preserves(record, durable)) return "conflict";
+      if (durable && !preservesProgress(record, durable)) return "conflict";
       durable = record;
       return "advanced";
     }
     if (record.revision < durable.revision) return "older";
     if (record.revision === durable.revision) return sameRecord(record, durable) ? "same" : "conflict";
-    if (!preserves(record, durable)) return "conflict";
+    if (!preservesProgress(record, durable)) return "conflict";
     durable = record;
     return "advanced";
   }
@@ -113,10 +136,11 @@ export function createSaveSession({
       if (request.kind === "reread") return "failed";
       return result.warnings.includes(SAVE_WARNINGS.uncertain) ? "uncertain" : "failed";
     }
-    const verdict = accept(result.durable);
-    if (verdict === "conflict") return "conflict";
+    const current = corroborate(storage, campaign, result.durable);
+    if (!current || accept(current) === "conflict") return "conflict";
+    writer.observed(current);
     verified = true;
-    settleCovered();
+    settleCovered(request);
     return request.kind === "reread" ? "reread-confirmed" : "confirmed";
   }
 
@@ -155,9 +179,17 @@ export function createSaveSession({
         if (!request || request.answered) continue;
         request.answered = true;
         const outcome = apply(request, result);
-        warnings = outcome === "confirmed" || outcome === "reread-confirmed" ? result.warnings : result.warnings.length ? result.warnings : warnings;
+        // Failure belongs to the still-unconfirmed changes, not to the last
+        // callback in this frame. An older denial may already be covered.
+        const failure = saveFailure(result.warnings);
+        if (outcome === "confirmed" || outcome === "reread-confirmed") warnings = result.warnings;
+        if (!request.settled) {
+          if (failure) request.failure = failure;
+          else if (outcome === "conflict" || outcome === "confirmed") request.failure = SAVE_WARNINGS.uncertain;
+          else if (!Object.keys(request.changes).length) request.settled = true; // Empty origin or V1 projection.
+        }
         recorded.push(append({ kind: "outcome", requestId, outcome, revision: result.durable?.revision ?? null }));
-        if (outcome === "uncertain" || outcome === "conflict") send("reread", {}, requestId);
+        if (!request.settled && (outcome === "uncertain" || outcome === "conflict")) send("reread", {}, requestId);
       }
       return recorded;
     },
@@ -165,8 +197,10 @@ export function createSaveSession({
     view() {
       const earned: string[] = [];
       const settings: Partial<SettingsV2> = {};
-      for (const request of [...requests.values()].sort((a, b) => a.order - b.order)) {
+      const issues = new Set(warnings);
+      for (const request of requests.values()) {
         if (request.settled || request.kind !== "commit") continue;
+        if (request.failure) issues.add(request.failure);
         for (const id of request.changes.earned ?? []) if (!earned.includes(id)) earned.push(id);
         Object.assign(settings, request.changes.settings);
       }
@@ -174,7 +208,7 @@ export function createSaveSession({
         ...(earned.length ? { earned } : {}),
         ...(Object.keys(settings).length ? { settings } : {}),
       };
-      return { durable, verified, pending, warnings };
+      return { durable, verified, pending, warnings: [...issues] };
     },
     events: (): readonly SessionEvent[] => log,
     /** End this generation. Results that arrive later are ignored. */

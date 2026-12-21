@@ -1,0 +1,1098 @@
+{
+  "revision": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+  "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+  "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+  "sha256": "3994a1781feaf0c10f2bc765337d99ab6e2ee4e7517ffba546b696ea1b92a9e6",
+  "rows": [
+    {
+      "id": "ART/SK-V01",
+      "group": "SK",
+      "name": "Arrival and west turn",
+      "families": [
+        "light",
+        "distance",
+        "brushes",
+        "keep",
+        "doors",
+        "spring",
+        "grass",
+        "music"
+      ],
+      "evidence": [
+        {
+          "caption": "Running approach",
+          "path": "Comparisons.html#smart-75"
+        },
+        {
+          "caption": "Wide phone layout",
+          "path": "Comparisons.html#free-75"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check the grounded spawn in portrait, the west cue even with the gate outside frame, the jump and the bypass without instruction.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 97
+    },
+    {
+      "id": "ART/SK-V02",
+      "group": "SK",
+      "name": "Crate approach",
+      "families": [
+        "keep",
+        "carpentry"
+      ],
+      "evidence": [
+        {
+          "caption": "Step and roof view",
+          "path": "Views/dd75404-d5d4474f/Skykeep-6530.png"
+        },
+        {
+          "caption": "Courtyard finish",
+          "path": "Switches.html#court"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Follow the whole crate ascent. Identify the next actual foothold and record any apparent false step.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 98
+    },
+    {
+      "id": "ART/SK-V03",
+      "group": "SK",
+      "name": "Roof ledge",
+      "families": [
+        "keep",
+        "carpentry"
+      ],
+      "evidence": [
+        {
+          "caption": "Support 6",
+          "path": "Views/dd75404-d5d4474f/Skykeep-6530.png"
+        },
+        {
+          "caption": "Award",
+          "path": "Comparisons.html#keep-roof"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check wall clearance, boots, lip and final contact from each side. Include the descent.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 99
+    },
+    {
+      "id": "ART/SK-V04",
+      "group": "SK",
+      "name": "Locked and available gates",
+      "families": [
+        "wind",
+        "doors",
+        "spring"
+      ],
+      "evidence": [
+        {
+          "caption": "Four gates",
+          "path": "Views/dd75404-d5d4474f/Skykeep-1.png"
+        },
+        {
+          "caption": "Gate silk",
+          "path": "Switches.html#banners"
+        },
+        {
+          "caption": "Objective list",
+          "path": "Comparisons.html#journal"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Find each name, lock requirement and symbol without hue. Check the reverse view and the Crown approach without mistaking a solid wall for a door.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 100
+    },
+    {
+      "id": "ART/SK-V05",
+      "group": "SK",
+      "name": "Same home pose and restoration",
+      "families": [
+        "restoration",
+        "book",
+        "reward"
+      ],
+      "evidence": [
+        {
+          "caption": "Saved register",
+          "path": "Switches.html#restoration"
+        },
+        {
+          "caption": "Home series",
+          "path": "Save-recovery.md#same-pose"
+        },
+        {
+          "caption": "Same total",
+          "path": "Save-recovery.md#identity"
+        },
+        {
+          "caption": "Pending finale",
+          "path": "Save-recovery.md#denied"
+        },
+        {
+          "caption": "Collection",
+          "path": "Views/dd75404-d5d4474f/restored.png"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Compare equal-count confirmed sets and verify the mixed beacon and socket states with both cameras on phones on hardware.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 101
+    },
+    {
+      "id": "ART/SK-V06",
+      "group": "SK",
+      "name": "HUD and touch at arrival",
+      "families": [
+        "quality",
+        "keep",
+        "doors",
+        "spring",
+        "interface",
+        "type",
+        "controls"
+      ],
+      "evidence": [
+        {
+          "caption": "Desktop",
+          "path": "Comparisons.html#smart-75"
+        },
+        {
+          "caption": "Wide touch layout",
+          "path": "Comparisons.html#free-75"
+        },
+        {
+          "caption": "Controls",
+          "path": "Comparisons.html#controls"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check portrait and landscape with actual thumbs. Preserve the fountain, exit clue and HUD when the first action starts.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 102
+    },
+    {
+      "id": "ART/SK-V07a",
+      "group": "SK",
+      "name": "Wall lane",
+      "families": [
+        "keep",
+        "controls"
+      ],
+      "evidence": [
+        {
+          "caption": "Practice context",
+          "path": "Views/dd75404-d5d4474f/Skykeep-1295.png"
+        },
+        {
+          "caption": "Practice markings",
+          "path": "Skykeep.md#asset-skykeep-practice"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Capture both wall contacts, turn, recenter and escape without an apparent extra wall. A practice overview leaves the contact sequence open.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 103
+    },
+    {
+      "id": "ART/SK-V07b",
+      "group": "SK",
+      "name": "Long-jump practice",
+      "families": [
+        "keep",
+        "spring",
+        "controls"
+      ],
+      "evidence": [
+        {
+          "caption": "Practice context",
+          "path": "Views/dd75404-d5d4474f/Skykeep-1295.png"
+        },
+        {
+          "caption": "Practice markings",
+          "path": "Skykeep.md#asset-skykeep-practice"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Capture the optional launch, landing and recovery with KP05 tree clearance. The wall contact sequence cannot close this view.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 103
+    },
+    {
+      "id": "ART/MR-V01",
+      "group": "MR",
+      "name": "First terrace",
+      "families": [
+        "light",
+        "brushes",
+        "wind",
+        "grass",
+        "orchard",
+        "prizes",
+        "creatures",
+        "music"
+      ],
+      "evidence": [
+        {
+          "caption": "Entrance",
+          "path": "Comparisons.html#smart-385"
+        },
+        {
+          "caption": "Enemy",
+          "path": "Switches.html#critters"
+        },
+        {
+          "caption": "Ground",
+          "path": "Switches.html#terraces"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Judge the first safe top, enemy and trail against the exact R2 reference on a moving approach.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 104
+    },
+    {
+      "id": "ART/MR-V02",
+      "group": "MR",
+      "name": "Jump height and foot contact",
+      "families": [
+        "contact",
+        "grass",
+        "creatures",
+        "feedback"
+      ],
+      "evidence": [
+        {
+          "caption": "First top",
+          "path": "Comparisons.html#smart-494"
+        },
+        {
+          "caption": "Impact",
+          "path": "Switches.html#landing"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Record short and full jumps against the same edge. Check boots, shadow and landing marker through contact and braking.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 105
+    },
+    {
+      "id": "ART/MR-V03",
+      "group": "MR",
+      "name": "Red branch",
+      "families": [
+        "distance",
+        "wood",
+        "orchard",
+        "prizes"
+      ],
+      "evidence": [
+        {
+          "caption": "Route",
+          "path": "Comparisons.html#smart-8462"
+        },
+        {
+          "caption": "Airborne timber",
+          "path": "Views/dd75404-d5d4474f/Meadow-Rise-7228.png"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Track ordinary versus red shapes on the red route itself from an elevated grayscale view. Keep the other timber route separate.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 106
+    },
+    {
+      "id": "ART/MR-V04",
+      "group": "MR",
+      "name": "Hedge shelf",
+      "families": [
+        "wind",
+        "grass",
+        "wood",
+        "orchard"
+      ],
+      "evidence": [
+        {
+          "caption": "Award",
+          "path": "Comparisons.html#meadow-secret"
+        },
+        {
+          "caption": "Vegetation",
+          "path": "Switches.html#orchard"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Record discovery and the reverse path on M06. Check that the hedge, tree and omitted anchors imply no false support.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 107
+    },
+    {
+      "id": "ART/MR-V05",
+      "group": "MR",
+      "name": "Top, portal and return",
+      "families": [
+        "grass",
+        "markers",
+        "prizes",
+        "feedback",
+        "book",
+        "reward"
+      ],
+      "evidence": [
+        {
+          "caption": "Summit",
+          "path": "Comparisons.html#smart-628"
+        },
+        {
+          "caption": "Top reward",
+          "path": "Comparisons.html#top"
+        },
+        {
+          "caption": "Durability",
+          "path": "Save-recovery.md"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check both Continue and Return, the live portal, and the next objective with a pending and a confirmed crest.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 108
+    },
+    {
+      "id": "ART/MR-V06",
+      "group": "MR",
+      "name": "Fall and checkpoints",
+      "families": [
+        "markers",
+        "feedback"
+      ],
+      "evidence": [
+        {
+          "caption": "Checkpoint feedback",
+          "path": "Switches.html#checkpoint"
+        },
+        {
+          "caption": "Impact",
+          "path": "Switches.html#hit"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Miss after each checkpoint. Check rank, recovery, cue and camera settling. This is the recovery view, not the Timber geometry reference.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 109
+    },
+    {
+      "id": "ART/MR-V07",
+      "group": "MR",
+      "name": "Two fingers and HUD",
+      "families": [
+        "quality",
+        "interface",
+        "type",
+        "controls"
+      ],
+      "evidence": [
+        {
+          "caption": "Wide layout",
+          "path": "Comparisons.html#free-385"
+        },
+        {
+          "caption": "Timber flight",
+          "path": "Comparisons.html#free-7228"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check both orientations with two actual fingers, default and Performance. Watch for a hidden landing or unreachable feedback.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 110
+    },
+    {
+      "id": "ART/MR-V08",
+      "group": "MR",
+      "name": "Timber Trail",
+      "families": [
+        "contact",
+        "brushes",
+        "carpentry",
+        "grass",
+        "wood",
+        "orchard",
+        "feedback",
+        "reward"
+      ],
+      "evidence": [
+        {
+          "caption": "Flight",
+          "path": "Comparisons.html#smart-7228"
+        },
+        {
+          "caption": "Hardware",
+          "path": "Switches.html#timber"
+        },
+        {
+          "caption": "Award",
+          "path": "Comparisons.html#meadow-mastery"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Record run-up, final six airborne ticks, first ground contact and braking. Include a miss and the apron. The geometry reference for Timber is GEOM/MR-V06.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 111
+    },
+    {
+      "id": "ART/RI-V01",
+      "group": "RI",
+      "name": "Entry and first island",
+      "families": [
+        "distance",
+        "isles"
+      ],
+      "evidence": [
+        {
+          "caption": "Later plaza",
+          "path": "Views/dd75404-d5d4474f/Ring-Isles.png"
+        },
+        {
+          "caption": "Stone",
+          "path": "Switches.html#cloudstone"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check the actual start island and next silhouette. The lead image shows the later plaza and cannot establish entry visibility.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 153
+    },
+    {
+      "id": "ART/RI-V02",
+      "group": "RI",
+      "name": "Widest required crossing",
+      "families": [
+        "distance",
+        "contact",
+        "feedback",
+        "isles"
+      ],
+      "evidence": [
+        {
+          "caption": "Flight",
+          "path": "Comparisons.html#smart-2110"
+        },
+        {
+          "caption": "Wide flight",
+          "path": "Comparisons.html#free-2110"
+        },
+        {
+          "caption": "Wisps",
+          "path": "Switches.html#wisps"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Identify the limiting gap on the chosen path. Follow takeoff, support disc, nearest edge and miss without visual support from wisps.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 153
+    },
+    {
+      "id": "ART/RI-V03",
+      "group": "RI",
+      "name": "Shuttle extrema",
+      "families": [
+        "isles"
+      ],
+      "evidence": [
+        {
+          "caption": "Moving rim",
+          "path": "Switches.html#shuttle"
+        },
+        {
+          "caption": "Boarding",
+          "path": "Views/dd75404-d5d4474f/Ring-Isles-2110.png"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Capture both reversals, the seam at cycle wrap, the catch and departure. Compare painted and actual support during motion.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 153
+    },
+    {
+      "id": "ART/RI-V04",
+      "group": "RI",
+      "name": "Reds, secret and return",
+      "families": [
+        "markers",
+        "prizes",
+        "isles",
+        "sound"
+      ],
+      "evidence": [
+        {
+          "caption": "Nimbus approach",
+          "path": "Views/dd75404-d5d4474f/Ring-Isles-3315.png"
+        },
+        {
+          "caption": "Reds",
+          "path": "Comparisons.html#clouds-reds"
+        },
+        {
+          "caption": "Right branch",
+          "path": "Comparisons.html#clouds-mastery"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Trace all eight pickups, the plaza, both side paths, a missed jump, checkpoint and return. Test the reverse angle from Nimbus.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 153
+    },
+    {
+      "id": "ART/RI-V05",
+      "group": "RI",
+      "name": "Depth at reduced quality",
+      "families": [
+        "light",
+        "distance",
+        "quality",
+        "isles"
+      ],
+      "evidence": [
+        {
+          "caption": "Far scenery",
+          "path": "Switches.html#distance"
+        },
+        {
+          "caption": "Rim",
+          "path": "Switches.html#brass"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check approach, far island, brass and non-solid clouds with all optional effects off, Performance and grayscale.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 153
+    },
+    {
+      "id": "ART/EM-V01",
+      "group": "EM",
+      "name": "Safe lava approach",
+      "families": [
+        "distance",
+        "forge",
+        "lava"
+      ],
+      "evidence": [
+        {
+          "caption": "Approach",
+          "path": "Comparisons.html#smart-9510"
+        },
+        {
+          "caption": "Pattern",
+          "path": "Switches.html#lava"
+        },
+        {
+          "caption": "Wide crossing",
+          "path": "Comparisons.html#free-9783"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Read the contrast beside the actual hazard in motion and grayscale. Call out the next safe tread before committing.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 154
+    },
+    {
+      "id": "ART/EM-V02",
+      "group": "EM",
+      "name": "Wall contacts",
+      "families": [
+        "forge"
+      ],
+      "evidence": [
+        {
+          "caption": "Wall jump",
+          "path": "Comparisons.html#smart-10030"
+        },
+        {
+          "caption": "Chevrons",
+          "path": "Switches.html#kilns"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check alternate walls, near plane, face and boots at each kick in the practice, main and mastery shafts.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 154
+    },
+    {
+      "id": "ART/EM-V03",
+      "group": "EM",
+      "name": "Vault landing",
+      "families": [
+        "prizes",
+        "forge"
+      ],
+      "evidence": [
+        {
+          "caption": "Deck",
+          "path": "Comparisons.html#smart-10201"
+        },
+        {
+          "caption": "Anvil and lip",
+          "path": "Switches.html#vault"
+        },
+        {
+          "caption": "Reward",
+          "path": "Comparisons.html#ember-vault"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Approach from both lips. Confirm the foot contact and return portal at support 9.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 154
+    },
+    {
+      "id": "ART/EM-V04",
+      "group": "EM",
+      "name": "Lava recovery",
+      "families": [
+        "markers",
+        "feedback",
+        "forge",
+        "lava",
+        "sound"
+      ],
+      "evidence": [
+        {
+          "caption": "Reds",
+          "path": "Comparisons.html#ember-reds"
+        },
+        {
+          "caption": "Chimneys",
+          "path": "Comparisons.html#ember-mastery"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Record the lava miss and return from each checkpoint. Check loss, retained reds, attempt reset, a wrong kick order and the next safe direction.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 154
+    },
+    {
+      "id": "ART/EM-V05",
+      "group": "EM",
+      "name": "Hazard at minimum quality",
+      "families": [
+        "light",
+        "quality",
+        "forge",
+        "lava"
+      ],
+      "evidence": [
+        {
+          "caption": "Surface",
+          "path": "Switches.html#lava"
+        },
+        {
+          "caption": "Airborne crossing",
+          "path": "Comparisons.html#smart-9783"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check the lowest preset with motion, heat and sound off. Distinguish the hazardous floor from nearby safe edges without relying on color.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 154
+    },
+    {
+      "id": "ART/FN-V01",
+      "group": "FN",
+      "name": "Crown ascent",
+      "families": [
+        "light",
+        "distance",
+        "wind",
+        "markers",
+        "prizes",
+        "crown"
+      ],
+      "evidence": [
+        {
+          "caption": "Entry",
+          "path": "Comparisons.html#smart-13694"
+        },
+        {
+          "caption": "Decks",
+          "path": "Switches.html#carriages"
+        },
+        {
+          "caption": "Shaft",
+          "path": "Comparisons.html#smart-14450"
+        },
+        {
+          "caption": "Compass",
+          "path": "Comparisons.html#smart-14775"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Follow the fourth arch, chain, both reversals, three contacts, summit boots and return ring through the entire ascent.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 157
+    },
+    {
+      "id": "ART/FN-V02",
+      "group": "FN",
+      "name": "Pending and confirmed finale",
+      "families": [
+        "restoration",
+        "markers",
+        "feedback",
+        "crown",
+        "book",
+        "reward",
+        "ending"
+      ],
+      "evidence": [
+        {
+          "caption": "Denied finale",
+          "path": "Save-recovery.md#denied"
+        },
+        {
+          "caption": "Mixed outcomes",
+          "path": "Save-recovery.md#confirmation"
+        },
+        {
+          "caption": "Late and failed model",
+          "path": "Save-recovery.md#late"
+        },
+        {
+          "caption": "Saved summit",
+          "path": "Comparisons.html#smart-14835"
+        },
+        {
+          "caption": "Restored courtyard",
+          "path": "Views/dd75404-d5d4474f/restored.png"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Have players distinguish minimum victory from full collection. Check pending states, compass, medal and restoration at phone size.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 157
+    },
+    {
+      "id": "ART/FN-V03",
+      "group": "FN",
+      "name": "Ending and further play",
+      "families": [
+        "quality",
+        "restoration",
+        "crown",
+        "interface",
+        "type",
+        "book",
+        "ending",
+        "sound"
+      ],
+      "evidence": [
+        {
+          "caption": "Victory",
+          "path": "Comparisons.html#victory"
+        },
+        {
+          "caption": "Credits",
+          "path": "Comparisons.html#credits"
+        },
+        {
+          "caption": "Second page",
+          "path": "Comparisons.html#next"
+        },
+        {
+          "caption": "All sixteen",
+          "path": "Comparisons.html#collection"
+        },
+        {
+          "caption": "After victory",
+          "path": "Save-recovery.md#journeys"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check normal, reduced and skipped sequences, both credits pages, return to play, reload and 100% once. Verify the restored world on a subsequent visit.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 157
+    },
+    {
+      "id": "ART/PIP-V01",
+      "group": "PIP",
+      "name": "Sculpt and materials",
+      "families": [
+        "courier",
+        "origin"
+      ],
+      "evidence": [
+        {
+          "caption": "Study and production",
+          "path": "Switches.html#courier"
+        },
+        {
+          "caption": "Animated greeting",
+          "path": "Switches.html#greeting"
+        },
+        {
+          "caption": "File checks",
+          "path": "Inventory-crosswalk.md#pip"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Confirm the same sculpt at rest on every side, contact plane and canonical materials. A title pose is insufficient.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 112
+    },
+    {
+      "id": "ART/PIP-V02",
+      "group": "PIP",
+      "name": "Chase silhouette",
+      "families": [
+        "courier",
+        "origin",
+        "garden",
+        "front"
+      ],
+      "evidence": [
+        {
+          "caption": "Skykeep",
+          "path": "Comparisons.html#smart-75"
+        },
+        {
+          "caption": "Crown",
+          "path": "Comparisons.html#free-14775"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check near, normal and far at walls and tight corners with Smart Follow and Free.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 113
+    },
+    {
+      "id": "ART/PIP-V03",
+      "group": "PIP",
+      "name": "Action and interruption",
+      "families": [
+        "courier",
+        "feedback",
+        "sound"
+      ],
+      "evidence": [
+        {
+          "caption": "Stride",
+          "path": "Switches.html#stride"
+        },
+        {
+          "caption": "Landing",
+          "path": "Switches.html#landing"
+        },
+        {
+          "caption": "Reward",
+          "path": "Switches.html#salute"
+        },
+        {
+          "caption": "18 clips",
+          "path": "Inventory-crosswalk.md#pip"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Review each action as played. Interrupt before and after contact, including a bonk. Check the blend, feet and recovery.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 114
+    },
+    {
+      "id": "ART/PIP-V04",
+      "group": "PIP",
+      "name": "Clearance",
+      "families": [
+        "courier",
+        "contact"
+      ],
+      "evidence": [
+        {
+          "caption": "Roof",
+          "path": "Views/dd75404-d5d4474f/Skykeep-6530.png"
+        },
+        {
+          "caption": "Mover",
+          "path": "Switches.html#shuttle"
+        },
+        {
+          "caption": "Shaft",
+          "path": "Comparisons.html#smart-10030"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check overhead, wall, moving support and edge clearance at full height and curled up.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 115
+    },
+    {
+      "id": "ART/PIP-V05",
+      "group": "PIP",
+      "name": "Damage, reward and denial",
+      "families": [
+        "courier",
+        "creatures",
+        "feedback",
+        "interface",
+        "book",
+        "reward",
+        "sound"
+      ],
+      "evidence": [
+        {
+          "caption": "Impact",
+          "path": "Switches.html#hit"
+        },
+        {
+          "caption": "Reward",
+          "path": "Switches.html#turn"
+        },
+        {
+          "caption": "Save denial",
+          "path": "Save-recovery.md#denied"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check invulnerability, recovery and interrupted celebrations. Confirm that gesture and card never imply an unconfirmed save.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 116
+    },
+    {
+      "id": "ART/PIP-V06",
+      "group": "PIP",
+      "name": "Normal play on devices",
+      "families": [
+        "courier",
+        "quality",
+        "garden",
+        "front",
+        "interface",
+        "type",
+        "controls"
+      ],
+      "evidence": [
+        {
+          "caption": "Wide touch layout",
+          "path": "Comparisons.html#free-385"
+        },
+        {
+          "caption": "Desktop",
+          "path": "Comparisons.html#smart-385"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Review at real gameplay size with both phone orientations, touch overlays and a physical controller.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 117
+    },
+    {
+      "id": "ART/PIP-V07",
+      "group": "PIP",
+      "name": "Light, contrast and motion",
+      "families": [
+        "courier",
+        "light",
+        "quality",
+        "brushes",
+        "garden",
+        "front",
+        "music",
+        "sound"
+      ],
+      "evidence": [
+        {
+          "caption": "Dark forge",
+          "path": "Switches.html#lighting"
+        },
+        {
+          "caption": "Grass",
+          "path": "Comparisons.html#smart-385"
+        },
+        {
+          "caption": "Limestone",
+          "path": "Comparisons.html#smart-75"
+        },
+        {
+          "caption": "Sky",
+          "path": "Comparisons.html#smart-14775"
+        }
+      ],
+      "verification": "In progress",
+      "remaining": "Check muted play, reduced motion, grayscale and the lowest preset across backgrounds.",
+      "physical": "Planned",
+      "acceptance": "Planned",
+      "source": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
+      "line": 118
+    }
+  ]
+}

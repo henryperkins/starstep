@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-20",
+  "decision": "O01",
+  "testedChoice": "Toon A",
+  "selectedProfile": "A",
+  "reviewer": "Codex, by delegation from the project owner",
+  "authority": "Choose the higher quality version, and move forward.",
+  "profileDigest": "720289e5db0908853788800ac16c115266c5077cf57b56a134476d73b76feb7e",
+  "historicalPackageDigest": "3e407b8a515e30404e8f1c2c2c15338c6e15a9c93dce3a5421059dd180c1c3e6",
+  "identity": "Use the reproducible profile from the rerun. The original packaged bytes are unavailable. No equivalence claim.",
+  "rolesAndSettings": {
+    "material": "MeshToonMaterial",
+    "gradient": [
+      62,
+      62,
+      108,
+      148,
+      196,
+      228,
+      255,
+      255
+    ],
+    "roles": {
+      "pip": "hero.pip",
+      "meadow": "terrain.grass.crown",
+      "sod": "terrain.grass.crown",
+      "bank": "terrain.soil.skirt",
+      "timber": "terrain.wood.deck",
+      "grain": "terrain.wood.deck",
+      "limestone": "prop.keep.arch",
+      "tablet": "prop.keep.arch"
+    },
+    "studySettings": {
+      "baseTint": "#ffffff",
+      "emission": "#000000",
+      "colorSpace": "srgb",
+      "maps": "baked",
+      "toneMapping": "NoToneMapping",
+      "shadows": "PCFShadowMap",
+      "fill": {
+        "type": "HemisphereLight",
+        "intensity": 1.15
+      },
+      "key": {
+        "type": "DirectionalLight",
+        "intensity": 2.35,
+        "position": [
+          "player.x + 16",
+          26,
+          "player.z + 10"
+        ],
+        "target": [
+          "player.x",
+          0,
+          "player.z"
+        ]
+      }
+    },
+    "comparisonB": {
+      "material": "MeshStandardMaterial",
+      "metalness": 0,
+      "roughness": {
+        "pip": 0.92,
+        "meadow": 0.72,
+        "sod": 0.8,
+        "bank": 0.88,
+        "timber": 0.85,
+        "grain": 0.85,
+        "limestone": 0.9,
+        "tablet": 0.9
+      }
+    }
+  },
+  "reason": "Pip stays readable against the bright terraces. A has a brighter hero mask in 36 of 36 signed views and stronger grass to soil separation in 25 of 26 with one tie. B has stronger hero outline contrast in 24 of 36 and better limestone edges in all nine arch views. Keep gate contrast and silhouette under review.",
+  "P01Evidence": {
+    "operator": "Automated desktop operator on Windows and GTX 1070, 1920 x 945, Chrome 159.0.8154.112. No CPU temperature measurement.",
+    "test": "Signed and fitted geometries separately, 1,920 frames each. A B B A cold and warm. Maximum p95 16.8 ms on each. Both returned measured resource counts to zero. Four standalone phone trials waived.",
+    "folder": "STARSTEP-Priority4-20261220",
+    "sha256": {
+      "records/desktop-pair.json": "85cf5d209b9f7e869ef7d5cdda4900052fa29ae5cd0fa298fc8819c9283fe4cf",
+      "records/p01-check.json": "c138a9183e29a778fdfc07ded307f38cd476736ac88682d61504fa96bce7aacf",
+      "records/P01-owner-decision.json": "320d1858c9632a04e3436862b6602e50eb7b4deda8abe328ef210b6820deb13b",
+      "materials/material-profile.json": "720289e5db0908853788800ac16c115266c5077cf57b56a134476d73b76feb7e",
+      "materials/checks.json": "1ade874040e544db027c521308b8771cb47537dfd110f25ee62f061379ee030f",
+      "materials/desktop/build.json": "0902a963e1ff336614e15a493ed89b370d890b1997e4f619e72c93da74b24f22",
+      "materials/desktop/ssvised4af8a5a54975-analysis.json": "ff3bae4c3340cf2c39bf860477e28b82b47cf5fd51848aac72b55fafb611269a",
+      "materials/desktop/Starstep-fit-1920x945-1797769390302.json": "5fabf2d15d5e088590c4ed947fa6fc9779c95e68998b3b48a1788b0ee0ff22c7",
+      "materials/desktop/Starstep-signed-1920x945-1797769349737.json": "63acb99722381d4c25f6f28aabd281dda144f736235161c6546e40a6edc6b62c"
+    }
+  },
+  "costsAndExceptions": [
+    "Eight cold frames over 40 ms, peak 233 ms. Short trials only. No sustained or mobile credit.",
+    "The five trial maps alone would exceed the shared startup allowance by 632,738 bytes. Reuse compact tiling and procedural maps.",
+    "The study M01 paw and M07 slide penetrate by up to 0.050 and 0.043 units. The landing sole sits 0.0389 above support. The signed cap and open G1 geometry need separate attention. Keep collision unchanged and check the new skin."
+  ],
+  "M3": {
+    "revision": "56ecb1092d9097a284c4d3de891e7afcf65240d0",
+    "digest": "64e62d7dae6f21407ccf16aa9d54552596dbb068f043a73b9a51081a8b69f85f",
+    "mode": "Smart Follow",
+    "frames": [
+      317,
+      422,
+      460,
+      546,
+      655
+    ],
+    "evidence": "records/mat5view3-finish.json",
+    "sha256": "afc86acfc7b2d1e5453ba766633684318e1fbef256e81acd4b7f5ab5719efd18",
+    "image": "M3-Toon-A-and-Matte-B.png",
+    "imageSha256": "7e2922b7daab2cd67bf068349cc346fa67233c9d3bd9c68ab2b0bc3d25806927",
+    "scope": "Measured integrated M3 baseline. Temporary render-only override on Pip, grass, sod, soil, deck and end grain. Same view, lighting, 27 joint matrices, geometry and maps. No loader change or timing claim."
+  },
+  "D8Recheck": {
+    "verified": "2026-12-20",
+    "status": "effective",
+    "authority": "Project owner",
+    "confirmation": "Yes, use December 20, 2026",
+    "conditionalRecord": "meadow-reference.json",
+    "runtime": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+    "sha256": "8717400bec81439d276dbbc67c23d234c9fcdea1b8cd7c255c249f357d87432a",
+    "bytes": 2613521,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "hud": false,
+    "pose": "grounded rest fixture",
+    "tick": 0,
+    "copies": [
+      "STARSTEP-Standard-20261220T033028Z/inputs/originals/ART-MR-V01-61adf95-rest-A-r2.png",
+      "STARSTEP-Standard-20261220T033028Z/inputs/dec16/materials/ART-MR-V01-61adf95-rest-A-r2.png",
+      "STARSTEP-Priority4-20261220/materials/ART-MR-V01-61adf95-rest-A-r2.png"
+    ]
+  },
+  "namedReference": "ART-MR-V01-61adf95-rest-A-r2.png",
+  "effectiveDate": "2026-12-20",
+  "exclusions": "No blanket ART-02 approval, final visual acceptance, hardware qualification, publication or deployment."
+}

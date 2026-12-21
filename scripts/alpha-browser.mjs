@@ -41,7 +41,7 @@ const launch = qaServerCommand(mode, port);
 const server = spawn(launch.command, launch.args, {
   stdio: ["ignore", "pipe", "pipe"],
   detached: process.platform !== "win32",
-  env: { ...process.env, STARSTEP_QA_ID: candidateId, VITE_STARSTEP_REVISION: process.env.STARSTEP_QA_SHA || "" },
+  env: { ...process.env, STARSTEP_GAME_ENTRY: "m2", STARSTEP_QA_ID: candidateId, VITE_STARSTEP_REVISION: process.env.STARSTEP_QA_SHA || "" },
 });
 const log = createWriteStream(dir + "/" + mode + "-server.log");
 server.stdout.pipe(log, { end: false });

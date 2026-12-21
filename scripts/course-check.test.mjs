@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { currentM3 } from "./game-build.mjs";
 
 const run = (args, env = {}) => spawnSync(process.execPath,
   ["--experimental-strip-types", "--import", "./scripts/game-test-register.mjs", "scripts/course-check.mjs", ...args],
@@ -37,4 +38,22 @@ test("the default check stays the signed M2 check and rejects review build input
   const flagged = run([], { VITE_STARSTEP_REVIEW_STAGE: "ring", VITE_STARSTEP_REVIEW_ART: "graybox" });
   assert.notEqual(flagged.status, 0);
   assert.match(flagged.stderr, /VITE_STARSTEP_REVIEW/);
+});
+
+test("the player build selects four illustrated areas and all fifteen Ember-stage crests", () => {
+  const result = run([
+    "--review", currentM3.VITE_STARSTEP_REVIEW_STAGE,
+    "--art", currentM3.VITE_STARSTEP_REVIEW_ART,
+  ], currentM3);
+  assert.equal(result.status, 0, result.stderr);
+  const { ok, review, totalCrests, reachable } = JSON.parse(result.stdout);
+  assert.equal(ok, true);
+  assert.equal(review.campaign, "m3-16");
+  assert.equal(review.stage, "ember");
+  assert.equal(review.treatment, "illustrated");
+  assert.deepEqual(reachable, ["keep", "meadow", "clouds", "ember"]);
+  assert.deepEqual(review.courses, reachable);
+  assert.equal(totalCrests, 15);
+  assert.equal(new Set(review.includedIds).size, totalCrests);
+  assert.ok(review.includedIds.includes("ember-vault"));
 });

@@ -1,23 +1,29 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Camera, Home, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { Camera, Gamepad2, Home, RotateCcw, Settings, Volume2, VolumeX } from "lucide-react";
 import { useViewing } from "@/game/viewing";
 import { PhotoMode } from "./camera-views";
 import { useDialogMenu } from "@/components/game/dialog-menu";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 import { ControlsPanel, JournalPanel, SettingsPanel } from "@/components/game/panels";
+import { CampaignJournal } from "./campaign-journal";
 import { ConfirmCard, CrestCard } from "@/components/game/rewards";
 import { GraphicsPanel, SceneryPanel } from "@/components/game/graphics";
 import { unlock, useSound } from "@/game/audio";
 import { requestCancelConfirm, requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart, requestUiCapture } from "@/game/bridge";
-import { crestTotal, titleAction } from "@/game/hud-model";
+import { reviewBuild, useChange } from "@/game/comparison";
+import { pendingCrests, crestTotal, postgame, titleAction } from "@/game/hud-model";
 import { effectiveReducedMotion } from "@/game/prefs";
 import { silenceReason } from "@/game/sound-mix";
 import type { Hud } from "@/game/store";
+import { ComparePanel, PlaySwitch } from "./compare-panel";
+import { useProduction, useTreatment } from "@/game/production";
+import { GildedCrest, PlayGem } from "./insignia";
+import "./production.css";
 
-type Panel = "journal" | "settings" | "graphics" | "scenery" | "controls";
-const panelTitles: Record<Panel, string> = { journal: "Course Journal", settings: "Settings", graphics: "Graphics", scenery: "Scenery", controls: "Controls" };
+type Panel = "compare" | "journal" | "settings" | "graphics" | "scenery" | "controls";
+const panelTitles: Record<Panel, string> = { compare: "Compare changes", journal: "Course Journal", settings: "Settings", graphics: "Graphics", scenery: "Scenery", controls: "Controls" };
 
-function Wordmark() {
+export function Wordmark({ gilt = false }: { gilt?: boolean } = {}) {
   return (
     <h1 id="game-menu-heading" className="font-display leading-none">
       <span className="sr-only">STARSTEP</span>
@@ -40,6 +46,7 @@ function Wordmark() {
           </g>
         </defs>
         <g transform="translate(11 0) skewX(-5)">
+          {gilt && <g stroke="#fff4b5" strokeWidth="13.5" fill="#fff4b5"><use href="#letters" y="5" /><use href="#letters" /></g>}
           <use href="#letters" y="5" stroke="#173a44" strokeWidth="10" fill="#173a44" />
           <use href="#letters" stroke="#173a44" strokeWidth="9" fill="#173a44" />
           <use href="#letters" stroke="#fff6ca" strokeWidth="1.5" fill="url(#sunlit)" />
@@ -52,6 +59,7 @@ function Wordmark() {
 
 function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
   const primary = titleAction(hud);
+  const gilt = useTreatment("front");
   // One Start/Continue request per transition; GameMenu remounts when the mode changes.
   const [requested, setRequested] = useState(false);
   const start = () => {
@@ -61,18 +69,21 @@ function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) 
   };
   return (
     <>
-      <Wordmark />
-      <p className="mt-2 text-base text-keep-muted">Guide Pip through Skykeep. Chain your jumps, then bring the crests home.</p>
+      {gilt && <GildedCrest className="title-flight" />}
+      <Wordmark gilt={gilt} />
+      <p className="mt-2 text-base text-keep-muted">{hud.review?.context.stage === "integrated"
+        ? "Guide Pip across five sky islands. Bring the crests home and light the Sunwing beacon."
+        : "Guide Pip through Skykeep. Chain your jumps, then bring the crests home."}</p>
       <MenuAction action="start" tone="primary" className="mt-5 min-h-14 w-full text-lg"
         aria-describedby={primary.detail ? "title-progress" : hud.saveWarning ? "title-save-warning" : undefined}
         disabled={primary.disabled || requested} onClick={start}>
-        {primary.label}
+        {gilt && <PlayGem />}{primary.label}
       </MenuAction>
       {!hud.ready && <p role="status" className="mt-2 text-sm font-semibold">Opening Skykeep…</p>}
       {primary.detail && <p className="mt-2 text-center text-sm text-keep-muted" id="title-progress">{primary.detail}</p>}
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <MenuAction action="controls" disabled={!hud.ready} onClick={() => open("controls")}>Controls</MenuAction>
-        <MenuAction action="settings" disabled={!hud.ready} onClick={() => open("settings")}>Settings</MenuAction>
+        <MenuAction action="controls" disabled={!hud.ready} onClick={() => open("controls")}>{gilt && <Gamepad2 size={20} aria-hidden />}Controls</MenuAction>
+        <MenuAction action="settings" disabled={!hud.ready} onClick={() => open("settings")}>{gilt && <Settings size={18} aria-hidden />}Settings</MenuAction>
       </div>
       {hud.ready && hud.saveWarning && <SaveNotice message={hud.saveWarning} id="title-save-warning" />}
     </>
@@ -80,6 +91,9 @@ function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) 
 }
 
 function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
+  const gilt = useTreatment("panels");
+  const waiting = useChange("save") ? pendingCrests(hud) : null;
+  const ending = postgame(hud);
   const { mix, status } = useSound();
   const reason = silenceReason(hud.muted, hud.prefs.volume, mix);
   const fix = reason === "master" ? "Volume 0% · Settings"
@@ -90,13 +104,19 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
     <>
       <h2 id="game-menu-heading" className="font-display text-4xl leading-none">Paused</h2>
       <p className="mt-1 text-sm text-keep-muted">
-        {!hud.review && hud.stars >= crestTotal(hud) ? "Every crest is home." : `${hud.stars} of ${crestTotal(hud)} crests in the keep.`}
+        {waiting ? `${hud.stars} earned · ${waiting.saved} saved · ${waiting.count} pending` :
+          hud.review?.context.stage === "integrated" && hud.stars > hud.durableFound.length
+          ? `${hud.durableFound.length} of ${crestTotal(hud)} saved · ${hud.stars - hud.durableFound.length} pending` :
+          ending ? `Skykeep restored · ${ending.saved} of ${ending.total} crests saved` :
+          !hud.review && hud.stars >= crestTotal(hud) ? "Every crest is home." : `${hud.stars} of ${crestTotal(hud)} crests in the keep.`}
       </p>
+      {hud.saveWarning && waiting && <SaveNotice message={hud.saveWarning} pending={waiting} />}
       <div className="pause-actions mt-4 grid gap-2">
-        <MenuAction action="resume" tone="primary" onClick={requestResume}>Resume</MenuAction>
+        <MenuAction action="resume" tone="primary" data-menu-default={!!waiting || undefined} onClick={requestResume}>Resume</MenuAction>
         <MenuAction action="journal" onClick={() => open("journal")}>Course Journal</MenuAction>
-        <MenuAction action="settings" onClick={() => open("settings")}>Settings</MenuAction>
-        <MenuAction action="controls" onClick={() => open("controls")}>Controls</MenuAction>
+        {ending && <MenuAction action="credits" onClick={() => useViewing.getState().controls?.credits()}>Credits</MenuAction>}
+        <MenuAction action="settings" onClick={() => open("settings")}>{gilt && <Settings size={18} aria-hidden />}Settings</MenuAction>
+        <MenuAction action="controls" onClick={() => open("controls")}>{gilt && <Gamepad2 size={20} aria-hidden />}Controls</MenuAction>
         <MenuAction action="restart" onClick={requestRestart}><RotateCcw className="size-4" aria-hidden /> Restart course</MenuAction>
         {hud.courseId !== "keep" && <MenuAction action="hub" onClick={requestHub}><Home className="size-4" aria-hidden /> Return to Skykeep</MenuAction>}
         <MenuAction action="mute" onClick={fix ? () => open("settings") : blocked ? () => unlock() : requestMute}>
@@ -107,7 +127,7 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
           <Camera className="size-4" aria-hidden /> Photo mode
         </MenuAction>
       </div>
-      {hud.saveWarning && <SaveNotice message={hud.saveWarning} />}
+      {hud.saveWarning && !waiting && <SaveNotice message={hud.saveWarning} />}
     </>
   );
 }
@@ -115,15 +135,26 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
 export function GameMenu({ hud }: { hud: Hud }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const pending = hud.pendingConfirm;
+  const compareHere = useProduction(p => reviewBuild && !p.previous && p.quick);
+  const front = useTreatment("front");
+  const prize = useTreatment("prize");
+  const book = useTreatment("book");
+  const panels = useTreatment("panels");
   const title = !pending && hud.mode === "title" && panel === null;
   const crest = !pending && hud.mode === "crest";
   const panelOpen = !pending && panel !== null;
+  const timber = reviewBuild && crest && hud.crestId === "meadow-mastery";
+  const clearLanding = useChange("touchdown") && timber;
+  const unconfirmed = hud.saveWarning && reviewBuild ? pendingCrests(hud) : null;
+  const showPending = useChange("save") && unconfirmed;
+  const pendingJournal = panelOpen && panel === "journal" ? showPending : null;
+  const campaignJournal = panelOpen && panel === "journal" && hud.review?.context.stage === "integrated";
   const close = useCallback(() => {
     if (panel === "scenery") {
       setPanel("graphics");
       return;
     }
-    if (panel === "graphics") {
+    if (panel === "graphics" || panel === "compare") {
       setPanel("settings");
       return;
     }
@@ -152,30 +183,43 @@ export function GameMenu({ hud }: { hud: Hud }) {
   if (photo) return <PhotoMode />;
   const animation = crest && !effectiveReducedMotion(hud.prefs, hud.systemReducedMotion) ? "crest-pop" : "";
   return (
-    <div className={`game-menu-position absolute inset-0 z-20 grid p-4 ${title
+    <div data-p5-surface={title ? front && "title" || undefined : crest ? prize && "reward" || undefined :
+      campaignJournal ? book && "book" || undefined : panels && "panels" || undefined}
+      className={`game-menu-position absolute inset-0 z-20 grid p-4 ${title
       ? "pointer-events-none items-end justify-items-center landscape:items-center landscape:justify-items-start lg:items-center lg:justify-items-start md:px-10"
       : "place-items-center bg-keep-ink/45"}`}>
+      {!panelOpen && title && reviewBuild && <PlaySwitch title />}
       <div
         {...menu}
         role={title ? undefined : "dialog"}
         aria-modal={title ? undefined : true}
         aria-labelledby="game-menu-heading"
         data-menu-theme={crest ? "dark" : "light"}
+        data-p5-left={prize && crest && hud.crestId === "meadow-summit" || undefined}
+        data-p4-touchdown={clearLanding || undefined}
+        data-p4-pause={showPending && surface === "pause" || undefined}
+        data-p4-reward={showPending && crest || undefined}
+        data-p4-decision={showPending && pending?.kind === "save-warning-return" || undefined}
+        data-menu-row={campaignJournal || !!pendingJournal || undefined}
         className={`game-menu-card pointer-events-auto max-h-full w-full min-w-0 rounded-3xl p-4 shadow-lg md:p-6 ${animation} ${
           panelOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"
         } ${
           crest ? "max-w-md bg-keep-ink text-center text-keep-paper" : "bg-keep-paper text-keep-ink"
-        } ${panel === "journal" || panel === "settings" || panel === "scenery" ? "max-w-2xl" : "max-w-md"} ${title ? "max-lg:landscape:max-w-[52vw]" : ""}
-          ${panel === "settings" ? "@container" : ""}`}
+        } ${panel === "journal" || panel === "settings" || panel === "compare" || panel === "scenery" ? "max-w-2xl" : "max-w-md"} ${title ? "max-lg:landscape:max-w-[52vw]" : ""}
+          ${panel === "settings" ? "@container" : ""} ${campaignJournal ? "journal-book" : ""}`}
       >
         {pending ? <ConfirmCard hud={hud} pending={pending} /> : panel ? (
           <>
-            <div className="flex shrink-0 items-center justify-between gap-2" data-menu-row>
+            <div className="flex shrink-0 items-center justify-between gap-2" data-menu-row={campaignJournal ? undefined : true}>
               <h2 id="game-menu-heading" className="mr-auto font-display text-2xl leading-none sm:text-3xl">{panelTitles[panel]}</h2>
               {panel === "settings" && <MenuAction action="graphics" onClick={() => open("graphics")}>Graphics</MenuAction>}
               <MenuAction action="back" data-menu-default onClick={close}>Back</MenuAction>
+              {(unconfirmed && campaignJournal || compareHere && panel !== "compare") && <PlaySwitch inline />}
             </div>
-            {panel === "settings" ? <SettingsPanel hud={hud} /> :
+            {pendingJournal && hud.saveWarning && <SaveNotice message={hud.saveWarning} pending={pendingJournal} />}
+            {campaignJournal ? <CampaignJournal hud={hud} /> :
+              panel === "compare" && reviewBuild ? <ComparePanel /> :
+              panel === "settings" ? <SettingsPanel hud={hud} compare={reviewBuild ? () => open("compare") : undefined} /> :
               panel === "graphics" ? <GraphicsPanel scenery={() => open("scenery")} /> :
               panel === "scenery" ? <SceneryPanel reduced={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} /> : (
               <div className="min-h-0 overflow-y-auto overscroll-contain" data-menu-scroll>
@@ -184,8 +228,11 @@ export function GameMenu({ hud }: { hud: Hud }) {
             )}
           </>
         ) : title ? <TitleScreen hud={hud} open={open} />
-          : crest ? <CrestCard hud={hud} />
+          : crest ? <CrestCard hud={hud} engraved={prize} />
           : <PauseMenu hud={hud} open={open} />}
+        {!panelOpen && !title && !pending && (timber || unconfirmed || compareHere) && (
+          <PlaySwitch inline={!!unconfirmed || compareHere} landing={timber} />
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -11,11 +11,19 @@ import { grokPwaPlugin } from "./scripts/grok-pwa-plugin.mjs";
 // @ts-expect-error JS plugin alongside the TS vite config
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
+import { gameOutput } from "./scripts/game-build.mjs";
+import { gameEntry } from "./scripts/game-entry.mjs";
 
 const reviewStage = process.env.VITE_STARSTEP_REVIEW_STAGE ?? "";
 const reviewArt = process.env.VITE_STARSTEP_REVIEW_ART ?? "";
-const emberReview = reviewStage === "ember" && (reviewArt === "illustrated" || reviewArt === "graybox")
-  ? join(import.meta.dirname, "artifacts", "game-qa", `ember-${reviewArt}`) : null;
+const qaStage = process.env.STARSTEP_QA_BUILD ?? "";
+const localReview = ["integrated", "ring", "ember"].includes(qaStage)
+  ? join(import.meta.dirname, "artifacts", "game-qa", "study-" + qaStage)
+  : process.env.STARSTEP_M3_BUILD !== "1" &&
+  reviewStage === "ember" &&
+  (reviewArt === "illustrated" || reviewArt === "graybox")
+    ? join(import.meta.dirname, "artifacts", "game-qa", `ember-${reviewArt}`)
+    : null;
 
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
@@ -179,7 +187,10 @@ function qaIdentityPlugin(): Plugin {
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
-export default defineConfig(({ command, isPreview }) => ({
+export default defineConfig(({ command, isPreview, mode }) => ({
+  // Nitro preview resolves last-build.json from Vite's root. Never use
+  // the ordinary M2 build index when serving an isolated campaign.
+  ...(isPreview && qaStage && localReview ? { root: localReview } : {}),
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -192,9 +203,10 @@ export default defineConfig(({ command, isPreview }) => ({
     strictPort: true,
   },
   resolve: { tsconfigPaths: true },
-  // Build flags alone choose an M3 review entry. Unset, both compile to "" and
-  // ordinary builds drop the review entry altogether.
+  // Resolve once for the server and browser. URL parameters and saved data
+  // cannot turn an integrated game into a partial review or a legacy client.
   define: {
+    "import.meta.env.VITE_STARSTEP_ENTRY": JSON.stringify(gameEntry(process.env, { command, isPreview, mode })),
     "import.meta.env.VITE_STARSTEP_REVIEW_STAGE": JSON.stringify(reviewStage),
     "import.meta.env.VITE_STARSTEP_REVIEW_ART": JSON.stringify(reviewArt),
   },
@@ -208,19 +220,26 @@ export default defineConfig(({ command, isPreview }) => ({
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart(isPreview && qaStage && localReview
+      ? { srcDirectory: relative(localReview, join(import.meta.dirname, "src")) }
+      : {}),
     ...(command === "build" || isPreview
       ? [
           nitro({
             preset: "vercel",
+            // Only the M3 publisher can prepare the root prebuilt upload.
+            commands: { deploy: "" },
+            ...(command === "build"
+              ? { output: { dir: gameOutput(import.meta.dirname, process.env, mode) } }
+              : {}),
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
             serverDir: "./server",
             // Both the bundle and Nitro's last-build index belong to this review.
-            ...(emberReview ? {
-              rootDir: emberReview,
-              output: { dir: join(emberReview, ".output") },
+            ...(localReview ? {
+              rootDir: localReview,
+              output: { dir: join(localReview, ".output") },
               serverDir: join(import.meta.dirname, "server"),
               publicAssets: [{ dir: join(import.meta.dirname, "public") }],
             } : {}),

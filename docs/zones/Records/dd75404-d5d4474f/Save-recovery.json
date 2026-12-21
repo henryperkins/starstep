@@ -1,0 +1,169 @@
+{
+  "rev": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+  "digest": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+  "finale": "crown-finale",
+  "website": [
+    {
+      "camera": "free",
+      "view": "portrait",
+      "dimensions": [
+        390,
+        844,
+        3
+      ],
+      "mode": "retry",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone05-finale-free-portrait-retry.json",
+      "digest": "b6c036cbc8e091231b65aad15eefab6fa85187bfe10fb5fbaa6f760f7bc073c7",
+      "before": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2",
+      "pending": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2",
+      "after": {
+        "earned": 16,
+        "prior": 15,
+        "after": 16,
+        "completed": true,
+        "save": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+      },
+      "photographs": {
+        "card-after": {
+          "path": "Views/dd75404-d5d4474f/Recovery/free-portrait-retry-card-after.png",
+          "sha256": "501349a16761e9d845cdba0b4dc6e0a9ed34cac1ede070fa5a0c9203eb2e2a46",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone05-finale-free-portrait-retry-6f8e2314/screenshots/card-after.png"
+        },
+        "journal-after": {
+          "path": "Views/dd75404-d5d4474f/Recovery/free-portrait-retry-journal-after.png",
+          "sha256": "679de60523786df8e9db001b586e10b54834355d55a4ba0a9a4f7183a1b5d063",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone05-finale-free-portrait-retry-6f8e2314/screenshots/journal-after.png"
+        },
+        "saved": {
+          "path": "Views/dd75404-d5d4474f/Recovery/free-portrait-retry-saved.png",
+          "sha256": "7ac4b2ee643171ff29a0ab873223938056aed1edb6e3e0f490aa39f4c4f6d623",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone05-finale-free-portrait-retry-6f8e2314/screenshots/saved.png"
+        },
+        "reload": {
+          "path": "Views/dd75404-d5d4474f/Recovery/free-portrait-retry-reload.png",
+          "sha256": "063e6e6a0a53f7c6c443f184c9c8fee8e6ef4d3d01b99500d04dc5ccac80779c",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone05-finale-free-portrait-retry-6f8e2314/screenshots/reload.png"
+        }
+      }
+    },
+    {
+      "camera": "smart",
+      "view": "landscape",
+      "dimensions": [
+        844,
+        390,
+        3
+      ],
+      "mode": "reload",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone05-finale-smart-landscape-reload.json",
+      "digest": "9d29e26561c432223df9fae9e9bdb53ea44324bbb026fa1e1d774bcebdb53a92",
+      "before": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2",
+      "pending": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2",
+      "after": {
+        "earned": 16,
+        "prior": 15,
+        "after": 15,
+        "completed": false,
+        "save": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+      },
+      "photographs": {
+        "card-after": {
+          "path": "Views/dd75404-d5d4474f/Recovery/smart-landscape-reload-card-after.png",
+          "sha256": "3c99e5120b709e754c6bc5f7ca1605a4c003f3f67677fc49fa3af6e8ffcdc4b8",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone05-finale-smart-landscape-reload-0db302b6/screenshots/card-after.png"
+        },
+        "journal-after": {
+          "path": "Views/dd75404-d5d4474f/Recovery/smart-landscape-reload-journal-after.png",
+          "sha256": "b48b17a16d8c1e2cde718049863730999db482db8b4d5ede30dd279650808a2e",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone05-finale-smart-landscape-reload-0db302b6/screenshots/journal-after.png"
+        },
+        "reload": {
+          "path": "Views/dd75404-d5d4474f/Recovery/smart-landscape-reload-reload.png",
+          "sha256": "2b403978433d545fa451e25b0ad22ca43a338c84dbef536e8d390dd013dc2067",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone05-finale-smart-landscape-reload-0db302b6/screenshots/reload.png"
+        }
+      }
+    },
+    {
+      "camera": "smart",
+      "view": "desktop",
+      "dimensions": [
+        1280,
+        800,
+        1
+      ],
+      "mode": "retry",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone06-finale-smart-desktop-retry.json",
+      "digest": "f211f7ef3137d02d56b4f1472c27e7e707dd80ce1995dab1ff8e5219e4192982",
+      "before": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7",
+      "pending": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7",
+      "after": {
+        "earned": 16,
+        "prior": 15,
+        "after": 16,
+        "completed": true,
+        "save": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+      },
+      "photographs": {
+        "card-after": {
+          "path": "Views/dd75404-d5d4474f/Recovery/smart-desktop-retry-card-after.png",
+          "sha256": "2f9cac45e80f36e8fbd48098d7294c4d3748caf3aaf49443ce66374da8d1550c",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone06-finale-smart-desktop-retry-d535c968/screenshots/card-after.png"
+        },
+        "journal-after": {
+          "path": "Views/dd75404-d5d4474f/Recovery/smart-desktop-retry-journal-after.png",
+          "sha256": "e2a4c0c43ee5797affcf97406e1f708666c0323d5571402794d6487a7d8746f1",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone06-finale-smart-desktop-retry-d535c968/screenshots/journal-after.png"
+        },
+        "saved": {
+          "path": "Views/dd75404-d5d4474f/Recovery/smart-desktop-retry-saved.png",
+          "sha256": "5b530a303627445ebbe4a35ec61f621bbed8d9325d5fe082b7a7681ba4b2353a",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone06-finale-smart-desktop-retry-d535c968/screenshots/saved.png"
+        },
+        "reload": {
+          "path": "Views/dd75404-d5d4474f/Recovery/smart-desktop-retry-reload.png",
+          "sha256": "fae793dc078d03e7a2dacabf8d67d8f1ad24ce9a716537c45a129e68a3910b4a",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone06-finale-smart-desktop-retry-d535c968/screenshots/reload.png"
+        }
+      }
+    },
+    {
+      "camera": "free",
+      "view": "desktop",
+      "dimensions": [
+        1280,
+        800,
+        1
+      ],
+      "mode": "reload",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone06-finale-free-desktop-reload.json",
+      "digest": "91d0911469599351e5878c463da20ca8946b5db885c8caed0c53d13551df38c6",
+      "before": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7",
+      "pending": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7",
+      "after": {
+        "earned": 16,
+        "prior": 15,
+        "after": 15,
+        "completed": false,
+        "save": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+      },
+      "photographs": {
+        "card-after": {
+          "path": "Views/dd75404-d5d4474f/Recovery/free-desktop-reload-card-after.png",
+          "sha256": "3d27f442f6dd504b103bd464117f339712257e6e95a2130dfc4467f535988201",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone06-finale-free-desktop-reload-09e2a636/screenshots/card-after.png"
+        },
+        "journal-after": {
+          "path": "Views/dd75404-d5d4474f/Recovery/free-desktop-reload-journal-after.png",
+          "sha256": "1b83c465170c50009f42ee0b4b12119f64c6887775132a1c32d36374c978a222",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone06-finale-free-desktop-reload-09e2a636/screenshots/journal-after.png"
+        },
+        "reload": {
+          "path": "Views/dd75404-d5d4474f/Recovery/free-desktop-reload-reload.png",
+          "sha256": "3a031f37747210f5aaa4d1acb3e88f442443a3d368fd7c5184f74755702d637e",
+          "source": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone06-finale-free-desktop-reload-09e2a636/screenshots/reload.png"
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,45 @@
 {
   "schema": "starstep-phase-acceptance/v0.4.1",
   "status": "active",
+  "priority5": {
+    "date": "2026-12-20",
+    "owner": "Project owner",
+    "priority4": "closed-with-validation-carried-forward",
+    "productionHold": false,
+    "authority": "owner-decisions.md#priority-5-production",
+    "scope": "../../verification/priority-5-production.md",
+    "campaign": "m3-16",
+    "entry": "integrated",
+    "baseline": "56ecb1092d9097a284c4d3de891e7afcf65240d0",
+    "granted": [
+      "Production Pip, title and all 18 gameplay animations",
+      "Shared assets and all five existing areas",
+      "Illustrated lighting, atmosphere, motion, effects and presentation",
+      "Local integration, matched playable comparisons and production qualification"
+    ],
+    "materialDecision": {
+      "selectedProfile": "A",
+      "treatment": "Toon A",
+      "date": "2026-12-20",
+      "authority": "owner-decisions.md#priority-5-material-and-meadow-reference",
+      "reviewer": "Codex, delegated by the project owner",
+      "d8": {
+        "status": "effective",
+        "effectiveDate": "2026-12-20",
+        "confirmedBy": "Project owner"
+      },
+      "record": "production-material.json",
+      "sha256": "b6232bc7b26b8d9d267787ecdcf6a5cadb350dbbf79c48000a2cbe42cb4b6b1d"
+    },
+    "carry": [
+      "O02 camera and controls separately",
+      "O03 illustrated opening",
+      "Physical P02 and P03, exact-output P04 and unfinished validation"
+    ],
+    "releaseAuthorized": false,
+    "deploymentAuthorized": false,
+    "additionalWaivers": []
+  },
   "amendment": "../STARSTEP-Art-Production-Amendment-v0.4.1.md",
   "finalVisualAcceptance": {
     "status": "pending",
@@ -100,7 +139,7 @@
       "candidateSha": null,
       "buildSha256": null,
       "geometryBaseline": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
-      "materialProfile": null,
+      "materialProfile": "production-material.json",
       "cameraConfiguration": null,
       "controlConfiguration": null,
       "cameraAcceptanceRef": null,
@@ -123,7 +162,16 @@
       "technicalVerdict": "pending",
       "visualVerdict": "pending",
       "findings": [],
-      "waivers": [],
+      "waivers": [
+        {
+          "date": "2026-12-20",
+          "by": "Project owner",
+          "scope": "P01 detached phone material trials only",
+          "rows": ["portrait-signed", "portrait-fit", "landscape-signed", "landscape-fit"],
+          "retained": "Both desktop trials and all physical M3 gameplay and performance checks",
+          "record": "owner-decisions.md#priority-4-and-subsequent-development"
+        }
+      ],
       "reviewer": null,
       "reviewDate": null,
       "ownerApproval": null

@@ -1,0 +1,221 @@
+import * as T from "three";
+import { seedStream } from "@/game/presentation";
+import type { CourseId } from "../levels";
+
+// All heights here are angular slopes, on cylinders outside every route.
+// Paint the distant sky, crags and valley mist back to front. No textures,
+// scene copy, lights or depth writes. Two draws including the drifting ink.
+const { PI, sin, cos, abs, max, sqrt } = Math;
+const tau = 2 * PI;
+const colors = {
+  //             snow      crags     slopes    pines     mist      cloud     shadow
+  keep:   [0xffefcf, 0x88a4cb, 0x6598b2, 0x437b7e, 0xbadad2, 0xfff4d9, 0x90b5df],
+  meadow: [0xfff7df, 0x90b3d1, 0x659ca4, 0x407b71, 0xbcdfce, 0xfffbed, 0x98bfde],
+  clouds: [0xfff3ed, 0x9da4da, 0x869bcb, 0x6084a9, 0xc8ddfa, 0xfffdf4, 0xb5c1ed],
+  ember:  [0xffb26d, 0xc37268, 0x8f505b, 0x64374c, 0xf29765, 0xffce90, 0xb1666a],
+  crown:  [0xffe6a8, 0xba85a0, 0x9378a0, 0x745789, 0xffdeb8, 0xffedca, 0xd19aad],
+} satisfies Record<CourseId, number[]>;
+
+function paper(name: string, order: number) {
+  const xyz: number[] = [], rgba: number[] = [], faces: number[] = [];
+  const pigments = new Map<number, T.Color>();
+  function tint(hex: number) {
+    let c = pigments.get(hex);
+    if (!c) pigments.set(hex, c = new T.Color(hex));
+    return c;
+  }
+  const brush = new T.Color();
+  function point(a: number, r: number, h: number, ink: number, opacity = 1, wash = ink, amount = 0) {
+    const c = brush.copy(tint(ink)).lerp(tint(wash), amount);
+    xyz.push(sin(a) * r, h * r, -cos(a) * r);
+    rgba.push(c.r, c.g, c.b, opacity);
+    return xyz.length / 3 - 1;
+  }
+  function tri(a: number, b: number, c: number) {
+    faces.push(a, b, c);
+  }
+  // Adjacent cross sections share their boundary vertices.
+  function link(first: number, stride: number) {
+    for (let j = first; j < first + stride - 1; j++) {
+      faces.push(j - stride, j, j + 1, j - stride, j + 1, j - stride + 1);
+    }
+  }
+  function finish() {
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+    geometry.setAttribute("color", new T.Uint8BufferAttribute(rgba.map(x => Math.round(x * 255)), 4, true));
+    geometry.setIndex(faces);
+    const material = new T.MeshBasicMaterial({
+      vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false, fog: false,
+    });
+    material.forceSinglePass = true;
+    const mesh = new T.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.renderOrder = order;
+    return mesh;
+  }
+  return { point, tri, link, finish };
+}
+type Ink = ReturnType<typeof paper>;
+
+export function skyline(course: CourseId, rich: boolean) {
+  const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
+  const farm = course === "meadow";
+  const phase = farm ? 1.24 : ember ? 2.7 : 0.32;
+  const random = seedStream(farm ? 173 : isles ? 521 : ember ? 651 : crown ? 703 : 319);
+  const [snow, rock, middle, dark, fog, sunlight, shade] = colors[course];
+  const sky = paper(course + "-alpine-cloud", -13);
+  const land = paper(course + "-painted-valley", -12);
+  const { point, tri, link } = land;
+  const steps = rich ? 384 : 288;
+  // Arc clusters break up the silhouette. Separate the narrow warm rim,
+  // cream body, cool shadow and vapor that vanishes into the next bank.
+  function cloud(p: Ink, a: number, r: number, y: number, width: number, height: number, alpha: number) {
+    const n = height <= 0.016 ? 10 : width < 0.19 ? 18 : rich ? 32 : 24;
+    const lobes = [
+      [-0.68, 0.32, 0.13 + 0.25 * random()], [-0.32, 0.38, 0.39 + 0.47 * random()],
+      [-0.14 + 0.3 * random(), 0.34 + 0.13 * random(), 1],
+      [0.37, 0.33, 0.36 + 0.34 * random()], [0.62, 0.38, 0.16 + 0.16 * random()],
+    ];
+    for (let j = 0; j <= n; ++j) {
+      const t = 2 * j / n - 1, b = a + t * width, fade = alpha * (1 - t ** 6);
+      let cap = 0;
+      for (const [x, w, h] of lobes) cap = max(cap, h * sqrt(max(0, 1 - ((t - x) / w) ** 2)));
+      const top = y + height * cap;
+      const k = p.point(b, r, top, sunlight, fade);
+      p.point(b, r, top - height * (0.047 + 0.08 * (1 + t)), sunlight, fade, shade, 0.13);
+      p.point(b, r, y + height * (0.34 * cap - 0.02), shade, fade * 0.9, sunlight, 0.36);
+      p.point(b, r, y - height * (0.065 + 0.18 * (1 - t * t)), shade, fade * 0.87);
+      p.point(b, r, y - height * 0.63, fog, 0);
+      if (j) p.link(k, 5);
+    }
+  }
+
+  for (let i = 0; i < (rich ? 18 : 14); i++) {
+    const a = i * 2.4 + phase * 0.46, h = (ember ? 0.064 : 0.12) * (0.4 + random());
+    const y = 0.05 + 0.24 * random();
+    cloud(sky, a, 146, y, 0.17 + random() * 0.31, h, ember ? 0.46 : 0.98);
+    cloud(sky, a + 0.27, 144, y - 0.023, 0.09 + random() * 0.12, 0.015, 0.8);
+  }
+
+  const ridge = (a: number) => {
+    const shelf = sin(4 * a + phase) * 0.036 + 0.025 * cos(a * 12 - phase);
+    const crest = 1 - abs(sin(8 * a + 1.19 * sin(3 * a) + phase));
+    const bite = sin(37 * a + phase) * 0.012 + sin(85 * a) * 0.006;
+    const height = 0.046 + shelf + (ember ? 0.114 : 0.154) * crest + bite;
+    // The Sunwing dial is hollow. Keep the opening clear against the sunrise.
+    if (crown) return -0.034 + height * T.MathUtils.smoothstep(1 - cos(a), 0.015, 0.19);
+    return isles ? height * 0.61 - 0.083 : height;
+  };
+  const fold = (a: number) => 0.019 + sin(7 * a + phase) * 0.034 + 0.013 * sin(16 * a) + 0.004 * cos(46 * a);
+  const edge = (a: number) => -0.048 + 0.023 * sin(6 * a + phase) + 0.014 * cos(13 * a) + 0.006 * sin(31 * a);
+  for (let i = 0; i <= steps; i++) {
+    const a = i / steps * tau, h = ridge(a), d = ridge(a + 0.017) - h;
+    const golden = T.MathUtils.clamp(0.16 - d * 11, 0, 0.53);
+    const ice = ember || isles ? 0 : T.MathUtils.smoothstep(h, 0.095, 0.186);
+    const k = point(a, 128, h, rock, 0.96, snow, 0.055 + ice * 0.7 + 0.37 * golden);
+    point(a, 128, h - 0.005 - ice * (0.011 + 0.049 * abs(sin(31 * a))), rock, 1, snow, golden + ice * 0.39);
+    point(a, 128, h - 0.009 - ice * (0.011 + 0.049 * abs(sin(31 * a))), rock, 1, snow, golden * 0.36);
+    point(a + 0.037, 128, h * 0.23 - 0.066, rock, 0.95, fog, 0.55);
+    point(a, 128, -0.38, fog, 0.45);
+    if (i) link(k, 5);
+  }
+  function hill(radius: number, ink: number, contour: (a: number) => number, nearest: boolean) {
+    for (let i = 0; i <= steps; ++i) {
+      const a = i / steps * tau, h = contour(a);
+      const sun = 0.09 + 0.061 * sin(19 * a + phase) + 0.028 * cos(43 * a);
+      const k = point(a, radius, h, ink, 1, snow, sun);
+      point(a, radius, h - 0.013 - sin(47 * a) * 0.009, ink, 1, snow, 0.55 * sun);
+      point(a, radius, h - 0.04, ink);
+      point(a, radius, h - (nearest ? 0.19 : 0.13), fog, 1);
+      point(a, radius, -0.62, fog, 0);
+      if (i) link(k, 5);
+    }
+  }
+
+  // Tiny non-interactive landmarks in the haze. Spires repeat the high
+  // roofs of the Crown. Narrow basalt needles replace them at the forge.
+  function spire(a: number, y: number, h: number, r: number) {
+    const w = h * (ember ? 0.53 : 0.175);
+    if (ember) {
+      // A broken escarpment. Lit fractures point down to the basin.
+      for (let i = 0; i <= 8; ++i) {
+        const x = i / 4 - 1, b = a + x * w;
+        const top = y + h * (1 - abs(x + 0.22) * 0.53 + sin(i * 3.3 + a) * 0.11);
+        const k = point(b, r, top, middle, 1, snow, 0.23);
+        point(b, r, top - 0.005, middle, 1, snow, 0.08);
+        point(b + w * x * 0.32, r, y - 0.06, dark, 1, snow, i % 3 === 0 ? 0.17 : 0.04);
+        if (i) link(k, 3);
+      }
+      return;
+    }
+    const tip = point(a + w * 0.22, r, y + h, middle);
+    const eave = y + h * 0.58;
+    const west = point(a - w, r, eave, dark, 1, fog, 0.11);
+    point(a, r, eave - 0.002, middle);
+    point(a + w, r, eave, middle, 1, sunlight, 0.16);
+    tri(tip, west, west + 1); tri(tip, west + 1, west + 2);
+    const k = point(a - w * 0.75, r, y - 0.014, dark, 1, fog, 0.26);
+    point(a, r, y - 0.014, middle, 1, fog, 0.22);
+    point(a + w * 0.75, r, y - 0.014, middle, 1, snow, 0.35);
+    link(k, 3);
+    if (h > 0.052) {
+      const b = point(a, r, y + h * 1.2, middle);
+      tri(tip, b, point(a - 1.9 * w, r, y + h * 1.14, rock, 1, snow, 0.41));
+    }
+  }
+  if (isles) {
+    // Suspended, pointed outcrops, never a flat landing or brass edge.
+    for (let i = 0; i < 14; ++i) {
+      const a = 0.36 + i * 2.4, w = 0.036 + 0.055 * random(), y = random() * 0.22 - 0.035;
+      for (let j = 0; j <= 17; j++) {
+        const x = j * 2 / 17 - 1, b = a + x * w;
+        const h = y + w * ((1 - x * x) * 0.31 + 0.09 * random());
+        const k = point(b, 105, h, middle, 1, snow, 0.5);
+        point(b, 105, h - 0.014, dark, 1, fog, 0.16);
+        point(b - w * x * 0.26, 105, y - w * 0.42, dark, 1, middle, random());
+        point(b - w * x * 0.58, 105, y - w * (0.52 + (1 - abs(x)) * (1.2 + 0.6 * sin(7 * j))), rock, 0.71);
+        if (j) link(k, 4);
+      }
+      if (i % 2 === 0) spire(a + w * 0.17, y + w * 0.29, w * 0.83, 105);
+      cloud(land, a + w * 0.17, 103, y - w * 0.75, w * 2, w * 0.47, 0.88);
+    }
+  } else if (!crown) {
+    for (let i = 0; i < (ember ? 8 : 5); ++i) {
+      const a = i * 2.4 + 0.44;
+      for (let j = -2; j <= 2; ++j) {
+        const at = a + (ember ? 0.05 : 0.013) * j;
+        spire(at, fold(at), 0.037 + (ember ? 0.09 : 0.028) * random() - 0.012 * abs(j), 111);
+      }
+    }
+    hill(111, middle, fold, false);
+    for (let i = 0; i < (rich ? 48 : 40); i++) {
+      const start = i * 2.4;
+      for (let j = 0; j < 5 + (i % 4); j++) {
+        const a = start + j * 0.011, y = edge(a) - 0.012;
+        const h = 0.02 + random() * (ember ? 0.066 : 0.042), w = h * (ember ? 0.59 : 0.29);
+        for (let l = 0; l < (ember ? 1 : 3); l++) {
+          const hw = w * (1 - l * 0.24), b = y + l * h * 0.25;
+          const tip = point(a + (ember ? w * cos(j) * 0.53 : 0), 91, b + (ember ? h : 0.51 * h), dark, 1, middle, 0.22);
+          const foot = point(a - hw, 91, b, dark);
+          point(a + hw, 91, b, dark, 1, middle, 0.24);
+          tri(foot, tip, foot + 1);
+        }
+      }
+    }
+    hill(91, dark, edge, true);
+  }
+  // Cloud decks wrap under the horizon and screen its lower extent. On
+  // Ember they read as long horizontal strata of kiln smoke.
+  for (let i = 0; i < (rich ? 19 : 15); i++) {
+    const a = i * 2.4 + 0.82;
+    const y = -0.25 - random() * 0.16 + (isles || crown ? 0.088 : 0);
+    cloud(land, a, 79, y, 0.26 + random() * 0.29, (ember ? 0.04 : 0.105) + 0.05 * random(), ember ? 0.48 : 0.97);
+  }
+  const group = new T.Group();
+  group.name = course + "-illustrated-horizon";
+  group.position.z = crown || isles ? -24 : ember ? -21 : 0;
+  const clouds = sky.finish();
+  group.add(clouds, land.finish());
+  return { group, mist: fog, drift: (seconds: number) => { clouds.rotation.y = seconds * 0.004; } };
+}

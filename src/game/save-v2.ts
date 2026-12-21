@@ -47,9 +47,10 @@ const M2_IDS: ReadonlySet<string> = new Set(M2_CREST_MANIFEST);
 
 /** Player-facing save warnings. Compare by identity to classify a result. */
 export const SAVE_WARNINGS = Object.freeze({
-  coordination: "Progress could not be saved because this browser could not coordinate open tabs. It will retry.",
-  unavailable: "Progress could not be saved on this device. It will retry.",
-  uncertain: "Progress may not have been saved. It will be checked again.",
+  coordination: "This browser could not coordinate open tabs. Retry save before closing.",
+  unavailable: "Progress could not be saved on this device. Retry save before closing.",
+  uncertain: "Progress could not be verified. Retry save before closing.",
+  conflict: "The saved campaign no longer matches this session. Check your other tabs before retrying.",
   corrupt: "The saved campaign is damaged. Progress cannot be saved until it is recovered.",
   unsupported: "The saved campaign comes from another version. Progress cannot be saved without a compatible game.",
   v1Blocked: "Older progress is damaged or from another version, so it was not imported. Progress cannot be saved until it is recovered.",
@@ -161,26 +162,32 @@ type Projection =
   | { kind: "blocked"; status: "corrupt" | "unsupported" | "unavailable"; warning: string }
   | { kind: "projected"; save: SaveV2; warnings: string[] };
 
-function present(read: StorageAccess, key: string) {
-  try {
-    return read()?.getItem(key) != null;
-  } catch {
-    return false;
-  }
-}
-
 /** The first V2 snapshot the four V1 records imply, held in memory at revision 0. */
 function projectV1(read: StorageAccess): Projection {
   const progress = new SaveRepository(M2_CREST_MANIFEST, read).load();
   if (progress.status === "unavailable") return { kind: "blocked", status: "unavailable", warning: SAVE_WARNINGS.v1Unreadable };
   if (progress.status === "corrupt" || progress.status === "unsupported") return { kind: "blocked", status: progress.status, warning: SAVE_WARNINGS.v1Blocked };
-  if (progress.status === "empty" && ![PREFS_KEY, MIX_KEY, GRAPHICS_KEY].some((key) => present(read, key))) return { kind: "fresh" };
+  // Read the three raw values once. The V1 parsers intentionally default
+  // damaged records, but a failed read is not permission to migrate defaults.
+  const originals = new Map<string, string | null>();
+  try {
+    const port = read();
+    if (!port) return { kind: "blocked", status: "unavailable", warning: SAVE_WARNINGS.v1Unreadable };
+    for (const key of [PREFS_KEY, MIX_KEY, GRAPHICS_KEY]) originals.set(key, port.getItem(key));
+  } catch {
+    return { kind: "blocked", status: "unavailable", warning: SAVE_WARNINGS.v1Unreadable };
+  }
+  if (progress.status === "empty" && [...originals.values()].every(value => value === null)) return { kind: "fresh" };
+  const settings: StorageAccess = () => ({
+    getItem: key => originals.get(key) ?? null,
+    setItem() { throw new Error("Read-only legacy settings"); },
+  });
   const notes: string[] = [];
-  const prefs = new PrefsRepository(read).load();
+  const prefs = new PrefsRepository(settings).load();
   if (prefs.warning) notes.push(SAVE_WARNINGS.prefs);
-  const mix = loadMix(read);
+  const mix = loadMix(settings);
   if (mix.warning) notes.push(SAVE_WARNINGS.mix);
-  const graphics = readGraphics(read, defaultGraphicsPreset());
+  const graphics = readGraphics(settings, defaultGraphicsPreset());
   if (graphics.issue) notes.push(SAVE_WARNINGS.graphics);
   const confirmed = progress.status === "loaded" ? [...progress.save.stars] : [];
   return {
@@ -222,12 +229,33 @@ export async function loadCampaignSave(storage: CampaignStorage, campaign: M3Def
   return { status: "loaded", durable: projection.save, pending: {}, verified: false, warnings: projection.warnings };
 }
 
-function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveChanges): SaveResult {
+type History = { initial: SaveV2 | null; latest: SaveV2 | null; legacy: Set<string> };
+
+/** Refuse a rollback before writing over it, not just when the callback arrives. */
+export function preservesProgress(next: SaveV2, before: SaveV2) {
+  return before.stars.every(id => next.stars.includes(id)) &&
+    before.migration.confirmedV1Ids.every(id => next.migration.confirmedV1Ids.includes(id)) &&
+    before.legacyAccess.every(gate => next.legacyAccess.includes(gate));
+}
+
+/** Equality of the revision also requires equality of the entire record.
+ * A later revision may change preferences, but cannot revoke progress. */
+function covers(next: SaveV2, previous: SaveV2) {
+  return next.revision === previous.revision ? JSON.stringify(next) === JSON.stringify(previous)
+    : next.revision > previous.revision && preservesProgress(next, previous);
+}
+
+function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveChanges, history?: History): SaveResult {
   const read: StorageAccess = () => port;
   const pending = copyChanges(changes);
   const v2 = readV2(read, campaign);
   if (v2.state === "invalid") return { status: v2.status, durable: null, pending, verified: false, warnings: [SAVE_WARNINGS[v2.status]] };
   if (v2.state === "unavailable") return { status: "unavailable", durable: null, pending, verified: false, warnings: [SAVE_WARNINGS.unavailable] };
+  const latest = history?.latest;
+  if (latest && (v2.state !== "valid" || !covers(v2.save, latest))) {
+    return { status: "unavailable", durable: latest, pending, verified: false, warnings: [SAVE_WARNINGS.conflict] };
+  }
+  if (history && v2.state === "valid") history.latest = v2.save;
   let base: SaveV2;
   let projected = false;
   const notes: string[] = [];
@@ -262,12 +290,16 @@ function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveCh
   const stars = [...base.stars];
   const confirmed = [...base.migration.confirmedV1Ids];
   const add = (list: CrestId[], id: CrestId) => { if (!list.includes(id)) list.push(id); };
+  // A legacy tab may replace V1 before the first V2 commit or while a
+  // reconciliation is denied. Union observed reads, never event payloads.
+  for (const id of history?.legacy ?? []) { add(confirmed, id); add(stars, id); }
   for (const id of earned) add(stars, id);
   if (base.migration.watchV1) {
     const older = new SaveRepository(M2_CREST_MANIFEST, read).load();
     if (older.status === "loaded") for (const id of older.save.stars) { add(confirmed, id); add(stars, id); }
     else if (older.status !== "empty") notes.push(SAVE_WARNINGS.v1Unchecked);
   }
+  if (history) for (const id of confirmed) history.legacy.add(id);
   // Old writers can add nothing once every original crest is confirmed; a quiet interval proves nothing.
   const watchV1 = base.migration.watchV1 && !M2_CREST_MANIFEST.every((id) => confirmed.includes(id));
   const candidate: SaveV2 = {
@@ -277,17 +309,22 @@ function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveCh
   };
   if (candidate.completed && !victoryHolds(stars, campaign)) return reject("The finale cannot be saved without its prerequisites. Progress is kept for this session.");
   const unchanged = JSON.stringify({ ...candidate, revision: base.revision }) === JSON.stringify(base);
-  if (unchanged) return { status, durable: lastDurable, pending: {}, verified: stored, warnings: notes };
+  const newLegacy = history && !stored && confirmed.some(id => !history.initial?.migration.confirmedV1Ids.includes(id));
+  if (unchanged && !newLegacy) return { status, durable: lastDurable, pending: {}, verified: stored, warnings: notes };
   const check = validateV2(candidate, campaign);
   if (!check.ok) return reject(`Progress could not be saved: ${check.reason}.`);
   const raw = JSON.stringify(candidate);
   try {
     port.setItem(V2_KEY, raw);
-    if (port.getItem(V2_KEY) !== raw) return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, SAVE_WARNINGS.uncertain] };
   } catch {
     return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, SAVE_WARNINGS.unavailable] };
   }
-  return { status: "loaded", durable: candidate, pending: {}, verified: true, warnings: notes };
+  // setItem returned, but only exact readback can confirm its effect. Both
+  // a mismatch and a thrown read need the session's independent reread.
+  try {
+    if (port.getItem(V2_KEY) === raw) return { status: "loaded", durable: candidate, pending: {}, verified: true, warnings: notes };
+  } catch { /* Unknown until a validated reread. */ }
+  return { status: "unavailable", durable: lastDurable, pending, verified: false, warnings: [...notes, SAVE_WARNINGS.uncertain] };
 }
 
 /**
@@ -295,12 +332,42 @@ function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveCh
  * write it once with exact readback. Without coordination nothing is written and
  * the changes stay pending; there is no unlocked fallback.
  */
-export async function commitCampaignSave(storage: CampaignStorage, campaign: M3Definition, changes: SaveChanges): Promise<SaveResult> {
+async function transact(storage: CampaignStorage, campaign: M3Definition, changes: SaveChanges, history?: History): Promise<SaveResult> {
   try {
-    return await storage.exclusive(V2_KEY, (port) => commitLocked(port, campaign, changes));
+    return await storage.exclusive(V2_KEY, port => {
+      const result = commitLocked(port, campaign, changes, history);
+      if (history && result.verified) history.latest = result.durable;
+      return result;
+    });
   } catch {
     return { status: "unavailable", durable: null, pending: copyChanges(changes), verified: false, warnings: [SAVE_WARNINGS.coordination] };
   }
+}
+
+export function commitCampaignSave(storage: CampaignStorage, campaign: M3Definition, changes: SaveChanges) {
+  return transact(storage, campaign, changes);
+}
+
+/** One writer per opened session. Keep evidence inside the lock even when
+ * callbacks are delayed, without handing migration flags to gameplay. */
+export function campaignWriter(initial: SaveResult) {
+  const history: History = {
+    initial: initial.durable, latest: initial.verified ? initial.durable : null,
+    legacy: new Set(initial.durable?.migration.confirmedV1Ids),
+  };
+  return {
+    commit: (storage: CampaignStorage, campaign: M3Definition, changes: SaveChanges) => transact(storage, campaign, changes, history),
+    // A successful readback can wait in the queue while another tab
+    // replaces the record. Corroborate it just before updating saved seals.
+    confirm(storage: CampaignStorage, campaign: M3Definition, snapshot: SaveV2) {
+      const now = readV2(storage.read, campaign);
+      return now.state === "valid" && covers(now.save, snapshot) &&
+        (!history.latest || covers(now.save, history.latest)) ? now.save : null;
+    },
+    observed(record: SaveV2) {
+      if (!history.latest || record.revision > history.latest.revision) history.latest = record;
+    },
+  };
 }
 
 /** What another page did, as this page learns it. Events only request reconciliation. */

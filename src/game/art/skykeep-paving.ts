@@ -1,4 +1,5 @@
 import * as T from "three";
+import { reviewBuild } from "@/game/comparison";
 import { paint } from "@/game/art/skykeep-paint";
 import { LEVELS, type Prop } from "@/game/levels";
 
@@ -57,6 +58,7 @@ export function addDirection(
   mark.name = "practice-marker-direction";
   mark.receiveShadow = true;
   root.add(mark);
+  return mark;
 }
 
 // Keep the original K00 silhouette. A low frequency color layer follows the
@@ -99,16 +101,17 @@ export function lawnGeometry() {
 
 type Point = [number, number, number];
 class Batch {
+  private readonly palette = new Map<number, T.Color>();
   coords: number[] = [];
   uvs: number[] = [];
   colors: number[] = [];
   triangle(a: Point, b: Point, c: Point, tint: number, shade = 1) {
-    const tone = new T.Color(tint).multiplyScalar(shade);
-    for (const v of [a, b, c]) {
-      this.coords.push(...v);
-      this.uvs.push(v[0] * 0.65, v[2] * 0.65);
-      this.colors.push(tone.r, tone.g, tone.b);
-    }
+    let ink = this.palette.get(tint);
+    if (!ink) this.palette.set(tint, ink = new T.Color(tint));
+    const r = ink.r * shade, g = ink.g * shade, blue = ink.b * shade;
+    this.coords.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    this.uvs.push(a[0] * 0.65, a[2] * 0.65, b[0] * 0.65, b[2] * 0.65, c[0] * 0.65, c[2] * 0.65);
+    this.colors.push(r, g, blue, r, g, blue, r, g, blue);
   }
   add(root: T.Group, name: string, material: T.Material) {
     const g = new T.BufferGeometry();
@@ -120,6 +123,7 @@ class Batch {
     mesh.name = name;
     mesh.receiveShadow = true;
     root.add(mesh);
+    return g;
   }
 }
 
@@ -198,9 +202,19 @@ export function addPaving(
     leaves = new Batch(),
     plants = new Batch();
   const palette = [0xdfeeff, 0xcee2fb, 0xe0dfe1, 0xdadfe0, 0xcecedc, 0xeaece6];
+  function sprigPlate(p: (u: number, v: number) => Point) {
+    const first = leaves.uvs.length;
+    const a = p(-0.5, -0.5),
+      b = p(0.5, -0.5),
+      e = p(-0.5, 0.5),
+      f = p(0.5, 0.5);
+    leaves.triangle(a, e, f, 0xffffff);
+    leaves.triangle(a, f, b, 0xffffff);
+    leaves.uvs.splice(first, 12, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
+  }
   // Each worn flagstone has its own chipped corners, bevel and dark joint.
   // The thin deck is decorative, with no new support or step up.
-  function flag(x: number, z: number, w: number, d: number, a: number, leaf = false) {
+  function flag(x: number, z: number, w: number, d: number, a: number, leaf = false, spur = false) {
     const ca = Math.cos(a),
       sa = Math.sin(a);
     const point = (u: number, v: number, y: number): Point => [
@@ -227,17 +241,21 @@ export function addPaving(
         Math.abs((u - x) * ca + (v - z) * sa) < w / 2 + 0.11 &&
         Math.abs((v - z) * ca - (u - x) * sa) < d / 2 + 0.09,
     );
-    ink.save();
-    ink.shadowColor = "rgba(18,11,6,.75)";
-    ink.shadowBlur = 2.6;
-    ink.shadowOffsetX = -1.4;
-    ink.shadowOffsetY = 1.5;
-    ink.fillStyle = "#5a5a5a";
-    ink.beginPath();
-    for (const p of outside) ink.lineTo(p[0], p[2]);
-    ink.closePath();
-    ink.fill();
-    ink.restore();
+    // The optional spur can disappear on a return or a live switch.
+    // Keep its silhouette out of the permanent lawn contact texture.
+    if (!spur) {
+      ink.save();
+      ink.shadowColor = "rgba(18,11,6,.75)";
+      ink.shadowBlur = 2.6;
+      ink.shadowOffsetX = -1.4;
+      ink.shadowOffsetY = 1.5;
+      ink.fillStyle = "#5a5a5a";
+      ink.beginPath();
+      for (const p of outside) ink.lineTo(p[0], p[2]);
+      ink.closePath();
+      ink.fill();
+      ink.restore();
+    }
     const center = point(0, 0, 0.014);
     const uvStart = slabs.uvs.length;
     const tileX = Math.floor(random() * 3) / 3,
@@ -261,14 +279,7 @@ export function addPaving(
       // One painted inlay is shared by all the stones. Its tip follows the
       // tangent of the winding path. Keep the plate inside the bevel.
       const p = (u: number, v: number) => point(u * w * 0.84, v * d * 0.84, 0.018);
-      const first = leaves.uvs.length;
-      const a = p(-0.5, -0.5),
-        b = p(0.5, -0.5),
-        e = p(-0.5, 0.5),
-        f = p(0.5, 0.5);
-      leaves.triangle(a, e, f, 0xffffff);
-      leaves.triangle(a, f, b, 0xffffff);
-      leaves.uvs.splice(first, 12, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
+      sprigPlate(p);
     }
   }
   // Bent rows at arrival run right up to the start of the western sweep.
@@ -455,7 +466,19 @@ export function addPaving(
       );
     }
   }
-  slabs.add(
+  // Finish the original seeded scene first. This connector shares both
+  // batches, leaving the jump, the coin and every support intact.
+  const originals = leaves.coords.length / 3;
+  const stones = slabs.coords.length / 3;
+  if (reviewBuild) {
+    flag(-1.02, 3.98, 1.7, 1.06, -1.12, true, true);
+    flag(-1.94, 3.61, 1.04, 0.68, -1.32, false, true);
+    flag(-2.69, 3.4, 0.94, 0.61, -1.41, false, true);
+    flag(-3.49, 3.22, 1.13, 0.7, -1.38, true, true);
+    flag(-4.29, 3.16, 0.92, 0.61, -1.53, false, true);
+    flag(-5.06, 3.18, 0.94, 0.62, -1.62, false, true);
+  }
+  const paving = slabs.add(
     root,
     "meadow-paving",
     new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, map: stone }),
@@ -488,7 +511,7 @@ export function addPaving(
     c.fillStyle = "#9bb75f";
     c.fill(new Path2D("M240 155Q313 136 345 47Q331 153 240 155"));
   });
-  leaves.add(
+  const trail = leaves.add(
     root,
     "west-leaves",
     new T.MeshToonMaterial({ gradientMap: ramp, map: sprig, alphaTest: 0.36 }),
@@ -498,7 +521,15 @@ export function addPaving(
     "courtyard-plants",
     new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, side: T.DoubleSide }),
   );
-  return new T.CanvasTexture(paper);
+  paving.setDrawRange(0, stones);
+  trail.setDrawRange(0, originals);
+  return {
+    shade: new T.CanvasTexture(paper),
+    showLeaf(show: boolean) {
+      paving.setDrawRange(0, show ? paving.attributes.position.count : stones);
+      trail.setDrawRange(0, show ? trail.attributes.position.count : originals);
+    },
+  };
 }
 
 export function shadeLawn(ground: T.MeshToonMaterial, contacts: T.Texture) {

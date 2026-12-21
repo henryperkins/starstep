@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { brotliCompressSync, constants as zlib, gzipSync } from "node:zlib";
 import { assertPortFree, candidateMatches, QA_ID_PATH, stopProcessTree } from "../qa-port.mjs";
+import { previewOutput } from "../game-build.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = resolve(here, "..", "..");
@@ -78,7 +79,7 @@ function walk(root) {
 
 /** Digest of the whole build output, plus raw/gzip/brotli sizes of the static files. */
 export function buildInventory(checkout) {
-  const output = join(checkout, ".vercel", "output");
+  const output = previewOutput(checkout);
   const staticRoot = join(output, "static");
   assert.ok(existsSync(staticRoot), "No production output at " + staticRoot + ". Build the candidate first.");
   const digest = createHash("sha256");
@@ -193,7 +194,14 @@ function statusPage(summaries, candidate) {
  * Start `vite preview` for the built candidate on loopback and the recording/compressing proxy.
  * Resolves to { url, upstream, identity, stop }.
  */
-export async function serveCandidate({ candidate, out, host = "127.0.0.1", port, previewPort, inject = true, log = () => {} }) {
+export async function serveCandidate({ candidate, out, host = "127.0.0.1", port, previewPort, inject = true, log = () => {}, studyEnv }) {
+  if (studyEnv) {
+    assert.equal(host, "127.0.0.1");
+    assert.equal(inject, false);
+    assert.equal(studyEnv.STARSTEP_QA_BUILD, "integrated");
+    assert.equal(studyEnv.STARSTEP_QA_SHA, candidate.sha);
+    assert.equal(studyEnv.DATABASE_URL, undefined);
+  }
   await assertPortFree(previewPort);
   await assertPortFree(port);
   const identity = `${candidate.sha}-device-${randomBytes(16).toString("hex")}`;
@@ -201,7 +209,8 @@ export async function serveCandidate({ candidate, out, host = "127.0.0.1", port,
   const preview = spawn(process.execPath,
     ["scripts/with-app-env.mjs", "vite", "preview", "--host", "127.0.0.1", "--port", String(previewPort), "--strictPort"], {
       cwd: candidate.checkout, stdio: ["ignore", logFd, logFd], windowsHide: true, detached: process.platform !== "win32",
-      env: { ...process.env, STARSTEP_QA_ID: identity, DATABASE_URL: "", VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" },
+      env: { ...(studyEnv ?? process.env), STARSTEP_QA_ID: identity, DATABASE_URL: undefined,
+        VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" },
     });
   closeSync(logFd);
   const upstream = `http://127.0.0.1:${previewPort}`;

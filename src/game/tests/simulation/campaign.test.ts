@@ -425,6 +425,7 @@ test("recordings fingerprint, validate, replay and reload the context they were 
   assert.equal(recording.invalidReason, null);
   assert.deepEqual(recording.startSave?.stars, ["keep-roof"]);
   assert.equal(recording.content, contentFingerprint(false, relocated));
+    assert.deepEqual(validateRecording(recording, relocated), recording);
   const replayed = checkRecording(recording, undefined, relocated);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
   if (replayed.ok) assert.deepEqual(replayed.snapshot.found, ["keep-roof"]);

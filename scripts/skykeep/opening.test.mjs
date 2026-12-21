@@ -1,33 +1,20 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-// Resolve Vite's asset URLs and extensionless game imports in this test process.
+import { gameImports } from "./test-imports.mjs";
+
 // Decode the shipped Meshopt GLB and use the game's actual teardown path.
-const hooks = registerHooks({
-  resolve(id, context, next) {
-    if (id.endsWith("?url")) {
-      const url = new URL(id.slice(0, -4), context.parentURL).href;
-      return {
-        url: "data:text/javascript,export default " + JSON.stringify(url),
-        shortCircuit: true,
-      };
-    }
-    if (id.startsWith("@/")) id = new URL("../../src/" + id.slice(2) + ".ts", import.meta.url).href;
-    if (id.startsWith(".") && existsSync(new URL(id + ".ts", context.parentURL))) id += ".ts";
-    return next(id, context);
-  },
-});
-const { mountOpening } = await import("../../src/game/art/skykeep-opening.ts");
+const hooks = gameImports();
+const { approachSkykeep, mountOpening } = await import("../../src/game/art/skykeep-opening.ts");
 const { CameraCover } = await import("../../src/game/camera-cover.ts");
 const { World } = await import("../../src/game/render.ts");
 hooks.deregister();
 
-function courtyard(t, fault, ramp = new T.Texture()) {
+function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
   const root = new T.Group();
   const canvas = { dataset: {} };
   const surface = (name) => {
@@ -176,8 +163,34 @@ function courtyard(t, fault, ramp = new T.Texture()) {
   const warnings = t.mock.method(console, "warn", () => {});
   const cover = new CameraCover();
   if (fault === "covered wall") cover.add(wall);
-  const handle = mountOpening(root, ramp, canvas, (parts) => cover.add(...parts));
-  assert.equal(canvas.dataset.skykeep, "loading");
+  const temporary = [], finishes = new Map();
+  if (fault === "retire placeholders" || fault === "keep placeholders") {
+    for (let i = 0; i < 4; i++) {
+      const mesh = surface("placeholder-" + i);
+      if (i < 2) fallback[0].add(mesh);
+      else {
+        fallback[i - 1].removeFromParent();
+        mesh.name = fallback[i - 1].name;
+        fallback[i - 1] = mesh;
+        finishes.set(mesh.name, mesh.material);
+      }
+      cover.add(mesh);
+      temporary.push(mesh);
+    }
+    if (fault === "keep placeholders") wall.name = "missing";
+  }
+  const fakeWorld = Object.assign(Object.create(World.prototype), {
+    cover, skykeepFinishes: finishes, grad: ramp, mats: new Map(), paintCache: new Map(),
+    renderer: { properties: new WeakMap() },
+  });
+  const enter = () => mountOpening(root, ramp, canvas, (parts) => cover.add(...parts),
+    temporary.length ? (layers, ground) => {
+      assert.equal(ground, lawn.material);
+      fakeWorld.retireOpening(layers, ground);
+    } : undefined);
+  const leaveTitle = prepare ? approachSkykeep(ramp) : null;
+  let handle = prepare ? undefined : enter();
+  assert.equal(canvas.dataset.skykeep, prepare ? undefined : "loading");
   const state = () => canvas.dataset.skykeep;
   function intact() {
     assert.ok(!root.getObjectByName("skykeep-spring"), "orphaned scene");
@@ -226,7 +239,9 @@ function courtyard(t, fault, ramp = new T.Texture()) {
     fallback,
     canvas,
     state,
-    handle,
+    get handle() { return handle; },
+    enter() { handle = enter(); },
+    leaveTitle,
     cover,
     intact,
     released,
@@ -236,7 +251,7 @@ function courtyard(t, fault, ramp = new T.Texture()) {
     requests: () => [fetchSpy.mock.callCount(), decodes],
     original,
     count,
-    warnings,
+    warnings, temporary, finishes,
   };
 }
 
@@ -290,6 +305,38 @@ for (const fault of ["late image", "late parse"]) {
       c.teardown();
     },
   );
+}
+
+test("a prepared opening is already illustrated on the first live frame and has one owner", async t => {
+  const visit = courtyard(t, "", new T.Texture(), true);
+  await visit.parsed.promise;
+  await setImmediate();
+  visit.intact();
+  visit.enter();
+  assert.equal(visit.state(), "illustrated");
+  visit.leaveTitle();
+  assert.deepEqual(visit.requests(), [1, 2]);
+  assert.ok(visit.root.getObjectByName("skykeep-spring"));
+  assert.deepEqual(visit.original.map(visit.count), [1, 1, 1]);
+  assert.equal(visit.warnings.mock.callCount(), 0);
+  visit.teardown();
+});
+
+for (const fault of ["", "late image", "late parse"]) {
+  test("leaving a prepared title releases the basin exactly once · " + (fault || "ready"), async t => {
+    const visit = courtyard(t, fault, new T.Texture(), true);
+    await visit.parsed.promise;
+    await setImmediate();
+    visit.leaveTitle();
+    visit.leaveTitle();
+    visit.resume.resolve();
+    await setImmediate();
+    visit.intact();
+    visit.released();
+    assert.equal(visit.state(), undefined);
+    assert.deepEqual(visit.requests(), [1, 2]);
+    assert.equal(visit.warnings.mock.callCount(), 0);
+  });
 }
 
 test("a course switch at attachment leaves neither a stale scene nor a stale marker", async (t) => {
@@ -368,6 +415,7 @@ test("a return reuses only confirmed source data, with new GPU owners each visit
     assert.deepEqual(c.requests(), expected);
     assert.notEqual(c.lawn.material.map, lastMap);
     if (name === "same world") assert.equal(c.lawn.material.map.image, lastMap.image);
+    if (name === "new renderer") assert.notEqual(c.lawn.material.map.image, lastMap.image);
     lastMap = c.lawn.material.map;
     c.teardown();
   });
@@ -375,4 +423,66 @@ test("a return reuses only confirmed source data, with new GPU owners each visit
   await visit("retry", "", ramp, [1, 2]);
   await visit("same world", "", ramp, [0, 0]);
   await visit("new renderer", "", new T.Texture(), [1, 2]);
+});
+
+for (const [fault, installed] of [["retire placeholders", true], ["keep placeholders", false]]) {
+  test("Skykeep opening · " + fault + (installed ? " on successful install" : " on failure"), async t => {
+    const game = courtyard(t, fault);
+    const variants = game.cover.surfaces.map(s => s.variant);
+    await t.waitFor(() => assert.notEqual(game.state(), "loading"));
+    assert.equal(game.state(), installed ? "illustrated" : "fallback");
+    const retired = game.temporary.flatMap(mesh => [mesh.geometry, mesh.material, mesh.material.map]);
+    retired.push(...variants);
+    assert.equal(retired.length, 16);
+    for (const mesh of game.temporary) {
+      assert.equal(game.root.getObjectById(mesh.id) === mesh, !installed);
+      assert.equal(game.cover.surfaces.some(s => s.mesh === mesh), !installed);
+    }
+    assert.equal(game.finishes.size, installed ? 0 : 2);
+    for (const item of retired) assert.equal(game.count(item), Number(installed));
+    game.teardown();
+    for (const item of retired) assert.equal(game.count(item), 1);
+  });
+}
+
+test("retiring one camera cover leaves the shared variant alive for the other surface", () => {
+  const cover = new CameraCover(), camera = new T.PerspectiveCamera();
+  const material = new T.MeshToonMaterial();
+  const a = new T.Mesh(new T.PlaneGeometry(), material), b = new T.Mesh(new T.PlaneGeometry(), material);
+  cover.add(a, b);
+  cover.update(camera, null);
+  const held = b.material;
+  assert.equal(a.material, held);
+  assert.notEqual(held, material);
+  let released = 0;
+  held.addEventListener("dispose", () => released++);
+  cover.remove([a]);
+  assert.equal(a.material, material);
+  assert.equal(b.material, held);
+  assert.equal(released, 0);
+  cover.restore();
+  cover.update(camera, null);
+  assert.equal(b.material, held);
+  cover.remove([b]);
+  cover.clear();
+  assert.equal(released, 1);
+  assert.equal(b.material, material);
+});
+
+test("a painted return releases only the already compiled fallback program on the same ground material", () => {
+  for (const compiled of [true, false]) {
+    const ground = new T.MeshToonMaterial({ map: new T.Texture() });
+    const properties = new WeakMap();
+    if (compiled) properties.set(ground, {});
+    let programs = 0, textures = 0;
+    ground.addEventListener("dispose", () => { properties.delete(ground); programs++; });
+    ground.map.addEventListener("dispose", () => textures++);
+    const world = Object.assign(Object.create(World.prototype), {
+      cover: new CameraCover(), renderer: { properties },
+    });
+    world.retireOpening([], ground);
+    assert.equal(properties.has(ground), false);
+    assert.equal(programs, Number(compiled));
+    assert.equal(textures, 0);
+  }
 });

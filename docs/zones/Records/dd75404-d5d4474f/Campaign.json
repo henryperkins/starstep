@@ -1,0 +1,4891 @@
+{
+  "rev": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+  "digest": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+  "manifest": "f8c4c0e1e13a7dc46fe7e92cd1025662dd0d660e3c14bb254a41ac548dac545b",
+  "coverage": "Automated keyboard events, simulated standard gamepad, simulated touch. Controlled clock. No physical device or sustained performance credit.",
+  "expected": 32,
+  "passes": 32,
+  "awards": 512,
+  "samples": 8560,
+  "paired": 16,
+  "pending": [],
+  "failures": [],
+  "sessions": [
+    {
+      "batch": "m3keys101",
+      "pin": {
+        "start": "2026-12-21T00:47:02.444Z",
+        "end": "2026-12-21T00:50:21.212Z",
+        "assets": 31
+      },
+      "inputs": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101.jsonl",
+      "open": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-start-pin.json",
+      "closed": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-end-pin.json"
+    },
+    {
+      "batch": "m3keyslow101",
+      "pin": {
+        "start": "2026-12-21T00:50:21.793Z",
+        "end": "2026-12-21T00:54:11.339Z",
+        "assets": 31
+      },
+      "inputs": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101.jsonl",
+      "open": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-start-pin.json",
+      "closed": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-end-pin.json"
+    },
+    {
+      "batch": "m3buttons101",
+      "pin": {
+        "start": "2026-12-21T00:54:11.965Z",
+        "end": "2026-12-21T00:57:40.715Z",
+        "assets": 31
+      },
+      "inputs": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101.jsonl",
+      "open": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-start-pin.json",
+      "closed": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-end-pin.json"
+    },
+    {
+      "batch": "m3buttonslow101",
+      "pin": {
+        "start": "2026-12-21T00:57:41.240Z",
+        "end": "2026-12-21T01:01:07.877Z",
+        "assets": 31
+      },
+      "inputs": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101.jsonl",
+      "open": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-start-pin.json",
+      "closed": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-end-pin.json"
+    },
+    {
+      "batch": "m3upright101",
+      "pin": {
+        "start": "2026-12-21T01:01:08.448Z",
+        "end": "2026-12-21T01:09:43.346Z",
+        "assets": 31
+      },
+      "inputs": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101.jsonl",
+      "open": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-start-pin.json",
+      "closed": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-end-pin.json"
+    },
+    {
+      "batch": "m3uprightlow101",
+      "pin": {
+        "start": "2026-12-21T01:09:43.901Z",
+        "end": "2026-12-21T01:18:36.192Z",
+        "assets": 31
+      },
+      "inputs": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101.jsonl",
+      "open": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-start-pin.json",
+      "closed": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-end-pin.json"
+    },
+    {
+      "batch": "m3wide101",
+      "pin": {
+        "start": "2026-12-21T01:18:37.120Z",
+        "end": "2026-12-21T01:27:34.927Z",
+        "assets": 31
+      },
+      "inputs": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101.jsonl",
+      "open": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-start-pin.json",
+      "closed": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-end-pin.json"
+    },
+    {
+      "batch": "m3widelow101",
+      "pin": {
+        "start": "2026-12-21T01:27:35.458Z",
+        "end": "2026-12-21T01:35:30.068Z",
+        "assets": 31
+      },
+      "inputs": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101.jsonl",
+      "open": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-start-pin.json",
+      "closed": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-end-pin.json"
+    }
+  ],
+  "runs": [
+    {
+      "name": "keys",
+      "batch": "m3keys101",
+      "mode": "smart",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "balanced",
+      "quality": "default",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "419f8dbfbaecef36a97d07a3351d62482981d2019640e6dfd06e89c555928ee1"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "d35ead8c488836a46f2c5d72570429d79678753ad591c775d809de8f26f9f590"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "f5fed8e12c4174470d1e82c66653bdac16733c07dd8fb23d67964571ec33f1c8"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "233274f66ec6b249f22579a88b0845ee9b7d004a6c266880f64180eecf5b7527"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "7045321412565446ae66e46fd61ac8bc68573cbeb130cb21305fb7e81215cbf0"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "795051692f0517e0af3aaefbdda3ab5fbe6cb511f371f0d6a4d72e2068fa6fae"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "1139e42525b938f02af7c8133e7d6da42e268035701eba045f2d6ce81bd67341"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "826e92e0ad91d3e99a69b727b635b090745e1a306be31160ed08bb78b5943918"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "20d9dadef8198ea512d97cd29e012a923c7b6c2233c514d9d1e46b054eb58499"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "aff50259e3b7dbd6a82355f54b8337ebcc58d61a88f732c6524118826fc5a7fc"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "9f62b6c62ea8aafef362c0b130f8fa8da9815eb32973f729c732780cc9b034f7"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "3947c91dd1b097c302d8aaf8e5dfa5817dc1f9cd2c197aac0ad3c3f1b5633d5f"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 1.7763568394002505e-15,
+      "finalSHA": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-tour-smart-key-desktop-all-full-normal-default.json",
+      "digest": "369b285846089705d8dbe26a244cd618322257511f87dcc222e55a51c680b312",
+      "completed": "2026-12-21T00:47:52.109Z"
+    },
+    {
+      "name": "keys",
+      "batch": "m3keys101",
+      "mode": "smart",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "balanced",
+      "quality": "default",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "419f8dbfbaecef36a97d07a3351d62482981d2019640e6dfd06e89c555928ee1"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "d35ead8c488836a46f2c5d72570429d79678753ad591c775d809de8f26f9f590"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "f5fed8e12c4174470d1e82c66653bdac16733c07dd8fb23d67964571ec33f1c8"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "233274f66ec6b249f22579a88b0845ee9b7d004a6c266880f64180eecf5b7527"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "7045321412565446ae66e46fd61ac8bc68573cbeb130cb21305fb7e81215cbf0"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "795051692f0517e0af3aaefbdda3ab5fbe6cb511f371f0d6a4d72e2068fa6fae"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "1139e42525b938f02af7c8133e7d6da42e268035701eba045f2d6ce81bd67341"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "826e92e0ad91d3e99a69b727b635b090745e1a306be31160ed08bb78b5943918"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "20d9dadef8198ea512d97cd29e012a923c7b6c2233c514d9d1e46b054eb58499"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "aff50259e3b7dbd6a82355f54b8337ebcc58d61a88f732c6524118826fc5a7fc"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "9f62b6c62ea8aafef362c0b130f8fa8da9815eb32973f729c732780cc9b034f7"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "3947c91dd1b097c302d8aaf8e5dfa5817dc1f9cd2c197aac0ad3c3f1b5633d5f"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 1.7763568394002505e-15,
+      "finalSHA": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-tour-smart-key-desktop-before-full-normal-default.json",
+      "digest": "74d969293518229ef70aa36ecdce31a464a7d34605ca1717c91a3ef0381cc033",
+      "completed": "2026-12-21T00:48:39.499Z"
+    },
+    {
+      "name": "keys",
+      "batch": "m3keys101",
+      "mode": "free",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "balanced",
+      "quality": "default",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "419f8dbfbaecef36a97d07a3351d62482981d2019640e6dfd06e89c555928ee1"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "d35ead8c488836a46f2c5d72570429d79678753ad591c775d809de8f26f9f590"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "f5fed8e12c4174470d1e82c66653bdac16733c07dd8fb23d67964571ec33f1c8"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "233274f66ec6b249f22579a88b0845ee9b7d004a6c266880f64180eecf5b7527"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "7045321412565446ae66e46fd61ac8bc68573cbeb130cb21305fb7e81215cbf0"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "795051692f0517e0af3aaefbdda3ab5fbe6cb511f371f0d6a4d72e2068fa6fae"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "1139e42525b938f02af7c8133e7d6da42e268035701eba045f2d6ce81bd67341"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "826e92e0ad91d3e99a69b727b635b090745e1a306be31160ed08bb78b5943918"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "20d9dadef8198ea512d97cd29e012a923c7b6c2233c514d9d1e46b054eb58499"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "aff50259e3b7dbd6a82355f54b8337ebcc58d61a88f732c6524118826fc5a7fc"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "9f62b6c62ea8aafef362c0b130f8fa8da9815eb32973f729c732780cc9b034f7"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "3947c91dd1b097c302d8aaf8e5dfa5817dc1f9cd2c197aac0ad3c3f1b5633d5f"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "2d54b18f848dc67e623da7342cc43e20ad1a6be90f65d9f796ad25e5503e9c05",
+      "positionError": 9.454538294434142e-14,
+      "velocityError": 2.0791723739534308e-14,
+      "finalSHA": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-tour-free-key-desktop-before-full-normal-default.json",
+      "digest": "c12a3fd9822266f810e552d69d79ef6e5d995f4229d9a81c804536acd90e9dce",
+      "completed": "2026-12-21T00:49:29.265Z"
+    },
+    {
+      "name": "keys",
+      "batch": "m3keys101",
+      "mode": "free",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "balanced",
+      "quality": "default",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "419f8dbfbaecef36a97d07a3351d62482981d2019640e6dfd06e89c555928ee1"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "d35ead8c488836a46f2c5d72570429d79678753ad591c775d809de8f26f9f590"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "f5fed8e12c4174470d1e82c66653bdac16733c07dd8fb23d67964571ec33f1c8"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "233274f66ec6b249f22579a88b0845ee9b7d004a6c266880f64180eecf5b7527"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "7045321412565446ae66e46fd61ac8bc68573cbeb130cb21305fb7e81215cbf0"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "795051692f0517e0af3aaefbdda3ab5fbe6cb511f371f0d6a4d72e2068fa6fae"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "1139e42525b938f02af7c8133e7d6da42e268035701eba045f2d6ce81bd67341"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "826e92e0ad91d3e99a69b727b635b090745e1a306be31160ed08bb78b5943918"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "20d9dadef8198ea512d97cd29e012a923c7b6c2233c514d9d1e46b054eb58499"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "aff50259e3b7dbd6a82355f54b8337ebcc58d61a88f732c6524118826fc5a7fc"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "9f62b6c62ea8aafef362c0b130f8fa8da9815eb32973f729c732780cc9b034f7"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "3947c91dd1b097c302d8aaf8e5dfa5817dc1f9cd2c197aac0ad3c3f1b5633d5f"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "2d54b18f848dc67e623da7342cc43e20ad1a6be90f65d9f796ad25e5503e9c05",
+      "positionError": 9.454538294434142e-14,
+      "velocityError": 2.0791723739534308e-14,
+      "finalSHA": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-tour-free-key-desktop-all-full-normal-default.json",
+      "digest": "c8d5b8ea00560d89ffe7b7b9b13cbc8d034a466ff95645eda3e993722c2c6ca0",
+      "completed": "2026-12-21T00:50:20.634Z"
+    },
+    {
+      "name": "keyslow",
+      "batch": "m3keyslow101",
+      "mode": "smart",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 1.7763568394002505e-15,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-tour-smart-key-desktop-all-full-normal-performance.json",
+      "digest": "9e12718364cc2c5d29a31498d31b61999f9b9e9e368704a6e433829ef7f6bd2d",
+      "completed": "2026-12-21T00:51:13.787Z"
+    },
+    {
+      "name": "keyslow",
+      "batch": "m3keyslow101",
+      "mode": "smart",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 1.7763568394002505e-15,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-tour-smart-key-desktop-before-full-normal-performance.json",
+      "digest": "34ab0837a8535848322e34c691429fbcb3c8d9e311b2a75809c34a071ea90957",
+      "completed": "2026-12-21T00:52:12.034Z"
+    },
+    {
+      "name": "keyslow",
+      "batch": "m3keyslow101",
+      "mode": "free",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "2d54b18f848dc67e623da7342cc43e20ad1a6be90f65d9f796ad25e5503e9c05",
+      "positionError": 9.454538294434142e-14,
+      "velocityError": 2.0791723739534308e-14,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-tour-free-key-desktop-before-full-normal-performance.json",
+      "digest": "97c8add31988a3c2c11d61b000e3cab303b2f0b5184070eb880de06f771e15bb",
+      "completed": "2026-12-21T00:53:11.405Z"
+    },
+    {
+      "name": "keyslow",
+      "batch": "m3keyslow101",
+      "mode": "free",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "2d54b18f848dc67e623da7342cc43e20ad1a6be90f65d9f796ad25e5503e9c05",
+      "positionError": 9.454538294434142e-14,
+      "velocityError": 2.0791723739534308e-14,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-tour-free-key-desktop-all-full-normal-performance.json",
+      "digest": "d42498da531c579bb882caf76b897074ec0338f64a657eb9337f38abaae1a520",
+      "completed": "2026-12-21T00:54:10.689Z"
+    },
+    {
+      "name": "buttons",
+      "batch": "m3buttons101",
+      "mode": "smart",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "balanced",
+      "quality": "default",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "419f8dbfbaecef36a97d07a3351d62482981d2019640e6dfd06e89c555928ee1"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "d35ead8c488836a46f2c5d72570429d79678753ad591c775d809de8f26f9f590"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "f5fed8e12c4174470d1e82c66653bdac16733c07dd8fb23d67964571ec33f1c8"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "233274f66ec6b249f22579a88b0845ee9b7d004a6c266880f64180eecf5b7527"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "7045321412565446ae66e46fd61ac8bc68573cbeb130cb21305fb7e81215cbf0"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "795051692f0517e0af3aaefbdda3ab5fbe6cb511f371f0d6a4d72e2068fa6fae"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "1139e42525b938f02af7c8133e7d6da42e268035701eba045f2d6ce81bd67341"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "826e92e0ad91d3e99a69b727b635b090745e1a306be31160ed08bb78b5943918"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "20d9dadef8198ea512d97cd29e012a923c7b6c2233c514d9d1e46b054eb58499"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "aff50259e3b7dbd6a82355f54b8337ebcc58d61a88f732c6524118826fc5a7fc"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "9f62b6c62ea8aafef362c0b130f8fa8da9815eb32973f729c732780cc9b034f7"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "3947c91dd1b097c302d8aaf8e5dfa5817dc1f9cd2c197aac0ad3c3f1b5633d5f"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 1.7763568394002505e-15,
+      "finalSHA": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-tour-smart-pad-desktop-all-full-normal-default.json",
+      "digest": "f0477f584b24255bd789a57aee818b8bb71a9db90416242b55d7fa8cfda2dbaa",
+      "completed": "2026-12-21T00:55:09.378Z"
+    },
+    {
+      "name": "buttons",
+      "batch": "m3buttons101",
+      "mode": "smart",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "balanced",
+      "quality": "default",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "419f8dbfbaecef36a97d07a3351d62482981d2019640e6dfd06e89c555928ee1"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "d35ead8c488836a46f2c5d72570429d79678753ad591c775d809de8f26f9f590"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "f5fed8e12c4174470d1e82c66653bdac16733c07dd8fb23d67964571ec33f1c8"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "233274f66ec6b249f22579a88b0845ee9b7d004a6c266880f64180eecf5b7527"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "7045321412565446ae66e46fd61ac8bc68573cbeb130cb21305fb7e81215cbf0"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "795051692f0517e0af3aaefbdda3ab5fbe6cb511f371f0d6a4d72e2068fa6fae"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "1139e42525b938f02af7c8133e7d6da42e268035701eba045f2d6ce81bd67341"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "826e92e0ad91d3e99a69b727b635b090745e1a306be31160ed08bb78b5943918"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "20d9dadef8198ea512d97cd29e012a923c7b6c2233c514d9d1e46b054eb58499"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "aff50259e3b7dbd6a82355f54b8337ebcc58d61a88f732c6524118826fc5a7fc"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "9f62b6c62ea8aafef362c0b130f8fa8da9815eb32973f729c732780cc9b034f7"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "3947c91dd1b097c302d8aaf8e5dfa5817dc1f9cd2c197aac0ad3c3f1b5633d5f"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 1.7763568394002505e-15,
+      "finalSHA": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-tour-smart-pad-desktop-before-full-normal-default.json",
+      "digest": "5b8e5785de0b5a014ac8c60b5b89bc813950202ae5c1024452faa6f2f1042a9d",
+      "completed": "2026-12-21T00:55:58.431Z"
+    },
+    {
+      "name": "buttons",
+      "batch": "m3buttons101",
+      "mode": "free",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "balanced",
+      "quality": "default",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "419f8dbfbaecef36a97d07a3351d62482981d2019640e6dfd06e89c555928ee1"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "d35ead8c488836a46f2c5d72570429d79678753ad591c775d809de8f26f9f590"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "f5fed8e12c4174470d1e82c66653bdac16733c07dd8fb23d67964571ec33f1c8"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "233274f66ec6b249f22579a88b0845ee9b7d004a6c266880f64180eecf5b7527"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "7045321412565446ae66e46fd61ac8bc68573cbeb130cb21305fb7e81215cbf0"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "795051692f0517e0af3aaefbdda3ab5fbe6cb511f371f0d6a4d72e2068fa6fae"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "1139e42525b938f02af7c8133e7d6da42e268035701eba045f2d6ce81bd67341"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "826e92e0ad91d3e99a69b727b635b090745e1a306be31160ed08bb78b5943918"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "20d9dadef8198ea512d97cd29e012a923c7b6c2233c514d9d1e46b054eb58499"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "aff50259e3b7dbd6a82355f54b8337ebcc58d61a88f732c6524118826fc5a7fc"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "9f62b6c62ea8aafef362c0b130f8fa8da9815eb32973f729c732780cc9b034f7"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "3947c91dd1b097c302d8aaf8e5dfa5817dc1f9cd2c197aac0ad3c3f1b5633d5f"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "2db97f1a08a79c91cde0839ecbba8324b541dba7c35ee73edb6c06d8e803c4be",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 5.696388160493797e-15,
+      "finalSHA": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-tour-free-pad-desktop-before-full-normal-default.json",
+      "digest": "1fffe16be255674c44facf4e44bf9b5517b17cfa577173dfb7afa6a711bf6581",
+      "completed": "2026-12-21T00:56:48.403Z"
+    },
+    {
+      "name": "buttons",
+      "batch": "m3buttons101",
+      "mode": "free",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "balanced",
+      "quality": "default",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "419f8dbfbaecef36a97d07a3351d62482981d2019640e6dfd06e89c555928ee1"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "d35ead8c488836a46f2c5d72570429d79678753ad591c775d809de8f26f9f590"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "f5fed8e12c4174470d1e82c66653bdac16733c07dd8fb23d67964571ec33f1c8"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "233274f66ec6b249f22579a88b0845ee9b7d004a6c266880f64180eecf5b7527"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "7045321412565446ae66e46fd61ac8bc68573cbeb130cb21305fb7e81215cbf0"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "795051692f0517e0af3aaefbdda3ab5fbe6cb511f371f0d6a4d72e2068fa6fae"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "1139e42525b938f02af7c8133e7d6da42e268035701eba045f2d6ce81bd67341"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "826e92e0ad91d3e99a69b727b635b090745e1a306be31160ed08bb78b5943918"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "20d9dadef8198ea512d97cd29e012a923c7b6c2233c514d9d1e46b054eb58499"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "aff50259e3b7dbd6a82355f54b8337ebcc58d61a88f732c6524118826fc5a7fc"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "9f62b6c62ea8aafef362c0b130f8fa8da9815eb32973f729c732780cc9b034f7"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "3947c91dd1b097c302d8aaf8e5dfa5817dc1f9cd2c197aac0ad3c3f1b5633d5f"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "3943020c5249ae1bd21fc8fa00b2f962cfc6cb2c34a731c67872d8bc241cd9a7"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "2db97f1a08a79c91cde0839ecbba8324b541dba7c35ee73edb6c06d8e803c4be",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 5.696388160493797e-15,
+      "finalSHA": "913196f202d99c575e285530855c00c9cf966c068d057a77a5b3e74d4b794743",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-tour-free-pad-desktop-all-full-normal-default.json",
+      "digest": "96ff78f3536ee7b6e4c5df6913cdcc8aa192df8dde84d95b9a5b39fc8689081c",
+      "completed": "2026-12-21T00:57:40.164Z"
+    },
+    {
+      "name": "buttonslow",
+      "batch": "m3buttonslow101",
+      "mode": "smart",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 1.7763568394002505e-15,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-tour-smart-pad-desktop-all-full-normal-performance.json",
+      "digest": "19d940506daf1d6c211ba373e730fbe4c1d19658adfef6d74bf40ed03f1b0b2f",
+      "completed": "2026-12-21T00:58:31.498Z"
+    },
+    {
+      "name": "buttonslow",
+      "batch": "m3buttonslow101",
+      "mode": "smart",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 1.7763568394002505e-15,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-tour-smart-pad-desktop-before-full-normal-performance.json",
+      "digest": "bc6e57371c3412b21b7f46875a4eb63815ae3f8b31d784124e788d0687eed3ae",
+      "completed": "2026-12-21T00:59:20.045Z"
+    },
+    {
+      "name": "buttonslow",
+      "batch": "m3buttonslow101",
+      "mode": "free",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "2db97f1a08a79c91cde0839ecbba8324b541dba7c35ee73edb6c06d8e803c4be",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 5.696388160493797e-15,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-tour-free-pad-desktop-before-full-normal-performance.json",
+      "digest": "4eb24a367f7efa42ce5bb6dc9b927dbaded19356842d257c68fc40482599ef0d",
+      "completed": "2026-12-21T01:00:11.091Z"
+    },
+    {
+      "name": "buttonslow",
+      "batch": "m3buttonslow101",
+      "mode": "free",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "2db97f1a08a79c91cde0839ecbba8324b541dba7c35ee73edb6c06d8e803c4be",
+      "positionError": 7.32410687763558e-15,
+      "velocityError": 5.696388160493797e-15,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-tour-free-pad-desktop-all-full-normal-performance.json",
+      "digest": "aa542e85e203b8e371160695097cc11adb466919028cde57345c0becee74208a",
+      "completed": "2026-12-21T01:01:07.251Z"
+    },
+    {
+      "name": "upright",
+      "batch": "m3upright101",
+      "mode": "smart",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "preset": "high",
+      "quality": "default",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "caa9bb496e81855fb4d6acfcd3768da2e57aa3bdc47c6fb36dda8dab581fbf6e"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "2635e85526ccc236a0092ae78ee9674ec03e4d1a70e992b3d215333beae9c88e"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "7d9e8dc8f0b8682141d85d0fdbc5b320a9ac4d5f0f6e66a482dce81e26483c6d"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "dc9b22804136f9b12927b73b65dfdd1a282927957abe8f1673579d62e88e0de9"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "685c3be00875d2f6c538d0bd27bfdbbd50479ba5be885c5ce559e8f82232a130"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "a2b12f9a20fa7b8d2a428e594a361a11f9d385bad5c29ac6458d14153620cbed"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "e7ed9a958d3911baafcaf7b6dd0a523f209606b9b6c11cce6b3210bade38c605"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "e7476d93df4810c7b3e34ec455e2a352e1e5c7b279da53f48984ccfd011ff5ec"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "b8812a2eb439b7750a4d6befd46b03c250160f710ebf63c1d54dd59401e5ad15"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "d73fb9655768f960ca33235664c3014299111c596c3652588ec7c9977114db3c"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "1a8d754e3b6747081549a04a391ea1aca0bde7abad3e1674070bbf4ef925937e"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "ffd16f4679c37a24f12daf0d90daab3db4bb0fc1eb620ab7b00ac7491c1a5f79"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "435621a31da7d32e7e6b3fd8e69a10a3dd309ba1b29dde34d0348ee799f80b9c"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "0541db6a8fb0aaa9ea7471ab58b5979425ac3d3f5b5949fca782ae1cadbbb942"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "93b4c9883d962de385c5465a67f2460f1e498825c84fd3cc0d468add6c39b7a9",
+      "positionError": 0.000013766714916481753,
+      "velocityError": 0.000004828552136439494,
+      "finalSHA": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-tour-smart-touch-portrait-all-full-normal-default.json",
+      "digest": "40c26b67edefa8ed249f0d89e87caaee09fbe3511e0c4f46c78138a48a595238",
+      "completed": "2026-12-21T01:03:16.218Z"
+    },
+    {
+      "name": "upright",
+      "batch": "m3upright101",
+      "mode": "smart",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "preset": "high",
+      "quality": "default",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "caa9bb496e81855fb4d6acfcd3768da2e57aa3bdc47c6fb36dda8dab581fbf6e"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "2635e85526ccc236a0092ae78ee9674ec03e4d1a70e992b3d215333beae9c88e"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "7d9e8dc8f0b8682141d85d0fdbc5b320a9ac4d5f0f6e66a482dce81e26483c6d"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "dc9b22804136f9b12927b73b65dfdd1a282927957abe8f1673579d62e88e0de9"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "685c3be00875d2f6c538d0bd27bfdbbd50479ba5be885c5ce559e8f82232a130"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "a2b12f9a20fa7b8d2a428e594a361a11f9d385bad5c29ac6458d14153620cbed"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "e7ed9a958d3911baafcaf7b6dd0a523f209606b9b6c11cce6b3210bade38c605"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "e7476d93df4810c7b3e34ec455e2a352e1e5c7b279da53f48984ccfd011ff5ec"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "b8812a2eb439b7750a4d6befd46b03c250160f710ebf63c1d54dd59401e5ad15"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "d73fb9655768f960ca33235664c3014299111c596c3652588ec7c9977114db3c"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "1a8d754e3b6747081549a04a391ea1aca0bde7abad3e1674070bbf4ef925937e"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "ffd16f4679c37a24f12daf0d90daab3db4bb0fc1eb620ab7b00ac7491c1a5f79"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "435621a31da7d32e7e6b3fd8e69a10a3dd309ba1b29dde34d0348ee799f80b9c"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "0541db6a8fb0aaa9ea7471ab58b5979425ac3d3f5b5949fca782ae1cadbbb942"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "93b4c9883d962de385c5465a67f2460f1e498825c84fd3cc0d468add6c39b7a9",
+      "positionError": 0.000013766714916481753,
+      "velocityError": 0.000004828552136439494,
+      "finalSHA": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-tour-smart-touch-portrait-before-full-normal-default.json",
+      "digest": "2a2e9bfa87d4ce75d7630aaedd12b8524040759d274be5a489e69eb51794bba8",
+      "completed": "2026-12-21T01:05:17.721Z"
+    },
+    {
+      "name": "upright",
+      "batch": "m3upright101",
+      "mode": "free",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "preset": "high",
+      "quality": "default",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "caa9bb496e81855fb4d6acfcd3768da2e57aa3bdc47c6fb36dda8dab581fbf6e"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "2635e85526ccc236a0092ae78ee9674ec03e4d1a70e992b3d215333beae9c88e"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "7d9e8dc8f0b8682141d85d0fdbc5b320a9ac4d5f0f6e66a482dce81e26483c6d"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "dc9b22804136f9b12927b73b65dfdd1a282927957abe8f1673579d62e88e0de9"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "685c3be00875d2f6c538d0bd27bfdbbd50479ba5be885c5ce559e8f82232a130"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "a2b12f9a20fa7b8d2a428e594a361a11f9d385bad5c29ac6458d14153620cbed"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "e7ed9a958d3911baafcaf7b6dd0a523f209606b9b6c11cce6b3210bade38c605"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "e7476d93df4810c7b3e34ec455e2a352e1e5c7b279da53f48984ccfd011ff5ec"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "b8812a2eb439b7750a4d6befd46b03c250160f710ebf63c1d54dd59401e5ad15"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "d73fb9655768f960ca33235664c3014299111c596c3652588ec7c9977114db3c"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "1a8d754e3b6747081549a04a391ea1aca0bde7abad3e1674070bbf4ef925937e"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "ffd16f4679c37a24f12daf0d90daab3db4bb0fc1eb620ab7b00ac7491c1a5f79"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "435621a31da7d32e7e6b3fd8e69a10a3dd309ba1b29dde34d0348ee799f80b9c"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "0541db6a8fb0aaa9ea7471ab58b5979425ac3d3f5b5949fca782ae1cadbbb942"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "408eba91f1ad60bb3ba63a77fe031c6b265053721f34ec5e326a386fa2508683",
+      "positionError": 0.00001368166806624645,
+      "velocityError": 0.000009762604551007537,
+      "finalSHA": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-tour-free-touch-portrait-before-full-normal-default.json",
+      "digest": "e09e4c6fdb9b07a19ad6517c86947bdf34b49790788aed4b7365c8345170ad0c",
+      "completed": "2026-12-21T01:07:27.175Z"
+    },
+    {
+      "name": "upright",
+      "batch": "m3upright101",
+      "mode": "free",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "preset": "high",
+      "quality": "default",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "caa9bb496e81855fb4d6acfcd3768da2e57aa3bdc47c6fb36dda8dab581fbf6e"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "2635e85526ccc236a0092ae78ee9674ec03e4d1a70e992b3d215333beae9c88e"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "7d9e8dc8f0b8682141d85d0fdbc5b320a9ac4d5f0f6e66a482dce81e26483c6d"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "dc9b22804136f9b12927b73b65dfdd1a282927957abe8f1673579d62e88e0de9"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "685c3be00875d2f6c538d0bd27bfdbbd50479ba5be885c5ce559e8f82232a130"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "a2b12f9a20fa7b8d2a428e594a361a11f9d385bad5c29ac6458d14153620cbed"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "e7ed9a958d3911baafcaf7b6dd0a523f209606b9b6c11cce6b3210bade38c605"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "e7476d93df4810c7b3e34ec455e2a352e1e5c7b279da53f48984ccfd011ff5ec"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "b8812a2eb439b7750a4d6befd46b03c250160f710ebf63c1d54dd59401e5ad15"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "d73fb9655768f960ca33235664c3014299111c596c3652588ec7c9977114db3c"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "1a8d754e3b6747081549a04a391ea1aca0bde7abad3e1674070bbf4ef925937e"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "ffd16f4679c37a24f12daf0d90daab3db4bb0fc1eb620ab7b00ac7491c1a5f79"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "435621a31da7d32e7e6b3fd8e69a10a3dd309ba1b29dde34d0348ee799f80b9c"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "0541db6a8fb0aaa9ea7471ab58b5979425ac3d3f5b5949fca782ae1cadbbb942"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "408eba91f1ad60bb3ba63a77fe031c6b265053721f34ec5e326a386fa2508683",
+      "positionError": 0.00001368166806624645,
+      "velocityError": 0.000009762604551007537,
+      "finalSHA": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-tour-free-touch-portrait-all-full-normal-default.json",
+      "digest": "83256bc76d8e55d2d75db2b3a62598683827fa212002cc7055af04e4b890816d",
+      "completed": "2026-12-21T01:09:42.816Z"
+    },
+    {
+      "name": "uprightlow",
+      "batch": "m3uprightlow101",
+      "mode": "smart",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "93b4c9883d962de385c5465a67f2460f1e498825c84fd3cc0d468add6c39b7a9",
+      "positionError": 0.000013766714916481753,
+      "velocityError": 0.000004828552136439494,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-tour-smart-touch-portrait-all-full-normal-performance.json",
+      "digest": "3d56d9ac4f3db8673c040b82a14d541bc5e7360f906b034502529e1bc67833b2",
+      "completed": "2026-12-21T01:11:48.606Z"
+    },
+    {
+      "name": "uprightlow",
+      "batch": "m3uprightlow101",
+      "mode": "smart",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "93b4c9883d962de385c5465a67f2460f1e498825c84fd3cc0d468add6c39b7a9",
+      "positionError": 0.000013766714916481753,
+      "velocityError": 0.000004828552136439494,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-tour-smart-touch-portrait-before-full-normal-performance.json",
+      "digest": "95368ce27314c479fb2e1841f1ad504dddd5238790f97b8e9f675269109c2e26",
+      "completed": "2026-12-21T01:13:42.920Z"
+    },
+    {
+      "name": "uprightlow",
+      "batch": "m3uprightlow101",
+      "mode": "free",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "408eba91f1ad60bb3ba63a77fe031c6b265053721f34ec5e326a386fa2508683",
+      "positionError": 0.00001368166806624645,
+      "velocityError": 0.000009762604551007537,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-tour-free-touch-portrait-before-full-normal-performance.json",
+      "digest": "9e428cafd7b94bb0d4e1d66040cda3d58698cc6f2d96120907ecfb3f1caed1a2",
+      "completed": "2026-12-21T01:15:47.281Z"
+    },
+    {
+      "name": "uprightlow",
+      "batch": "m3uprightlow101",
+      "mode": "free",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "408eba91f1ad60bb3ba63a77fe031c6b265053721f34ec5e326a386fa2508683",
+      "positionError": 0.00001368166806624645,
+      "velocityError": 0.000009762604551007537,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-tour-free-touch-portrait-all-full-normal-performance.json",
+      "digest": "587e354ac4791e0307f101b7c2631151342817cd5b2b6246f860e18e70f970ec",
+      "completed": "2026-12-21T01:18:35.148Z"
+    },
+    {
+      "name": "wide",
+      "batch": "m3wide101",
+      "mode": "smart",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "preset": "high",
+      "quality": "default",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "caa9bb496e81855fb4d6acfcd3768da2e57aa3bdc47c6fb36dda8dab581fbf6e"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "2635e85526ccc236a0092ae78ee9674ec03e4d1a70e992b3d215333beae9c88e"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "7d9e8dc8f0b8682141d85d0fdbc5b320a9ac4d5f0f6e66a482dce81e26483c6d"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "dc9b22804136f9b12927b73b65dfdd1a282927957abe8f1673579d62e88e0de9"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "685c3be00875d2f6c538d0bd27bfdbbd50479ba5be885c5ce559e8f82232a130"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "a2b12f9a20fa7b8d2a428e594a361a11f9d385bad5c29ac6458d14153620cbed"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "e7ed9a958d3911baafcaf7b6dd0a523f209606b9b6c11cce6b3210bade38c605"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "e7476d93df4810c7b3e34ec455e2a352e1e5c7b279da53f48984ccfd011ff5ec"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "b8812a2eb439b7750a4d6befd46b03c250160f710ebf63c1d54dd59401e5ad15"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "d73fb9655768f960ca33235664c3014299111c596c3652588ec7c9977114db3c"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "1a8d754e3b6747081549a04a391ea1aca0bde7abad3e1674070bbf4ef925937e"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "ffd16f4679c37a24f12daf0d90daab3db4bb0fc1eb620ab7b00ac7491c1a5f79"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "435621a31da7d32e7e6b3fd8e69a10a3dd309ba1b29dde34d0348ee799f80b9c"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "0541db6a8fb0aaa9ea7471ab58b5979425ac3d3f5b5949fca782ae1cadbbb942"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "a9fe850f70d502937c1c60cd6ed960e0acf490f45df4da57901a50080e49147d",
+      "positionError": 0.0000031400179099015205,
+      "velocityError": 0.0000010921224088301307,
+      "finalSHA": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-tour-smart-touch-landscape-all-full-normal-default.json",
+      "digest": "00987eb6c0d4872762bc8c758831b284e62d0fd3ca179ba51d418a427cad35e5",
+      "completed": "2026-12-21T01:21:05.180Z"
+    },
+    {
+      "name": "wide",
+      "batch": "m3wide101",
+      "mode": "smart",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "preset": "high",
+      "quality": "default",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "caa9bb496e81855fb4d6acfcd3768da2e57aa3bdc47c6fb36dda8dab581fbf6e"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "2635e85526ccc236a0092ae78ee9674ec03e4d1a70e992b3d215333beae9c88e"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "7d9e8dc8f0b8682141d85d0fdbc5b320a9ac4d5f0f6e66a482dce81e26483c6d"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "dc9b22804136f9b12927b73b65dfdd1a282927957abe8f1673579d62e88e0de9"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "685c3be00875d2f6c538d0bd27bfdbbd50479ba5be885c5ce559e8f82232a130"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "a2b12f9a20fa7b8d2a428e594a361a11f9d385bad5c29ac6458d14153620cbed"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "e7ed9a958d3911baafcaf7b6dd0a523f209606b9b6c11cce6b3210bade38c605"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "e7476d93df4810c7b3e34ec455e2a352e1e5c7b279da53f48984ccfd011ff5ec"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "b8812a2eb439b7750a4d6befd46b03c250160f710ebf63c1d54dd59401e5ad15"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "d73fb9655768f960ca33235664c3014299111c596c3652588ec7c9977114db3c"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "1a8d754e3b6747081549a04a391ea1aca0bde7abad3e1674070bbf4ef925937e"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "ffd16f4679c37a24f12daf0d90daab3db4bb0fc1eb620ab7b00ac7491c1a5f79"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "435621a31da7d32e7e6b3fd8e69a10a3dd309ba1b29dde34d0348ee799f80b9c"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "0541db6a8fb0aaa9ea7471ab58b5979425ac3d3f5b5949fca782ae1cadbbb942"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "a9fe850f70d502937c1c60cd6ed960e0acf490f45df4da57901a50080e49147d",
+      "positionError": 0.0000031400179099015205,
+      "velocityError": 0.0000010921224088301307,
+      "finalSHA": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-tour-smart-touch-landscape-before-full-normal-default.json",
+      "digest": "e76689a3009498e8457f8255549cdbfc60ba118a6f4c323cfc6c81206e18bda6",
+      "completed": "2026-12-21T01:23:09.050Z"
+    },
+    {
+      "name": "wide",
+      "batch": "m3wide101",
+      "mode": "free",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "preset": "high",
+      "quality": "default",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "caa9bb496e81855fb4d6acfcd3768da2e57aa3bdc47c6fb36dda8dab581fbf6e"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "2635e85526ccc236a0092ae78ee9674ec03e4d1a70e992b3d215333beae9c88e"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "7d9e8dc8f0b8682141d85d0fdbc5b320a9ac4d5f0f6e66a482dce81e26483c6d"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "dc9b22804136f9b12927b73b65dfdd1a282927957abe8f1673579d62e88e0de9"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "685c3be00875d2f6c538d0bd27bfdbbd50479ba5be885c5ce559e8f82232a130"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "a2b12f9a20fa7b8d2a428e594a361a11f9d385bad5c29ac6458d14153620cbed"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "e7ed9a958d3911baafcaf7b6dd0a523f209606b9b6c11cce6b3210bade38c605"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "e7476d93df4810c7b3e34ec455e2a352e1e5c7b279da53f48984ccfd011ff5ec"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "b8812a2eb439b7750a4d6befd46b03c250160f710ebf63c1d54dd59401e5ad15"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "d73fb9655768f960ca33235664c3014299111c596c3652588ec7c9977114db3c"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "1a8d754e3b6747081549a04a391ea1aca0bde7abad3e1674070bbf4ef925937e"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "ffd16f4679c37a24f12daf0d90daab3db4bb0fc1eb620ab7b00ac7491c1a5f79"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "435621a31da7d32e7e6b3fd8e69a10a3dd309ba1b29dde34d0348ee799f80b9c"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "0541db6a8fb0aaa9ea7471ab58b5979425ac3d3f5b5949fca782ae1cadbbb942"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "27b78f9baeae32a562a91f49c7c5f86e7872b5fa85b39eebea093d1099c79681",
+      "positionError": 0.0000017553844473114944,
+      "velocityError": 7.913877332038799e-7,
+      "finalSHA": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-tour-free-touch-landscape-before-full-normal-default.json",
+      "digest": "e0604da0f4ab19cdadf723e699e999f2afd887d7a4f16d489c6bfa3abe7cf368",
+      "completed": "2026-12-21T01:25:20.088Z"
+    },
+    {
+      "name": "wide",
+      "batch": "m3wide101",
+      "mode": "free",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "preset": "high",
+      "quality": "default",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "caa9bb496e81855fb4d6acfcd3768da2e57aa3bdc47c6fb36dda8dab581fbf6e"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "2635e85526ccc236a0092ae78ee9674ec03e4d1a70e992b3d215333beae9c88e"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "7d9e8dc8f0b8682141d85d0fdbc5b320a9ac4d5f0f6e66a482dce81e26483c6d"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "dc9b22804136f9b12927b73b65dfdd1a282927957abe8f1673579d62e88e0de9"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "685c3be00875d2f6c538d0bd27bfdbbd50479ba5be885c5ce559e8f82232a130"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "a2b12f9a20fa7b8d2a428e594a361a11f9d385bad5c29ac6458d14153620cbed"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "e7ed9a958d3911baafcaf7b6dd0a523f209606b9b6c11cce6b3210bade38c605"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "e7476d93df4810c7b3e34ec455e2a352e1e5c7b279da53f48984ccfd011ff5ec"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "b8812a2eb439b7750a4d6befd46b03c250160f710ebf63c1d54dd59401e5ad15"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "d73fb9655768f960ca33235664c3014299111c596c3652588ec7c9977114db3c"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "1a8d754e3b6747081549a04a391ea1aca0bde7abad3e1674070bbf4ef925937e"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "ffd16f4679c37a24f12daf0d90daab3db4bb0fc1eb620ab7b00ac7491c1a5f79"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "435621a31da7d32e7e6b3fd8e69a10a3dd309ba1b29dde34d0348ee799f80b9c"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "0541db6a8fb0aaa9ea7471ab58b5979425ac3d3f5b5949fca782ae1cadbbb942"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "dc8495d4c45dc4688fedc2539682fddce6cbf8be8985a7143ad8bef89df8b4f2"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "27b78f9baeae32a562a91f49c7c5f86e7872b5fa85b39eebea093d1099c79681",
+      "positionError": 0.0000017553844473114944,
+      "velocityError": 7.913877332038799e-7,
+      "finalSHA": "d6a570a188b62f24bbd4acab06cd4d47f87e436f720c2fbaa388fd4bc3076bf6",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-tour-free-touch-landscape-all-full-normal-default.json",
+      "digest": "a51e4298dd720d4d6d7b588f0ab4fae8f3aa60d471027e9762a4138406ccf1ac",
+      "completed": "2026-12-21T01:27:34.396Z"
+    },
+    {
+      "name": "widelow",
+      "batch": "m3widelow101",
+      "mode": "smart",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "a9fe850f70d502937c1c60cd6ed960e0acf490f45df4da57901a50080e49147d",
+      "positionError": 0.0000031400179099015205,
+      "velocityError": 0.0000010921224088301307,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-tour-smart-touch-landscape-all-full-normal-performance.json",
+      "digest": "a46caa20b735f75aaaee48ba4c0ab05df454fc830c8896b0ecb763b5c654248e",
+      "completed": "2026-12-21T01:29:37.020Z"
+    },
+    {
+      "name": "widelow",
+      "batch": "m3widelow101",
+      "mode": "smart",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "8525aabe3d46bc9677f7398cff51b84bce57a7d806deec1cc92ac04565ef3779",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 485,
+      "sampleDigest": "a9fe850f70d502937c1c60cd6ed960e0acf490f45df4da57901a50080e49147d",
+      "positionError": 0.0000031400179099015205,
+      "velocityError": 0.0000010921224088301307,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-tour-smart-touch-landscape-before-full-normal-performance.json",
+      "digest": "52be95ce5d3a01727c88288ba5eefaaa4903bde34310549cd769b223eacf8a41",
+      "completed": "2026-12-21T01:31:27.152Z"
+    },
+    {
+      "name": "widelow",
+      "batch": "m3widelow101",
+      "mode": "free",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "Before",
+      "actor": "craft",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "27b78f9baeae32a562a91f49c7c5f86e7872b5fa85b39eebea093d1099c79681",
+      "positionError": 0.0000017553844473114944,
+      "velocityError": 7.913877332038799e-7,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-tour-free-touch-landscape-before-full-normal-performance.json",
+      "digest": "28d42b252633f420a0f9f1a4a216e0a0197d87e2db8eb7af96d026c7a3a41556",
+      "completed": "2026-12-21T01:33:21.488Z"
+    },
+    {
+      "name": "widelow",
+      "batch": "m3widelow101",
+      "mode": "free",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "preset": "performance",
+      "quality": "performance",
+      "alias": "After",
+      "actor": "production",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "plan": "6d2336495c8e9168084d19c14126e1236a3c675ea5fcb0eb74b419058b54be36",
+      "events": [
+        {
+          "id": "meadow-summit",
+          "course": "meadow",
+          "t": 641,
+          "confirmed": 1,
+          "sha256": "cc4f5441b5878680cc1ac34d3fbeb865f206388b4044fba977b34146b4d39f3f"
+        },
+        {
+          "id": "keep-courtyard",
+          "course": "keep",
+          "t": 1075,
+          "confirmed": 2,
+          "sha256": "bdc26c25f131accc704e57cde7158e99fd9da75d4376debf8b5849100d0bf041"
+        },
+        {
+          "id": "keep-lookout",
+          "course": "keep",
+          "t": 1350,
+          "confirmed": 3,
+          "sha256": "f017fd7d9c2f39114d02bc4cc7b2f900e641e181a4ee2901fca4dcde9b65a798"
+        },
+        {
+          "id": "clouds-far",
+          "course": "clouds",
+          "t": 2324,
+          "confirmed": 4,
+          "sha256": "97094c1b038663d3530b393246407bc1f2480cc42cb0065a6301dc716422e9e1"
+        },
+        {
+          "id": "clouds-secret",
+          "course": "clouds",
+          "t": 3343,
+          "confirmed": 5,
+          "sha256": "4da3e6324bc5b1e09164cb7b303d1c5068cd906dea8be6749c2c108d6ddee851"
+        },
+        {
+          "id": "clouds-mastery",
+          "course": "clouds",
+          "t": 4355,
+          "confirmed": 6,
+          "sha256": "6db0d486af5018ac7987ab19645a06a0c93a2b61b47410e8a6b02372cc90d23d"
+        },
+        {
+          "id": "clouds-reds",
+          "course": "clouds",
+          "t": 6045,
+          "confirmed": 7,
+          "sha256": "ce3044d066a7faa265a942d6606d4b2f862d0c5eb64335d2d37b038ed5fdf700"
+        },
+        {
+          "id": "keep-roof",
+          "course": "keep",
+          "t": 6622,
+          "confirmed": 8,
+          "sha256": "eaae89572ef1fa934670c61b63d0aa601c5d5c3edacce5e7c87c33735e205299"
+        },
+        {
+          "id": "meadow-mastery",
+          "course": "meadow",
+          "t": 7267,
+          "confirmed": 9,
+          "sha256": "43e10625c4fbf409c39c550adcb39e35e549a6b711f79c9774e6330570cead40"
+        },
+        {
+          "id": "meadow-secret",
+          "course": "meadow",
+          "t": 8049,
+          "confirmed": 10,
+          "sha256": "aea76d7617ab64902c56909170b5d1b803e15909361aaeddd1b29c7e58623dc9"
+        },
+        {
+          "id": "meadow-reds",
+          "course": "meadow",
+          "t": 9147,
+          "confirmed": 11,
+          "sha256": "78ee8c879dbb4345115de91be847a416c1fdc40350a180eea9dd2b08faedd5b5"
+        },
+        {
+          "id": "ember-vault",
+          "course": "ember",
+          "t": 10220,
+          "confirmed": 12,
+          "sha256": "f1cfd7c85caac133bb7ed1bb9870337906c48baf64967542952774b38f60c834"
+        },
+        {
+          "id": "ember-secret",
+          "course": "ember",
+          "t": 11151,
+          "confirmed": 13,
+          "sha256": "d721430832c776600ac3b17d1228246702550274db3e220d5ba9d25209900e2a"
+        },
+        {
+          "id": "ember-mastery",
+          "course": "ember",
+          "t": 12317,
+          "confirmed": 14,
+          "sha256": "87bef4de50530bc8d0a8c77b7c09e0b76c4e4bd8d5366113e951243bc51c98a3"
+        },
+        {
+          "id": "ember-reds",
+          "course": "ember",
+          "t": 13375,
+          "confirmed": 15,
+          "sha256": "157317a638a40e35673c1f08bbebaf4c586d35e9181b57ef6b9e78ac35ffbb27"
+        },
+        {
+          "id": "crown-finale",
+          "course": "crown",
+          "t": 14803,
+          "confirmed": 16,
+          "sha256": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166"
+        }
+      ],
+      "samples": 585,
+      "sampleDigest": "27b78f9baeae32a562a91f49c7c5f86e7872b5fa85b39eebea093d1099c79681",
+      "positionError": 0.0000017553844473114944,
+      "velocityError": 7.913877332038799e-7,
+      "finalSHA": "f40fac27de61cf28ffc9bcb14fb4bb94f5d4e928e1794a837fe7324b239a3166",
+      "restoredExact": true,
+      "file": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-tour-free-touch-landscape-all-full-normal-performance.json",
+      "digest": "8dffde9098ffe271e39233863f988b5a8705afd1528ddc9eba54e956abf4dcf4",
+      "completed": "2026-12-21T01:35:29.545Z"
+    }
+  ],
+  "pairs": [
+    {
+      "name": "keys",
+      "mode": "smart",
+      "preset": "balanced",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "samples": 485,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-tour-smart-key-desktop-all-full-normal-default.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-tour-smart-key-desktop-before-full-normal-default.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9"
+    },
+    {
+      "name": "keys",
+      "mode": "free",
+      "preset": "balanced",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "samples": 585,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-tour-free-key-desktop-all-full-normal-default.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keys101-tour-free-key-desktop-before-full-normal-default.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "2d54b18f848dc67e623da7342cc43e20ad1a6be90f65d9f796ad25e5503e9c05"
+    },
+    {
+      "name": "keyslow",
+      "mode": "smart",
+      "preset": "performance",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "samples": 485,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-tour-smart-key-desktop-all-full-normal-performance.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-tour-smart-key-desktop-before-full-normal-performance.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9"
+    },
+    {
+      "name": "keyslow",
+      "mode": "free",
+      "preset": "performance",
+      "device": "key",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "samples": 585,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-tour-free-key-desktop-all-full-normal-performance.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3keyslow101-tour-free-key-desktop-before-full-normal-performance.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "2d54b18f848dc67e623da7342cc43e20ad1a6be90f65d9f796ad25e5503e9c05"
+    },
+    {
+      "name": "buttons",
+      "mode": "smart",
+      "preset": "balanced",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "samples": 485,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-tour-smart-pad-desktop-all-full-normal-default.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-tour-smart-pad-desktop-before-full-normal-default.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9"
+    },
+    {
+      "name": "buttons",
+      "mode": "free",
+      "preset": "balanced",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "samples": 585,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-tour-free-pad-desktop-all-full-normal-default.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttons101-tour-free-pad-desktop-before-full-normal-default.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "2db97f1a08a79c91cde0839ecbba8324b541dba7c35ee73edb6c06d8e803c4be"
+    },
+    {
+      "name": "buttonslow",
+      "mode": "smart",
+      "preset": "performance",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "samples": 485,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-tour-smart-pad-desktop-all-full-normal-performance.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-tour-smart-pad-desktop-before-full-normal-performance.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "7527cc92ce6248de9bcc6bc94e6fd363f7d2e71ef2b51a66d6077f636ca9d6f9"
+    },
+    {
+      "name": "buttonslow",
+      "mode": "free",
+      "preset": "performance",
+      "device": "pad",
+      "layout": "desktop",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "samples": 585,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-tour-free-pad-desktop-all-full-normal-performance.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3buttonslow101-tour-free-pad-desktop-before-full-normal-performance.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "2db97f1a08a79c91cde0839ecbba8324b541dba7c35ee73edb6c06d8e803c4be"
+    },
+    {
+      "name": "upright",
+      "mode": "smart",
+      "preset": "high",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "samples": 485,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-tour-smart-touch-portrait-all-full-normal-default.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-tour-smart-touch-portrait-before-full-normal-default.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "93b4c9883d962de385c5465a67f2460f1e498825c84fd3cc0d468add6c39b7a9"
+    },
+    {
+      "name": "upright",
+      "mode": "free",
+      "preset": "high",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "samples": 585,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-tour-free-touch-portrait-all-full-normal-default.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3upright101-tour-free-touch-portrait-before-full-normal-default.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "408eba91f1ad60bb3ba63a77fe031c6b265053721f34ec5e326a386fa2508683"
+    },
+    {
+      "name": "uprightlow",
+      "mode": "smart",
+      "preset": "performance",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "samples": 485,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-tour-smart-touch-portrait-all-full-normal-performance.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-tour-smart-touch-portrait-before-full-normal-performance.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "93b4c9883d962de385c5465a67f2460f1e498825c84fd3cc0d468add6c39b7a9"
+    },
+    {
+      "name": "uprightlow",
+      "mode": "free",
+      "preset": "performance",
+      "device": "touch",
+      "layout": "portrait",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "samples": 585,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-tour-free-touch-portrait-all-full-normal-performance.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3uprightlow101-tour-free-touch-portrait-before-full-normal-performance.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "408eba91f1ad60bb3ba63a77fe031c6b265053721f34ec5e326a386fa2508683"
+    },
+    {
+      "name": "wide",
+      "mode": "smart",
+      "preset": "high",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "samples": 485,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-tour-smart-touch-landscape-all-full-normal-default.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-tour-smart-touch-landscape-before-full-normal-default.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "a9fe850f70d502937c1c60cd6ed960e0acf490f45df4da57901a50080e49147d"
+    },
+    {
+      "name": "wide",
+      "mode": "free",
+      "preset": "high",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "samples": 585,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-tour-free-touch-landscape-all-full-normal-default.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3wide101-tour-free-touch-landscape-before-full-normal-default.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "27b78f9baeae32a562a91f49c7c5f86e7872b5fa85b39eebea093d1099c79681"
+    },
+    {
+      "name": "widelow",
+      "mode": "smart",
+      "preset": "performance",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "samples": 485,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-tour-smart-touch-landscape-all-full-normal-performance.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-tour-smart-touch-landscape-before-full-normal-performance.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "a9fe850f70d502937c1c60cd6ed960e0acf490f45df4da57901a50080e49147d"
+    },
+    {
+      "name": "widelow",
+      "mode": "free",
+      "preset": "performance",
+      "device": "touch",
+      "layout": "landscape",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "samples": 585,
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-tour-free-touch-landscape-all-full-normal-performance.json",
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/m3widelow101-tour-free-touch-landscape-before-full-normal-performance.json",
+      "eachAwardSaveAndFinalMatched": true,
+      "pairedBoundaryDigest": "27b78f9baeae32a562a91f49c7c5f86e7872b5fa85b39eebea093d1099c79681"
+    }
+  ]
+}

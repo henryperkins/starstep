@@ -4,6 +4,26 @@
 
 Run commands from the project root. The [npm scripts](../package.json) group development and build commands, tests, gameplay checks, device tools and candidate verification.
 
+## Building and publishing M3
+
+[Local development](game-entry.mjs) opens the [integrated five-area campaign](../docs/verification/m3-campaign-integration.md). The [release pin](game-build.mjs) stays on illustrated Ember. Explicit study flags must be paired and cannot be combined with a campaign selection.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` or `npm run dev:m3` | Full illustrated M3 with Save V2 on port 8080. |
+| `npm run dev:m2` | Signed M2 with Save V1 on loopback port 8082. |
+| `npm run dev:ember` | Illustrated Ember study with Save V2 on loopback port 8083. |
+| `npm run build:m3` | Builds a fresh copy in `.vercel/output` and verifies the game served by its home page. |
+| `npm run preview` | Serves the latest root build. Run `build:m3` first for Ember. |
+| `npm run deploy:m3 -- --dry-run` | Rebuilds, copies and checks the upload locally. No Vercel login or upload is involved. |
+| `npm run deploy:m3` | **Publishes to production.** Rebuilds and checks a private snapshot, then uploads that snapshot to the linked project. |
+
+Before publishing, confirm the existing STARSTEP project and its live address. The [publisher](m3-release.mjs) requires a Vercel login and an existing `.vercel/project.json` link or both `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. If both sources are present they must agree. An unlinked checkout can still rehearse the release. The publisher uses a pinned [Vercel CLI for prebuilt deployments](https://vercel.com/docs/cli/deploy#prebuilt).
+
+The verifier follows the home page's game imports and checks the stage, art, illustration chunks, M3 campaign and Save V2. [Vercel source builds](https://vercel.com/docs/project-configuration/vercel-json#buildcommand) use `build:m3` through [vercel.json](../vercel.json). The build rejects a plain hosted build. Dashboard rollbacks and manual uploads of older files bypass these repository checks. Keep every [V2 player origin](../docs/verification/m2-rollback-procedure.md#m3-save-v2-addendum-december-16-2026) on a V2-aware release.
+
+An unflagged local `build` still selects M2 and writes to `.output`. The integrated entry is restricted to local development. Older [Ember study commands](../docs/verification/m3-d14-ember-study.md) with explicit flags keep their own output and preview under `artifacts/game-qa/ember-<art>/`. When advancing the player build, update the stage selection, verifier and release tests together.
+
 ## Tests
 
 `npm test` runs these three suites in order. Node discovers files recursively, so a new test that follows the naming pattern needs no entry in `package.json`.
@@ -35,7 +55,8 @@ node --experimental-strip-types --import ./scripts/game-test-register.mjs --test
 
 | Task | Command or guide |
 | --- | --- |
-| Check course IDs, spawn clearance and reachability | `npm run course:check` |
+| Check integrated M3 objectives, gates, geometry, portals and asset files | `npm run course:check -- --campaign m3` |
+| Check signed M2 course IDs, spawn clearance and reachability | `npm run course:check` |
 | Compare the live game with the signed geometry and routes | `npm run freeze:graybox` reads the [baseline](../docs/verification/m2-graybox-freeze.md#reopening-rule) without replacing it |
 | Record, verify or inspect a route | [Replay diagnostics](../docs/verification/replay-diagnostics.md) covers `replay:check` and `replay:inspect` |
 | Review framing and touch controls | `npm run camera:m2` measures Pip’s silhouette, compares touch-only Lookout climbs and checks the HUD |

@@ -89,7 +89,7 @@ async function main() {
   const source = sourceIdentity();
   const dir = claimRun(resolve(process.env.STARSTEP_QA_DIR || join("artifacts/game-qa/m2",
     "ui-" + source.sha.slice(0, 8) + "-" + Date.now())));
-  const env = { ...process.env, DATABASE_URL: "", VITE_AUTH_ENABLED: "false", VITE_GROK_EXTENSIONS: "1",
+  const env = { ...process.env, STARSTEP_GAME_ENTRY: "m2", DATABASE_URL: "", VITE_AUTH_ENABLED: "false", VITE_GROK_EXTENSIONS: "1",
     STARSTEP_QA_SHA: source.sha, VITE_STARSTEP_REVISION: source.sha };
   const accelerated = process.argv.includes("--accelerated");
   const report = { source, accelerated, node: process.version, passed: false, runs: [] };

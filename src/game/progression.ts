@@ -34,12 +34,34 @@ export type GateState = {
 /** No validated legacy grant: gates open only through normal eligibility. */
 export const NO_LEGACY_ACCESS: ReadonlySet<LegacyGate> = new Set();
 
-/** Human-readable requirement for the same gate the simulation just evaluated. */
-export function gateRequirement(campaign: CampaignDef, gate: GateState) {
-  const names = gate.missingIds.map((id) => campaign.objectives.find((o) => o.id === id)?.name ?? id);
+/** The tablet and all text surfaces describe the same decision. A required
+ * route also counts towards the total. Never ask for an additional crest for it. */
+export function gateCopy(campaign: CampaignDef, gate: GateState) {
+  const routes = gate.missingIds.map((id) => campaign.objectives.find((o) => o.id === id)?.name ?? id);
   const total = `${gate.requiredCount} ${gate.requiredCount === 1 ? "crest" : "crests"}`;
-  if (!names.length) return total;
-  return gate.missingCount ? `${total} including ${names.join(", ")}` : names.join(", ");
+  // If three routes are missing and the threshold is one away, a single
+  // crest cannot open the door. Name the routes that cover the shortfall.
+  const routesSuffice = routes.length > 0 && routes.length >= gate.missingCount;
+  const more = `${gate.missingCount} more`;
+  const caption = gate.open ? "Open" : !routesSuffice ? more : routes.length === 1 ? "1 route" : `${routes.length} routes`;
+  const detail = gate.legacy ? "Previously unlocked" : gate.open ? (gate.requiredCount ? "Gate open" : "No crests needed")
+    : gate.missingCount ? total + " needed" : "Count met";
+  const need = gate.open ? null : !routes.length ? `${total} (${more})`
+    : routesSuffice ? routes.join(", ") : `${more} crests including ${routes.join(", ")}`;
+  return { open: gate.open, caption, detail, routes, need, showDetail: !gate.open || gate.legacy || !gate.requiredCount };
+}
+
+/** Prefer the next accessible route. If the count is short, suggest a
+ * specific unearned crest in an open course. This also works after victory. */
+export function nextCampaignGoal(campaign: CampaignDef, gates: ReadonlyMap<Destination, GateState>, found: ReadonlySet<string>) {
+  const available = (o: ObjectiveDef) => !found.has(o.id) && (o.course === "keep" || gates.get(o.course)?.open);
+  return campaign.objectives.find(o => (o.kind === "route" || o.kind === "finale") && available(o))
+    ?? campaign.objectives.find(available);
+}
+
+export function gateRequirement(campaign: CampaignDef, gate: GateState) {
+  if (campaign.id === "m2") return `${gate.requiredCount} ${gate.requiredCount === 1 ? "crest" : "crests"}`;
+  return gateCopy(campaign, gate).need ?? "";
 }
 
 /** The context's level for a bound course. Unbound access throws; there is no fallback level. */

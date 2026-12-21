@@ -1,21 +1,25 @@
 import * as T from "three";
 import { LEVELS, type DoorDef } from "@/game/levels";
 import { paint } from "@/game/art/skykeep-paint";
+import type { SealSurround } from "@/game/restoration";
 
 type Point = [number, number, number];
 
 // Small reliefs share one draw per finish. Independent face vertices keep the
 // bevels crisp and allow shadows inside the carving even outside the sun map.
 class Relief {
+  private readonly palette = new Map<number, T.Color>();
   positions: number[] = [];
   colors: number[] = [];
   uvs: number[] = [];
   flex: number[] = [];
 
   face(tint: number, points: Point[], light?: number[], flex?: number[]) {
-    const c = new T.Color(tint);
+    let c = this.palette.get(tint);
+    if (!c) this.palette.set(tint, c = new T.Color(tint));
     for (let i = 1; i < points.length - 1; i++) {
-      for (const j of [0, i, i + 1]) {
+      for (let corner = 0; corner < 3; corner++) {
+        const j = corner === 0 ? 0 : i + corner - 1;
         const [x, y, z] = points[j];
         const gain = light?.[j] ?? 1;
         this.positions.push(x, y, z);
@@ -70,7 +74,7 @@ const chalk = 0xfff4e2,
   honey = 0xf9c158,
   umber = 0x82502e;
 
-function masonry(stone: Relief, metal: Relief) {
+function masonry(stone: Relief, metal: Relief, frame?: SealSurround) {
   // The cornice and apron frame K01. Leave space for the projecting roof
   // lesson ledge at the west end and keep the seal rows fully exposed.
   for (let i = 0; i < 20; i++) {
@@ -81,7 +85,7 @@ function masonry(stone: Relief, metal: Relief) {
     stone.block(x, 7.43, wall, 1.29, 0.23, 0.11, 0xbba68a);
   }
   for (const side of [-1, 1]) {
-    for (const pier of [4.25, 12.55]) {
+    for (const pier of [frame?.pier ?? 4.25, 12.55]) {
       const x = side * pier;
       for (let j = 0; j < 9; j++) {
         stone.block(x, 1.12 + j * 0.72, wall, 0.76, 0.71, 0.2, j % 2 ? 0xfcebd2 : chalk);
@@ -115,11 +119,26 @@ function masonry(stone: Relief, metal: Relief) {
         metal.block(x, y, wall + 0.24, 0.08, 0.08, 0.057, honey);
       }
     }
+    const span = frame ? (12.16 - frame.pier - 0.39) / 5 : 1.49;
     for (let j = 0; j < 5; j++) {
-      const x = side * (5.38 + j * 1.49);
-      stone.block(x, 5.56, wall, 1.48, 0.18, 0.15, chalk);
-      stone.block(x, 5.4, wall, 1.48, 0.14, 0.09, 0xb49c88);
+      const x = side * ((frame ? frame.pier + 0.39 + span / 2 : 5.38) + j * span);
+      stone.block(x, 5.56, wall, span - 0.01, 0.18, 0.15, chalk);
+      stone.block(x, 5.4, wall, span - 0.01, 0.14, 0.09, 0xb49c88);
     }
+  }
+  // Two equally long rows in the finale campaign. Only move applied relief.
+  if (frame) {
+    const { half, top, bottom } = frame;
+    const mid = (top + bottom) / 2;
+    stone.block(0, mid, wall, half * 2 + 0.28, top - bottom, 0.054, 0x82695b);
+    for (const side of [-1, 1]) {
+      stone.block(side * (half + 0.21), mid, wall, 0.16, top - bottom, 0.115, chalk);
+    }
+    for (const y of [top + 0.09, bottom - 0.09])
+      stone.block(0, y, wall, half * 2 + 0.76, 0.18, 0.14, chalk);
+    for (const y of [top - 0.04, mid - 0.04, bottom + 0.04])
+      metal.block(0, y, wall + 0.05, half * 2 + 0.28, 0.048, 0.028, honey);
+    return;
   }
   // A single stepped stone surround ties the existing restoration sockets
   // together. Its highest surface is behind all three live seal states.
@@ -497,7 +516,7 @@ function palm(growth: Relief, x: number, z: number, side: number, scale: number)
   }
 }
 
-function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<typeof shadeBrush>) {
+function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<typeof shadeBrush>, frame?: SealSurround) {
   let growth = curtain;
   let seed = 3945;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -615,11 +634,11 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
   for (const [x, y, length, span] of [
     [-10.6, 5.61, 2.1, 0.88],
     [-6.75, 5.61, 3.05, 1.16],
-    [-5.49, 5.61, 1.05, 0.54],
-    [6.05, 5.61, 2.1, 0.86],
+    [frame ? -frame.pier - 0.86 : -5.49, 5.61, 1.05, 0.54],
+    [frame ? frame.pier + 1.16 : 6.05, 5.61, 2.1, 0.86],
     [10.69, 5.61, 3.4, 1.26],
     [-8.61, 7.7, 2.78, 1.24],
-    [3.87, 7.7, 1.6, 0.64],
+    [frame ? frame.pier - 0.3 : 3.87, 7.7, 1.6, 0.64],
     [11.66, 7.7, 1.38, 0.84],
   ]) {
     const depth = wall + (y > 7 ? 0.25 : 0.197);
@@ -658,15 +677,15 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
   towerCoping(stone, growth, runner);
 }
 
-export function addGateGarden(root: T.Group, ramp: T.Texture) {
+export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurround) {
   const stone = new Relief(),
     metal = new Relief(),
     growth = new Relief();
-  masonry(stone, metal);
+  masonry(stone, metal, frame);
   fittings(stone, metal);
   const shade = shadeBrush(root);
   const curtain = new Relief();
-  ivy(stone, growth, curtain, shade);
+  ivy(stone, growth, curtain, shade, frame);
   shade.draw();
   const arches = root.getObjectByName("skykeep-arches");
   const finish = arches instanceof T.Mesh ? arches.material : undefined;

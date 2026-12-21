@@ -1,21 +1,22 @@
 import * as T from "three";
-import { RESTORE_FACADE } from "@/game/catalog";
-import type { RestoredCourt } from "@/game/restoration";
+import { RESTORE_FACADE, type FacadeLayout } from "@/game/catalog";
+import type { RestoredCourt, SealSurround } from "@/game/restoration";
+import { constellationProgress } from "@/game/victory";
 
 type Point = [number, number];
 function embroidery() {
   const positions: number[] = [], colors: number[] = [];
   const color = new T.Color();
-  const triangle = (a: Point, b: Point, c: Point, rgb: number) => {
+  const triangle = (a: Point, b: Point, c: Point, rgb: number, depth = 0) => {
     color.setHex(rgb);
     for (const [x, y] of [a, b, c]) {
-      positions.push(x, y, 0);
+      positions.push(x, y, depth);
       colors.push(color.r, color.g, color.b);
     }
   };
-  const rect = (x: number, y: number, w: number, h: number, tint: number) => {
-    triangle([x, y], [x, y - h], [x + w, y - h], tint);
-    triangle([x, y], [x + w, y], [x + w, y - h], tint);
+  const rect = (x: number, y: number, w: number, h: number, tint: number, depth = 0) => {
+    triangle([x, y], [x, y - h], [x + w, y - h], tint, depth);
+    triangle([x, y], [x + w, y], [x + w, y - h], tint, depth);
   };
   const finish = (name: string, count: number) => {
     const cloth = new T.BufferGeometry();
@@ -31,88 +32,127 @@ function embroidery() {
   return { triangle, rect, finish };
 }
 
-function pennants() {
+function pennants(raised: boolean) {
   const { triangle, rect, finish } = embroidery();
   const gold = 0xf5ba53;
+  const stitch = raised ? 0.012 : 0;
   rect(-0.62, 0, 1.24, 0.075, gold);
   for (const side of [-1, 1]) {
     const edge = 0.47 * side;
     rect(0, -0.075, edge, 1.44, side > 0 ? 0x0c4d5e : 0x147779);
     triangle([0, -1.515], [edge, -1.515], [0, -1.96], side > 0 ? 0x123f54 : 0x146673);
-    rect(0.413 * side, -0.075, 0.039 * side, 1.44, gold);
-    triangle([0.452 * side, -1.515], [0.413 * side, -1.515], [0, -1.913], gold);
+    rect(0.413 * side, -0.075, 0.039 * side, 1.44, gold, stitch);
+    triangle([0.452 * side, -1.515], [0.413 * side, -1.515], [0, -1.913], gold, stitch);
     for (const end of [-1, 1]) {
       const tip: Point = [0, -0.84 + end * 0.51];
       const notch: Point = [0.098 * side, -0.84 + end * 0.091];
       const center: Point = [0, -0.84];
-      triangle(center, notch, tip, side === end ? 0xffe4a7 : gold);
-      triangle(center, notch, [0.343 * side, -0.84], side !== end ? 0xffe4a7 : gold);
+      triangle(center, notch, tip, side === end ? 0xffe4a7 : gold, stitch);
+      triangle(center, notch, [0.343 * side, -0.84], side !== end ? 0xffe4a7 : gold, stitch);
     }
   }
   return finish("courtyard-pennants", 3);
 }
 
-// The current campaign has no finale. A later manifest can light this
-// crown and skyline independently, even with gaps in the collection.
-function restoredSky(root: T.Group, facade: T.Group) {
-  const crown = embroidery();
-  crown.rect(-0.38, 7.19, 0.76, 0.085, 0xffb24a);
-  for (const x of [-0.26, 0, 0.26]) {
-    crown.triangle([x - 0.12, 7.19], [x + 0.12, 7.19], [x * 1.57, x ? 7.48 : 7.66], 0xffef9a);
-  }
-  const crest = crown.finish("finale-crown", 1);
-  crest.setMatrixAt(0, new T.Matrix4().makeTranslation(0, 0, RESTORE_FACADE.facadeZ + 0.19));
-  crest.count = 1;
+/** A geometry-only version for graybox and a failed or late model request.
+ * Each wing has the same eight points as the illustrated sky. */
+export function simpleRegalia(root: T.Group, facade: T.Group, layout: FacadeLayout) {
+  const crest = new T.Group(), sky = new T.Group();
+  crest.name = "finale-crown";
+  sky.name = "finale-constellations";
+  crest.position.set(...layout.beacon);
   facade.add(crest);
-  const stars = embroidery();
-  for (const [x, y] of [[0, 2.1], [-3, 1], [2.7, 1], [5.8, 3.5], [6.3, 1.5], [-5.2, 3.2], [-6.1, 1.6]]) {
-    for (const side of [-1, 1]) {
-      stars.triangle([x - 0.24, y], [x, y + side * 0.41], [x + 0.24, y], 0xfffada);
-    }
-  }
-  const sky = stars.finish("finale-constellations", 2);
-  for (const [i, x] of [-23, 23].entries()) sky.setMatrixAt(i, new T.Matrix4().makeTranslation(x, 16, -49));
-  sky.count = 2;
-  sky.material.fog = false;
   root.add(sky);
-  return { crest, sky };
+  const crown = embroidery();
+  crown.rect(-0.38, 0.89, 0.76, 0.085, 0xffb24a);
+  for (const x of [-0.26, 0, 0.26]) {
+    crown.triangle([x - 0.12, 0.89], [x + 0.12, 0.89], [x * 1.57, x ? 1.18 : 1.36], 0xffef9a);
+  }
+  const badge = crown.finish("crown-outline", 1);
+  badge.setMatrixAt(0, new T.Matrix4().makeTranslation(0, 0, 0.19));
+  badge.count = 1;
+  crest.add(badge);
+  const stars = embroidery();
+  for (const side of [-1, 1]) {
+    stars.triangle([-0.63, 0], [0, side], [0.63, 0], 0xfffada);
+  }
+  const points = [[1.35, 13.82, 0.51], [3.06, 14.93, 0.26], [4.97, 14.29, 0.36], [6.91, 16.52, 0.65],
+    [8.73, 15.53, 0.25], [11.01, 17.28, 0.43], [13.57, 17.08, 0.25], [15.32, 18.76, 0.61]];
+  const outline = stars.finish("star-outline", 2 * points.length);
+  const pose = new T.Matrix4();
+  for (const [x, y, r] of points) {
+    for (const sign of [-1, 1]) outline.setMatrixAt(outline.count++, pose.makeScale(r, r, 1).setPosition(sign * x, y, -32));
+  }
+  outline.onBeforeRender = (_renderer, _scene, camera) => {
+    const reach = 18 * constellationProgress(camera);
+    let n = 0;
+    while (n < points.length && points[n][0] <= reach) n++;
+    outline.count = 2 * n;
+  };
+  outline.material.fog = false;
+  sky.add(outline);
+  return { crest, sky, badge, outline };
 }
 
-export function courtTrim(root: T.Group, facade: T.Group) {
+function restoredSky(root: T.Group, facade: T.Group, layout: FacadeLayout, register?: (parts: T.Object3D[]) => void) {
+  const { crest, sky, badge, outline } = simpleRegalia(root, facade, layout);
+  const abort = new AbortController();
+  if (register) {
+    register([badge]);
+    void import("./restored-sky").then(async ({ installRegalia }) => {
+      await installRegalia(crest, sky, register, abort.signal);
+      badge.visible = outline.visible = false;
+    }).catch((error) => {
+      if (!abort.signal.aborted) console.warn("Using the simple Skykeep crown", error);
+    });
+  }
+  return { crest, sky, dispose: () => abort.abort() };
+}
+
+export function courtTrim(
+  root: T.Group, facade: T.Group, layout: FacadeLayout = RESTORE_FACADE,
+  frame?: SealSurround, register?: (parts: T.Object3D[]) => void,
+) {
   const stitches = embroidery();
   for (const sign of [-1, 1]) {
     stitches.triangle([0, 0.125], [sign * 0.11, 0], [0, -0.125], sign > 0 ? 0xffefaf : 0xfab84c);
   }
   const gems = stitches.finish("courtyard-inlay", 10);
   const band = embroidery();
-  for (const y of [3.35, 5.63]) band.rect(-3.42, y, 6.84, 0.078, 0xffd26a);
-  for (const x of [-3.42, 3.34]) band.rect(x, 5.63, 0.08, 2.31, 0xffd26a);
+  const { top, bottom, half, pier } = frame ?? { top: 5.63, bottom: 3.35, half: 3.42, pier: 4.12 };
+  for (const y of [bottom, top]) band.rect(-half, y, 2 * half, 0.078, 0xffd26a);
+  for (const x of [-half, half - 0.08]) band.rect(x, top, 0.08, frame ? top - bottom + 0.078 : 2.31, 0xffd26a);
   const border = band.finish("collection-frame", 1);
   const pose = new T.Matrix4();
-  const z = RESTORE_FACADE.facadeZ + 0.105;
+  const z = layout.facadeZ + 0.105;
   border.setMatrixAt(0, pose.makeTranslation(0, 0, z));
   border.count = 1;
   facade.add(gems, border);
+  if (frame) register?.([gems, border]);
+  const space = frame ? (half - 1.2) / 4 : 0.54;
   for (let i = 0; i < 10; i++) {
-    gems.setMatrixAt(i, pose.makeTranslation((i % 2 ? -1 : 1) * (0.8 + 0.54 * Math.floor(i / 2)), 5.89, z));
+    gems.setMatrixAt(i, pose.makeTranslation((i % 2 ? -1 : 1) * (0.8 + space * Math.floor(i / 2)), top + 0.26, z));
   }
 
-  const rails = [[16.2, 9.79, -5.19, 1.67], [-4.12, 5.49, -11.72, 1.13], [4.12, 5.49, -11.72, 1.13]];
+  const tower = [16.2, 9.79, -5.19, 1.67];
+  const pair = [-pier, pier].map(x => [x, top - 0.14, layout.facadeZ + 0.16, 1.13]);
+  const rails = frame ? [...pair, tower] : [tower, ...pair];
   let cloth: ReturnType<typeof pennants> | undefined;
   let victory: ReturnType<typeof restoredSky> | undefined;
   let previous: RestoredCourt | undefined, from = 0, opened = -Infinity;
-  return (court: RestoredCourt, time: number, still: boolean) => {
+  const show = (court: RestoredCourt, time: number, still: boolean) => {
     if (previous !== court) {
       from = previous?.banners ?? court.banners;
       opened = !still && court.banners > from ? time : -Infinity;
       previous = court;
       gems.count = Math.round(10 * court.glow);
       border.visible = court.complete;
-      if (court.finale) victory ??= restoredSky(root, facade);
+      if (court.finale) victory ??= restoredSky(root, facade, layout, register);
       if (victory) victory.crest.visible = victory.sky.visible = court.finale;
       if (court.banners && !cloth) {
-        cloth = pennants();
+        cloth = pennants(!!frame);
         root.add(cloth);
+        if (frame) register?.([cloth]);
       }
     } else if (opened === -Infinity) return;
     if (!cloth) return;
@@ -126,4 +166,5 @@ export function courtTrim(root: T.Group, facade: T.Group) {
     cloth.instanceMatrix.needsUpdate = true;
     if (amount === 1) opened = -Infinity;
   };
+  return Object.assign(show, { dispose: () => victory?.dispose() });
 }

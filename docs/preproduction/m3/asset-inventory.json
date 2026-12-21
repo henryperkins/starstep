@@ -118,6 +118,124 @@
       "open": "Physical traversal, full motion review, sustained performance, approved imports and O08 verdict are still owed."
     }
   },
+  "crown": {
+    "recorded": "2026-12-19",
+    "baseRevision": "7130959aff5cce6d3caff2212d0718426533bfb0",
+    "review": "crown/illustrated",
+    "hero": "craft",
+    "contentDigest": "8e47ca4a",
+    "assetListDigest": "dad7810f",
+    "assetListDigestAtD15": "c7adc9fb",
+    "source": "src/game/art/crown.ts",
+    "sourceSha256LF": "4c3f1b4fb5ad5115f9da9c1fa0b787222e19214831fb3bf449f3744916c8144d",
+    "sourceBytesLF": 9995,
+    "paint": "src/game/art/crown-paint.ts",
+    "paintSha256LF": "ad85df9fa6b811ff86b59833f239aa676fdbc4c5cc22e00d343f2104881f6d63",
+    "provenance": "Local Blender 5.3.1 vertex paint, Meshopt compression and in-engine canvas paint. The owner's Sunwing Studio handoff and its Firefly concepts guided the architecture. No concept images or studio scene objects are embedded. Production certification is open.",
+    "specimen": "Skykeep limestone and blue arcades, two timber shuttles with cyan rails, stained-glass shaft, alternating wall inlays and a summit compass. The open Sunwing Clock frames the crest beyond the terrace.",
+    "keyframe": "ART/FN-V01 from the K02 arch through the chained jumps, both decks, three wall kicks, summit contact and return to K00.",
+    "reuse": {
+      "hero": "docs/preproduction/specimens/pip-craft/pip-craft.glb",
+      "surfaces": "Skykeep masonry, limestone, timber pad and shared toon ramp",
+      "play": "Existing jump dashes, wall cues, checkpoint markers, landing disc, crest, glow, return ring and movement sounds"
+    },
+    "skyline": {
+      "generator": "scripts/skykeep/sunwing.py",
+      "sharedSource": "scripts/skykeep/crown.py",
+      "editableOutput": "artifacts/game-qa/crown/CrownSunwing.blend",
+      "uncompressed": "artifacts/game-qa/crown/CrownSunwing.glb",
+      "uncompressedSha256": "32efa61ff21a642f1228e2603a5de3dcebca42cbc853294c832e065c970f1713",
+      "runtime": "src/game/art/assets/crown-sunwing.glb",
+      "sha256": "1d824aa560d9ba35051691f216062773032b72dd724b6a33af11e04fd50345c8",
+      "uncompressedBytes": 578624,
+      "meshoptBytes": 152476,
+      "meshes": [
+        { "name": "CrownBeacon", "triangles": 11436, "instances": 1 },
+        { "name": "CrownBelfry", "triangles": 1304, "instances": 12 }
+      ],
+      "textures": 0
+    },
+    "originalSkyline": {
+      "generator": "scripts/skykeep/crown.py",
+      "editableOutput": "artifacts/game-qa/crown/Crown.blend",
+      "runtime": "src/game/art/assets/crown.glb",
+      "sha256": "ec75be15d0aedc49adba938f9de07bcc10d3f1ebaeeb15524d76140486c46c6a",
+      "uncompressedBytes": 322352,
+      "meshoptBytes": 76336,
+      "meshes": [
+        { "name": "CrownBeacon", "triangles": 3108, "instances": 1 },
+        { "name": "CrownBelfry", "triangles": 1304, "instances": 12 }
+      ],
+      "textures": 0
+    },
+    "paintedCourse": {
+      "maps512x512": 6,
+      "maps256x512": 1,
+      "newLights": 0,
+      "newAudioBytes": 0
+    },
+    "verification": {
+      "report": "../../verification/m3-skykeep-delta.md",
+      "browser": "Chrome 159 on Windows, desktop and emulated phone",
+      "open": "Physical devices, performance qualification, owner review and O07/O08 remain open."
+    }
+  },
+  "restoration": {
+    "recorded": "2026-12-19",
+    "baseRevision": "7130959aff5cce6d3caff2212d0718426533bfb0",
+    "review": "crown/illustrated",
+    "contentDigest": "8e47ca4a",
+    "assetListDigest": "dad7810f",
+    "keyframes": ["ART/FN-V02", "ART/FN-V03"],
+    "generator": "scripts/skykeep/restoration.py",
+    "generatorSha256": "a2069374b4316aef65445cad70eccdba8886b121ef4d34fd2461c59055aaf06b",
+    "sharedSources": ["scripts/skykeep/crown.py", "scripts/skykeep/sunwing.py"],
+    "source": "src/game/art/restored-sky.ts",
+    "sourceSha256": "c407f5ee6cc5edd9ff6fc20ebd137fa41c6f2d6ed182a3213baf8e9679c4c644",
+    "provenance": "Local Blender 5.3.1 study derived from the Crown and Sunwing recipes. The game supplies the beacon face. Cycles renders a separate transparent medal for reduced motion and full collection. No concept image or Studio scene is distributed.",
+    "ownership": "The Skykeep visit owns the relief, stars and their fallback geometry. The ending menu uses the WebP. See src/game/content/credits.ts for study credits. Production attribution and rights review remain open.",
+    "editableOutput": "artifacts/game-qa/restoration/Restoration.blend",
+    "editableSha256": "25d90d31e0149c8c370bf8d912b16535b1a30b9359aa376a08b83f28e3809e15",
+    "uncompressed": "artifacts/game-qa/restoration/Restoration.glb",
+    "uncompressedSha256": "38fb25ed82ae24e9e782bb3c994d9fb95d33f5e50aea7e186ecf338960ad422e",
+    "uncompressedBytes": 308848,
+    "runtime": "src/game/art/assets/restored-sky.glb",
+    "sha256": "d24c921f407ede093b0e328b85757ffd29a20978f9fcb280cdffe48c2afc5e31",
+    "meshoptBytes": 83960,
+    "meshes": [
+      { "name": "SunwingDiadem", "triangles": 6100, "instances": 1, "anchor": [0, 6.3, -11.88], "material": "Vertex-painted enamel and gold under the courtyard light" },
+      { "name": "SunwingStars", "triangles": 952, "instances": 1, "anchor": [0, 0, -32], "material": "Unlit vertex colors on a single pair of eight-star strands" }
+    ],
+    "textures": 0,
+    "newLights": 0,
+    "colliders": 0,
+    "medal": {
+      "runtime": "src/game/art/assets/sunwing-medal.webp",
+      "sha256": "a6a171bb8c847d82729000919db855abe60f76a55e752dc4b347f433c7f5a510",
+      "bytes": 65146,
+      "size": [1280, 420],
+      "alpha": true
+    },
+    "verification": {
+      "report": "../../verification/m3-skykeep-delta.md#d16-restoration-and-postgame",
+      "model": "Khronos validator returned zero errors and warnings for both files. Three.js 0.187.0 with Meshopt decoded both meshes including vertex colors and normals.",
+      "captures": "screenshots/d16-restoration/",
+      "open": "Physical-device review, sustained performance, final bylines and O07/O08."
+    }
+  },
+  "integrated": {
+    "stage": "D17",
+    "source": "scripts/skykeep/journal.py",
+    "editableOutput": "artifacts/game-qa/campaign/Course Journal.blend",
+    "runtime": "src/game/art/assets/course-journal.webp",
+    "generator": "Blender 5.3.1, Cycles, 24 samples, transparent WebP",
+    "pixels": [1600, 320],
+    "order": ["keep", "meadow", "clouds", "ember", "crown"],
+    "bytes": 78716,
+    "sha256": "40e3a369f0f16e07663b245afab8e28b230d40b13747cad3e408a2cfdb4daf0f",
+    "provenance": "Five local miniature sculptures. The Crown token uses the Sunwing feathers and D16 diadem with a compact sweep for small screens. The world models are unchanged.",
+    "report": "../../verification/m3-campaign-integration.md"
+  },
   "deferredOrders": [
     { "id": "terrain.cloud.crown", "status": "deferred", "study": "Ring cloudstone treads, layered sides and inset paint" },
     { "id": "prop.cloud.wisp", "status": "deferred", "study": "Batched cloud lobes below the fall boundary; optional drift" },

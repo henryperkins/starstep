@@ -1,0 +1,80 @@
+# Meadow Rise
+
+[Skykeep](Skykeep.md)  ·  **Meadow Rise**  ·  [Ring Isles](Ring-Isles.md)  ·  [Ember Stair](Ember-Stair.md)  ·  [Crown of Skykeep](Crown-of-Skykeep.md)
+
+**Teach the shape of a safe landing on the first rise.**
+
+STARSTEP · M3 · Priority 5 · Course art · First course · `meadow`  
+**Playable · Production review open** · 20 December 2026  
+4 crests · 11 gold and 8 red coins · 4 Moss critters · 2 checkpoints · 21 solids
+
+> **Next playtest** — Can a newcomer read the terraces, recover from a fall and tell when Top of the Rise is safe to leave behind?
+
+![Pip runs toward broad grass terraces and Moss critters. A red diamond marks the timber route on the right.](Views/Meadow-Rise.png)
+
+*Compare the gold trail climbing the central terraces with the red route on the right. Find the first safe top past the critter.*  
+[View at full size](Views/Meadow-Rise.png) · [vista01 / at-385](../../starstep-worktrees/production5-20261220/evidence/vista01-paint-base-smart-desktop-all-default.json) · Development capture · Windows Chrome · 1280 × 800 · Smart Follow · Default · Production Pip
+
+## Visual identity
+
+**A sunlit orchard in three steps.** Layer soft grass over continuous warm soil. Give the front lip a clear change in value. Group fruit and leaves into broad shapes above the route and let the quiet sand shelf mark the way back. Timber has a deliberately different grain and silhouette.
+
+Use the [accepted Meadow R2 view](../STARSTEP-Priority5-20261220/ART-MR-V01-61adf95-rest-A-r2.png) for the finish. Compare the weight of the turf, the shadow under the lip and the separation between Pip and the first critter. The gameplay view above shows a later M3 implementation.
+
+Base environment from the [M3 course data](../../starstep/docs/verification/m3-campaign-freeze.json) — upper sky `#67b4ee` · horizon `#d7f3b4` · fog `#c6e7a4`. Use [Toon A](../../starstep/docs/preproduction/stage7/production-material.json) for the finish.
+
+## Player route
+
+Enter freely through Skykeep’s west gate. Checkpoints sit on supports 0 and 2. Top of the Rise enables the summit return on support 3. Top plus two more crests opens [Ring Isles](Ring-Isles.md).
+
+| Crest | Save ID | What the player needs to see |
+| --- | --- | --- |
+| Top of the Rise | `meadow-summit` | Follow the gold climb to the flat M03 summit. Distinguish the crest from the return portal. |
+| Behind the Hedge | `meadow-secret` | Discover the opening, see the sand shelf and find a safe way back. |
+| Meadow Reds | `meadow-reds` | Collect eight red diamonds and return to the reward post on M00. |
+| Timber Trail | `meadow-mastery` | Long-jump to support 20, brake on the deck or recover on the catch apron. |
+
+## Completed work
+
+- Grass, soil, the orchard, timber route, hedge, sand shelf, enemies and summit already appear in play. [Route notes](../../starstep/docs/preproduction/stage7/meadow-routes.md) preserve earlier spacing and visibility findings.
+- The [portable desktop checks](../STARSTEP-Priority5-20261220/records/hero5a-portable.json) earned Top and confirmed it after Continue in both cameras.
+- An [earlier Meadow capture](../../starstep-worktrees/production5-20261220/evidence/field01-paint-meadow-smart-desktop-all-default.json) timed out before capture. The [field02 study](../../starstep-worktrees/production5-20261220/evidence/field02-paint-meadow-smart-desktop-all-default.json) separately captured Meadow work in Smart Follow. See [field03](../../starstep-worktrees/production5-20261220/evidence/field03-paint-entry-free-landscape-all-performance.json) for the Free-camera landscape browser pass. Physical phone play remains open.
+
+## Remaining work
+
+Use the [existing inventory](../../starstep/docs/preproduction/stage7/asset-inventory.json) as a starting point. For each asset, record whether to retain, refine, replace, author or retire it. The order below is proposed.
+
+| Priority | Asset work | Ready for review when |
+| --- | --- | --- |
+| 1 · Terraces | Refine grass crowns, soil skirts, M06 sand and the flat summit altar against R2. Check the first critter at running speed. | Pip’s boots, contact disc, next safe top and enemy read separately through touchdown. |
+| 2 · Timber | Check the shared deck, supports, frame, launch stripes and catch apron. Align grain changes with the true edge. | Players can predict the landing and brake without overshooting. A short jump reveals the catch. |
+| 3 · Orchard | Reconcile three tree variants, roots, hedge, shrub and marker. Keep unsupported trees out of the western gap. | The secret rewards a second look. Foliage leaves the return shelf and summit footing clear. |
+
+### Playable checks still open
+
+- [ ] **ART/MR-V01–V03** — Compare full and short jumps. Inspect the last six simulation ticks through contact for paw clipping or sliding. Read ordinary coins and red diamonds from the high approach in grayscale.
+- [ ] **ART/MR-V04–V06** — Traverse the hedge both ways. Deliberately fall after checkpoint 2 and confirm the camera settles on the onward route. Test the summit choice, pending save, retry and return to [Skykeep](Skykeep.md).
+- [ ] **ART/MR-V07–V08** — Use two fingers in both orientations. Capture the Timber run-up, first grounded frame, brake, miss and catch. The older geometry study uses GEOM/MR-V06 for this crossing.
+
+### Creative ideas · unapproved
+
+- **A brushed grass lip** — Comb the last few strokes of grass along the edge. Drop the effect if it makes the terrace appear wider in flight.
+- **A glimpse through branches** — Let a patch of pale sand show through the hedge from one oblique angle. Keep it if curious players find the opening without mistaking the hedge for a platform.
+
+## Decisions and evidence
+
+**20 December 2026 · Baseline** — [O01 and D8](../../starstep/docs/preproduction/stage7/owner-decisions.md) establish Toon A and the exact R2 reference. Preserve its [reference identity](../../starstep/docs/preproduction/stage7/meadow-reference.json) and the two tree omissions at M05.
+
+**Question for owner review** — Does the playable orchard meet R2 at chase distance while keeping Timber and the first landing legible?
+
+[Terrain](../../starstep/src/game/art/terrain.ts) · [Paint](../../starstep/src/game/art/terrain-paint.ts) · [Timber](../../starstep/src/game/art/timber-guide.ts) · [Pickups](../../starstep/src/game/art/collectibles.ts) · [Material comparison](../STARSTEP-Priority5-20261220/M3-Toon-A-and-Matte-B.png)
+
+[Play portable M3](../STARSTEP-Priority5-20261220/STARSTEP-M3.html) · [hero5a build 7d999ca](../STARSTEP-Priority5-20261220/records/hero5a-portable.json) · [Earlier M3 paired runs](../STARSTEP-Priority4-20261220/records/p4perf17-combined.json) · [Art criteria](../../starstep/docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md) · [Production budgets and tests](../../starstep/docs/verification/priority-5-production.md)
+
+The portable build, development frame and earlier runs are separate evidence. Compare one treatment at a time on the same playable M3 route, holding input, save, pose, lens, viewport and settings constant. Cover these crests in **Smart Follow and Free** as part of all 16 in each mode. Check keyboard, physical controller, iPhone Safari and Android Chrome in both phone orientations. Include low and default graphics, grayscale, reduced motion and muted audio. Measure load time, transfer, frame pacing and 30-minute stability on the exact candidate.
+
+### Change log
+
+- **2026-12-20** — Established this zone record from M3 campaign data, existing art and the vista01 capture. Production review remains open.
+
+*Update this page in place. Add a dated entry for each decision or test, with the build, asset version, reviewer, result and evidence link. Preserve the reason for rejected ideas or failed checks. Record owner approval separately.*

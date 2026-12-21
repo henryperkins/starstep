@@ -6,6 +6,7 @@
 
 | Question | Records |
 | --- | --- |
+| What does the local M3 entry include? | [D17 campaign integration](m3-campaign-integration.md) and [D15–D16 Crown, Sunwing and restoration](m3-skykeep-delta.md) |
 | Which alpha did the owner accept? | [M0 and M1 ledger](roadmap-status.md), [device matrix](m1-device-matrix.md) and [human test kit](m1-human-test-kit.md) |
 | What changed in the M2 graybox? | [Candidate history](m2-candidate-readiness.md), [signed freeze and waivers](m2-graybox-freeze.md), [frozen values](m2-graybox-freeze.json) and [interface proposal](../superpowers/specs/2026-12-10-m2-stage6-interface-graybox.md) |
 | What happens after a crest or a miss? | [M2 route playtests, accessibility and save recovery](m2-gameplay-polish.md) |

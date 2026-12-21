@@ -1,0 +1,122 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { buildIntegratedContext } from "@/game/content/review-context";
+import { courtFinish, keepCraft } from "@/game/art/skykeep-finish";
+import { archSilk, featherLedger } from "@/game/art/court-banner";
+import { springFans } from "@/game/art/spring-fans";
+
+const context = buildIntegratedContext();
+const level = context.levels.keep!;
+const ids = context.campaign.objectives.map(o => o.id);
+const { facade } = context.campaign;
+const ramp = new T.Texture();
+
+test("One Skykeep feather changes per durable ID, even on equal-count swaps and reload", () => {
+  assert.equal(ids.length, 16);
+  const wing = featherLedger(ids, facade, ramp);
+  const colors = wing.mesh.geometry.attributes.color as T.BufferAttribute;
+  const off = Uint8Array.from(colors.array);
+  assert.equal(off.length, ids.length * 36);
+  let j = 0;
+  for (const id of ids) {
+    wing.show(new Set([id]));
+    const version = colors.version;
+    wing.show(new Set([id, "unrelated"]));
+    assert.equal(colors.version, version);
+    for (let i = 0; i < ids.length; i++) {
+      const k = i * 36;
+      assert.equal(off.subarray(k, k + 36).some((v, at) => colors.array[k + at] !== v), i === j);
+    }
+    j++;
+  }
+  wing.show(new Set(ids));
+  const recovered = featherLedger(ids, facade, ramp);
+  recovered.show(new Set([...ids].reverse()));
+  assert.deepEqual(colors.array, recovered.mesh.geometry.attributes.color.array);
+  wing.show(new Set());
+  assert.deepEqual(colors.array, off);
+  wing.mesh.geometry.computeBoundingBox();
+  const box = wing.mesh.geometry.boundingBox!;
+  assert.ok(box.min.y > Math.max(...facade.rowY) + facade.tileSize[1] && box.max.y < 7.31);
+  assert.ok(box.max.x < 4.85 && box.min.x > -4.85);
+});
+
+test("A pending collection cannot light feathers. Each comparison leaves the courtyard, action and save alone", () => {
+  const root = new T.Group(), covered: T.Mesh[] = [];
+  const durable = new Set<string>();
+  const before = JSON.stringify(level);
+  const model = { context, level, manifest: ids, found: new Set(ids), durableFound: durable };
+  const frame = courtFinish(root, model, ramp, (...mesh) => covered.push(...mesh));
+  const wing = root.getObjectByName("ledger-feathers") as T.Mesh;
+  const colors = wing.geometry.attributes.color as T.BufferAttribute;
+  const saved = Uint8Array.from(colors.array);
+  assert.deepEqual(root.children, covered);
+  frame(12, 10, durable, true, true, true, true, true, true);
+  assert.deepEqual(colors.array, saved);
+  assert.ok(covered.every(m => m.visible));
+  durable.add(ids[14]);
+  frame(-12, 11, durable, false, false, true, false, false, false);
+  assert.ok(covered.every(m => !m.visible));
+  frame(-9.3, 12, durable, false, false, true, false, false, false);
+  assert.deepEqual(covered.filter(m => m.visible), [wing]);
+  assert.notDeepEqual(colors.array, saved);
+  frame(12, 10, durable, false, false, false, false, true, true);
+  assert.ok(covered.every(m => !m.visible));
+  assert.equal(durable.size, 1);
+  const finale = context.campaign.finale!;
+  assert.ok(finale && !durable.has(finale));
+  durable.add(finale);
+  frame(12, 11, durable, false, false, true, false, false, false);
+  assert.ok(!wing.visible);
+  durable.delete(finale);
+  frame(12, 12, durable, false, false, true, false, false, false);
+  assert.ok(wing.visible);
+  assert.deepEqual(Array.from(model.found), ids);
+  assert.equal(JSON.stringify(level), before);
+});
+
+test("Gate fabric clears every tablet through a complete wave and returns to its still pose", () => {
+  const flags = archSilk(level, ramp);
+  const p = flags.mesh.geometry.attributes.position as T.BufferAttribute;
+  flags.wave(0);
+  const still = Float32Array.from(p.array);
+  let waving = false;
+  for (let t = 1; t <= 18; t++) {
+    flags.wave(t * 0.18);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      assert.ok(level.doors.every(d => Math.abs(d.x - x) > 0.955));
+      assert.ok(p.getY(i) > 0.8);
+      if (Math.abs(p.getZ(i) - still[i * 3 + 2]) > 0.05) waving = true;
+    }
+  }
+  assert.ok(waving);
+  flags.wave(0);
+  assert.deepEqual(p.array, still);
+  const version = p.version;
+  flags.wave(0);
+  assert.equal(p.version, version);
+  assert.ok(keepCraft(level, ramp).geometry.index!.count < 10000);
+});
+
+test("The four low streams and spray clear the coin and stay inside the visible fountain", () => {
+  const f = springFans();
+  const coin = level.coins.find(c => c.id === "k3")!;
+  const point = new T.Vector3();
+  for (let t = 0; t < 24; t++) {
+    f.show(true, true, t * 0.088);
+    for (const m of [f.jet, f.spray]) {
+      const p = m.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        point.fromBufferAttribute(p, i).add(m.position);
+        assert.ok(Math.hypot(point.x - coin.x, point.z - coin.z) < 1.2);
+        assert.ok(point.y > 0.93 && point.y < coin.y - 0.355);
+      }
+    }
+  }
+  f.show(true, false, 12);
+  assert.ok(f.jet.visible && !f.spray.visible);
+  f.show(false, true, 12);
+  assert.ok(!f.jet.visible && !f.spray.visible);
+});

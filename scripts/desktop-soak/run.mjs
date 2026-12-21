@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { assertPortFree, candidateMatches, QA_ID_PATH, stopProcessTree } from "../qa-port.mjs";
 import { classifyRenderer } from "../webgl-renderer.mjs";
-import { assertCampaign, assertIdentity, assertTurretView, createResourceCheck, groundedView as checkView, soakBinding } from "./checks.mjs";
+import { assertCampaign, assertIdentity, assertIntegratedSave, assertTurretView, createResourceCheck, groundedView as checkView, soakBinding } from "./checks.mjs";
 import { observePip } from "../stage7-assets/hero-profile.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -73,7 +73,8 @@ writeFileSync(init, observe + configure + readFileSync(join(here, "probe.js"), "
 const identity = `${candidate}-desktop-soak-${randomBytes(16).toString("hex")}`;
 const session = `starstep-soak-${candidate.slice(0, 7)}-${randomBytes(4).toString("hex")}`;
 const url = `http://127.0.0.1:${PORT}`;
-const gameUrl = url + "/?diag=1";
+const gameUrl = url + "/?diag=1" + (args.profile === "integrated" && args.hero === "study" ? "&p5=before" : "");
+const full = !!section?.finish;
 const requiredMs = rehearsal ? 0 : 30 * 60 * 1000;
 const targetVisits = (rehearsal ? 4 : 18) * order.length;
 const remountRounds = Array.from({ length: 5 }, (_, index) => 3 * (index + 1) * order.length - 1);
@@ -103,7 +104,8 @@ const report = {
     server: `Candidate dev server on 127.0.0.1:${PORT} with a fresh QA identity; Grok extensions and auth off; no database URL.`,
     network: "Loopback without throttling; dev SSR warm from local readiness and initial probe. Browser profile initially cold.",
     profiling: "Cold navigation and first visit traversal Chrome DevTools traces. Separate light requestAnimationFrame sampling with read-only position checks. Brief in-game diagnostic traces at rest inspect the actual camera and counts outside timed traversal. Per-video-frame intervals, not GPU execution time.",
-    traversal: "Repeated motion and jumps around each course's initial area, with actual hub gate approaches/entries and menu returns. Metrics do not represent every obstacle on each route.",
+    traversal: full ? "All four gates and five areas. Normal arrival samples follow two warm tours per renderer. Each Crown visit also crosses the three checkpoints and the summit ring with accelerated diagnostic inputs."
+      : "Repeated motion and jumps around each course's initial area, with actual hub gate approaches/entries and menu returns. Metrics do not represent every obstacle on each route.",
     resources: "Interrupt and restore every renderer, look up toward the turret, then restart at the same grounded camera. Keep first-contact and settling peaks separate. Compare two submitted views per arrival after two complete tours per renderer.",
     transitionTiming: "Gate interact event or hub menu click to first grounded frame. Cold means the first load of that scene after new Game mount, not a fresh HTTP cache.",
     save: (section ? `Empty-save ${args.profile} inputs earn ${section.identity.includedIds.length} crests through the V2 adapter.`
@@ -121,9 +123,9 @@ function log(event, data = {}) {
   console.log(JSON.stringify(entry));
   checkpoint();
 }
-function command(commandArgs, { json = true, input = undefined } = {}) {
+function command(commandArgs, { json = true, input = undefined, timeout = 50000 } = {}) {
   const result = spawnSync(args.cli, ["--session", session, ...(json ? ["--json"] : []), ...commandArgs], {
-    input, encoding: "utf8", windowsHide: true, timeout: 50000, maxBuffer: 48 * 1024 * 1024,
+    input, encoding: "utf8", windowsHide: true, timeout, maxBuffer: 48 * 1024 * 1024,
   });
   if (result.stderr) appendFileSync(join(out, "browser-cli.stderr.log"), result.stderr);
   if (result.error || result.status !== 0) {
@@ -135,6 +137,11 @@ function command(commandArgs, { json = true, input = undefined } = {}) {
   return data.data;
 }
 const page = (expression) => command(["eval", "--stdin"], { input: expression }).result;
+function mountedTour(revisit = false) {
+  assert.equal(page(`window.__desktopSoak.beginTour(${revisit})`), true);
+  command(["wait", "--fn", "window.__desktopSoak.tourReady()", "--timeout", "180000"], { timeout: 190000 });
+  return page("window.__desktopSoak.readTour()");
+}
 const waitForMode = (mode, course, grounded = false) => page(
   "window.__desktopSoak.settled(" + JSON.stringify(mode) + ", " + JSON.stringify(course) + ", " + grounded + ")"
 );
@@ -188,6 +195,8 @@ function sampleResources(record) {
   if (expectRenderer) assert.match(record.renderer, expectRenderer, "unexpected renderer");
   const counts = record.metrics;
   assert.ok(counts?.geometries > 0 && counts?.textures > 0, "resource counters missing");
+  if (args.profile === "integrated") assert.ok(Number.isInteger(counts.programs) && counts.programs > 0,
+    "integrated soak needs shader program counts");
   const key = sceneKey(record);
   observations[key] = (observations[key] ?? 0) + 1;
   updateMaximums(maximums, key, counts);
@@ -227,6 +236,11 @@ function sampleArrival(transition, warmed) {
 function assertSave(expected = initialStorage) {
   const saved = page("window.__desktopSoak.storage()");
   assert.deepEqual(saved, expected);
+  if (full) {
+    const queue = page("window.__desktopSoak.liveSave()");
+    assertIntegratedSave(queue, section);
+    assert.deepEqual(queue.persisted, expected);
+  }
   const state = page("window.__desktopSoak.snapshot()");
   assert.equal(state.saveWarning, null);
   assert.deepEqual(state.found, expected.stars.slice().sort());
@@ -269,8 +283,16 @@ function enter(course, condition, warmed) {
 }
 function returnToHub(warmed) {
   const source = page("window.__desktopSoak.snapshot().course");
-  const transition = page("window.__desktopSoak.returnHub()");
-  report.transitions.push({ from: source, to: "keep", condition: "warm", ...transition, rendererGeneration });
+  const summit = full && source === "crown";
+  const transition = summit ? mountedTour(true) : page("window.__desktopSoak.returnHub()");
+  if (summit) {
+    assert.deepEqual(transition.crown.checkpoints, [1, 2, 3]);
+    assert.deepEqual(transition.crown.portals, ["crown"]);
+    assert.deepEqual(transition.crown.awards, []);
+    assertSave();
+  }
+  // The accelerated climb is not a measured load time.
+  report.transitions.push({ from: source, to: "keep", condition: summit ? "summit-traversal" : "warm", ...transition, rendererGeneration });
   sampleArrival(transition, warmed);
   log("hub-return", { ms: transition.elapsedMs });
 }
@@ -443,7 +465,14 @@ try {
   };
   command(["profiler", "stop", join(out, "cold-start-trace.json")]);
   screen("hardware-hub");
-  const fixture = section ? page("window.__desktopSoak.playSectionRoute()") : page(`(async () => {
+  if (full) {
+    // Separate cold-start timing from the deterministic, tick-zero launch.
+    assert.equal(page("window.__desktopSoak.storage()"), null);
+    command(["open", gameUrl + "&campaignTour=1"]);
+    waitForGame();
+    assertIdentity(page("window.__desktopSoak.readyTitle()"), hero, section);
+  }
+  const fixture = full ? mountedTour() : section ? page("window.__desktopSoak.playSectionRoute()") : page(`(async () => {
     const [{ m2Campaign }, { checkReplay }] = await Promise.all([
       import('/src/game/m2-routes.ts'), import('/src/game/diagnostics.ts')
     ]);
@@ -451,12 +480,13 @@ try {
     return { verified: check.ok, reason: check.reason, result: check.snapshot, expected: m2Campaign.expected,
       startSave: m2Campaign.startSave, ticks: m2Campaign.tickInputs.length, persisted: window.__desktopSoak.storage() };
   })()`);
-  evidence("pre-soak-replay.json", fixture);
+  evidence(full ? "mounted-campaign-tour.json" : "pre-soak-replay.json", fixture);
   assertCampaign(fixture, section);
   initialStorage = fixture.persisted;
   command(["reload"]);
   waitForGame();
   assertSave();
+  if (full) evidence("reloaded-campaign-v2.json", page("window.__desktopSoak.liveSave()"));
   startGame();
   firstReady = page("window.__desktopSoak.renderState()");
   sampleResources(firstReady);

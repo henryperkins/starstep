@@ -27,12 +27,13 @@ export function lavaCenterZ(level: Level) {
   return lava?.k === "lava" ? (lava.centerZ ?? 0) : 0;
 }
 
-export function heat(root: T.Group, level: Level, paint = lavaPaint, centerZ = lavaCenterZ(level)) {
+export function heat(root: T.Group, level: Level, paint = lavaPaint, centerZ = lavaCenterZ(level),
+  furnace: T.IUniform<boolean> = { value: false }) {
   const count = 46, rng = seedStream(844);
   const geom = new T.PlaneGeometry(1, 1);
   const t = { value: 0 };
   const air = new T.InstancedMesh(geom, new T.ShaderMaterial({
-    depthWrite: false, transparent: true, uniforms: { clock: t, centerZ: { value: centerZ } },
+    depthWrite: false, transparent: true, uniforms: { clock: t, furnace, centerZ: { value: centerZ } },
     vertexShader: `
       varying vec2 arc;
       varying vec3 at;
@@ -55,12 +56,14 @@ export function heat(root: T.Group, level: Level, paint = lavaPaint, centerZ = l
       ${paint}
       void main() {
         vec3 v=at-cameraPosition;
-        if(v.y>=-.04)discard;
-        vec3 below=cameraPosition+v*(.08-cameraPosition.y)/v.y;
+        // Keep derivatives in both paint recipes defined across the
+        // entire fragment quad, then reject rays above the lava plane.
+        vec3 below=cameraPosition+v*(.08-cameraPosition.y)/min(v.y,-.04);
         vec2 base=.5+vec2(below.x,centerZ-below.z)/90.;
         float wave=sin(25.*arc.y+4.*sin(arc.x*7.+clock)-4.*clock+seed);
         float visible=(1.-smoothstep(.0,.5,abs(arc.x-.5)))*(1.-smoothstep(.0,.9,arc.y));
         vec3 color=lavaAt(base+vec2(.014*wave,.009*wave),clock);
+        if(v.y>=-.04)discard;
         vec2 spark=vec2(.5+.104*wave,fract(.71*clock+seed*12.));
         float particle=1.-smoothstep(.01,.047,length((arc-spark)*vec2(1.2,.55)));
         gl_FragColor=vec4(mix(color,vec3(1.,.94,.53),particle),visible*(.55+.65*particle));

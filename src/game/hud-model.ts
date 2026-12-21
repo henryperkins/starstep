@@ -2,11 +2,11 @@ import { hasRunProgress } from "@/game/course-rules";
 import { isAttached } from "@/game/climb";
 import { bindingLabel, type InputDevice } from "@/game/input";
 import { CHECKPOINT_REACHED } from "@/game/lessons";
+import { SAVE_WARNINGS } from "@/game/save-v2";
 import { LEVELS, STAR_MAX } from "@/game/levels";
-import { gateState, levelFor } from "@/game/progression";
 import type { Hud } from "@/game/store";
 
-export type ArtFallbackCourse = "clouds" | "ember";
+export type ArtFallbackCourse = NonNullable<Hud["artFallback"]>["course"];
 export type ArtStatus = "loading" | "illustrated" | "fallback" | null;
 export const ART_FALLBACK_TEXT = "Illustration unavailable. Playing the graybox.";
 
@@ -19,13 +19,61 @@ export function nextArtFallback(
   return current?.course === course ? null : current;
 }
 
+// The official finale name announces a victory. Only saving restores the beacon.
+export function pendingCrestName({ id, name }: { id: string; name: string }) {
+  return id === "crown-finale" ? "Crown of Skykeep’s final crest" : name;
+}
+
+export const UNCONFIRMED_SAVE = "Save unconfirmed";
+
+// A readback can fail after the write actually succeeded. Only the
+// independent reread or a verified retry can settle that case.
+export function saveUnconfirmed(h: Pick<Hud, "review" | "saveWarning">) {
+  return h.review?.context.stage === "integrated" && h.saveWarning === SAVE_WARNINGS.uncertain;
+}
+
+// Derive this list exclusively from the campaign and the two existing
+// progress sets. A preferences warning alone is never a pending crest.
+export function pendingCrests(h: Pick<Hud, "review" | "found" | "durableFound" | "saveWarning">) {
+  // Leave protected, unreadable and conflicting records to the original
+  // recovery UI. Show the exact verification warning beside an uncertain write.
+  if (h.review?.context.stage !== "integrated") return null;
+  const uncertain = saveUnconfirmed(h);
+  if (h.saveWarning && !uncertain && h.saveWarning !== SAVE_WARNINGS.unavailable) return null;
+  const campaign = h.review.context.campaign;
+  const waiting = campaign.objectives.filter(o => h.found.includes(o.id) && !h.durableFound.includes(o.id));
+  const saved = campaign.objectives.filter(o => h.durableFound.includes(o.id));
+  if (!waiting.length) return null;
+  const names = waiting.map(pendingCrestName);
+  return {
+    count: waiting.length,
+    short: names.length === 1 ? names[0] : `${names[0]} +${names.length - 1}`,
+    names: names.join(", "),
+    label: uncertain ? UNCONFIRMED_SAVE : h.saveWarning ? "Not saved yet" : "Saving…",
+    saved: saved.length,
+    safe: saved.map(o => o.name).join(", "),
+  };
+}
+
 export function crestTotal(h: Pick<Hud, "review">) {
   return h.review?.context.campaign.objectives.length ?? STAR_MAX;
+}
+
+export function postgame(h: Pick<Hud, "review"> & { durableFound: readonly string[] }) {
+  const campaign = h.review?.context.campaign;
+  if (!campaign?.finale || !h.durableFound.includes(campaign.finale)) return null;
+  const remaining = campaign.objectives.filter(o => !h.durableFound.includes(o.id));
+  return { remaining, total: campaign.objectives.length, saved: campaign.objectives.length - remaining.length };
 }
 
 export function titleAction(h: Pick<Hud, "review"> & { ready: boolean; durableFound: readonly string[]; saveWarning: string | null }) {
   if (!h.ready) return { label: "Start", detail: null, disabled: true } as const;
   if (h.saveWarning) return { label: "Play this session", detail: null, disabled: false } as const;
+  const ending = postgame(h);
+  if (ending) return {
+    label: "Continue", disabled: false,
+    detail: `Skykeep restored · ${ending.saved} of ${ending.total} crests saved`,
+  } as const;
   const saved = new Set(h.durableFound).size;
   return saved
     ? { label: "Continue", detail: `${saved} of ${crestTotal(h)} crests saved`, disabled: false } as const
@@ -98,12 +146,7 @@ export function crestCard(h: Pick<Hud, "review"> & {
   const opened = () => {
     if (!h.crestId) return [];
     if (!review) return LEVELS.keep.doors.filter(({ need }) => h.crestFoundBefore < need && need <= count).map(({ label }) => label);
-    const { context, legacy } = review;
-    const before = new Set(h.found.filter((id) => id !== h.crestId));
-    const after = new Set(h.found);
-    return levelFor(context, "keep").doors.filter(({ course }) =>
-      !gateState(context.campaign, course, before, legacy).open && gateState(context.campaign, course, after, legacy).open,
-    ).map(({ label }) => label);
+    return review.opened;
   };
   return {
     countText: `${count} of ${crestTotal(h)} crests`,

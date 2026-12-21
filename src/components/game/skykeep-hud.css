@@ -7,7 +7,7 @@
   line-height: 1;
 }
 
-/* Leave the eleven restoration sockets and the beacon visible. The DOM
+/* Leave the sixteen restoration sockets and the beacon visible. The DOM
    order of the status, Pause and Retry save controls stays unchanged. */
 @media (orientation: portrait) {
   [data-keep-hud] {
@@ -110,5 +110,71 @@
   [data-keep-hud] [data-keep-part="warning"] > button {
     padding: 2px;
     border-radius: 10px;
+  }
+}
+
+/* The far right arch sits under the normal retry row. Leave the route
+   across the middle free, even with the optional comparison visible. */
+@media (orientation: landscape) {
+  .game-root [data-keep-hud][data-return-notice] [data-keep-part="warning"] {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    top: max(43dvh, calc(max(12px, env(safe-area-inset-top)) + 103px));
+    width: fit-content;
+    max-width: min(32vw, 308px);
+    margin: 0;
+    gap: 6px;
+    text-wrap: balance;
+    line-height: 15px;
+  }
+  .game-root [data-keep-hud][data-return-notice] [data-keep-part="warning"] > p {
+    padding: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-root [data-keep-hud][data-return-notice] [data-keep-part="warning"] {
+    top: max(32.5dvh, calc(max(12px, env(safe-area-inset-top)) + 104px));
+    max-width: min(41.5vw, 300px);
+    line-height: 14px;
+    text-wrap: pretty;
+    padding: 4px 4px 4px 8px;
+    border-radius: 12px;
+  }
+  .game-root [data-keep-hud][data-return-notice] [data-keep-part="warning"] > button {
+    width: 62px;
+    padding-inline: 4px;
+    line-height: 15px;
+    border-radius: 9px;
+  }
+}
+
+@media (orientation: portrait) {
+  .game-root:has(.play-switch) [data-keep-hud][data-return-notice] [data-keep-part="warning"],
+  .game-root [data-keep-hud][data-return-notice] [data-keep-part="warning"] {
+    top: max(33.5dvh, calc(var(--rise) + 106px));
+    width: min(30vw, 120px);
+    text-wrap: pretty;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-root:has([data-keep-hud][data-return-notice]) .play-switch {
+    width: 57px;
+    flex-direction: column;
+    gap: 0;
+    font-size: 12px;
+  }
+}
+
+/* A second row at the left can sit on the first seal on short phones.
+   Share the top row with Pause while keeping its 44px target separate. */
+@media (orientation: portrait) {
+  [data-keep-hud][data-sightlines] [data-keep-part="score"] {
+    grid-area: 1 / 2 / 2 / 4;
+    justify-self: end;
+    width: max-content;
+    max-width: calc(100% - 64px);
+    margin-right: 54px;
+    padding: 5px 8px;
   }
 }

@@ -1,0 +1,127 @@
+import * as T from "three";
+import { Inlay, turn } from "@/game/art/inlay";
+import type { Sim } from "@/game/sim";
+
+const navy = 0x1f3342, blue = 0x255466, gold = 0xf7b543, cream = 0xfff5cc, jade = 0x197d76;
+
+// The original one, two or three rank chevrons remain countable. A dark
+// centre and a full bright rim separate this mark from ice, grass and sand.
+// Once reached, four diamonds fill and the rim becomes a continuous ring.
+export function waystone(rank: number, reached: boolean) {
+  const b = new Inlay();
+  b.rim(0, 0, 0, 0.68, 0, navy, 32);
+  b.rim(0, 0, 0.595, 0.638, 0.002, cream, 32);
+  b.rim(0, 0, 0, 0.465, 0.004, reached ? jade : blue, 32, 0, turn, 0.004, navy);
+  if (reached) b.rim(0, 0, 0.474, 0.574, 0.004, 0xdf762e, 32, 0, turn, 0.004, gold);
+  for (let i = 0; i < 4; i++) {
+    const a = turn * i / 4;
+    const x = Math.cos(a) * 0.531, y = Math.sin(a) * 0.531;
+    if (!reached) b.rim(0, 0, 0.501, 0.528, 0.004, 0x99c3c7, 7, a + 0.17, Math.PI / 2 - 0.34);
+    b.jewel(x, y, 0.081, 0.081, 0.006, 0x102238, 0x102238);
+    b.jewel(x, y, 0.065, 0.065, 0.008, cream, reached ? gold : 0x99c3c7);
+    if (!reached) b.jewel(x, y, 0.035, 0.035, 0.01, navy, navy);
+  }
+  for (let i = 0; i < rank; i++) {
+    const y = (i - (rank - 1) / 2) * 0.209;
+    const edge = rank === 3 ? 0.261 : 0.31;
+    for (const side of [-1, 1]) {
+      const x = side * edge;
+      b.quad([x, y - 0.133, 0.007], [0, y - 0.007, 0.007],
+        [0, y + 0.133, 0.007], [x, y + 0.007, 0.007], reached ? gold : 0xd4ebfb, 0xffffdf);
+    }
+  }
+  const tile = b.mesh("checkpoint-" + rank + (reached ? "-lit" : "-open"));
+  tile.rotation.x = -Math.PI / 2;
+  return tile;
+}
+
+function homeMark() {
+  // Preserve the cut gem the return hint names. The ivory home engraving
+  // sits on its table. It is part of the same icon, never another pickup.
+  const stone = new Inlay();
+  stone.jewel(0, 0, 0.28, 0.28, -0.035, 0x142b44, 0x142b44);
+  stone.jewel(0, 0, 0.256, 0.256, -0.031, 0x9dffdf, 0x119f9a, 0.049);
+  stone.jewel(0, 0, 0.203, 0.203, -0.014, 0x154459, 0x143149, 0.058);
+  const badge = stone.at("front", 0, 0, 0.05);
+  for (const s of [-1, 1]) {
+    badge.quad([0, 0.064, 0], [s * 0.095, -0.017, 0],
+      [s * 0.119, 0.006, 0], [0, 0.111, 0], cream);
+    badge.rect(s * 0.053, -0.042, 0.045, 0.093, 0.003, cream);
+  }
+  badge.rect(0, -0.012, 0.144, 0.031, 0.005, cream);
+  badge.tri([-0.076, 0, 0.003], [0.076, 0, 0.003], [0, 0.064, 0.003], cream);
+  return badge.mesh("home-beacon");
+}
+
+function homeBand() {
+  const b = new Inlay();
+  b.rim(0, 0, 0.701, 1.034, 0.008, navy, 48);
+  b.rim(0, 0, 0.962, 1.013, 0.01, 0xb77023, 48, 0, turn, 0.01, cream);
+  b.rim(0, 0, 0.716, 0.764, 0.012, 0x57dcc0, 48, 0, turn, 0.012, 0xe7fff3);
+  for (let i = 0; i < 8; i++) {
+    const a = turn * i / 8;
+    b.rim(0, 0, 0.824, 0.897, 0.013, 0x208382, 4, a + 0.147, 0.49, 0.013, 0x5ee8ca);
+    b.jewel(0.864 * Math.cos(a), 0.864 * Math.sin(a), 0.097, 0.097, 0.014, cream, gold, 0.026);
+  }
+  const ring = b.mesh("home-inlay");
+  ring.rotation.x = -Math.PI / 2;
+  return ring;
+}
+
+// Mount on the existing octagon, behind the eight counted sockets.
+function redMosaic() {
+  const b = new Inlay();
+  b.rim(0, 0, 0.98, 1.112, 0.002, 0x633429, 8, Math.PI / 8, turn, 0.002, 0xffc160);
+  b.rim(0, 0, 1.004, 1.071, 0.003, 0xffebad, 8, Math.PI / 8);
+  b.rim(0, 0, 0.491, 0.534, 0.003, 0xe3a14f, 16);
+  b.rim(0, 0, 0.405, 0.461, 0.003, 0x34827b, 16);
+  for (let i = 0; i < 8; i++) {
+    const a = (i + 0.5) * turn / 8;
+    b.rim(0, 0, 0.55, 0.926, 0.003, 0x2d7976, 1, a - 0.012, 0.024);
+    b.jewel(0.71 * Math.cos(a), 0.71 * Math.sin(a), 0.046, 0.046, 0.004, 0xc5e8c3, 0x41b9af);
+  }
+  return b.mesh("red-setting");
+}
+
+export function waymarks(
+  root: T.Group, sim: Sim, portal: T.Group | null, cover: (mesh: T.Mesh) => void,
+) {
+  const stones = sim.level.checkpoints.map(cp => {
+    const prior = root.getObjectByName(cp.id);
+    const open = waystone(cp.rank, false), lit = waystone(cp.rank, true);
+    const floor = sim.solids[cp.supportIndex].max[1];
+    for (const stone of [open, lit]) {
+      stone.position.set(cp.x, floor + 0.013, cp.z);
+      root.add(stone);
+      cover(stone);
+    }
+    return { rank: cp.rank, open, lit, prior };
+  });
+  const altar = root.getObjectByName(sim.level.id + "-red-altar");
+  const setting = altar && redMosaic();
+  if (setting) altar!.add(setting);
+  const gate = sim.level.returnPortal;
+  const home = portal && gate ? (() => {
+    const original = portal.children.slice();
+    const band = homeBand(), mark = homeMark();
+    band.position.set(...gate.base);
+    mark.position.set(...gate.anchor);
+    portal.add(band, mark);
+    cover(band);
+    cover(mark);
+    return { band, mark, original, anchor: gate.anchor };
+  })() : null;
+  return (enabled: boolean, state: Sim, time: number) => {
+    if (setting) setting.visible = enabled;
+    for (const s of stones) {
+      if (s.prior) s.prior.visible = !enabled;
+      s.open.visible = enabled && state.checkpointRank < s.rank;
+      s.lit.visible = enabled && state.checkpointRank >= s.rank;
+    }
+    if (!home) return;
+    for (const mesh of home.original) mesh.visible = !enabled;
+    home.band.visible = home.mark.visible = enabled;
+    home.mark.position.y = home.anchor[1] + Math.sin(time * 1.8) * 0.054;
+    home.mark.rotation.set(-0.22, state.camYaw, 0, "YXZ");
+  };
+}

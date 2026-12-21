@@ -2,6 +2,7 @@ import * as T from "three";
 import type { Level, Solid } from "@/game/levels";
 import type { Sim } from "@/game/sim";
 import { models } from "../../../docs/preproduction/specimens/moss-study/carvings.mjs?terrain";
+import type { BrushSources } from "./brush-queue";
 import { paints } from "@/game/art/terrain-paint";
 
 type Role = keyof typeof paints;
@@ -18,16 +19,44 @@ type Batch = {
 const sources = new WeakMap<T.Texture, Map<Role, HTMLCanvasElement>>();
 const carvings = new WeakMap<T.Texture, { name: string; geometry: T.BufferGeometry }[]>();
 
+export type { BrushSources } from "./brush-queue";
+const sheets = new WeakMap<T.Texture, BrushSources>();
+export function supplyBrushes(ramp: T.Texture, images: BrushSources) {
+  sheets.set(ramp, images);
+}
+function takeBrush(role: Role, ramp: T.Texture) {
+  const pending = sheets.get(ramp);
+  const sheet = pending?.get(role);
+  pending?.delete(role);
+  if (!sheet) return;
+  const pixels = "data" in sheet;
+  if (!pixels && (!sheet.complete || sheet.naturalWidth !== 512 || sheet.naturalHeight !== 512)) return;
+  const tile = document.createElement("canvas");
+  tile.width = pixels ? sheet.width : 512;
+  tile.height = pixels ? sheet.height : 512;
+  const brush = tile.getContext("2d", pixels ? { willReadFrequently: true } : undefined);
+  if (!brush) return;
+  try {
+    if (pixels) brush.putImageData(sheet, 0, 0);
+    else brush.drawImage(sheet, 0, 0);
+    return tile;
+  } catch {
+    return;
+  }
+}
+
 function source(role: Role, ramp: T.Texture): HTMLCanvasElement {
   let images = sources.get(ramp);
   if (!images) sources.set(ramp, (images = new Map()));
   let image = images.get(role);
   if (!image) {
-    image = paints[role]((layer) => source(layer, ramp));
+    image = takeBrush(role, ramp) ?? paints[role]((layer) => source(layer, ramp));
     images.set(role, image);
   }
   return image;
 }
+
+export { source as terrainPainting };
 
 // WebGL2 texture storage is immutable after the first draw. Keep the
 // selected filtering when a larger painting takes over from a wash.
@@ -78,7 +107,8 @@ function material(role: Role, ramp: T.Texture, pending?: FirstPaint) {
   if (pending) pending.base.push(() => {
     if (mat.map !== map) return;
     const tint = tints[role];
-    if (tint || role === "masonry" || role === "wallContact") {
+    const early = sheets.get(ramp)?.get(role);
+    if (!(early && "data" in early) && (tint || role === "masonry" || role === "wallContact")) {
       map.image = tint ? wash(tint) : paints[role](() => wash("#e8ddc1", 512));
       pending.finish.push(() => {
         if (mat.map === map) replaceWash(mat, map, source(role, ramp));
@@ -159,7 +189,7 @@ function chart(
   }
 }
 
-export function terrainGeometry(course: Level["id"], solids: readonly Solid[], omitBasin = false) {
+export function terrainGeometry(course: Level["id"], solids: readonly Solid[], omitBasin = false, fitted = false) {
   const batches = new Map<Role, Batch>();
   const geometry = new Map<Role, T.BufferGeometry>();
   const keep = course === "keep";
@@ -173,9 +203,9 @@ export function terrainGeometry(course: Level["id"], solids: readonly Solid[], o
     const lip = Math.min(0.22, height * 0.5);
     const single = mat === "crate" || (keep && mat === "wood");
     for (const cap of single ? [false] : [false, true]) {
-      // Preserve the recorded 1.012 Meadow cap, including its underside.
-      // K02's square crown and K03's rim instead meet the exact collision bounds.
-      const scale = cap && !keep ? 1.012 : 1;
+      // Preserve the signed 1.012 Meadow cap in Before. The production
+      // chart instead meets the exact bounds, including its underside.
+      const scale = cap && !keep && !fitted ? 1.012 : 1;
       const w = width * scale,
         d = depth * scale;
       const h = single ? height : cap ? lip : height - lip;

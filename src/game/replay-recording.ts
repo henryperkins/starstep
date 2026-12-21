@@ -11,6 +11,10 @@ import { applyCrestCommand, type CrestReplayCommand, type Snapshot } from "@/gam
 
 export const MAX_RECORD_EVENTS = 120_000;
 export const MAX_RECORD_BYTES = 80_000_000;
+/** Save V2 transactions have separate commit and delivery boundaries. They
+ * are replayed by the M3 verifier, never parsed as a legacy V2 recording. */
+export const M3_RECORDING_VERSION = 3 as const;
+export type M3Boundary = { seq: number; tick: number; generation: number; after: string };
 export type ReplayCommand = "start" | "pause" | "resume" | "restart" | "hub" | "toggleMute" | "retrySave"
   | "camera-smart" | "camera-free" | CrestReplayCommand;
 export type RecordedInput = {

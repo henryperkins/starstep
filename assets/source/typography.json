@@ -1,0 +1,30 @@
+[
+  {
+    "family": "Baloo 2",
+    "upstreamRevision": "v23",
+    "package": "@fontsource-variable/baloo-2@5.3.1",
+    "integrity": "sha512-Hb/tOhwssg0B8uYDTqnqHDcLrOukyTsCDQJMwroGfKg55OnelriNvXiokHxwuru9HELliwkSUPwLshjLY+EosQ==",
+    "license": {
+      "type": "OFL-1.1",
+      "url": "https://openfontlicense.org",
+      "attribution": "Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)"
+    },
+    "distribution": "files/baloo-2-latin-wght-normal.woff2",
+    "bytes": 33188,
+    "sha256": "26fb4610d4bc976d2584ca15e66c11465dbc1f267a10dca668fcb3080dfe59c1"
+  },
+  {
+    "family": "Outfit",
+    "upstreamRevision": "v15",
+    "package": "@fontsource-variable/outfit@5.3.1",
+    "integrity": "sha512-o4c2iq5H9aqz5Rwq+JIG+HWDWms24n1FBPsAFp8r5a02iez7e6OYfv5bjpopzeDEhm+UC2k4azdkyMyFlLNfxg==",
+    "license": {
+      "type": "OFL-1.1",
+      "url": "https://openfontlicense.org",
+      "attribution": "Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)"
+    },
+    "distribution": "files/outfit-latin-wght-normal.woff2",
+    "bytes": 32292,
+    "sha256": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887"
+  }
+]

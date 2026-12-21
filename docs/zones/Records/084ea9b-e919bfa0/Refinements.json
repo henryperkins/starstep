@@ -1,0 +1,1769 @@
+{
+  "tag": "084ea9b-e919bfa0",
+  "baseline": {
+    "tag": "dd75404-d5d4474f",
+    "revision": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "digest": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162"
+  },
+  "first": {
+    "label": "clarity1",
+    "revision": "e04882293c3a863236c1b4310597124743495259",
+    "digest": "2183a91a27d771259e1b474efaac1f6840b1a082863b54c9ad912332756969bd",
+    "directory": "../../starstep-worktrees/production5-20261220/refinement",
+    "tag": "e048822-2183a91a",
+    "files": 69,
+    "path": "../../starstep-worktrees/production5-20261220/refinement/evidence/clarity1-inventory.json",
+    "artDigestMatches": 23,
+    "normalizedArtNotice": true,
+    "src": "../../starstep-worktrees/production5-20261220/refinement/source/clarity1.patch",
+    "play": "Play/e048822-2183a91a/STARSTEP-M3.html",
+    "portable": "d76de9648f7f784318671cb0db0308de90eb39de945ee5ba8444a0906a27fbdd",
+    "size": 5274115,
+    "fileCheck": "../../starstep-worktrees/production5-20261220/refinement/evidence/local02-clarity1-file-smart.json",
+    "portableCamera": "smart"
+  },
+  "current": {
+    "label": "clarity2",
+    "revision": "084ea9b2a35a66fe2834ea00081df62c72989af6",
+    "digest": "e919bfa01d565a38ae39f21c0dce5d6b4bacd4693b72e95276749ff8c85dd25e",
+    "directory": "../../starstep-worktrees/production5-20261220/refinement2",
+    "tag": "084ea9b-e919bfa0",
+    "files": 69,
+    "path": "../../starstep-worktrees/production5-20261220/refinement2/evidence/clarity2-inventory.json",
+    "artDigestMatches": 23,
+    "normalizedArtNotice": true,
+    "src": "../../starstep-worktrees/production5-20261220/refinement2/source/clarity2.patch",
+    "play": "Play/084ea9b-e919bfa0/STARSTEP-M3.html",
+    "portable": "295f502d7c9e3e02453086a15871237848d23e80e5b282142e64e71b078d4729",
+    "size": 5274939,
+    "fileCheck": "../../starstep-worktrees/production5-20261220/refinement2/evidence/local03-clarity2-file-free.json",
+    "portableCamera": "free"
+  },
+  "scope": "Integrated M3. Focused repairs with controlled browser observations. Campaign and physical qualification are deferred.",
+  "overlay": "../../starstep-worktrees/production5-20261220/refinement2/source/clarity2-overlay.json",
+  "merged": "../../starstep-worktrees/production5-20261220/refinement2/backup/preserved-documents.json",
+  "control": [
+    {
+      "key": "courtyardView",
+      "title": "Courtyard sightlines",
+      "zones": [
+        "keep"
+      ],
+      "assets": [
+        "skykeep.gate.face",
+        "pickup.coin",
+        "restoration.diadem",
+        "ui.tally"
+      ],
+      "source": [
+        "src/game/route-view.ts",
+        "src/game/render.ts",
+        "src/components/game/hud.tsx",
+        "src/components/game/skykeep-hud.css"
+      ],
+      "runs": [
+        "show02",
+        "show07",
+        "show08",
+        "show13"
+      ],
+      "effect": "A wider view separates the coin and Ring plaque on arrival. The restored crown has headroom above all sixteen seals. The portrait tally shares the top row.",
+      "next": "Recheck the west turn under manual input and on narrow physical screens.",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "review": "Visually reviewed",
+      "physical": "Planned",
+      "acceptance": "Deferred"
+    },
+    {
+      "key": "gateView",
+      "title": "Gate approach",
+      "zones": [
+        "keep"
+      ],
+      "assets": [
+        "marker.gate",
+        "skykeep.gate.face"
+      ],
+      "source": [
+        "src/game/camera-cover.ts",
+        "src/game/render.ts"
+      ],
+      "runs": [
+        "show02",
+        "clear14"
+      ],
+      "effect": "The gate keeps its enamel leaf above Pip when the lower sign fades. The nearby prompt still names the destination.",
+      "next": "Observe whether first-time players find Meadow without help.",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "review": "Visually reviewed",
+      "physical": "Planned",
+      "acceptance": "Deferred"
+    },
+    {
+      "key": "returnNotice",
+      "title": "Clear return path",
+      "zones": [
+        "keep"
+      ],
+      "assets": [
+        "ui.warning",
+        "skykeep.gate.crown",
+        "skykeep.seal.pending"
+      ],
+      "source": [
+        "src/components/game/hud.tsx",
+        "src/components/game/skykeep-hud.css"
+      ],
+      "runs": [
+        "show07",
+        "show08",
+        "show12",
+        "show14",
+        "clear17"
+      ],
+      "effect": "The pending crest and Retry save move to the side below the gate. The same button clears the warning after a successful write.",
+      "next": "Check safe areas, longer text, view rotation and blocked storage on devices.",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "review": "Visually reviewed",
+      "physical": "Planned",
+      "acceptance": "Deferred"
+    },
+    {
+      "key": "ringView",
+      "title": "Shuttle approach",
+      "zones": [
+        "clouds"
+      ],
+      "assets": [
+        "ring.moving.island",
+        "prop.cloud.mover.rim",
+        "ring.stripes",
+        "ui.controls"
+      ],
+      "source": [
+        "src/game/route-view.ts",
+        "src/game/render.ts"
+      ],
+      "runs": [
+        "show02",
+        "clear15"
+      ],
+      "effect": "A narrow view opens up around the fixed shuttle lane. Pip can see the lip, direction marks and far platform above the touch guidance.",
+      "next": "Observe both directions, camera overrides and moving-platform timing in hand.",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "review": "Visually reviewed",
+      "physical": "Planned",
+      "acceptance": "Deferred"
+    },
+    {
+      "key": "steady",
+      "title": "Landing camera",
+      "zones": [
+        "keep",
+        "meadow",
+        "clouds",
+        "ember",
+        "crown"
+      ],
+      "assets": [
+        "renderer.contact",
+        "hero.contact",
+        "fx.landing",
+        "meadow.catch"
+      ],
+      "source": [
+        "src/game/route-view.ts",
+        "src/game/render.ts",
+        "src/game/course-framing.ts"
+      ],
+      "runs": [
+        "show03",
+        "show04",
+        "show05",
+        "show11",
+        "clear09",
+        "clear12"
+      ],
+      "effect": "A repeated draw of one landing uses one impact offset. A stationary redraw stops compounding the Timber offset. Reduced motion suppresses the added shake.",
+      "next": "Confirm prediction and comfort at normal speed with both camera modes.",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "review": "Visually reviewed",
+      "physical": "Planned",
+      "acceptance": "Deferred"
+    },
+    {
+      "key": "thumb",
+      "title": "Gesture feedback",
+      "zones": [
+        "keep",
+        "meadow",
+        "clouds",
+        "ember",
+        "crown"
+      ],
+      "assets": [
+        "ui.controls"
+      ],
+      "source": [
+        "src/components/game/touch-layer.tsx",
+        "src/components/game/touch-layer.css"
+      ],
+      "runs": [
+        "show09",
+        "show10"
+      ],
+      "effect": "The rim tracks a press outside a thumb-sized mask. Dive gives a short Run first cue above the same button. Hold and combined actions use distinct outlines.",
+      "next": "Verify reach and comprehension with real thumbs and assistive settings.",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "review": "Visually reviewed",
+      "physical": "Planned",
+      "acceptance": "Deferred"
+    },
+    {
+      "key": "medalView",
+      "title": "Sunwing medal",
+      "zones": [
+        "keep",
+        "meadow",
+        "clouds",
+        "ember",
+        "crown"
+      ],
+      "assets": [
+        "ui.medal",
+        "ui.ending",
+        "restoration.collection"
+      ],
+      "source": [
+        "src/components/game/victory.tsx",
+        "src/components/game/victory.css"
+      ],
+      "runs": [
+        "show01",
+        "show06"
+      ],
+      "effect": "The existing gold crest fills the medal slot until the Sunwing illustration is ready. The continue button stays in place.",
+      "next": "Observe ordinary collection on a cold phone and after returning from Crown.",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "review": "Visually reviewed",
+      "physical": "Planned",
+      "acceptance": "Deferred"
+    }
+  ],
+  "primary": {
+    "Skykeep": "Skykeep",
+    "Meadow-Rise": "Meadow-Rise",
+    "Ring-Isles": "Ring-Isles",
+    "Ember-Stair": "Ember-Stair",
+    "Crown-of-Skykeep": "Crown-of-Skykeep"
+  },
+  "gallery": [
+    {
+      "id": "home",
+      "batch": "show07",
+      "name": "restored",
+      "selection": "Courtyard sightlines",
+      "title": "On the way home",
+      "note": "The near coin now sits below the Ring sign. The crown has sky above it and every seal stays in view. This view uses a recorded 16-crest save.",
+      "before": "home-before",
+      "after": "Skykeep"
+    },
+    {
+      "id": "gate",
+      "batch": "show02",
+      "name": "at-290",
+      "selection": "Gate approach",
+      "title": "Keep the leaf in sight",
+      "note": "The lower sign still fades when Pip walks through it. The leaf stays above the arch opening and the prompt names Meadow Rise.",
+      "before": "gate-before",
+      "after": "gate-after"
+    },
+    {
+      "id": "warning",
+      "batch": "show08",
+      "name": "warning",
+      "selection": "Clear return path",
+      "title": "Read the warning and see the road",
+      "note": "A deliberately dropped write leaves one crest pending. The notice sits beside the route. Retry save then brings the saved count to one.",
+      "before": "warning-before",
+      "after": "warning-after"
+    },
+    {
+      "id": "optional",
+      "batch": "show14",
+      "name": "optional",
+      "selection": "Clear return path",
+      "title": "One remaining save",
+      "note": "The Crown gate and its emblem stay clear of the Ember Reds warning. Fifteen saved crests keep the restored sky. The sixteenth still needs a successful save.",
+      "before": "optional-before",
+      "after": "optional-after"
+    },
+    {
+      "id": "approach",
+      "batch": "show02",
+      "name": "at-2094",
+      "selection": "Shuttle approach",
+      "title": "See the gap before takeoff",
+      "note": "The camera uses the fixed lane as its reference. The landing edge and the far platform can be read together.",
+      "before": "approach-before",
+      "after": "approach-after"
+    },
+    {
+      "id": "board",
+      "batch": "show02",
+      "name": "at-2116",
+      "selection": "Shuttle approach",
+      "title": "See where Pip lands",
+      "note": "The front chevrons stay above the lesson. Compare the same instant as the shuttle travels across the gap.",
+      "before": "board-before",
+      "after": "Ring-Isles"
+    },
+    {
+      "id": "impact",
+      "batch": "show11",
+      "name": "at-1907",
+      "selection": "Landing camera",
+      "title": "Hold the view on impact",
+      "note": "The change is small in a still. On five repeated draws of Ring landing states, the old view moved in all five. The new view held in all five.",
+      "before": "impact-before",
+      "after": "impact-after"
+    },
+    {
+      "id": "timber",
+      "batch": "show03",
+      "name": "at-7261",
+      "selection": "Landing camera",
+      "title": "Read the Timber landing",
+      "note": "The contact cue stays on the deck. This comparison checks a long jump six recorded steps before the pickup. Jump timing and distance are unchanged.",
+      "before": "timber-before",
+      "after": "Meadow-Rise"
+    },
+    {
+      "id": "thumb",
+      "batch": "show09",
+      "name": "tap at rest",
+      "selection": "Gesture feedback",
+      "title": "See why Dive needs a run",
+      "note": "The dark circle simulates a 64 px thumb. Run first appears on the Dive control, above that circle. This checks the layout in a browser.",
+      "before": "thumb-before",
+      "after": "thumb-after"
+    },
+    {
+      "id": "medal",
+      "batch": "show06",
+      "name": "waiting",
+      "selection": "Sunwing medal",
+      "title": "Keep the medal visible",
+      "note": "The final picture was deliberately delayed. An existing gold crest fills the space until the painted Sunwing arrives. The button stays under the same fingertip.",
+      "before": "medal-before",
+      "after": "medal-after"
+    }
+  ],
+  "images": {
+    "Skykeep": {
+      "batch": "show07",
+      "stage": "restored-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show07-return-smart-desktop-clarity-home-e10438f6/screenshots/restored-after.png",
+      "file": "Views/084ea9b-e919bfa0/Skykeep.png",
+      "sha256": "43b9f732dafe65c0e342b934ae59bb326c547c3397f8b73a53959ecf27b19c70",
+      "width": 1280,
+      "height": 800
+    },
+    "Meadow-Rise": {
+      "batch": "show03",
+      "stage": "at-7261-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show03-detail-meadow-smart-portrait-clarity-route-ac939fda/screenshots/at-7261-after.png",
+      "file": "Views/084ea9b-e919bfa0/Meadow-Rise.png",
+      "sha256": "fa3316d24df2c9c523715be3e71510adc3701091d0ce403598a740415fd93078",
+      "width": 1170,
+      "height": 2532
+    },
+    "Ring-Isles": {
+      "batch": "show02",
+      "stage": "at-2116-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show02-view-smart-portrait-clarity-switchback-aae75264/screenshots/at-2116-after.png",
+      "file": "Views/084ea9b-e919bfa0/Ring-Isles.png",
+      "sha256": "086ee9c40764172d4a5689ce2b5e032a3b6e3d8e3d4ffc3f39e496c50f32ecc1",
+      "width": 1170,
+      "height": 2532
+    },
+    "Ember-Stair": {
+      "batch": "show04",
+      "stage": "at-9645-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show04-detail-ember-smart-desktop-clarity-route-c85da611/screenshots/at-9645-after.png",
+      "file": "Views/084ea9b-e919bfa0/Ember-Stair.png",
+      "sha256": "25239cfe13c1c34245a1b857d5a8a2cd3e85fc0e74e8c50dc7148c4abae2d6a1",
+      "width": 1280,
+      "height": 800
+    },
+    "Crown-of-Skykeep": {
+      "batch": "show05",
+      "stage": "at-13930-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show05-detail-crown-smart-desktop-clarity-route-a7368c4e/screenshots/at-13930-after.png",
+      "file": "Views/084ea9b-e919bfa0/Crown-of-Skykeep.png",
+      "sha256": "03ffc63a46aae070c9c90046c7aaf36e431eb96244072953eade011d76396248",
+      "width": 1280,
+      "height": 800
+    },
+    "home-before": {
+      "batch": "show07",
+      "stage": "restored-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show07-return-smart-desktop-clarity-home-e10438f6/screenshots/restored-before.png",
+      "file": "Views/084ea9b-e919bfa0/home-before.png",
+      "sha256": "c09fe3ec4f3ef43b2d977c86ca877da57dc9244488572ac2b2fcad2aa18b2fb1",
+      "width": 1280,
+      "height": 800
+    },
+    "gate-before": {
+      "batch": "show02",
+      "stage": "at-290-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show02-view-smart-portrait-clarity-switchback-aae75264/screenshots/at-290-before.png",
+      "file": "Views/084ea9b-e919bfa0/gate-before.png",
+      "sha256": "613b7e115699abeed1e12afe1d632c1ee345bbcbe5d5e7acc2a842ce7312751a",
+      "width": 1170,
+      "height": 2532
+    },
+    "gate-after": {
+      "batch": "show02",
+      "stage": "at-290-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show02-view-smart-portrait-clarity-switchback-aae75264/screenshots/at-290-after.png",
+      "file": "Views/084ea9b-e919bfa0/gate-after.png",
+      "sha256": "95eb0266acb69f648d21df2db782abb708a18a55dab10cc36c72abb06da1b40c",
+      "width": 1170,
+      "height": 2532
+    },
+    "warning-before": {
+      "batch": "show08",
+      "stage": "warning-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show08-return-free-portrait-clarity-home-61cc6262/screenshots/warning-before.png",
+      "file": "Views/084ea9b-e919bfa0/warning-before.png",
+      "sha256": "28afcdf9ee4ebd5dac2a931094ae8cb09e616f3a9869772a000dcfbb41ce324f",
+      "width": 1170,
+      "height": 2532
+    },
+    "warning-after": {
+      "batch": "show08",
+      "stage": "warning-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show08-return-free-portrait-clarity-home-61cc6262/screenshots/warning-after.png",
+      "file": "Views/084ea9b-e919bfa0/warning-after.png",
+      "sha256": "bbc477dea7c1ff7b836a2e94051707200f0cce21b7365d260f3de09ca54f780a",
+      "width": 1170,
+      "height": 2532
+    },
+    "optional-before": {
+      "batch": "show14",
+      "stage": "optional-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show14-notice-smart-desktop-clarity-ember-b139fd83/screenshots/optional-before.png",
+      "file": "Views/084ea9b-e919bfa0/optional-before.png",
+      "sha256": "9b774d1823a825ad5518c935d5f8d4dd2041c73639aafc13dd2ea961edb48096",
+      "width": 1280,
+      "height": 800
+    },
+    "optional-after": {
+      "batch": "show14",
+      "stage": "optional-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show14-notice-smart-desktop-clarity-ember-b139fd83/screenshots/optional-after.png",
+      "file": "Views/084ea9b-e919bfa0/optional-after.png",
+      "sha256": "59241c7b68194e947c32708fe289c68c58351ad46866a464aa4d407424d6f2e7",
+      "width": 1280,
+      "height": 800
+    },
+    "approach-before": {
+      "batch": "show02",
+      "stage": "at-2094-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show02-view-smart-portrait-clarity-switchback-aae75264/screenshots/at-2094-before.png",
+      "file": "Views/084ea9b-e919bfa0/approach-before.png",
+      "sha256": "983960236af8dbc56408bbac0b9d9224675f95c9d158974f160fc1a632daa516",
+      "width": 1170,
+      "height": 2532
+    },
+    "approach-after": {
+      "batch": "show02",
+      "stage": "at-2094-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show02-view-smart-portrait-clarity-switchback-aae75264/screenshots/at-2094-after.png",
+      "file": "Views/084ea9b-e919bfa0/approach-after.png",
+      "sha256": "1ad204b56823cd6cd9da894671517456fb98128a5e08b140cd141e7e93383850",
+      "width": 1170,
+      "height": 2532
+    },
+    "board-before": {
+      "batch": "show02",
+      "stage": "at-2116-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show02-view-smart-portrait-clarity-switchback-aae75264/screenshots/at-2116-before.png",
+      "file": "Views/084ea9b-e919bfa0/board-before.png",
+      "sha256": "5791dcf96141fc7c0b708b5157526e2fe5930f8f0348734828653d47a2c70f8a",
+      "width": 1170,
+      "height": 2532
+    },
+    "impact-before": {
+      "batch": "show11",
+      "stage": "at-1907-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show11-view-free-portrait-steady-stability-e7a9f3f1/screenshots/at-1907-before.png",
+      "file": "Views/084ea9b-e919bfa0/impact-before.png",
+      "sha256": "d326d3968bea6a87fd4adce1ab4d797e3d2e0503bebf533b4edaeed1f154338c",
+      "width": 1170,
+      "height": 2532
+    },
+    "impact-after": {
+      "batch": "show11",
+      "stage": "at-1907-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show11-view-free-portrait-steady-stability-e7a9f3f1/screenshots/at-1907-after.png",
+      "file": "Views/084ea9b-e919bfa0/impact-after.png",
+      "sha256": "34efd04b37a60d647ebe45383aa94371e3c88d14056a8cdef35b468b1ad25ac1",
+      "width": 1170,
+      "height": 2532
+    },
+    "timber-before": {
+      "batch": "show03",
+      "stage": "at-7261-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show03-detail-meadow-smart-portrait-clarity-route-ac939fda/screenshots/at-7261-before.png",
+      "file": "Views/084ea9b-e919bfa0/timber-before.png",
+      "sha256": "e3a3570389884b9054e4f2c295f07153115c8fcbf44d485187198c7f1d56e044",
+      "width": 1170,
+      "height": 2532
+    },
+    "thumb-before": {
+      "batch": "show09",
+      "stage": "masked-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show09-hands-smart-portrait-thumb-normal-3f03b364/screenshots/masked-before.png",
+      "file": "Views/084ea9b-e919bfa0/thumb-before.png",
+      "sha256": "65494442d96401b6ab7550bcc4a620226329dde428932d84e1e866d0349a7489",
+      "width": 1170,
+      "height": 2532
+    },
+    "thumb-after": {
+      "batch": "show09",
+      "stage": "masked-notice",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show09-hands-smart-portrait-thumb-normal-3f03b364/screenshots/masked-notice.png",
+      "file": "Views/084ea9b-e919bfa0/thumb-after.png",
+      "sha256": "a0c2a53b1d6d1d1760310610d4566ce5d9c92eb296ac7f50281b2a7c524f3c99",
+      "width": 1170,
+      "height": 2532
+    },
+    "medal-before": {
+      "batch": "show06",
+      "stage": "waiting-before",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show06-medal-portrait-free-medalView-744816e8/screenshots/waiting-before.png",
+      "file": "Views/084ea9b-e919bfa0/medal-before.png",
+      "sha256": "b47e801bae955a502347222dc5a0e0f4076db925bd656f9ffb146008034952a9",
+      "width": 1170,
+      "height": 2532
+    },
+    "medal-after": {
+      "batch": "show06",
+      "stage": "waiting-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show06-medal-portrait-free-medalView-744816e8/screenshots/waiting-after.png",
+      "file": "Views/084ea9b-e919bfa0/medal-after.png",
+      "sha256": "26aa56cfd54fff4b7ce5cb4f55171782e2048945effbae8bee95982db1616cd9",
+      "width": 1170,
+      "height": 2532
+    },
+    "slide": {
+      "batch": "show09",
+      "stage": "mask-slide",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show09-hands-smart-portrait-thumb-normal-3f03b364/screenshots/mask-slide.png",
+      "file": "Views/084ea9b-e919bfa0/slide.png",
+      "sha256": "a6439ac70f04cc2c9c09d6bfd6a135c208c158dbc0674402afcb554859020f0f",
+      "width": 1170,
+      "height": 2532
+    },
+    "dive": {
+      "batch": "show09",
+      "stage": "mask-dive",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show09-hands-smart-portrait-thumb-normal-3f03b364/screenshots/mask-dive.png",
+      "file": "Views/084ea9b-e919bfa0/dive.png",
+      "sha256": "19a8787a8bafbe22aad8bd623344652cbc17d818127933d94575975250f029a1",
+      "width": 1170,
+      "height": 2532
+    },
+    "settled": {
+      "batch": "show06",
+      "stage": "settled-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show06-medal-portrait-free-medalView-744816e8/screenshots/settled-after.png",
+      "file": "Views/084ea9b-e919bfa0/settled.png",
+      "sha256": "5581dec9062961a56013dc15679ecf20b7c965ffe78ea8a37d4b239dc38ed1f8",
+      "width": 1170,
+      "height": 2532
+    },
+    "cleared": {
+      "batch": "show08",
+      "stage": "cleared",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show08-return-free-portrait-clarity-home-61cc6262/screenshots/cleared.png",
+      "file": "Views/084ea9b-e919bfa0/cleared.png",
+      "sha256": "522fec4e2795043bfb541892044c463b086f28f153845ffd4e6565562586b8e7",
+      "width": 1170,
+      "height": 2532
+    },
+    "west": {
+      "batch": "show13",
+      "stage": "west-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show13-view-smart-portrait-courtyardView-bank-8b18c8da/screenshots/west-after.png",
+      "file": "Views/084ea9b-e919bfa0/west.png",
+      "sha256": "0e19675e5993ae9e89b4a5b2fd8f4d044ae15c94d23414619f8da214d8fac445",
+      "width": 1170,
+      "height": 2532
+    },
+    "small": {
+      "batch": "show10",
+      "stage": "masked-notice",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show10-hands-free-small-thumb-normal-4d1e71b5/screenshots/masked-notice.png",
+      "file": "Views/084ea9b-e919bfa0/small.png",
+      "sha256": "eaaa9b4971fe62b71a3b0cb06e030508c3b26dcd02967b6b499dec11c1681b6e",
+      "width": 1080,
+      "height": 1920
+    },
+    "timber-contact": {
+      "batch": "show03",
+      "stage": "at-7267-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show03-detail-meadow-smart-portrait-clarity-route-ac939fda/screenshots/at-7267-after.png",
+      "file": "Views/084ea9b-e919bfa0/timber-contact.png",
+      "sha256": "7c9f8a866475a4974bef724fe56be39f70ea3832f881364eaef130f66b859ef7",
+      "width": 1170,
+      "height": 2532
+    },
+    "short": {
+      "batch": "show12",
+      "stage": "warning-after",
+      "source": "../../starstep-worktrees/production5-20261220/refinement2/screenshots/show12-return-smart-short-clarity-notice-9eeffcde/screenshots/warning-after.png",
+      "file": "Views/084ea9b-e919bfa0/short.png",
+      "sha256": "24fc30136fe4d24c9c02ba91cd3e95f46de5ddc12c9f62517544ec2450a9e57a",
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "runs": {
+    "show01": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show01-medal-desktop-smart-medalView.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show01-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show01-end-pin.json"
+      ],
+      "selection": "medalView",
+      "mode": "smart",
+      "layout": "desktop",
+      "dimensions": [
+        1280,
+        800,
+        1
+      ],
+      "pairs": [
+        "waiting"
+      ],
+      "started": "2026-12-21T04:46:03.540Z",
+      "ended": "2026-12-21T04:46:20.209Z",
+      "priorSlot": null
+    },
+    "show02": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show02-view-smart-portrait-clarity-switchback.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show02-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show02-end-pin.json"
+      ],
+      "selection": "clarity",
+      "mode": "smart",
+      "layout": "portrait",
+      "dimensions": [
+        390,
+        844,
+        3
+      ],
+      "pairs": [
+        "at-25",
+        "at-131",
+        "at-290",
+        "at-2094",
+        "at-2116",
+        "at-2275"
+      ],
+      "started": "2026-12-21T04:46:27.310Z",
+      "ended": "2026-12-21T04:46:56.892Z",
+      "priorSlot": null
+    },
+    "show03": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show03-detail-meadow-smart-portrait-clarity-route.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show03-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show03-end-pin.json"
+      ],
+      "selection": "clarity",
+      "mode": "smart",
+      "layout": "portrait",
+      "dimensions": [
+        390,
+        844,
+        3
+      ],
+      "pairs": [
+        "at-7248",
+        "at-7261",
+        "at-7267"
+      ],
+      "started": "2026-12-21T04:46:59.140Z",
+      "ended": "2026-12-21T04:47:27.268Z",
+      "priorSlot": "keep-roof"
+    },
+    "show04": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show04-detail-ember-smart-desktop-clarity-route.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show04-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show04-end-pin.json"
+      ],
+      "selection": "clarity",
+      "mode": "smart",
+      "layout": "desktop",
+      "dimensions": [
+        1280,
+        800,
+        1
+      ],
+      "pairs": [
+        "at-9570",
+        "at-9645",
+        "at-9728"
+      ],
+      "started": "2026-12-21T04:47:29.975Z",
+      "ended": "2026-12-21T04:47:52.307Z",
+      "priorSlot": "meadow-reds"
+    },
+    "show05": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show05-detail-crown-smart-desktop-clarity-route.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show05-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show05-end-pin.json"
+      ],
+      "selection": "clarity",
+      "mode": "smart",
+      "layout": "desktop",
+      "dimensions": [
+        1280,
+        800,
+        1
+      ],
+      "pairs": [
+        "at-13694",
+        "at-13760",
+        "at-13930"
+      ],
+      "started": "2026-12-21T04:47:55.248Z",
+      "ended": "2026-12-21T04:48:17.077Z",
+      "priorSlot": "ember-reds"
+    },
+    "show06": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show06-medal-portrait-free-medalView.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show06-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show06-end-pin.json"
+      ],
+      "selection": "medalView",
+      "mode": "free",
+      "layout": "portrait",
+      "dimensions": [
+        390,
+        844,
+        3
+      ],
+      "pairs": [
+        "waiting"
+      ],
+      "started": "2026-12-21T04:46:46.019Z",
+      "ended": "2026-12-21T04:47:09.445Z",
+      "priorSlot": null
+    },
+    "show07": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show07-return-smart-desktop-clarity-home.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show07-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show07-end-pin.json"
+      ],
+      "selection": "clarity",
+      "mode": "smart",
+      "layout": "desktop",
+      "dimensions": [
+        1280,
+        800,
+        1
+      ],
+      "pairs": [
+        "warning",
+        "restored"
+      ],
+      "started": "2026-12-21T04:47:11.586Z",
+      "ended": "2026-12-21T04:47:36.867Z",
+      "priorSlot": null
+    },
+    "show08": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show08-return-free-portrait-clarity-home.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show08-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show08-end-pin.json"
+      ],
+      "selection": "clarity",
+      "mode": "free",
+      "layout": "portrait",
+      "dimensions": [
+        390,
+        844,
+        3
+      ],
+      "pairs": [
+        "warning",
+        "restored"
+      ],
+      "started": "2026-12-21T04:47:39.603Z",
+      "ended": "2026-12-21T04:48:15.456Z",
+      "priorSlot": null
+    },
+    "show09": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show09-hands-smart-portrait-thumb-normal.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show09-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show09-end-pin.json"
+      ],
+      "selection": "thumb",
+      "mode": "smart",
+      "layout": "portrait",
+      "dimensions": [
+        390,
+        844,
+        3
+      ],
+      "pairs": [
+        "tap at rest"
+      ],
+      "started": "2026-12-21T04:48:20.446Z",
+      "ended": "2026-12-21T04:48:48.637Z",
+      "priorSlot": null
+    },
+    "show10": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show10-hands-free-small-thumb-normal.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show10-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show10-end-pin.json"
+      ],
+      "selection": "thumb",
+      "mode": "free",
+      "layout": "small",
+      "dimensions": [
+        360,
+        640,
+        3
+      ],
+      "pairs": [
+        "tap at rest"
+      ],
+      "started": "2026-12-21T04:48:51.665Z",
+      "ended": "2026-12-21T04:49:21.020Z",
+      "priorSlot": null
+    },
+    "show11": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show11-view-free-portrait-steady-stability.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show11-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show11-end-pin.json"
+      ],
+      "selection": "steady",
+      "mode": "free",
+      "layout": "portrait",
+      "dimensions": [
+        390,
+        844,
+        3
+      ],
+      "pairs": [
+        "at-1845",
+        "at-1906",
+        "at-1907",
+        "at-2116",
+        "at-2296"
+      ],
+      "started": "2026-12-21T04:48:48.425Z",
+      "ended": "2026-12-21T04:49:16.221Z",
+      "priorSlot": null
+    },
+    "show12": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show12-return-smart-short-clarity-notice.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show12-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show12-end-pin.json"
+      ],
+      "selection": "clarity",
+      "mode": "smart",
+      "layout": "short",
+      "dimensions": [
+        640,
+        360,
+        3
+      ],
+      "pairs": [
+        "warning"
+      ],
+      "started": "2026-12-21T04:49:18.011Z",
+      "ended": "2026-12-21T04:49:34.875Z",
+      "priorSlot": null
+    },
+    "show13": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show13-view-smart-portrait-courtyardView-bank.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show13-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show13-end-pin.json"
+      ],
+      "selection": "courtyardView",
+      "mode": "smart",
+      "layout": "portrait",
+      "dimensions": [
+        390,
+        844,
+        3
+      ],
+      "pairs": [
+        "at-25",
+        "fountain",
+        "bank",
+        "west",
+        "leaves"
+      ],
+      "started": "2026-12-21T04:49:36.533Z",
+      "ended": "2026-12-21T04:49:58.148Z",
+      "priorSlot": null
+    },
+    "show14": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement2/evidence/show14-notice-smart-desktop-clarity-ember.json",
+      "pins": [
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show14-start-pin.json",
+        "../../starstep-worktrees/production5-20261220/refinement2/evidence/show14-end-pin.json"
+      ],
+      "selection": "clarity",
+      "mode": "smart",
+      "layout": "desktop",
+      "dimensions": [
+        1280,
+        800,
+        1
+      ],
+      "pairs": [
+        "optional"
+      ],
+      "started": "2026-12-21T04:58:01.882Z",
+      "ended": "2026-12-21T04:58:16.875Z",
+      "priorSlot": "fifteen"
+    }
+  },
+  "pairs": [
+    {
+      "batch": "show01",
+      "name": "waiting",
+      "kind": "medal",
+      "zone": "keep",
+      "tick": 4.599999999999989,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 16,
+      "saved": 16
+    },
+    {
+      "batch": "show02",
+      "name": "at-25",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 0.4333333333333333,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show02",
+      "name": "at-131",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 2.199999999999997,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show02",
+      "name": "at-290",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 4.849999999999988,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show02",
+      "name": "at-2094",
+      "kind": "route",
+      "zone": "clouds",
+      "tick": 34.56666666666599,
+      "mode": "play",
+      "grounded": true,
+      "support": 3,
+      "health": 8,
+      "earned": 3,
+      "saved": 3,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show02",
+      "name": "at-2116",
+      "kind": "route",
+      "zone": "clouds",
+      "tick": 34.933333333332634,
+      "mode": "play",
+      "grounded": true,
+      "support": 4,
+      "health": 8,
+      "earned": 3,
+      "saved": 3,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show02",
+      "name": "at-2275",
+      "kind": "route",
+      "zone": "clouds",
+      "tick": 37.58333333333248,
+      "mode": "play",
+      "grounded": true,
+      "support": 4,
+      "health": 8,
+      "earned": 3,
+      "saved": 3,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show03",
+      "name": "at-7248",
+      "kind": "route",
+      "zone": "meadow",
+      "tick": 10.216666666666754,
+      "mode": "play",
+      "grounded": true,
+      "support": 19,
+      "health": 8,
+      "earned": 8,
+      "saved": 8,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show03",
+      "name": "at-7261",
+      "kind": "route",
+      "zone": "meadow",
+      "tick": 10.433333333333431,
+      "mode": "play",
+      "grounded": false,
+      "support": -1,
+      "health": 8,
+      "earned": 8,
+      "saved": 8,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show03",
+      "name": "at-7267",
+      "kind": "route",
+      "zone": "meadow",
+      "tick": 10.533333333333436,
+      "mode": "crest",
+      "grounded": true,
+      "support": 20,
+      "health": 8,
+      "earned": 9,
+      "saved": 9,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show04",
+      "name": "at-9570",
+      "kind": "route",
+      "zone": "ember",
+      "tick": 6.883333333333314,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 11,
+      "saved": 11,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show04",
+      "name": "at-9645",
+      "kind": "route",
+      "zone": "ember",
+      "tick": 8.133333333333317,
+      "mode": "play",
+      "grounded": true,
+      "support": 3,
+      "health": 8,
+      "earned": 11,
+      "saved": 11,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show04",
+      "name": "at-9728",
+      "kind": "route",
+      "zone": "ember",
+      "tick": 9.51666666666672,
+      "mode": "play",
+      "grounded": true,
+      "support": 4,
+      "health": 8,
+      "earned": 11,
+      "saved": 11,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show05",
+      "name": "at-13694",
+      "kind": "route",
+      "zone": "crown",
+      "tick": 5.166666666666654,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 15,
+      "saved": 15,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show05",
+      "name": "at-13760",
+      "kind": "route",
+      "zone": "crown",
+      "tick": 6.26666666666665,
+      "mode": "play",
+      "grounded": false,
+      "support": -1,
+      "health": 8,
+      "earned": 15,
+      "saved": 15,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show05",
+      "name": "at-13930",
+      "kind": "route",
+      "zone": "crown",
+      "tick": 9.100000000000032,
+      "mode": "play",
+      "grounded": true,
+      "support": 3,
+      "health": 8,
+      "earned": 15,
+      "saved": 15,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show06",
+      "name": "waiting",
+      "kind": "medal",
+      "zone": "keep",
+      "tick": 4.866666666666655,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 16,
+      "saved": 16
+    },
+    {
+      "batch": "show07",
+      "name": "warning",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 12.283333333333523,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 1,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show07",
+      "name": "restored",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 1.5999999999999992,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 16,
+      "saved": 16,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show08",
+      "name": "warning",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 12.283333333333523,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 1,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show08",
+      "name": "restored",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 1.5999999999999992,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 16,
+      "saved": 16,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show09",
+      "name": "tap at rest",
+      "kind": "touch",
+      "zone": "keep",
+      "tick": 0.4333333333333333,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "mask": 64,
+      "rim": 72.693359375,
+      "clearance": 2.5390625
+    },
+    {
+      "batch": "show10",
+      "name": "tap at rest",
+      "kind": "touch",
+      "zone": "keep",
+      "tick": 0.4333333333333333,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "mask": 64,
+      "rim": 71.75,
+      "clearance": 2
+    },
+    {
+      "batch": "show11",
+      "name": "at-1845",
+      "kind": "route",
+      "zone": "clouds",
+      "tick": 30.41666666666622,
+      "mode": "play",
+      "grounded": true,
+      "support": 2,
+      "health": 8,
+      "earned": 3,
+      "saved": 3,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show11",
+      "name": "at-1906",
+      "kind": "route",
+      "zone": "clouds",
+      "tick": 31.43333333333283,
+      "mode": "play",
+      "grounded": true,
+      "support": 3,
+      "health": 8,
+      "earned": 3,
+      "saved": 3,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show11",
+      "name": "at-1907",
+      "kind": "route",
+      "zone": "clouds",
+      "tick": 31.449999999999495,
+      "mode": "play",
+      "grounded": true,
+      "support": 3,
+      "health": 8,
+      "earned": 3,
+      "saved": 3,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show11",
+      "name": "at-2116",
+      "kind": "route",
+      "zone": "clouds",
+      "tick": 34.933333333332634,
+      "mode": "play",
+      "grounded": true,
+      "support": 4,
+      "health": 8,
+      "earned": 3,
+      "saved": 3,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show11",
+      "name": "at-2296",
+      "kind": "route",
+      "zone": "clouds",
+      "tick": 37.93333333333246,
+      "mode": "play",
+      "grounded": true,
+      "support": 5,
+      "health": 8,
+      "earned": 3,
+      "saved": 3,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "batch": "show12",
+      "name": "warning",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 12.283333333333523,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 1,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show13",
+      "name": "at-25",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 0.4333333333333333,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": false
+      }
+    },
+    {
+      "batch": "show13",
+      "name": "fountain",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 1.4333333333333331,
+      "mode": "play",
+      "grounded": true,
+      "support": 3,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show13",
+      "name": "bank",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 1.9666666666666648,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": false,
+        "after": false
+      }
+    },
+    {
+      "batch": "show13",
+      "name": "west",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 2.3999999999999964,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show13",
+      "name": "leaves",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 3.133333333333327,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 0,
+      "saved": 0,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "batch": "show14",
+      "name": "optional",
+      "kind": "route",
+      "zone": "keep",
+      "tick": 18.950000000000205,
+      "mode": "play",
+      "grounded": true,
+      "support": 0,
+      "health": 8,
+      "earned": 16,
+      "saved": 15,
+      "lensUnchanged": true,
+      "repeated": {
+        "before": true,
+        "after": true
+      }
+    }
+  ],
+  "legacy": {
+    "clear01": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear01-view-smart-portrait-clarity-switchback.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear02": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear02-view-free-portrait-steady-stability.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear03": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear03-return-smart-desktop-clarity-home.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear04": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear04-hands-smart-portrait-thumb-normal.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear05": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear05-hands-free-small-thumb-normal.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear06": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear06-return-free-short-returnNotice-notice.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear07": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear07-return-smart-portrait-clarity-home.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear08": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear08-detail-meadow-smart-portrait-clarity-route.json",
+      "passed": false,
+      "notes": "Selector missed the reward switch. Superseded by clear12."
+    },
+    "clear09": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear09-detail-meadow-free-portrait-steady-miss.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear10": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear10-detail-ember-smart-desktop-clarity-route.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear11": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear11-detail-crown-smart-desktop-clarity-route.json",
+      "passed": false,
+      "notes": "Resumed Crown route reached 6 health where the sample expected 8. Crossing remains unresolved."
+    },
+    "clear12": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear12-detail-meadow-smart-portrait-clarity-route.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear13": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear13-detail-crown-smart-desktop-clarity-route.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear14": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear14-view-smart-portrait-gateView-gate.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear15": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear15-view-free-portrait-ringView-lane.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear16": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear16-view-smart-portrait-courtyardView-bank.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear17": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear17-return-smart-desktop-returnNotice-notice.json",
+      "passed": true,
+      "notes": null
+    },
+    "clear18": {
+      "file": "../../starstep-worktrees/production5-20261220/refinement/evidence/clear18-return-smart-small-clarity-home.json",
+      "passed": true,
+      "notes": null
+    }
+  },
+  "hashes": {
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clarity1-inventory.json": "8d5256cd849ebd751d6f938de426ed76db43960953efc67d1e5d664e47bb9ab6",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clarity1-typecheck.log": "e5046545a3a9fcc0cf6950c9402c78a2b227f07a6a658d2a0c1fbc5f4a194da0",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clarity1-test.log": "668b2cba6bcee21867e8abb29d27a275f2bb7889c28bad45fc714c5bf152bb20",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clarity1-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clarity1-build.log": "40a6543f74fa899d4a196751bd2f79ac5b62822d7707af7f30e574c5e4d55d1a",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clarity1-identity.json": "d99149eacafbf644b726c1fc592e6184c3d947ece674131e18986a576bc641c2",
+    "../../starstep-worktrees/production5-20261220/refinement/source/clarity1.patch": "07ccf05e87e1c5479ea88f9be267722e7d06aa99382fd288282e2de7a6cf3b8d",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/local02-clarity1-file-smart.json": "f41b20b2888b059af1acd71fd024064eff13edc5acb4ded4ebead7251a3ee156",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/clarity2-inventory.json": "b0263158589bb4d39125e4fc1d236cc4f1a63e4145809f1c936ab8e49ff998d8",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/clarity2-typecheck.log": "e5046545a3a9fcc0cf6950c9402c78a2b227f07a6a658d2a0c1fbc5f4a194da0",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/clarity2-test.log": "ebe6e33bb133df4c5cec5704e383a8c746da3d3910100aff12fb78030f4f1e7f",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/clarity2-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/clarity2-build.log": "4f0c0af237e374271289e5d6b0416920538068e616422ec52bae6aef995982eb",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/clarity2-identity.json": "f19139f7feaaaf9d83e4a0f5ebee2568ce291cc8eb84ce85498b13cc7af0ce16",
+    "../../starstep-worktrees/production5-20261220/refinement2/source/clarity2.patch": "9265c8c37d0f4428869d609cc17c98fd4daf3cf821c0e4cb9ce61c5fdf3ab90d",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/local03-clarity2-file-free.json": "a3bc1d09b68e28c4a646925e5ff9fe38cc48d77e76b260bf19e8086edb8b903a",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/apply2-main-focused.log": "4590143faf90d9e3345e1c95d3ab0a3a2432cd4d0f6405ca0ac7b0b451a9857a",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/apply2-main-types.log": "e5046545a3a9fcc0cf6950c9402c78a2b227f07a6a658d2a0c1fbc5f4a194da0",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/apply2-production-focused.log": "58b2e3acf4bd9c19abb8d0758fe0f290b604cb188d1f1f4279eb29aed3c9245d",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/apply2-production-types.log": "e5046545a3a9fcc0cf6950c9402c78a2b227f07a6a658d2a0c1fbc5f4a194da0",
+    "../../starstep-worktrees/production5-20261220/refinement2/source/clarity2-overlay.json": "0a9f58dfa2f6e19f191e9bfe5331d95795bc8100564c0ec5565e641c568d7231",
+    "../../starstep-worktrees/production5-20261220/refinement2/backup/preserved-documents.json": "ce81d4c5189f4673205974b750fea162faf7259eff1191506f81e4f938284d81",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-view.mjs": "d13ce5e960f4b3ea872d0b3c474cb32676140575c507a71b348a2392833bf220",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-late.mjs": "0b52bc6f2e2a862648072e7b5559f0b1c6908a9651142a09e739587eb59da745",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-gallery.mjs": "0f161229420ecc879d458e939cdfda76097fc12da1c471bc8d6ecff82a4c8c90",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-prize-pairs.mjs": "5eb0dfede9d2d2ceef8be874d47af3deb8ae050e5d8c855ebfb7295f2743c20c",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-return.mjs": "45b30951c3023d3080825f37291ae31809a4507af7d40f533fa24968057f1078",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-hint.mjs": "de6c534ac2b99afc9738ec792ea61884ae8b142b99f6ce28c6685e3544695c47",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-medal.mjs": "572ce41fe335dcc551f6e970d8dffe2a232dadbe8467c04690eb37e4d4a304e5",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-pin.mjs": "8cd94d6a94e73341d4f0f8a9e166973b3b2c1084e0f285807ba25052e7ba8972",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/ref-file.mjs": "cd25c3208a530d5da205b8b0cc73ce9b99c269b59133b100cb5b51132eb67d5f",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/watch-lens.mjs": "c2eb0397f627d072777d796f7970e1550787f6d37eeaee42599a603ac0a4ef25",
+    "../../starstep-worktrees/production5-20261220/refinement2/tools/m3-kit.mjs": "06090afef74bdc017cbb08b84c7415a532456ee91509cb5b825de59b9240d6a4",
+    "../../starstep-worktrees/production5-20261220/refinement2/backup/pages/Crown-of-Skykeep.md": "0f5ba064389ddc400f10bb8c4fa5798bdeeef9af80df305c739580dfdeaa767c",
+    "../../starstep-worktrees/production5-20261220/refinement2/backup/pages/Ember-Stair.md": "e8b0b1e460669385e67e8157c8760da74142b7aaf39a8bfafdddda45b6733ee5",
+    "../../starstep-worktrees/production5-20261220/refinement2/backup/pages/Meadow-Rise.md": "386fe5d33a990943e0b76d2f73d08b56c65a91543605159db84c3be2c8ff22c5",
+    "../../starstep-worktrees/production5-20261220/refinement2/backup/pages/Ring-Isles.md": "4919c15bb8df4dfed55074e6ea9f39f64eae1478d1b82696a1f5f9a83e2746ea",
+    "../../starstep-worktrees/production5-20261220/refinement2/backup/pages/Shared-assets.md": "be43149915bceb92821520256e6c8d1bc7b1bcbb7ca5fcb8bb461930d4d694e9",
+    "../../starstep-worktrees/production5-20261220/refinement2/backup/pages/Skykeep.md": "fecc6b98c0c7f4992321ab5ad58e220fb0262f3f1332e878bc9a6f2fb0a0db55",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show01-medal-desktop-smart-medalView.json": "554ce9b2b62ccb7417aecf4dea705bc7593087c8c5c124b25da495adde4d5532",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show01-start-pin.json": "cbd6612c4d018a3369d5739fdf99b380f6fc6e22a42cc5e7fae1b966051000ed",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show01-end-pin.json": "223d9b89b331c5c8eb738d52cfc620bb53bd348ae6591dfe982dc3662831c0ad",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show02-view-smart-portrait-clarity-switchback.json": "c13b6bea2a51af10e9bcb34d8d26132e74bb2bef77dddca8add4a5a06a2947c0",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show02-start-pin.json": "5f1c94b814fdbd6a0dd0d858c297c822ee73642fe5b8141db5cd84cd88e21142",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show02-end-pin.json": "bf6bc8eb0e2d18e4d6a9c4a76036a40dff056b4ce38e6a2efca0a06e89ccc6d0",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show03-detail-meadow-smart-portrait-clarity-route.json": "79d4f7fe907810bf3c63120dbbcdf6c491b4607550dcb4c0a93406a7392c9682",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show03-start-pin.json": "6ddf14919fc148b9894f68230cbd3476e7c584f1e203c6adc8f72c30ecfbccb4",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show03-end-pin.json": "7dc22edf82aeb71d894576cf9b1d4b1c1a9f44b6c7d7eae08f2cbd2117290eb7",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show04-detail-ember-smart-desktop-clarity-route.json": "5f43ec6d3b4276c91415ebd9ba7a69a756da4c8f13e6bbb7fa9057049eba1b57",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show04-start-pin.json": "7be6fd0f777334d0614fa7dc64e29a9025e9e5795f040a3e2dbfae20003d31f7",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show04-end-pin.json": "5725c4dfd1db14e39060587a4c31132efb22cebc0f4bb2a74a23d133c6a07250",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show05-detail-crown-smart-desktop-clarity-route.json": "ad6cfa1ff836c2eb6f640a1ab4ae20fa932d5e47435e837c5aaa67ac1628075b",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show05-start-pin.json": "5aab9f777b6e32488227ee51af12c7091249de26fea31ad999050c97d183d383",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show05-end-pin.json": "dcc2a4f5f67638211a18c727abf2acd6e7f6b8081b91af14108e5b29fa1f8e10",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show06-medal-portrait-free-medalView.json": "9aa5ec40a38529f086dd30cc1f3cf3933fc450fa650a3ef5045b6d88bf45c990",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show06-start-pin.json": "2b63b8189c8c7f801e374ac9475529b18e96f05990e8e86810e312ca5b827a86",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show06-end-pin.json": "2df76d55a4a19ef2f2556886d0a748196706eb3711185614e9a61192f7121d9b",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show07-return-smart-desktop-clarity-home.json": "56bd15cefa23e49e7dafca8f28e9a20d2c33726273b9c495a8df722d1b67dfa9",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show07-start-pin.json": "c3ea42eba86dc4fe75bd8d4246c4b5bcf7ac0baa3a9c3c7e0c52f81e6db52e3c",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show07-end-pin.json": "7e149a9612335c2bb980c38c23ba1c3af739279dac6ace5cb7e2ea9cc769ca29",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show08-return-free-portrait-clarity-home.json": "2ab0fae3c3304d04e24adc2e9015b36eca3a0e399c9604637ce716c9db4f93d7",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show08-start-pin.json": "ae0006e3ac25040f2f87cf320ab9d0a1395e90981e0c7ac6543a140a335b0e49",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show08-end-pin.json": "b690382ab246efdbfa943762aad29d83e058ea237c2925c9a9941afb021ee5aa",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show09-hands-smart-portrait-thumb-normal.json": "834a181e6cc8655e88cad071edc2f0e08f0ca2833c17988533760a90504d4aca",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show09-start-pin.json": "89d70837522d8b73a5400480fdd3a92786ef4019471709bffe437d33cd7b7902",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show09-end-pin.json": "3499d888544397aac9ecce6b123c3bd53992316e752fb1386db57ede61a305da",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show10-hands-free-small-thumb-normal.json": "77a9aece73794862532963428f3f39d4530798a5c6fdf4bf5be89eaa6e1ce4ee",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show10-start-pin.json": "6ba516344b0f06cf937d9d5db887659f2a6ee1602d100e3b85b700873dfc4027",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show10-end-pin.json": "b63270683c63b7a1f104b317a81f6bcd50c9a12517dbe372844fda8b35482e5f",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show11-view-free-portrait-steady-stability.json": "9e1d1d4bb3327cad137f5d7ce695fe1c66ea494c6550ae212785d8ac573583f6",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show11-start-pin.json": "a65cf429cb035df2791a9613e3ceefa77f9ddea0ebc2532c7a177a3261252af7",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show11-end-pin.json": "5e66b3152f7cca90575b2ea9b7c797a7c341db198d42b46ebc31292a674556b5",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show12-return-smart-short-clarity-notice.json": "adb76cebb08efbe11a36c62baa3ec1418bd89cf8be29203c65eed5cf25b45535",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show12-start-pin.json": "50118a7480f71828b6afccddbae32d1323287be5c3240331c5922e2ce54fdd6a",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show12-end-pin.json": "98868c01e71a99afae9c85bf90733419f1c765ccb178895c18e31b48faa44f76",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show13-view-smart-portrait-courtyardView-bank.json": "85fdb767b35a80196ac832bcc685c4fb3e8023676f8388c443b7606fa32cf4a2",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show13-start-pin.json": "549c3d81c49de2454c3714fdee342473a5093601d27ec1e74dc71e046831529a",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show13-end-pin.json": "71cbce1fe668a7621635546a9afb79cb238e6c39b60e0683b65fdb930bd22414",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show14-notice-smart-desktop-clarity-ember.json": "c0e9b18c7b4171e0debc0fb55fbc32a9f118e0f69fa3afdc6825e320d18f85b4",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show14-start-pin.json": "a2660954d736f0adefe4d4698095cd4ceb0f0a24844767938416bc20a34ff9f4",
+    "../../starstep-worktrees/production5-20261220/refinement2/evidence/show14-end-pin.json": "577c1b4b8f5bc6fa91f2ac3e1c7a9aa7f1c348b86523cf929f2da61ee8eeed81",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear01-view-smart-portrait-clarity-switchback.json": "ed2f7397e8a1660d54fc05dd5d116cbfa13a65d3664c912a76ab60b268e83c83",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear02-view-free-portrait-steady-stability.json": "ea9ad45912fb44d06f5905710abb99264af02cdec59b87a7cf6829c6c928df6e",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear03-return-smart-desktop-clarity-home.json": "169c7edc67c54eb9896bbc868516a12b9025744ef72df4e83d472438abcfc38c",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear04-hands-smart-portrait-thumb-normal.json": "3a4e70c71b5f320f40933fc5daf7becab948c457e64eee2637f93a0d8e04e014",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear05-hands-free-small-thumb-normal.json": "b536132adaa154282a800799e7315bd95008548ae45615f88734babc0377f08f",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear06-return-free-short-returnNotice-notice.json": "a0b66cbf25453b31c470c8fd2e113a6ed08f0622fbc30c498278ac24ff76864f",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear07-return-smart-portrait-clarity-home.json": "c91dc49f5874bbb1d4612991dd7728c74efef525d04f02b3d3487a7b124fb520",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear08-detail-meadow-smart-portrait-clarity-route.json": "b63374b7159baecf25137adbb808278e123b1e33eb46e9a22d17ed53c44a8530",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear09-detail-meadow-free-portrait-steady-miss.json": "c86c691dd9f97647fa19d5b537e1ec30b8640ed3d17a30b5145be1aa25941cab",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear10-detail-ember-smart-desktop-clarity-route.json": "1002502e043df8e5e49b546ae0366469eefe5bfc0877a531a7dd2ff264dfb6b3",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear11-detail-crown-smart-desktop-clarity-route.json": "6e15a174d31b0b7e563ffdaf180e3772dc378f03890c03b502c667f6d2a3987a",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear12-detail-meadow-smart-portrait-clarity-route.json": "8f4ef08c3c89a3c07f9688dd7460c8660f4ea0c2fce3d0e2815bdbcf2fc7b293",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear13-detail-crown-smart-desktop-clarity-route.json": "b0c97dee4a76da018113d7635ec14e3c8d9dc1d2df26ddc77a92f1a5d2795d75",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear14-view-smart-portrait-gateView-gate.json": "b430dd632ea8bf824e1dacff7671156caa092c820bde3259a65d133b3184dd12",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear15-view-free-portrait-ringView-lane.json": "a250c73e871f4b66019547956bfde39675f65390d15a43cea5f4ad41f142356f",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear16-view-smart-portrait-courtyardView-bank.json": "5421e6535c716f8a255f940919036409a793c882189f61b9df2ac7858a6bdd7e",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear17-return-smart-desktop-returnNotice-notice.json": "8c62079333b0783335c1d431520bbc8d7e7d25b8d73719e72a95a42a9332c4c1",
+    "../../starstep-worktrees/production5-20261220/refinement/evidence/clear18-return-smart-small-clarity-home.json": "5ecfb812b3665d9c73131a2edec736963fa8346c1dd2a0c2bb24982f4df7f819"
+  }
+}

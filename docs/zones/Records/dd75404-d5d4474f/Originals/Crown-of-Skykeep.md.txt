@@ -1,0 +1,78 @@
+# Crown of Skykeep
+
+[Skykeep](Skykeep.md)  ·  [Meadow Rise](Meadow-Rise.md)  ·  [Ring Isles](Ring-Isles.md)  ·  [Ember Stair](Ember-Stair.md)  ·  **Crown of Skykeep**
+
+**Bring the colors of home to the highest point in the sky.**
+
+STARSTEP · M3 · Priority 5 · Course art · Final ascent and restoration · `crown`  
+**Playable · Production review open** · 20 December 2026  
+1 crest · 9 gold coins · 3 checkpoints · 11 solids including 2 moving decks
+
+> **Next playtest** — Can players read the three-part ascent and recognize exactly when their victory has survived a reload?
+
+![Pip faces three patterned steps above pink clouds. Teal edging, gold coins and distant spires lead toward the ascent.](Views/Crown-of-Skykeep.png)
+
+*Compare the rhythm of the three takeoffs with the distant towers. The sunset should frame the route and leave each edge distinct.*  
+[View at full size](Views/Crown-of-Skykeep.png) · [vista01 / at-13677](../../starstep-worktrees/production5-20261220/evidence/vista01-paint-base-smart-desktop-all-default.json) · Development capture · Windows Chrome · 1280 × 800 · Smart Follow · Default · Production Pip
+
+## Visual identity
+
+**Skykeep at its most ceremonial.** Reuse the courtyard’s limestone and blue arcades against violet sky and peach clouds. Cyan edges trace the moving timber. Stained glass and alternating wall inlays give the shaft a vertical rhythm. The summit compass and Sunwing are the visual payoff.
+
+Keep the route closer in value and detail to the player than the skyline. The restored world should feel like a place the player already knows. Carry the summit motif back to the courtyard only once victory is confirmed.
+
+Base environment from the [M3 course data](../../starstep/docs/verification/m3-campaign-freeze.json) — upper sky `#69459c` · horizon `#ffda94` · fog `#fdd4bf`. Use [Toon A](../../starstep/docs/preproduction/stage7/production-material.json) for the finish.
+
+## Player route
+
+Enter through the east tower at 12 other crests including Top of the Rise, Last Isle and The Vault. Chain the opening jumps to **The Crossing** on support 3, ride both opposed decks to **The Crown** on 6 and climb the shaft to **Summit** on 10. Both rims lead to the compass. The final crest enables the return on 10.
+
+This record owns the victory transition, Sunwing, credits and restoration handoff. [Skykeep](Skykeep.md) owns the returned player’s view, seals, remaining objectives and postgame navigation.
+
+| Crest | Save ID | What the player needs to see |
+| --- | --- | --- |
+| Skykeep Restored | `crown-finale` | Stand on the summit compass. Check the earned state, confirmed victory, trip home and later completion of all 16. |
+
+## Completed work
+
+- The [Crown architecture](../../starstep/src/game/art/crown.ts), [paint](../../starstep/src/game/art/crown-paint.ts) and [restored sky](../../starstep/src/game/art/restored-sky.ts) are present. The M3 art register records the existing Sunwing, medal and restoration work.
+- Both decks travel horizontally 2.45 units either side of center in a 6.4-second cycle, half a cycle apart. The [campaign review](../../starstep/docs/verification/m3-campaign-review.md) documents earlier finale and recovery work.
+
+## Remaining work
+
+Use the [existing inventory](../../starstep/docs/preproduction/m3/asset-inventory.json) as a starting point. For each asset, record whether to retain, refine, replace, author or retire it. The order below is proposed.
+
+| Priority | Asset work | Ready for review when |
+| --- | --- | --- |
+| 1 · Ascent | Create a complete Crown inventory. Reconcile limestone, arches, jump bands, timber, cyan rims, stained glass, wall inlays and compass. | Players see the next landing through every stage, including a mistimed crossing and recovery. |
+| 2 · Summit | Record the Sunwing, medal, crest, reward and credits assets, editable sources, triggers and byte costs. | The summit reads at chase distance. The reward remains clear with motion reduced or the sequence skipped. |
+| 3 · Restoration | Trace the restored sky, beacon and courtyard response to the confirmed save. Include the return and later completion states. | Reload restores the right world and the next objective without repeating the reward. |
+
+### Playable checks still open
+
+- [ ] **ART/FN-V01** — Play all three stages, both deck reversals, the cycle boundary and both shaft exits. Miss once at each checkpoint. Inspect feet, contact disc, camera and target on recovery.
+- [ ] **ART/FN-V02** — Compare minimum victory at 13 and full completion at 16. Force 13 earned with 12 saved and 16 earned with 15 saved. For each pending finale, preserve the warning and withhold restoration until confirmed. Retry and reopen.
+- [ ] **ART/FN-V03** — Test ordinary and reduced motion, skip, credits, Continue and reload. Return after a saved 13, earn the remaining three and check 100% recognition without replaying victory.
+
+### Creative ideas · unapproved
+
+- **A familiar compass** — Echo the courtyard leaf engraving inside the summit compass. Keep it if the center still reads as the place to stand.
+- **A reflection at home** — After a confirmed victory, try a faint Sunwing reflection in the fountain. Reject it if players mistake it for a collectible or lose sight of the homeward route.
+
+## Decisions and evidence
+
+**20 December 2026 · Baseline** — The [M3 register](../../starstep/docs/preproduction/m3/asset-inventory.json) documents Crown and restoration studies. The six inherited Ring and Ember orders omit both. Track them here as their own production package.
+
+**Question for owner review** — Does the transition feel like coming home, and can a player distinguish saved victory at 13 from completion at 16?
+
+[Hub restoration](../../starstep/docs/verification/m3-skykeep-delta.md) · [Earlier campaign views](../STARSTEP-Priority4-20261220/campaign/index.html) · [Progression](../../starstep/src/game/content/campaign.ts)
+
+[Play portable M3](../STARSTEP-Priority5-20261220/STARSTEP-M3.html) · [hero5a build 7d999ca](../STARSTEP-Priority5-20261220/records/hero5a-portable.json) · [Earlier M3 paired runs](../STARSTEP-Priority4-20261220/records/p4perf17-combined.json) · [Art criteria](../../starstep/docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md) · [Production budgets and tests](../../starstep/docs/verification/priority-5-production.md)
+
+The portable build, development frame and earlier runs are separate evidence. Compare one treatment at a time on the same playable M3 route, holding input, save, pose, lens, viewport and settings constant. Cover these crests in **Smart Follow and Free** as part of all 16 in each mode. Check keyboard, physical controller, iPhone Safari and Android Chrome in both phone orientations. Include low and default graphics, grayscale, reduced motion and muted audio. Measure load time, transfer, frame pacing and 30-minute stability on the exact candidate.
+
+### Change log
+
+- **2026-12-20** — Established this zone record from M3 campaign data, existing art and the vista01 capture. Production review remains open.
+
+*Update this page in place. Add a dated entry for each decision or test, with the build, asset version, reviewer, result and evidence link. Preserve the reason for rejected ideas or failed checks. Record owner approval separately.*

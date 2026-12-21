@@ -66,6 +66,12 @@ const reviewedLocks = [
 ];
 // Inventory only. A playable preview is not an attestation of the signed renderer.
 const playableArt = JSON.parse(readFileSync(new URL("playable-art.json", import.meta.url)));
+// An independent successor for the 16-crest campaign. Pin the entire runtime
+// together. Signed game and earlier playable checks retain their own digests.
+const integratedArt = {
+  ...playableArt,
+  ...JSON.parse(readFileSync(new URL("integrated-art.json", import.meta.url))),
+};
 
 function inventoryLock(root, path, signedSha256) {
   const bytes = readFileSync(repositoryFile(root, path));
@@ -92,22 +98,31 @@ function catalog(root, sourcesPath, checkArchives) {
   // Select one complete presentation by its renderer. Never accept a mixture of
   // the signed menu and the candidate renderer, or skip the candidate's inputs.
   const renderer = "src/game/render.ts";
-  const candidate = inspectFile(root, renderer, playableArt[renderer], false);
-  const files = candidate.verified ? { ...pins.gameFiles, ...playableArt } : pins.gameFiles;
+  const production = inspectFile(root, renderer, integratedArt[renderer], false);
+  const selection = production.verified ? integratedArt : playableArt;
+  const candidate = production.verified ? production : inspectFile(root, renderer, selection[renderer], false);
+  const files = candidate.verified ? { ...pins.gameFiles, ...selection } : pins.gameFiles;
   const all = Object.entries(files).map(([path, hash]) => {
     if (path === "package-lock.json") return inventoryLock(root, path, hash);
     const file =
       candidate.verified && path === renderer ? candidate : inspectFile(root, path, hash, false);
-    if (!candidate.verified || !Object.hasOwn(playableArt, path)) return file;
+    if (!candidate.verified || !Object.hasOwn(selection, path)) return file;
     return {
       ...file,
       signedSha256: pins.gameFiles[path] ?? null,
-      source: file.verified ? "playable_candidate" : "unrecognized",
+      source: !file.verified ? "unrecognized" : production.verified ? "integrated_candidate" : "playable_candidate",
     };
   });
   for (const [file, hash] of Object.entries(pins.required)) {
     if (!checkArchives && file.endsWith(".zip")) continue;
-    all.push(inspectFile(root, file, hash, false));
+    // The Stage 7 type reference is the original title shell. Preserve
+    // and verify those exact bytes as well as the current M3 shell, which
+    // now serves the same families locally. All older profiles still check
+    // their own live file. No other historical input can be substituted.
+    const historicalTitle = production.verified && file === "src/routes/__root.tsx";
+    if (historicalTitle && !Object.hasOwn(selection, file)) throw Error("Unpinned integrated title");
+    const source = historicalTitle ? "docs/preproduction/stage7/source/title-shell-before-production.tsx.txt" : file;
+    all.push(inspectFile(root, source, hash, false));
   }
   const hasArt = candidate.verified || existsSync(join(root, pre + "specimens/pip-craft"));
   for (const [file, hash] of Object.entries(pins.references))

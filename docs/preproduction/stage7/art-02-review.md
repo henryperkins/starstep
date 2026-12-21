@@ -1,5 +1,11 @@
 # ART-02 review packet
 
+> **O01 and D8 resolved on December 20, 2026.** Use [Toon A and the verified Meadow R2 reference](production-material.json). Earlier checklists and dated evidence below retain their original decisions. The separate ART-02 gate reviews continue.
+
+> **20 December 2026 · Priority 5 production is active.** The owner lifted the production hold for the existing integrated 16-crest campaign. Priority 4 closed with outstanding validation carried forward. Prior decisions remain dated evidence. Independent visual acceptance and physical play remain open. Release and deployment are excluded. [Owner direction](owner-decisions.md#priority-5-production)
+
+> **20 December 2026 · [Current owner direction](owner-decisions.md#priority-4-and-subsequent-development)** — Use integrated M3 for both sides of every playable comparison and for all gameplay, performance and acceptance. Keep M2 for historical regression only. The four detached P01 phone trials are waived. Physical M3 gameplay, accessibility and performance testing remain required. Keep dated results below with their original scope.
+
 **Final visual acceptance is pending.** The [December 14 owner decision](owner-decisions.md#final-visual-acceptance) ties it to implementation of all planned M1–M3 software and gameplay features. This packet covers the materials and the illustrated opening. Continue recording those findings as the game develops.
 
 **Review process approved December 13, 2026 · ART-02A and ART-02B open.** The [owner decision](owner-decisions.md#art-02-amendment-approval) adopts [v0.4.1](../STARSTEP-Art-Production-Amendment-v0.4.1.md) and the bounded Skykeep review. See the [earlier evidence](../../verification/art-02-reconciliation.md) and [phase ledger](phase-acceptance.json). Each qualification needs its own evidence and explicit acceptance. The checkboxes below describe review work.
@@ -8,7 +14,7 @@
 
 ### December 13 comparison
 
-**Keep toon A for the playable build.** The white trim, scarf and boots stay distinct against the grass lip and timber in the matched landing shots. Matte B gives the gate stronger edges. Both finishes pass desktop timing. The four phone observations and the owner's selection are still missing, so this is a recommendation for the final treatment. D8 remains conditional.
+**Keep toon A for the playable build.** The white trim, scarf and boots stay distinct against the grass lip and timber in the matched landing shots. Matte B gives the gate stronger edges. Both finishes pass desktop timing. The four phone observations were outstanding on December 13 and waived on December 20. The owner’s material choice is still open. D8 remains conditional.
 
 Codex repeated the visual comparison on December 13, 2026 with the unchanged Device client. The 19 tool hashes matched its manifest. The [comparison runner](../../../scripts/stage7-materials/run.mjs) captured **36 signed pairs and nine fitted pairs** in Chromium 156.0.8078.4 with SwiftShader. Desktop was 1920 × 1080, emulated portrait 390 × 844 and emulated landscape 844 × 390. Local evidence is under `playtest-a897786-20261213-175112/materials/` in the screenshots directory. The SHA-256 of `manifest.json` is `b82444e9f57317947d9a6b1a08e9a6705d19f62b15fcbffe074ff763f449e5b0`.
 
@@ -51,14 +57,14 @@ The [December 13 rebuild](../../verification/art-02-reconciliation.md#material-r
 | --- | --- |
 | Desktop · signed | Verified `desktop-signed.json`. All four repeats met the desktop p95 limit on cold and warm passes. |
 | Desktop · fitted | Verified `desktop-fit-fresh.json`. All repeats met the limit. The cached `desktop-fit.json` had zero bytes on all 32 cold requests and stays excluded. |
-| Phone · portrait · signed | Pending. Save one complete export. |
-| Phone · portrait · fitted | Pending. Start fresh and save a separate export. |
-| Phone · landscape · signed | Pending. Rotate between runs, reload and save the export. |
-| Phone · landscape · fitted | Pending. Start fresh and save the export. |
+| Phone · portrait · signed | Waived 20 December 2026 for P01 only. Unmeasured. |
+| Phone · portrait · fitted | Waived 20 December 2026 for P01 only. Unmeasured. |
+| Phone · landscape · signed | Waived 20 December 2026 for P01 only. Unmeasured. |
+| Phone · landscape · fitted | Waived 20 December 2026 for P01 only. Unmeasured. |
 
-The private collector contained only its autosave service check at review time. No phone export qualified. Use the same phone for the four rows, record its operating conditions and keep the untouched receipts. Exclude the diagnostic and the emulated images above. Recheck the exact 1920 × 1080 D8 R2 file at the decision. Its 2,613,521 bytes matched the [conditional digest](meadow-reference.json) again on December 13.
+The private collector contained only its autosave service check at review time. No phone export qualified. The original phone collection procedure below applies only if the owner reopens those optional trials. Exclude the diagnostic and the emulated images above. Recheck the exact 1920 × 1080 D8 R2 file at the decision. Its 2,613,521 bytes matched the [conditional digest](meadow-reference.json) again on December 13.
 
-- [ ] Use the same accelerated physical phone for all four rows. Record operator, date, model, OS, browser build, actual GPU or disclosure limit, WebGL acceleration, refresh, CSS and drawing-buffer dimensions, DPR/cap, shadows, battery or power mode, thermal state and competing load. Keep profiles comparable. Software and emulation are diagnostic only.
+- Optional detached trials only. If repeated, use the same accelerated physical phone for all four rows. Record operator, date, model, OS, browser build, actual GPU or disclosure limit, WebGL acceleration, refresh, CSS and drawing-buffer dimensions, DPR/cap, shadows, battery or power mode, thermal state and competing load. Keep profiles comparable. Software and emulation are diagnostic only.
 - [ ] Use the [regular kit form](../../../scripts/stage7-materials/device.txt) on a fresh origin and disposable profile without a player save. Keep the tab foreground, keyboard dismissed, viewport stable and device awake. Reset cold cache between geometry exports using a fresh context. Preserve the warm repeat within each trial. Record and repeat interrupted or throttled runs without discarding originals.
 - [ ] For each row run **A cold → A warm → B cold → B warm → B cold → B warm → A cold → A warm**. Each pass includes G1 (`m2SummitPortal` ticks 199–258), M00/M01 (297–416) and M07 (`meadowRoute` 2307–2366). Include first frames. Expect 240 frames per pass, 1,920 per export. Never pool devices, geometries or profiles.
 - [ ] Hash the untouched JSON. From the verified Device directory run `node debrief.mjs <file.json>` for each. Check identities, repeats, replay endpoints, camera, lights, reset and disposal. Inspect cold versus warm transfers for all eight inputs on all four trials. Zero cold bytes need investigation even if the reader accepts the trace.

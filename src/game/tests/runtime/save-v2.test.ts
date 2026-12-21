@@ -6,7 +6,7 @@ import { GRAPHICS_KEY } from "@/game/graphics";
 import { PREFS_KEY } from "@/game/prefs";
 import { SAVE_KEY, SaveRepository, type StorageAccess } from "@/game/save";
 import {
-  collectionComplete, commitCampaignSave, createUpgradeWatch, DEFAULT_SETTINGS_V2, loadCampaignSave, lockedStorage, rawRecords,
+  campaignWriter, collectionComplete, commitCampaignSave, createUpgradeWatch, DEFAULT_SETTINGS_V2, loadCampaignSave, lockedStorage, rawRecords,
   V2_KEY, validateV2, type CampaignStorage, type LegacySignal, type LockRequester, type M3Definition, type SaveResult, type SaveV2,
 } from "@/game/save-v2";
 import { MIX_KEY } from "@/game/sound-mix";
@@ -79,6 +79,27 @@ const record = (patch: Partial<SaveV2> = {}): SaveV2 => ({
   migration: { confirmedV1Ids: [], watchV1: true }, settings: { ...DEFAULT_SETTINGS_V2 }, completed: false, ...patch,
 });
 const valid = (value: unknown) => validateV2(value, M3).ok;
+
+test("a verified commit protects against rollback inside the lock before its callback lands", async () => {
+  const initial = JSON.stringify(record({ stars: ["meadow-summit"] }));
+  const o = origin({ [V2_KEY]: initial });
+  const writer = campaignWriter(await loadCampaignSave(o.storage, M3));
+  const saved = await writer.commit(o.storage, M3, { earned: ["clouds-far"] });
+  assert.equal(saved.verified, true);
+  const bytes = o.v2()!;
+  // External replacement before the game drains the successful result.
+  o.map.set(V2_KEY, initial);
+  const edit = { settings: { muted: true } };
+  const blocked = await writer.commit(o.storage, M3, edit);
+  assert.equal(blocked.verified, false);
+  assert.deepEqual(blocked.pending, edit);
+  assert.equal(o.v2(), initial);
+  o.map.set(V2_KEY, bytes);
+  const retried = await writer.commit(o.storage, M3, edit);
+  assert.equal(retried.verified, true);
+  assert.deepEqual(o.stored().stars, ["meadow-summit", "clouds-far"]);
+  assert.ok(o.stored().settings.muted);
+});
 
 test("V2 validation requires the exact record shape, version, campaign and a positive revision", () => {
   assert.equal(valid(record()), true);
@@ -193,6 +214,33 @@ test("a fresh origin starts empty, and each V1 settings record imports or defaul
   assert.ok(warnings.some((w) => /music and effects/i.test(w)));
   assert.ok(warnings.some((w) => /graphics/i.test(w)));
   assert.deepEqual(o.map, before, "V1 raw values unchanged");
+});
+
+test("an unreadable V1 setting blocks first commit until all originals can be imported intact", async () => {
+  for (const key of [PREFS_KEY, MIX_KEY, GRAPHICS_KEY]) for (const progress of [true, false]) {
+    const records = {
+      ...(progress ? { [SAVE_KEY]: v1(["keep-courtyard"]) } : {}),
+      [PREFS_KEY]: JSON.stringify({ v: 1, volume: .32, sensitivity: 1.3, reducedMotion: true }),
+      [MIX_KEY]: JSON.stringify({ v: 1, music: .31, effects: .65 }),
+      [GRAPHICS_KEY]: JSON.stringify({ v: 1, preset: "high" }),
+    };
+    const o = origin(records);
+    const changes = { earned: ["clouds-far"] };
+    o.setUnreadable(key);
+    const blocked = await commitCampaignSave(o.storage, M3, changes);
+    assert.equal(blocked.status, "unavailable", key);
+    assert.equal(blocked.verified, false);
+    assert.deepEqual(blocked.pending, changes);
+    assert.deepEqual(o.map, new Map(Object.entries(records)));
+    o.setUnreadable(null);
+    const saved = await commitCampaignSave(o.storage, M3, changes);
+    assert.ok(saved.verified);
+    assert.deepEqual(o.stored().legacyAccess, progress ? ["clouds"] : []);
+    assert.deepEqual(o.stored().settings, {
+      muted: false, volume: .32, sensitivity: 1.3, reducedMotion: true, music: .31, effects: .65, preset: "high",
+    });
+    for (const [name, raw] of Object.entries(records)) assert.equal(o.map.get(name), raw);
+  }
 });
 
 test("damaged or future V1 progress blocks migration and replacement; V1 bytes stay intact", async () => {

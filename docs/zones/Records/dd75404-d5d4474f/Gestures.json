@@ -1,0 +1,1951 @@
+{
+  "revision": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+  "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+  "observations": [
+    {
+      "name": "zone25-access-smart-portrait-prefs",
+      "batch": "zone25",
+      "caseText": "m3-access smart portrait prefs",
+      "started": "2026-12-21T03:56:07.454Z",
+      "ended": "2026-12-21T03:56:34.546Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-access.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-m3-access-smart-portrait-prefs.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-smart-portrait-prefs.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone25",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone25-access-smart-portrait-fingers",
+      "batch": "zone25",
+      "caseText": "m3-access smart portrait fingers",
+      "started": "2026-12-21T03:57:04.519Z",
+      "ended": "2026-12-21T03:57:24.451Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-access.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-m3-access-smart-portrait-fingers.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-smart-portrait-fingers.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone25",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone30-hands-smart-portrait-all-normal",
+      "batch": "zone30",
+      "caseText": "m3-hands smart portrait all normal",
+      "started": "2026-12-21T03:57:47.140Z",
+      "ended": "2026-12-21T03:58:13.327Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-hands.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-m3-hands-smart-portrait-all-normal.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-hands-smart-portrait-all-normal.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone30",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone25-access-free-landscape-prefs",
+      "batch": "zone25",
+      "caseText": "m3-access free landscape prefs",
+      "started": "2026-12-21T03:56:34.843Z",
+      "ended": "2026-12-21T03:57:04.227Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-access.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-m3-access-free-landscape-prefs.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-free-landscape-prefs.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone25",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone25-access-free-landscape-fingers",
+      "batch": "zone25",
+      "caseText": "m3-access free landscape fingers",
+      "started": "2026-12-21T03:57:24.656Z",
+      "ended": "2026-12-21T03:57:44.494Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-access.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-m3-access-free-landscape-fingers.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-free-landscape-fingers.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone25",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone30-hands-free-landscape-all-normal",
+      "batch": "zone30",
+      "caseText": "m3-hands free landscape all normal",
+      "started": "2026-12-21T03:58:13.536Z",
+      "ended": "2026-12-21T03:58:39.428Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-hands.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-m3-hands-free-landscape-all-normal.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-hands-free-landscape-all-normal.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone30",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    }
+  ],
+  "failures": [],
+  "pins": {
+    "zone25": {
+      "start": "2026-12-21T03:56:07.191Z",
+      "end": "2026-12-21T03:57:45.132Z",
+      "assets": 31,
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-start-pin.json",
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-end-pin.json",
+      "trace": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25.jsonl"
+    },
+    "zone30": {
+      "start": "2026-12-21T03:57:46.929Z",
+      "end": "2026-12-21T03:58:39.967Z",
+      "assets": 31,
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-start-pin.json",
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-end-pin.json",
+      "trace": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30.jsonl"
+    }
+  },
+  "files": {
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-kit.mjs": "06090afef74bdc017cbb08b84c7415a532456ee91509cb5b825de59b9240d6a4",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-contacts.mjs": "c62c50e0103509e4ddbc3f822245d5260a44fc81190e33778c81998586c26df1",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-touch-track.mjs": "04dcb7a33c93582b8df34b796f2efcf4831d04f65a779f320b834cd9cc85edb9",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-sequence.mjs": "e6ffefcf16c1421d2ea70b331f029884da3141fd1d57b736678e5d0f4bc8dd90",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/driver-local.mjs": "3c3f250fb1c6abb1812877ca50b05356ca6510153f85a434f9b9a76a2f1faba9",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-smart-portrait-prefs.json": "935b94eed289a9d8254a52e52301c13f7015788b6c4a582eba0ceb01d5b74947",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-start-pin.json": "d496f7ff1681ef82a8bb33a39234a3ad42fd8a12756bfbe869ddc64a6e890408",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-end-pin.json": "9b3745e3dec61cf902025fdee312d1ae7b7d86041ab444c1467ee7e56adc5652",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25.jsonl": "d9c8ec8eaaf31184b58d1de0bfae6b9b46e115a169820af62cef43e7c9cac8c2",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-access.mjs": "936946a7060032655a77cfb94cf6870e0fd369d1b3d75f617b1d159b9502fc32",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-m3-access-smart-portrait-prefs.log": "5704734d4feefad97a186f22d46f107e9bbcfa875b10c04f05b9171830c95ef4",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-prefs-e7ca0e7e/screenshots/system.png": "40e530b76765bce68024da37b5394b9c171362eb749e767028be10286681a813",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-prefs-e7ca0e7e/screenshots/both.png": "e040c6e8e1ff38da7f234eafe4b4a1a67e99584b8f61f530f3e21e4f93359736",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-prefs-e7ca0e7e/screenshots/game.png": "f3d5f5c65325b5a85dd4479ffd2e3efb58e94d094a2d630fd20e16b41aa8fcdd",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-prefs-e7ca0e7e/screenshots/restored.png": "96b91406f649ed8da1f5151bb15e99f4ca7d7ae1f3aae168a4b22bd3b9f1de36",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-prefs-e7ca0e7e/screenshots/wake.png": "71092f28d35794301288dea6a025f169709446f491971fb3568e946f010ffab9",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-smart-portrait-fingers.json": "b308e68f4b3a40d50485d4ac5a20b29378649e711ccd80720e3ea106f908a7ea",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-m3-access-smart-portrait-fingers.log": "af10a56236a23b3d2db703b7af008006819460803a356e7b10c7557124089e61",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-fingers-c9edb188/screenshots/three-fingers.png": "1a7a6e42f00a24e9aaea985b42046228f3c7c3970a52d1f9e3df26b18b8f745a",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-fingers-c9edb188/screenshots/cancel.png": "b092f491fbb23e37b63ee4d6653e3a84c494e1f14773c1b648707adcab4263ba",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-fingers-c9edb188/screenshots/before-rotate.png": "6e1becc30be608034bcce9fe10627026789208ac2a66e2cfda88fea03c7b7ed2",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-fingers-c9edb188/screenshots/rotated.png": "8a58f093dfb47133943d67850b7a01a4ca5be914fa11c0ecfe799b870ce9c235",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-smart-portrait-fingers-c9edb188/screenshots/restored.png": "85d28e0c602777711aadf2d015df6f59ca3f50745411ebfde54e44dfaa5ebd3b",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-hands-smart-portrait-all-normal.json": "be6a17d77a4a4a2a41986efa90d8e31453a907567f7fc1a564caae4466d26b9d",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-start-pin.json": "6fe2d556b2092e270131710014cf47dbd27a4890915721b238c0b369f6abe5b9",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-end-pin.json": "c3c69d79cda9deca691a879e45693198746d8750e1658c55f3b344e4669dbc0b",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30.jsonl": "07d1eb0c572ef2d36399b496817325ca5cf02cf0358a6fc9a505cb93cb5ede5f",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-hands.mjs": "7630336fb86321954898d39cc1037b525fda5c2c6b7b3e57a042b91cecaed023",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-m3-hands-smart-portrait-all-normal.log": "d95b79aca57653f50bd81a5b92a6c88c169747660212b43dcc56f9d772620c95",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-smart-portrait-all-normal-aafd395b/screenshots/instant-tap.png": "ab91025a6148309cb9740ab2b804e21b704b7e125feb678ae06f24b1e61adacf",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-smart-portrait-all-normal-aafd395b/screenshots/hold.png": "78d0a50614c87d02e8a0cf8dcba253b54ec55189537e2ad66ff04c97ddf0a8ed",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-smart-portrait-all-normal-aafd395b/screenshots/mask-dive.png": "391607e78f36d221f0bc2fe6e5e6e5f672e809f00909d902896abeaeb3d939fa",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-smart-portrait-all-normal-aafd395b/screenshots/mask-slide.png": "5104c73faeeac0c41be120953041ecafec64c89294bc54f1e1d21da4c471ce85",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-smart-portrait-all-normal-aafd395b/screenshots/jump-hold.png": "c43120173bd776b520c709feddfb47699d1fd675291d20ef35fc85965399e30c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-smart-portrait-all-normal-aafd395b/screenshots/long-jump.png": "7cc0c62a32d474e875920e962c452ce8a3ced77b8d6777664fc330b70ce16ec4",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-smart-portrait-all-normal-aafd395b/screenshots/moving.png": "fd3eae14490093d56fcafc9efdab9f3eee837643d9b5131a2d3fbc6219fc29e0",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-free-landscape-prefs.json": "783af9bfb5f5320da116d636667d05fe54faeb3deca724d984a68c4985744aae",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-m3-access-free-landscape-prefs.log": "2e55a46ce7882fb87373335e20cf0f4b97f0ad4f97d67cce09fb0906eafd88de",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-prefs-ce62b3d0/screenshots/system.png": "ab8956f37b502352427383e016a05ec49a054bd35d9f1a2cf73270229a75dfae",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-prefs-ce62b3d0/screenshots/both.png": "c175ceb86e7de505a4d06086e5675a7f229a6864993f22f5227885393341f8b2",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-prefs-ce62b3d0/screenshots/game.png": "a006d5d106df4c659caf90d7db350a6c894f3e8397a7eec76251f16aa82e1a65",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-prefs-ce62b3d0/screenshots/restored.png": "206c5372b09a6af4e5d4963e1c77fc46871a783bd18d6208e898dd12be08a869",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-prefs-ce62b3d0/screenshots/wake.png": "69a296d7ca9948a8b68aa79d7e12cf85a4b04214a822df7b9d435af3f1607876",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-free-landscape-fingers.json": "ccd96586440d8a513cb669f7e879db8282a7d619ee2dc87744df84f5fd8fbf6b",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-m3-access-free-landscape-fingers.log": "08eab5f77294e0364fe2ed970d74a44ce476e79e8c30f794b0e6a459f0fdb6fa",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-fingers-7109f601/screenshots/three-fingers.png": "77829e04f7f1508d25a9db0bdf04a3fba2c9124f053f066b9dcf2013ea9b9515",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-fingers-7109f601/screenshots/cancel.png": "1c17bd138fbb22b78eb3367b40e38bc0cc3d7b1de47956cc0a71ca08148a51da",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-fingers-7109f601/screenshots/before-rotate.png": "ac61d67a0846c9bad414c658fd6b77da02a02e28b536a02beeebff7f0410dda0",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-fingers-7109f601/screenshots/rotated.png": "c406ecab46204de3e2056a92340e8a2cd16e401326ab2e3c4457556dd714983d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone25-access-free-landscape-fingers-7109f601/screenshots/restored.png": "d38ee4a125b59c6b63ea6ad3e333220ec23d2dc9c7cf6201d8d9f87ebd65854e",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-hands-free-landscape-all-normal.json": "39121fb44ce927c257d3e1d7da327bca7d27327b8ad8a0e776c4fe155ce1807e",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-m3-hands-free-landscape-all-normal.log": "49f1040fef93bdff9d5ddf371bd2b832149a3f141711479b400f62bac1a1b974",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-free-landscape-all-normal-24f14133/screenshots/instant-tap.png": "fa0cfa041bc79c88d8ddef31c33d91235b89e32d4d315dc8d43c6ee035e0a536",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-free-landscape-all-normal-24f14133/screenshots/hold.png": "8ec0d036c93a814f1e3c93dada12e3717a5dfd1805dd16d35768bcaf2f979141",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-free-landscape-all-normal-24f14133/screenshots/mask-dive.png": "62000e1edf00d9371d17faa71ba9d68206a3935081b04bba2fc8e149d8b2d0ed",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-free-landscape-all-normal-24f14133/screenshots/mask-slide.png": "bd66f6b5116cc81cec8913c46038700a4c76a6d1b7e4634d621855c49b2b6029",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-free-landscape-all-normal-24f14133/screenshots/jump-hold.png": "03a7acb4c25434da643a8db80ed716a81d4a08b27ca01dac8cd967d50716691c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-free-landscape-all-normal-24f14133/screenshots/long-jump.png": "958337b11c16188b99910d9318ffa2cf9a59b8160ba9f02021134b41a0cf7f5f",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone30-hands-free-landscape-all-normal-24f14133/screenshots/moving.png": "6c9756df6a4d970204247e110b52a12cafef2e5ac1de1643d4ff99e887cd2d67"
+  },
+  "filesRead": [
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-kit.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-contacts.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-touch-track.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-sequence.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/driver-local.mjs"
+  ],
+  "modes": [
+    {
+      "mode": "smart",
+      "layout": "portrait",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-smart-portrait-prefs.json",
+      "picks": [
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-smart",
+          "muted": false,
+          "stored": null
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-smart",
+          "muted": true,
+          "stored": "fb85d97fc6694ec99a7e3846bd7212b905713c9101f4878029a3b580b53fdfa3"
+        },
+        {
+          "system": true,
+          "game": false,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "fb85d97fc6694ec99a7e3846bd7212b905713c9101f4878029a3b580b53fdfa3"
+        },
+        {
+          "system": true,
+          "game": true,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "5bf57f56d81e1e5790e8bc742bd9d6eda7b5fdb15d13424b3f78cacd980376e0"
+        },
+        {
+          "system": false,
+          "game": true,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "5bf57f56d81e1e5790e8bc742bd9d6eda7b5fdb15d13424b3f78cacd980376e0"
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-smart",
+          "muted": true,
+          "stored": "cff8d5aaaacbd58ceadcefec467c99166c4266a4395b868d3cc58653f5845334"
+        },
+        {
+          "system": false,
+          "game": true,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "bb804da6c42a169cba62c2fa48c15320a9d51418f7fe368a3f4e8ef68b4ccafd"
+        },
+        {
+          "system": true,
+          "game": true,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "bb804da6c42a169cba62c2fa48c15320a9d51418f7fe368a3f4e8ef68b4ccafd"
+        },
+        {
+          "system": true,
+          "game": false,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "aa56272fd1cdbdb8b3f72cb255fe34957519f19eeca29c3b0b63558e368912b6"
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-smart",
+          "muted": true,
+          "stored": "aa56272fd1cdbdb8b3f72cb255fe34957519f19eeca29c3b0b63558e368912b6"
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-smart",
+          "muted": false,
+          "stored": "d1b89dd83a43c4e84269210ef1c8b412de73b229d4e876bfaad6aea12dc00765"
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-smart",
+          "muted": false,
+          "stored": "d1b89dd83a43c4e84269210ef1c8b412de73b229d4e876bfaad6aea12dc00765"
+        }
+      ],
+      "targets": [
+        {
+          "check": null,
+          "h": 48,
+          "k": "back",
+          "name": "Back",
+          "role": null,
+          "w": 59.828125,
+          "x": 298.171875,
+          "y": 32
+        },
+        {
+          "check": "false",
+          "h": 48,
+          "k": "p5-before",
+          "name": "Before",
+          "role": null,
+          "w": 159,
+          "x": 32,
+          "y": 92
+        },
+        {
+          "check": "true",
+          "h": 48,
+          "k": "p5-after",
+          "name": "After",
+          "role": null,
+          "w": 159,
+          "x": 199,
+          "y": 92
+        },
+        {
+          "check": "true",
+          "h": 48,
+          "k": "p5-production",
+          "name": "Production",
+          "role": null,
+          "w": 155,
+          "x": 36,
+          "y": 156
+        },
+        {
+          "check": "false",
+          "h": 48,
+          "k": "p4-interaction",
+          "name": "Interaction",
+          "role": null,
+          "w": 155,
+          "x": 199,
+          "y": 156
+        },
+        {
+          "check": null,
+          "h": 48,
+          "k": "p5-quick",
+          "name": "Switch during play\nOff",
+          "role": "switch",
+          "w": 318,
+          "x": 36,
+          "y": 240
+        },
+        {
+          "check": "true",
+          "h": 84,
+          "k": "p5-all",
+          "name": "All changes\nTry every change across the 16-crest campaign.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 404
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-courier",
+          "name": "Pip in motion\nCompare the study with the skinned courier and the 18 actions.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 496
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-lighting",
+          "name": "Light and shade\nCourse lighting, Toon A bands and softer contact shadows.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 588
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-rewards",
+          "name": "Collectibles\nStamped gold, cut red coins and the four-point crest.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 680
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-markers",
+          "name": "Checkpoints and home\nFollow the ranked plates and Skykeep return emblem.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 772
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-critters",
+          "name": "Moss critters\nWatch the sprigs move with each footfall in Meadow.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 864
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-court",
+          "name": "Skykeep stonework\nTower enamel, the gatehouse cornice and practice steps.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 956
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-banners",
+          "name": "Destination banners\nMatch the four embroidered hems to the gate symbols.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1048
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-fountain",
+          "name": "Courtyard spring\nFour low arcs leave the path and the coin in view.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1140
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-restoration",
+          "name": "Sunwing feathers\nEach saved crest lights one feather above its seal row.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1232
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-terraces",
+          "name": "Meadow terraces\nCompare the grass, soil, sand shelf and lips of each step.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1324
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-timber",
+          "name": "Timber decks\nSee where the wood ends above the red trail and the catch.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1416
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-orchard",
+          "name": "Orchard foliage\nCompare the canopy, hedge and roots on the summit brink.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1508
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-cloudstone",
+          "name": "Ring cloudstone\nSee the worn tile joints and cool slate beneath the route.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1600
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-brass",
+          "name": "Island brass\nFollow the brass lip and blue corner fans to each landing.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1692
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-shuttle",
+          "name": "Shuttle trim\nPaired chevrons distinguish the moving island.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1784
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-wisps",
+          "name": "Ring wisps\nCurved vapor trails below the crossing.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1856
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-masonry",
+          "name": "Forge masonry\nBasalt, clay, pale treads and fluted kiln fronts.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 1928
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-kilns",
+          "name": "Wall-kick engraving\nFind the marked faces of all three pairs of walls.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2000
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-lava",
+          "name": "Lava flow\nFollow the hot currents and painted banks of the lava.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2092
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-vault",
+          "name": "The Vault\nCheck the anvil, hearth and return to Skykeep.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2184
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-royal",
+          "name": "Crown terraces\nCount the gold cuts on the three stair fronts.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2256
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-carriages",
+          "name": "Crown shuttles\nWatch both decorated rails follow the moving decks.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2328
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-sunwing",
+          "name": "Sunwing clock\nThe chapter ring lights after the finale is saved.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2420
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-pennants",
+          "name": "Belfry pennants\nLook for a breeze at the top of each spire.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2492
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-distance",
+          "name": "Distant scenery\nCloud banks, peaks and the skyline beyond the route.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2564
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-stride",
+          "name": "Run and takeoff\nTwin strokes trail Pip’s heels on a fast step or jump.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2656
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-landing",
+          "name": "Landing\nShort rays mark the instant both feet meet a surface.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2748
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-pickup",
+          "name": "Coin pickup\nCut glints fan out from each collected coin.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2840
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-checkpoint",
+          "name": "Checkpoint reached\nA ring of ticks opens as the new plate lights.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2912
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-hit",
+          "name": "Damage and stomps\nLook for sharp cuts at an impact or a clean stomp.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 2984
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-turn",
+          "name": "Pip’s salute\nPip turns to the camera for the raised paw, then faces the path again.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3076
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-salute",
+          "name": "Crest celebration\nWatch the shower of streamers as Pip raises both paws.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3168
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-garden",
+          "name": "Skykeep garden\nWatch Pip greet you above the clouds. Compare with the courtyard at the same angle.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3260
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-front",
+          "name": "Title artwork\nCompare the winged crest, title and starting controls.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3352
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-panels",
+          "name": "Pause and settings\nCheck the menu, controls and focus indicators.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3444
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-tally",
+          "name": "In-play display\nCompare life segments, score, guidance and pause.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3516
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-book",
+          "name": "Course Journal\nCheck your goals, course map and saved crest stamps.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3608
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-prize",
+          "name": "Crest card\nKeep Pip and the landing in view as you choose what to do next.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3700
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-ending",
+          "name": "Victory and collection\nCompare the restored court and all sixteen seals.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3792
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-credits",
+          "name": "Credits\nCompare both pages and the return to play.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3884
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-greeting",
+          "name": "Title greeting\nSee Pip invite you to play. Both views use the new rig.",
+          "role": null,
+          "w": 318,
+          "x": 36,
+          "y": 3956
+        }
+      ],
+      "tab": [
+        "back",
+        "p5-before",
+        "p5-after",
+        "p5-production",
+        "p4-interaction",
+        "p5-quick",
+        "p5-all",
+        "p5-courier",
+        "p5-lighting",
+        "p5-rewards",
+        "p5-markers",
+        "p5-critters",
+        "p5-court",
+        "p5-banners",
+        "p5-fountain",
+        "p5-restoration",
+        "p5-terraces",
+        "p5-timber",
+        "p5-orchard",
+        "p5-cloudstone",
+        "p5-brass",
+        "p5-shuttle",
+        "p5-wisps",
+        "p5-masonry",
+        "p5-kilns",
+        "p5-lava",
+        "p5-vault",
+        "p5-royal",
+        "p5-carriages",
+        "p5-sunwing",
+        "p5-pennants",
+        "p5-distance",
+        "p5-stride",
+        "p5-landing",
+        "p5-pickup",
+        "p5-checkpoint",
+        "p5-hit",
+        "p5-turn",
+        "p5-salute",
+        "p5-garden",
+        "p5-front",
+        "p5-panels",
+        "p5-tally",
+        "p5-book",
+        "p5-prize",
+        "p5-ending",
+        "p5-credits",
+        "p5-greeting",
+        "back"
+      ]
+    },
+    {
+      "mode": "free",
+      "layout": "landscape",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-free-landscape-prefs.json",
+      "picks": [
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-free",
+          "muted": false,
+          "stored": null
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "fb85d97fc6694ec99a7e3846bd7212b905713c9101f4878029a3b580b53fdfa3"
+        },
+        {
+          "system": true,
+          "game": false,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "fb85d97fc6694ec99a7e3846bd7212b905713c9101f4878029a3b580b53fdfa3"
+        },
+        {
+          "system": true,
+          "game": true,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "5bf57f56d81e1e5790e8bc742bd9d6eda7b5fdb15d13424b3f78cacd980376e0"
+        },
+        {
+          "system": false,
+          "game": true,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "5bf57f56d81e1e5790e8bc742bd9d6eda7b5fdb15d13424b3f78cacd980376e0"
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "cff8d5aaaacbd58ceadcefec467c99166c4266a4395b868d3cc58653f5845334"
+        },
+        {
+          "system": false,
+          "game": true,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "bb804da6c42a169cba62c2fa48c15320a9d51418f7fe368a3f4e8ef68b4ccafd"
+        },
+        {
+          "system": true,
+          "game": true,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "bb804da6c42a169cba62c2fa48c15320a9d51418f7fe368a3f4e8ef68b4ccafd"
+        },
+        {
+          "system": true,
+          "game": false,
+          "smartDisabled": true,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "aa56272fd1cdbdb8b3f72cb255fe34957519f19eeca29c3b0b63558e368912b6"
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-free",
+          "muted": true,
+          "stored": "aa56272fd1cdbdb8b3f72cb255fe34957519f19eeca29c3b0b63558e368912b6"
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-free",
+          "muted": false,
+          "stored": "d1b89dd83a43c4e84269210ef1c8b412de73b229d4e876bfaad6aea12dc00765"
+        },
+        {
+          "system": false,
+          "game": false,
+          "smartDisabled": false,
+          "camera": "camera-free",
+          "muted": false,
+          "stored": "d1b89dd83a43c4e84269210ef1c8b412de73b229d4e876bfaad6aea12dc00765"
+        }
+      ],
+      "targets": [
+        {
+          "check": null,
+          "h": 48,
+          "k": "back",
+          "name": "Back",
+          "role": null,
+          "w": 59.828125,
+          "x": 674.171875,
+          "y": 40
+        },
+        {
+          "check": "false",
+          "h": 48,
+          "k": "p5-before",
+          "name": "Before",
+          "role": null,
+          "w": 308,
+          "x": 110,
+          "y": 100
+        },
+        {
+          "check": "true",
+          "h": 48,
+          "k": "p5-after",
+          "name": "After",
+          "role": null,
+          "w": 308,
+          "x": 426,
+          "y": 100
+        },
+        {
+          "check": "true",
+          "h": 48,
+          "k": "p5-production",
+          "name": "Production",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 164
+        },
+        {
+          "check": "false",
+          "h": 48,
+          "k": "p4-interaction",
+          "name": "Interaction",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 164
+        },
+        {
+          "check": null,
+          "h": 48,
+          "k": "p5-quick",
+          "name": "Switch during play\nOff",
+          "role": "switch",
+          "w": 616,
+          "x": 114,
+          "y": 248
+        },
+        {
+          "check": "true",
+          "h": 84,
+          "k": "p5-all",
+          "name": "All changes\nTry every change across the 16-crest campaign.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 392
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-courier",
+          "name": "Pip in motion\nCompare the study with the skinned courier and the 18 actions.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 392
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-lighting",
+          "name": "Light and shade\nCourse lighting, Toon A bands and softer contact shadows.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 484
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-rewards",
+          "name": "Collectibles\nStamped gold, cut red coins and the four-point crest.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 484
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-markers",
+          "name": "Checkpoints and home\nFollow the ranked plates and Skykeep return emblem.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 576
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-critters",
+          "name": "Moss critters\nWatch the sprigs move with each footfall in Meadow.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 576
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-court",
+          "name": "Skykeep stonework\nTower enamel, the gatehouse cornice and practice steps.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 668
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-banners",
+          "name": "Destination banners\nMatch the four embroidered hems to the gate symbols.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 668
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-fountain",
+          "name": "Courtyard spring\nFour low arcs leave the path and the coin in view.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 760
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-restoration",
+          "name": "Sunwing feathers\nEach saved crest lights one feather above its seal row.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 760
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-terraces",
+          "name": "Meadow terraces\nCompare the grass, soil, sand shelf and lips of each step.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 852
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-timber",
+          "name": "Timber decks\nSee where the wood ends above the red trail and the catch.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 852
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-orchard",
+          "name": "Orchard foliage\nCompare the canopy, hedge and roots on the summit brink.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 944
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-cloudstone",
+          "name": "Ring cloudstone\nSee the worn tile joints and cool slate beneath the route.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 944
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-brass",
+          "name": "Island brass\nFollow the brass lip and blue corner fans to each landing.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1036
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-shuttle",
+          "name": "Shuttle trim\nPaired chevrons distinguish the moving island.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1036
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-wisps",
+          "name": "Ring wisps\nCurved vapor trails below the crossing.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1128
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-masonry",
+          "name": "Forge masonry\nBasalt, clay, pale treads and fluted kiln fronts.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1128
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-kilns",
+          "name": "Wall-kick engraving\nFind the marked faces of all three pairs of walls.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1220
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-lava",
+          "name": "Lava flow\nFollow the hot currents and painted banks of the lava.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1220
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-vault",
+          "name": "The Vault\nCheck the anvil, hearth and return to Skykeep.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1312
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-royal",
+          "name": "Crown terraces\nCount the gold cuts on the three stair fronts.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1312
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-carriages",
+          "name": "Crown shuttles\nWatch both decorated rails follow the moving decks.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1404
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-sunwing",
+          "name": "Sunwing clock\nThe chapter ring lights after the finale is saved.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1404
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-pennants",
+          "name": "Belfry pennants\nLook for a breeze at the top of each spire.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1496
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-distance",
+          "name": "Distant scenery\nCloud banks, peaks and the skyline beyond the route.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1496
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-stride",
+          "name": "Run and takeoff\nTwin strokes trail Pip’s heels on a fast step or jump.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1588
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-landing",
+          "name": "Landing\nShort rays mark the instant both feet meet a surface.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1588
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-pickup",
+          "name": "Coin pickup\nCut glints fan out from each collected coin.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1680
+        },
+        {
+          "check": "false",
+          "h": 64,
+          "k": "p5-checkpoint",
+          "name": "Checkpoint reached\nA ring of ticks opens as the new plate lights.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1680
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-hit",
+          "name": "Damage and stomps\nLook for sharp cuts at an impact or a clean stomp.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1752
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-turn",
+          "name": "Pip’s salute\nPip turns to the camera for the raised paw, then faces the path again.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1752
+        },
+        {
+          "check": "false",
+          "h": 104,
+          "k": "p5-salute",
+          "name": "Crest celebration\nWatch the shower of streamers as Pip raises both paws.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1844
+        },
+        {
+          "check": "false",
+          "h": 104,
+          "k": "p5-garden",
+          "name": "Skykeep garden\nWatch Pip greet you above the clouds. Compare with the courtyard at the same angle.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1844
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-front",
+          "name": "Title artwork\nCompare the winged crest, title and starting controls.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 1956
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-panels",
+          "name": "Pause and settings\nCheck the menu, controls and focus indicators.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 1956
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-tally",
+          "name": "In-play display\nCompare life segments, score, guidance and pause.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 2048
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-book",
+          "name": "Course Journal\nCheck your goals, course map and saved crest stamps.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 2048
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-prize",
+          "name": "Crest card\nKeep Pip and the landing in view as you choose what to do next.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 2140
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-ending",
+          "name": "Victory and collection\nCompare the restored court and all sixteen seals.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 2140
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-credits",
+          "name": "Credits\nCompare both pages and the return to play.",
+          "role": null,
+          "w": 304,
+          "x": 114,
+          "y": 2232
+        },
+        {
+          "check": "false",
+          "h": 84,
+          "k": "p5-greeting",
+          "name": "Title greeting\nSee Pip invite you to play. Both views use the new rig.",
+          "role": null,
+          "w": 304,
+          "x": 426,
+          "y": 2232
+        }
+      ],
+      "tab": [
+        "back",
+        "p5-before",
+        "p5-after",
+        "p5-production",
+        "p4-interaction",
+        "p5-quick",
+        "p5-all",
+        "p5-courier",
+        "p5-lighting",
+        "p5-rewards",
+        "p5-markers",
+        "p5-critters",
+        "p5-court",
+        "p5-banners",
+        "p5-fountain",
+        "p5-restoration",
+        "p5-terraces",
+        "p5-timber",
+        "p5-orchard",
+        "p5-cloudstone",
+        "p5-brass",
+        "p5-shuttle",
+        "p5-wisps",
+        "p5-masonry",
+        "p5-kilns",
+        "p5-lava",
+        "p5-vault",
+        "p5-royal",
+        "p5-carriages",
+        "p5-sunwing",
+        "p5-pennants",
+        "p5-distance",
+        "p5-stride",
+        "p5-landing",
+        "p5-pickup",
+        "p5-checkpoint",
+        "p5-hit",
+        "p5-turn",
+        "p5-salute",
+        "p5-garden",
+        "p5-front",
+        "p5-panels",
+        "p5-tally",
+        "p5-book",
+        "p5-prize",
+        "p5-ending",
+        "p5-credits",
+        "p5-greeting",
+        "back"
+      ]
+    }
+  ],
+  "detail": [
+    {
+      "mode": "smart",
+      "layout": "portrait",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-smart-portrait-fingers.json",
+      "yaw": 28.1,
+      "drift": 0,
+      "center": 0.65,
+      "events": 25,
+      "targets": [
+        {
+          "name": "start",
+          "dimensions": [
+            390,
+            844
+          ],
+          "overflow": 0,
+          "padding": [
+            47,
+            0,
+            0,
+            34
+          ],
+          "set": {
+            "All production changes · Showing After. Switch to Before": {
+              "aria": "All production changes · Showing After. Switch to Before",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 57,
+              "x": 349.5,
+              "y": 121
+            },
+            "Move joystick": {
+              "aria": "Move joystick",
+              "description": null,
+              "h": 159.890625,
+              "hit": true,
+              "w": 159.890625,
+              "x": 99.4453125,
+              "y": 722.0546875
+            },
+            "Pause": {
+              "aria": "Pause",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 44,
+              "x": 356,
+              "y": 69
+            },
+            "attack": {
+              "aria": "Dive",
+              "description": "Run, then tap Dive. Hold to crouch or pound in the air. Slide to Jump for a long jump or backflip.",
+              "h": 67.078125,
+              "hit": true,
+              "state": "idle",
+              "w": 67.078125,
+              "x": 248.0390625,
+              "y": 698.2578125
+            },
+            "jump": {
+              "aria": "Jump",
+              "description": "Tap to hop. Hold to jump higher.",
+              "h": 84.234375,
+              "hit": true,
+              "state": "idle",
+              "w": 84.234375,
+              "x": 328.3828125,
+              "y": 752.0859375
+            }
+          }
+        },
+        {
+          "name": "rotated",
+          "dimensions": [
+            844,
+            390
+          ],
+          "overflow": 0,
+          "padding": [
+            0,
+            47,
+            47,
+            20
+          ],
+          "set": {
+            "All production changes · Showing After. Switch to Before": {
+              "aria": "All production changes · Showing After. Switch to Before",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 84,
+              "x": 755,
+              "y": 86
+            },
+            "Move joystick": {
+              "aria": "Move joystick",
+              "description": null,
+              "h": 159.890625,
+              "hit": true,
+              "w": 159.890625,
+              "x": 134.9453125,
+              "y": 282.0546875
+            },
+            "Pause": {
+              "aria": "Pause",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 44,
+              "x": 775,
+              "y": 34
+            },
+            "attack": {
+              "aria": "Dive",
+              "description": "Run, then tap Dive. Hold to crouch or pound in the air. Slide to Jump for a long jump or backflip.",
+              "h": 67.078125,
+              "hit": true,
+              "state": "idle",
+              "w": 67.078125,
+              "x": 666.5390625,
+              "y": 258.2578125
+            },
+            "jump": {
+              "aria": "Jump",
+              "description": "Tap to hop. Hold to jump higher.",
+              "h": 84.234375,
+              "hit": true,
+              "state": "idle",
+              "w": 84.234375,
+              "x": 746.8828125,
+              "y": 312.0859375
+            }
+          }
+        },
+        {
+          "name": "back",
+          "dimensions": [
+            390,
+            844
+          ],
+          "overflow": 0,
+          "padding": [
+            47,
+            0,
+            0,
+            34
+          ],
+          "set": {
+            "All production changes · Showing After. Switch to Before": {
+              "aria": "All production changes · Showing After. Switch to Before",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 57,
+              "x": 349.5,
+              "y": 121
+            },
+            "Move joystick": {
+              "aria": "Move joystick",
+              "description": null,
+              "h": 159.890625,
+              "hit": true,
+              "w": 159.890625,
+              "x": 99.4453125,
+              "y": 722.0546875
+            },
+            "Pause": {
+              "aria": "Pause",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 44,
+              "x": 356,
+              "y": 69
+            },
+            "attack": {
+              "aria": "Dive",
+              "description": "Run, then tap Dive. Hold to crouch or pound in the air. Slide to Jump for a long jump or backflip.",
+              "h": 67.078125,
+              "hit": true,
+              "state": "idle",
+              "w": 67.078125,
+              "x": 248.0390625,
+              "y": 698.2578125
+            },
+            "jump": {
+              "aria": "Jump",
+              "description": "Tap to hop. Hold to jump higher.",
+              "h": 84.234375,
+              "hit": true,
+              "state": "idle",
+              "w": 84.234375,
+              "x": 328.3828125,
+              "y": 752.0859375
+            }
+          }
+        }
+      ]
+    },
+    {
+      "mode": "free",
+      "layout": "landscape",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone25-access-free-landscape-fingers.json",
+      "yaw": 32.43,
+      "drift": 0,
+      "center": 0.02,
+      "events": 25,
+      "targets": [
+        {
+          "name": "start",
+          "dimensions": [
+            844,
+            390
+          ],
+          "overflow": 0,
+          "padding": [
+            0,
+            47,
+            47,
+            20
+          ],
+          "set": {
+            "All production changes · Showing After. Switch to Before": {
+              "aria": "All production changes · Showing After. Switch to Before",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 84,
+              "x": 755,
+              "y": 86
+            },
+            "Move joystick": {
+              "aria": "Move joystick",
+              "description": null,
+              "h": 159.890625,
+              "hit": true,
+              "w": 159.890625,
+              "x": 134.9453125,
+              "y": 282.0546875
+            },
+            "Pause": {
+              "aria": "Pause",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 44,
+              "x": 775,
+              "y": 34
+            },
+            "attack": {
+              "aria": "Dive",
+              "description": "Run, then tap Dive. Hold to crouch or pound in the air. Slide to Jump for a long jump or backflip.",
+              "h": 67.078125,
+              "hit": true,
+              "state": "idle",
+              "w": 67.078125,
+              "x": 666.5390625,
+              "y": 258.2578125
+            },
+            "jump": {
+              "aria": "Jump",
+              "description": "Tap to hop. Hold to jump higher.",
+              "h": 84.234375,
+              "hit": true,
+              "state": "idle",
+              "w": 84.234375,
+              "x": 746.8828125,
+              "y": 312.0859375
+            }
+          }
+        },
+        {
+          "name": "rotated",
+          "dimensions": [
+            390,
+            844
+          ],
+          "overflow": 0,
+          "padding": [
+            47,
+            0,
+            0,
+            34
+          ],
+          "set": {
+            "All production changes · Showing After. Switch to Before": {
+              "aria": "All production changes · Showing After. Switch to Before",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 57,
+              "x": 349.5,
+              "y": 121
+            },
+            "Move joystick": {
+              "aria": "Move joystick",
+              "description": null,
+              "h": 159.890625,
+              "hit": true,
+              "w": 159.890625,
+              "x": 99.4453125,
+              "y": 722.0546875
+            },
+            "Pause": {
+              "aria": "Pause",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 44,
+              "x": 356,
+              "y": 69
+            },
+            "attack": {
+              "aria": "Dive",
+              "description": "Run, then tap Dive. Hold to crouch or pound in the air. Slide to Jump for a long jump or backflip.",
+              "h": 67.078125,
+              "hit": true,
+              "state": "idle",
+              "w": 67.078125,
+              "x": 248.0390625,
+              "y": 698.2578125
+            },
+            "jump": {
+              "aria": "Jump",
+              "description": "Tap to hop. Hold to jump higher.",
+              "h": 84.234375,
+              "hit": true,
+              "state": "idle",
+              "w": 84.234375,
+              "x": 328.3828125,
+              "y": 752.0859375
+            }
+          }
+        },
+        {
+          "name": "back",
+          "dimensions": [
+            844,
+            390
+          ],
+          "overflow": 0,
+          "padding": [
+            0,
+            47,
+            47,
+            20
+          ],
+          "set": {
+            "All production changes · Showing After. Switch to Before": {
+              "aria": "All production changes · Showing After. Switch to Before",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 84,
+              "x": 755,
+              "y": 86
+            },
+            "Move joystick": {
+              "aria": "Move joystick",
+              "description": null,
+              "h": 159.890625,
+              "hit": true,
+              "w": 159.890625,
+              "x": 134.9453125,
+              "y": 282.0546875
+            },
+            "Pause": {
+              "aria": "Pause",
+              "description": null,
+              "h": 44,
+              "hit": true,
+              "w": 44,
+              "x": 775,
+              "y": 34
+            },
+            "attack": {
+              "aria": "Dive",
+              "description": "Run, then tap Dive. Hold to crouch or pound in the air. Slide to Jump for a long jump or backflip.",
+              "h": 67.078125,
+              "hit": true,
+              "state": "idle",
+              "w": 67.078125,
+              "x": 666.5390625,
+              "y": 258.2578125
+            },
+            "jump": {
+              "aria": "Jump",
+              "description": "Tap to hop. Hold to jump higher.",
+              "h": 84.234375,
+              "hit": true,
+              "state": "idle",
+              "w": 84.234375,
+              "x": 746.8828125,
+              "y": 312.0859375
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "presses": [
+    {
+      "mode": "smart",
+      "layout": "portrait",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-hands-smart-portrait-all-normal.json",
+      "target": [
+        67.078125,
+        67.078125
+      ],
+      "outer": [
+        "83.0781px",
+        "-8px",
+        "rgb(255, 225, 153)",
+        "4px",
+        "solid"
+      ],
+      "heldY": 1.382,
+      "tapY": 0.8755000000000001,
+      "hint": [
+        "Run first",
+        216.5,
+        685.328125,
+        279.578125,
+        748.40625
+      ],
+      "feedback": "press",
+      "slide": "back",
+      "moving": "dive",
+      "speed": 6.5,
+      "events": 16
+    },
+    {
+      "mode": "free",
+      "layout": "landscape",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone30-hands-free-landscape-all-normal.json",
+      "target": [
+        67.078125,
+        67.078125
+      ],
+      "outer": [
+        "83.0781px",
+        "-8px",
+        "rgb(255, 225, 153)",
+        "4px",
+        "solid"
+      ],
+      "heldY": 1.382,
+      "tapY": 0.8755000000000001,
+      "hint": [
+        "Run first",
+        670.5,
+        231.328125,
+        733.578125,
+        294.40625
+      ],
+      "feedback": "press",
+      "slide": "back",
+      "moving": "dive",
+      "speed": 6.5,
+      "events": 16
+    }
+  ]
+}

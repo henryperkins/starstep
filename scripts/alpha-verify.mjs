@@ -27,7 +27,7 @@ if (readdirSync(root).some((name) => name === ".env" || name.startsWith(".env.")
 }
 const dir = resolve(root, "artifacts/game-qa", sha + "-" + new Date().toISOString().replaceAll(":", "-"));
 mkdirSync(dir, { recursive: true });
-const env = { ...process.env, DATABASE_URL: "", VITE_GROK_EXTENSIONS: "1", STARSTEP_QA_DIR: dir };
+const env = { ...process.env, STARSTEP_GAME_ENTRY: "m2", DATABASE_URL: "", VITE_GROK_EXTENSIONS: "1", STARSTEP_QA_DIR: dir };
 delete env.VITE_AUTH_ENABLED;
 if (m2) {
   env.STARSTEP_HERO_PROFILE = productionHero ? "m2-production" : "m2-study";

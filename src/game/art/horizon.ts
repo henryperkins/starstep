@@ -8,10 +8,10 @@ export function landscape(course: CourseId, high: boolean) {
   const { sin, cos, PI } = Math;
   const random = seedStream(887);
   const xyz: number[] = [], rgba: number[] = [], faces: number[] = [];
-  const ember = course === "ember", isles = course === "clouds";
-  const center = isles || ember ? -16 : 0;
-  const fog = new T.Color(ember ? 0xffbd86 : isles ? 0xc5e2ff : 0xe2f6db);
-  const light = new T.Color(ember ? 0xffc18b : 0xfff6d8);
+  const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
+  const center = crown ? -25 : isles || ember ? -16 : 0;
+  const fog = new T.Color(crown ? 0xffdec6 : ember ? 0xffbd86 : isles ? 0xc5e2ff : 0xe2f6db);
+  const light = new T.Color(crown ? 0xffdfbe : ember ? 0xffc18b : 0xfff6d8);
   const brush = new T.Color();
   const count = high ? 320 : 224;
 
@@ -46,8 +46,8 @@ export function landscape(course: CourseId, high: boolean) {
   // Scalloped banks of cloud. The pale edge is narrow at the sides and
   // opens into a broad sunlit cap on the highest lobe.
   function cloud(a: number, radius: number, y: number, width: number, lift: number) {
-    const white = new T.Color(isles ? 0xfffcfa : 0xfff6dc);
-    const shadow = new T.Color(isles ? 0xb6caf4 : 0xb1d2ea);
+    const white = new T.Color(crown ? 0xfff1d5 : isles ? 0xfffcfa : 0xfff6dc);
+    const shadow = new T.Color(crown ? 0xc1a5c2 : isles ? 0xb6caf4 : 0xb1d2ea);
     for (let i = 0; i <= 28; i++) {
       const t = i / 14 - 1;
       const lobe = (x: number, w: number, h: number) =>
@@ -71,7 +71,19 @@ export function landscape(course: CourseId, high: boolean) {
       cloud(i * 2.4 + 0.38, 133, 0.018 + random() * 0.21, 0.11 + random() * 0.23, 0.042 + random() * 0.074);
     }
   }
-  if (isles) {
+  if (crown) {
+    // Bare peaks above the tree line. Leave a quiet patch of dawn behind
+    // the compass at the summit, looking north through its open dial.
+    ridge(124, 0xb492ad, a => {
+      const valley = T.MathUtils.smoothstep(1 - cos(a), 0.01, 0.11);
+      const peaks = 1 - Math.abs(sin(a * 8 + 1.15 + sin(3 * a)));
+      return -0.022 + valley * (0.178 * peaks + 0.021 * cos(23 * a) + 0.011 * sin(43 * a));
+    }, true);
+    ridge(109, 0x897faa, a => -0.072 + 0.033 * sin(5 * a) + 0.019 * cos(17 * a));
+    for (let i = 0; i < 18; i++) {
+      cloud(i * 2.4, 88, -0.16 - random() * 0.08, 0.38 + 0.24 * random(), 0.12 + 0.036 * random());
+    }
+  } else if (isles) {
     // Drifting cloud sea below the playable brass rims. Taper the distant
     // hanging rocks to points, without walkable caps or reward colours.
     ridge(119, 0xabc2ee, a => -0.08 + 0.041 * sin(5 * a) + 0.015 * cos(29 * a));

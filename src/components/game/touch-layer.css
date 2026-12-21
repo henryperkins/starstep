@@ -172,6 +172,53 @@ td .touch-icon {
   stroke-dasharray: 21 4;
 }
 
+/* The two halves sit outside a 64px thumb. Hold joins them, a slide
+   splits them into dashes. The ring never captures a pointer or moves a target. */
+.touch-actions[data-outer-rim] .touch-button:not([data-gesture="idle"])::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: min(-8px, 50% - 41px);
+  border: 4px solid var(--touch-light);
+  border-inline-color: transparent;
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 1px #051d28) drop-shadow(0 -1px 1px #051d28);
+}
+
+.touch-actions[data-outer-rim] .touch-button[data-gesture="hold"]::before {
+  border-color: var(--touch-gold);
+}
+
+.touch-actions[data-outer-rim] .touch-button:is([data-gesture="combo"], [data-gesture="slide"])::before {
+  border: 4px dashed var(--touch-gold);
+}
+
+.touch-actions .touch-button[data-at-rest][data-gesture="tap"] .touch-face {
+  background: #234457;
+  color: var(--touch-light);
+}
+
+.touch-actions .touch-button[data-at-rest][data-gesture="tap"] .touch-ink {
+  fill: var(--touch-light);
+}
+
+.touch-run-hint {
+  pointer-events: none;
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: #102e40;
+  color: var(--touch-light);
+  padding-inline: 12%;
+  font-size: clamp(12px, calc(var(--touch-size) * 0.09), 15px);
+  line-height: 1.05;
+  font-weight: 700;
+  white-space: normal;
+  text-align: center;
+}
+
 .touch-button:focus-visible,
 .game-root:has(.touch-controls) [data-keep-part="pause"]:focus-visible {
   outline: 2px solid var(--touch-light);
@@ -382,4 +429,48 @@ td .touch-icon {
     width: 1.2rem;
     margin-right: 2px;
   }
+}
+
+/* The arc belongs to the stationary target, outside the pressed face.
+   A 64px contact leaves the full stroke visible. Reduced motion retains
+   the split press, solid hold and dashed slide without a moving fill. */
+.touch-actions[data-thumb] .touch-button > .touch-progress {
+  inset: 50% auto auto 50%;
+  width: max(82px, 100% + 16px);
+  height: max(82px, 100% + 16px);
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  stroke-width: 4.5;
+  filter: drop-shadow(0 1px 1px #091924);
+}
+.touch-actions[data-thumb] .touch-button:not([data-gesture="press"]) > .touch-progress {
+  display: none;
+}
+.touch-actions[data-thumb] .touch-button[data-gesture="press"]::before {
+  border-color: var(--touch-light);
+  border-inline-color: #102e40;
+}
+
+/* Anchor the short hint to the top of Dive. It occupies no hit area and
+   keeps the dive icon visible while the tap acknowledgement fades. */
+.touch-actions[data-thumb] .touch-run-hint {
+  inset: auto auto calc(50% + max(34px, 50% + 1px)) 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 2px 7px;
+  border: 1px solid var(--touch-gold);
+  border-radius: 8px;
+  color: var(--touch-light);
+  box-shadow: 0 1px 3px #0716259c;
+  font-size: clamp(12px, 3.3vmin, 14px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.touch-actions[data-thumb] .touch-run-hint::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 4px);
+  border: 4px solid transparent;
+  border-top-color: var(--touch-gold);
 }

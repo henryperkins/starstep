@@ -1,0 +1,1134 @@
+{
+  "pipContract": {
+    "import": "../../starstep-worktrees/production5-20261220/alignment/evidence/atelier10-import.json",
+    "importSHA256": "08f2ade3712ba6071726ea6f5a4489e25c7af7b734cd760912d517bb7a817387",
+    "manifest": "../../starstep-worktrees/production5-20261220/alignment/game/qa/pip-import.json",
+    "manifestSHA256": "320d13e2dfe72fa86e04d2f165c2ebff4f8ee82c28d798cce05a5fae19dde7eb",
+    "runtime": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b",
+    "network": {
+      "dev": 348508,
+      "production": 348441,
+      "productionProfiles": 21,
+      "productionReport": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/budget-summary.json"
+    },
+    "allocation": {
+      "geometrySkinAndContainer": 272034,
+      "embeddedImages": 65142,
+      "animationTracks": 11032,
+      "planningOverages": [
+        {
+          "group": "geometry_skin_and_container",
+          "targetBytes": 100000,
+          "rawBytes": 272034
+        }
+      ],
+      "networkTransferBytes": null
+    },
+    "tracks": [
+      {
+        "name": "idle",
+        "duration": 2.4000000953674316,
+        "channels": 11,
+        "movingChannels": 10,
+        "keys": 121
+      },
+      {
+        "name": "walk",
+        "duration": 0.699999988079071,
+        "channels": 14,
+        "movingChannels": 14,
+        "keys": 126
+      },
+      {
+        "name": "run",
+        "duration": 0.550000011920929,
+        "channels": 14,
+        "movingChannels": 14,
+        "keys": 126
+      },
+      {
+        "name": "jump_takeoff",
+        "duration": 0.06666699796915054,
+        "channels": 15,
+        "movingChannels": 11,
+        "keys": 37
+      },
+      {
+        "name": "jump_air",
+        "duration": 0.7200000286102295,
+        "channels": 14,
+        "movingChannels": 11,
+        "keys": 74
+      },
+      {
+        "name": "land",
+        "duration": 0.10000000149011612,
+        "channels": 17,
+        "movingChannels": 14,
+        "keys": 77
+      },
+      {
+        "name": "jump_chain_2",
+        "duration": 0.8333330154418945,
+        "channels": 14,
+        "movingChannels": 11,
+        "keys": 74
+      },
+      {
+        "name": "jump_chain_3",
+        "duration": 1,
+        "channels": 15,
+        "movingChannels": 12,
+        "keys": 93
+      },
+      {
+        "name": "jump_long",
+        "duration": 0.550000011920929,
+        "channels": 16,
+        "movingChannels": 11,
+        "keys": 60
+      },
+      {
+        "name": "jump_backflip",
+        "duration": 0.9333329796791077,
+        "channels": 16,
+        "movingChannels": 15,
+        "keys": 136
+      },
+      {
+        "name": "wall_kick",
+        "duration": 0.49000000953674316,
+        "channels": 14,
+        "movingChannels": 8,
+        "keys": 46
+      },
+      {
+        "name": "ground_pound",
+        "duration": 0.3499999940395355,
+        "channels": 14,
+        "movingChannels": 11,
+        "keys": 58
+      },
+      {
+        "name": "dive",
+        "duration": 0.41999998688697815,
+        "channels": 16,
+        "movingChannels": 13,
+        "keys": 68
+      },
+      {
+        "name": "slide",
+        "duration": 0.550000011920929,
+        "channels": 15,
+        "movingChannels": 9,
+        "keys": 55
+      },
+      {
+        "name": "bonk",
+        "duration": 0.2199999988079071,
+        "channels": 16,
+        "movingChannels": 15,
+        "keys": 80
+      },
+      {
+        "name": "hurt",
+        "duration": 0.3199999928474426,
+        "channels": 16,
+        "movingChannels": 15,
+        "keys": 80
+      },
+      {
+        "name": "recover",
+        "duration": 0.1333329975605011,
+        "channels": 17,
+        "movingChannels": 14,
+        "keys": 77
+      },
+      {
+        "name": "celebrate_crest",
+        "duration": 1.149999976158142,
+        "channels": 17,
+        "movingChannels": 16,
+        "keys": 153
+      }
+    ]
+  },
+  "rev": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+  "digest": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+  "shotCount": 36,
+  "before": {
+    "path": "docs/preproduction/specimens/pip-craft/pip-craft.glb",
+    "bytes": 333756,
+    "sha256": "86d08a71090f9425b5207c2b23a6b5cb1c59f65d79d6a19a2d6eccb99888fc81",
+    "meshes": [
+      "unnamed"
+    ],
+    "skins": 0,
+    "joints": [],
+    "clips": [],
+    "materials": [
+      "Pip · painted cloth"
+    ],
+    "images": 1
+  },
+  "after": {
+    "path": "public/assets/hero/pip.glb",
+    "bytes": 348208,
+    "sha256": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b",
+    "meshes": [
+      "Pip",
+      "Expression"
+    ],
+    "skins": 1,
+    "joints": [
+      "root",
+      "pelvis",
+      "spine",
+      "head",
+      "ear.L",
+      "upperArm.L",
+      "forearm.L",
+      "hand.L",
+      "thigh.L",
+      "shin.L",
+      "foot.L",
+      "ear.R",
+      "upperArm.R",
+      "forearm.R",
+      "hand.R",
+      "thigh.R",
+      "shin.R",
+      "foot.R",
+      "tail.01",
+      "tail.02",
+      "tail.03",
+      "scarf.front.01",
+      "scarf.front.02",
+      "scarf.back.L.01",
+      "scarf.back.L.02",
+      "scarf.back.R.01",
+      "scarf.back.R.02"
+    ],
+    "clips": [
+      "idle",
+      "walk",
+      "run",
+      "jump_takeoff",
+      "jump_air",
+      "land",
+      "jump_chain_2",
+      "jump_chain_3",
+      "jump_long",
+      "jump_backflip",
+      "wall_kick",
+      "ground_pound",
+      "dive",
+      "slide",
+      "bonk",
+      "hurt",
+      "recover",
+      "celebrate_crest"
+    ],
+    "materials": [
+      "Fox and fibre"
+    ],
+    "images": 1
+  },
+  "counts": {
+    "original": 57,
+    "gap": 5,
+    "extension": 6,
+    "inherited external": 5,
+    "production": 107
+  },
+  "bindings": [
+    {
+      "id": "hero.pip",
+      "source": "original",
+      "original": "author",
+      "disposition": "author",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "terrain.grass.crown",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "terrain.soil.skirt",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "terrain.stone.cap",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "terrain.stone.face",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "terrain.wood.deck",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "terrain.wood.support",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.keep.wall",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": "terrain.stone.face"
+    },
+    {
+      "id": "prop.keep.arch",
+      "source": "original",
+      "original": "author",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.keep.tower",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.keep.roof",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": "terrain.stone.cap"
+    },
+    {
+      "id": "prop.keep.stairs",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": "terrain.stone.cap"
+    },
+    {
+      "id": "prop.keep.crenellation",
+      "source": "original",
+      "original": "defer",
+      "disposition": "retain",
+      "implementation": "Deferred",
+      "verification": "Deferred",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.keep.window",
+      "source": "original",
+      "original": "defer",
+      "disposition": "retain",
+      "implementation": "Deferred",
+      "verification": "Deferred",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.keep.banner",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.keep.fountain",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.keep.beacon",
+      "source": "original",
+      "original": "author",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.keep.seal.unlit",
+      "source": "original",
+      "original": "author",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": "prop.keep.beacon"
+    },
+    {
+      "id": "prop.keep.seal.lit",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": "prop.keep.beacon"
+    },
+    {
+      "id": "prop.shared.crate",
+      "source": "original",
+      "original": "author",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.shared.post",
+      "source": "original",
+      "original": "author",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.shared.rail",
+      "source": "original",
+      "original": "defer",
+      "disposition": "retain",
+      "implementation": "Deferred",
+      "verification": "Deferred",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.shared.lantern",
+      "source": "original",
+      "original": "defer",
+      "disposition": "retain",
+      "implementation": "Deferred",
+      "verification": "Deferred",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.shared.stone.trim",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": "terrain.stone.face"
+    },
+    {
+      "id": "prop.meadow.tree.01",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.meadow.tree.02",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.meadow.tree.03",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.meadow.hedge",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "meadow",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.meadow.shrub",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.meadow.flower.clump",
+      "source": "original",
+      "original": "defer",
+      "disposition": "retain",
+      "implementation": "Deferred",
+      "verification": "Deferred",
+      "owner": "meadow",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.meadow.rock",
+      "source": "original",
+      "original": "defer",
+      "disposition": "retain",
+      "implementation": "Deferred",
+      "verification": "Deferred",
+      "owner": "meadow",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.meadow.timber.frame",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "meadow",
+      "retainedParent": "terrain.wood.support"
+    },
+    {
+      "id": "prop.meadow.bridge.trim",
+      "source": "original",
+      "original": "remove",
+      "disposition": "retire",
+      "implementation": "Deferred",
+      "verification": "Deferred",
+      "owner": "meadow",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.meadow.orchard.marker",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "meadow",
+      "retainedParent": "marker.practice"
+    },
+    {
+      "id": "prop.meadow.summit.altar",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "meadow",
+      "retainedParent": "meadow.summit"
+    },
+    {
+      "id": "pickup.coin",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "pickup.coin.red",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "pickup.crest",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "actor.moss-critter",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "meadow",
+      "retainedParent": null
+    },
+    {
+      "id": "marker.checkpoint",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "marker.return",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "marker.gate",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "marker.practice",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "fx.landing",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "fx.pickup",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "fx.crest",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "fx.hurt",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "fx.checkpoint",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "ui.wordmark",
+      "source": "original",
+      "original": "author",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "ui.icons",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "ui.font",
+      "source": "original",
+      "original": "shared_binding",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "audio.move",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "audio.interact",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "audio.pickup",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "audio.recovery",
+      "source": "original",
+      "original": "procedural",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "audio.keep.ambience",
+      "source": "original",
+      "original": "author",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "keep",
+      "retainedParent": null
+    },
+    {
+      "id": "audio.meadow.ambience",
+      "source": "original",
+      "original": "author",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "meadow",
+      "retainedParent": null
+    },
+    {
+      "id": "M2-G01",
+      "source": "gap",
+      "original": "bind",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "meadow",
+      "retainedParent": "terrain.grass.crown"
+    },
+    {
+      "id": "M2-G02",
+      "source": "gap",
+      "original": "bind",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": "renderer.environment"
+    },
+    {
+      "id": "M2-G03",
+      "source": "gap",
+      "original": "bind",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "shared",
+      "retainedParent": "renderer.contact"
+    },
+    {
+      "id": "M2-G04",
+      "source": "gap",
+      "original": "bind",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": "audio.keep.ambience"
+    },
+    {
+      "id": "M2-G05",
+      "source": "gap",
+      "original": "bind",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "shared",
+      "retainedParent": "ui.icons"
+    },
+    {
+      "id": "terrain.cloud.crown",
+      "source": "extension",
+      "original": "deferred_M3",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "clouds",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.cloud.wisp",
+      "source": "extension",
+      "original": "deferred_M3",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "clouds",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.cloud.mover.rim",
+      "source": "extension",
+      "original": "deferred_M3",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "clouds",
+      "retainedParent": null
+    },
+    {
+      "id": "terrain.ember.basalt",
+      "source": "extension",
+      "original": "deferred_M3",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "ember",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.ember.lava.surface",
+      "source": "extension",
+      "original": "deferred_M3",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "ember",
+      "retainedParent": null
+    },
+    {
+      "id": "prop.ember.wall.chevron",
+      "source": "extension",
+      "original": "deferred_M3",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "ember",
+      "retainedParent": null
+    },
+    {
+      "id": "library.lucide",
+      "source": "inherited external",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "font.baloo2",
+      "source": "inherited external",
+      "disposition": "replace",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "font.outfit",
+      "source": "inherited external",
+      "disposition": "replace",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "renderer.environment",
+      "source": "inherited external",
+      "disposition": "refine",
+      "implementation": "Implemented",
+      "verification": "Technically verified",
+      "owner": "shared",
+      "retainedParent": null
+    },
+    {
+      "id": "renderer.contact",
+      "source": "inherited external",
+      "disposition": "retain",
+      "implementation": "Implemented",
+      "verification": "Visually reviewed",
+      "owner": "shared",
+      "retainedParent": null
+    }
+  ],
+  "retainedAliases": {
+    "M2-G01": "terrain.grass.crown",
+    "M2-G02": "renderer.environment",
+    "M2-G03": "renderer.contact",
+    "M2-G04": "audio.keep.ambience",
+    "M2-G05": "ui.icons",
+    "prop.keep.wall": "terrain.stone.face",
+    "prop.keep.roof": "terrain.stone.cap",
+    "prop.keep.stairs": "terrain.stone.cap",
+    "prop.shared.stone.trim": "terrain.stone.face",
+    "prop.meadow.timber.frame": "terrain.wood.support",
+    "prop.meadow.orchard.marker": "marker.practice",
+    "skykeep.practice": "marker.practice",
+    "prop.meadow.summit.altar": "meadow.summit",
+    "prop.keep.seal.unlit": "prop.keep.beacon",
+    "prop.keep.seal.lit": "prop.keep.beacon",
+    "skykeep.seal.pending": "prop.keep.beacon",
+    "skykeep.gate.face": "marker.gate",
+    "skykeep.gate.crown": "marker.gate",
+    "skykeep.roof.socket": "prop.shared.post",
+    "meadow.post": "prop.shared.post",
+    "ring.altar": "marker.red.altar",
+    "ember.altar": "marker.red.altar",
+    "ring.return": "marker.return",
+    "ember.return": "marker.return",
+    "crown.return": "marker.return",
+    "ring.moving.island": "prop.cloud.mover.rim",
+    "fx.support": "renderer.contact",
+    "skykeep.turret": "prop.keep.tower",
+    "crown.skyline": "crown.sunwing",
+    "crown.belfries": "crown.sunwing",
+    "restoration.diadem": "skykeep.restored",
+    "restoration.stars": "skykeep.restored",
+    "restoration.collection": "ui.ending",
+    "ui.credits.pages": "ui.credits",
+    "ui.journal.strip": "ui.book",
+    "hero.expression": "hero.pip",
+    "hero.contact": "hero.pip",
+    "hero.motion": "hero.pip",
+    "hero.salute": "hero.pip",
+    "hero.greeting": "hero.pip"
+  },
+  "held": [
+    "prop.keep.crenellation",
+    "prop.keep.window",
+    "prop.shared.rail",
+    "prop.shared.lantern",
+    "prop.meadow.flower.clump",
+    "prop.meadow.rock",
+    "prop.meadow.bridge.trim",
+    "crown.original"
+  ],
+  "noIndividualReceipt": [],
+  "supportPaths": [
+    "src/components/game/recovery-tap.ts",
+    "src/game/bridge.ts",
+    "src/game/camera-visibility.ts",
+    "src/game/campaign-tour.ts",
+    "src/game/catalog.ts",
+    "src/game/climb.ts",
+    "src/game/comparison.ts",
+    "src/game/contact.ts",
+    "src/game/content/campaign.ts",
+    "src/game/content/m2-context.ts",
+    "src/game/content/review-context.ts",
+    "src/game/course-framing.ts",
+    "src/game/course-validation.ts",
+    "src/game/diagnostics.ts",
+    "src/game/game.ts",
+    "src/game/graybox-freeze.ts",
+    "src/game/lessons.ts",
+    "src/game/levels.ts",
+    "src/game/m2-test-fixture.ts",
+    "src/game/m3-route-runner.ts",
+    "src/game/m3-routes.ts",
+    "src/game/objectives.ts",
+    "src/game/photo-camera.ts",
+    "src/game/replay-recording.ts",
+    "src/game/review-boot.ts",
+    "src/game/sim.ts",
+    "src/game/store.ts",
+    "src/game/view-director.ts",
+    "src/game/viewing.ts"
+  ],
+  "approvals": {
+    "material": "Toon A",
+    "reference": "ART-MR-V01-61adf95-rest-A-r2.png",
+    "d8": {
+      "verified": "2026-12-20",
+      "status": "effective",
+      "authority": "Project owner",
+      "confirmation": "Yes, use December 20, 2026",
+      "conditionalRecord": "meadow-reference.json",
+      "runtime": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+      "sha256": "8717400bec81439d276dbbc67c23d234c9fcdea1b8cd7c255c249f357d87432a",
+      "bytes": 2613521,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "hud": false,
+      "pose": "grounded rest fixture",
+      "tick": 0,
+      "copies": [
+        "STARSTEP-Standard-20261220T033028Z/inputs/originals/ART-MR-V01-61adf95-rest-A-r2.png",
+        "STARSTEP-Standard-20261220T033028Z/inputs/dec16/materials/ART-MR-V01-61adf95-rest-A-r2.png",
+        "STARSTEP-Priority4-20261220/materials/ART-MR-V01-61adf95-rest-A-r2.png"
+      ]
+    }
+  },
+  "files": {
+    "dated": {
+      "source": "7d999ca99610147858d92e054722449381eed591",
+      "files": [
+        [
+          "STARSTEP-M3.html",
+          "c538bf1e928d7b55d61de9787ad2ae83e66025aa871a1f86fdd35fe33a363ba5"
+        ],
+        [
+          "STARSTEP-M3-save-rehearsal.html",
+          "93cc54b9f6e074042ac4df93a7b3dcca54ebfaa30a4f1a00f0d888dc64ca9561"
+        ],
+        [
+          "STARSTEP-M3-save-check.html",
+          "85985e6298ffc1a6abdbf6557211ef5ffc6a6f90ec33c0cfea0835657d06eec3"
+        ]
+      ]
+    },
+    "received": {
+      "source": "db831cdee21680ac113afef9f7a2d18ff67f0f64",
+      "files": [
+        [
+          "STARSTEP-M3.html",
+          "0041c96e7a2907f6aaef7566d21744f6d470e525c63a71173f5fd8ac6604a0a6"
+        ],
+        [
+          "STARSTEP-M3-save-rehearsal.html",
+          "c290f884ba82aa3d8186deef84e51eb8d3d5edfa4e96b0480a3b52f2d7b3b98b"
+        ],
+        [
+          "STARSTEP-M3-save-check.html",
+          "1cf76e82c6f3eb532873f4f4ebac9b254f3a1645ec85fa68e5ce656d8820a84d"
+        ]
+      ]
+    },
+    "reviewed": {
+      "source": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+      "files": [
+        [
+          "STARSTEP-M3.html",
+          "7ac6be53e29ef916f23b2b8f43ed0bdbac248f489716c4c773a3c4e738d02692"
+        ],
+        [
+          "STARSTEP-M3-save-rehearsal.html",
+          "0c8ce7a27ca8d69304e103475f5684a2bf1f23493a13ca720f88e06209364b62"
+        ],
+        [
+          "STARSTEP-M3-save-check.html",
+          "7ad7c3020366519fdceacd8b4e5aac06ebde5c4c832ccdcad30292a3983e697b"
+        ]
+      ]
+    }
+  }
+}

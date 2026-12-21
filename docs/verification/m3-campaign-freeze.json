@@ -1,0 +1,4735 @@
+{
+  "version": 1,
+  "status": "proposed",
+  "decision": "O09 pending",
+  "profile": "study-pip",
+  "identity": {
+    "campaign": "m3-16",
+    "revision": "m3-16-proposal-2026-12-16",
+    "courses": [
+      "keep",
+      "meadow",
+      "clouds",
+      "ember",
+      "crown"
+    ],
+    "content": "8e47ca4a",
+    "stage": "integrated",
+    "treatment": "illustrated",
+    "includedIds": [
+      "keep-roof",
+      "keep-courtyard",
+      "keep-lookout",
+      "meadow-summit",
+      "meadow-secret",
+      "meadow-reds",
+      "meadow-mastery",
+      "clouds-far",
+      "clouds-secret",
+      "clouds-reds",
+      "clouds-mastery",
+      "ember-vault",
+      "ember-secret",
+      "ember-reds",
+      "ember-mastery",
+      "crown-finale"
+    ],
+    "assetDigest": "d5733d32"
+  },
+  "definition": {
+    "id": "m3-16",
+    "revision": "m3-16-proposal-2026-12-16",
+    "order": [
+      "keep",
+      "meadow",
+      "clouds",
+      "ember",
+      "crown"
+    ],
+    "objectives": [
+      {
+        "id": "keep-roof",
+        "name": "Over the Gate",
+        "course": "keep",
+        "kind": "hub"
+      },
+      {
+        "id": "keep-courtyard",
+        "name": "The Courtyard Trail",
+        "course": "keep",
+        "kind": "hub"
+      },
+      {
+        "id": "keep-lookout",
+        "name": "Lookout Lesson",
+        "course": "keep",
+        "kind": "hub"
+      },
+      {
+        "id": "meadow-summit",
+        "name": "Top of the Rise",
+        "course": "meadow",
+        "kind": "route"
+      },
+      {
+        "id": "meadow-secret",
+        "name": "Behind the Hedge",
+        "course": "meadow",
+        "kind": "exploration"
+      },
+      {
+        "id": "meadow-reds",
+        "name": "Meadow Reds",
+        "course": "meadow",
+        "kind": "reds"
+      },
+      {
+        "id": "meadow-mastery",
+        "name": "Timber Trail",
+        "course": "meadow",
+        "kind": "mastery"
+      },
+      {
+        "id": "clouds-far",
+        "name": "Last Isle",
+        "course": "clouds",
+        "kind": "route"
+      },
+      {
+        "id": "clouds-secret",
+        "name": "Hidden Nimbus",
+        "course": "clouds",
+        "kind": "exploration"
+      },
+      {
+        "id": "clouds-reds",
+        "name": "Isle Reds",
+        "course": "clouds",
+        "kind": "reds"
+      },
+      {
+        "id": "clouds-mastery",
+        "name": "Across the Wind",
+        "course": "clouds",
+        "kind": "mastery"
+      },
+      {
+        "id": "ember-vault",
+        "name": "The Vault",
+        "course": "ember",
+        "kind": "route"
+      },
+      {
+        "id": "ember-secret",
+        "name": "Cinder Alcove",
+        "course": "ember",
+        "kind": "exploration"
+      },
+      {
+        "id": "ember-reds",
+        "name": "Ember Reds",
+        "course": "ember",
+        "kind": "reds"
+      },
+      {
+        "id": "ember-mastery",
+        "name": "The Twin Chimneys",
+        "course": "ember",
+        "kind": "mastery"
+      },
+      {
+        "id": "crown-finale",
+        "name": "Skykeep Restored",
+        "course": "crown",
+        "kind": "finale"
+      }
+    ],
+    "gates": [
+      {
+        "destination": "meadow",
+        "count": 0,
+        "requires": []
+      },
+      {
+        "destination": "clouds",
+        "count": 3,
+        "requires": [
+          "meadow-summit"
+        ]
+      },
+      {
+        "destination": "ember",
+        "count": 6,
+        "requires": [
+          "clouds-far"
+        ]
+      },
+      {
+        "destination": "crown",
+        "count": 12,
+        "requires": [
+          "meadow-summit",
+          "clouds-far",
+          "ember-vault"
+        ]
+      }
+    ],
+    "finale": "crown-finale",
+    "facade": {
+      "facadeZ": -11.88,
+      "beacon": [
+        0,
+        6.3,
+        -11.88
+      ],
+      "rowY": [
+        5,
+        3.9
+      ],
+      "spacingX": 1.15,
+      "tileSize": [
+        0.78,
+        0.78
+      ]
+    }
+  },
+  "definitionSHA256": "a55986c274aa811fcd8d23f203cef948d5e3134f6d2efca5d103bf304de11db8",
+  "courses": [
+    {
+      "level": {
+        "id": "keep",
+        "name": "Skykeep",
+        "subtitle": "The courtyard",
+        "tip": "",
+        "arrivalLesson": "move-look",
+        "skyTop": "#6eb6ef",
+        "skyBottom": "#e5f4c4",
+        "fog": "#d3ebbc",
+        "spawn": {
+          "x": 0,
+          "y": 2.1,
+          "z": 16,
+          "yaw": 0
+        },
+        "killY": -8,
+        "lava": false,
+        "longJump": {
+          "fromSupport": 11,
+          "toSupport": 12,
+          "retainAfterRecovery": false
+        },
+        "wallPracticeSupports": [
+          13,
+          14
+        ],
+        "solids": [
+          {
+            "min": [
+              -24,
+              -4,
+              -19
+            ],
+            "max": [
+              24,
+              0,
+              23
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              -13,
+              0,
+              -20
+            ],
+            "max": [
+              13,
+              8,
+              -12
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              13.6,
+              0,
+              -10.6
+            ],
+            "max": [
+              18.8,
+              11,
+              -5.4
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -1.7,
+              0,
+              8.3
+            ],
+            "max": [
+              1.7,
+              1,
+              11.7
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -16.7,
+              0,
+              -6.2
+            ],
+            "max": [
+              -15.3,
+              1.1,
+              -4.8
+            ],
+            "mat": "crate"
+          },
+          {
+            "min": [
+              -16.7,
+              1.1,
+              -7.1000000000000005
+            ],
+            "max": [
+              -15.3,
+              2.2,
+              -5.7
+            ],
+            "mat": "crate"
+          },
+          {
+            "min": [
+              -15.799999999999999,
+              2.1999999999999997,
+              -8.2
+            ],
+            "max": [
+              -14.4,
+              3.3,
+              -6.8
+            ],
+            "mat": "crate"
+          },
+          {
+            "min": [
+              -14.399999999999999,
+              3.45,
+              -12.5
+            ],
+            "max": [
+              -10,
+              4.15,
+              -9.600000000000001
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              12.5,
+              0,
+              15.5
+            ],
+            "max": [
+              15.5,
+              0.75,
+              18.5
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              12.5,
+              0,
+              12.3
+            ],
+            "max": [
+              15.5,
+              1.5,
+              15.3
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              12.5,
+              0,
+              9.1
+            ],
+            "max": [
+              15.5,
+              2.25,
+              12.1
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              17.9,
+              0,
+              15.9
+            ],
+            "max": [
+              21.1,
+              0.75,
+              19.1
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              17.9,
+              0,
+              10.9
+            ],
+            "max": [
+              21.1,
+              0.75,
+              14.1
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              17.6,
+              0,
+              -0.5
+            ],
+            "max": [
+              18.4,
+              2.4,
+              3.5
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              21.200000000000003,
+              0,
+              -0.5
+            ],
+            "max": [
+              22,
+              2.4,
+              3.5
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -21.4,
+              0,
+              18.400000000000002
+            ],
+            "max": [
+              -19,
+              3.2,
+              20.8
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -22.5,
+              0,
+              2.5999999999999996
+            ],
+            "max": [
+              -19.5,
+              6.4,
+              5
+            ],
+            "mat": "wood",
+            "climb": [
+              "+z"
+            ]
+          }
+        ],
+        "coins": [
+          {
+            "id": "k1",
+            "x": -4,
+            "y": 1,
+            "z": 12
+          },
+          {
+            "id": "k2",
+            "x": 4,
+            "y": 1,
+            "z": 12
+          },
+          {
+            "id": "k3",
+            "x": 0,
+            "y": 1.9,
+            "z": 10
+          },
+          {
+            "id": "k4",
+            "x": 6,
+            "y": 1,
+            "z": 4
+          },
+          {
+            "id": "k5",
+            "x": -6,
+            "y": 1,
+            "z": 3
+          },
+          {
+            "id": "k6",
+            "x": -16,
+            "y": 2.5,
+            "z": -5.5
+          },
+          {
+            "id": "k7",
+            "x": -15.1,
+            "y": 4.1,
+            "z": -7.5
+          }
+        ],
+        "stars": [
+          {
+            "id": "keep-roof",
+            "name": "Over the Gate",
+            "x": -12.2,
+            "y": 5.7,
+            "z": -11
+          },
+          {
+            "id": "keep-courtyard",
+            "name": "The Courtyard Trail",
+            "x": -9.5,
+            "y": 1.5,
+            "z": 14.5
+          },
+          {
+            "id": "keep-lookout",
+            "name": "Lookout Lesson",
+            "x": 14,
+            "y": 3.55,
+            "z": 10.6
+          }
+        ],
+        "enemies": [],
+        "doors": [
+          {
+            "course": "meadow",
+            "x": -8,
+            "y": 1,
+            "z": -9.2,
+            "need": 0,
+            "label": "Meadow Rise"
+          },
+          {
+            "course": "clouds",
+            "x": 0,
+            "y": 1,
+            "z": -9.2,
+            "need": 3,
+            "label": "Ring Isles"
+          },
+          {
+            "course": "ember",
+            "x": 8,
+            "y": 1,
+            "z": -9.2,
+            "need": 6,
+            "label": "Ember Stair"
+          },
+          {
+            "course": "crown",
+            "x": 16.2,
+            "y": 1,
+            "z": -5.4,
+            "need": 12,
+            "label": "Crown of Skykeep"
+          }
+        ],
+        "checkpoints": [],
+        "cues": [
+          {
+            "id": "keep-meadow-dir",
+            "text": "Meadow Rise · follow the path left of the fountain.",
+            "x": 0,
+            "z": 13.6,
+            "r": 2.8
+          },
+          {
+            "id": "keep-pad-long",
+            "lesson": "long-jump",
+            "x": 19.5,
+            "z": 17.5,
+            "r": 1.8
+          },
+          {
+            "id": "keep-wall-kick",
+            "lesson": "wall-kick",
+            "x": 19.8,
+            "z": 4.1,
+            "r": 2.2
+          }
+        ],
+        "props": [
+          {
+            "k": "arch",
+            "x": -8,
+            "y": 0,
+            "z": -9.2,
+            "tint": "#2f8f62",
+            "label": "Meadow"
+          },
+          {
+            "k": "arch",
+            "x": 0,
+            "y": 0,
+            "z": -9.2,
+            "tint": "#79c6ef",
+            "label": "Isles"
+          },
+          {
+            "k": "arch",
+            "x": 8,
+            "y": 0,
+            "z": -9.2,
+            "tint": "#e15a45",
+            "label": "Ember"
+          },
+          {
+            "k": "fountain",
+            "x": 0,
+            "y": 1,
+            "z": 10
+          },
+          {
+            "k": "tower",
+            "x": 16.2,
+            "y": 0,
+            "z": -8,
+            "h": 11,
+            "r": 2.55
+          },
+          {
+            "k": "tree",
+            "x": -18,
+            "y": 0,
+            "z": 8,
+            "s": 1.2
+          },
+          {
+            "k": "tree",
+            "x": -18,
+            "y": 0,
+            "z": 16,
+            "s": 1
+          },
+          {
+            "k": "tree",
+            "x": 22.5,
+            "y": 0,
+            "z": 8,
+            "s": 1.15
+          },
+          {
+            "k": "tree",
+            "x": 10,
+            "y": 0,
+            "z": 18,
+            "s": 0.9
+          },
+          {
+            "k": "bush",
+            "x": -10,
+            "y": 0,
+            "z": 6,
+            "s": 1
+          },
+          {
+            "k": "bush",
+            "x": 11,
+            "y": 0,
+            "z": 6,
+            "s": 0.8
+          },
+          {
+            "k": "bush",
+            "x": -4,
+            "y": 0,
+            "z": 18,
+            "s": 0.7
+          },
+          {
+            "k": "post",
+            "x": -12.2,
+            "y": 4.15,
+            "z": -11
+          },
+          {
+            "k": "marker",
+            "kind": "direction",
+            "x": 0,
+            "y": 0.015,
+            "z": 13.6
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 19.5,
+            "y": 0.765,
+            "z": 17
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 19.5,
+            "y": 0.765,
+            "z": 15.84
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 19.5,
+            "y": 0.765,
+            "z": 12
+          },
+          {
+            "k": "marker",
+            "kind": "wall-cue",
+            "x": 19.8,
+            "y": 0.02,
+            "z": 4.1
+          },
+          {
+            "k": "arch",
+            "x": 16.2,
+            "y": 0,
+            "z": -5.4,
+            "tint": "#564189",
+            "label": "Crown"
+          },
+          {
+            "k": "marker",
+            "kind": "crown",
+            "x": 16.2,
+            "y": 0.015,
+            "z": -4.2
+          }
+        ]
+      },
+      "attempts": [],
+      "assets": [
+        "src/game/art/assets/basin.glb",
+        "src/game/art/assets/greensward.webp",
+        "src/game/art/assets/stonework.webp",
+        "src/game/music/skykeep.mp3",
+        "src/game/art/assets/course-journal.webp",
+        "src/game/art/assets/restored-sky.glb",
+        "src/game/art/assets/sunwing-medal.webp"
+      ]
+    },
+    {
+      "level": {
+        "id": "meadow",
+        "name": "Meadow Rise",
+        "subtitle": "Hills and hedges",
+        "tip": "",
+        "skyTop": "#67b4ee",
+        "skyBottom": "#d7f3b4",
+        "fog": "#c6e7a4",
+        "spawn": {
+          "x": 0,
+          "y": 2.2,
+          "z": 18,
+          "yaw": 0
+        },
+        "killY": -10,
+        "lava": false,
+        "longJump": {
+          "fromSupport": 19,
+          "toSupport": 20,
+          "retainAfterRecovery": true
+        },
+        "solids": [
+          {
+            "min": [
+              -12,
+              -4,
+              -5
+            ],
+            "max": [
+              12,
+              0,
+              21
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              -6,
+              -1.1500000000000001,
+              -6
+            ],
+            "max": [
+              6,
+              1.05,
+              2
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              -5,
+              -0.4500000000000002,
+              -13
+            ],
+            "max": [
+              5,
+              2.15,
+              -5
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              -6,
+              0.6000000000000001,
+              -20.6
+            ],
+            "max": [
+              6,
+              3.4,
+              -12.600000000000001
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              7.199999999999999,
+              -1.25,
+              -7
+            ],
+            "max": [
+              13.2,
+              0.15,
+              4
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              8.7,
+              -1.25,
+              -16
+            ],
+            "max": [
+              13.7,
+              0.15,
+              -6
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              8.6,
+              -1.05,
+              -21
+            ],
+            "max": [
+              13.799999999999999,
+              0.45,
+              -15.799999999999999
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              -9.2,
+              1.1,
+              12.8
+            ],
+            "max": [
+              -6.8,
+              1.5,
+              15.2
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              -10.450000000000001,
+              2,
+              10.15
+            ],
+            "max": [
+              -8.15,
+              2.4,
+              12.450000000000001
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              -9.65,
+              2.8000000000000003,
+              7.35
+            ],
+            "max": [
+              -7.35,
+              3.2,
+              9.65
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              -7.5,
+              3.5,
+              4.699999999999999
+            ],
+            "max": [
+              -5.300000000000001,
+              3.9,
+              6.9
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              -5.1,
+              4.1499999999999995,
+              2.1
+            ],
+            "max": [
+              -2.9,
+              4.55,
+              4.300000000000001
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              -2.6,
+              4.6499999999999995,
+              -0.5000000000000001
+            ],
+            "max": [
+              -0.3999999999999999,
+              5.05,
+              1.7000000000000002
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              0.3500000000000001,
+              3.9,
+              -3.35
+            ],
+            "max": [
+              2.65,
+              4.3,
+              -1.0500000000000003
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              3.3999999999999995,
+              1.8000000000000003,
+              6.8
+            ],
+            "max": [
+              5.8,
+              2.2,
+              9.2
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              12,
+              -4,
+              4
+            ],
+            "max": [
+              17.5,
+              0,
+              21
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              13.2,
+              -4,
+              0
+            ],
+            "max": [
+              17.5,
+              0,
+              4
+            ],
+            "mat": "grass"
+          },
+          {
+            "min": [
+              13.8,
+              0.4,
+              16.5
+            ],
+            "max": [
+              16.8,
+              0.75,
+              19.5
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              13.8,
+              1.15,
+              13.2
+            ],
+            "max": [
+              16.8,
+              1.5,
+              16.2
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              13.8,
+              1.9,
+              9.9
+            ],
+            "max": [
+              16.8,
+              2.25,
+              12.9
+            ],
+            "mat": "wood"
+          },
+          {
+            "min": [
+              13.8,
+              1.9,
+              2.9000000000000004
+            ],
+            "max": [
+              16.8,
+              2.25,
+              7.9
+            ],
+            "mat": "wood"
+          }
+        ],
+        "coins": [
+          {
+            "id": "m1",
+            "x": 0,
+            "y": 1,
+            "z": 16
+          },
+          {
+            "id": "m2",
+            "x": 0,
+            "y": 1,
+            "z": 13
+          },
+          {
+            "id": "m3",
+            "x": 1.5,
+            "y": 1,
+            "z": 10
+          },
+          {
+            "id": "m4",
+            "x": -1.5,
+            "y": 1,
+            "z": 7
+          },
+          {
+            "id": "m5",
+            "x": 0,
+            "y": 1,
+            "z": 4
+          },
+          {
+            "id": "m6",
+            "x": 0,
+            "y": 1.9,
+            "z": -1
+          },
+          {
+            "id": "m7",
+            "x": 0,
+            "y": 3,
+            "z": -8
+          },
+          {
+            "id": "m8",
+            "x": 0,
+            "y": 4.3,
+            "z": -15
+          },
+          {
+            "id": "m9",
+            "x": 6,
+            "y": 1,
+            "z": 12
+          },
+          {
+            "id": "m10",
+            "x": 10,
+            "y": 1,
+            "z": -6
+          },
+          {
+            "id": "m11",
+            "x": 11,
+            "y": 1.4,
+            "z": -17
+          },
+          {
+            "id": "mr1",
+            "x": -8,
+            "y": 2.15,
+            "z": 14,
+            "red": true
+          },
+          {
+            "id": "mr2",
+            "x": -9.3,
+            "y": 3.05,
+            "z": 11.3,
+            "red": true
+          },
+          {
+            "id": "mr3",
+            "x": -8.5,
+            "y": 3.85,
+            "z": 8.5,
+            "red": true
+          },
+          {
+            "id": "mr4",
+            "x": -6.4,
+            "y": 4.55,
+            "z": 5.8,
+            "red": true
+          },
+          {
+            "id": "mr5",
+            "x": -4,
+            "y": 5.2,
+            "z": 3.2,
+            "red": true
+          },
+          {
+            "id": "mr6",
+            "x": -1.5,
+            "y": 5.7,
+            "z": 0.6,
+            "red": true
+          },
+          {
+            "id": "mr7",
+            "x": 1.5,
+            "y": 5,
+            "z": -2.2,
+            "red": true
+          },
+          {
+            "id": "mr8",
+            "x": 4.6,
+            "y": 2.9,
+            "z": 8,
+            "red": true
+          }
+        ],
+        "stars": [
+          {
+            "id": "meadow-summit",
+            "name": "Top of the Rise",
+            "x": 0,
+            "y": 5.1,
+            "z": -17.2
+          },
+          {
+            "id": "meadow-secret",
+            "name": "Behind the Hedge",
+            "x": 11.2,
+            "y": 1.9,
+            "z": -19
+          },
+          {
+            "id": "meadow-reds",
+            "name": "Meadow Reds",
+            "x": 0,
+            "y": 2.3,
+            "z": 16.2,
+            "reds": 8
+          },
+          {
+            "id": "meadow-mastery",
+            "name": "Timber Trail",
+            "x": 15.3,
+            "y": 3.55,
+            "z": 6.4,
+            "requiresMastery": true,
+            "requiredSupportIndex": 20
+          }
+        ],
+        "enemies": [
+          {
+            "id": "me1",
+            "x": 3.2,
+            "z": 9,
+            "yTop": 0,
+            "range": 2.4,
+            "speed": 1.05,
+            "axis": "x"
+          },
+          {
+            "id": "me2",
+            "x": -4,
+            "z": 4,
+            "yTop": 0,
+            "range": 2.1,
+            "speed": 0.9,
+            "axis": "x"
+          },
+          {
+            "id": "me3",
+            "x": 1.5,
+            "z": -1.2,
+            "yTop": 1.05,
+            "range": 2,
+            "speed": 1.15,
+            "axis": "x"
+          },
+          {
+            "id": "me4",
+            "x": -6,
+            "z": 14,
+            "yTop": 0,
+            "range": 1.8,
+            "speed": 1.25,
+            "axis": "z"
+          }
+        ],
+        "doors": [],
+        "checkpoints": [
+          {
+            "id": "meadow-c1",
+            "rank": 1,
+            "supportIndex": 0,
+            "x": 0,
+            "y": 0.95,
+            "z": 6.8,
+            "yaw": 0,
+            "r": 2
+          },
+          {
+            "id": "meadow-c2",
+            "rank": 2,
+            "supportIndex": 2,
+            "x": 0,
+            "y": 3.1,
+            "z": -9,
+            "yaw": 0,
+            "r": 3.2
+          }
+        ],
+        "returnPortal": {
+          "anchor": [
+            3.5,
+            4.35,
+            -17
+          ],
+          "base": [
+            3.5,
+            3.4,
+            -17
+          ],
+          "requiredCrest": "meadow-summit",
+          "supportIndex": 3,
+          "radius": 1.85,
+          "verticalTol": 0.75,
+          "destination": "keep"
+        },
+        "cues": [
+          {
+            "id": "meadow-hop",
+            "lesson": "jump-hold",
+            "x": 0,
+            "z": 5.5,
+            "r": 3.2
+          },
+          {
+            "id": "meadow-chain",
+            "lesson": "chain",
+            "x": 0,
+            "z": -4.2,
+            "r": 3
+          },
+          {
+            "id": "meadow-long",
+            "lesson": "jump-hold",
+            "x": -6.2,
+            "z": 14.2,
+            "r": 2.6
+          },
+          {
+            "id": "meadow-back",
+            "lesson": "backflip",
+            "x": 3.4,
+            "z": 10.4,
+            "r": 1.6
+          },
+          {
+            "id": "meadow-mastery-cue",
+            "lesson": "timber-trail",
+            "x": 15.3,
+            "z": 11.4,
+            "r": 2.2
+          }
+        ],
+        "props": [
+          {
+            "k": "tree",
+            "x": -9,
+            "y": 0,
+            "z": 16,
+            "s": 1.15
+          },
+          {
+            "k": "tree",
+            "x": 9,
+            "y": 0,
+            "z": 15,
+            "s": 1.3
+          },
+          {
+            "k": "tree",
+            "x": -10,
+            "y": 0,
+            "z": 6,
+            "s": 1
+          },
+          {
+            "k": "tree",
+            "x": 8,
+            "y": 0,
+            "z": 2,
+            "s": 1.2
+          },
+          {
+            "k": "tree",
+            "x": 7.2,
+            "y": 0.15,
+            "z": -8,
+            "s": 1.25
+          },
+          {
+            "k": "tree",
+            "x": 7.4,
+            "y": 0.15,
+            "z": -14,
+            "s": 1.1
+          },
+          {
+            "k": "tree",
+            "x": -6,
+            "y": 3.4,
+            "z": -19,
+            "s": 0.8
+          },
+          {
+            "k": "bush",
+            "x": -3,
+            "y": 0,
+            "z": 15,
+            "s": 0.8
+          },
+          {
+            "k": "bush",
+            "x": 4,
+            "y": 0,
+            "z": 6,
+            "s": 0.7
+          },
+          {
+            "k": "bush",
+            "x": 8.5,
+            "y": 0.15,
+            "z": -4,
+            "s": 0.9
+          },
+          {
+            "k": "post",
+            "x": 0,
+            "y": 0,
+            "z": 16.2
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 15.3,
+            "y": 2.265,
+            "z": 11
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 15.3,
+            "y": 2.265,
+            "z": 9.84
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 15.3,
+            "y": 2.265,
+            "z": 5.97
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 15.3,
+            "y": 2.265,
+            "z": 3.6
+          }
+        ]
+      },
+      "attempts": [],
+      "assets": [
+        "src/game/music/meadow.mp3"
+      ]
+    },
+    {
+      "level": {
+        "id": "clouds",
+        "name": "Ring Isles",
+        "subtitle": "Gaps in the blue",
+        "tip": "Try a long jump on the runway.",
+        "arrivalLesson": "long-jump",
+        "skyTop": "#4e97dc",
+        "skyBottom": "#d7ecff",
+        "fog": "#b9d7f2",
+        "spawn": {
+          "x": 0,
+          "y": 1.2,
+          "z": 6.5,
+          "yaw": 0
+        },
+        "killY": -9,
+        "lava": false,
+        "solids": [
+          {
+            "min": [
+              -5.5,
+              -3,
+              -6
+            ],
+            "max": [
+              5.5,
+              0,
+              8
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              -3.75,
+              -2.2,
+              -16.1
+            ],
+            "max": [
+              3.75,
+              0,
+              -9.1
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              -1.7,
+              -1.75,
+              -24.65
+            ],
+            "max": [
+              3.3,
+              0.25,
+              -19.65
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              -6.5,
+              -2.5,
+              -38.65
+            ],
+            "max": [
+              6.5,
+              0.5,
+              -28.65
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              -2.1,
+              -0.8,
+              -46.65
+            ],
+            "max": [
+              2.1,
+              0.5,
+              -42.050000000000004
+            ],
+            "mat": "stone",
+            "move": {
+              "axis": "x",
+              "amp": 3.9,
+              "period": 5
+            }
+          },
+          {
+            "min": [
+              -5,
+              -2.05,
+              -58.15
+            ],
+            "max": [
+              5,
+              0.75,
+              -50.15
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              -14,
+              -0.6000000000000001,
+              -36.25
+            ],
+            "max": [
+              -8.8,
+              1.6,
+              -31.049999999999997
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              -21.7,
+              0.2999999999999998,
+              -36.65
+            ],
+            "max": [
+              -15.9,
+              2.8,
+              -30.65
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              -22.1,
+              1.4999999999999996,
+              -46.05
+            ],
+            "max": [
+              -15.5,
+              4.1,
+              -39.25
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              9.1,
+              -1.9,
+              -37.15
+            ],
+            "max": [
+              16.1,
+              0.5,
+              -30.15
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              10.35,
+              -1.6,
+              -46.75
+            ],
+            "max": [
+              14.85,
+              0.5,
+              -41.349999999999994
+            ],
+            "mat": "cloud"
+          },
+          {
+            "min": [
+              9.1,
+              -2.3,
+              -59.35
+            ],
+            "max": [
+              16.1,
+              0.5,
+              -51.35
+            ],
+            "mat": "cloud"
+          }
+        ],
+        "coins": [
+          {
+            "id": "c1",
+            "x": 0,
+            "y": 1,
+            "z": 1.8
+          },
+          {
+            "id": "c2",
+            "x": 0,
+            "y": 1,
+            "z": -2.3
+          },
+          {
+            "id": "c3",
+            "x": 0,
+            "y": 1,
+            "z": -11.5
+          },
+          {
+            "id": "c4",
+            "x": 0,
+            "y": 1.25,
+            "z": -22.15
+          },
+          {
+            "id": "c5",
+            "x": 0,
+            "y": 1.5,
+            "z": -37.5
+          },
+          {
+            "id": "c6",
+            "x": 0,
+            "y": 1.75,
+            "z": -51.65
+          },
+          {
+            "id": "cr1",
+            "red": true,
+            "x": -4.5,
+            "y": 1.5,
+            "z": -33.65
+          },
+          {
+            "id": "cr2",
+            "red": true,
+            "x": -11.4,
+            "y": 2.6,
+            "z": -33.65
+          },
+          {
+            "id": "cr3",
+            "red": true,
+            "x": -18.3,
+            "y": 3.8,
+            "z": -33.65
+          },
+          {
+            "id": "cr4",
+            "red": true,
+            "x": -20.2,
+            "y": 3.8,
+            "z": -31.8
+          },
+          {
+            "id": "cr5",
+            "red": true,
+            "x": 4.5,
+            "y": 1.5,
+            "z": -33.65
+          },
+          {
+            "id": "cr6",
+            "red": true,
+            "x": 11.5,
+            "y": 1.5,
+            "z": -33.65
+          },
+          {
+            "id": "cr7",
+            "red": true,
+            "x": 14.8,
+            "y": 1.5,
+            "z": -31.4
+          },
+          {
+            "id": "cr8",
+            "red": true,
+            "x": 14.8,
+            "y": 1.5,
+            "z": -35.9
+          }
+        ],
+        "stars": [
+          {
+            "id": "clouds-far",
+            "name": "Last Isle",
+            "x": 0,
+            "y": 1.95,
+            "z": -54.3
+          },
+          {
+            "id": "clouds-secret",
+            "name": "Hidden Nimbus",
+            "x": -18.8,
+            "y": 5.35,
+            "z": -42.65
+          },
+          {
+            "id": "clouds-reds",
+            "name": "Isle Reds",
+            "x": 0,
+            "y": 2.55,
+            "z": -30.8,
+            "reds": 8,
+            "requiredSupportIndex": 3
+          },
+          {
+            "id": "clouds-mastery",
+            "name": "Across the Wind",
+            "x": 12.6,
+            "y": 1.8,
+            "z": -56.4,
+            "requiresMastery": true,
+            "requiredSupportIndex": 11
+          }
+        ],
+        "enemies": [],
+        "doors": [],
+        "checkpoints": [
+          {
+            "id": "clouds-c1",
+            "rank": 1,
+            "supportIndex": 1,
+            "x": 0,
+            "y": 0.75,
+            "z": -12.6,
+            "yaw": 0,
+            "r": 3.6
+          },
+          {
+            "id": "clouds-c2",
+            "rank": 2,
+            "supportIndex": 3,
+            "x": 0,
+            "y": 1.25,
+            "z": -33.65,
+            "yaw": 0,
+            "r": 4.8
+          }
+        ],
+        "returnPortal": {
+          "anchor": [
+            0,
+            1.7,
+            -56.4
+          ],
+          "base": [
+            0,
+            0.75,
+            -56.4
+          ],
+          "requiredCrest": "clouds-far",
+          "supportIndex": 5,
+          "radius": 1.5,
+          "verticalTol": 0.8,
+          "destination": "keep"
+        },
+        "cues": [
+          {
+            "id": "clouds-runway",
+            "lesson": "long-jump",
+            "x": 0,
+            "z": 2,
+            "r": 3.4
+          },
+          {
+            "id": "clouds-gap",
+            "text": "Long jump from the blue stripe. Let go of forward to brake.",
+            "x": 0,
+            "z": -4.8,
+            "r": 2.4
+          },
+          {
+            "id": "clouds-chain",
+            "text": "Follow the gold coins to the wide island.",
+            "x": 0,
+            "z": -13,
+            "r": 3
+          },
+          {
+            "id": "clouds-plaza",
+            "text": "Reds on both sides. The shuttle leads to Last Isle.",
+            "x": 0,
+            "z": -33.65,
+            "r": 4.4
+          },
+          {
+            "id": "clouds-shuttle",
+            "text": "Jump as the shuttle moves toward the middle.",
+            "x": 0,
+            "z": -38,
+            "r": 2.1
+          },
+          {
+            "id": "clouds-bank",
+            "lesson": "jump-hold",
+            "x": -5.7,
+            "z": -33.65,
+            "r": 1.9
+          },
+          {
+            "id": "clouds-wind",
+            "text": "Across the Wind · Long jump from both stripes in a row.",
+            "x": 12.6,
+            "z": -33.65,
+            "r": 3.45
+          }
+        ],
+        "props": [
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 0,
+            "y": 0.02,
+            "z": 2
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 0,
+            "y": 0.02,
+            "z": -5.3
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 0,
+            "y": 0.02,
+            "z": -15.4
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 0.8,
+            "y": 0.27,
+            "z": -23.95
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 0,
+            "y": 0.52,
+            "z": -37.95
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 12.6,
+            "y": 0.52,
+            "z": -36.45
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 12.6,
+            "y": 0.52,
+            "z": -46.05
+          },
+          {
+            "k": "halo",
+            "x": 0,
+            "y": 0,
+            "z": -2.3,
+            "r": 1.35
+          },
+          {
+            "k": "halo",
+            "x": 0,
+            "y": 0,
+            "z": -12.6,
+            "r": 2.6
+          },
+          {
+            "k": "halo",
+            "x": 0.8,
+            "y": 0.25,
+            "z": -22.15,
+            "r": 1.7
+          },
+          {
+            "k": "halo",
+            "x": 0,
+            "y": 0.5,
+            "z": -30.8,
+            "r": 1.3
+          },
+          {
+            "k": "halo",
+            "x": -18.8,
+            "y": 4.1,
+            "z": -42.65,
+            "r": 2.35
+          },
+          {
+            "k": "halo",
+            "x": 12.6,
+            "y": 0.5,
+            "z": -56.4,
+            "r": 1.55
+          },
+          {
+            "k": "post",
+            "x": -3.5,
+            "y": 0.75,
+            "z": -55.8
+          },
+          {
+            "k": "post",
+            "x": 3.5,
+            "y": 0.75,
+            "z": -55.8
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "crestId": "clouds-mastery",
+          "retainAfterRecovery": false,
+          "steps": [
+            {
+              "kind": "launch",
+              "support": 9,
+              "action": "long"
+            },
+            {
+              "kind": "land",
+              "support": 10,
+              "preLandAction": "long"
+            },
+            {
+              "kind": "launch",
+              "support": 10,
+              "action": "long"
+            },
+            {
+              "kind": "land",
+              "support": 11,
+              "preLandAction": "long"
+            }
+          ]
+        }
+      ],
+      "assets": [
+        "src/game/art/ring.ts"
+      ]
+    },
+    {
+      "level": {
+        "id": "ember",
+        "name": "Ember Stair",
+        "subtitle": "Up the furnace walls",
+        "tip": "Practice between the two walls.",
+        "arrivalLesson": "wall-kick",
+        "skyTop": "#715272",
+        "skyBottom": "#f8b277",
+        "fog": "#e99065",
+        "spawn": {
+          "x": 0,
+          "y": 3.2,
+          "z": 8,
+          "yaw": 0
+        },
+        "killY": -8,
+        "lava": true,
+        "lavaRecovery": "checkpoint",
+        "wallPracticeSupports": [
+          1,
+          2
+        ],
+        "solids": [
+          {
+            "min": [
+              -7,
+              -7,
+              -4
+            ],
+            "max": [
+              7,
+              2,
+              10
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              -3.8,
+              2,
+              -1.75
+            ],
+            "max": [
+              -1.7,
+              7.8,
+              4.75
+            ],
+            "mat": "brick"
+          },
+          {
+            "min": [
+              1.7,
+              2,
+              -1.75
+            ],
+            "max": [
+              3.8,
+              7.8,
+              4.75
+            ],
+            "mat": "brick"
+          },
+          {
+            "min": [
+              -3.5,
+              -6.5,
+              -13
+            ],
+            "max": [
+              3.5,
+              2.5,
+              -7
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              -2.75,
+              -6.9,
+              -21.7
+            ],
+            "max": [
+              2.75,
+              3.1,
+              -16.3
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              -8,
+              -7.3,
+              -35.2
+            ],
+            "max": [
+              8,
+              3.7,
+              -25.2
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              -6.1,
+              -7.3,
+              -46.2
+            ],
+            "max": [
+              6.1,
+              3.7,
+              -35.2
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -6.1,
+              3.6999999999999993,
+              -46.2
+            ],
+            "max": [
+              -1.6999999999999997,
+              9.95,
+              -35.8
+            ],
+            "mat": "brick"
+          },
+          {
+            "min": [
+              1.6999999999999997,
+              3.6999999999999993,
+              -46.2
+            ],
+            "max": [
+              6.1,
+              9.95,
+              -35.8
+            ],
+            "mat": "brick"
+          },
+          {
+            "min": [
+              -6.1,
+              -7.050000000000001,
+              -53.8
+            ],
+            "max": [
+              6.1,
+              9.95,
+              -46.2
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              -11.2,
+              -6.6,
+              -13.1
+            ],
+            "max": [
+              -5.8,
+              3.4,
+              -6.9
+            ],
+            "mat": "brick"
+          },
+          {
+            "min": [
+              -19.3,
+              -6.4,
+              -13.4
+            ],
+            "max": [
+              -13.3,
+              4.6,
+              -6.6
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              -19.3,
+              -6.4,
+              -23.099999999999998
+            ],
+            "max": [
+              -13.3,
+              4.6,
+              -15.7
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              -14.8,
+              4.6,
+              -20.900000000000002
+            ],
+            "max": [
+              -13.3,
+              7.5,
+              -16.3
+            ],
+            "mat": "brick"
+          },
+          {
+            "min": [
+              -20.8,
+              -6.85,
+              -34.6
+            ],
+            "max": [
+              -11.8,
+              4.15,
+              -25.799999999999997
+            ],
+            "mat": "brick"
+          },
+          {
+            "min": [
+              10.649999999999999,
+              -6.3,
+              -34
+            ],
+            "max": [
+              18.25,
+              3.7,
+              -26.4
+            ],
+            "mat": "sand"
+          },
+          {
+            "min": [
+              8.35,
+              -7.3,
+              -49
+            ],
+            "max": [
+              20.549999999999997,
+              3.7,
+              -38
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              8.350000000000001,
+              3.7,
+              -48.9
+            ],
+            "max": [
+              12.75,
+              9.5,
+              -39.1
+            ],
+            "mat": "brick"
+          },
+          {
+            "min": [
+              16.150000000000002,
+              3.7,
+              -48.9
+            ],
+            "max": [
+              20.55,
+              9.5,
+              -39.1
+            ],
+            "mat": "brick"
+          }
+        ],
+        "coins": [
+          {
+            "id": "e1",
+            "x": 0,
+            "y": 3,
+            "z": -2.8
+          },
+          {
+            "id": "e2",
+            "x": 0,
+            "y": 3.5,
+            "z": -10
+          },
+          {
+            "id": "e3",
+            "x": 0,
+            "y": 4.1,
+            "z": -19
+          },
+          {
+            "id": "e4",
+            "x": 0,
+            "y": 4.7,
+            "z": -29
+          },
+          {
+            "id": "e5",
+            "x": 0,
+            "y": 4.7,
+            "z": -39
+          },
+          {
+            "id": "e6",
+            "x": -1.1,
+            "y": 6.4,
+            "z": -41
+          },
+          {
+            "id": "e7",
+            "x": 1.1,
+            "y": 8.4,
+            "z": -41
+          },
+          {
+            "id": "e8",
+            "x": -1.1,
+            "y": 10.4,
+            "z": -41
+          },
+          {
+            "id": "er1",
+            "red": true,
+            "x": -2.4,
+            "y": 3.5,
+            "z": -10
+          },
+          {
+            "id": "er2",
+            "red": true,
+            "x": -8.5,
+            "y": 4.4,
+            "z": -10
+          },
+          {
+            "id": "er3",
+            "red": true,
+            "x": -16.3,
+            "y": 5.6,
+            "z": -10
+          },
+          {
+            "id": "er4",
+            "red": true,
+            "x": -16.3,
+            "y": 5.6,
+            "z": -17.2
+          },
+          {
+            "id": "er5",
+            "red": true,
+            "x": -16.3,
+            "y": 5.6,
+            "z": -22.1
+          },
+          {
+            "id": "er6",
+            "red": true,
+            "x": -16.3,
+            "y": 5.15,
+            "z": -29.7
+          },
+          {
+            "id": "er7",
+            "red": true,
+            "x": -13,
+            "y": 5.15,
+            "z": -30.2
+          },
+          {
+            "id": "er8",
+            "red": true,
+            "x": -6.8,
+            "y": 4.7,
+            "z": -30.2
+          }
+        ],
+        "stars": [
+          {
+            "id": "ember-vault",
+            "name": "The Vault",
+            "x": 0,
+            "y": 11.2,
+            "z": -49.3
+          },
+          {
+            "id": "ember-secret",
+            "name": "Cinder Alcove",
+            "x": -18.25,
+            "y": 5.85,
+            "z": -20.65
+          },
+          {
+            "id": "ember-reds",
+            "name": "Ember Reds",
+            "x": -4.65,
+            "y": 5.75,
+            "z": -30.2,
+            "reds": 8,
+            "requiredSupportIndex": 5
+          },
+          {
+            "id": "ember-mastery",
+            "name": "The Twin Chimneys",
+            "x": 10.4,
+            "y": 10.8,
+            "z": -44,
+            "requiresMastery": true,
+            "requiredSupportIndex": 17
+          }
+        ],
+        "enemies": [],
+        "doors": [],
+        "checkpoints": [
+          {
+            "id": "ember-c1",
+            "rank": 1,
+            "supportIndex": 3,
+            "x": 0,
+            "y": 3.25,
+            "z": -10,
+            "yaw": 0,
+            "r": 3
+          },
+          {
+            "id": "ember-c2",
+            "rank": 2,
+            "supportIndex": 5,
+            "x": 0,
+            "y": 4.45,
+            "z": -30.2,
+            "yaw": 0,
+            "r": 5.2
+          }
+        ],
+        "returnPortal": {
+          "anchor": [
+            0,
+            10.9,
+            -52
+          ],
+          "base": [
+            0,
+            9.95,
+            -52
+          ],
+          "requiredCrest": "ember-vault",
+          "supportIndex": 9,
+          "radius": 1.45,
+          "verticalTol": 0.8,
+          "destination": "keep"
+        },
+        "cues": [
+          {
+            "id": "ember-practice",
+            "lesson": "wall-kick",
+            "x": 0,
+            "z": 2,
+            "r": 3
+          },
+          {
+            "id": "ember-stairs",
+            "text": "Hold jump from the gold marks to cross the lava.",
+            "x": 0,
+            "z": -2.9,
+            "r": 2.2
+          },
+          {
+            "id": "ember-alcove",
+            "text": "Left for Cinder Alcove and the red trail. Ahead for the Vault.",
+            "x": 0,
+            "z": -10,
+            "r": 3
+          },
+          {
+            "id": "ember-plaza",
+            "text": "Climb the shaft ahead. The Twin Chimneys are on the right.",
+            "x": 0,
+            "z": -30.2,
+            "r": 4.5
+          },
+          {
+            "id": "ember-shaft",
+            "text": "Jump left, then kick from wall to wall. Either ledge leads to the Vault.",
+            "x": 0,
+            "z": -40.5,
+            "r": 4.7
+          },
+          {
+            "id": "ember-launch",
+            "text": "Long jump from the stripe. Then kick off the left wall, then the right.",
+            "x": 14.45,
+            "z": -30.2,
+            "r": 3.7
+          },
+          {
+            "id": "ember-chimneys",
+            "text": "Jump left. Kick right, then left to land on the marked chimney.",
+            "x": 14.45,
+            "z": -43.5,
+            "r": 4
+          }
+        ],
+        "props": [
+          {
+            "k": "lava",
+            "centerZ": -22
+          },
+          {
+            "k": "marker",
+            "kind": "wall-cue",
+            "x": 0,
+            "y": 2.02,
+            "z": 1.5,
+            "walls": [
+              1,
+              2
+            ]
+          },
+          {
+            "k": "marker",
+            "kind": "wall-cue",
+            "x": 0,
+            "y": 3.72,
+            "z": -41,
+            "walls": [
+              7,
+              8
+            ]
+          },
+          {
+            "k": "marker",
+            "kind": "wall-cue",
+            "x": 14.45,
+            "y": 3.72,
+            "z": -44,
+            "walls": [
+              17,
+              18
+            ]
+          },
+          {
+            "k": "marker",
+            "kind": "jump-cue",
+            "x": 0,
+            "y": 2.02,
+            "z": -3.35
+          },
+          {
+            "k": "marker",
+            "kind": "jump-cue",
+            "x": 0,
+            "y": 2.52,
+            "z": -12.45
+          },
+          {
+            "k": "marker",
+            "kind": "jump-cue",
+            "x": 0,
+            "y": 3.12,
+            "z": -21.2
+          },
+          {
+            "k": "marker",
+            "kind": "stripe",
+            "x": 14.45,
+            "y": 3.72,
+            "z": -33.3
+          },
+          {
+            "k": "halo",
+            "x": 10.4,
+            "y": 9.5,
+            "z": -44,
+            "r": 1.35
+          },
+          {
+            "k": "halo",
+            "x": -4.65,
+            "y": 3.7,
+            "z": -30.2,
+            "r": 1.3
+          },
+          {
+            "k": "post",
+            "x": -3.3,
+            "y": 9.95,
+            "z": -52
+          },
+          {
+            "k": "post",
+            "x": 3.3,
+            "y": 9.95,
+            "z": -52
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "crestId": "ember-mastery",
+          "retainAfterRecovery": false,
+          "steps": [
+            {
+              "kind": "launch",
+              "support": 15,
+              "action": "long"
+            },
+            {
+              "kind": "land",
+              "support": 16,
+              "preLandAction": "long"
+            },
+            {
+              "kind": "launch",
+              "support": 16,
+              "action": "jump"
+            },
+            {
+              "kind": "kick",
+              "support": 17
+            },
+            {
+              "kind": "kick",
+              "support": 18
+            },
+            {
+              "kind": "land",
+              "support": 17,
+              "preLandAction": "wall"
+            }
+          ]
+        }
+      ],
+      "assets": [
+        "src/game/art/ember.ts"
+      ]
+    },
+    {
+      "level": {
+        "id": "crown",
+        "name": "Crown of Skykeep",
+        "subtitle": "The Ascent",
+        "tip": "Chain three jumps. Jump again as your feet touch each step.",
+        "skyTop": "#69459c",
+        "skyBottom": "#ffda94",
+        "fog": "#fdd4bf",
+        "spawn": {
+          "x": 0,
+          "y": 1.25,
+          "z": 9,
+          "yaw": 0
+        },
+        "killY": -4,
+        "lava": false,
+        "solids": [
+          {
+            "min": [
+              -4,
+              -7,
+              3.1999999999999993
+            ],
+            "max": [
+              4,
+              0,
+              12
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -2.3,
+              -5.88,
+              -1.45
+            ],
+            "max": [
+              2.3,
+              1.12,
+              1.95
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -2.1,
+              -5.720000000000001,
+              -6.6
+            ],
+            "max": [
+              2.1,
+              3.28,
+              -2.5999999999999996
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -4.7,
+              -5.85,
+              -16.95
+            ],
+            "max": [
+              4.7,
+              6.15,
+              -8.350000000000001
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -2.9,
+              5.73,
+              -23.3
+            ],
+            "max": [
+              0.8999999999999999,
+              6.45,
+              -19.3
+            ],
+            "mat": "wood",
+            "move": {
+              "axis": "x",
+              "amp": 2.45,
+              "period": 6.4
+            }
+          },
+          {
+            "min": [
+              -0.8999999999999999,
+              6.23,
+              -29.85
+            ],
+            "max": [
+              2.9,
+              6.95,
+              -25.85
+            ],
+            "mat": "wood",
+            "move": {
+              "axis": "x",
+              "amp": 2.45,
+              "period": 6.4,
+              "phase": 3.141592653589793
+            }
+          },
+          {
+            "min": [
+              -5.4,
+              -5.55,
+              -40
+            ],
+            "max": [
+              5.4,
+              7.45,
+              -32.2
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -5.4,
+              -5.55,
+              -48.400000000000006
+            ],
+            "max": [
+              5.4,
+              7.45,
+              -40
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -5.4,
+              7.449999999999999,
+              -48.400000000000006
+            ],
+            "max": [
+              -1.6999999999999997,
+              16.15,
+              -40
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              1.6999999999999997,
+              7.449999999999999,
+              -48.400000000000006
+            ],
+            "max": [
+              5.4,
+              16.15,
+              -40
+            ],
+            "mat": "stone"
+          },
+          {
+            "min": [
+              -5.4,
+              -5.850000000000001,
+              -59.4
+            ],
+            "max": [
+              5.4,
+              16.15,
+              -48.4
+            ],
+            "mat": "stone"
+          }
+        ],
+        "coins": [
+          {
+            "id": "fn1",
+            "x": 0,
+            "y": 1,
+            "z": 4.1
+          },
+          {
+            "id": "fn2",
+            "x": 0,
+            "y": 2.12,
+            "z": 0.25
+          },
+          {
+            "id": "fn3",
+            "x": 0,
+            "y": 4.28,
+            "z": -4.75
+          },
+          {
+            "id": "fn4",
+            "x": 0,
+            "y": 7.15,
+            "z": -11.5
+          },
+          {
+            "id": "fn5",
+            "x": 0,
+            "y": 8.45,
+            "z": -35
+          },
+          {
+            "id": "fn6",
+            "x": -1.15,
+            "y": 9.65,
+            "z": -44.2
+          },
+          {
+            "id": "fn7",
+            "x": 1.15,
+            "y": 12.05,
+            "z": -44.2
+          },
+          {
+            "id": "fn8",
+            "x": -1.15,
+            "y": 14.45,
+            "z": -44.2
+          },
+          {
+            "id": "fn9",
+            "x": 0,
+            "y": 17.15,
+            "z": -51.2
+          }
+        ],
+        "stars": [
+          {
+            "id": "crown-finale",
+            "name": "Skykeep Restored",
+            "x": 0,
+            "y": 17.35,
+            "z": -54,
+            "requiredSupportIndex": 10
+          }
+        ],
+        "enemies": [],
+        "doors": [],
+        "checkpoints": [
+          {
+            "id": "crown-crossing",
+            "rank": 1,
+            "supportIndex": 3,
+            "x": 0,
+            "y": 6.9,
+            "z": -12.95,
+            "yaw": 0,
+            "r": 6.5,
+            "stage": {
+              "name": "The Crossing",
+              "tip": "Jump as the first deck slides toward the center."
+            }
+          },
+          {
+            "id": "crown-shaft",
+            "rank": 2,
+            "supportIndex": 6,
+            "x": 0,
+            "y": 8.2,
+            "z": -36.1,
+            "yaw": 0,
+            "r": 7,
+            "stage": {
+              "name": "The Crown",
+              "tip": "Jump left, then kick from wall to wall. Both rims lead to the crest."
+            }
+          },
+          {
+            "id": "crown-summit",
+            "rank": 3,
+            "supportIndex": 10,
+            "x": 0,
+            "y": 16.9,
+            "z": -51,
+            "yaw": 0,
+            "r": 7,
+            "stage": {
+              "name": "Summit",
+              "tip": "Step onto the compass to collect the final crest."
+            }
+          }
+        ],
+        "returnPortal": {
+          "anchor": [
+            0,
+            17.1,
+            -57.4
+          ],
+          "base": [
+            0,
+            16.15,
+            -57.4
+          ],
+          "requiredCrest": "crown-finale",
+          "supportIndex": 10,
+          "radius": 1.45,
+          "verticalTol": 0.8,
+          "destination": "keep"
+        },
+        "cues": [
+          {
+            "id": "crown-chain",
+            "lesson": "chain",
+            "x": 0,
+            "z": 4.15,
+            "r": 2.25
+          },
+          {
+            "id": "crown-ride",
+            "text": "Ride until the decks line up, then jump across.",
+            "x": -1,
+            "z": -21.3,
+            "r": 5.5,
+            "requiredSupportIndex": 4
+          },
+          {
+            "id": "crown-land",
+            "text": "Jump from the front edge to the stone terrace.",
+            "x": 1,
+            "z": -27.85,
+            "r": 5.5,
+            "requiredSupportIndex": 5
+          },
+          {
+            "id": "crown-walls",
+            "lesson": "wall-kick",
+            "x": 0,
+            "z": -44.2,
+            "r": 3.5,
+            "requiredSupportIndex": 7
+          },
+          {
+            "id": "crown-rim-8",
+            "text": "Follow the rim to the compass.",
+            "x": 0,
+            "z": -44.2,
+            "r": 7.5,
+            "requiredSupportIndex": 8
+          },
+          {
+            "id": "crown-rim-9",
+            "text": "Follow the rim to the compass.",
+            "x": 0,
+            "z": -44.2,
+            "r": 7.5,
+            "requiredSupportIndex": 9
+          }
+        ],
+        "props": [
+          {
+            "k": "marker",
+            "kind": "jump-cue",
+            "x": 0,
+            "y": 0.02,
+            "z": 4.1
+          },
+          {
+            "k": "marker",
+            "kind": "jump-cue",
+            "x": 0,
+            "y": 1.14,
+            "z": -0.65
+          },
+          {
+            "k": "marker",
+            "kind": "jump-cue",
+            "x": 0,
+            "y": 3.3,
+            "z": -5.75
+          },
+          {
+            "k": "marker",
+            "kind": "jump-cue",
+            "x": 0,
+            "y": 6.17,
+            "z": -16.15
+          },
+          {
+            "k": "marker",
+            "kind": "wall-cue",
+            "x": 0,
+            "y": 7.47,
+            "z": -44.2,
+            "walls": [
+              8,
+              9
+            ],
+            "contactHeights": [
+              1.95,
+              4.45,
+              6.95
+            ]
+          },
+          {
+            "k": "halo",
+            "x": 0,
+            "y": 16.15,
+            "z": -54,
+            "r": 1.38
+          }
+        ]
+      },
+      "attempts": [],
+      "assets": [
+        "src/game/art/crown.ts",
+        "src/game/art/assets/crown-sunwing.glb"
+      ]
+    }
+  ],
+  "skykeep": {
+    "additions": {
+      "g4": {
+        "door": "keep-crown-door",
+        "arch": "keep-crown-arch",
+        "marker": "keep-crown-marker",
+        "x": 16.2,
+        "z": -5.4,
+        "support": 0,
+        "face": "+z"
+      },
+      "practice": {
+        "catch": 15,
+        "trellis": 16
+      }
+    },
+    "facade": {
+      "facadeZ": -11.88,
+      "beacon": [
+        0,
+        6.3,
+        -11.88
+      ],
+      "rowY": [
+        5,
+        3.9
+      ],
+      "spacingX": 1.15,
+      "tileSize": [
+        0.78,
+        0.78
+      ]
+    },
+    "seals": [
+      {
+        "id": "keep-roof",
+        "x": -4.0249999999999995,
+        "y": 5,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "keep-courtyard",
+        "x": -2.875,
+        "y": 5,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "keep-lookout",
+        "x": -1.7249999999999999,
+        "y": 5,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "meadow-summit",
+        "x": -0.575,
+        "y": 5,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "meadow-secret",
+        "x": 0.575,
+        "y": 5,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "meadow-reds",
+        "x": 1.7249999999999999,
+        "y": 5,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "meadow-mastery",
+        "x": 2.875,
+        "y": 5,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "clouds-far",
+        "x": 4.0249999999999995,
+        "y": 5,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "clouds-secret",
+        "x": -4.0249999999999995,
+        "y": 3.9,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "clouds-reds",
+        "x": -2.875,
+        "y": 3.9,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "clouds-mastery",
+        "x": -1.7249999999999999,
+        "y": 3.9,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "ember-vault",
+        "x": -0.575,
+        "y": 3.9,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "ember-secret",
+        "x": 0.575,
+        "y": 3.9,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "ember-reds",
+        "x": 1.7249999999999999,
+        "y": 3.9,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "ember-mastery",
+        "x": 2.875,
+        "y": 3.9,
+        "z": -11.88,
+        "state": "inactive"
+      },
+      {
+        "id": "crown-finale",
+        "x": 4.0249999999999995,
+        "y": 3.9,
+        "z": -11.88,
+        "state": "inactive"
+      }
+    ]
+  },
+  "rules": {
+    "movement": {
+      "run": 6.5,
+      "accel": 52,
+      "airAccel": 16,
+      "friction": 30,
+      "gRise": 24,
+      "gFall": 40,
+      "jumpV": 9.7,
+      "doubleV": 11.8,
+      "tripleV": 14,
+      "tripleBoost": 2.6,
+      "longV": 7.5,
+      "longSpeed": 12.2,
+      "backV": 13.2,
+      "backSpeed": 4.2,
+      "wallV": 11.4,
+      "wallSpeed": 7.4,
+      "poundV": -26,
+      "diveSpeed": 12.6,
+      "diveV": 3.1,
+      "coyote": 0.1,
+      "buffer": 0.12,
+      "chain": 0.28,
+      "step": 0.55,
+      "halfX": 0.32,
+      "halfY": 0.58
+    },
+    "movementRules": {
+      "directionDeadzone": 0.05,
+      "runDeadzone": 0.08,
+      "steerDeadzone": 0.12,
+      "jumpReleaseVelocityScale": 0.55,
+      "jumpReleaseGravityScale": 1.7,
+      "longJumpMinSpeed": 4.2,
+      "longJumpDirectionMinSpeed": 0.4,
+      "diveMinSpeed": 4.6,
+      "diveBonkSpeed": 4.5,
+      "diveBonkStun": 0.22,
+      "wallRearmSeconds": 0.16,
+      "wallContactSeconds": 0.14,
+      "poundSpeedRetention": 0.15,
+      "poundEndlag": 0.14,
+      "poundTerminalSlack": 1,
+      "slideSeconds": 0.55,
+      "slideSpeed": 1.5,
+      "slideAcceleration": 8,
+      "slideFriction": 1.6,
+      "groundTurnRate": 14,
+      "airTurnRate": 7,
+      "lockedTurnRate": 10
+    },
+    "moves": {
+      "ledgeGrab": true,
+      "climb": true
+    },
+    "climb": {
+      "grabMaxRise": 1.65,
+      "hangFeet": 1.4,
+      "grabMinDrop": 0.6,
+      "hangHoldSeconds": 0.18,
+      "mantleSeconds": 0.24,
+      "mantleRise": 0.6,
+      "standInset": 0.05,
+      "regripSeconds": 0.22,
+      "climbUp": 3,
+      "climbDown": 3.6,
+      "climbSide": 2.4,
+      "pushThreshold": 0.6,
+      "axisDeadband": 0.35,
+      "lowerReach": 0.6,
+      "minClimbHeight": 2.4,
+      "minClimbDepth": 0.7
+    },
+    "contacts": {
+      "sweepFeetSlack": 0.08,
+      "sweepEndSlack": 0.02,
+      "resolveIterations": 4,
+      "floorResolveMaxRise": 1.2,
+      "floorResolveSlack": 0.05,
+      "separation": 0.001,
+      "wallMinRise": 0.045,
+      "ledgeMinRise": 0.04,
+      "ledgeGroundSlack": 0.08,
+      "ledgeAirMaxRise": 1.15,
+      "ledgeSeparation": 0.002,
+      "snapMaxRiseSpeed": 0.35,
+      "snapGroundReach": 0.22,
+      "snapAirReach": 0.28,
+      "snapLip": 0.1,
+      "snapFeetSlack": 0.04
+    },
+    "hazards": {
+      "fallDamage": 2,
+      "lava": {
+        "feetHeight": 0.42,
+        "damage": 2,
+        "knockbackX": 2,
+        "knockbackY": 9
+      }
+    },
+    "checkpointFeetTolerance": 0.08,
+    "camera": {
+      "lens": {
+        "fov": 52,
+        "near": 0.12,
+        "far": 240
+      },
+      "chase": {
+        "distance": 5.7,
+        "targetOffsetY": 0.42,
+        "restPitch": 0.32,
+        "minPitch": -0.15,
+        "maxPitch": 1.05,
+        "nearPlanePad": 0.03,
+        "followResponse": 8,
+        "clipSnapDistanceSquared": 0.04,
+        "movingSpeedThreshold": 0.9,
+        "idleYawSpeed": 1.2,
+        "idlePitchSpeed": 0.45,
+        "mouseYawScale": 0.0042,
+        "mousePitchScale": 0.003,
+        "mouseHoldSeconds": 0.85,
+        "keyYawSpeed": 1.55,
+        "keyHoldSeconds": 0.5,
+        "stickYawSpeed": 1.8,
+        "stickPitchSpeed": 1.1,
+        "stickHoldSeconds": 0.4
+      },
+      "follow": {
+        "commitSeconds": 0.24,
+        "easeSeconds": 0.18,
+        "manualSeconds": 1,
+        "turnRadiansPerSecond": 2.1,
+        "turnResponse": 4.8,
+        "pitchResponse": 2.6,
+        "stickTurn": 0.14,
+        "reverseY": -0.4
+      }
+    },
+    "sources": [
+      {
+        "path": "src/game/sim.ts",
+        "bytes": 91771,
+        "sha256": "3776a70061a00b1c192c2ea516968c1c92613fb3ebcd8da292ceb2f3c8679c45"
+      },
+      {
+        "path": "src/game/input.ts",
+        "bytes": 18527,
+        "sha256": "5968de1a86359bcfc6930e9929f6733bc691309340184d7e73376edd9f86d434"
+      },
+      {
+        "path": "src/game/course-rules.ts",
+        "bytes": 8845,
+        "sha256": "50f598917d587d19d91dc6a6eaf323e0336f11f9593c68739c8860651e2272f4"
+      },
+      {
+        "path": "src/game/progression.ts",
+        "bytes": 9924,
+        "sha256": "ea1434cf30b1fecac95dddcda8bd9132c045f8f5324f20697233dba8594c005a"
+      },
+      {
+        "path": "src/game/climb.ts",
+        "bytes": 8720,
+        "sha256": "53ca5ec37c7d069b2bc5796aeff42516a5ec9b1972322bfb25a0a2b027b88db9"
+      },
+      {
+        "path": "src/game/camera-control.ts",
+        "bytes": 2616,
+        "sha256": "15dd2029eb3da013bbe580e85ece7bc0b780654a674b571ed01d4261f8d8d872"
+      },
+      {
+        "path": "src/game/save-v2.ts",
+        "bytes": 26605,
+        "sha256": "a71f58b298a2f3d7ddf0baa1c58ab9bba979fb8b43d2d79cc24fd4605a950902"
+      },
+      {
+        "path": "src/game/save-events.ts",
+        "bytes": 10750,
+        "sha256": "44b892b030873115c6202a62dc3b36ed982f7a83d4e8201c9f1adbe55fa8420f"
+      }
+    ]
+  },
+  "hero": {
+    "model": "craft",
+    "permission": "O07 study only",
+    "path": "docs/preproduction/specimens/pip-craft/pip-craft.glb",
+    "bytes": 333756,
+    "sha256": "86d08a71090f9425b5207c2b23a6b5cb1c59f65d79d6a19a2d6eccb99888fc81"
+  },
+  "assets": [
+    {
+      "path": "src/game/art/assets/basin.glb",
+      "bytes": 192528,
+      "sha256": "8bf8f57e76641327bc93031c69bb188db9d6864386e290a71be3728a2088e821"
+    },
+    {
+      "path": "src/game/art/assets/greensward.webp",
+      "bytes": 224430,
+      "sha256": "ab41693fe4367110418cc615b050bdc5388e33c5c480e0af058c3f1cd7aaf2c4"
+    },
+    {
+      "path": "src/game/art/assets/stonework.webp",
+      "bytes": 74116,
+      "sha256": "1ac0dfd2a61b103a23a4747a996014f4fa1ff228532c2dd6b5d5b94b989562f1"
+    },
+    {
+      "path": "src/game/music/skykeep.mp3",
+      "bytes": 97676,
+      "sha256": "97a0e729d12ea19e74b4fca37ea685b17ce2a718ee51b00efd1085d34242ca87"
+    },
+    {
+      "path": "src/game/art/assets/course-journal.webp",
+      "bytes": 78716,
+      "sha256": "40e3a369f0f16e07663b245afab8e28b230d40b13747cad3e408a2cfdb4daf0f"
+    },
+    {
+      "path": "src/game/art/assets/restored-sky.glb",
+      "bytes": 83960,
+      "sha256": "d24c921f407ede093b0e328b85757ffd29a20978f9fcb280cdffe48c2afc5e31"
+    },
+    {
+      "path": "src/game/art/assets/sunwing-medal.webp",
+      "bytes": 65146,
+      "sha256": "a6a171bb8c847d82729000919db855abe60f76a55e752dc4b347f433c7f5a510"
+    },
+    {
+      "path": "src/game/music/meadow.mp3",
+      "bytes": 88076,
+      "sha256": "f9ebf751fb7531c9203e84f6bc17850b0a550b7a1972336d1c6f2353046fa64e"
+    },
+    {
+      "path": "src/game/art/ring.ts",
+      "bytes": 7871,
+      "sha256": "edb8371b18bde79915f7d719732d43e8b127ad0c2d275a59e14d25bcd0531312"
+    },
+    {
+      "path": "src/game/art/ember.ts",
+      "bytes": 9158,
+      "sha256": "18ef365851745e4944c4b2f38bc7a6c513028c937aa2820553e41a83a74557f6"
+    },
+    {
+      "path": "src/game/art/crown.ts",
+      "bytes": 9995,
+      "sha256": "4c3f1b4fb5ad5115f9da9c1fa0b787222e19214831fb3bf449f3744916c8144d"
+    },
+    {
+      "path": "src/game/art/assets/crown-sunwing.glb",
+      "bytes": 152476,
+      "sha256": "1d824aa560d9ba35051691f216062773032b72dd724b6a33af11e04fd50345c8"
+    }
+  ],
+  "mounted": {
+    "start": null,
+    "prefixTicks": 13111,
+    "prefix": "fbc883a853b6b8147a4eaadae008ef0028f5d1c844faea4dafb088d1c4a83d59",
+    "finish": "sunwing-v1",
+    "route": {
+      "path": "src/game/m3-routes.ts",
+      "bytes": 15354,
+      "sha256": "636812cc388b66b03da553c09d5f8309d7c92530062130695f9693b1264677c6"
+    },
+    "expected": {
+      "course": "keep",
+      "mode": "play",
+      "health": 8,
+      "found": [
+        "clouds-far",
+        "clouds-mastery",
+        "clouds-reds",
+        "clouds-secret",
+        "crown-finale",
+        "ember-mastery",
+        "ember-reds",
+        "ember-secret",
+        "ember-vault",
+        "keep-courtyard",
+        "keep-lookout",
+        "keep-roof",
+        "meadow-mastery",
+        "meadow-reds",
+        "meadow-secret",
+        "meadow-summit"
+      ]
+    },
+    "firstClear": {
+      "ticks": 14868,
+      "finishTicks": 1757,
+      "finishSHA256": "bf2261df8ad7364c449ef449be74858a8dd46eea5f30273e1bb3dc7f06b82bd7",
+      "inputsSHA256": "4dd8564a5210650b21a13400782155846f26f79824c28512e2d39541e5bcdb54",
+      "traceDigest": "eb3e9d72",
+      "awards": [
+        {
+          "id": "meadow-summit",
+          "tick": 642
+        },
+        {
+          "id": "keep-courtyard",
+          "tick": 776
+        },
+        {
+          "id": "keep-lookout",
+          "tick": 1051
+        },
+        {
+          "id": "clouds-far",
+          "tick": 2025
+        },
+        {
+          "id": "clouds-secret",
+          "tick": 3044
+        },
+        {
+          "id": "clouds-mastery",
+          "tick": 4056
+        },
+        {
+          "id": "clouds-reds",
+          "tick": 5746
+        },
+        {
+          "id": "keep-roof",
+          "tick": 6323
+        },
+        {
+          "id": "meadow-mastery",
+          "tick": 6968
+        },
+        {
+          "id": "meadow-secret",
+          "tick": 7750
+        },
+        {
+          "id": "meadow-reds",
+          "tick": 8848
+        },
+        {
+          "id": "ember-vault",
+          "tick": 9921
+        },
+        {
+          "id": "ember-secret",
+          "tick": 10852
+        },
+        {
+          "id": "ember-mastery",
+          "tick": 12018
+        },
+        {
+          "id": "ember-reds",
+          "tick": 13076
+        },
+        {
+          "id": "crown-finale",
+          "tick": 14804
+        }
+      ],
+      "displays": [
+        "reveal",
+        "victory",
+        "credits",
+        "complete"
+      ],
+      "save": {
+        "v": 2,
+        "campaign": "m3-16",
+        "revision": 16,
+        "stars": [
+          "meadow-summit",
+          "keep-courtyard",
+          "keep-lookout",
+          "clouds-far",
+          "clouds-secret",
+          "clouds-mastery",
+          "clouds-reds",
+          "keep-roof",
+          "meadow-mastery",
+          "meadow-secret",
+          "meadow-reds",
+          "ember-vault",
+          "ember-secret",
+          "ember-mastery",
+          "ember-reds",
+          "crown-finale"
+        ],
+        "legacyAccess": [],
+        "migration": {
+          "confirmedV1Ids": [],
+          "watchV1": true
+        },
+        "settings": {
+          "muted": false,
+          "volume": 1,
+          "music": 0.65,
+          "effects": 1,
+          "sensitivity": 1,
+          "reducedMotion": false,
+          "preset": "balanced"
+        },
+        "completed": true
+      }
+    }
+  },
+  "routes": [
+    {
+      "name": "mixed",
+      "version": 3,
+      "tickHz": 60,
+      "start": {
+        "raw": {
+          "starstep-save-v1": null,
+          "starstep-prefs-v1": null,
+          "starstep-prefs-v1-mix": null,
+          "starstep-graphics-v1": null,
+          "starstep-save-v2": null
+        },
+        "save": null,
+        "settings": {
+          "muted": false,
+          "volume": 1,
+          "music": 0.65,
+          "effects": 1,
+          "sensitivity": 1,
+          "reducedMotion": false,
+          "preset": "balanced"
+        }
+      },
+      "controls": "smart",
+      "fingerprint": "d88f299085972b2d100c18f75827908af4ce35a01d4a4327d5b9ab8880992130",
+      "ticks": 16459,
+      "inputs": "90083822251035023fcf8ab503348c32984642f20e3d74c7e7b181328bc31040",
+      "events": 16485,
+      "recording": "453e8347f7d55377b5b82624a4021886b43a0163cec29eaaf91365be09bf8bde",
+      "awards": [
+        {
+          "id": "meadow-summit",
+          "tick": 642,
+          "generation": 1
+        },
+        {
+          "id": "keep-courtyard",
+          "tick": 776,
+          "generation": 1
+        },
+        {
+          "id": "keep-lookout",
+          "tick": 1051,
+          "generation": 1
+        },
+        {
+          "id": "clouds-far",
+          "tick": 2025,
+          "generation": 1
+        },
+        {
+          "id": "clouds-secret",
+          "tick": 3044,
+          "generation": 1
+        },
+        {
+          "id": "clouds-mastery",
+          "tick": 4056,
+          "generation": 1
+        },
+        {
+          "id": "clouds-reds",
+          "tick": 5746,
+          "generation": 1
+        },
+        {
+          "id": "keep-roof",
+          "tick": 6323,
+          "generation": 1
+        },
+        {
+          "id": "meadow-mastery",
+          "tick": 6968,
+          "generation": 1
+        },
+        {
+          "id": "meadow-secret",
+          "tick": 7750,
+          "generation": 1
+        },
+        {
+          "id": "meadow-reds",
+          "tick": 8848,
+          "generation": 1
+        },
+        {
+          "id": "ember-vault",
+          "tick": 9921,
+          "generation": 1
+        },
+        {
+          "id": "crown-finale",
+          "tick": 11683,
+          "generation": 1
+        },
+        {
+          "id": "ember-secret",
+          "tick": 863,
+          "generation": 2
+        },
+        {
+          "id": "ember-mastery",
+          "tick": 2029,
+          "generation": 2
+        },
+        {
+          "id": "ember-reds",
+          "tick": 3087,
+          "generation": 2
+        }
+      ],
+      "transitions": [
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>crown",
+          "ring": false
+        },
+        {
+          "fromTo": "crown>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>crown",
+          "ring": false
+        },
+        {
+          "fromTo": "crown>keep",
+          "ring": true
+        }
+      ],
+      "recoveries": [
+        1
+      ],
+      "presentations": [
+        {
+          "display": "reveal",
+          "saved": 13
+        },
+        {
+          "display": "victory",
+          "saved": 13
+        },
+        {
+          "display": "credits",
+          "saved": 13
+        },
+        {
+          "display": "complete",
+          "saved": 16
+        }
+      ],
+      "reloads": [
+        13,
+        16
+      ],
+      "outcome": {
+        "result": "resolved",
+        "hash": "4f59cce346a0a525e6fd09059e7c3098476692c8d6c39a212246ad7644a6b0a4",
+        "outstanding": [],
+        "save": {
+          "v": 2,
+          "campaign": "m3-16",
+          "revision": 16,
+          "stars": [
+            "meadow-summit",
+            "keep-courtyard",
+            "keep-lookout",
+            "clouds-far",
+            "clouds-secret",
+            "clouds-mastery",
+            "clouds-reds",
+            "keep-roof",
+            "meadow-mastery",
+            "meadow-secret",
+            "meadow-reds",
+            "ember-vault",
+            "crown-finale",
+            "ember-secret",
+            "ember-mastery",
+            "ember-reds"
+          ],
+          "legacyAccess": [],
+          "migration": {
+            "confirmedV1Ids": [],
+            "watchV1": true
+          },
+          "settings": {
+            "muted": false,
+            "volume": 1,
+            "music": 0.65,
+            "effects": 1,
+            "sensitivity": 1,
+            "reducedMotion": false,
+            "preset": "balanced"
+          },
+          "completed": true
+        },
+        "course": "keep",
+        "mode": "title"
+      }
+    },
+    {
+      "name": "no-reds",
+      "version": 3,
+      "tickHz": 60,
+      "start": {
+        "raw": {
+          "starstep-save-v1": null,
+          "starstep-prefs-v1": null,
+          "starstep-prefs-v1-mix": null,
+          "starstep-graphics-v1": null,
+          "starstep-save-v2": null
+        },
+        "save": null,
+        "settings": {
+          "muted": false,
+          "volume": 1,
+          "music": 0.65,
+          "effects": 1,
+          "sensitivity": 1,
+          "reducedMotion": false,
+          "preset": "balanced"
+        }
+      },
+      "controls": "smart",
+      "fingerprint": "d88f299085972b2d100c18f75827908af4ce35a01d4a4327d5b9ab8880992130",
+      "ticks": 16461,
+      "inputs": "21cae54a2d8653a81843ebe40c86723b460ce747ebb6d1c2949d128738888879",
+      "events": 16487,
+      "recording": "3b6b2f1a360f292920695090a99ebf4e0e977eb7e248f7e2491665e4dd5190ac",
+      "awards": [
+        {
+          "id": "meadow-summit",
+          "tick": 642,
+          "generation": 1
+        },
+        {
+          "id": "keep-courtyard",
+          "tick": 776,
+          "generation": 1
+        },
+        {
+          "id": "keep-lookout",
+          "tick": 1051,
+          "generation": 1
+        },
+        {
+          "id": "clouds-far",
+          "tick": 2025,
+          "generation": 1
+        },
+        {
+          "id": "clouds-secret",
+          "tick": 3044,
+          "generation": 1
+        },
+        {
+          "id": "clouds-mastery",
+          "tick": 4056,
+          "generation": 1
+        },
+        {
+          "id": "keep-roof",
+          "tick": 4633,
+          "generation": 1
+        },
+        {
+          "id": "meadow-mastery",
+          "tick": 5278,
+          "generation": 1
+        },
+        {
+          "id": "meadow-secret",
+          "tick": 6060,
+          "generation": 1
+        },
+        {
+          "id": "ember-vault",
+          "tick": 7129,
+          "generation": 1
+        },
+        {
+          "id": "ember-secret",
+          "tick": 8060,
+          "generation": 1
+        },
+        {
+          "id": "ember-mastery",
+          "tick": 9226,
+          "generation": 1
+        },
+        {
+          "id": "crown-finale",
+          "tick": 10936,
+          "generation": 1
+        },
+        {
+          "id": "clouds-reds",
+          "tick": 1681,
+          "generation": 2
+        },
+        {
+          "id": "meadow-reds",
+          "tick": 2782,
+          "generation": 2
+        },
+        {
+          "id": "ember-reds",
+          "tick": 3834,
+          "generation": 2
+        }
+      ],
+      "transitions": [
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>crown",
+          "ring": false
+        },
+        {
+          "fromTo": "crown>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>crown",
+          "ring": false
+        },
+        {
+          "fromTo": "crown>keep",
+          "ring": true
+        }
+      ],
+      "recoveries": [],
+      "presentations": [
+        {
+          "display": "reveal",
+          "saved": 13
+        },
+        {
+          "display": "victory",
+          "saved": 13
+        },
+        {
+          "display": "credits",
+          "saved": 13
+        },
+        {
+          "display": "complete",
+          "saved": 16
+        }
+      ],
+      "reloads": [
+        13,
+        16
+      ],
+      "outcome": {
+        "result": "resolved",
+        "hash": "d50a0261af7e92eeefed9656efd7c42b1b5d17fa5ef68a050385c89d16c9f02b",
+        "outstanding": [],
+        "save": {
+          "v": 2,
+          "campaign": "m3-16",
+          "revision": 16,
+          "stars": [
+            "meadow-summit",
+            "keep-courtyard",
+            "keep-lookout",
+            "clouds-far",
+            "clouds-secret",
+            "clouds-mastery",
+            "keep-roof",
+            "meadow-mastery",
+            "meadow-secret",
+            "ember-vault",
+            "ember-secret",
+            "ember-mastery",
+            "crown-finale",
+            "clouds-reds",
+            "meadow-reds",
+            "ember-reds"
+          ],
+          "legacyAccess": [],
+          "migration": {
+            "confirmedV1Ids": [],
+            "watchV1": true
+          },
+          "settings": {
+            "muted": false,
+            "volume": 1,
+            "music": 0.65,
+            "effects": 1,
+            "sensitivity": 1,
+            "reducedMotion": false,
+            "preset": "balanced"
+          },
+          "completed": true
+        },
+        "course": "keep",
+        "mode": "title"
+      }
+    },
+    {
+      "name": "no-mastery",
+      "version": 3,
+      "tickHz": 60,
+      "start": {
+        "raw": {
+          "starstep-save-v1": null,
+          "starstep-prefs-v1": null,
+          "starstep-prefs-v1-mix": null,
+          "starstep-graphics-v1": null,
+          "starstep-save-v2": null
+        },
+        "save": null,
+        "settings": {
+          "muted": false,
+          "volume": 1,
+          "music": 0.65,
+          "effects": 1,
+          "sensitivity": 1,
+          "reducedMotion": false,
+          "preset": "balanced"
+        }
+      },
+      "controls": "smart",
+      "fingerprint": "d88f299085972b2d100c18f75827908af4ce35a01d4a4327d5b9ab8880992130",
+      "ticks": 16076,
+      "inputs": "d8fcb166cc695186af3021e3be50f4d22a8e2c154f6d465945d1e35cd749a359",
+      "events": 16102,
+      "recording": "4dd2b648c01e0c548021c93ada8dd3db60520adf6018db5f28ec4fe1b59cd975",
+      "awards": [
+        {
+          "id": "meadow-summit",
+          "tick": 642,
+          "generation": 1
+        },
+        {
+          "id": "keep-courtyard",
+          "tick": 776,
+          "generation": 1
+        },
+        {
+          "id": "keep-lookout",
+          "tick": 1051,
+          "generation": 1
+        },
+        {
+          "id": "clouds-far",
+          "tick": 2025,
+          "generation": 1
+        },
+        {
+          "id": "clouds-secret",
+          "tick": 3044,
+          "generation": 1
+        },
+        {
+          "id": "clouds-reds",
+          "tick": 4751,
+          "generation": 1
+        },
+        {
+          "id": "keep-roof",
+          "tick": 5328,
+          "generation": 1
+        },
+        {
+          "id": "meadow-secret",
+          "tick": 6119,
+          "generation": 1
+        },
+        {
+          "id": "meadow-reds",
+          "tick": 7217,
+          "generation": 1
+        },
+        {
+          "id": "ember-vault",
+          "tick": 8290,
+          "generation": 1
+        },
+        {
+          "id": "ember-secret",
+          "tick": 9221,
+          "generation": 1
+        },
+        {
+          "id": "ember-reds",
+          "tick": 10285,
+          "generation": 1
+        },
+        {
+          "id": "crown-finale",
+          "tick": 11703,
+          "generation": 1
+        },
+        {
+          "id": "clouds-mastery",
+          "tick": 986,
+          "generation": 2
+        },
+        {
+          "id": "meadow-mastery",
+          "tick": 1626,
+          "generation": 2
+        },
+        {
+          "id": "ember-mastery",
+          "tick": 2774,
+          "generation": 2
+        }
+      ],
+      "transitions": [
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>crown",
+          "ring": false
+        },
+        {
+          "fromTo": "crown>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>crown",
+          "ring": false
+        },
+        {
+          "fromTo": "crown>keep",
+          "ring": true
+        }
+      ],
+      "recoveries": [],
+      "presentations": [
+        {
+          "display": "reveal",
+          "saved": 13
+        },
+        {
+          "display": "victory",
+          "saved": 13
+        },
+        {
+          "display": "credits",
+          "saved": 13
+        },
+        {
+          "display": "complete",
+          "saved": 16
+        }
+      ],
+      "reloads": [
+        13,
+        16
+      ],
+      "outcome": {
+        "result": "resolved",
+        "hash": "bf9e3257395c95bb2f81d964d14ad0552610362fd29ea01d677d9ff33a862140",
+        "outstanding": [],
+        "save": {
+          "v": 2,
+          "campaign": "m3-16",
+          "revision": 16,
+          "stars": [
+            "meadow-summit",
+            "keep-courtyard",
+            "keep-lookout",
+            "clouds-far",
+            "clouds-secret",
+            "clouds-reds",
+            "keep-roof",
+            "meadow-secret",
+            "meadow-reds",
+            "ember-vault",
+            "ember-secret",
+            "ember-reds",
+            "crown-finale",
+            "clouds-mastery",
+            "meadow-mastery",
+            "ember-mastery"
+          ],
+          "legacyAccess": [],
+          "migration": {
+            "confirmedV1Ids": [],
+            "watchV1": true
+          },
+          "settings": {
+            "muted": false,
+            "volume": 1,
+            "music": 0.65,
+            "effects": 1,
+            "sensitivity": 1,
+            "reducedMotion": false,
+            "preset": "balanced"
+          },
+          "completed": true
+        },
+        "course": "keep",
+        "mode": "title"
+      }
+    },
+    {
+      "name": "completionist",
+      "version": 3,
+      "tickHz": 60,
+      "start": {
+        "raw": {
+          "starstep-save-v1": null,
+          "starstep-prefs-v1": null,
+          "starstep-prefs-v1-mix": null,
+          "starstep-graphics-v1": null,
+          "starstep-save-v2": null
+        },
+        "save": null,
+        "settings": {
+          "muted": false,
+          "volume": 1,
+          "music": 0.65,
+          "effects": 1,
+          "sensitivity": 1,
+          "reducedMotion": false,
+          "preset": "balanced"
+        }
+      },
+      "controls": "smart",
+      "fingerprint": "d88f299085972b2d100c18f75827908af4ce35a01d4a4327d5b9ab8880992130",
+      "ticks": 16509,
+      "inputs": "b3eb2f001d5d61dba663f60bc75e4fbc368277765789e59f84bc02f2e8a5f87a",
+      "events": 16535,
+      "recording": "50070ffbee02c91db6d88a066346f2175630a35d5d612bffb859837368b3852d",
+      "awards": [
+        {
+          "id": "meadow-summit",
+          "tick": 642,
+          "generation": 1
+        },
+        {
+          "id": "keep-courtyard",
+          "tick": 1076,
+          "generation": 1
+        },
+        {
+          "id": "keep-lookout",
+          "tick": 1351,
+          "generation": 1
+        },
+        {
+          "id": "clouds-far",
+          "tick": 2325,
+          "generation": 1
+        },
+        {
+          "id": "clouds-secret",
+          "tick": 3344,
+          "generation": 1
+        },
+        {
+          "id": "clouds-mastery",
+          "tick": 4356,
+          "generation": 1
+        },
+        {
+          "id": "clouds-reds",
+          "tick": 6046,
+          "generation": 1
+        },
+        {
+          "id": "keep-roof",
+          "tick": 6623,
+          "generation": 1
+        },
+        {
+          "id": "meadow-mastery",
+          "tick": 7268,
+          "generation": 1
+        },
+        {
+          "id": "meadow-secret",
+          "tick": 8050,
+          "generation": 1
+        },
+        {
+          "id": "meadow-reds",
+          "tick": 9148,
+          "generation": 1
+        },
+        {
+          "id": "ember-vault",
+          "tick": 10221,
+          "generation": 1
+        },
+        {
+          "id": "ember-secret",
+          "tick": 11152,
+          "generation": 1
+        },
+        {
+          "id": "ember-mastery",
+          "tick": 12318,
+          "generation": 1
+        },
+        {
+          "id": "ember-reds",
+          "tick": 13376,
+          "generation": 1
+        },
+        {
+          "id": "crown-finale",
+          "tick": 14804,
+          "generation": 1
+        }
+      ],
+      "transitions": [
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>clouds",
+          "ring": false
+        },
+        {
+          "fromTo": "clouds>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>meadow",
+          "ring": false
+        },
+        {
+          "fromTo": "meadow>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>ember",
+          "ring": false
+        },
+        {
+          "fromTo": "ember>keep",
+          "ring": false
+        },
+        {
+          "fromTo": "keep>crown",
+          "ring": false
+        },
+        {
+          "fromTo": "crown>keep",
+          "ring": true
+        },
+        {
+          "fromTo": "keep>crown",
+          "ring": false
+        },
+        {
+          "fromTo": "crown>keep",
+          "ring": true
+        }
+      ],
+      "recoveries": [],
+      "presentations": [
+        {
+          "display": "reveal",
+          "saved": 16
+        },
+        {
+          "display": "victory",
+          "saved": 16
+        },
+        {
+          "display": "credits",
+          "saved": 16
+        },
+        {
+          "display": "complete",
+          "saved": 16
+        }
+      ],
+      "reloads": [
+        16,
+        16
+      ],
+      "outcome": {
+        "result": "resolved",
+        "hash": "6f41a3d4d8e4b18416557e0ff2d2b690fef8af500b672dd717b3a2fc7fcfb543",
+        "outstanding": [],
+        "save": {
+          "v": 2,
+          "campaign": "m3-16",
+          "revision": 16,
+          "stars": [
+            "meadow-summit",
+            "keep-courtyard",
+            "keep-lookout",
+            "clouds-far",
+            "clouds-secret",
+            "clouds-mastery",
+            "clouds-reds",
+            "keep-roof",
+            "meadow-mastery",
+            "meadow-secret",
+            "meadow-reds",
+            "ember-vault",
+            "ember-secret",
+            "ember-mastery",
+            "ember-reds",
+            "crown-finale"
+          ],
+          "legacyAccess": [],
+          "migration": {
+            "confirmedV1Ids": [],
+            "watchV1": true
+          },
+          "settings": {
+            "muted": false,
+            "volume": 1,
+            "music": 0.65,
+            "effects": 1,
+            "sensitivity": 1,
+            "reducedMotion": false,
+            "preset": "balanced"
+          },
+          "completed": true
+        },
+        "course": "keep",
+        "mode": "title"
+      }
+    }
+  ]
+}

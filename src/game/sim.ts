@@ -24,8 +24,9 @@ import {
 } from "@/game/lessons";
 import { altarHint, masteryRetry, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
 import type { CampaignPersistence, SaveView } from "@/game/m3-persistence";
+import { restorationChange, restoredCourt } from "@/game/restoration";
 import {
-  gateRequirement, gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext, type Destination, type GateState, type LegacyGate,
+  gateCopy, gateRequirement, gateState, levelFor, nextCampaignGoal, NO_LEGACY_ACCESS, type CampaignContext, type Destination, type GateState, type LegacyGate,
 } from "@/game/progression";
 import { useHud, type Announcement } from "@/game/store";
 
@@ -238,9 +239,18 @@ export class Sim {
   /** Save V2: every M3 context persists through its session and never touches V1. */
   private v2: CampaignPersistence | null = null;
   private legacy: ReadonlySet<LegacyGate> = NO_LEGACY_ACCESS;
+  private openedByCrest: string[] = [];
+  private progressCache?: {
+    key: number; legacy: ReadonlySet<LegacyGate>; gates: ReadonlyMap<Destination, GateState>;
+    found: string[]; durableFound: string[];
+  };
   readonly manifest: readonly string[];
   private submitted = new Set<string>();
   private submittedMuted = false;
+  // This session's acknowledgements are consumed by the view director.
+  // Loading a completed record restores the world without queueing a show.
+  private revealPending = false;
+  private collectionPending = false;
   prefs: PrefsV1;
   prefsWarning: string | null;
   pendingConfirm: PendingConfirm | null = null;
@@ -429,7 +439,11 @@ export class Sim {
 
   /** Queue only what changed: new crests and an explicit mute change. Outcomes arrive through `applySave`. */
   private submitV2() {
-    const earned = [...this.found].filter((id) => !this.durableFound.has(id) && !this.submitted.has(id));
+    // A pending route crest may have opened G4. Its earlier request could
+    // still fail, so the first finale submission must stand on its own.
+    const finale = this.context.campaign.finale;
+    const finishing = finale && this.found.has(finale) && !this.durableFound.has(finale) && !this.submitted.has(finale);
+    const earned = [...this.found].filter((id) => !this.durableFound.has(id) && (finishing || !this.submitted.has(id)));
     const muted = this.muted !== this.submittedMuted;
     if (!earned.length && !muted) return;
     for (const id of earned) this.submitted.add(id);
@@ -440,6 +454,10 @@ export class Sim {
   /** Apply drained Save V2 outcomes at an event boundary, never mid-tick. */
   applySave(view: SaveView) {
     if (!this.v2) return;
+    // A second tab can unlock a gate during the arrival prompt. Refresh that
+    // prompt without replacing a movement lesson or extending its timer.
+    const refreshGoal = this.context.stage === "integrated" && this.level.id === "keep" && this.tipT > 0 &&
+      !this.tipLesson && this.tipText === this.courtyardGoal();
     const before = this.durableFound;
     const durable = view.durable?.stars ?? [];
     this.durableFound = new Set(durable);
@@ -447,12 +465,51 @@ export class Sim {
     for (const crest of this.stars) if (this.found.has(crest.id)) crest.got = true;
     this.legacy = new Set(view.durable?.legacyAccess ?? []);
     const saved = durable.some((id) => !before.has(id) && this.submitted.has(id));
+    const finale = this.context.campaign.finale;
+    if (saved && finale && view.durable?.completed) {
+      const collection = { ids: this.manifest, finale };
+      const change = restorationChange(restoredCourt(before, collection), restoredCourt(this.durableFound, collection));
+      if (change.finale && this.submitted.has(finale)) this.revealPending = true;
+      if (change.complete) this.collectionPending = true;
+    }
     for (const id of durable) this.submitted.delete(id);
-    const failure = saveFailure(view.warnings);
+    // A pending settings edit alone must not keep a resolved crest warning open.
+    const outstanding = !!view.pending.earned?.length;
+    const failure = saveFailure(view.warnings) ?? (outstanding && !saved ? this.saveWarning : null);
     if (failure && failure !== this.saveWarning) this.announce(failure);
     else if (!failure && saved) this.announce("Progress saved.");
     this.saveWarning = failure;
+    if (refreshGoal) this.tipText = this.courtyardGoal() ?? "";
+    // A write may fail after Return already opened a run-loss dialog.
+    // Invalidate the previous choice before offering Retry or explicit leave.
+    if (failure && this.pendingConfirm && !this.pendingConfirm.hasUnsavedProgress &&
+        this.pendingConfirm.kind !== "restart") {
+      this.pendingConfirm = {
+        ...this.pendingConfirm, kind: "save-warning-return",
+        token: ++this.confirmToken, hasUnsavedProgress: true,
+      };
+    }
+    // The last optional crest can be in any course. On confirmation dismiss
+    // just the warning, preserving any separate decision about leaving a run.
+    if (this.pendingConfirm?.kind === "save-warning-return" &&
+      !failure && view.durable && !outstanding && !this.submitted.size) {
+      this.retireSaveWarning(this.pendingConfirm);
+    }
     this.pushHud(true);
+  }
+
+  /** Preserve the crest dialog and the entire return trip. Start only on
+   * safe ground, never in midair, over another menu or during a save prompt. */
+  takeCelebration(): "victory" | "complete" | null {
+    if ((!this.revealPending && !this.collectionPending) || this.mode !== "play" ||
+      this.pendingConfirm || this.uiCaptured || !this.player.grounded) return null;
+    if (this.revealPending) {
+      if (this.level.id !== "keep" || this.player.support !== 0) return null;
+      this.revealPending = false;
+      return "victory";
+    }
+    this.collectionPending = false;
+    return "complete";
   }
 
   updatePrefs(patch: PrefsPatch): boolean {
@@ -497,19 +554,24 @@ export class Sim {
     return true;
   }
 
+  private retireSaveWarning(pending: PendingConfirm) {
+    this.pendingConfirm = pending.hasRunProgress ? {
+      kind: this.mode === "crest" ? "crest-return" : "return-hub",
+      token: ++this.confirmToken,
+      hasUnsavedProgress: false,
+      hasRunProgress: true,
+    } : null;
+  }
+
   confirmPending(token: number, choice: "execute" | "retry-save" = "execute"): boolean {
     const pending = this.pendingConfirm;
     if (!pending || pending.token !== token) return false;
     if (choice === "retry-save") {
       if (!pending.hasUnsavedProgress) return false;
       this.retrySave();
+      if (this.v2) return true; // All V2 stages await readback in applySave.
       if (this.saveWarning) return false;
-      this.pendingConfirm = pending.hasRunProgress ? {
-        kind: this.mode === "crest" ? "crest-return" : "return-hub",
-        token: ++this.confirmToken,
-        hasUnsavedProgress: false,
-        hasRunProgress: true,
-      } : null;
+      this.retireSaveWarning(pending);
       this.pushHud(true);
       return true;
     }
@@ -624,6 +686,10 @@ export class Sim {
       // M2 binds no rules, so its hashed state keeps its exact shape.
       ...(this.attemptRules.length ? { attempts: [...this.attempts] } : {}),
       ...(this.moves ? { grip: this.grip, regrip: this.regrip } : {}),
+      ...(this.v2 ? {
+        submitted: [...this.submitted], submittedMuted: this.submittedMuted,
+        revealPending: this.revealPending, collectionPending: this.collectionPending,
+      } : {}),
       crestName: this.crestName,
       checkpointTrail: this.checkpointTrail.map(({ id }) => id),
       redNeed: this.redNeed,
@@ -637,10 +703,32 @@ export class Sim {
     };
   }
 
+  /** Match identities rather than totals. Two bits per objective preserve both
+   * session and saved membership, including a same-count swap. Four gates and
+   * every menu share one immutable snapshot until progress or grants change. */
+  private progress() {
+    let key = 0;
+    for (const id of this.manifest) key = key * 4 + Number(this.found.has(id)) + 2 * Number(this.durableFound.has(id));
+    const prior = this.progressCache;
+    if (prior && key === prior.key && prior.legacy === this.legacy) return prior;
+    const { campaign } = this.context;
+    const gates = new Map<Destination, GateState>();
+    for (const { destination } of campaign.gates) {
+      gates.set(destination, gateState(campaign, destination, this.found, this.legacy));
+    }
+    return this.progressCache = {
+      key, legacy: this.legacy, gates,
+      found: this.manifest.filter(id => this.found.has(id)),
+      durableFound: this.manifest.filter(id => this.durableFound.has(id)),
+    };
+  }
+
   /** The bound campaign's gate for `destination`, over this session's crests (pending included). */
   gateFor(destination: Destination): GateState {
-    // Only a validated Save V2 record carries legacy grants; M2 has none.
-    return gateState(this.context.campaign, destination, this.found, this.legacy);
+    if (!this.v2) return gateState(this.context.campaign, destination, this.found, this.legacy);
+    const gate = this.progress().gates.get(destination);
+    if (!gate) throw new Error(`Campaign ${this.context.campaign.id} has no gate for ${destination}`);
+    return gate;
   }
 
   load(id: CourseId, announce = true) {
@@ -718,12 +806,34 @@ export class Sim {
 
   private courtyardGoal() {
     if (!this.v2) return courtyardGoal(this.found, this.level.doors);
+    const { finale, objectives } = this.context.campaign;
+    if (this.context.stage === "integrated") {
+      const next = nextCampaignGoal(this.context.campaign, this.progress().gates, this.found);
+      if (!next) return this.found.size === this.durableFound.size ? "" :
+        this.saveWarning ? "All crests earned. Retry save in the pause menu." : "All crests earned. Saving…";
+      if (next.id === "meadow-summit") return null; // Preserve the first movement lesson and leaf bearing.
+      if (next.id === finale) return "Crown of Skykeep is open. Find the crown on the east tower.";
+      const name = levelFor(this.context, next.course).name;
+      if (next.kind === "route") return `Take the ${next.course === "clouds" ? "middle" : "right"} gate to ${name} · ${next.name}.`;
+      const locked = this.level.doors.find(d => !this.gateFor(d.course).open);
+      if (locked) {
+        const n = this.gateFor(locked.course).missingCount;
+        if (n) return `${n} more ${n === 1 ? "crest" : "crests"} for ${locked.label}. Try ${next.name} in ${name}.`;
+      }
+      return `${name} · ${next.name}. Check the Course Journal for a hint.`;
+    }
+    if (finale && this.durableFound.has(finale)) {
+      const next = objectives.find(o => !this.found.has(o.id));
+      if (next) return `${levelFor(this.context, next.course).name} · ${next.name}. Check the Course Journal for a hint.`;
+      return "";
+    }
     if (!this.found.has("meadow-summit")) return null;
     for (const door of this.level.doors) {
-      const route = this.context.campaign.objectives.find((o) => o.course === door.course && o.kind === "route");
+      const route = this.context.campaign.objectives.find((o) => o.course === door.course && (o.kind === "route" || o.kind === "finale"));
       if (!route || this.found.has(route.id)) continue;
       const gate = this.gateFor(door.course);
       if (!gate.open) return `${door.label} needs ${gateRequirement(this.context.campaign, gate)}.`;
+      if (door.course === "crown") return "Crown of Skykeep is open. Find the crown on the east tower.";
       return `Take the ${door.x === 0 ? "middle" : "right"} gate to ${door.label}.`;
     }
     return "";
@@ -1907,6 +2017,9 @@ export class Sim {
     this.placeAt(safe ?? this.level.spawn);
     this.meadowHint = null;
     this.queuedCue = null;
+    for (const cue of this.level.cues ?? []) {
+      if (cue.requiredSupportIndex !== undefined) this.shownCues.delete(cue.id);
+    }
     this.recoveryPending = false;
     this.tipLesson = null;
     this.tipText = "";
@@ -1916,6 +2029,10 @@ export class Sim {
     if (this.level.id === "meadow" && this.masteryQualified && !this.found.has("meadow-mastery")) {
       this.tipText = TIMBER_QUALIFIED;
       this.tipT = 6;
+    } else if (safe?.stage) {
+      this.showStage(safe.stage, safe.supportIndex);
+    } else if (this.level.id === "crown") {
+      this.showArrival();
     } else if (this.redsCrestPending && this.reds > 0) {
       this.tipText = `${this.reds}/${this.redNeed} red coins kept · Back at ${safe ? `checkpoint ${safe.rank}` : "the entrance"}.`;
       this.tipT = 5;
@@ -1970,9 +2087,20 @@ export class Sim {
       if (s.requiresMastery && (!this.qualifiedFor(s.id) || !p.grounded || p.support !== s.requiredSupportIndex)) continue;
       const d = Math.hypot(p.pos.x - s.x, p.pos.y - s.y, p.pos.z - s.z);
       if (d < 1.12) {
+        if (s.id === this.context.campaign.finale &&
+          (!p.grounded || p.support !== s.requiredSupportIndex || !this.gateFor("crown").open)) continue;
         s.got = true;
         this.crestFoundBefore = this.found.size;
+        const previous = this.v2 ? this.progress().gates : null;
         this.found.add(s.id);
+        if (previous) {
+          // Remember the transition at contact. A later settings save or
+          // reconciliation should not attribute other gates to this crest.
+          const current = this.progress().gates;
+          this.openedByCrest = levelFor(this.context, "keep").doors.filter(({ course }) =>
+            !previous.get(course)?.open && current.get(course)?.open,
+          ).map(door => door.label);
+        }
         this.mode = "crest";
         this.runCamera.release();
         this.crestName = s.name;
@@ -1982,7 +2110,8 @@ export class Sim {
         const warning = this.saveWarning && this.saveWarning !== priorWarning ? ` ${this.saveWarning}` : "";
         if (this.v2) {
           // The save completes asynchronously; applySave announces the result.
-          this.announce(`Crest earned: ${s.name}.${warning}`);
+          const name = s.id === this.context.campaign.finale ? "Crown of Skykeep" : s.name;
+          this.announce(`Crest earned: ${name}.${warning}`);
         } else {
           const saveState = this.durableFound.has(s.id) ? "Saved." : "Not saved yet.";
           this.announce(`Crest earned: ${s.name}. ${saveState}${warning}`);
@@ -2045,6 +2174,7 @@ export class Sim {
     for (const c of this.level.cues ?? []) {
       if (c.lesson === "timber-trail") continue; // Repeats by support in playTip.
       if (this.shownCues.has(c.id)) continue;
+      if (c.requiredSupportIndex !== undefined && (!p.grounded || p.support !== c.requiredSupportIndex)) continue;
       if (Math.hypot(p.pos.x - c.x, p.pos.z - c.z) > c.r) continue;
       if ((c.id === "meadow-long" || c.id === "meadow-back") &&
         (!this.redsCrestPending || this.reds >= this.redNeed)) continue;
@@ -2081,6 +2211,16 @@ export class Sim {
     sfx.ready();
   }
 
+  private showStage(stage: NonNullable<CheckpointDef["stage"]>, support: number) {
+    const portal = this.level.returnPortal;
+    this.tipText = portal?.supportIndex === support && this.found.has(portal.requiredCrest)
+      ? "The ring under the gem leads to Skykeep." : stage.tip;
+    this.tipT = 5;
+    this.tipLesson = null;
+    this.recoveryPending = false;
+    this.queuedCue = null;
+  }
+
   private touchCheckpoints() {
     const p = this.player;
     if (this.level.checkpoints.length === 0) return;
@@ -2095,7 +2235,8 @@ export class Sim {
     this.checkpointTrail.push(activated);
     this.showPractice(CHECKPOINT_REACHED);
     this.announce(CHECKPOINT_REACHED);
-    if (this.checkpointTrail.length === 1) this.recoveryPending = true;
+    if (activated.stage) this.showStage(activated.stage, activated.supportIndex);
+    else if (this.checkpointTrail.length === 1) this.recoveryPending = true;
   }
 
   private moveLesson(): LessonId | null {
@@ -2189,21 +2330,23 @@ export class Sim {
       : null;
     // Keep both halves of a gate tablet legible on a narrow approach.
     const gateDetail = portal || !this.near ? null : locked ? this.near.label
+      : gate && this.context.stage === "integrated" ? gateCopy(this.context.campaign, gate).detail
       : gate?.legacy ? "Previously unlocked" : this.near.need === 0 ? "No crests needed"
       : `Opens at ${this.near.need} ${this.near.need === 1 ? "crest" : "crests"}`;
     const guide = this.level.id === "keep" && this.mode === "play" && !this.pendingConfirm &&
       (!this.near || locked) && !this.found.has("meadow-summit")
       ? meadowBearing(this.player.pos, this.camYaw) : null;
     const tip = this.mode === "play" ? this.playTip(guide) : null;
-    const found = this.v2 ? this.manifest.filter((id) => this.found.has(id)) : [...this.found];
-    const durableFound = this.v2 ? this.manifest.filter((id) => this.durableFound.has(id)) : [...this.durableFound];
+    const progress = this.v2 ? this.progress() : null;
+    const found = progress?.found ?? [...this.found];
+    const durableFound = progress?.durableFound ?? [...this.durableFound];
     const next = {
-      review: this.v2 ? { context: this.context, legacy: this.legacy } : undefined,
+      review: progress ? { context: this.context, legacy: this.legacy, gates: progress.gates, opened: this.openedByCrest } : undefined,
       ready: true,
       mode: this.mode,
       courseId: this.level.id,
       course: this.level.name,
-      subtitle: this.level.subtitle,
+      subtitle: this.checkpoint.stage?.name ?? this.level.subtitle,
       health: this.player.health,
       grounded: this.player.grounded,
       action: this.player.action,
@@ -2240,6 +2383,7 @@ export class Sim {
     };
     if (
       !force &&
+      hud.review?.gates === next.review?.gates &&
       hud.mode === next.mode &&
       hud.health === next.health &&
       hud.grounded === next.grounded &&
