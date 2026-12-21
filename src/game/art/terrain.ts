@@ -2,6 +2,7 @@ import * as T from "three";
 import type { Level, Solid } from "@/game/levels";
 import type { Sim } from "@/game/sim";
 import { models } from "../../../docs/preproduction/specimens/moss-study/carvings.mjs?terrain";
+import type { BrushSources } from "./brush-queue";
 import { paints } from "@/game/art/terrain-paint";
 
 type Role = keyof typeof paints;
@@ -18,7 +19,7 @@ type Batch = {
 const sources = new WeakMap<T.Texture, Map<Role, HTMLCanvasElement>>();
 const carvings = new WeakMap<T.Texture, { name: string; geometry: T.BufferGeometry }[]>();
 
-export type BrushSources = Map<string, HTMLImageElement>;
+export type { BrushSources } from "./brush-queue";
 const sheets = new WeakMap<T.Texture, BrushSources>();
 export function supplyBrushes(ramp: T.Texture, images: BrushSources) {
   sheets.set(ramp, images);
@@ -26,15 +27,18 @@ export function supplyBrushes(ramp: T.Texture, images: BrushSources) {
 function takeBrush(role: Role, ramp: T.Texture) {
   const pending = sheets.get(ramp);
   const sheet = pending?.get(role);
+  pending?.delete(role);
   if (!sheet) return;
-  pending!.delete(role);
-  if (!sheet.complete || sheet.naturalWidth !== 512 || sheet.naturalHeight !== 512) return;
+  const pixels = "data" in sheet;
+  if (!pixels && (!sheet.complete || sheet.naturalWidth !== 512 || sheet.naturalHeight !== 512)) return;
   const tile = document.createElement("canvas");
-  tile.width = tile.height = 512;
-  const brush = tile.getContext("2d");
+  tile.width = pixels ? sheet.width : 512;
+  tile.height = pixels ? sheet.height : 512;
+  const brush = tile.getContext("2d", pixels ? { willReadFrequently: true } : undefined);
   if (!brush) return;
   try {
-    brush.drawImage(sheet, 0, 0);
+    if (pixels) brush.putImageData(sheet, 0, 0);
+    else brush.drawImage(sheet, 0, 0);
     return tile;
   } catch {
     return;
@@ -103,7 +107,8 @@ function material(role: Role, ramp: T.Texture, pending?: FirstPaint) {
   if (pending) pending.base.push(() => {
     if (mat.map !== map) return;
     const tint = tints[role];
-    if (tint || role === "masonry" || role === "wallContact") {
+    const early = sheets.get(ramp)?.get(role);
+    if (!(early && "data" in early) && (tint || role === "masonry" || role === "wallContact")) {
       map.image = tint ? wash(tint) : paints[role](() => wash("#e8ddc1", 512));
       pending.finish.push(() => {
         if (mat.map === map) replaceWash(mat, map, source(role, ramp));

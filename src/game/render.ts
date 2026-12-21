@@ -482,6 +482,7 @@ export class World {
   private garden?: ReturnType<typeof titleGarden>;
   private openingPending = false;
   private cancelApproach?: () => void;
+  private stopBrushes?: () => void;
   private linkedCourt = false;
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -909,7 +910,7 @@ export class World {
         sim.level.id === "keep" && !this.garden && produced("garden")) {
       this.openingPending = true;
       this.scene.fog = new THREE.Fog(sim.level.fog, 28, 78);
-      takeBrushes(this.grad);
+      this.stopBrushes = takeBrushes(this.grad);
       this.cancelApproach = approachSkykeep(this.grad);
       this.renderer.domElement.dataset.skykeep = "loading";
       this.reframe = true;
@@ -2296,6 +2297,7 @@ export class World {
     this.releaseTitle();
     this.pip?.dispose();
     this.garden?.dispose();
+    this.stopBrushes?.();
     this.cancelApproach?.();
     if (this.openingPending) delete this.renderer.domElement.dataset.skykeep;
     this.disposeLevel();
