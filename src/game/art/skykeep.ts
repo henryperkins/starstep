@@ -17,6 +17,7 @@ import { courtyardCollection, restoredCourt, sealSurround, type SealSurround } f
 import { courtyardBlooms } from "./courtyard-blooms";
 import { courtTrim } from "./court-trim";
 import { homeLight } from "./home-light";
+import { towerFlag } from "./tower-flag";
 
 type Arch = Extract<Prop, { k: "arch" }>;
 type Finishes = Map<string, THREE.Material>;
@@ -762,7 +763,7 @@ export function addSkykeep(
   const systemMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
   let roofPost: ReturnType<typeof addRoofPost> | undefined;
   let water: THREE.Mesh | undefined;
-  let flag: THREE.Mesh | undefined;
+  let flag: THREE.Mesh | undefined, pennant: ReturnType<typeof towerFlag> | undefined;
   let direction: THREE.Mesh | undefined;
   for (const prop of sim.level.props) {
     if (prop.k === "marker") {
@@ -782,6 +783,7 @@ export function addSkykeep(
       roofPost = addRoofPost(root, prop, finish);
     } else if (prop.k === "tower") {
       flag = addTower(root, prop, finish);
+      pennant = towerFlag(flag, prop.x, prop.z);
     } else if (prop.k === "fountain") {
       water = addPool(root, prop, finish);
     }
@@ -809,7 +811,7 @@ export function addSkykeep(
     if (camera) finishSky(camera);
     facade.visible = ornaments.visible = wallIvy.visible = eyeZ > layout.beacon[2] + (frame ? 0.35 : 0.19);
   };
-  const sync = (state: Sim, elapsed: number) => {
+  const sync = (state: Sim, elapsed: number, air?: number) => {
     refresh(state);
     roofPost?.(state);
     for (const update of tablets) update(state);
@@ -828,8 +830,9 @@ export function addSkykeep(
         water.material.emissive.setRGB(0.018 * glow, 0.16 * glow, 0.14 * glow);
       }
     }
-    if (flag) flag.rotation.y = 0.4 * Math.sin(time * 2);
+    pennant?.show(air);
+    if (flag && air === undefined) flag.rotation.y = 0.4 * Math.sin(time * 2);
   };
   sync(sim, 0);
-  return { sync, faceCamera, restored, dispose() { dispose(); opening.dispose(); } };
+  return { sync, faceCamera, restored, dispose() { dispose(); opening.dispose(); pennant?.dispose(); } };
 }

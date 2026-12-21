@@ -80,6 +80,7 @@ function flex(mesh: T.Mesh, high: boolean) {
   // The courtyard lawn holds short blades and tall fronds in one mesh.
   if (mesh.name === "courtyard-plants")
     return "(smoothstep(0.,.11,position.y)*.019+smoothstep(.06,.75,position.y)*.06)*freshWind";
+  if (mesh.name === "courtyard-pennants") return "smoothstep(0.,1.96,-position.y)*.12*freshWind";
   if (mesh.geometry.hasAttribute("ivyFlex")) return high ? "ivyFlex*.047" : "ivyFlex*.047*freshWind";
 }
 
@@ -97,6 +98,8 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
     if (animated.has(material)) return;
     const leaf = amount.startsWith("ivyFlex");
     const field = mesh.name === "wind-grass";
+    // A weighted hem follows the gust late, and never swings into its wall.
+    const cloth = mesh.name === "courtyard-pennants";
     const soft = field || mesh.name === "meadow-wildflowers" || mesh.name === "courtyard-blooms";
     const local = level.id === "keep" || mesh.name === "meadow-wildflowers" || mesh.name === "orchard-Hedge";
     const shared = amount.includes("freshWind");
@@ -118,7 +121,8 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
           #ifdef USE_INSTANCING
             windAnchor=instanceMatrix*vec4(0.,0.,0.,1.);
           #endif
-          vec3 field=(modelMatrix*windAnchor).xyz;${gustField}
+          vec3 field=(modelMatrix*windAnchor).xyz;
+          ${cloth ? "field.xz+=vec2(.83,.42)*2.4*smoothstep(0.,1.96,-position.y);" : ""}${gustField}
           if (${local ? "layeredWind>.5" : "false"}) {
             push=push*${leaf ? ".6" : field ? "1.13" : ".91"}+.19*sin(wave*${leaf ? "1.59" : "2.45"}+field.x*.45);
           }
@@ -127,6 +131,7 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
             flexDir=normalize(flexDir*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz));
           #endif
           transformed.xz+=flexDir*(${amount})*push*breeze.y;
+          ${cloth ? `transformed.z+=(${amount})*.15*breeze.y;` : ""}
           ${soft ? `vec3 away=field-touchGrass.xyz;
             float k=(1.-smoothstep(.10,.95,length(away)))*touchGrass.w;
             vec2 local=away.xz*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz);

@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { sceneryDefaults } from "@/game/scenery";
+import { buildIntegratedContext } from "@/game/content/review-context";
 import { LEVELS } from "@/game/levels";
+import { restoredCourt, sealSurround } from "@/game/restoration";
+import { sceneryDefaults } from "@/game/scenery";
+import { courtTrim } from "./court-trim.ts";
+import { towerFlag } from "./tower-flag.ts";
 import { windField } from "./wind.ts";
 
 const level = LEVELS.keep;
@@ -115,4 +119,147 @@ test("The ordinary build leaves the lawn, the star banners and low-preset ivy as
   }
   assert.ok(lean(trees, 1.8) > 0);
   assert.equal(uniforms(trees).freshWind, undefined);
+});
+
+const { campaign } = buildIntegratedContext();
+const crests = campaign.objectives.map(o => o.id);
+const frame = sealSurround(crests.length, campaign.facade);
+
+function starBanners(surround?: typeof frame) {
+  const site = new T.Group(), relief = new T.Group();
+  site.add(relief);
+  const show = courtTrim(site, relief, campaign.facade, surround);
+  const court = restoredCourt(new Set(crests), { ids: crests, finale: campaign.finale });
+  return { site, show, court, cloth: () => site.getObjectByName("courtyard-pennants") as T.InstancedMesh };
+}
+
+// Flat area of each ink, with the tallest single triangle.
+function drawing(mesh: T.Mesh) {
+  const p = mesh.geometry.attributes.position, c = mesh.geometry.attributes.color;
+  const area = new Map<string, number>();
+  let tallest = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    const [ax, ay, bx, by, cx, cy] = [0, 1, 2].flatMap(k => [p.getX(i + k), p.getY(i + k)]);
+    const ink = [c.getX(i), c.getY(i), c.getZ(i)].map(v => v.toFixed(4)).join();
+    area.set(ink, (area.get(ink) ?? 0) + Math.abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2);
+    tallest = Math.max(tallest, Math.max(ay, by, cy) - Math.min(ay, by, cy));
+  }
+  mesh.geometry.computeBoundingBox();
+  return { area, tallest, box: mesh.geometry.boundingBox! };
+}
+
+test("The star banners can bend, and still hang as the same flat drawing", () => {
+  const plain = starBanners(), dressed = starBanners(frame);
+  for (const { show, court } of [plain, dressed]) show(court, 1, true);
+  const before = drawing(plain.cloth()), after = drawing(dressed.cloth());
+  assert.ok(before.tallest > 1.4);
+  assert.ok(after.tallest < 0.2451, "tallest " + after.tallest);
+  assert.deepEqual([...after.area.keys()].sort(), [...before.area.keys()].sort());
+  for (const [ink, area] of before.area) assert.ok(Math.abs(after.area.get(ink)! - area) < 1e-5, ink);
+  for (const k of ["x", "y"] as const) {
+    assert.ok(Math.abs(after.box.min[k] - before.box.min[k]) < 1e-6);
+    assert.ok(Math.abs(after.box.max[k] - before.box.max[k]) < 1e-6);
+  }
+});
+
+test("The star banners hang from a still rail, and the widest gust leaves the seals clear", () => {
+  const { site, show, court, cloth } = starBanners(frame);
+  const wind = windField(site, level, "balanced");
+  show(court, 1, true);
+  wind.show(on, 5, false, 5);
+  const fabric = cloth().material as T.Material;
+  assert.equal(lean(fabric, 0), 0);
+  assert.ok(lean(fabric, -0.075) < 0.002);
+  const hem = lean(fabric, -1.96);
+  assert.ok(hem > 0.06 && hem < 0.2, "hem " + hem);
+  // The left banner sways toward the seals. Its cloth is 0.47 wide each side.
+  assert.ok(-frame.pier + 1.13 * (0.47 + 1.3 * hem) < -frame.half);
+});
+
+test("A banner earned under reduced motion hangs at full length", () => {
+  const { show, court, cloth } = starBanners(frame);
+  const held = { ids: crests, finale: campaign.finale };
+  show(restoredCourt(new Set(crests.slice(0, 6)), held), 2, true);
+  show(court, 2, true);
+  const pose = new T.Matrix4(), size = new T.Vector3();
+  assert.equal(cloth().count, 3);
+  for (let i = 0; i < 3; i++) {
+    cloth().getMatrixAt(i, pose);
+    size.setFromMatrixScale(pose);
+    assert.ok(Math.abs(size.x - size.y) < 1e-6);
+  }
+});
+
+function pennant(material = new T.MeshBasicMaterial()) {
+  const shape = new T.Shape([[0, -0.19], [0.7, -0.19], [0.56, 0], [0.7, 0.19], [0, 0.19]].map(([x, y]) => new T.Vector2(x, y)));
+  return new T.Mesh(new T.ShapeGeometry(shape), material);
+}
+
+// At the origin a gust peaks every 4.586 seconds, first at 1.147.
+const peak = 1.147 + 4.586, lull = peak + 2.293;
+
+test("The tower flag stays on its pole, fills in a gust and sags as it passes", () => {
+  const mesh = pennant(), flag = towerFlag(mesh, 0, 0);
+  const fly = (air: number) => {
+    flag.show(air);
+    const p = mesh.geometry.attributes.position;
+    let tip = 0, swing = 0, pinned = 0;
+    for (let i = 0; i < p.count; i++) {
+      if (p.getX(i) > 0.6) tip = Math.max(tip, p.getY(i));
+      swing = Math.max(swing, Math.abs(p.getZ(i)));
+      if (p.getX(i) < 1e-9) {
+        pinned++;
+        assert.ok(p.getZ(i) === 0 && Math.abs(p.getY(i)) < 0.1901);
+      }
+    }
+    assert.ok(pinned >= 2);
+    return { tip, swing };
+  };
+  const around = (t: number) => [-0.4, -0.2, 0, 0.2, 0.4].map(d => fly(t + d));
+  const full = around(peak), slack = around(lull);
+  assert.ok(Math.min(...full.map(f => f.tip)) > Math.max(...slack.map(f => f.tip)) + 0.02);
+  assert.ok(Math.max(...full.map(f => f.swing)) > 1.5 * Math.max(...slack.map(f => f.swing)));
+  assert.ok(Math.max(...full.map(f => f.swing)) < 0.2);
+  // The wind blows toward +x and +z. A flag trails that way from its pole.
+  const heading = new T.Vector3(1, 0, 0).applyEuler(mesh.rotation);
+  assert.ok(heading.x > 0.7 && heading.z > 0.2);
+});
+
+test("A held flag does not move or upload, and it starts from the original outline", () => {
+  const mesh = pennant(), original = mesh.geometry, flag = towerFlag(mesh, 0, 0);
+  flag.show(0);
+  assert.notEqual(mesh.geometry, original);
+  const p = mesh.geometry.attributes.position as T.BufferAttribute;
+  assert.ok(mesh.rotation.y === 0);
+  assert.ok(Array.from({ length: p.count }, (_, i) => p.getZ(i)).every(z => z === 0));
+  mesh.geometry.computeBoundingBox();
+  original.computeBoundingBox();
+  assert.ok(mesh.geometry.boundingBox!.max.distanceTo(original.boundingBox!.max) < 1e-6);
+  assert.ok(mesh.geometry.boundingBox!.min.distanceTo(original.boundingBox!.min) < 1e-6);
+  flag.show(peak);
+  const pose = p.array.slice(), { version } = p;
+  assert.ok(pose.some((v, i) => i % 3 === 2 && Math.abs(v) > 0.02), "The flag never moved");
+  for (let i = 0; i < 4; i++) flag.show(peak);
+  assert.equal(p.version, version);
+  assert.deepEqual(p.array, pose);
+  flag.show(undefined);
+  assert.equal(mesh.geometry, original);
+  flag.show(peak);
+  assert.deepEqual(p.array, pose);
+});
+
+test("A second visit to Skykeep raises a fresh flag on the shared cloth", () => {
+  const cloth = new T.MeshBasicMaterial();
+  const plain = cloth.onBeforeCompile;
+  let released = 0;
+  for (let visit = 0; visit < 2; visit++) {
+    const mesh = pennant(cloth), original = mesh.geometry, flag = towerFlag(mesh, 0, 0);
+    flag.show(peak);
+    assert.notEqual(mesh.geometry, original);
+    mesh.geometry.addEventListener("dispose", () => { released++; });
+    flag.dispose();
+    assert.equal(mesh.geometry, original);
+    assert.equal(released, visit + 1);
+  }
+  assert.equal(cloth.onBeforeCompile, plain);
 });

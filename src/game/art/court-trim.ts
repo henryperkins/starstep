@@ -19,6 +19,26 @@ function embroidery() {
     triangle([x, y], [x, y - h], [x + w, y - h], tint, depth);
     triangle([x, y], [x + w, y], [x + w, y - h], tint, depth);
   };
+  // Cut every layer at the same even heights. The stitching then bends
+  // along the same lines as the fabric beneath it.
+  const cut = (step: number) => {
+    const xyz = positions.splice(0), rgb = colors.splice(0);
+    for (let i = 0; i < xyz.length; i += 9) {
+      let rest = [0, 3, 6].map((k): Point => [xyz[i + k], xyz[i + k + 1]]);
+      const heights = rest.map(p => p[1]), bottom = Math.min(...heights);
+      for (let y = (Math.ceil(Math.max(...heights) / step - 1e-6) - 1) * step; rest.length; y -= step) {
+        const last = y <= bottom + 1e-6;
+        const [band, below] = last ? [rest, []] : halves(rest, y);
+        for (let j = 2; j < band.length; j++) {
+          for (const [u, v] of [band[0], band[j - 1], band[j]]) {
+            positions.push(u, v, xyz[i + 2]);
+            colors.push(rgb[i], rgb[i + 1], rgb[i + 2]);
+          }
+        }
+        rest = below;
+      }
+    }
+  };
   const finish = (name: string, count: number) => {
     const cloth = new T.BufferGeometry();
     cloth.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
@@ -30,11 +50,26 @@ function embroidery() {
     mesh.count = 0;
     return mesh;
   };
-  return { triangle, rect, finish };
+  return { triangle, rect, cut, finish };
+}
+
+// Split a convex shape along a level line, in winding order.
+function halves(shape: Point[], y: number) {
+  const above: Point[] = [], below: Point[] = [];
+  shape.forEach((a, i) => {
+    const b = shape[(i + 1) % shape.length];
+    if (a[1] >= y) above.push(a);
+    if (a[1] <= y) below.push(a);
+    if ((a[1] - y) * (b[1] - y) >= 0) return;
+    const p: Point = [a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]), y];
+    above.push(p);
+    below.push(p);
+  });
+  return [above, below];
 }
 
 function pennants(raised: boolean) {
-  const { triangle, rect, finish } = embroidery();
+  const { triangle, rect, cut, finish } = embroidery();
   const gold = 0xf5ba53;
   const stitch = raised ? 0.012 : 0;
   rect(-0.62, 0, 1.24, 0.075, gold);
@@ -52,6 +87,7 @@ function pennants(raised: boolean) {
       triangle(center, notch, [0.343 * side, -0.84], side !== end ? 0xffe4a7 : gold, stitch);
     }
   }
+  if (raised) cut(0.245);
   return finish("courtyard-pennants", 3);
 }
 

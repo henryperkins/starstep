@@ -1695,7 +1695,7 @@ export class World {
     this.poseCoins(this.coins, sim, false, stamped);
     this.poseCoins(this.reds, sim, true);
     this.syncRestoration(sim);
-    this.skykeep?.sync(sim, time);
+    this.skykeep?.sync(sim, time, this.breeze);
     this.crownGate?.(sim);
     this.courseMarks?.(sim.checkpointRank);
     if (this.returnPortal && sim.level.returnPortal) {
@@ -1814,11 +1814,14 @@ export class World {
     }
   }
 
-  // One reading for everything the wind moves. It holds its place while
-  // the wind is off. The earlier view returns each shape to its rest pose.
+  // One reading for everything the wind moves. It holds its place while the
+  // wind is off. The earlier view has none, and resets each shape instead.
+  private get breeze() {
+    return produced("breeze") ? this.presentation.air : undefined;
+  }
+
   private air() {
-    if (produced("breeze")) return this.presentation.air;
-    return this.windy ? this.presentation.time : 0;
+    return this.breeze ?? (this.windy ? this.presentation.time : 0);
   }
 
   get sceneryTime() {
@@ -2155,7 +2158,7 @@ export class World {
         produced("court"), produced("banners"), produced("restoration"),
         produced("fountain") && this.renderer.domElement.dataset.skykeep === "illustrated",
         options.wind && !sim.reducedMotion, options.spring && !sim.reducedMotion,
-        produced("springWater"), produced("westWalk"));
+        produced("springWater"), produced("westWalk"), this.breeze);
       this.townWorks?.(produced("keepHall"), produced("training"), produced("porticos"), produced("westWalk"));
       const catchPoint = this.timberGuide && this.lastLandingY !== null && onTimberCatch(this.blob.position)
         ? this.blob.position : undefined;
@@ -2169,7 +2172,7 @@ export class World {
         this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawn, this.grad);
       }
       const { time } = this.presentation;
-      this.wind?.show(options, time, sim.reducedMotion, produced("breeze") ? this.presentation.air : undefined);
+      this.wind?.show(options, time, sim.reducedMotion, this.breeze);
       const animals = options.wildlife && !sim.reducedMotion;
       const leaves = options.wind && !sim.reducedMotion;
       if (this.wind && (animals || leaves)) {

@@ -80,6 +80,42 @@ test("Gate fabric clears every tablet through a complete wave and returns to its
   for (const tailored of [false, true]) compareFabric(tailored);
 });
 
+test("Gate fabric fills as a gust reaches its own arch, clears the tablet and opens from the same pose", () => {
+  const flags = archSilk(level, ramp);
+  const p = flags.mesh.geometry.attributes.position as T.BufferAttribute;
+  flags.wave(0, true);
+  const still = Float32Array.from(p.array);
+  flags.wave(0, true, true);
+  assert.deepEqual(p.array, still);
+  const door = level.doors.find(d => d.course === "meadow")!;
+  const x = door.x - 1.47;
+  // How far this one banner travels through a full second around a time.
+  const travel = (middle: number, gusts: boolean) => {
+    const low = Float32Array.from(p.array).fill(Infinity), high = low.slice().fill(-Infinity);
+    for (let t = middle - 0.5; t <= middle + 0.5; t += 0.05) {
+      flags.wave(t, true, gusts);
+      for (let i = 0; i < p.count; i++) {
+        assert.ok(level.doors.every(d => Math.abs(d.x - p.getX(i)) > 0.955));
+        assert.ok(p.getY(i) > 0.8);
+        if (Math.abs(still[i * 3] - x) > 0.4) continue;
+        low[i] = Math.min(low[i], p.getZ(i));
+        high[i] = Math.max(high[i], p.getZ(i));
+      }
+    }
+    return Math.max(...Array.from(high, (h, i) => (h > low[i] ? h - low[i] : 0)));
+  };
+  const crest = (Math.PI / 2 + 0.35 * x + 0.23 * door.z + 4 * Math.PI) / 1.37;
+  // Against the constant wave at the same instants, so its own rhythm
+  // cannot stand in for the gust.
+  const share = (t: number) => travel(t, true) / travel(t, false);
+  assert.ok(share(crest) > 1.05, "gust " + share(crest));
+  assert.ok(share(crest + Math.PI / 1.37) < 0.65, "lull " + share(crest + Math.PI / 1.37));
+  flags.wave(crest, true, true);
+  const { version } = p;
+  flags.wave(crest, true, true);
+  assert.equal(p.version, version);
+});
+
 function compareFabric(tailored: boolean) {
   const flags = archSilk(level, ramp);
   const p = flags.mesh.geometry.attributes.position as T.BufferAttribute;
