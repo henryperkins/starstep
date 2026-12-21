@@ -31,6 +31,12 @@ Use a separate, clean checkout of the exact candidate with Node 22 and npm. Keep
 
 A nonzero exit means a check failed or was blocked. Keep `summary.json`, logs, screenshots and the matching commit together under `artifacts/game-qa/<sha>-<timestamp>/`. For M1, retain `m1-browser-summary.json` and `m1-resource-lifecycle.json` too. Links into that ignored directory in earlier reports require the original local evidence.
 
+The shared runner performs a fresh `npm ci --prefer-offline` using the lockfile and npm's package cache. After installation it starts typechecking, linting, the three test suites and Playwright's Chromium installer together. Playwright checks its own browser cache. The build waits for those jobs to finish.
+
+Each suite runs once, even when a different suite fails. `test.log` contains the script, library and game suites. `game.log` contains the environment and revision, typecheck, library and game results. Their `inputs` entries in `summary.json` point to the individual logs from that run. A library or game failure fails both checks. A script failure still blocks release. If the npm wrappers change or acquire lifecycle hooks, the runner executes the full commands separately. Standalone `npm test` and `npm run verify:game` keep their original behavior.
+
+With at least 16 CPUs available, the development and preview smoke tests run together on their separate QA ports after a successful build. A shared `STARSTEP_QA_PORT` forces sequential runs. The additional M1 and M2 browser checks remain sequential. Parallel stages overlap, so use `startedAt` and `finishedAt` for total elapsed time.
+
 The two M2 interface stages each have 30 minutes for the full software-rendered suite. Other stages retain the 20-minute limit. Each stage records its elapsed time and limit in milliseconds. In `m2-ui-dev/` and `m2-ui-production/`, `m2-ui-summary.json` records the current scenario and completed results as the suite runs. A partial report has `complete: false` and cannot pass. Check both reports and the overall exit code.
 
 The keyboard check after **Retry save** waits for Pip to stop before pressing W. Smart Follow can turn west on the approach, so the check requires a grounded run of more than 0.35 horizontal units in the same course within four seconds.

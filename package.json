@@ -27,6 +27,7 @@
     "test:scripts": "node --experimental-strip-types --test \"scripts/**/*.test.mjs\"",
     "test:lib": "node --experimental-strip-types --test \"src/lib/**/*.test.ts\"",
     "test:game": "node --experimental-strip-types --import ./scripts/game-test-register.mjs --test \"src/game/**/*.test.ts\"",
+    "check:game": "node scripts/check-game.mjs",
     "check:auth": "node scripts/check-auth-invariant.mjs",
     "course:check": "node --experimental-strip-types --import ./scripts/game-test-register.mjs scripts/course-check.mjs",
     "asset:check": "node scripts/asset-contract-check.mjs",

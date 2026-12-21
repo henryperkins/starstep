@@ -6,6 +6,7 @@ import { dirname } from "node:path";
 import { chromium } from "playwright";
 import { runM1BrowserChecks } from "./alpha-m1-checks.mjs";
 import { verifyRecordedBrowserSession } from "./replay-browser-evidence.mjs";
+import { exitStatusFromChild } from "./with-app-env.mjs";
 import {
   assertPortFree,
   candidateMatches,
@@ -47,6 +48,26 @@ const log = createWriteStream(dir + "/" + mode + "-server.log");
 server.stdout.pipe(log, { end: false });
 server.stderr.pipe(log, { end: false });
 let browser;
+let closing;
+async function shutdown() {
+  try {
+    await browser?.close();
+  } finally {
+    await stopProcessTree(server);
+    log.end();
+  }
+}
+// The server owns a separate process group. A cancelled parent must still
+// release its port, even if the browser has not finished launching.
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.once(signal, async () => {
+    try {
+      await (closing ??= shutdown());
+    } finally {
+      process.exit(exitStatusFromChild(null, signal));
+    }
+  });
+}
 try {
   let ready = false;
   for (let i = 0; i < 120; i++) {
@@ -147,7 +168,5 @@ try {
     }
   }
 } finally {
-  await browser?.close();
-  await stopProcessTree(server);
-  log.end();
+  await (closing ??= shutdown());
 }
