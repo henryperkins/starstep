@@ -267,9 +267,10 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
     }
     if (setting) setting.visible = enabled;
   };
-  return { group, mist: fog, local, drift: (seconds: number, limit = false) => {
+  return { group, mist: fog, local, drift: (seconds: number, limit = false, downwind = false) => {
     trim = limit;
-    clouds.rotation.y = seconds * 0.004;
+    // Plants and flags lean toward +x. Ahead of Pip, so does a cloud.
+    clouds.rotation.y = seconds * (downwind ? -0.004 : 0.004);
     if (setting?.visible) sails?.(seconds);
   } };
 }

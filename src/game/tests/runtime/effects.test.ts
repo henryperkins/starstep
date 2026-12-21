@@ -190,6 +190,20 @@ test("visitors require open flower beds and repeated gusts reuse both pools", ()
   }
 });
 
+test("seeds ride the shared air while birds and bees keep their own time", () => {
+  const eye = new T.Vector3(0, 2, 14);
+  const poses = (time: number, air?: number) => {
+    const root = new T.Group();
+    wildlife(root, LEVELS.keep, "balanced")(time, true, true, 6, zero, eye, air);
+    return ["wind-seeds", "garden-visitors"].map(name =>
+      Array.from((root.getObjectByName(name) as T.InstancedMesh).instanceMatrix.array));
+  };
+  const [seeds, visitors] = poses(9, 5);
+  assert.deepEqual(seeds, poses(5)[0]);
+  assert.notDeepEqual(seeds, poses(9)[0]);
+  assert.deepEqual(visitors, poses(9)[1]);
+});
+
 test("environment levels follow height above the lava, passing clouds and the local breeze", () => {
   assert.ok(ambience("ember", zero, 0).gain > 0);
   assert.equal(ambience("ember", { ...zero, y: 7 }, 0).gain, 0);

@@ -113,6 +113,9 @@ test("Only Sunwing and belfry cloth waves, each carriage follows its own deck, a
   assert.equal(shader.uniforms.flagTime.value, -1);
   assert.equal(dial.material.color.getHex(), 0xfffbeb);
   assert.equal(get("crown-brace-" + CROWN.east).visible, false);
+  // Held flags keep the shape they had, through any number of frames.
+  for (let i = 0; i < 2; i++) show(true, true, true, true, durable, 40, true, false);
+  assert.equal(shader.uniforms.flagTime.value, 40);
   show(false, false, false, false, durable, 13);
   assert.ok(root.children.every(m => !m.visible));
   assert.equal(shader.uniforms.flagTime.value, -1);

@@ -232,7 +232,7 @@ export function coronation(
   let heart: ReturnType<typeof solarHeart> | undefined;
   return function show(
     stone: boolean, rails: boolean, sunwing: boolean, wind: boolean,
-    durable: ReadonlySet<string>, time: number | null, horizon = true,
+    durable: ReadonlySet<string>, time: number | null, horizon = true, live = true,
   ) {
     // The cloud sea still exists when distant scenery is off. Keep the
     // lighter mesh on Performance, without restoring the optional drift.
@@ -248,7 +248,7 @@ export function coronation(
     dial.material.color.setHex(durable.has(finale) ? 0xfffbeb : 0xaa8192);
     clockwork.time.value = wind && time !== null ? time : -1;
     clockwork.spires.value = produced("bells");
-    const saved = durable.has(finale), light = arrival(saved, time);
+    const saved = durable.has(finale), light = arrival(saved, time, live);
     const shine = sunwing && produced("beacon");
     clockwork.illumination.value = shine ? light : -2;
     if (shine && saved && !heart) {

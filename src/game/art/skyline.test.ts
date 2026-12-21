@@ -39,6 +39,24 @@ test("Toon A is sampled identically at all qualities and Before restores its own
   }
 });
 
+test("Clouds ahead of Pip travel downwind, as slowly as before, and hold where they are", () => {
+  for (const area of areas) {
+    const { group, drift } = skyline(area, false);
+    const [clouds, land] = group.children;
+    drift(19);
+    const earlier = clouds.rotation.y;
+    drift(19, false, true);
+    assert.equal(clouds.rotation.y, -earlier);
+    // Plants lean toward +x. A cloud straight ahead at -z goes the same way.
+    const ahead = new T.Vector3(0, 0, -100).applyEuler(clouds.rotation);
+    assert.ok(ahead.x > 7 && ahead.x < 8, area + " " + ahead.x);
+    assert.equal(land.rotation.y, 0);
+    drift(19, true, true);
+    assert.equal(clouds.rotation.y, -earlier);
+    group.traverse(o => { if (o instanceof T.Mesh) { o.geometry.dispose(); o.material.dispose(); } });
+  }
+});
+
 test("The two painted skyline batches remain beyond the route, with only cloud ink drifting", () => {
   for (const area of areas) for (const rich of [true, false]) {
     const { group, drift } = skyline(area, rich);

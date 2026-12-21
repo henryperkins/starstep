@@ -1685,7 +1685,7 @@ export class World {
       m.side.position.set(m.baseSide.x + s.ox, m.baseSide.y + s.oy, m.baseSide.z + s.oz);
       m.top.position.set(m.baseTop.x + s.ox, m.baseTop.y + s.oy, m.baseTop.z + s.oz);
     }
-    this.courseArt?.sync(sim, time, !sim.reducedMotion && useScenery.getState().wind);
+    this.courseArt?.sync(sim, this.breeze ?? time, this.windy || this.breeze !== undefined);
 
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
@@ -1824,8 +1824,10 @@ export class World {
     return this.breeze ?? (this.windy ? this.presentation.time : 0);
   }
 
+  // The sound of a gust arrives with the gust. With the wind off the course
+  // still breathes, since reduced motion is not a request for silence.
   get sceneryTime() {
-    return this.presentation.time;
+    return (this.windy ? this.breeze : undefined) ?? this.presentation.time;
   }
 
   get poolRadius() {
@@ -2123,7 +2125,7 @@ export class World {
         sim.level.id === "meadow" ? produced("orchardRows") :
         sim.level.id === "clouds" ? produced("observatory") :
         sim.level.id === "ember" ? produced("badlands") : produced("spireBanks")));
-      if (painted) this.panorama.drift(options.wind && !sim.reducedMotion ? this.presentation.time : 0, produced("quality"));
+      if (painted) this.panorama.drift(this.air(), produced("quality"), this.breeze !== undefined);
     }
     this.skyMat.uniforms.distant.value = painted;
     if (painted) this.skyMat.uniforms.mist.value.set(this.panorama!.mist);
@@ -2142,18 +2144,21 @@ export class World {
         do { queue.shift()!(); } while (queue.length && (!produced("garden") || performance.now() < until));
       }
       this.skykeep?.faceCamera(camera.position.z, camera);
+      // The earlier view tells moving air from a rest pose by null. Held air
+      // keeps its reading, except at zero, where the Crown flags hang flat.
+      const moving = this.breeze ?? (this.windy ? this.presentation.time : null);
       if (this.forgeFinish) {
         this.furnace.value = produced("lava");
         this.moltenPool.value = produced("magma");
         this.forgeFinish.show(produced("masonry"), produced("kilns"), produced("vault"), painted,
           produced("kilnwork"), this.moltenPool.value, produced("hearth"), produced("badlands"), produced("mill"),
-          options.wind && !sim.reducedMotion ? this.presentation.time : null);
+          moving);
       }
       this.isleFinish?.show(produced("cloudstone"), produced("brass"), produced("shuttle"), produced("wisps"),
-        options.wind && !sim.reducedMotion ? this.presentation.time : 0,
+        this.air(),
         produced("vaults"), produced("gondola"), produced("dial"), produced("vapor"));
       this.crownFinish?.(produced("royal"), produced("carriages"), produced("sunwing"), produced("pennants"),
-        sim.durableFound, options.wind && !sim.reducedMotion ? this.presentation.time : null, painted);
+        sim.durableFound, this.breeze === 0 ? null : moving, painted, this.windy);
       this.courtFinish?.(camera.position.z, this.presentation.time, sim.durableFound,
         produced("court"), produced("banners"), produced("restoration"),
         produced("fountain") && this.renderer.domElement.dataset.skykeep === "illustrated",
@@ -2180,7 +2185,7 @@ export class World {
       }
       const court = this.skykeep?.restored();
       this.visitors?.(time, animals, leaves, court && court.count >= 2 ? court.beds : 0,
-        sim.player.pos, camera.position);
+        sim.player.pos, camera.position, this.air());
       if (this.skykeep && (options.spring || options.reflections)) {
         this.spring ??= springLight(this.levelRoot, this.plan.effective);
       }
