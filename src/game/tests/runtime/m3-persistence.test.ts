@@ -76,6 +76,66 @@ function earn(sim: Sim, id: string) {
   input.dispose();
 }
 
+test("a change before the first V2 write unions validated V1 history even if the older writer shortens it", async t => {
+  const three = ["meadow-summit", "keep-roof", "keep-lookout"];
+  for (const [first, later] of [[3, 1], [2, 3], [0, 3], [3, 0]]) {
+    const o = origin({ [SAVE_KEY]: v1(three.slice(0, first)) });
+    const live = await openCampaign(o.storage, campaign, o.host);
+    t.after(() => live.dispose());
+    const sim = new Sim(live.port, "smart", ring);
+    await live.watch.settled();
+    live.drain(sim);
+    assert.equal(o.map.has(V2_KEY), false);
+    o.map.set(SAVE_KEY, v1(three.slice(0, later)));
+    for (const signal of o.handlers) signal({ kind: "storage", key: SAVE_KEY, newValue: v1(["clouds-reds"]) });
+    await live.watch.settled();
+    live.drain(sim);
+    assert.deepEqual(sim.durableFound, new Set(three));
+    assert.deepEqual(live.session.view().durable?.legacyAccess, ["clouds", "ember"]);
+    live.port.save({ earned: ["clouds-far"] });
+    await flush();
+    live.drain(sim);
+    const reopened = await openCampaign(o.storage, campaign, o.host);
+    t.after(() => reopened.dispose());
+    assert.deepEqual(new Set(reopened.port.initial?.stars), new Set([...three, "clouds-far"]));
+    assert.deepEqual(reopened.port.initial?.legacyAccess, ["clouds", "ember"]);
+    assert.deepEqual(new Set(reopened.port.initial?.migration.confirmedV1Ids), new Set(three));
+    assert.equal(o.map.get(SAVE_KEY), v1(three.slice(0, later)));
+  }
+});
+
+test("a stale or missing V2 cannot be written over a session's known newer save", async t => {
+  const o = origin({ [SAVE_KEY]: v1(["keep-roof"]) });
+  const live = await openCampaign(o.storage, campaign, o.host);
+  t.after(() => live.dispose());
+  const sim = new Sim(live.port, "smart", ring);
+  await live.watch.settled();
+  live.port.save({ earned: ["keep-courtyard"] });
+  await flush();
+  live.drain(sim);
+  const first = o.map.get(V2_KEY)!;
+  live.port.save({ earned: ["keep-lookout"] });
+  await flush();
+  live.drain(sim);
+  const latest = o.map.get(V2_KEY)!;
+  for (const older of [first, null]) {
+    if (older) o.map.set(V2_KEY, older);
+    else o.map.delete(V2_KEY);
+    live.port.save({ earned: ["clouds-far"] });
+    await flush();
+    live.drain(sim);
+    assert.equal(o.map.get(V2_KEY) ?? null, older);
+    assert.ok(sim.saveWarning);
+    assert.deepEqual(live.session.view().pending.earned, ["clouds-far"]);
+  }
+  o.map.set(V2_KEY, latest);
+  live.port.retry();
+  await flush();
+  live.drain(sim);
+  assert.deepEqual(o.stored().stars, ["keep-roof", "keep-courtyard", "keep-lookout", "clouds-far"]);
+  assert.equal(sim.saveWarning, null);
+});
+
 test("an M3 context never persists through V1 storage", () => {
   assert.throws(() => new Sim(memoryStorage(), "smart", ring), /Save V2/);
   assert.throws(() => new Sim(undefined, "smart", ring), /Save V2/);

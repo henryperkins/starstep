@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import { bindGame } from "@/game/bridge";
+import { reviewBuild } from "@/game/comparison";
 import { audioDebug, installAudio, placeListener, setAudioScene, suspendAudioForBackground } from "@/game/audio";
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
@@ -27,6 +28,8 @@ declare global {
 }
 
 type QaSurface = {
+  campaignTour?: (revisit?: boolean) => Promise<unknown>;
+  campaignSave?: () => unknown;
   graphics: () => ReturnType<World["graphicsInfo"]>;
   status: () => { recording: ReturnType<ReturnType<typeof createRecorder>["status"]> | null; tracing: boolean; ticks: number };
   finishRecording: () => ReturnType<ReturnType<typeof createRecorder>["finish"]>;
@@ -76,18 +79,24 @@ export class Game {
         (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches);
       // A review's treatment is fixed at build time, including on URLs with a legacy art switch.
       const context = boot?.context;
+      // Same 16-crest campaign, study Pip and HUD. Deliberately omit only
+      // the environment kit for the labelled geometry comparison.
+      const plain = reviewBuild && context?.stage === "integrated" && query.get("p4-art") === "graybox";
       world = new World(canvas, {
         stableBuffer, requested: launchGraphics(undefined, undefined, campaign?.preset),
-        art: context ? context.treatment === "graybox" ? "graybox" : "stage7" : undefined,
+        art: context ? (plain || context.treatment === "graybox" ? "graybox" : "stage7") : undefined,
         studyPip: !!context,
-        artKits: boot?.artKits,
+        artKits: plain ? undefined : boot?.artKits,
         onArtStatus: (course, status) => {
           if (this.dead) return;
           const next = nextArtFallback(useHud.getState().artFallback, course, status);
           if (next !== useHud.getState().artFallback) useHud.setState({ artFallback: next });
         },
       });
-      if (boot) canvas.dataset.review = JSON.stringify(boot.summary);
+      if (boot) {
+        canvas.dataset.campaign = JSON.stringify(plain ? { ...boot.summary, treatment: "graybox" } : boot.summary);
+        if (boot.context.stage !== "integrated") canvas.dataset.review = canvas.dataset.campaign;
+      }
       useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
       world.load(this.sim);
       world.sync(this.sim, 0.016);
@@ -283,7 +292,44 @@ export class Game {
 
     const controls = controlsSurface(this.sim, this.input, import.meta.env.DEV);
     let qaFrameHeld = false;
+    let paintingTourTitle = false;
     if (import.meta.env.DEV && qaEnabled) {
+      // The qualification tool owns a disposable loopback origin. Its explicit
+      // full-tour URL holds the first title at tick zero, preserving the shuttle
+      // phase while the renderer loads. Ordinary play and diagnostics never wait.
+      if (boot && window.__starstepQA && location.origin === "http://127.0.0.1:8092" &&
+          query.get("campaignTour") === "1" && (boot.context.stage === "integrated" || boot.context.stage === "crown")) {
+        paintingTourTitle = qaFrameHeld = !boot.campaign.port.initial;
+        let busy = false;
+        window.__starstepQA.campaignSave = () => boot.campaign.session.view();
+        window.__starstepQA.campaignTour = async (revisit = false) => {
+          if (busy || recorder || trace || this.contextLost || this.dead) throw new Error("Tour requires an idle game");
+          paintingTourTitle = false;
+          busy = qaFrameHeld = true;
+          try {
+            const { runMountedTour } = await import("@/game/campaign-tour");
+            return await runMountedTour({
+              boot, sim: this.sim, input: this.input, canvas,
+              alive: () => !this.dead && !this.contextLost,
+              advanced: () => { ticks++; boot.campaign.session.tick(); markPlay(); },
+              transition: from => {
+                cancelContext();
+                loadWorld(this.sim.level.id === "keep" ? "hub" : "gate", from, performance.now());
+              },
+              draw: () => {
+                views.celebrate();
+                if (views.active()) views.render(0);
+                else { this.world.sync(this.sim, 1 / 60); this.world.render(this.sim); }
+              },
+            }, revisit);
+          } finally {
+            this.input.applyReplayKeys([]);
+            cancelContext();
+            busy = qaFrameHeld = false;
+            resuming = true;
+          }
+        };
+      }
       controls.holdFrame = (held) => {
         qaFrameHeld = held;
         if (held) recorder?.invalidate("QA frame hold used; this session is not a legal replay");
@@ -455,6 +501,16 @@ export class Game {
     const loop = (now: number) => {
       if (this.dead) return;
       if (this.contextLost || qaFrameHeld || document.visibilityState === "hidden") {
+        // The graphics recovery dialog can still retry a V2 save. Drain the
+        // result on this boundary without advancing simulation or rendering.
+        if (this.contextLost && !qaFrameHeld) campaign?.drain(this.sim);
+        // The tour freezes simulation at tick zero, including the moving
+        // islands. Let the ordinary title draws finish the asynchronous
+        // courier and courtyard without advancing input, clocks or saves.
+        if (paintingTourTitle && qaFrameHeld && !this.contextLost && document.visibilityState === "visible") {
+          this.world.sync(this.sim, 0);
+          this.world.render(this.sim);
+        }
         last = now;
         acc = 0;
         this.raf = requestAnimationFrame(loop);
@@ -471,7 +527,7 @@ export class Game {
       last = now;
       if (views.active()) {
         acc = 0;
-        views.render(frame);
+        views.render(raw);
         this.raf = requestAnimationFrame(loop);
         return;
       }
@@ -499,6 +555,7 @@ export class Game {
         const changedCourse = this.sim.level.id !== before;
         if (mode !== this.sim.mode || changedCourse || this.sim.pendingConfirm !== pending) cancelContext();
         if (changedCourse) loadWorld(this.sim.level.id === "keep" ? "hub" : "gate", before, tickStartedAt);
+        if (this.sim.context.campaign.finale) views.celebrate();
         first = false;
         this.input.clearEdges();
         acc -= fixed;

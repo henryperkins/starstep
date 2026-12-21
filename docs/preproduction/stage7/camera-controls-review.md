@@ -1,5 +1,9 @@
 # Smart Follow and touch controls — candidate review
 
+> **20 December 2026 · Priority 5 production is active.** The owner lifted the production hold for the existing integrated 16-crest campaign. Priority 4 closed with outstanding validation carried forward. Prior decisions remain dated evidence. Independent visual acceptance and physical play remain open. Release and deployment are excluded. [Owner direction](owner-decisions.md#priority-5-production)
+
+> **[20 December owner direction](owner-decisions.md#priority-4-and-subsequent-development)** — Use the integrated M3 build for all gameplay checks and both sides of every playable comparison. Extend this sheet to all 16 crests and reload in both camera modes for every input and orientation. M2 is a historical regression reference only. The P01 waiver leaves physical gameplay checks intact.
+
 **Separate reviews required by [v0.4.1](owner-decisions.md#art-02-amendment-approval) · Camera and control decisions pending.** Apply independently of [material and playable-art qualification](art-02-review.md). Preserve the [signed baseline](../../verification/m2-graybox-freeze.md) at `61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961`. Local experiments may differ. Before replacing accepted behavior, reopen the affected row with the justified diff, repeat relevant fixtures and human rows, obtain approval and follow the [signed change procedure](../../verification/m2-graybox-freeze.md#reopening-rule). Do not regenerate evidence for an experiment.
 
 ## What a green freeze establishes

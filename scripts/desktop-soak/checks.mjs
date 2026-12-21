@@ -9,11 +9,12 @@ import { resolveHero } from "../stage7-assets/hero-profile.mjs";
 // runner lives in another checkout. The page must independently match it.
 export async function candidateSection(stage, treatment) {
   const { sectionRoute } = await import("@/game/m3-routes");
-  const { buildReviewContext, reviewSummary } = await import("@/game/content/review-context");
+  const { buildIntegratedContext, buildReviewContext, reviewSummary } = await import("@/game/content/review-context");
   const { replayDigest } = await import("@/game/replay-recording");
   const { DEFAULT_SETTINGS_V2 } = await import("@/game/save-v2");
   const route = sectionRoute(stage);
-  const context = buildReviewContext(stage, treatment);
+  const context = stage === "integrated" ? buildIntegratedContext() : buildReviewContext(stage, treatment);
+  assert.equal(context.treatment, treatment);
   const identity = reviewSummary(context, treatment);
   assert.equal(identity.campaign, "m3-16");
   assert.equal(identity.stage, stage);
@@ -24,7 +25,7 @@ export async function candidateSection(stage, treatment) {
   assert.deepEqual(route.expected.found, [...identity.includedIds].sort());
   const { keep } = context.levels;
   const gates = Object.fromEntries(keep.doors.map(({ course, x, z }) => [
-    course, { x, z, lane: x === 0 ? 4 : x }, // pass to the right of the fountain
+    course, { x, z, lane: x === 0 ? 4 : course === "crown" ? 10.5 : x }, // clear the fountain and the lookout steps
   ]));
   assert.deepEqual(Object.keys(gates), context.boundOrder.slice(1));
   const bounds = {};
@@ -33,8 +34,8 @@ export async function candidateSection(stage, treatment) {
     // Use the clear part of the starting platform. Ember's practice walls
     // begin just north of the court. A traversal must stay south of them.
     const floor = solids[0];
-    const span = { keep: 3, meadow: 3.8, clouds: 3.2, ember: 3 }[course];
-    const depth = { keep: 3, meadow: 12.5, clouds: 9.5, ember: 1.8 }[course];
+    const span = { keep: 3, meadow: 3.8, clouds: 3.2, ember: 3, crown: 2.3 }[course];
+    const depth = { keep: 3, meadow: 12.5, clouds: 9.5, ember: 1.8, crown: 3.5 }[course];
     const x = Math.min(span, floor.max[0] - 1.5, -floor.min[0] - 1.5);
     const front = Math.max(spawn.z - depth, floor.min[2] + 1.5);
     const back = Math.min(spawn.z + (course === "keep" ? 2 : 0), floor.max[2] - 1.5);
@@ -44,6 +45,7 @@ export async function candidateSection(stage, treatment) {
   const skykeep = context.assets.keep.some((file) => file.endsWith("basin.glb")) ? "illustrated" : null;
   assert.equal(skykeep, treatment === "illustrated" ? "illustrated" : null);
   return { identity, gates, bounds, skykeep, assets: context.assets, settings: DEFAULT_SETTINGS_V2,
+    ...(route.finish ? { finish: route.finish } : {}),
     inputs: replayDigest(route.tickInputs), ticks: route.tickInputs.length };
 }
 
@@ -57,7 +59,8 @@ export function soakBinding({ profile, hero: mode, art }, checkout = resolve(imp
     if (profile === "integrated") assert.equal(art, "illustrated", "Integrated requires illustrated areas");
   }
   const review = !m2 && profile !== "integrated";
-  const env = { VITE_STARSTEP_REVIEW_STAGE: review ? profile : "", VITE_STARSTEP_REVIEW_ART: review ? art : "" };
+  const env = { STARSTEP_GAME_ENTRY: m2 ? "m2" : review ? "" : "integrated",
+    VITE_STARSTEP_REVIEW_STAGE: review ? profile : "", VITE_STARSTEP_REVIEW_ART: review ? art : "" };
   for (const [key, value] of Object.entries(env)) {
     assert.ok(!ambient[key] || ambient[key] === value, key + " conflicts with the requested profile");
   }
@@ -70,12 +73,20 @@ export function soakBinding({ profile, hero: mode, art }, checkout = resolve(imp
     ], { cwd: checkout, encoding: "utf8", windowsHide: true });
     assert.equal(probe.status, 0, probe.stderr || probe.error?.message);
     section = JSON.parse(probe.stdout);
+    if (profile === "integrated") {
+      const reference = JSON.parse(readFileSync(join(checkout, "docs/verification/m3-campaign-freeze.json"), "utf8"));
+      assert.deepEqual(reference.identity, section.identity);
+      assert.equal(reference.mounted.prefixTicks, section.ticks);
+      assert.equal(reference.mounted.finish, section.finish);
+      section.firstClear = reference.mounted.firstClear;
+      assert.ok(section.firstClear, "Missing mounted tour reference");
+    }
     section.music = Object.fromEntries(section.identity.courses.map((course) => [
       course, section.assets[course].filter((file) => file.endsWith(".mp3"))
         .map((file) => createHash("sha256").update(readFileSync(join(checkout, file))).digest("hex")).sort(),
     ]));
   }
-  let hero = resolveHero(m2 ? profile : "m2-" + mode, checkout);
+  let hero = resolveHero(m2 ? profile : mode === "production" ? "m3-production" : "m2-study", checkout);
   if (!m2 && mode === "study") {
     const path = "docs/preproduction/specimens/pip-craft/pip-craft.glb";
     const sha256 = createHash("sha256").update(readFileSync(join(checkout, path))).digest("hex");
@@ -107,6 +118,44 @@ function sectionIds({ stage, campaign, courses, includedIds }) {
   return ids;
 }
 
+/** A victory may still have optional work. The full tour must prove a collection.
+ * Read the mounted queue and the raw browser value separately, also on reload. */
+export function assertIntegratedSave(observation, section, requireAll = true) {
+  const { persisted, durable, verified, pending } = observation;
+  const ids = sectionIds(section.identity);
+  assert.equal(ids.length, 16, "Expected all five areas");
+  assert.ok(verified, "Unverified write");
+  assert.deepEqual(pending, {}, "Outstanding V2 changes");
+  assert.deepEqual(durable, persisted, "Mounted and stored V2 records differ");
+  assert.equal(persisted.v, 2);
+  assert.equal(persisted.campaign, "m3-16");
+  assert.ok(Number.isSafeInteger(persisted.revision) && persisted.revision > 0);
+  assert.deepEqual(persisted.settings, section.settings);
+  assert.deepEqual(persisted.legacyAccess, []);
+  assert.deepEqual(persisted.migration, { confirmedV1Ids: [], watchV1: true });
+  assert.equal(persisted.completed, true);
+  const earned = new Set(persisted.stars);
+  assert.equal(earned.size, persisted.stars.length, "Duplicate crest");
+  assert.ok(earned.size >= 13 && [...earned].every(id => ids.includes(id)), "Unknown or insufficient crests");
+  for (const id of ["meadow-summit", "clouds-far", "ember-vault", "crown-finale"])
+    assert.ok(earned.has(id), "Missing route or finale " + id);
+  if (requireAll) assert.deepEqual([...earned].sort(), ids, "The tour requires all sixteen crests");
+  return { saved: earned.size, complete: earned.size === ids.length };
+}
+
+// Recompute from the actual mounted keys. The CLI may reorder object fields.
+export function verifyFirstClear(fixture, reference) {
+  assert.equal(fixture.ticks, reference.ticks);
+  assert.equal(fixture.traceDigest, reference.traceDigest);
+  assert.deepEqual(fixture.awards, reference.awards);
+  assert.deepEqual(fixture.displays, reference.displays);
+  assert.deepEqual(fixture.persisted, reference.save);
+  assert.equal(fixture.finishTicks.length, reference.finishTicks);
+  const frames = fixture.finishTicks.map(({ keys, command }) => command === undefined ? { keys } : { keys, command });
+  assert.deepEqual(fixture.finishTicks, frames);
+  assert.equal(createHash("sha256").update(JSON.stringify(frames)).digest("hex"), reference.finishSHA256);
+}
+
 export function assertCampaign(fixture, section = null) {
   assert.equal(fixture.startSave, null);
   assert.equal(fixture.verified, true, fixture.reason);
@@ -122,10 +171,23 @@ export function assertCampaign(fixture, section = null) {
     assert.deepEqual(fixture.identity, section.identity);
     assert.equal(result.health, 8);
     assert.equal(result.pendingConfirm, null);
-    assert.deepEqual(fixture.portals, section.identity.courses.filter((id) => id === "clouds" || id === "ember"));
+    assert.deepEqual(fixture.portals, section.identity.courses.filter((id) => ["clouds", "ember", "crown"].includes(id)));
     assert.equal(fixture.content, section.identity.content);
     assert.equal(fixture.inputs, section.inputs);
-    assert.equal(fixture.ticks, section.ticks);
+    if (section.identity.courses.includes("crown")) {
+      assert.equal(section.finish, "sunwing-v1");
+      assert.equal(fixture.finish, section.finish);
+      assert.equal(fixture.mounted, true, "Expected the live game");
+      assert.equal(fixture.prefix, section.ticks);
+      assert.ok(fixture.finishTicks.length > 0 && fixture.ticks === fixture.prefix + fixture.finishTicks.length);
+      assert.match(fixture.traceDigest, /^[0-9a-f]{8}$/);
+      assert.deepEqual([...new Set(fixture.gates)].sort(), section.identity.courses.slice(1).sort());
+      assert.equal(fixture.gates.filter(id => id === "crown").length, 1);
+      assert.deepEqual(fixture.checkpoints, [1, 2, 3]);
+      assert.deepEqual(fixture.displays.filter(v => v !== "intro" && v !== "reveal"), ["victory", "credits", "complete"]);
+      assertIntegratedSave(fixture, section);
+      if (section.firstClear) verifyFirstClear(fixture, section.firstClear);
+    } else assert.equal(fixture.ticks, section.ticks);
     assert.deepEqual(fixture.pending, {});
     assert.deepEqual(fixture.awards.map(({ id }) => id).sort(), ids);
     assert.equal(persisted.v, 2);
@@ -154,6 +216,7 @@ export function assertIdentity(record, hero, section) {
     const illustrated = section.identity.treatment === "illustrated";
     expected.ringArt = illustrated && state.course === "clouds" ? "illustrated" : null;
     expected.emberArt = illustrated && state.course === "ember" ? "illustrated" : null;
+    if (section.identity.courses.includes("crown")) expected.crownArt = illustrated && state.course === "crown" ? "illustrated" : null;
     expected.musicSha256 = state.mode === "title" ? [] : section.music[state.course];
   }
   assert.ok(hero.model === "production" || hero.model === "craft");
@@ -188,8 +251,10 @@ export function assertTurretView(record, first, hero, section) {
   assert.deepEqual(view, groundedView(first, hero, section), "turret view changed across renderer lifetimes");
 }
 
-const exceeds = (current, prior) =>
-  current.geometries > prior.geometries || current.textures > prior.textures;
+function exceeds(current, prior) {
+  assert.equal("programs" in current, "programs" in prior, "Missing shader program counter");
+  return current.geometries > prior.geometries || current.textures > prior.textures || current.programs > prior.programs;
+}
 
 // A lower initial count on a new renderer must not hide growth on that
 // renderer. Conversely, never reset the session baseline on remount.
@@ -208,7 +273,7 @@ export function createResourceCheck(hero, section) {
     const rising = exceeds(second, first);
     if (!rising) {
       assert.ok(!exceeds(first, second), key + " unsettled resource pair: " + JSON.stringify([first, second]));
-      // Commit a reference only after two matching geometry and texture counts.
+      // Commit a reference only after matching counts on two distinct frames.
       views[key] ??= view;
       baselines[key] ??= first;
       (perRenderer[generation] ??= {})[key] ??= first;

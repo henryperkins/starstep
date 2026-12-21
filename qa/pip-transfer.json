@@ -1,0 +1,19 @@
+{
+  "path": "public/assets/hero/pip.glb",
+  "bytes": 348208,
+  "sha256": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b",
+  "network_transfer_bytes": 348508,
+  "scope": "Fresh local Chrome profile, integrated M3 title, Vite development response, no comparison requested. HTTP resource timing includes transfer overhead. Built and device checks are separate.",
+  "date": "2026-12-20",
+  "browser": "Chrome",
+  "request": {
+    "url": "http://127.0.0.1:8080/assets/hero/pip.glb",
+    "status": 200,
+    "transferSize": 348508,
+    "encodedBodySize": 348208,
+    "decodedBodySize": 348208
+  },
+  "record": "f17f8bd02036ec790194cced6d82a57cd76b9d55feb882694f77acb31bb1e6af",
+  "engine": "three.js r187",
+  "observedModel": "production"
+}

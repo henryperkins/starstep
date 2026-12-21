@@ -11,26 +11,33 @@ export type CourseArt = {
 };
 export type CourseArtBinding = {
   asset: string;
-  status: "ringArt" | "emberArt";
+  status: "ringArt" | "emberArt" | "crownArt";
   load(): Promise<BuildCourseArt>;
 };
-export type BuildCourseArt = (level: Level, ramp: THREE.Texture) => CourseArt;
+export type BuildCourseArt = (level: Level, ramp: THREE.Texture, signal: AbortSignal) => CourseArt | Promise<CourseArt>;
 
 export function mountCourseIllustration(
   binding: CourseArtBinding, level: Level, ramp: THREE.Texture,
   install: (art: CourseArt) => void, fallback: (error: unknown) => void,
 ) {
-  let active = true;
+  const controller = new AbortController();
+  const { signal } = controller;
   let art: CourseArt | undefined;
 
   // ESM imports can't be cancelled. Only the visit that asked is allowed to
   // build meshes or replace the fallback after the module resolves.
-  void Promise.resolve().then(binding.load).then(build => {
-    if (!active) return;
-    art = build(level, ramp);
+  void Promise.resolve().then(binding.load).then(async build => {
+    if (signal.aborted) return;
+    const result = build(level, ramp, signal);
+    const ready = result instanceof Promise ? await result : result;
+    if (signal.aborted) {
+      ready.dispose();
+      return;
+    }
+    art = ready;
     install(art);
   }).catch((error: unknown) => {
-    if (!active) return;
+    if (signal.aborted) return;
     art?.dispose();
     art = undefined;
     fallback(error);
@@ -41,7 +48,7 @@ export function mountCourseIllustration(
       art?.sync(sim, time, wind);
     },
     dispose() {
-      active = false;
+      controller.abort();
       art?.dispose();
       art = undefined;
     },

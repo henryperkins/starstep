@@ -1,40 +1,59 @@
-import { Star } from "lucide-react";
+import { GildedCrest } from "./insignia";
+import { Check, Clock3, Star } from "lucide-react";
 import { requestCancelConfirm, requestConfirm, requestContinueFromCrest, requestReturnFromCrest } from "@/game/bridge";
 import type { PendingConfirm } from "@/game/course-rules";
-import { crestCard, runLossSummary } from "@/game/hud-model";
+import { useChange } from "@/game/comparison";
+import { UNCONFIRMED_SAVE, pendingCrests, crestCard, runLossSummary } from "@/game/hud-model";
 import type { Hud } from "@/game/store";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 
-export function CrestCard({ hud }: { hud: Hud }) {
+export function CrestCard({ hud, engraved }: { hud: Hud; engraved?: boolean }) {
+  const named = useChange("save") && hud.saveWarning ? pendingCrests(hud) : null;
   const crest = crestCard(hud);
+  const finale = !!hud.crestId && hud.crestId === hud.review?.context.campaign.finale;
+  const saved = crest.saved ? "Saved" : (finale || hud.review?.context.stage === "integrated") && !hud.saveWarning ? "Saving…" : "Not saved yet";
+  const summary = (
+    <>
+      {engraved ? <GildedCrest className="reward-wings" pending={!crest.saved} /> :
+        <Star className="mx-auto size-10 text-keep-gold" aria-hidden />}
+      <p className="mt-2 text-xs font-semibold tracking-[0.22em] text-keep-gold uppercase">{finale ? "Final crest" : "Crest"}</p>
+      <h2 id="game-menu-heading" className="font-display text-4xl leading-none">{finale ? "Crown of Skykeep" : hud.crest}</h2>
+      <p className="mt-3 text-sm font-semibold" data-p5-receipt={engraved ? (crest.saved && !named ? "saved" : "pending") : undefined}>
+        {engraved && (crest.saved && !named ? <Check size={17} strokeWidth={3} aria-hidden /> : <Clock3 size={17} aria-hidden />)}
+        {named ? `${hud.stars} earned · ${named.saved} saved · ${named.count} pending` : `${crest.countText} · ${saved}`}
+      </p>
+      {finale && crest.saved && <p className="mt-2 text-keep-paper">Return to see the beacon shine.</p>}
+      {finale && hud.saveWarning && !crest.saved && <p className="mt-2">Save the crest to restore the beacon.</p>}
+      {crest.opened.map((course) => <p key={course} className="mt-1 text-sm text-keep-gold">{course} {named ? "is open this session." : "is now open."}</p>)}
+    </>
+  );
   return (
     <>
-      <Star className="mx-auto size-10 text-keep-gold" aria-hidden />
-      <p className="mt-2 text-xs font-semibold tracking-[0.22em] text-keep-gold uppercase">Crest</p>
-      <h2 id="game-menu-heading" className="font-display text-4xl leading-none">{hud.crest}</h2>
-      <p className="mt-3 text-sm font-semibold">
-        {crest.countText} · {crest.saved ? "Saved" : "Not saved yet"}
-      </p>
-      {crest.opened.map((course) => <p key={course} className="mt-1 text-sm text-keep-gold">{course} is now open.</p>)}
-      <div className="mt-4 grid gap-2">
-        <MenuAction action="continue" tone="light" onClick={requestContinueFromCrest}>Continue exploring</MenuAction>
-        <MenuAction action="return" tone="light" onClick={requestReturnFromCrest}>Return to Skykeep</MenuAction>
+      {engraved ? <header className="reward-plate">{summary}</header> : summary}
+      {named && hud.saveWarning && <SaveNotice message={hud.saveWarning} pending={named} />}
+      <div className="mt-4 grid gap-2" data-menu-row={!!named || undefined}>
+        {finale && <MenuAction action="return" tone="light" data-menu-default={!!named && finale || undefined} onClick={requestReturnFromCrest}>Return to Skykeep</MenuAction>}
+        <MenuAction action="continue" data-menu-default={!!named && !finale || undefined} tone="light" onClick={requestContinueFromCrest}>Continue exploring</MenuAction>
+        {!finale && <MenuAction action="return" tone="light" onClick={requestReturnFromCrest}>Return to Skykeep</MenuAction>}
       </div>
-      {hud.saveWarning && <SaveNotice message={hud.saveWarning} />}
+      {!named && hud.saveWarning && <SaveNotice message={hud.saveWarning} />}
     </>
   );
 }
 
 export function ConfirmCard({ hud, pending }: { hud: Hud; pending: PendingConfirm }) {
+  const waiting = useChange("save") && hud.saveWarning ? pendingCrests(hud) : null;
   const saving = pending.kind === "save-warning-return";
   const restarting = pending.kind === "restart";
-  const title = saving ? "Progress not saved" : restarting ? "Restart course?" : "Return to Skykeep?";
+  const saveTitle = waiting?.label === UNCONFIRMED_SAVE ? UNCONFIRMED_SAVE : "Progress not saved";
+  const title = saving ? saveTitle : restarting ? "Restart course?" : "Return to Skykeep?";
   const accept = saving ? "Return with warning" : restarting ? "Restart course" : "Return to Skykeep";
   const { losses } = runLossSummary(hud);
   return (
     <>
       <h2 id="game-menu-heading" className="font-display text-4xl leading-none">{title}</h2>
       {hud.saveWarning && <p className="mt-2 text-sm">
+        {waiting && <strong className="block">{waiting.short} · {waiting.label}</strong>}
         {hud.saveWarning} Unsaved progress stays in this session but may be lost on reload or close.
       </p>}
       {losses.map((line) => <p key={line} className="mt-2 text-sm">{line}</p>)}

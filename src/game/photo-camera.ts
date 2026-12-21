@@ -13,8 +13,7 @@ export const openingFocus: Record<CourseId, [number, number, number]> = {
   meadow: [0, 1.3, -2],
   clouds: [0, 0.7, -12],
   ember: [0, 2.4, -10],
-  // Provisional: inherited from Keep. D15 verifies the focus against Crown geometry.
-  crown: [-3.6, 0.8, 7.6],
+  crown: [0, 1.9, 0.25],
 };
 
 // Pip can walk into a painted hedge or a gate sign. Start the orbit just

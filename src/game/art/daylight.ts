@@ -8,12 +8,12 @@ const palettes = {
   meadow: [0x5eafe9, 0xeaf7ae, 0xdcebc6],
   clouds: [0x6885da, 0xe3ecff, 0xdedfff],
   ember:  [0xc36b78, 0xffd294, 0xe19372],
-  // Provisional: inherited from Keep. D15 replaces the Crown grade and haze.
-  crown:  [0x629fe0, 0xfde9af, 0xffeccb],
+  // A high, warm cloud bank separates the blue slate shaft from the sky.
+  crown:  [0x69459c, 0xffda94, 0xfdd4bf],
 } satisfies Record<CourseId, number[]>;
 
 // Distances exceed the longest traversable gaps. No extra render passes.
-const mist = { keep: [25, 64], meadow: [24, 60], clouds: [32, 72], ember: [26, 66], crown: [25, 64] } satisfies
+const mist = { keep: [25, 64], meadow: [24, 60], clouds: [32, 72], ember: [26, 66], crown: [19, 63] } satisfies
   Record<CourseId, [number, number]>;
 const floorNames = new Set(["terrain-courtyard", "terrain-meadow", "terrain-timber",
   "terrain-pad", "terrain-lookout", "terrain-sand"]);
@@ -136,7 +136,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
     material.needsUpdate = true;
   }
 
-  return (options: Scenery, time: number, still: boolean, camera: T.Camera, stars: T.Mesh[]) => {
+  return (options: Scenery, time: number, still: boolean, camera: T.Camera, stars: T.Mesh[], arrivingLawn?: T.Material) => {
     const grade = options.palette ? "tinted" : "standard";
     if (grade !== currentGrade) {
       const [top, bottom, color] = palettes[level.id];
@@ -149,6 +149,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
     fog.far = options.haze ? mist[level.id][1] : 78;
     const dapple = options.shadows && (level.id === "keep" || level.id === "meadow");
     sunlight.value.set(still || preset === "performance" ? 0 : time, dapple ? 1 : 0);
+    if (arrivingLawn && dapple) ground(arrivingLawn);
     if (dapple || level.id === "meadow") {
       floors ??= root.children.filter((m): m is T.Mesh => m instanceof T.Mesh && floorNames.has(m.name));
       for (const mesh of floors) if (dapple || mesh.name === "terrain-meadow") ground(mesh.material as T.Material);

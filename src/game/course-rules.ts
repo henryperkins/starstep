@@ -5,7 +5,11 @@ import type { Aabb, Action } from "@/game/sim";
 type Point = { x: number; y: number; z: number };
 type Actor = Point & { alive: boolean };
 export const CHECKPOINT_FEET_TOLERANCE = 0.08;
-export type RankedCheckpointDef = Point & { id: string; rank: number; supportIndex: number; yaw: number; r: number };
+export type RankedCheckpointDef = Point & {
+  id: string; rank: number; supportIndex: number; yaw: number; r: number;
+  /** Bound to the actual safe landing, including the next retry there. */
+  stage?: { name: string; tip: string };
+};
 
 export function enemyBody(e: Point): Aabb {
   return { minX: e.x - 0.4, maxX: e.x + 0.4, minY: e.y - 0.34, maxY: e.y + 0.34, minZ: e.z - 0.4, maxZ: e.z + 0.4 };

@@ -1,17 +1,18 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { M2_CREST_MANIFEST, RESTORE_FACADE } from "@/game/catalog";
 import { projectRestoreSeals } from "@/game/course-rules";
 import type { DoorDef, Prop } from "@/game/levels";
 import type { Sim } from "@/game/sim";
-import { inlay, limestone, paint, pool, tablet } from "./skykeep-paint";
+import { gateCopy, type GateState } from "@/game/progression";
+import { crownInlay, inlay, limestone, paint, pool, tablet } from "./skykeep-paint";
 import { addGateGarden, towerTiles } from "./skykeep-garden";
 import { finishFallback } from "./terrain";
 import { wallBadge } from "./terrain-paint";
 import { mountOpening } from "./skykeep-opening";
+import { changed } from "@/game/comparison";
 import { addDirection, directionEnamel } from "./skykeep-paving";
 import { filterSurface } from "./surface-shading";
-import { restoredCourt } from "@/game/restoration";
+import { courtyardCollection, restoredCourt, sealSurround, type SealSurround } from "@/game/restoration";
 import { courtyardBlooms } from "./courtyard-blooms";
 import { courtTrim } from "./court-trim";
 
@@ -24,7 +25,7 @@ type MaterialFactory = (
 
 // The stone supports themselves belong to the terrain pass. These fittings
 // share its signed anchors but have no influence on collisions or interaction.
-function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch) {
+function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch, crown = false) {
   // Bevels and staggered piers from specimens/field-study/forms.mjs.
   const panel: THREE.BufferGeometry[] = [];
   type Point = [number, number];
@@ -83,6 +84,15 @@ function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch) {
     for (let j = 0; j < 4; j++)
       block(cx, 0.31, 0.49 + 0.44 * j, 0.87 + 0.44 * j, 0.3, j % 2 ? "#e6dac8" : "#fffff8");
     block(cx, 0.41, 2.25, 2.39, 0.36, "#fffff8");
+    if (crown) {
+      // Enamel strips on the pier faces stop above the existing K02 coping.
+      block(cx, 0.135, 0.83, 2.18, 0.42, "#ffce67");
+      block(cx, 0.082, 0.91, 2.1, 0.48, "#413563");
+      for (const base of [0.97, 1.98]) {
+        carve([[cx, base], [cx + 0.055, base + 0.07], [cx, base + 0.14], [cx - 0.055, base + 0.07]], 0.55, "#91ffde");
+      }
+      block(cx, 0.425, 2.26, 2.3, 0.43, "#ffbd55");
+    }
   }
   for (let i = 0; i < 7; i++) {
     const a = (i * Math.PI) / 7 + 0.034,
@@ -96,36 +106,92 @@ function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch) {
       i === 3 ? 0.36 : 0.3,
       i % 2 ? "#fffff8" : "#e6dac8",
     );
+    if (crown) {
+      const rim = (t: number, radius: number): Point => [
+        (radius + 0.47) * Math.cos(t), 2.414 + radius * Math.sin(t),
+      ];
+      carve([rim(a, 0.56), rim(a, 0.65), rim(b, 0.65), rim(b, 0.56)], 0.41, "#ffce67");
+      carve([rim(a, 0.59), rim(a, 0.62), rim(b, 0.62), rim(b, 0.59)], 0.47, "#413563");
+    }
+  }
+  if (crown) {
+    carve([[-0.15, 3.08], [0, 3.32], [0.15, 3.08], [0, 2.87]], 0.53, "#ffc056");
+    carve([[-0.075, 3.08], [0, 3.21], [0.075, 3.08], [0, 2.96]], 0.59, "#458d98");
+    block(0, 1.93, 0.76, 0.81, 0.46, "#f8bf5b", panel);
   }
   const geometry = mergeGeometries(panel);
   for (const piece of panel) piece.dispose();
   return geometry;
 }
 
-function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: MaterialFactory, sim: Sim) {
+function tabletGeometry(floor = 0.51) {
   const shape = new THREE.Shape();
-  shape.moveTo(-0.955, 0.51);
-  shape.lineTo(0.955, 0.51);
+  shape.moveTo(-0.955, floor);
+  shape.lineTo(0.955, floor);
   shape.lineTo(0.955, 2.414);
   shape.absellipse(0, 2.414, 0.955, 0.515, 0, Math.PI, false, 0);
   shape.closePath();
   const geo = new THREE.ShapeGeometry(shape, 12);
   const { position, uv } = geo.attributes;
   for (let i = 0; i < uv.count; i++)
-    uv.setXY(i, 0.5 + position.getX(i) / 1.91, (position.getY(i) - 0.51) / 2.419);
+    uv.setXY(i, 0.5 + position.getX(i) / 1.91, (position.getY(i) - floor) / (2.929 - floor));
+  return geo;
+}
+
+function bindGateFace(map: THREE.CanvasTexture, door: DoorDef, sim: Sim, brushes?: (() => void)[]) {
+  let last: GateState | undefined;
+  const sync = (state: Sim) => {
+    const gate = state.gateFor(door.course);
+    // A fresh snapshot with the same requirements does not change a
+    // painted tablet. Preserve the identity captured by any queued draw.
+    if (gate === last || (last && gate.open === last.open && gate.legacy === last.legacy &&
+      gate.requiredCount === last.requiredCount && gate.missingCount === last.missingCount &&
+      gate.missingIds.length === last.missingIds.length &&
+      gate.missingIds.every((id, i) => id === last!.missingIds[i]))) return;
+    last = gate;
+    const copy = gateCopy(state.context.campaign, gate);
+    const draw = () => {
+      // A later sync can replace the queued face before the first draw.
+      if (gate !== last) return;
+      tablet(map.image.getContext("2d")!, door, copy.open, copy);
+      map.needsUpdate = true;
+    };
+    if (brushes) {
+      brushes.push(draw);
+      brushes = undefined;
+    } else draw();
+  };
+  sync(sim);
+  return sync;
+}
+
+function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: MaterialFactory, sim: Sim, brushes?: (() => void)[]) {
+  const geo = tabletGeometry();
+  if (sim.context.stage === "integrated") {
+    const mat = finish("campaign-tablet-" + door.course, () => ({
+      map: paint(512, 640, () => {}), side: THREE.DoubleSide,
+    })) as THREE.MeshToonMaterial;
+    const sign = new THREE.Mesh(geo, mat);
+    sign.name = "gate-" + door.course;
+    sign.position.set(arch.x, arch.y, arch.z + 0.128);
+    root.add(sign);
+    return bindGateFace(mat.map as THREE.CanvasTexture, door, sim, brushes);
+  }
   const material = (open: boolean) =>
     finish("tablet-" + door.course + "-" + open, () => ({
       map: paint(512, 640, (c) => tablet(c, door, open)),
       side: THREE.DoubleSide,
     }));
-  const isOpen = (state: Sim) => state.context.treatment ? state.gateFor(door.course).open : state.found.size >= door.need;
-  let unlocked = isOpen(sim);
+  let unlocked = sim.gateFor(door.course).open;
+  let count = sim.found.size;
   const sign = new THREE.Mesh(geo, material(unlocked));
   sign.name = "gate-" + door.course;
   sign.position.set(arch.x, arch.y, arch.z + 0.128);
   root.add(sign);
   return (state: Sim) => {
-    const open = isOpen(state);
+    if (state.context.stage === "m2" && count === state.found.size) return;
+    count = state.found.size;
+    const open = state.gateFor(door.course).open;
     if (open !== unlocked) {
       unlocked = open;
       sign.material = material(open);
@@ -133,15 +199,52 @@ function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: Materia
   };
 }
 
-function addRestoration(root: THREE.Group, sim: Sim, finish: MaterialFactory) {
+/** One shallow, closed tower relief in both treatments. Its tablet is repainted
+ * in place when a route changes, even at the same count. All resources are
+ * owned by the current level, including the single live tablet texture. */
+export function addCrownGate(root: THREE.Group, sim: Sim, door: DoorDef, ramp: THREE.Texture, brushes?: (() => void)[]) {
+  const arch = sim.level.props.find((p): p is Arch => p.k === "arch" && p.x === door.x && p.z === door.z);
+  const marker = sim.level.props.find(p => p.k === "marker" && p.kind === "crown");
+  if (!arch || marker?.k !== "marker") throw new Error("Crown gate requires its tower arch and lawn inlay");
+  const blocks: THREE.BufferGeometry[] = [];
+  const stone = new THREE.MeshToonMaterial({ map: limestone(brushes, ramp), vertexColors: true, gradientMap: ramp });
+  const backing = new THREE.Mesh(addArch(blocks, arch, true), stone);
+  const surround = new THREE.Mesh(mergeGeometries(blocks), stone);
+  for (const block of blocks) block.dispose();
+  backing.name = "gate-backing-crown";
+  surround.name = "gate-frame-crown";
+  for (const part of [backing, surround]) {
+    part.castShadow = part.receiveShadow = true;
+    // Stay over the K02 coping and behind the tablet at the door center.
+    part.geometry.translate(0, 0, -arch.z).scale(1, 1, 0.58).translate(0, 0, arch.z + 0.035);
+  }
+  const map = paint(512, 640, () => {});
+  const sign = new THREE.Mesh(tabletGeometry(0.82), new THREE.MeshToonMaterial({ map, gradientMap: ramp }));
+  sign.name = "gate-crown";
+  sign.position.set(arch.x, arch.y, arch.z + 0.13);
+  const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.38).rotateX(-Math.PI / 2),
+    new THREE.MeshToonMaterial({ map: paint(256, 256, crownInlay), gradientMap: ramp, alphaTest: 0.45 }));
+  badge.name = "keep-crown-marker";
+  badge.position.set(marker.x, marker.y, marker.z);
+  badge.receiveShadow = true;
+  root.add(backing, surround, sign, badge);
+  return bindGateFace(map, door, sim, brushes);
+}
+
+function addRestoration(
+  root: THREE.Group, sim: Sim, finish: MaterialFactory, frame: SealSurround | undefined,
+  registerCover: (parts: THREE.Object3D[]) => void,
+) {
+  const { facade: layout, finale } = sim.context.campaign;
+  const collection = finale ? { ids: sim.manifest, finale } : courtyardCollection;
   const facade = new THREE.Group();
   facade.name = "crest-restoration";
-  const tile = new THREE.BoxGeometry(...RESTORE_FACADE.tileSize, 0.055);
-  const overlay = new THREE.PlaneGeometry(...RESTORE_FACADE.tileSize);
+  const tile = new THREE.BoxGeometry(...layout.tileSize, 0.055);
+  const overlay = new THREE.PlaneGeometry(...layout.tileSize);
   const stone = finish("tile", () => ({ map: inlay("inactive") }));
   const gold = finish("brass", () => ({ map: inlay("lit"), emissive: "#442304" }));
   const trim = finish("corners", () => ({ map: inlay("pending") }));
-  const seals = projectRestoreSeals(M2_CREST_MANIFEST, sim.found, sim.durableFound).seals.map(
+  const seals = projectRestoreSeals(collection.ids, sim.found, sim.durableFound, layout).seals.map(
     ({ id, x, y, z }) => {
       const face = new THREE.Mesh(tile, stone);
       face.name = id;
@@ -164,7 +267,7 @@ function addRestoration(root: THREE.Group, sim: Sim, finish: MaterialFactory) {
     shade,
   );
   beacon.name = "restoration-beacon";
-  beacon.position.set(...RESTORE_FACADE.beacon);
+  beacon.position.set(...layout.beacon);
   // Engraved dial and cut brass bezel. Emission is confined to the durable
   // fill and does not add a light or affect the surrounding limestone.
   const dial = new THREE.Mesh(
@@ -227,27 +330,27 @@ function addRestoration(root: THREE.Group, sim: Sim, finish: MaterialFactory) {
   beacon.add(star, inset);
   facade.add(beacon);
   root.add(facade);
-  // The eleven two-part seals and beacon remain a fixed assembly.
+  // The two-part seals and beacon remain a fixed assembly.
   // Session-owned ornament batches are released with the level.
   const ornaments = new THREE.Group();
   ornaments.name = "courtyard-ornaments";
   root.add(ornaments);
 
   let previous = -1;
-  let court = restoredCourt(sim.durableFound);
+  let court = restoredCourt(sim.durableFound, collection);
   let flowers: ReturnType<typeof courtyardBlooms> | undefined;
   let regalia: ReturnType<typeof courtTrim> | undefined;
   const refresh = (state: Sim) => {
     // The IDs matter, not just how many were collected. Avoid allocations on
     // unchanged frames, including when a full save is swapped for another.
     let key = 0;
-    for (const id of M2_CREST_MANIFEST) {
+    for (const id of collection.ids) {
       key = key * 3 + (state.durableFound.has(id) ? 2 : state.found.has(id) ? 1 : 0);
     }
     if (key === previous) return;
     previous = key;
-    court = restoredCourt(state.durableFound);
-    const progress = projectRestoreSeals(M2_CREST_MANIFEST, state.found, state.durableFound);
+    court = restoredCourt(state.durableFound, collection);
+    const progress = projectRestoreSeals(collection.ids, state.found, state.durableFound, layout);
     progress.seals.forEach(({ state }, i) => {
       seals[i].face.material = state === "lit" ? gold : stone;
       seals[i].pending.visible = state === "pending";
@@ -265,13 +368,13 @@ function addRestoration(root: THREE.Group, sim: Sim, finish: MaterialFactory) {
     }
     flowers?.(court, time, still);
     if (!regalia && court.count > 1) {
-      regalia = courtTrim(root, ornaments);
+      regalia = courtTrim(root, ornaments, layout, frame, registerCover);
       regalia(initial, time, true);
     }
     regalia?.(court, time, still);
   }
   const initial = court;
-  return { facade, ornaments, refresh, present, restored: () => court };
+  return { facade, ornaments, refresh, present, restored: () => court, dispose: () => regalia?.dispose() };
 }
 
 function addPracticeMarker(
@@ -280,12 +383,11 @@ function addPracticeMarker(
   finish: MaterialFactory,
 ) {
   if (prop.kind === "direction") {
-    addDirection(
+    return addDirection(
       root,
       prop,
       finish("direction", () => ({ map: directionEnamel(), alphaTest: 0.48 })),
     );
-    return;
   }
   const stripe = prop.kind === "stripe";
   const surface = stripe
@@ -613,7 +715,8 @@ export function addSkykeep(
   filtering: number,
   canvas: HTMLCanvasElement,
   registerCover: (parts: THREE.Object3D[]) => void,
-  onIllustrated?: () => void,
+  onIllustrated?: (retired: THREE.Object3D[], ground: THREE.MeshToonMaterial) => void,
+  brushes?: (() => void)[],
 ) {
   const finish: MaterialFactory = (key, options) => {
     // Roles include their map variant (gate + lock, seal finish, etc.).
@@ -629,23 +732,27 @@ export function addSkykeep(
     return mat;
   };
   const stones: THREE.BufferGeometry[] = [];
-  const stoneFinish = finish("limestone", () => ({ vertexColors: true, map: limestone() }));
+  const stoneFinish = finish("limestone", () => ({ vertexColors: true, map: limestone(brushes, ramp) }));
   const tablets: Array<(state: Sim) => void> = [];
   const systemMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
   let roofPost: ReturnType<typeof addRoofPost> | undefined;
   let water: THREE.Mesh | undefined;
   let flag: THREE.Mesh | undefined;
+  let direction: THREE.Mesh | undefined;
   for (const prop of sim.level.props) {
     if (prop.k === "marker") {
-      addPracticeMarker(root, prop, finish);
+      if (prop.kind !== "crown") {
+        const marker = addPracticeMarker(root, prop, finish);
+        if (marker) direction = marker;
+      }
     } else if (prop.k === "arch") {
       const door = sim.level.doors.find((d) => d.x === prop.x && d.z === prop.z);
-      if (!door) continue;
+      if (!door || door.course === "crown") continue;
       const backing = new THREE.Mesh(addArch(stones, prop), stoneFinish);
       backing.name = "gate-backing-" + door.course;
       backing.castShadow = backing.receiveShadow = true;
       root.add(backing);
-      tablets.push(addTablet(root, prop, door, finish, sim));
+      tablets.push(addTablet(root, prop, door, finish, sim, brushes));
     } else if (prop.k === "post") {
       roofPost = addRoofPost(root, prop, finish);
     } else if (prop.k === "tower") {
@@ -663,13 +770,18 @@ export function addSkykeep(
     arches.receiveShadow = true;
     root.add(arches);
   }
-  const wallIvy = addGateGarden(root, ramp);
-  const opening = mountOpening(root, ramp, canvas, registerCover, onIllustrated, () => finishFallback(root, ramp));
-  const { facade, ornaments, refresh, present, restored } = addRestoration(root, sim, finish);
+  const { facade: layout, finale } = sim.context.campaign;
+  const frame = finale ? sealSurround(sim.manifest.length, layout) : undefined;
+  const wallIvy = addGateGarden(root, ramp, frame);
+  const opening = mountOpening(root, ramp, canvas, registerCover, (retired, ground) => {
+    water = undefined;
+    onIllustrated?.(retired, ground);
+  }, () => finishFallback(root, ramp));
+  const { facade, ornaments, refresh, present, restored, dispose } = addRestoration(root, sim, finish, frame, registerCover);
   // Directly behind an arch the signed boom looks down along K01, inside
   // its shallow relief. Cull only the front dressing when behind its lip.
   const faceCamera = (eyeZ: number) => {
-    facade.visible = ornaments.visible = wallIvy.visible = eyeZ > RESTORE_FACADE.beacon[2] + 0.19;
+    facade.visible = ornaments.visible = wallIvy.visible = eyeZ > layout.beacon[2] + (frame ? 0.35 : 0.19);
   };
   const sync = (state: Sim, elapsed: number) => {
     refresh(state);
@@ -679,7 +791,11 @@ export function addSkykeep(
     const time = still ? 0 : elapsed;
     present(time, still);
     const { glow } = restored();
-    opening.sync(time, glow);
+    // Use the same session objective as the HUD bearing. A saved Lookout
+    // alone still calls for Meadow, even where a different door is open.
+    const seekingSummit = !state.found.has("meadow-summit");
+    if (direction) direction.visible = seekingSummit || !changed("return");
+    opening.sync(time, glow, seekingSummit && changed("fountain"));
     if (water) {
       water.rotation.y = 0.065 * Math.sin(time * 0.65);
       if (water.material instanceof THREE.MeshToonMaterial) {
@@ -689,5 +805,5 @@ export function addSkykeep(
     if (flag) flag.rotation.y = 0.4 * Math.sin(time * 2);
   };
   sync(sim, 0);
-  return { sync, faceCamera, restored, dispose: opening.dispose };
+  return { sync, faceCamera, restored, dispose() { dispose(); opening.dispose(); } };
 }

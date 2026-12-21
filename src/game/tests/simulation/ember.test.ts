@@ -41,8 +41,13 @@ test("section tours earn only the bound IDs in V2 and do not borrow a future fin
     assert.deepEqual(result.portals, stage === "ring" ? ["clouds"] : ["clouds", "ember"]);
     assert.equal(result.snapshot.saveWarning, null);
   }
-  assert.throws(() => sectionRoute("crown"), /no legal route/i);
-  assert.throws(() => sectionRoute("integrated"), /no legal route/i);
+  for (const stage of ["crown", "integrated"] as const) {
+    const full = sectionRoute(stage);
+    assert.equal(full.target, "crown-finale");
+    assert.equal(full.finish, "sunwing-v1");
+    assert.equal(full.expected.found.length, 16);
+    assert.ok(full.expected.found.includes("crown-finale"));
+  }
 });
 
 test("four legal fresh trips enter Ember through its six-crest gate, return and reload", async () => {

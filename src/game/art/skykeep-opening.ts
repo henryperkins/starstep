@@ -5,6 +5,8 @@ import basinURL from "./assets/basin.glb?url";
 import grassURL from "./assets/greensward.webp?url";
 import stoneURL from "./assets/stonework.webp?url";
 import { limestone } from "./skykeep-paint";
+import { prepareScene } from "./prepare-scene";
+import { produced } from "../production";
 import type { Disposable } from "../resources";
 import { addPaving, lawnGeometry, shadeLawn } from "./skykeep-paving";
 import { addSpring } from "./skykeep-spring";
@@ -69,7 +71,7 @@ function finishBasin(scene: T.Group, ramp: T.Texture) {
       name: part.name,
       gradientMap: ramp,
       vertexColors: true,
-      map: part.name === "BasinStone" ? limestone() : null,
+      map: part.name === "BasinStone" ? limestone(undefined, ramp) : null,
     });
     original.dispose();
     part.castShadow = part.receiveShadow = true;
@@ -93,6 +95,45 @@ async function painting(url: string, signal: AbortSignal) {
   return image;
 }
 
+// Fetch while Pip is greeting the player. Each request has exactly one
+// owner, initially the title and then the mounted keep. A failed request
+// still takes the normal fallback path when that keep consumes it.
+function fetchOpening(cached?: Opening) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const bytes = cached ? Promise.resolve(cached.bytes) : fetchBasin(signal);
+  const grass = cached ? Promise.resolve(cached.grass) : painting(grassURL, signal);
+  const stone = cached ? Promise.resolve(cached.stone) : painting(stoneURL, signal);
+  const paint = Promise.all([grass, stone, bytes]);
+  void paint.catch(() => {});
+  return { controller, bytes, paint };
+}
+
+// Start the network requests alongside the terrain brushes. Nothing here
+// owns a scene, creates a GPU object or modifies the fallback.
+const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+let first = query && query.get("p4-art") !== "graybox" && query.get("p4-load") !== "before" &&
+  produced("garden") ? fetchOpening() : undefined;
+
+function prepareBasin({ controller, bytes, paint }: ReturnType<typeof fetchOpening>) {
+  const scene = bytes.then(data => loadBasin(data, controller.signal));
+  return { controller, ...prepareScene(scene, paint, discard) };
+}
+const approaching = new WeakMap<T.Texture, ReturnType<typeof prepareBasin>>();
+
+export function approachSkykeep(ramp: T.Texture) {
+  const next = prepareBasin(first ?? fetchOpening());
+  first = undefined;
+  approaching.set(ramp, next);
+  return () => {
+    if (approaching.get(ramp) === next) {
+      approaching.delete(ramp);
+      next.controller.abort();
+      next.discard();
+    }
+  };
+}
+
 function surface(root: T.Group, name: string): T.Mesh<T.BufferGeometry, T.MeshToonMaterial> {
   const mesh = root.getObjectByName(name);
   if (!(mesh instanceof T.Mesh) || !(mesh.material instanceof T.MeshToonMaterial))
@@ -100,8 +141,29 @@ function surface(root: T.Group, name: string): T.Mesh<T.BufferGeometry, T.MeshTo
   return mesh;
 }
 
+// One upload source per decoded image, with fresh texture ownership on
+// every visit. Meadow can tile the lawn independently of the courtyard.
+// A lost 2D context invalidates only the copy, never the original image.
+const prepared = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+function uploadSource(image: HTMLImageElement) {
+  const ready = prepared.get(image);
+  if (ready) return ready;
+  const paper = document.createElement("canvas");
+  paper.width = image.naturalWidth;
+  paper.height = image.naturalHeight;
+  try {
+    const pen = paper.getContext("2d");
+    if (!pen) return image;
+    pen.drawImage(image, 0, 0);
+    if (pen.isContextLost?.()) return image;
+    paper.addEventListener?.("contextlost", () => prepared.delete(image), { once: true });
+    prepared.set(image, paper);
+    return paper;
+  } catch { return image; }
+}
+
 function paintingMap(image: HTMLImageElement) {
-  const map = new T.Texture(image);
+  const map = new T.Texture(uploadSource(image));
   map.colorSpace = T.SRGBColorSpace;
   map.wrapS = map.wrapT = T.RepeatWrapping;
   map.anisotropy = 4;
@@ -145,15 +207,19 @@ export function mountOpening(
   ramp: T.Texture,
   canvas: HTMLCanvasElement,
   registerCover?: (parts: T.Object3D[]) => void,
-  onIllustrated?: () => void,
+  onIllustrated?: (retired: T.Object3D[], ground: T.MeshToonMaterial) => void,
   onFallback?: () => void,
 ) {
-  const controller = new AbortController();
+  const cached = openings.get(ramp);
+  const next = approaching.get(ramp) ?? prepareBasin(fetchOpening(cached));
+  approaching.delete(ramp);
+  const { controller } = next;
   const { signal } = controller;
   canvas.dataset.skykeep = "loading";
   let disposed = false;
   let pending: T.Group | undefined;
   const staged: Disposable[] = [];
+  let showLeaf: ((show: boolean) => void) | undefined;
   let contacts: T.Texture | undefined;
   let spring: ReturnType<typeof addSpring> | undefined;
 
@@ -164,76 +230,71 @@ export function mountOpening(
 
   function abandon() {
     controller.abort();
+    next.discard();
     if (pending) discard(pending, staged);
     pending = undefined;
     staged.length = 0;
   }
 
-  // Parsing itself is not abortable. Take ownership when it completes,
-  // even if a painting already rejected or is still waiting to decode.
-  const cached = openings.get(ramp);
-  const bytes = cached ? Promise.resolve(cached.bytes) : fetchBasin(signal);
-  const basin = bytes.then((data) => loadBasin(data, signal)).then((scene) => {
+  // If decoding finished during the greeting, install the final lawn on
+  // the very first draw. A later reply uses the same code and ownership.
+  next.take((scene, [grass, stone, data]) => {
     if (signal.aborted) return discard(scene);
     pending = scene;
-    return scene;
+    const lawn = surface(root, "terrain-courtyard");
+    const wall = surface(root, "terrain-masonry");
+    finishBasin(scene, ramp);
+    const grassMap = stage(paintingMap(grass));
+    const stoneMap = stage(paintingMap(stone));
+    const tint = new T.Color(0xf3f5fa);
+    const geometry = stage(lawnGeometry());
+    const paving = addPaving(scene, ramp, stoneMap);
+    const shade = stage(paving.shade);
+    const animate = addSpring(scene, ramp);
+    const fallback = ["basin-fallback", "fountain-inlay", "fountain-ripples"].map((name) =>
+      root.getObjectByName(name),
+    );
+
+    // add() fires synchronous listeners after parenting. They can fail or
+    // change course. Keep the entire fallback alive until they return.
+    root.add(scene);
+    if (signal.aborted) return;
+    if (scene.parent !== root) throw Error("Opening was not attached");
+    registerCover?.(
+      scene.children.filter(({ name }) => name.startsWith("Basin") || name.startsWith("spring-")),
+    );
+
+    // Preserve material IDs and the wall's existing camera-cover variant.
+    // Cloning changes Three's draw order at the arch and wall seams.
+    const replaced = [lawn.material.map, wall.material.map, lawn.geometry];
+    lawn.material.map = grassMap;
+    wall.material.map = stoneMap;
+    wall.material.color.copy(tint);
+    shadeLawn(lawn.material, shade);
+    lawn.geometry = geometry;
+    lawn.castShadow = false;
+    for (const layer of fallback) {
+      if (layer) layer.visible = false;
+    }
+    contacts = shade;
+    showLeaf = paving.showLeaf;
+    spring = animate;
+    pending = undefined;
+    staged.length = 0;
+    canvas.dataset.skykeep = "illustrated";
+    if (!cached) openings.set(ramp, { grass, stone, bytes: data });
+    release(replaced);
+    if (!signal.aborted) onIllustrated?.(fallback.filter(layer => layer !== undefined), lawn.material);
+  }, (err: unknown) => {
+    if (signal.aborted) return;
+    abandon();
+    canvas.dataset.skykeep = "fallback";
+    console.warn("Using the fallback courtyard", err);
+    onFallback?.();
   });
-
-  void Promise.all([basin, cached?.grass ?? painting(grassURL, signal), cached?.stone ?? painting(stoneURL, signal), bytes])
-    .then(([scene, grass, stone, data]) => {
-      if (!scene || signal.aborted) return;
-      const lawn = surface(root, "terrain-courtyard");
-      const wall = surface(root, "terrain-masonry");
-      finishBasin(scene, ramp);
-      const grassMap = stage(paintingMap(grass));
-      const stoneMap = stage(paintingMap(stone));
-      const tint = new T.Color(0xf3f5fa);
-      const geometry = stage(lawnGeometry());
-      const shade = stage(addPaving(scene, ramp, stoneMap));
-      const animate = addSpring(scene, ramp);
-      const fallback = ["basin-fallback", "fountain-inlay", "fountain-ripples"].map((name) =>
-        root.getObjectByName(name),
-      );
-
-      // add() fires synchronous listeners after parenting. They can fail or
-      // change course. Keep the entire fallback alive until they return.
-      root.add(scene);
-      if (signal.aborted) return;
-      if (scene.parent !== root) throw Error("Opening was not attached");
-      registerCover?.(
-        scene.children.filter(({ name }) => name.startsWith("Basin") || name.startsWith("spring-")),
-      );
-
-      // Preserve material IDs and the wall's existing camera-cover variant.
-      // Cloning changes Three's draw order at the arch and wall seams.
-      const replaced = [lawn.material.map, wall.material.map, lawn.geometry];
-      lawn.material.map = grassMap;
-      wall.material.map = stoneMap;
-      wall.material.color.copy(tint);
-      shadeLawn(lawn.material, shade);
-      lawn.geometry = geometry;
-      lawn.castShadow = false;
-      for (const layer of fallback) {
-        if (layer) layer.visible = false;
-      }
-      contacts = shade;
-      spring = animate;
-      pending = undefined;
-      staged.length = 0;
-      canvas.dataset.skykeep = "illustrated";
-      if (!cached) openings.set(ramp, { grass, stone, bytes: data });
-      release(replaced);
-      if (!signal.aborted) onIllustrated?.();
-    })
-    .catch((err: unknown) => {
-      if (signal.aborted) return;
-      abandon();
-      canvas.dataset.skykeep = "fallback";
-      console.warn("Using the fallback courtyard", err);
-      onFallback?.();
-    });
   return {
-    sync(time: number, glow = 0) {
+    sync(time: number, glow = 0, leaf = false) {
+      showLeaf?.(leaf);
       spring?.(time, glow);
     },
     dispose() {
@@ -242,6 +303,7 @@ export function mountOpening(
       abandon();
       if (contacts) release([contacts]);
       spring = undefined;
+      showLeaf = undefined;
       delete canvas.dataset.skykeep;
     },
   };

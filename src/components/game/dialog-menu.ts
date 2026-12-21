@@ -19,6 +19,11 @@ function focusAcrossRow(target: EventTarget | null, direction: -1 | 1) {
 function scrollPanel(root: HTMLElement, dir: -1 | 1) {
   const panel = root.querySelector<HTMLElement>("[data-menu-scroll]");
   if (!panel) return false;
+  // In the illustrated Journal, arrows can leave Back to reach the map.
+  // Scroll the text while there is more to read in the chosen direction.
+  if (root.hasAttribute("data-menu-row") &&
+    (document.activeElement?.getAttribute("data-pause-action") === "back" ||
+      (dir < 0 ? panel.scrollTop <= 1 : panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1))) return false;
   panel.scrollBy(0, dir * Math.ceil(panel.clientHeight * 0.8));
   return true;
 }

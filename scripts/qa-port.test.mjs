@@ -107,8 +107,10 @@ test("stopProcessTree terminates a parent and child server tree and frees the QA
   await assertPortFree(QA_PREVIEW_PORT);
 });
 
-test("stopProcessTree escalates when a non-detached server ignores SIGTERM", {
-  skip: process.platform === "win32",
+const windows = process.platform === "win32";
+test(windows
+  ? "stopProcessTree forcibly terminates a non-detached Windows server"
+  : "stopProcessTree escalates when a non-detached server ignores SIGTERM", {
   timeout: 15000,
 }, async (t) => {
   const script = `
@@ -122,6 +124,15 @@ test("stopProcessTree escalates when a non-detached server ignores SIGTERM", {
   });
   t.after(() => child.kill("SIGKILL"));
   const [port] = await once(child, "message", { signal: t.signal });
+  if (windows) {
+    // Windows uses taskkill /T /F with no POSIX grace period or signal.
+    await assert.rejects(() => assertPortFree(port), /already occupied/);
+    await stopProcessTree(child);
+    assert.notEqual(child.exitCode, null);
+    assert.notEqual(child.exitCode, 0);
+    await assertPortFree(port);
+    return;
+  }
   // Advance the grace period, keeping the child, signals and socket real.
   t.mock.timers.enable({ apis: ["Date", "setTimeout"] });
   const stopping = stopProcessTree(child);

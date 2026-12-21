@@ -1,0 +1,68 @@
+{
+  "schema": "starstep-hero-import/v1",
+  "id": "hero.pip",
+  "ownership": "shared",
+  "required": true,
+  "disposition": "author",
+  "status": "authored",
+  "geometryRevision": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
+  "fallbackActive": false,
+  "approval": {
+    "by": "Project owner",
+    "at": "2026-12-12"
+  },
+  "rights": {
+    "status": "cleared",
+    "license": "Owner-authorized in-project local production and testing only. No public license.",
+    "provenance": "Original STARSTEP work derived from the supplied pip-craft procedural sources and Pip v0.3, prepared with Codex.",
+    "credit": "STARSTEP",
+    "record": {
+      "path": "assets/source/hero/README.md",
+      "bytes": 2824,
+      "sha256": "223f049958d697d672fa8975b78187d2cf60ad1da88f4d678a15bbc657baa801"
+    }
+  },
+  "sources": [
+    {
+      "path": "assets/source/hero/sculpt.mjs",
+      "bytes": 20235,
+      "sha256": "ee51dd96394bcbb67293c1d9a1daecef11be31587a5eea17332c4d63e937efbb",
+      "for": "assets/source/hero/pip.blend"
+    },
+    {
+      "path": "assets/source/hero/atlas.mjs",
+      "bytes": 12716,
+      "sha256": "07328e90a73164c88da7934ebcda46e8b7548410d3bb007a00df8eadc19caf4d",
+      "for": "assets/source/hero/pip-atlas.source"
+    },
+    {
+      "path": "assets/source/hero/animation.mjs",
+      "bytes": 11502,
+      "sha256": "87518b02dd2735e519e9d79efda9bfb0b7bde3455a346ae3b2aa51cf6f02d664",
+      "for": "assets/source/hero/pip-animation.source"
+    },
+    {
+      "path": "assets/source/hero/skin.mjs",
+      "bytes": 5327,
+      "sha256": "81b910416b33491c63256354b86f7a70001fcd7406fbca3714677c0cc018d686"
+    },
+    {
+      "path": "assets/source/hero/export.mjs",
+      "bytes": 7892,
+      "sha256": "d566898e91a633c7feac6df1b3cb476f91b9cdae7741fa43bb5bd66282a99bb6"
+    }
+  ],
+  "runtime": {
+    "path": "public/assets/hero/pip.glb",
+    "bytes": 348208,
+    "sha256": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b"
+  },
+  "transfer": {
+    "bytes": 348508,
+    "record": {
+      "path": "qa/pip-transfer.json",
+      "bytes": 753,
+      "sha256": "c5e7e5a35b14eb90839a7dede3cc8d7455f9b0f7d2473ccdc6f8609e2cfee18a"
+    }
+  }
+}

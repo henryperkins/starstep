@@ -61,6 +61,7 @@ export function meadowTufts(level: Level, preset: Preset) {
 }
 
 function flex(mesh: T.Mesh, high: boolean) {
+  if (mesh.name === "turf-fringe") return "smoothstep(0.,.15,position.y)*.043";
   if (mesh.name === "wind-grass") return "smoothstep(0.,.14,position.y)*.092";
   if (mesh.name === "meadow-wildflowers" || mesh.name === "courtyard-blooms")
     return "smoothstep(0.,.27,position.y)*.048";

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { assertCampaign, assertIdentity, assertTurretView, createResourceCheck, m2Ids, soakBinding } from "./checks.mjs";
+import { assertCampaign, assertIdentity, assertIntegratedSave, assertTurretView, createResourceCheck, m2Ids, soakBinding, verifyFirstClear } from "./checks.mjs";
+import { createHash } from "node:crypto";
 
 const sectionArgs = { profile: "ring", hero: "study", art: "graybox" };
 const bind = (args = sectionArgs) => soakBinding(args, undefined, {});
@@ -36,11 +37,81 @@ test("M3 sections select legal fixtures, V2, navigation and two warm tours from 
 test("unknown, undeclared, incomplete and conflicting section profiles cannot fall back to M2", () => {
   for (const changes of [
     { profile: "unknown" }, { profile: "m2-study" }, { hero: undefined }, { hero: "craft" },
-    { art: undefined }, { art: "stage7" }, { profile: "crown" },
-    { profile: "integrated" }, { profile: "integrated", art: "illustrated" },
+    { art: undefined }, { art: "stage7" }, { profile: "crown", hero: undefined },
+    { profile: "integrated" }, { profile: "integrated", art: "illustrated", hero: undefined },
   ]) assert.throws(() => bind({ ...sectionArgs, ...changes }));
   assert.throws(() => soakBinding(sectionArgs, undefined, { VITE_STARSTEP_REVIEW_STAGE: "ember" }));
   assert.throws(() => soakBinding({ profile: "m2-study" }, undefined, { VITE_STARSTEP_REVIEW_ART: "graybox" }));
+  assert.throws(() => soakBinding({ profile: "m2-production" }, undefined, { STARSTEP_GAME_ENTRY: "integrated" }));
+  assert.throws(() => soakBinding(sectionArgs, undefined, { STARSTEP_GAME_ENTRY: "m2" }));
+});
+
+test("D17 evidence distinguishes the complete local entry from a Crown review", () => {
+  const options = { profile: "integrated", art: "illustrated", hero: "study" };
+  const { section, order, warmup, env, hero } = bind(options);
+  const review = bind({ ...options, profile: "crown" });
+  assert.equal(env.STARSTEP_GAME_ENTRY, "integrated");
+  assert.equal(env.VITE_STARSTEP_REVIEW_STAGE, "");
+  assert.equal(review.env.VITE_STARSTEP_REVIEW_STAGE, "crown");
+  assert.notEqual(section.identity.revision, review.section.identity.revision);
+  assert.deepEqual(order, ["meadow", "clouds", "ember", "crown"]);
+  assert.equal(warmup, 8);
+  assert.equal(section.finish, "sunwing-v1");
+  assert.equal(section.firstClear.ticks, 14868);
+  assert.equal(section.firstClear.finishTicks, 1757);
+  assert.equal(section.gates.crown.x, 16.2);
+  assert.ok(section.bounds.crown.back > section.bounds.crown.front);
+  const record = { state: { mode: "play", course: "crown" }, review: section.identity,
+    assets: { pipModel: hero.model, pipSha256: hero.sha256, skykeep: null,
+      ringArt: null, emberArt: null, crownArt: "illustrated", musicSha256: [] } };
+  assertIdentity(record, hero, section);
+  assert.throws(() => assertIdentity(record, hero, review.section));
+  for (const patch of [{ crownArt: null }, { crownArt: "fallback" }, { pipSha256: "0".repeat(64) }, { pipModel: "production" }]) {
+    assert.throws(() => assertIdentity({ ...record, assets: { ...record.assets, ...patch } }, hero, section));
+  }
+});
+
+test("the mounted tour verifies the individual summit inputs even when the claimed digest is unchanged", () => {
+  const finishTicks = [{ keys: ["KeyW"] }, { keys: [], command: "continue" }];
+  const firstClear = {
+    ticks: 10, traceDigest: "1234abcd", finishTicks: 2,
+    finishSHA256: createHash("sha256").update(JSON.stringify(finishTicks)).digest("hex"),
+    awards: [{ id: "crown-finale", tick: 9 }], displays: ["victory"], save: { revision: 16 },
+  };
+  const fixture = { ...firstClear, finishTicks, persisted: firstClear.save };
+  verifyFirstClear(fixture, firstClear);
+  for (const patch of [{ ticks: 11 }, { traceDigest: "1234abce" }, { awards: [] }, { displays: [] },
+    { finishTicks: [{ keys: ["KeyD"] }, finishTicks[1]] }, { persisted: { revision: 15 } }]) {
+    assert.throws(() => verifyFirstClear({ ...fixture, ...patch }, firstClear));
+  }
+});
+
+test("D17 evidence requires all IDs and a confirmed V2 readback after a mounted tour", () => {
+  const { section } = bind({ profile: "integrated", art: "illustrated", hero: "study" });
+  const ids = section.identity.includedIds;
+  const observation = stars => {
+    const stored = { v: 2, campaign: "m3-16", revision: 17, completed: true, stars, settings: section.settings,
+      migration: { confirmedV1Ids: [], watchV1: true }, legacyAccess: [] };
+    return { persisted: stored, durable: structuredClone(stored), pending: {}, verified: true };
+  };
+  const victory = observation(ids.filter(id => !id.endsWith("-mastery")));
+  assert.deepEqual(assertIntegratedSave(victory, section, false), { saved: 13, complete: false });
+  assert.throws(() => assertIntegratedSave(victory, section));
+  const full = observation(ids);
+  assert.deepEqual(assertIntegratedSave(full, section), { saved: 16, complete: true });
+  for (const invalid of [
+    observation(ids.filter(id => id !== "crown-finale")),
+    observation(ids.map(id => id === "ember-vault" ? "crown-finale" : id)),
+    observation(ids.map(id => id === "keep-roof" ? "unknown" : id)),
+    { ...full, pending: { settings: { muted: true } } }, { ...full, pending: { earned: ["crown-finale"] } },
+    { ...full, verified: false }, { ...full, durable: victory.durable },
+  ]) assert.throws(() => assertIntegratedSave(invalid, section, false));
+  for (const patch of [{ v: 1 }, { completed: false }, { settings: { ...section.settings, muted: true } }]) {
+    const invalid = { ...full.persisted, ...patch };
+    assert.throws(() => assertIntegratedSave({ ...full, persisted: invalid, durable: invalid }, section));
+  }
+  assert.throws(() => assertIntegratedSave(full, { ...section,
+    identity: { ...section.identity, courses: section.identity.courses.slice(0, 4) } }));
 });
 
 test("an M3 run checks the live course set, treatment, study GLB digest and ready state on every renderer", () => {
@@ -395,4 +466,48 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
   assert.deepEqual([...(await ready).assets.musicSha256], section.music.keep);
   keep.dispatchEvent(new Event("ended"));
   await missing();
+});
+
+test("additional live shader programs fail a warm comparison even when mesh and texture counts stay level", () => {
+  const checks = createResourceCheck({ model: "craft" });
+  const sample = programs => {
+    const point = grounded();
+    point.metrics.programs = programs;
+    return point;
+  };
+  assert.deepEqual(checks.compare(sample(8), sample(8), 0).map(s => s.growth), [false, false]);
+  assert.deepEqual(checks.compare(sample(8), sample(9), 0).map(s => s.growth), [false, true]);
+  assert.deepEqual(checks.compare(sample(9), sample(9), 1).map(s => s.growth), [true, true]);
+  assert.throws(() => checks.compare(sample(8), grounded(), 1));
+});
+
+test("integrated remount preserves the literal campaignTour=1 on the installed router", async () => {
+  const { defaultStringifySearch } = await import("@tanstack/react-router");
+  const frames = [];
+  let query, canvas = { isConnected: true };
+  const window = {
+    addEventListener() {},
+    __soakSection: { finish: true, identity: {}, music: {} },
+    __TSR_ROUTER__: { async navigate({ to, search }) {
+      if (to !== "/") { canvas.isConnected = false; return; }
+      query = new URLSearchParams(defaultStringifySearch(search));
+      canvas = { isConnected: true };
+      window.__controlsTest = { snapshot: () => ({ mode: "title" }) };
+    } },
+  };
+  runInNewContext(readFileSync(new URL("probe.js", import.meta.url), "utf8"), {
+    window, document: { addEventListener() {}, querySelector: () => canvas, querySelectorAll: () => [] },
+    location: { hostname: "127.0.0.1", port: "8092" },
+    requestAnimationFrame: callback => frames.push(callback),
+    performance: { now: () => 0, getEntriesByType: () => [], timeOrigin: 123 },
+  });
+  const remount = window.__desktopSoak.remount();
+  for (let i = 1; i <= 5; i++) {
+    await new Promise(resolve => setImmediate(resolve));
+    for (const draw of frames.splice(0)) draw(16 * i);
+  }
+  const result = await remount;
+  assert.equal(result.timeOrigin, 123);
+  assert.equal(query.get("campaignTour"), "1");
+  assert.equal(query.get("diag"), "1");
 });

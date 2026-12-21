@@ -1,82 +1,162 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import modelUrl from "../../../docs/preproduction/specimens/pip-craft/pip-craft.glb?url";
+import studyUrl from "../../../docs/preproduction/specimens/pip-craft/pip-craft.glb?url";
 import type { Sim } from "../sim";
 import { animatePip } from "./pip-motion";
 import { PIP_SHA256, rigPip } from "./pip-rig";
+import { produced, useProduction } from "../production";
+import { reviewBuild } from "../comparison";
+import { perform } from "./courier";
+import { productionHero } from "./production-hero";
 
-async function loadPip(signal: AbortSignal) {
-  const response = await fetch(modelUrl, { signal });
+type Version = "production" | "craft";
+interface Actor {
+  model: THREE.Group | THREE.SkinnedMesh;
+  verified?: string;
+  step: (sim: Sim, dt: number, time: number, gust: number, below: boolean) => void;
+  dispose: () => void;
+}
+
+async function readActor(final: boolean, signal?: AbortSignal) {
+  const file = final ? productionHero : { url: studyUrl, sha256: PIP_SHA256, bytes: 333756, width: 896 };
+  const response = await fetch(file.url, { signal });
   if (!response.ok) throw new Error(`Pip model request returned ${response.status}`);
   const bytes = await response.arrayBuffer();
-  // A different vertex order would invalidate the authored skin regions.
-  if (bytes.byteLength !== 333756) throw new Error("Unexpected Pip GLB length");
+  if (bytes.byteLength !== file.bytes) throw new Error("Unexpected Pip GLB length");
   let verified: string | undefined;
   if (globalThis.crypto?.subtle) {
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    const sha = Array.from(digest, (v) => v.toString(16).padStart(2, "0")).join("");
-    if (sha !== PIP_SHA256) throw new Error("Unexpected Pip GLB revision");
-    verified = sha;
+    verified = Array.from(digest, v => v.toString(16).padStart(2, "0")).join("");
+    if (verified !== file.sha256) throw new Error("Unexpected Pip GLB revision");
   }
-  signal.throwIfAborted();
-  return { scene: (await new GLTFLoader().parseAsync(bytes, "")).scene, verified };
+  return { file, bytes, verified };
 }
 
-export function mountPip(parent: THREE.Group, ramp: THREE.Texture, ready: (digest?: string) => void) {
-  const cancel = new AbortController();
-  const { signal } = cancel;
-  let pending = true;
-  let animate: ReturnType<typeof animatePip> | undefined;
-  const cleanup: Array<() => void> = [];
-  const release = () => {
-    animate = undefined;
-    while (cleanup.length) cleanup.pop()?.();
-  };
+// Claim the page's preload during hydration. Keep just the checked bytes
+// until the first mount, not a GPU resource or an actor shared by worlds.
+let arrival = reviewBuild && typeof document !== "undefined" && /^https?:$/.test(location.protocol) &&
+  new URLSearchParams(location.search).get("p4-load") !== "before" && produced("courier")
+  ? readActor(true) : undefined;
+void arrival?.catch(() => { /* A mounted courier reports the load error. */ });
 
-  // Fetch and parse once per World, not once per course. The fallback stays
-  // visible until the mesh, its atlas and the entire rig are ready together.
-  void loadPip(signal).then(({ scene, verified }) => {
-    const source = scene.getObjectByName("Pip");
-    if (!(source instanceof THREE.Mesh) || !(source.material instanceof THREE.MeshStandardMaterial)) {
-      throw new Error("Pip mesh missing");
+async function loadPip(version: Version, ramp: THREE.Texture, signal: AbortSignal): Promise<Actor> {
+  const final = version === "production";
+  const prepared = final ? arrival : undefined;
+  if (prepared) arrival = undefined;
+  const { file, bytes, verified } = await (prepared ?? readActor(final, signal));
+  signal.throwIfAborted();
+  const { scene, animations } = await new GLTFLoader().parseAsync(bytes, "");
+  const owned = new Set<{ dispose: () => void }>();
+  scene.traverse(part => {
+    if (part instanceof THREE.Mesh) {
+      owned.add(part.geometry);
+      if (part instanceof THREE.SkinnedMesh) owned.add(part.skeleton);
+      if (part.material instanceof THREE.Material) {
+        owned.add(part.material);
+        if ("map" in part.material && part.material.map instanceof THREE.Texture)
+          owned.add(part.material.map);
+      }
     }
+  });
+  const dispose = () => {
+    for (const item of owned) {
+      if (item instanceof THREE.Texture) {
+        const image = item.image as ImageBitmap | undefined;
+        image?.close?.();
+      }
+      item.dispose();
+    }
+    owned.clear();
+  };
+  try {
+    signal.throwIfAborted();
+    const source = scene.getObjectByName("Pip");
+    if (!(source instanceof THREE.Mesh) || !(source.material instanceof THREE.MeshStandardMaterial))
+      throw new Error("Pip mesh missing");
     const atlas = source.material.map;
     const image = atlas?.image as ImageBitmap | HTMLImageElement | undefined;
-    source.material.dispose();
-    cleanup.push(() => {
-      source.geometry.dispose();
-      atlas?.dispose();
-      if (image && "close" in image) image.close();
-    });
-    signal.throwIfAborted();
-    if (!atlas || image?.width !== 896 || image.height !== 896) throw new Error("Pip atlas missing");
-
+    if (!atlas || image?.width !== file.width || image.height !== file.width)
+      throw new Error("Pip atlas missing");
     const material = new THREE.MeshToonMaterial({ map: atlas, gradientMap: ramp });
-    cleanup.push(() => material.dispose());
+    owned.add(material);
+    if (final) {
+      const act = perform(scene, animations, material);
+      return {
+        model: scene, verified, dispose,
+        step: (sim, dt, _time, gust, below) => act(sim, dt, gust, produced("greeting"), below, produced("turn")),
+      };
+    }
     const rig = rigPip(source.geometry, material);
-    cleanup.push(() => {
-      rig.mesh.removeFromParent();
-      rig.mesh.skeleton.dispose();
+    owned.add(rig.mesh.skeleton);
+    const act = animatePip(rig, window.matchMedia?.("(prefers-reduced-motion: reduce)"));
+    return { model: rig.mesh, verified, dispose, step: act };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}
+
+export function mountPip(
+  parent: THREE.Group, ramp: THREE.Texture,
+  ready: (version: Version | "procedural", digest?: string) => void,
+) {
+  const cancel = new AbortController();
+  const actors = new Map<Version, Actor>();
+  const requested = new Set<Version>(), failed = new Set<Version>();
+  let active: Version | undefined;
+  const desired = (): Version => produced("courier") ? "production" : "craft";
+  function show() {
+    const version = desired();
+    if (active === version || !actors.has(version) && !failed.has(version)) return;
+    active = version;
+    for (const [key, actor] of actors) actor.model.visible = key === version;
+    const actor = actors.get(version);
+    ready(actor ? version : "procedural", actor?.verified);
+  }
+  function prepare(version: Version) {
+    if (requested.has(version)) return;
+    requested.add(version);
+    void loadPip(version, ramp, cancel.signal).then(actor => {
+      if (cancel.signal.aborted) { actor.dispose(); return; }
+      actors.set(version, actor);
+      actor.model.visible = false;
+      parent.add(actor.model);
+      show();
+    }).catch((error: unknown) => {
+      if (!cancel.signal.aborted) {
+        failed.add(version);
+        show();
+        console.warn("[STARSTEP] Using the fallback Pip.", error);
+      }
     });
-    animate = animatePip(rig, window.matchMedia?.("(prefers-reduced-motion: reduce)"));
-    parent.add(rig.mesh);
-    pending = false;
-    ready(verified);
-  }).catch((error: unknown) => {
-    pending = false;
-    release();
-    if (!signal.aborted) console.warn("[STARSTEP] Using the fallback Pip.", error);
-  });
+  }
+  function update() {
+    prepare(desired());
+    if (reviewBuild && useProduction.getState().warm) {
+      prepare("craft");
+      prepare("production");
+    }
+    show();
+  }
+  // Fetch only the chosen model at boot. When a player opts into comparing,
+  // keep both rigs in phase across swaps without a second world or save.
+  update();
+  const stop = reviewBuild ? useProduction.subscribe(update) : undefined;
   return {
-    get pending() {
-      return pending;
-    },
-    sync(sim: Sim, dt: number, time = sim.time, gust = 0) {
-      animate?.(sim, dt, time, gust);
+    get pending() { return !active; },
+    get production() { return active === "production" && actors.has(active); },
+    get pose() { return active && actors.get(active)?.model.userData.pose as string | undefined; },
+    sync(sim: Sim, dt: number, time = sim.time, gust = 0, below = false) {
+      for (const actor of actors.values()) actor.step(sim, dt, time, gust, below);
     },
     dispose() {
+      stop?.();
       cancel.abort();
-      release();
+      for (const actor of actors.values()) {
+        actor.model.removeFromParent();
+        actor.dispose();
+      }
+      actors.clear();
     },
   };
 }

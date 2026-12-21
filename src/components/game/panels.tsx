@@ -1,5 +1,6 @@
 import { Check, Volume2, VolumeX } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { useChange } from "@/game/comparison";
 import { setChannel, testSound, useSound } from "@/game/audio";
 import { requestCameraMode, requestMute, requestUpdatePrefs } from "@/game/bridge";
 import { bindingLabel, BINDINGS, type BindingAction, type InputDevice } from "@/game/input";
@@ -19,6 +20,7 @@ const actionNames: Record<BindingAction, string> = {
 };
 
 export function ControlsPanel() {
+  const clarifyDive = useChange("dive");
   return (
     <div className="mt-3 space-y-3 text-sm">
       <p>In menus, use the D-pad to move or scroll, the south button to select and the east button to go back.</p>
@@ -30,7 +32,7 @@ export function ControlsPanel() {
           </div>
         ))}
       </dl>
-      <p>On touch, tap Jump to hop or hold it for height. Slide from Dive to Jump to long jump while running or backflip while standing still.</p>
+      <p>On touch, tap Jump to hop or hold it for height. {clarifyDive && "Run, then tap Dive. Hold Dive to crouch or pound in the air. "}Slide from Dive to Jump to long jump while running or backflip while standing still.</p>
       <p>Hold a direction to keep running straight while you look around. Change direction to steer from the new view.</p>
       <table className="w-full table-fixed text-left">
         <thead>
@@ -48,7 +50,7 @@ export function ControlsPanel() {
               {devices.map((device) => (
                 <td key={device} className="py-2">
                   {device === "touch" && action !== "camReset" && <TouchIcon name={action === "crouch" ? "attack" : action} />}
-                  {device === "touch" && action === "attack" ? "Tap Dive" : bindingLabel(action, device)}
+                  {device === "touch" && action === "attack" ? (clarifyDive ? "Run, then tap Dive" : "Tap Dive") : bindingLabel(action, device)}
                 </td>
               ))}
             </tr>
@@ -172,7 +174,7 @@ function SoundControls({ hud }: { hud: Hud }) {
   );
 }
 
-export function SettingsPanel({ hud }: { hud: Hud }) {
+export function SettingsPanel({ hud, compare }: { hud: Hud; compare?: () => void }) {
   const reduced = effectiveReducedMotion(hud.prefs, hud.systemReducedMotion);
   const smart = hud.cameraMode === "smart";
   return (
@@ -202,6 +204,7 @@ export function SettingsPanel({ hud }: { hud: Hud }) {
         </MenuAction>
       </fieldset>
       <SoundControls hud={hud} />
+      {compare && <MenuAction className="col-span-full" action="compare" onClick={compare}>Compare changes</MenuAction>}
       {hud.prefsWarning && <p role="status" className="col-span-full rounded-xl border border-keep-ink p-3 text-sm">
         {hud.prefsWarning} Changes apply for this session only.
       </p>}

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import type { InputDevice } from "@/game/input";
 import type { CameraMode } from "@/game/camera-control";
 import type { CourseId } from "@/game/levels";
-import type { CampaignContext, LegacyGate } from "@/game/progression";
+import type { CampaignContext, Destination, GateState, LegacyGate } from "@/game/progression";
 import type { PendingConfirm } from "@/game/course-rules";
 import type { Action } from "@/game/sim";
 import { DEFAULT_PREFS, type PrefsV1 } from "@/game/prefs";
@@ -11,8 +11,13 @@ export type Mode = "title" | "play" | "pause" | "crest";
 export type Announcement = { id: number; text: string };
 
 export type Hud = {
-  /** Absent in the signed game. A review shows only its own courses and earned IDs. */
-  review?: { context: CampaignContext; legacy: ReadonlySet<LegacyGate> };
+  /** Shared by integrated M3 and its narrower studies. Absent in M2. */
+  review?: {
+    context: CampaignContext;
+    legacy: ReadonlySet<LegacyGate>;
+    gates: ReadonlyMap<Destination, GateState>;
+    opened: readonly string[];
+  };
   ready: boolean;
   mode: Mode;
   courseId: CourseId;
@@ -53,7 +58,7 @@ export type Hud = {
   errorKind: "boot" | "graphics" | null;
   bootAttempt: number;
   saveWarning: string | null;
-  artFallback: { course: "clouds" | "ember"; text: string } | null;
+  artFallback: { course: "clouds" | "ember" | "crown"; text: string } | null;
 };
 
 export const useHud = create<Hud>(() => ({

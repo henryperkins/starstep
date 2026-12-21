@@ -1,0 +1,221 @@
+.play-switch {
+  position: absolute;
+  z-index: 11;
+  top: calc(max(12px, env(safe-area-inset-top), var(--safe-top, 0px)) + 52px);
+  right: max(12px, env(safe-area-inset-right));
+}
+
+.play-switch,
+.compare-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 84px;
+  min-height: 44px;
+  border-radius: 22px;
+  border: 2px solid var(--color-keep-paper);
+  color: var(--color-keep-paper);
+  background: var(--color-keep-ink);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 1px 6px #10263799;
+  touch-action: manipulation;
+}
+
+.play-switch[aria-pressed="true"],
+.compare-inline[aria-pressed="true"] {
+  border-color: var(--color-keep-gold);
+  background: #11594c;
+}
+
+/* Keep directions, input feedback and the centre of the facade clear.
+   Stack warnings under the optional comparator, beside the normal scores. */
+.game-root:has(.play-switch) [data-keep-part="warning"] {
+  margin-top: 56px;
+}
+
+@media (orientation: portrait) {
+  .play-switch,
+  .compare-inline {
+    width: 57px;
+    flex-direction: column;
+    gap: 0;
+    font-size: 12px;
+  }
+
+  .game-root:has(.play-switch) [data-keep-hud] [data-keep-part="warning"] {
+    top: calc(var(--rise) + 102px);
+    margin-top: 0;
+  }
+}
+
+/* Include the optional comparison in the dialog's focus order. The first
+   action remains Continue (or Return for the finale), Resume or Back. */
+.compare-inline {
+  flex: none;
+}
+
+.game-menu-card:not(.journal-book):has(> .compare-inline) {
+  position: relative;
+}
+
+.game-menu-card > .compare-inline {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+
+.game-menu-card[data-menu-theme="light"]:has(> .compare-inline) h2 {
+  padding-right: 84px;
+}
+
+/* Keep the pending name and Retry on screen above Resume. Preserve the
+   full touch target when the remaining actions need a second column. */
+@media (max-height: 480px) and (orientation: landscape), (max-height: 700px) and (orientation: portrait) {
+  .game-menu-card[data-p4-pause] {
+    padding: 10px 14px;
+  }
+
+  .game-menu-card[data-p4-pause] > h2 {
+    font-size: 1.5rem;
+  }
+
+  .game-menu-card[data-p4-pause] > p {
+    margin-top: 2px;
+    line-height: 1.125rem;
+  }
+
+  .game-menu-card[data-p4-pause] > [data-pending-crests] {
+    margin-top: 6px;
+    padding-block: 4px;
+  }
+
+  .game-menu-card[data-p4-pause] .pause-actions {
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .game-menu-card[data-p4-pause] button {
+    min-height: 44px;
+  }
+}
+
+/* The height of the safe area varies by phone. Keep all three choices
+   and the pending name together on short screens without shrinking taps. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .game-menu-card:is([data-p4-reward], [data-p4-decision]) {
+    padding: 12px 16px;
+  }
+
+  .game-menu-card[data-p4-reward] > svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .game-menu-card:is([data-p4-reward], [data-p4-decision]) > h2 {
+    font-size: 1.65rem;
+  }
+
+  .game-menu-card[data-p4-reward]:has(> .compare-inline) h2 {
+    padding-inline: 60px;
+  }
+
+  .game-menu-card:is([data-p4-reward], [data-p4-decision]) > p {
+    margin-top: 4px;
+    line-height: 1.125rem;
+  }
+
+  .game-menu-card:is([data-p4-reward], [data-p4-decision]) > .grid {
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  .game-menu-card[data-p4-reward] > [data-pending-crests] {
+    padding-block: 5px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 370px) {
+  .game-menu-card[data-p4-reward] > .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The Timber crest is awarded on contact. Keep the standard buttons and
+   timing but free the centre of the playfield while the card is open. */
+.game-menu-card[data-p4-touchdown] {
+  justify-self: end;
+  width: min(25rem, 37vw);
+}
+
+@media (orientation: portrait) {
+  .game-menu-card[data-p4-touchdown] {
+    width: min(25rem, 100%);
+    justify-self: center;
+    align-self: start;
+    margin-top: min(9dvh, 80px);
+    max-height: calc(100% - min(9dvh, 80px));
+  }
+}
+
+@media (max-height: 680px), (max-width: 1024px) and (orientation: landscape) {
+  .game-menu-card[data-p4-touchdown] {
+    padding: 12px;
+  }
+
+  .game-menu-card[data-p4-touchdown] > svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .game-menu-card[data-p4-touchdown] > h2 {
+    font-size: 1.6rem;
+    padding: 0;
+  }
+
+  .game-menu-card[data-p4-touchdown] > p {
+    margin-top: 4px;
+  }
+
+  .game-menu-card[data-p4-touchdown] > .grid {
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  .game-menu-card[data-p4-touchdown] > .compare-inline {
+    top: 6px;
+    right: 6px;
+    width: 58px;
+    font-size: 12px;
+  }
+
+  .game-menu-card[data-p4-touchdown] > .compare-inline svg {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 680px) {
+  .game-menu-card[data-p4-touchdown] > .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 760px) {
+  .game-menu-card[data-p4-touchdown] button {
+    font-size: 14px;
+    line-height: 1.1;
+    padding-inline: 4px;
+  }
+
+  .game-menu-card[data-p4-touchdown] > [data-pending-crests] {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+}
+
+.game-menu-position .title-switch {
+  top: max(12px, env(safe-area-inset-top), var(--safe-top, 0px));
+  right: max(12px, env(safe-area-inset-right), var(--safe-right, 0px));
+  pointer-events: auto;
+}

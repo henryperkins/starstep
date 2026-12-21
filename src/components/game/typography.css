@@ -1,0 +1,17 @@
+/* Local, unmodified Latin subsets. Keep the same family names and
+   requested weight ranges as the original title, HUD and pause menu.
+   The bundled notices live in /assets/licenses/STARSTEP-Art.txt. */
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("./type/baloo-2-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./type/outfit-latin-wght-normal.woff2") format("woff2");
+}

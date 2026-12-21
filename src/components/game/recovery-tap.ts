@@ -10,8 +10,12 @@ export function createRecoveryTapGuard() {
   let restoredToken: number | undefined;
   let until = 0;
   let repeated = false;
+  let generation = 0;
+  let awaitingPaint = false;
   return {
     open() {
+      generation++;
+      awaitingPaint = false;
       contact = null;
       restoredToken = undefined;
       repeated = false;
@@ -19,13 +23,22 @@ export function createRecoveryTapGuard() {
     remember({ clientX, clientY, pointerType }: Contact) {
       contact = { clientX, clientY, pointerType };
     },
-    restore(token: number | undefined, now: number) {
+    restore(token: number | undefined, now: number, afterPaint?: (ready: (time: number) => void) => void) {
       restoredToken = token;
       until = now + REPEAT_MS;
+      const current = ++generation;
+      awaitingPaint = Boolean(afterPaint && contact && token !== undefined);
+      // Rebuilding a context can occupy the main thread for the entire
+      // repeat interval. Start the same interval when the choice is visible.
+      if (awaitingPaint) afterPaint?.(time => {
+        if (generation !== current || !awaitingPaint) return;
+        awaitingPaint = false;
+        until = Math.max(until, time + REPEAT_MS);
+      });
     },
     press(token: number | undefined, action: string | undefined, event: Contact, pressedAt: number) {
       repeated = action === "confirm" && token !== undefined && token === restoredToken &&
-        contact !== null && event.pointerType === contact.pointerType && pressedAt <= until &&
+        contact !== null && event.pointerType === contact.pointerType && (awaitingPaint || pressedAt <= until) &&
         Math.hypot(event.clientX - contact.clientX, event.clientY - contact.clientY) <= DRIFT_PX;
       if (repeated) until = Math.max(until, pressedAt + REPEAT_MS);
       return repeated;

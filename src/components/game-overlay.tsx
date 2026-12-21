@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GameMenu } from "@/components/game/game-menu";
 import { Announcer, CueLane, ErrorScreen, HudBar } from "@/components/game/hud";
 import { createRecoveryTapGuard } from "@/components/game/recovery-tap";
@@ -9,6 +9,9 @@ import { silenceReason } from "@/game/sound-mix";
 import { useHud } from "@/game/store";
 import { useViewing } from "@/game/viewing";
 import { Introduction } from "@/components/game/camera-views";
+import { PlaySwitch } from "@/components/game/compare-panel";
+import { reviewBuild } from "@/game/comparison";
+import { Victory } from "@/components/game/victory";
 
 const coarsePointer = globalThis.matchMedia?.("(pointer: coarse)");
 
@@ -39,9 +42,20 @@ export function GameOverlay() {
     if (hud.errorKind !== "graphics") return;
     taps.open();
     // A successful retry can change the token while recovery is on screen.
-    return () => taps.restore(useHud.getState().pendingConfirm?.token, performance.now());
+    return () => taps.restore(useHud.getState().pendingConfirm?.token, performance.now(), ready => {
+      // The first rAF is before the restored overlay's paint. Wait for
+      // the next frame to give that choice a chance to reach the screen.
+      requestAnimationFrame(() => requestAnimationFrame(() => ready(performance.now())));
+    });
   }, [hud.errorKind, taps]);
   const viewing = useViewing(state => state.mode);
+  const pausedCredits = useRef(false);
+  useLayoutEffect(() => {
+    if (pausedCredits.current && !viewing && !hud.error && hud.mode === "pause") {
+      document.querySelector<HTMLButtonElement>('[data-pause-action="credits"]')?.focus();
+    }
+    pausedCredits.current = viewing === "credits" && hud.mode === "pause";
+  }, [viewing, hud.mode, hud.error]);
   const playing = hud.mode === "play" && !hud.pendingConfirm && !hud.error && !viewing;
   const needsGesture = useSound(({ status, mix }) =>
     status === "blocked" && !silenceReason(hud.muted, hud.prefs.volume, mix));
@@ -75,6 +89,7 @@ export function GameOverlay() {
   );
   if (hud.error) return menu;
   if (viewing === "intro") return <Introduction hud={hud} />;
+  if (viewing && viewing !== "photo") return <Victory hud={hud} view={viewing} />;
 
   return (
     <>
@@ -85,6 +100,7 @@ export function GameOverlay() {
         <>
           {(!touch || !hud.prompt) && <CueLane hud={hud} needsGesture={needsGesture} />}
           {touch && <TouchLayer key={hud.courseId} hud={hud} />}
+          {reviewBuild && <PlaySwitch />}
         </>
       ) : menu}
     </>

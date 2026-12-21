@@ -1,15 +1,18 @@
 import * as THREE from "three";
 import type { DoorDef } from "@/game/levels";
+import type { gateCopy } from "@/game/progression";
 import type { SealProjection } from "@/game/course-rules";
 
 type Brush = CanvasRenderingContext2D;
 type Point = [number, number];
 
-export function paint(width: number, height: number, draw: (brush: Brush) => void) {
+export function paint(width: number, height: number, draw: (brush: Brush) => void, brushes?: (() => void)[]) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  draw(canvas.getContext("2d")!);
+  const apply = () => draw(canvas.getContext("2d")!);
+  if (brushes) brushes.push(apply);
+  else apply();
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
@@ -56,13 +59,26 @@ function scuff(
 
 // Field study limestone and G1 leaf tablet, with a single name and a live
 // threshold on each plaque. Gate glyphs must stay distinct without color.
-export function limestone() {
-  const texture = paint(512, 512, (c) => {
+const stonePaintings = new WeakMap<THREE.Texture, HTMLCanvasElement>();
+
+export function limestone(brushes?: (() => void)[], world?: THREE.Texture) {
+  // Three surfaces use precisely the same artwork. Reuse its pixels while
+  // leaving texture filtering, uploads and disposal to each material.
+  const canvas = world && stonePaintings.get(world);
+  const texture = canvas ? new THREE.CanvasTexture(canvas) : paint(512, 512, (c) => {
+    const ready = world && stonePaintings.get(world);
+    if (ready) {
+      c.drawImage(ready, 0, 0);
+      return;
+    }
     c.fillStyle = "#e8ddc1";
     c.fillRect(0, 0, 512, 512);
     scuff(c, 486, 165, 66, 29, "#fff7d040", "#ac9d8028");
     scuff(c, 487, 700, 7, 5, "#fff9dc55", "#98816844");
-  });
+    if (world) stonePaintings.set(world, c.canvas);
+  }, brushes);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   return texture;
 }
@@ -228,10 +244,63 @@ function emberEnamel(c: Brush) {
   }
 }
 
-export function tablet(c: Brush, door: DoorDef, open: boolean) {
+// Three peaks, a split enamel band and the same four-point socket as the
+// court beacon. The paving and the gate share a silhouette at different scales.
+function diadem(c: Brush) {
+  fill(c, "#292344", "M-118 -52L-46 -6L0 -87L46 -6L118 -52L91 58Q0 75 -91 58Z");
+  fill(c, "#ffea98", "M-107 -39L-43 4L0 -72L43 4L107 -39L83 51Q0 66 -83 51Z");
+  fill(c, "#dd803b", "M-107 -39L-58 31L-79 30ZM107 -39L58 31L79 30ZM0 -72L23 29L49 16Z");
+  fill(c, "#fff9ce", "M-44 6L0 -72L-23 29L-54 19ZM-83 37Q0 45 83 37L82 43Q0 55 -82 43Z");
+  fill(c, "#3f3262", "M0 -33L10 -9L32 0L10 9L0 31L-10 9L-32 0L-10 -9Z");
+  fill(c, "#65e1cf", "M0 -20L6 -5L20 0L6 5L0 18L-6 5L-20 0L-6 -5Z");
+}
+
+export function crownInlay(c: Brush) {
+  c.translate(128, 128);
+  for (const [radius, ink] of [[127, "#342f4e"], [121, "#f4ba60"], [115, "#fff5ae"], [110, "#47376a"]] as const) {
+    c.beginPath();
+    c.arc(0, 0, radius, 0, 2 * Math.PI);
+    c.fillStyle = ink;
+    c.fill();
+  }
+  c.scale(0.85, 0.85);
+  diadem(c);
+}
+
+function crownEnamel(c: Brush) {
+  const sky = c.createLinearGradient(0, 5, 0, 360);
+  sky.addColorStop(0, "#242457");
+  sky.addColorStop(0.58, "#77518b");
+  sky.addColorStop(1, "#ffc17c");
+  c.fillStyle = sky;
+  c.fillRect(22, 0, 468, 366);
+  for (const [x, y, s] of [[95, 157, 5], [156, 85, 8], [328, 72, 5], [410, 141, 10], [367, 210, 4]]) {
+    polygon(c, "#fff4ce", [x, y - s * 1.6], [x + s, y], [x, y + s * 1.6], [x - s, y]);
+  }
+  fill(c, "#ffdfab", "M22 300Q62 269 87 289Q109 241 157 279Q178 275 207 302H22ZM301 286Q328 251 366 265Q410 214 444 262Q466 248 490 265V288Z");
+  for (const [x, y, scale] of [[71, 213, 0.7], [434, 184, 0.8], [149, 277, 0.72], [354, 283, 0.7], [254, 242, 1]]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    fill(c, "#38315a", "M-29 170V43H-41L0 -34L41 43H29V170Z");
+    fill(c, "#9c566a", "M-29 170V43H0V170ZM-41 43L0 -34L-12 43Z");
+    c.fillStyle = "#ffdd8b";
+    c.fillRect(-21, 58, 9, 23);
+    c.fillRect(-40, 39, 80, 5);
+    c.restore();
+  }
+  fill(c, "#30284e", "M22 345Q70 308 119 339Q161 313 196 349Q225 325 278 343Q300 303 354 333Q448 278 490 320V370H22Z");
+  c.save();
+  c.translate(256, 158);
+  c.scale(1.21, 1.21);
+  diadem(c);
+  c.restore();
+}
+
+export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType<typeof gateCopy>) {
   const meadow = door.course === "meadow",
-    isles = door.course === "clouds";
-  const ink = meadow ? "#163b37" : isles ? "#193353" : "#542a29";
+    isles = door.course === "clouds", crown = door.course === "crown";
+  const ink = meadow ? "#163b37" : isles ? "#193353" : crown ? "#30284e" : "#542a29";
   const paper = "#fff4d6";
   c.save();
   c.fillStyle = ink;
@@ -271,6 +340,7 @@ export function tablet(c: Brush, door: DoorDef, open: boolean) {
     fill(c, "#eac675", "M269 240Q321 219 375 91Q382 206 317 233Z");
     fill(c, "#81b156", "M112 138Q142 227 214 261Q120 266 112 138Z");
   } else if (isles) islesEnamel(c);
+  else if (crown) crownEnamel(c);
   else emberEnamel(c);
   scuff(c, 95, 460, 9, 6, "#fffee50f", "#13333526");
   c.restore();
@@ -287,9 +357,11 @@ export function tablet(c: Brush, door: DoorDef, open: boolean) {
   c.lineWidth = 2;
   c.stroke(new Path2D("M33 390V155Q256 -99 479 155V390 M46 610H466"));
   c.textAlign = "center";
-  c.font = "bold 72px Georgia, serif";
+  const compact = copy?.showDetail;
+  c.font = crown ? "bold 52px Georgia, serif" : compact ? "bold 60px Georgia, serif" : "bold 72px Georgia, serif";
   c.fillStyle = paper;
-  c.fillText(door.label, 256, 476, 442);
+  c.fillText(door.label, 256, compact ? 450 : 476, 442);
+  if (compact) c.translate(0, -44);
   c.strokeStyle = open ? "#c4ed97" : "#ffdb8e";
   c.lineWidth = 12;
   c.lineCap = "round";
@@ -303,7 +375,14 @@ export function tablet(c: Brush, door: DoorDef, open: boolean) {
   }
   c.font = "bold 64px system-ui, sans-serif";
   c.fillStyle = paper;
-  c.fillText(door.need + " crest" + (door.need === 1 ? "" : "s"), 296, 569, 255);
+  c.fillText(copy?.caption ?? door.need + " crest" + (door.need === 1 ? "" : "s"), 296, 569, 255);
+  if (compact) {
+    const missing = copy.routes;
+    c.font = missing.length > 1 ? "bold 31px system-ui, sans-serif" : "bold 42px system-ui, sans-serif";
+    c.fillStyle = "#ffdf96";
+    const lines = missing.length > 1 ? [missing[0], missing.slice(1).join(" · ")] : [missing[0] ?? copy.detail];
+    lines.forEach((line, i) => c.fillText(line, 256, (lines.length > 1 ? 599 : 617) + 33 * i, 422));
+  }
   c.restore();
 }
 

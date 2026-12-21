@@ -1,14 +1,19 @@
 import type { ReviewStage } from "@/game/content/review-context";
 import type { CrestReplayCommand } from "@/game/diagnostics";
+import { CROWN } from "@/game/content/crown";
+import type { Sim } from "@/game/sim";
 
 // Legal 60 Hz inputs on the default smart camera. A menu command occupies one
 // tick, with all keys released. Each independent trip begins at a fresh title.
 export type SectionTick = { keys: string[]; command?: CrestReplayCommand };
 export type SectionRoute = {
-  stage: ReviewStage;
+  stage: ReviewStage | "integrated";
   startSave: null;
   target: string;
   tickInputs: SectionTick[];
+  /** The mounted tour begins with an authored prefix. The verifier binds
+   * its phase-sensitive first clear separately from free-play revisits. */
+  finish?: "sunwing-v1";
   expected: { course: "keep"; mode: "play"; health: 8; found: string[] };
 };
 
@@ -19,6 +24,13 @@ const long: Run = [1, W, crouch, jump];
 const back: Run[] = ["return", [25]];
 const leaveReds: Run[] = ["return", "confirm", [25]];
 
+// D15 segments, independent of how the player earned access. Begin at the
+// title with Smart Follow, at the ordinary Keep spawn or on the crest card.
+const toCrown: Run[] = [[25], [18, W], [213, W, D], [20, W, A], interact, [25]];
+export const crownApproach = sectionTicks([1, "Enter"], ...toCrown);
+export const revisitCrown = sectionTicks(...toCrown);
+export const crownReturn = sectionTicks(...back);
+
 export function sectionTicks(...runs: Run[]): SectionTick[] {
   return runs.flatMap<SectionTick>((run) => {
     if (typeof run === "string") return [{ keys: [], command: run }];
@@ -27,7 +39,7 @@ export function sectionTicks(...runs: Run[]): SectionTick[] {
   });
 }
 
-function route(stage: ReviewStage, runs: Run[], earned: string[]): SectionRoute {
+function route(stage: SectionRoute["stage"], runs: Run[], earned: string[]): SectionRoute {
   return {
     stage, startSave: null, target: earned[earned.length - 1], tickInputs: sectionTicks(...runs),
     expected: { course: "keep", mode: "play", health: 8, found: [...earned].sort() },
@@ -149,18 +161,166 @@ const meadowReds: Run[] = [
 ];
 
 export function sectionRoute(stage: ReviewStage | "integrated"): SectionRoute {
-  if (stage !== "ring" && stage !== "ember") throw new Error(`No legal route bound for ${stage}`);
+  if (!["ring", "ember", "crown", "integrated"].includes(stage)) throw new Error(`No legal route bound for ${stage}`);
   const isles = [...requiredIsles, "clouds-reds"];
   const runs: Run[] = [
     ...prerequisites, ...isles.flatMap((id) => [...toPlaza, ...ringTrips[id]]),
     ...roof, ...timber, ...hedge, ...meadowReds,
   ];
   const ids = [...beforeRing, ...isles, "keep-roof", "meadow-mastery", "meadow-secret", "meadow-reds"];
-  if (stage === "ember") {
+  if (stage !== "ring") {
     for (const id of ["ember-vault", "ember-secret", "ember-mastery", "ember-reds"]) {
       runs.push(...toEmber, ...emberTrips[id]);
       ids.push(id);
     }
   }
+  if (stage === "crown" || stage === "integrated") {
+    return { ...route(stage, runs, [...ids, "crown-finale"]), finish: "sunwing-v1" };
+  }
   return route(stage, runs, ids);
+}
+
+export const journeys = ["mixed", "no-reds", "no-mastery", "completionist"] as const;
+export type Journey = typeof journeys[number];
+
+/** Each cut falls immediately after a real return to the keep. Retain the
+ * authored 13,111-tick section as an independent compatibility check. */
+export function campaignTrips(name: Journey) {
+  const full = sectionRoute("ember").tickInputs;
+  const cuts = [
+    ["meadow-summit", 649], ["keep-courtyard", 791], ["keep-lookout", 1053],
+    ["clouds-far", 2079], ["clouds-secret", 3071], ["clouds-mastery", 4066], ["clouds-reds", 5756],
+    ["keep-roof", 6337], ["meadow-mastery", 6973], ["meadow-secret", 7757], ["meadow-reds", 8859],
+    ["ember-vault", 9990], ["ember-secret", 10875], ["ember-mastery", 12035], ["ember-reds", 13086],
+  ] as const;
+  if (full.length !== 13111 || !journeys.includes(name)) throw Error("Unrecognized M3 input catalogue");
+  const before: { id: string; frames: SectionTick[] }[] = [], after: typeof before = [];
+  let start = 0;
+  for (const [id, end] of cuts) {
+    const frames = full.slice(start, end);
+    start = end;
+    if (name === "completionist" && id === "meadow-summit") {
+      // Brake after the jump and take the Meadow ring. The extra 300
+      // ticks cover exactly one shuttle period before entering Ring.
+      frames.splice(-1, 1, ...sectionTicks("continue", [18, S], [20], [30, D], [18], interact, [213]));
+    }
+    const optional = name === "mixed" ? end > 9990 : name === "no-reds" ? id.endsWith("-reds")
+      : name === "no-mastery" && id.endsWith("-mastery");
+    (optional ? after : before).push({ id, frames });
+  }
+  return { before, after };
+}
+
+/** Inputs only. Wait for the two real moving platforms, since the player's
+ * arrival phase depends on the rest of the campaign. Revisit starts at the
+ * Crown spawn and takes the already-earned summit ring without a new card. */
+export function* crownTraversal(
+  sim: Sim, revisit = false, { miss = false, card = false } = {},
+): Generator<SectionTick> {
+  const player = sim.player;
+  const frame = (...keys: string[]): SectionTick => ({ keys });
+  const requireState = (valid: boolean, where: string) => {
+    if (!valid) throw new Error(`Crown tour diverged at ${where}: ${JSON.stringify(sim.snapshot())}`);
+  };
+  function* until(ready: () => boolean, ...keys: string[]) {
+    for (let i = 0; !ready() && i < 420; i++) yield frame(...keys);
+    requireState(ready(), "waiting for " + (keys.join("+") || "a landing or platform"));
+  }
+  const stop = () => until(() => player.grounded && Math.hypot(player.vel.x, player.vel.z) < .01);
+  const forward = (z: number) => until(() => player.pos.z <= z, W);
+  function* leap(landing: number) {
+    yield frame(W, jump);
+    yield* until(() => player.grounded, W, jump);
+    requireState(player.support === landing, "landing " + landing);
+    yield frame(W);
+  }
+  if (!revisit) {
+    requireState(sim.level.id === "keep" && sim.gateFor("crown").open, "G4");
+    yield* stop();
+    yield* forward(14.5);
+    yield* until(() => player.pos.x >= 16.03, W, D);
+    yield* until(() => sim.near?.course === "crown", W, A);
+    yield* stop();
+    requireState(sim.near?.course === "crown" && player.support === 0, "east tower");
+    yield frame("KeyG");
+    yield* until(() => player.grounded, "KeyG");
+    yield frame();
+  }
+  requireState(sim.level.id === "crown" && player.support === CROWN.start && !sim.checkpointRank, "running start");
+  yield* forward(4.1);
+  yield* leap(CROWN.step);
+  yield* forward(-.5);
+  yield* leap(CROWN.leap);
+  yield* forward(-5.4);
+  yield* leap(CROWN.crossing);
+  yield* forward(-12.4);
+  yield* stop();
+  requireState(sim.checkpointRank === 1, "crossing");
+  if (miss) {
+    // Run off the crossing. Release on damage and wait for a real respawn.
+    const health = player.health;
+    yield* until(() => player.health < health, D);
+    yield* stop();
+    requireState(sim.checkpointRank === 1 && player.support === CROWN.crossing, "crossing retry");
+  }
+  const west = sim.solids[CROWN.west];
+  yield* until(() => west.px < -1.72 && west.ox >= -1.72);
+  yield* forward(-16.05);
+  yield* leap(CROWN.west);
+  yield* forward(-21.25);
+  yield* stop();
+  yield* until(() => west.px > 2.1 && west.ox <= 2.1);
+  yield* forward(-22.85);
+  yield* leap(CROWN.east);
+  yield* forward(-28.1);
+  yield* stop();
+  yield* until(() => Math.abs(player.pos.x) < .3);
+  yield* forward(-29.25);
+  yield* leap(CROWN.court);
+  yield* forward(-35.7);
+  yield* stop();
+  requireState(sim.checkpointRank === 2, "court");
+  yield* forward(-43.5);
+  yield* stop();
+  requireState(player.support === CROWN.shaft, "shaft");
+  yield frame(A, jump);
+  yield* until(() => player.wallT > 0, A, jump);
+  for (const wall of [CROWN.left, CROWN.right, CROWN.left]) {
+    requireState(sim.snapshot().wall === wall, "wall " + wall);
+    const direction = wall === CROWN.left ? D : A;
+    yield frame(direction);
+    yield frame(direction, jump);
+    requireState(player.action === "wall", "wall kick");
+    yield* until(() => player.wallT > 0 || player.grounded, direction, jump);
+  }
+  requireState(player.support === CROWN.right, "rim");
+  yield* stop();
+  yield* forward(-48.45);
+  yield* until(() => Math.abs(player.pos.x) < .54, W, A);
+  requireState(sim.checkpointRank === 3 && player.support === CROWN.summit, "summit");
+  if (!revisit) {
+    yield* until(() => sim.mode === "crest", W);
+    requireState(sim.crestId === "crown-finale", "beacon");
+    if (card) {
+      yield { keys: [], command: "return" };
+      requireState(sim.level.id === "keep", "reward card");
+      yield* stop();
+      yield frame();
+      return;
+    }
+    yield { keys: [], command: "continue" };
+  } else {
+    yield* forward(-53.2);
+  }
+  // Counter-steer the Smart Follow turn after the last wall kick.
+  // Free Camera (also used for reduced motion) stays aligned with the ring.
+  if (sim.cameraMode === "smart") yield* until(() => player.pos.z <= -56.8, W, D);
+  else yield* forward(-56.8);
+  yield* stop();
+  const { anchor: [x, , z], radius } = sim.level.returnPortal!;
+  requireState(Math.hypot(player.pos.x - x, player.pos.z - z) < radius, "ring approach");
+  yield frame("KeyG");
+  requireState(sim.level.id === "keep", "summit ring");
+  yield* stop();
+  yield frame();
 }

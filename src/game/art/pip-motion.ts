@@ -7,12 +7,12 @@ const { smoothstep, clamp } = MathUtils;
 const { sin, cos, max, min } = Math;
 
 export type PipMotionInput = Pick<Sim, "mode" | "time" | "level" | "player" | "crestId" | "prefs">;
-type Pose = "idle" | "walk" | "run" | "jump_takeoff" | "jump_air" | "land" | "jump_chain_2"
+export type Pose = "idle" | "walk" | "run" | "jump_takeoff" | "jump_air" | "land" | "jump_chain_2"
   | "jump_chain_3" | "jump_long" | "jump_backflip" | "wall_kick" | "ground_pound" | "dive"
   | "slide" | "bonk" | "hurt" | "recover" | "celebrate_crest"
   | "ledge_hang" | "wall_climb" | "ledge_mantle";
 
-function selectPose(sim: PipMotionInput, contact: number, recovery: number, speed: number): Pose {
+export function selectPose(sim: PipMotionInput, contact: number, recovery: number, speed: number): Pose {
   const p = sim.player;
   if (sim.mode === "crest" && sim.crestId) return "celebrate_crest";
   if (p.action === "hurt") return "hurt";

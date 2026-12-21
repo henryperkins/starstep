@@ -2,6 +2,7 @@ import { m3Campaign } from "@/game/content/campaign";
 import { buildM3Keep } from "@/game/content/keep-m3";
 import { buildRing } from "@/game/content/ring";
 import { buildEmber } from "@/game/content/ember";
+import { buildCrown } from "@/game/content/crown";
 import type { AttemptRule } from "@/game/course-rules";
 import { LEVELS, type CourseId, type Level } from "@/game/levels";
 import { validateCampaign, type CampaignContext, type CampaignDef } from "@/game/progression";
@@ -45,11 +46,15 @@ export const reviewArtKits = {
     asset: "src/game/art/ember.ts", status: "emberArt",
     load: () => import("@/game/art/ember").then(({ buildEmberArt }) => buildEmberArt),
   },
+  crown: {
+    asset: "src/game/art/crown.ts", status: "crownArt",
+    load: () => import("@/game/art/crown").then(({ buildCrownArt }) => buildCrownArt),
+  },
 } satisfies Partial<Record<CourseId, CourseArtBinding>>;
 
-const studyArea = (build: () => Omit<AreaBinding, "assets">, kit: CourseArtBinding) => ({
+const studyArea = (build: () => Omit<AreaBinding, "assets">, kit: CourseArtBinding, ...files: string[]) => ({
   graybox: (): AreaBinding => ({ ...build(), assets: [] }),
-  illustrated: (): AreaBinding => ({ ...build(), assets: [kit.asset] }),
+  illustrated: (): AreaBinding => ({ ...build(), assets: [kit.asset, ...files] }),
 });
 
 /** Course factories keep mutable geometry and rule steps local to each review. */
@@ -58,6 +63,7 @@ export const m3AreaBindings: AreaBindings = {
   meadow: { graybox: meadowArea, illustrated: meadowArea },
   clouds: studyArea(buildRing, reviewArtKits.clouds),
   ember: studyArea(buildEmber, reviewArtKits.ember),
+  crown: studyArea(buildCrown, reviewArtKits.crown, "src/game/art/assets/crown-sunwing.glb"),
 };
 
 function validateAttempts({ level, attempts }: AreaBinding, campaign: CampaignDef) {
@@ -96,7 +102,10 @@ function withoutUnbuilt(level: Level, bound: readonly CourseId[]): Level {
   return {
     ...level,
     doors: level.doors.filter(({ course }) => bound.includes(course)),
-    props: level.props.filter((prop) => prop.k !== "arch" || !framesUnbuilt(prop.x, prop.z)),
+    props: level.props.filter((prop) => {
+      if (prop.k === "marker" && prop.kind === "crown") return bound.includes("crown");
+      return prop.k !== "arch" || !framesUnbuilt(prop.x, prop.z);
+    }),
   };
 }
 
@@ -111,14 +120,41 @@ export function buildReviewContext(
 ): CampaignContext {
   if (!isStage(stage)) throw new Error(`Unknown review stage: ${JSON.stringify(stage)}`);
   if (!isTreatment(treatment)) throw new Error(`Unknown review treatment: ${JSON.stringify(treatment)}`);
-  const bound = STAGES[stage];
-  const campaign = reviewCampaign(stage, bound);
+  return bindCampaign(stage, treatment, reviewCampaign(stage, STAGES[stage]), bindings);
+}
+
+/** Normal play owns fresh levels, the original campaign revision and all four gates. */
+export function buildIntegratedContext(bindings: AreaBindings = m3AreaBindings): CampaignContext {
+  const context = bindCampaign("integrated", "illustrated", m3Campaign, bindings);
+  const findings = validateIntegratedContext(context);
+  const doors = context.levels.keep!.doors;
+  if (doors.length !== context.campaign.gates.length) findings.push("Expected four Skykeep gates");
+  for (const { destination, count } of context.campaign.gates) {
+    const level = context.levels[destination]!;
+    const portal = level.returnPortal;
+    const route = context.campaign.objectives.find(o => o.course === destination && (o.kind === "route" || o.kind === "finale"));
+    if (!doors.some(d => d.course === destination && d.need === count && d.label === level.name)) {
+      findings.push(`Missing or inconsistent ${destination} gate`);
+    }
+    if (!portal || !route || portal.destination !== "keep" || portal.requiredCrest !== route.id ||
+        !level.solids[portal.supportIndex] || level.solids[portal.supportIndex].move) {
+      findings.push(`Missing or inconsistent ${destination} return`);
+    }
+  }
+  if (findings.length) throw new Error("Invalid integrated campaign: " + findings.join("; "));
+  return context;
+}
+
+function bindCampaign(
+  stage: ReviewStage | "integrated", treatment: ReviewTreatment, campaign: CampaignDef, bindings: AreaBindings,
+): CampaignContext {
+  const bound = campaign.order;
   const levels: Partial<Record<CourseId, Level>> = {};
   const assets: Partial<Record<CourseId, readonly string[]>> = {};
   const attempts: Partial<Record<CourseId, readonly AttemptRule[]>> = {};
   for (const id of bound) {
     const area = bindings[id];
-    if (!area) throw new Error(`The ${stage} review needs a ${id} binding`);
+    if (!area) throw new Error(`The ${stage} ${stage === "integrated" ? "campaign" : "review"} needs a ${id} binding`);
     const make = area[treatment];
     if (!make) throw new Error(`${id} has no ${treatment} binding`);
     const binding = make();
@@ -129,12 +165,26 @@ export function buildReviewContext(
       throw new Error(`${id} crests [${actual.join(", ")}] do not match the campaign's [${expected.join(", ")}]`);
     }
     validateAttempts(binding, campaign);
-    levels[id] = withoutUnbuilt(binding.level, bound);
-    assets[id] = [...binding.assets];
+    levels[id] = stage === "integrated" ? binding.level : withoutUnbuilt(binding.level, bound);
+    const files = [...binding.assets];
+    if (stage === "integrated") {
+      const required = id === "keep" ? [...KEEP_OPENING, KEEP_MUSIC]
+        : id === "meadow" ? [MEADOW_MUSIC] : [reviewArtKits[id].asset];
+      if (id === "crown") required.push("src/game/art/assets/crown-sunwing.glb");
+      if (required.some(file => !files.includes(file))) throw new Error(`Missing illustrated assets for ${id}`);
+      if (id === "keep") files.push("src/game/art/assets/course-journal.webp");
+    }
+    if (id === "keep" && campaign.finale) {
+      if (treatment === "illustrated") files.push("src/game/art/assets/restored-sky.glb");
+      files.push("src/game/art/assets/sunwing-medal.webp");
+    }
+    assets[id] = files;
     attempts[id] = [...binding.attempts];
   }
-  const findings = validateCampaign(campaign);
-  if (findings.length) throw new Error(`Invalid ${stage} review campaign: ${findings.join("; ")}`);
+  if (stage !== "integrated") {
+    const findings = validateCampaign(campaign);
+    if (findings.length) throw new Error(`Invalid ${stage} review campaign: ${findings.join("; ")}`);
+  }
   return { campaign, stage, treatment, boundOrder: bound, levels, assets, attempts, moves: { ledgeGrab: true, climb: true } };
 }
 
@@ -147,9 +197,22 @@ export function validateIntegratedContext(context: CampaignContext, campaign: Ca
   if (context.campaign.id !== campaign.id || context.campaign.revision !== campaign.revision) {
     findings.push(`campaign ${context.campaign.revision} is not ${campaign.revision}`);
   }
+  if (context.campaign.order.join() !== order || context.campaign.finale !== campaign.finale ||
+    JSON.stringify(context.campaign.objectives) !== JSON.stringify(campaign.objectives) ||
+    JSON.stringify(context.campaign.gates) !== JSON.stringify(campaign.gates)) {
+    findings.push("integrated objectives, finale and gates must match the selected campaign");
+  }
   if (context.boundOrder.join() !== order) findings.push(`boundOrder [${context.boundOrder.join(", ")}] must equal [${campaign.order.join(", ")}]`);
   if (Object.keys(context.levels).filter((id) => context.levels[id as CourseId]).join() !== order) findings.push("level keys must equal the campaign order");
-  for (const id of campaign.order) if (!Array.isArray(context.assets[id])) findings.push(`missing asset list for ${id}`);
+  for (const id of campaign.order) {
+    if (!Array.isArray(context.assets[id])) findings.push(`missing asset list for ${id}`);
+    const level = context.levels[id];
+    const expected = campaign.objectives.filter(o => o.course === id).map(o => o.id).sort();
+    if (level?.id !== id || level.stars.map(s => s.id).sort().join() !== expected.join()) {
+      findings.push(`integrated ${id} objectives do not match the campaign`);
+    }
+    if (!Array.isArray(context.attempts[id])) findings.push(`missing attempt list for ${id}`);
+  }
   if (Object.keys(context.assets).filter((id) => context.assets[id as CourseId]).join() !== order) findings.push("asset keys must equal the campaign order");
   findings.push(...validateCampaign(context.campaign));
   return findings;

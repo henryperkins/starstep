@@ -18,16 +18,41 @@ type Batch = {
 const sources = new WeakMap<T.Texture, Map<Role, HTMLCanvasElement>>();
 const carvings = new WeakMap<T.Texture, { name: string; geometry: T.BufferGeometry }[]>();
 
+export type BrushSources = Map<string, HTMLImageElement>;
+const sheets = new WeakMap<T.Texture, BrushSources>();
+export function supplyBrushes(ramp: T.Texture, images: BrushSources) {
+  sheets.set(ramp, images);
+}
+function takeBrush(role: Role, ramp: T.Texture) {
+  const pending = sheets.get(ramp);
+  const sheet = pending?.get(role);
+  if (!sheet) return;
+  pending!.delete(role);
+  if (!sheet.complete || sheet.naturalWidth !== 512 || sheet.naturalHeight !== 512) return;
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = 512;
+  const brush = tile.getContext("2d");
+  if (!brush) return;
+  try {
+    brush.drawImage(sheet, 0, 0);
+    return tile;
+  } catch {
+    return;
+  }
+}
+
 function source(role: Role, ramp: T.Texture): HTMLCanvasElement {
   let images = sources.get(ramp);
   if (!images) sources.set(ramp, (images = new Map()));
   let image = images.get(role);
   if (!image) {
-    image = paints[role]((layer) => source(layer, ramp));
+    image = takeBrush(role, ramp) ?? paints[role]((layer) => source(layer, ramp));
     images.set(role, image);
   }
   return image;
 }
+
+export { source as terrainPainting };
 
 // WebGL2 texture storage is immutable after the first draw. Keep the
 // selected filtering when a larger painting takes over from a wash.
@@ -159,7 +184,7 @@ function chart(
   }
 }
 
-export function terrainGeometry(course: Level["id"], solids: readonly Solid[], omitBasin = false) {
+export function terrainGeometry(course: Level["id"], solids: readonly Solid[], omitBasin = false, fitted = false) {
   const batches = new Map<Role, Batch>();
   const geometry = new Map<Role, T.BufferGeometry>();
   const keep = course === "keep";
@@ -173,9 +198,9 @@ export function terrainGeometry(course: Level["id"], solids: readonly Solid[], o
     const lip = Math.min(0.22, height * 0.5);
     const single = mat === "crate" || (keep && mat === "wood");
     for (const cap of single ? [false] : [false, true]) {
-      // Preserve the recorded 1.012 Meadow cap, including its underside.
-      // K02's square crown and K03's rim instead meet the exact collision bounds.
-      const scale = cap && !keep ? 1.012 : 1;
+      // Preserve the signed 1.012 Meadow cap in Before. The production
+      // chart instead meets the exact bounds, including its underside.
+      const scale = cap && !keep && !fitted ? 1.012 : 1;
       const w = width * scale,
         d = depth * scale;
       const h = single ? height : cap ? lip : height - lip;

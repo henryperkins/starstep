@@ -1,5 +1,31 @@
 # Stage 7 owner decisions
 
+## Priority 5 production
+
+**20 December 2026 · Project owner**
+
+The owner closed Priority 4 with outstanding validation carried forward and lifted the production hold for [Priority 5](../../verification/priority-5-production.md). Author, integrate and test production Pip, the 18 contracted animations, the animated title, full-course assets and graphics for the existing integrated 16-crest M3 campaign. This direction replaces earlier holds and batch sequencing restrictions for that work. Preserve the inherited gameplay, movement, accessibility, progression and save behavior.
+
+Review camera, controls and the opening independently. Carry forward physical gameplay, performance, visual acceptance and all unfinished checks. Use matched playable M3 comparisons for every improvement. The exclusions cover new courses, more crests, redesign, multiplayer, release and deployment. No external commission or budget increase is authorized.
+
+## Priority 5 material and Meadow reference
+
+**20 December 2026 · O01 and D8.** The owner delegated the material choice. Codex selected **Toon A** for Pip and the illustrated kit after comparing both desktop geometries and the same five moments in integrated M3. A keeps the courier brighter at chase distance and the grass edge distinct above the soil. B gives limestone and many silhouettes stronger contrast. Preserve that distinction in the gate and character reviews.
+
+The owner confirmed **December 20, 2026** as the effective date for [the exact Meadow R2 reference](meadow-reference.json). Three copies matched the stipulated digest at selection. The [production material record](production-material.json) identifies the tested ramp, role settings, evidence, costs and outstanding fit issues. It preserves the missing historical package’s separate identity. This selection supersedes earlier provisional material and conditional reference text. All independent gate decisions remain separate.
+
+## Priority 4 and subsequent development
+
+**20 December 2026 · Project owner · Active baseline**
+
+Use the existing **integrated M3 campaign** with all 16 crests and Save V2. Preserve the inherited M2 functionality in M3. M2 is exclusively a historical regression reference. Apply and validate every improvement directly in M3. Both sides of every playable comparison, all gameplay and performance checks, physical play and acceptance use integrated M3.
+
+Test every crest, the finale, restoration, postgame and reload in both Smart Follow and Free. The [first crest and trip home](../../verification/priority-4-m3.md) are the first milestone within that campaign. Keep earlier results under their own identities. Existing packaging and publication pins stay in place.
+
+**P01 only.** The owner waived the four standalone phone material trials for the signed and fitted geometry in portrait and landscape. The two desktop trials still apply. Physical gameplay and performance evidence remain required, including iPhone Safari and Android Chrome in both orientations. The [subsequent material decision](#priority-5-material-and-meadow-reference) resolves O01 and D8.
+
+The material, camera, controls and illustrated opening decisions are separate and remain open. The [Priority 5 direction](#priority-5-production) supersedes the earlier production hold. This direction does not authorize publication or deployment.
+
 ## Final visual acceptance
 
 **December 14, 2026 · Project owner · Pending**
@@ -24,7 +50,7 @@ The [v0.4.1 amendment](../STARSTEP-Art-Production-Amendment-v0.4.1.md) is in for
 4. **Preserve the production Pip export.** Require the authored GLB, fixed unweighted root, 26 deform targets and 18 usable clips. The playable reference rig remains experimental.
 5. **Continue the general production hold.** Preserve the [24-requirement Skykeep exception](#skykeep-production-exception--december-13-2026) without expanding it. Other authoring, integration, assignments, commissions, budget changes and release need separate authority.
 
-**Both gates are open.** In the [phase ledger](phase-acceptance.json), the amendment decision is separate from all gate verdicts. ART-02A still needs four physical phone runs and the owner’s material decision. Toon A remains provisional. [D8](#conditional-d8-acceptance) remains conditional. ART-02B still needs the selected profile, accepted camera and controls, technical evidence, in-play visual review and explicit owner acceptance. The approval grants no new implementation work, waiver, certification, deployment, M2 acceptance or M3 scope.
+**Both gates are open.** In the [phase ledger](phase-acceptance.json), the amendment decision is separate from all gate verdicts. At that date ART-02A required four phone material runs and the owner’s choice. The [20 December waiver](#priority-4-and-subsequent-development) applies to the four runs only. O01 and [D8](#conditional-d8-acceptance) were subsequently resolved on December 20. ART-02B still needs the selected profile, accepted camera and controls, technical evidence, in-play visual review and explicit owner acceptance. The approval grants no new implementation work, waiver, certification, deployment, M2 acceptance or M3 scope.
 
 The approved proposal was the original `STARSTEP-Art-Production-Amendment-v0.4.1.md` in the local review packet `STARSTEP-ART-02-owner-review.zip`. Its pre-approval document SHA-256 is `7f6fc5551a423244f225a6aab321dae1d2be5e4971a826f8006ff9f02f397837`. The [evidence record](../../verification/art-02-reconciliation.md) describes the review before this decision.
 
@@ -96,7 +122,7 @@ The owner answered **“Accept those art choices”** separately from D8 and har
 
 The owner reviewed [the exact reference record](meadow-reference.json) for the signed runtime at `61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961`. The December 12 decision was **“Accept ART-MR-V01-61adf95-rest-A-r2.png for D8 if toon A is selected after testing”**. Its SHA-256 is `8717400bec81439d276dbbc67c23d234c9fcdea1b8cd7c255c249f357d87432a`. The suffix distinguishes this reference from the earlier painted-sky control. Neither a HUD companion nor the legal replay at tick 305 can replace the reference.
 
-**D8 is conditional.** After physical trials, record the owner’s ART-02 decision, supporting evidence and exceptions. If the owner selects A, reproduce and check the same bytes, then record the effective date against that decision. A different treatment or file needs its own filename decision. Preserve this dated record.
+**December 12 condition, satisfied on [December 20](#priority-5-material-and-meadow-reference).** After physical trials, record the owner’s ART-02 decision, supporting evidence and exceptions. If the owner selects A, reproduce and check the same bytes, then record the effective date against that decision. A different treatment or file needs its own filename decision. Preserve this dated record.
 
 The owner also said **“Keep assignments and release pending”** for the proposed Pip export study and three surface samples. No person has been assigned and no work has been commissioned.
 

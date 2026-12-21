@@ -25,6 +25,9 @@ function harness(initial: SaveResult = ok(save(1, ["keep-roof"])), generation = 
     storage, campaign: M3, initial, generation,
     commit: (_s, _c, changes) => new Promise((resolve) => calls.push({ kind: "commit", changes, resolve })),
     load: () => new Promise((resolve) => calls.push({ kind: "load", resolve })),
+    // This adapter supplies snapshots directly. The storage-backed integration
+    // and replay tests separately exercise changes between read and delivery.
+    confirm: (_s, _c, record) => record,
   });
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
   return { session, calls, flush };
@@ -190,6 +193,32 @@ test("newer settings edits survive an older acknowledgement in either order", as
   }
 });
 
+test("an old read matching a later denied mute change cannot retire that edit", async () => {
+  for (const order of [[0, 1, 2], [2, 1, 0], [1, 0, 2]]) {
+    const { session, calls, flush } = harness();
+    const old = save(1, ["keep-roof"]);
+    const muted = save(2, ["keep-roof"], { settings: { ...DEFAULT_SETTINGS_V2, muted: true } });
+    const turnOn = { settings: { muted: false } };
+    const results = [ok(old), ok(muted), failed(muted, turnOn)];
+    void session.reconcile();
+    session.save({ settings: { muted: true } });
+    session.save(turnOn);
+    for (const i of order) calls[i].resolve(results[i]);
+    await flush();
+    session.drain();
+    assert.deepEqual(session.view().durable, muted);
+    assert.deepEqual(session.view().pending, turnOn, order.join());
+    assert.deepEqual(session.view().warnings, [SAVE_WARNINGS.unavailable]);
+    assert.ok(session.retry());
+    assert.deepEqual(calls[3].changes, turnOn);
+    calls[3].resolve(ok({ ...old, revision: 3 }));
+    await flush();
+    session.drain();
+    assert.equal(session.view().durable?.settings.muted, false);
+    assert.deepEqual(session.view().warnings, []);
+  }
+});
+
 test("pending changes still count before confirmation and only acknowledged ones clear", async () => {
   const { session, calls, flush } = harness();
   session.save({ earned: ["keep-courtyard"] });
@@ -224,4 +253,96 @@ test("a reload starts the next generation from the durable record", async () => 
   assert.ok(a.startsWith("1.") && b.startsWith("2."));
   assert.ok(second.session.events().every((e) => e.generation === 2));
   assert.equal(second.session.view().durable?.revision, 2);
+});
+
+test("denial stays actionable across unrelated confirmations, but not after the award is covered", async () => {
+  for (const batch of [true, false]) for (const reverse of [false, true]) {
+    const { session, calls, flush } = harness();
+    const award = { earned: ["clouds-far"] };
+    const parent = session.save(award);
+    session.save({ settings: { muted: true } });
+    const settings = { ...DEFAULT_SETTINGS_V2, muted: true };
+    const results = [failed(save(1, ["keep-roof"]), award), ok(save(2, ["keep-roof"], { settings }))];
+    for (const i of reverse ? [1, 0] : [0, 1]) {
+      calls[i].resolve(results[i]);
+      await flush();
+      if (!batch) session.drain();
+    }
+    session.drain();
+    assert.deepEqual(session.view().pending, award);
+    assert.deepEqual(session.view().warnings, [SAVE_WARNINGS.unavailable]);
+    const retry = session.retry();
+    assert.ok(session.events().some(e => e.kind === "request" && e.requestId === retry && e.parent === parent));
+    calls[2].resolve(ok(save(3, ["keep-roof", "clouds-far"], { settings })));
+    await flush();
+    session.drain();
+    assert.deepEqual(session.view().warnings, []);
+    assert.equal(session.retry(), null);
+  }
+});
+
+test("late failed callbacks cannot resurrect a warning after a newer verified write covers them", async () => {
+  const { session, calls, flush } = harness();
+  const award = { earned: ["clouds-far"] };
+  session.save(award);
+  session.save({ earned: ["clouds-far", "keep-lookout"] });
+  calls[1].resolve(ok(save(2, ["keep-roof", "clouds-far", "keep-lookout"])));
+  calls[0].resolve(failed(save(1, ["keep-roof"]), award));
+  await flush();
+  session.drain();
+  assert.deepEqual(session.view().pending, {});
+  assert.deepEqual(session.view().warnings, []);
+  assert.equal(session.retry(), null);
+});
+
+test("a retry of a partially covered request never overwrites a newer setting or resubmits a confirmed ID", async () => {
+  const { session, calls, flush } = harness();
+  const changes = { earned: ["clouds-far", "keep-lookout"], settings: { music: .3 } };
+  session.save(changes);
+  calls[0].resolve(failed(save(1, ["keep-roof"]), changes));
+  session.save({ earned: ["keep-lookout"], settings: { music: .8 } });
+  calls[1].resolve(ok(save(2, ["keep-roof", "keep-lookout"], { settings: { ...DEFAULT_SETTINGS_V2, music: .8 } })));
+  await flush();
+  session.drain();
+  assert.deepEqual(session.view().pending, { earned: ["clouds-far"] });
+  assert.ok(session.retry());
+  assert.deepEqual(calls[2].changes, { earned: ["clouds-far"] });
+});
+
+test("confirmed reread settles an overlapping retry even if that retry is denied", async () => {
+  const { session, calls, flush } = harness();
+  const changes = { earned: ["clouds-far"] };
+  session.save(changes);
+  calls[0].resolve(uncertain(save(1, ["keep-roof"]), changes));
+  await flush();
+  session.drain();
+  assert.ok(session.retry());
+  calls[1].resolve(ok(save(2, ["keep-roof", "clouds-far"])));
+  calls[2].resolve(failed(null, changes));
+  await flush();
+  session.drain();
+  assert.deepEqual(session.view().durable?.stars, ["keep-roof", "clouds-far"]);
+  assert.deepEqual(session.view().pending, {});
+  assert.deepEqual(session.view().warnings, []);
+  assert.equal(session.retry(), null);
+});
+
+test("unresolved readback and conflicting rereads warn without an unbounded read loop", async () => {
+  for (const conflict of [false, true]) {
+    const { session, calls, flush } = harness();
+    const award = { earned: ["clouds-far"] };
+    session.save(award);
+    const old = save(1, ["keep-roof"]);
+    const other = save(1, ["keep-lookout"]);
+    calls[0].resolve(conflict ? ok(other) : uncertain(old, award));
+    await flush();
+    session.drain();
+    calls[1].resolve(ok(conflict ? other : old));
+    await flush();
+    session.drain();
+    assert.equal(calls.length, 2);
+    assert.deepEqual(session.view().durable, old);
+    assert.deepEqual(session.view().pending, award);
+    assert.ok(session.view().warnings.length);
+  }
 });

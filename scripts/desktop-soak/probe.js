@@ -3,6 +3,7 @@
 (() => {
   if (location.hostname !== "127.0.0.1" || location.port !== "8092") return;
   const section = window.__soakSection ?? null;
+  const full = !!section?.finish;
   const frames = (callback) => new Promise((resolve, reject) => {
     const start = performance.now();
     const step = (now) => {
@@ -114,6 +115,7 @@
   const assets = (canvas) => ({
     pipModel: canvas?.dataset.pipModel ?? null, skykeep: canvas?.dataset.skykeep ?? null,
     ...(section ? { ringArt: canvas?.dataset.ringArt ?? null, emberArt: canvas?.dataset.emberArt ?? null,
+      ...(full ? { crownArt: canvas?.dataset.crownArt ?? null } : {}),
       musicSha256: [...loops].filter((source) => source.context.state === "running")
       .map((source) => decoded.get(source.buffer)).filter((id) => tracks.has(id)).sort() } : {}),
     ...(hero.model === "production" ? { pipSha256: window.__pipProof?.observed ?? null }
@@ -124,6 +126,7 @@
     art.skykeep === (course === "keep" ? expectedKeep : null) &&
     (!section || (art.ringArt === (illustrated && course === "clouds" ? "illustrated" : null) &&
       art.emberArt === (illustrated && course === "ember" ? "illustrated" : null) &&
+      (!full || art.crownArt === (illustrated && course === "crown" ? "illustrated" : null)) &&
       art.musicSha256.join() === (snapshot()?.mode === "title" ? "" : section.music[course].join())));
 
   // Before the route starts, after remount and on reload, observe the game
@@ -138,6 +141,10 @@
   }
   async function playSectionRoute() {
     if (!section || storage() !== null) throw Error("Expected a new M3 section origin");
+    if (full) {
+      const proof = await window.__starstepQA.campaignTour();
+      return { ...proof, persisted: storage() };
+    }
     const [{ sectionRoute }, { playSection }, { browserReviewDeps }] = await Promise.all([
       import("/src/game/m3-routes.ts"), import("/src/game/m3-route-runner.ts"), import("/src/game/review-boot.ts"),
     ]);
@@ -145,11 +152,32 @@
     const { snapshot: result, ...proof } = await playSection(route, section.identity.treatment, browserReviewDeps());
     return { ...proof, result, expected: route.expected, persisted: storage() };
   }
+  // Store long-running results in this page, independent of the CLI's
+  // per-command timeout. Rejections stay visible to the host.
+  let running = false, outcome;
+  function beginTour(revisit = false) {
+    if (!full || running) throw Error("Unexpected full campaign tour request");
+    outcome = undefined;
+    running = true;
+    (revisit ? crownReturn() : playSectionRoute()).then(
+      value => { outcome = { value }; },
+      error => { outcome = { error: error.stack ?? String(error) }; },
+    ).finally(() => { running = false; });
+    return true;
+  }
+  function readTour() {
+    if (!outcome || running) throw Error("Campaign tour still running");
+    if (outcome.error) throw Error(outcome.error);
+    return outcome.value;
+  }
+  function liveSave() {
+    return { ...window.__starstepQA.campaignSave(), persisted: storage() };
+  }
   function renderState() {
     const canvas = document.querySelector("canvas");
     const gl = canvas?.getContext("webgl2");
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    return { state: snapshot(), assets: assets(canvas), review: JSON.parse(canvas?.dataset.review ?? "null"),
+    return { state: snapshot(), assets: assets(canvas), review: JSON.parse(canvas?.dataset.campaign ?? canvas?.dataset.review ?? "null"),
       metrics: window.__starstepRender?.(), timeOrigin: performance.timeOrigin,
       renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
       viewport: [innerWidth, innerHeight, devicePixelRatio], canvas: canvas && [canvas.width, canvas.height] };
@@ -166,7 +194,7 @@
       const state = snapshot();
       const art = assets(canvas);
       if (state?.course !== course || state.mode !== "play" || !state.grounded ||
-        !canvas.isConnected || [art.skykeep, art.ringArt, art.emberArt].includes("fallback") || elapsed > 15000) {
+        !canvas.isConnected || [art.skykeep, art.ringArt, art.emberArt, art.crownArt].includes("fallback") || elapsed > 15000) {
         throw Error("Scene failed to settle: " + JSON.stringify({ course, state, art }));
       }
       for (const [name, value] of Object.entries(window.__starstepRender())) {
@@ -249,7 +277,7 @@
       });
       await frames((_now, elapsed) => {
         const { x, z } = snapshot();
-        if (z <= gateZ + .4) return true;
+        if (z <= gateZ + (course === "crown" ? 1.3 : .4)) return true;
         if (elapsed > 7000) throw Error("Gate corridor unreachable: " + JSON.stringify({ x, z, course }));
         keys("KeyW", ...(x - approachLane > .65 ? ["KeyA"] : approachLane - x > .65 ? ["KeyD"] : []));
       });
@@ -341,6 +369,17 @@
         path: new URL(name).pathname, transferSize, duration, initiatorType,
       })) };
   }
+  async function crownReturn() {
+    await restart();
+    await settledResources("crown");
+    const before = performance.now();
+    const tour = await window.__starstepQA.campaignTour(true);
+    const arrive = await settled("play", "keep", true);
+    return measureArrival({ requestedAt: before, elapsedMs: arrive.at - before,
+      crown: { gates: tour.gates, portals: tour.portals, checkpoints: tour.checkpoints,
+        awards: tour.awards, ticks: tour.ticks, traceDigest: tour.traceDigest },
+      ...renderState() });
+  }
   async function returnHub() {
     click("Pause");
     await settled("pause");
@@ -360,7 +399,9 @@
       if (!canvas.isConnected && !window.__controlsTest && !window.__starstepRender) return true;
       if (elapsed > 5000) throw Error("Canvas or diagnostic remained mounted");
     });
-    await router.navigate({ to: "/", search: { diag: "1" } });
+    // The router JSON-quotes numeric strings. Numeric flags preserve
+    // the literal ?diag=1&campaignTour=1 consumed by the local QA surface.
+    await router.navigate({ to: "/", search: { diag: 1, ...(full ? { campaignTour: 1 } : {}) } });
     await settled("title");
     const restored = snapshot();
     if (document.querySelector("canvas") === canvas) throw Error("Canvas was not replaced");
@@ -407,6 +448,7 @@
     await settled("play", snapshot().course, true);
   }
   window.__desktopSoak = {
+    beginTour, readTour, tourReady: () => !!outcome && !running, liveSave,
     snapshot, storage, savedMute, readyTitle, playSectionRoute, audioState, interruptions, errors, renderState, cold, settled, settledResources, gate, traverse,
     returnHub, remount, contextInterruption, restart, click, keys, wait,
   };

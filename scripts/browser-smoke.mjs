@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { chromium } from "playwright";
 import { checkedOutputPath, checkedUrl } from "./browser-guard.mjs";
 import { computeBrandWarnings } from "./brand-check.mjs";
@@ -27,10 +28,12 @@ if (args.error) {
 }
 
 const url = checkedUrl(args.url);
-const outPng = checkedOutputPath(args.outPng, ["/workspace"]);
+const workspaceRoot = process.platform === "win32" ? dirname(import.meta.dirname) : "/workspace";
+const allowed = [process.platform === "win32" ? join(workspaceRoot, "screenshots") : workspaceRoot];
+const outPng = checkedOutputPath(args.outPng, allowed);
 const derived = derivedPaths(outPng);
-const mobilePng = checkedOutputPath(derived.mobilePng, ["/workspace"]);
-const outJson = checkedOutputPath(derived.verdictJson, ["/workspace"], "verdict JSON");
+const mobilePng = checkedOutputPath(derived.mobilePng, allowed);
+const outJson = checkedOutputPath(derived.verdictJson, allowed, "verdict JSON");
 
 const MAX_BASELINE_BYTES = 1024 * 1024;
 const baselineRequested = Boolean(args.baseline);
@@ -38,7 +41,7 @@ let baselinePath = null;
 let baselineResolveError = null;
 if (baselineRequested) {
   try {
-    baselinePath = checkedOutputPath(realpathSync(args.baseline), ["/workspace"], "baseline");
+    baselinePath = checkedOutputPath(realpathSync(args.baseline), allowed, "baseline");
   } catch (err) {
     baselineResolveError = err?.code ?? "unresolvable path";
   }
@@ -109,6 +112,18 @@ try {
     // networkidle never settles and would burn the whole timeout.
     const resp = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const status = resp?.status() ?? 0;
+    if (process.env.STARSTEP_QA_BUILD === "integrated") {
+      const q = new URL(url).searchParams;
+      const focus = q.get("p5") ?? "all";
+      const before = q.get("compare") === "interaction" ||
+        (focus !== "greeting" && (q.get("view") === "before" || !["all", "courier"].includes(focus)));
+      const model = before ? "craft" : "production";
+      const path = before ? "docs/preproduction/specimens/pip-craft/pip-craft.glb" : "public/assets/hero/pip.glb";
+      const digest = createHash("sha256").update(readFileSync(join(workspaceRoot, path))).digest("hex");
+      const ready = `canvas[data-pip-model="${model}"][data-pip-digest="${digest}"][data-skykeep="illustrated"]`;
+      await page.locator(ready).waitFor({ timeout: timeoutMs });
+      await page.locator('[data-pause-action="start"]:enabled').waitFor({ timeout: timeoutMs });
+    }
     await page.waitForTimeout(1000);
 
     const title = await page.title();
@@ -140,7 +155,7 @@ try {
     };
   }
 
-  const brandWarnings = computeBrandWarnings({ hasCanvas: viewports.desktop.hasCanvas });
+  const brandWarnings = computeBrandWarnings({ hasCanvas: viewports.desktop.hasCanvas, workspaceRoot });
   // Only a dev server answers /__app-env, so smoking the built output reads as
   // indeterminate — report a divergence, never the absence of an observation.
   const authWarnings = authInvariantWarnings(

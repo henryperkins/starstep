@@ -24,7 +24,7 @@ export function checkedProduction(report) {
 
 export function resolveHero(profile, checkout = root) {
   if (profile === "m2-study") return study;
-  assert.equal(profile, "m2-production", "Unknown M2 hero profile");
+  assert.ok(["m2-production", "m3-production"].includes(profile), "Unknown hero profile");
   const result = spawnSync(process.execPath, [
     join(root, "scripts/asset-contract-check.mjs"), "--root", checkout, "--production",
     "--manifest", join(checkout, "qa/pip-import.json"),

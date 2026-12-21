@@ -14,14 +14,25 @@ const wholeObject = /* glsl */ `
   vec3 span = abs(toEye[0].xyz) * coverExtent.x
             + abs(toEye[1].xyz) * coverExtent.y
             + abs(toEye[2].xyz) * coverExtent.z;
-  visibility = 1.0;
+  objectVisibility = 1.0;
   if (pipHead.z < 0.0 && mid.z + span.z > min(pipHead.z, pipBoots.z)) {
     float d = min(-0.001, mid.z);
     float upper = pipHead.y * d / pipHead.z;
     float lower = pipBoots.y * d / pipBoots.z;
     float gap = max(abs(mid.x) - span.x, max(mid.y - upper, lower - mid.y) - span.y);
     float scale = clamp(d / pipHead.z, 0.1, 1.0);
-    visibility = smoothstep(0.32 * scale, 0.55 * scale, gap);
+    objectVisibility = smoothstep(0.32 * scale, 0.55 * scale, gap);
+  }
+`;
+
+// Keep the painted semicircle above a doorway when its lower panel
+// would block Pip. The text below the gold rule fades as one object.
+// On a jump or a low orbit the whole arch can still yield to the player.
+const gateHeader = /* glsl */ `
+  if (visibility < 1.0 && pipHead.z < 0.0) {
+    float crown = smoothstep(1.46, 1.52, gateHeight);
+    float headroom = gatePoint.y * pipHead.z / min(-0.001, gatePoint.z) - pipHead.y;
+    visibility = max(visibility, crown * smoothstep(0.30, 0.48, headroom));
   }
 `;
 
@@ -73,25 +84,27 @@ export class CameraCover {
     source: THREE.Material;
     variant: THREE.Material;
     gate?: THREE.Box3;
+    emblem?: THREE.Material;
   }[] = [];
 
-  private variant(mesh: Surface, source: THREE.Material) {
+  private variant(mesh: Surface, source: THREE.Material, gate = false) {
     const whole = mesh instanceof THREE.InstancedMesh || mesh.name.startsWith("gate-") ||
       mesh.parent?.name === "crest-restoration" || mesh.parent?.name === "restoration-beacon";
     const timber = mesh.name === "terrain-timber" || mesh.name === "terrain-grain" ||
-      mesh.name === "practice-marker-stripe";
-    const key = whole ? source.uuid + mesh.geometry.uuid :
+      mesh.name === "practice-marker-stripe" || mesh.name === "timber-bindings";
+    const key = whole ? source.uuid + mesh.geometry.uuid + (gate ? "/emblem" : "") :
       source.uuid + (timber ? "/timber" : mesh.geometry.hasAttribute("ivyFlex") ? "/ivy" : "");
     const cached = this.variants.get(key);
     if (cached) return cached;
     // The orchard shares its atlas with enemies, and graybox materials also
     // appear on solid floors. Keep those materials and the shadow pass intact.
     const material = source.clone();
-    material.customProgramCacheKey = () => whole ? "pip-object" : timber ? "pip-timber" : "pip-detail";
+    material.customProgramCacheKey = () => gate ? "pip-emblem" : whole ? "pip-object" : timber ? "pip-timber" : "pip-detail";
     material.onBeforeCompile = (shader) => {
       shader.uniforms.pipHead = { value: this.head };
       shader.uniforms.pipBoots = { value: this.boots };
-      const vary = whole ? "varying float visibility;\n" : "varying vec3 coverPosition;\n";
+      const vary = whole ? "varying float objectVisibility;\n" : "varying vec3 coverPosition;\n";
+      const header = gate ? "varying vec3 gatePoint; varying float gateHeight;\n" : "";
       if (timber) shader.uniforms.catchPoint = { value: this.catchPoint };
       const rays = "uniform vec3 pipHead, pipBoots;\n" + (timber ? "uniform vec3 catchPoint;\n" : "");
       if (whole) {
@@ -100,12 +113,14 @@ export class CameraCover {
         shader.uniforms.coverCenter = { value: bounds.getCenter(new THREE.Vector3()) };
         shader.uniforms.coverExtent = { value: bounds.getSize(new THREE.Vector3()).multiplyScalar(0.5) };
       }
-      shader.vertexShader = vary + (whole ? rays + "uniform vec3 coverCenter, coverExtent;\n" : "") +
+      shader.vertexShader = vary + header + (whole ? rays + "uniform vec3 coverCenter, coverExtent;\n" : "") +
         shader.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n" +
-          (whole ? wholeObject : "coverPosition = mvPosition.xyz;"));
-      shader.fragmentShader = vary + (whole ? "" : rays) +
+          (whole ? wholeObject : "coverPosition = mvPosition.xyz;") +
+          (gate ? "gatePoint = mvPosition.xyz; gateHeight = (modelMatrix * vec4(transformed, 1.0)).y;" : ""));
+      shader.fragmentShader = vary + header + (whole && !gate ? "" : rays) +
         shader.fragmentShader.replace("#include <clipping_planes_fragment>",
-          "#include <clipping_planes_fragment>\n" + (whole ? "" : detail) + (timber ? revealCatch : "") + feather);
+          "#include <clipping_planes_fragment>\n" + (whole ? "float visibility = objectVisibility;\n" : detail) +
+          (gate ? gateHeader : "") + (timber ? revealCatch : "") + feather);
     };
     this.variants.set(key, material);
     return material;
@@ -123,7 +138,7 @@ export class CameraCover {
     }
   }
 
-  update(camera: THREE.Camera, body: Vec3 | null, landing?: THREE.Vector3) {
+  update(camera: THREE.Camera, body: Vec3 | null, landing?: THREE.Vector3, keepEmblem = false) {
     this.catchPoint.set(0, 0, 0);
     if (body) {
       camera.updateMatrixWorld();
@@ -147,10 +162,14 @@ export class CameraCover {
       if (surface.mesh.material !== surface.source) {
         surface.source = surface.mesh.material;
         surface.variant = this.variant(surface.mesh, surface.source);
+        surface.emblem = undefined;
       }
       // The illustrated walls replace a temporary map and tint in place
       // after loading. Share the new painting without taking ownership.
-      const { source, variant } = surface;
+      const { source, mesh } = surface;
+      const variant = keepEmblem && gate && !mesh.name.startsWith("gate-frame-")
+        ? (surface.emblem ??= this.variant(mesh, source, true))
+        : surface.variant;
       if (source instanceof THREE.MeshToonMaterial && variant instanceof THREE.MeshToonMaterial &&
         source.map !== variant.map) {
         variant.map = source.map;
@@ -159,13 +178,37 @@ export class CameraCover {
       }
       if (surface.mesh.name === "fountain-ripples" && source instanceof THREE.MeshToonMaterial &&
           variant instanceof THREE.MeshToonMaterial) variant.emissive.copy(source.emissive);
-      surface.mesh.material = surface.variant;
+      surface.mesh.material = variant;
     }
   }
 
   restore() {
-    for (const { mesh, source, variant } of this.surfaces) {
-      if (mesh.material === variant) mesh.material = source;
+    for (const { mesh, source, variant, emblem } of this.surfaces) {
+      if (mesh.material === variant || mesh.material === emblem) mesh.material = source;
+    }
+  }
+
+  /** Release only the variants owned exclusively by the departing meshes. */
+  remove(roots: readonly THREE.Object3D[]) {
+    const retired = new Set<THREE.Object3D>();
+    for (const root of roots) root.traverse(part => retired.add(part));
+    const unused = new Set<THREE.Material>();
+    for (let i = this.surfaces.length - 1; i >= 0; i--) {
+      const { mesh, source, variant, emblem } = this.surfaces[i];
+      if (!retired.has(mesh)) continue;
+      if (mesh.material === variant || mesh.material === emblem) mesh.material = source;
+      unused.add(variant);
+      if (emblem) unused.add(emblem);
+      this.surfaces.splice(i, 1);
+    }
+    for (const surface of this.surfaces) {
+      unused.delete(surface.variant);
+      if (surface.emblem) unused.delete(surface.emblem);
+    }
+    for (const [key, variant] of this.variants) {
+      if (!unused.has(variant)) continue;
+      this.variants.delete(key);
+      variant.dispose();
     }
   }
 

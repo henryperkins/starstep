@@ -34,12 +34,33 @@ export function meadowBearing({ x, z }: Position, yaw: number) {
   return bearing({ x, z }, target, yaw);
 }
 
+export const gateHint = "Meadow Rise · look for the green gate with leaves.";
+
+/** The bearing is relative to the controls. The leftmost door is a
+ * landmark shared by the illustrated courtyard and the fallback. */
+export function gateDirection(angle: number, banners = false) {
+  if (angle === 90) return "Look right for the Meadow gate.";
+  if (angle === 270) return "Look left for the Meadow gate.";
+  if (angle >= 135 && angle <= 225) return "Turn around for the Meadow gate.";
+  // Skykeep's fourth gate is on the tower. Point to the motif on
+  // the new banners without counting gates from the old study.
+  return banners ? "Meadow Rise · leaf gate on the far left." : "Meadow Rise · leftmost of three gates.";
+}
+
+// Expand the existing suggestion only. The campaign still decides which
+// objective to recommend, when to show it and how many crests are missing.
+export function roofApproach(text: string) {
+  const suggestion = "Try Over the Gate in Skykeep.";
+  if (!text.endsWith(suggestion)) return text;
+  return text.slice(0, -suggestion.length) + "Over the Gate · climb the crates left of Meadow.";
+}
+
 /** A quick player can pass the spring before the movement lesson finishes. */
 export function routeTip(text: string, bearing: number | null, pos: { x: number; z: number }, yaw: number) {
   if (text !== fountainCue) return text;
   if (bearing === null) return null;
   if (pos.z >= 12 && pos.x > -2.5 && Math.cos(yaw) > 0.85) return text;
-  return "Meadow Rise · look for the green gate with leaves.";
+  return gateHint;
 }
 
 /** The courtyard's three arches are fixed left to right. Only suggest an open route. */

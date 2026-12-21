@@ -1,7 +1,7 @@
 import type { MixStore } from "@/game/audio";
 import type { PresetStore } from "@/game/graphics-store";
 import type { CampaignContext } from "@/game/progression";
-import { createSaveSession, type SessionEvent } from "@/game/save-events";
+import { createSaveSession, type Delivery, type SessionEvent } from "@/game/save-events";
 import {
   createUpgradeWatch, DEFAULT_SETTINGS_V2, initialSettingsV2, loadCampaignSave,
   type CampaignStorage, type LegacySignal, type M3Definition, type SaveChanges, type SaveResult, type SaveV2, type SettingsV2, type UpgradeHost,
@@ -19,6 +19,7 @@ export type CampaignPersistence = {
 };
 export type SaveView = { durable: SaveV2 | null; pending: SaveChanges; warnings: readonly string[] };
 type Applies = { applySave(view: SaveView): void };
+type CampaignHost = UpgradeHost & { guardDeparture?(): () => void };
 
 const BLOCKING: readonly SaveResult["status"][] = ["corrupt", "unsupported", "unavailable"];
 
@@ -28,7 +29,9 @@ const BLOCKING: readonly SaveResult["status"][] = ["corrupt", "unsupported", "un
  * V1 once through that session (reopen). Settings and progress for the session go
  * only through this object.
  */
-export async function openCampaign(storage: CampaignStorage, campaign: M3Definition, host: UpgradeHost, generation = 1) {
+export async function openCampaign(
+  storage: CampaignStorage, campaign: M3Definition, host: CampaignHost, generation = 1, delivery?: Delivery,
+) {
   let session: ReturnType<typeof createSaveSession> | null = null;
   const early: LegacySignal[] = [];
   let ready!: (value: ReturnType<typeof createSaveSession>) => void;
@@ -40,14 +43,17 @@ export async function openCampaign(storage: CampaignStorage, campaign: M3Definit
       handler(signal);
     }),
     announce: host.announce ? () => host.announce?.() : undefined,
-  }, () => undefined, async () => (await started).reconcile());
+  // Only signals received during initial load must wait. Once mounted,
+  // record each request at the boundary where its signal was observed.
+  }, () => undefined, async () => (session ?? await started).reconcile());
 
   const loaded = await loadCampaignSave(storage, campaign);
-  session = createSaveSession({ storage, campaign, initial: loaded, generation });
+  session = createSaveSession({ storage, campaign, initial: loaded, generation, delivery });
   for (const signal of early.splice(0)) session.observe(signal);
   ready(session);
   void watch.start();
   const live = session;
+  let releaseGuard: (() => void) | undefined;
   const fallback = loaded.status === "empty" ? initialSettingsV2() : DEFAULT_SETTINGS_V2;
   const settings = (): SettingsV2 => live.view().durable?.settings ?? loaded.durable?.settings ?? fallback;
 
@@ -55,7 +61,10 @@ export async function openCampaign(storage: CampaignStorage, campaign: M3Definit
     kind: "save-v2",
     initial: loaded.durable,
     blocked: BLOCKING.includes(loaded.status) ? loaded.warnings[0] ?? null : null,
-    save: (changes) => { live.save(changes); },
+    save(changes) {
+      live.save(changes);
+      if (changes.earned?.length) releaseGuard ??= host.guardDeparture?.();
+    },
     retry: () => { live.retry(); },
   };
   const mix: MixStore = {
@@ -71,10 +80,19 @@ export async function openCampaign(storage: CampaignStorage, campaign: M3Definit
     /** Apply queued outcomes at an event boundary. Returns the outcome events applied. */
     drain(sim: Applies): SessionEvent[] {
       const events = live.drain();
-      if (events.length) sim.applySave(live.view());
+      if (events.length) {
+        const view = live.view();
+        if (!view.pending.earned?.length) {
+          releaseGuard?.();
+          releaseGuard = undefined;
+        }
+        sim.applySave(view);
+      }
       return events;
     },
     dispose() {
+      releaseGuard?.();
+      releaseGuard = undefined;
       watch.dispose();
       live.dispose();
     },
@@ -90,8 +108,15 @@ export type CampaignBoot = {
 };
 
 /** Storage, focus and page-restore signals from this page; asks older pages to reload over BroadcastChannel when available. */
-export function browserUpgradeHost(): UpgradeHost {
+export function browserUpgradeHost(): CampaignHost {
   return {
+    guardDeparture() {
+      // Browsers decide whether to show a native dialog. Never save from
+      // unload or leave this listener installed on a confirmed game.
+      const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+      window.addEventListener("beforeunload", warn);
+      return () => window.removeEventListener("beforeunload", warn);
+    },
     listen(handler) {
       const onStorage = (event: StorageEvent) => handler({ kind: "storage", key: event.key, newValue: event.newValue });
       const onFocus = () => handler({ kind: "focus" });

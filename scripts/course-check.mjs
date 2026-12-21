@@ -2,17 +2,37 @@
 // Offline geometry inspection. Never writes level definitions or user saves.
 import { readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { m2Context } from "../src/game/content/m2-context.ts";
 import {
-  assertNoReviewFlags, buildReviewContext, reviewSelection, reviewSummary,
+  assertNoReviewFlags, buildIntegratedContext, buildReviewContext, reviewSelection, reviewSummary,
 } from "../src/game/content/review-context.ts";
-import { levelFor, validateCampaign } from "../src/game/progression.ts";
+import { exploreCampaign, levelFor, validateCampaign } from "../src/game/progression.ts";
 import { Sim } from "../src/game/sim.ts";
 import { validateCatalog, validateBlueprint, validateBlueprintOverlays } from "../src/game/course-validation.ts";
 import { runReplay } from "../src/game/diagnostics.ts";
 import { emberRoute } from "../src/game/ember-route.ts";
 
 const memory = new Map();
+
+// Resolve actual files relative to the checkout. The campaign's own asset
+// digest identifies the binding list. These hashes independently identify bytes.
+function integratedAssets(context) {
+  const files = new Set([...context.boundOrder.flatMap(id => context.assets[id]),
+    "docs/preproduction/specimens/pip-craft/pip-craft.glb", "src/game/music/foley.mp3"]);
+  return [...files].map(file => {
+    const data = readFileSync(new URL("../" + file, import.meta.url));
+    const header = data.toString("ascii", 0, 12);
+    if (!data.length ||
+        (file.endsWith(".glb") && (header.slice(0, 4) !== "glTF" || data.readUInt32LE(4) !== 2 || data.readUInt32LE(8) !== data.length)) ||
+        (file.endsWith(".webp") && (!header.startsWith("RIFF") || !header.endsWith("WEBP") || data.readUInt32LE(4) + 8 !== data.length)) ||
+        (file.endsWith(".mp3") && !(header.startsWith("ID3") || (data[0] === 255 && (data[1] & 224) === 224))) ||
+        (file.endsWith(".ts") && !/export (?:async )?function build(?:Ring|Ember|Crown)Art\b/.test(data.toString()))) {
+      throw new Error("Unrecognized campaign asset: " + file);
+    }
+    return { file, bytes: data.length, sha256: createHash("sha256").update(data).digest("hex") };
+  });
+}
 Object.assign(globalThis, {
   window: { addEventListener() {}, removeEventListener() {} },
   document: { addEventListener() {}, removeEventListener() {} },
@@ -43,7 +63,20 @@ try {
   const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   const checkoutDirty = Boolean(execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim());
   let report;
-  if (args[0] === "--review") {
+  if (args[0] === "--campaign") {
+    if (args.length !== 2 || args[1] !== "m3") throw new Error("Usage: course:check -- --campaign m3");
+    assertNoReviewFlags(process.env);
+    if (process.env.STARSTEP_GAME_ENTRY && process.env.STARSTEP_GAME_ENTRY !== "integrated")
+      throw new Error("Conflicting STARSTEP_GAME_ENTRY for integrated M3");
+    const context = buildIntegratedContext();
+    const catalog = validateCatalog(context);
+    const { minVictory, maxCollection } = exploreCampaign(context.campaign);
+    const assets = integratedAssets(context);
+    report = { revision, checkoutDirty, campaign: reviewSummary(context, "illustrated"),
+      ...catalog, minVictory, maxCollection, assets,
+      ok: catalog.ok && catalog.reachable.length === 5 && catalog.totalReds === 24 && catalog.returns.length === 4 &&
+        catalog.totalCrests === 16 && minVictory === 13 && maxCollection === 16 };
+  } else if (args[0] === "--review") {
     // Stage-aware review check. The build, device and soak runners must receive the same inputs.
     if (args.length !== 4 || args[2] !== "--art") {
       throw new Error("Usage: course:check -- --review <ring|ember|crown> --art <graybox|illustrated>");
@@ -56,6 +89,8 @@ try {
     const catalog = validateCatalog(context);
     const campaign = validateCampaign(context.campaign);
     report = { revision, checkoutDirty, review: reviewSummary(context, selected.treatment), ...catalog, campaign, ok: catalog.ok && !campaign.length };
+  } else if (args[0]?.startsWith("-")) {
+    throw new Error("Unknown mode. Choose --campaign m3 or --review <stage> --art <treatment>.");
   } else if (!args.length) {
     // The default check is the signed M2 check; review inputs belong to a --review run.
     assertNoReviewFlags(process.env);

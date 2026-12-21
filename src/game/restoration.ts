@@ -1,7 +1,20 @@
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { M2_CREST_MANIFEST, type FacadeLayout } from "@/game/catalog";
 
 export type Collection = { ids: readonly string[]; finale?: string };
 export const courtyardCollection: Collection = { ids: M2_CREST_MANIFEST };
+
+/** Outer edges of the two rows including a narrow fillet beyond the tile. */
+export function sealSurround(count: number, layout: FacadeLayout) {
+  const { spacingX, tileSize, rowY } = layout;
+  const edge = (length: number) => (length - 1) * spacingX / 2 + tileSize[0] / 2 + 0.155;
+  const half = edge(Math.ceil(count / 2));
+  return {
+    half, pier: half + 0.83,
+    top: rowY[0] + tileSize[1] / 2 + 0.24, bottom: rowY[1] - tileSize[1] / 2 - 0.16,
+  };
+}
+
+export type SealSurround = ReturnType<typeof sealSurround>;
 
 /** Project only selected, confirmed crests. M2 has no finale. */
 export function restoredCourt(saved: ReadonlySet<string>, collection = courtyardCollection) {

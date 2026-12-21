@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { flipProduction, productionDefaults, refinements, selected, treatments, useProduction, type Treatment } from "./production.ts";
+
+import { gateDirection } from "./lessons.ts";
+
+test("The gate banners use a landmark in place of a gate count, keeping all turn cues", () => {
+  for (const a of [0, 45, 315]) {
+    assert.match(gateDirection(a, true), /leaf gate on the far left/);
+    assert.match(gateDirection(a, false), /three gates/);
+  }
+  for (const a of [90, 135, 180, 225, 270]) assert.equal(gateDirection(a, true), gateDirection(a));
+});
+
+const names = Object.keys(treatments) as Treatment[];
+
+test("M3 production defaults to all changes, while interaction comparisons keep the earlier art", () => {
+  for (const name of names) {
+    assert.ok(selected(productionDefaults(""), name));
+    assert.ok(!selected(productionDefaults("?p5=before"), name));
+    assert.ok(!selected(productionDefaults("?compare=interaction"), name));
+  }
+  assert.equal(productionDefaults("?p5=__proto__").focus, "all");
+  assert.equal(productionDefaults("").warm, false);
+  assert.equal(productionDefaults("?compare=quick").warm, true);
+});
+
+test("Each Before and After pair isolates exactly one change and a round trip keeps its selection", () => {
+  const old = useProduction.getState();
+  try {
+    for (const focus of names) {
+      const a = productionDefaults("?p5=" + focus + "&view=before&compare=quick");
+      useProduction.setState(a, true);
+      flipProduction();
+      const b = useProduction.getState();
+      assert.deepEqual(names.filter(k => selected(a, k) !== selected(b, k)), [focus]);
+      assert.ok(selected(b, focus) && !selected(a, focus));
+      if (focus === "greeting") assert.ok(selected(a, "courier") && selected(b, "courier"));
+      flipProduction();
+      assert.deepEqual(useProduction.getState(), a);
+    }
+  } finally {
+    useProduction.setState(old, true);
+  }
+});
+
+test("Clarity switches keep the full illustrated reference on both sides and stay out of old studies", () => {
+  const all = productionDefaults("?p5=clarity");
+  const old = productionDefaults("?p5=clarity&view=before");
+  assert.equal(all.focus, "clarity");
+  assert.deepEqual(names.filter(k => selected(all, k) !== selected(old, k)), Object.keys(refinements));
+  for (const name of names) {
+    const treatment = productionDefaults("?p5=" + name);
+    for (const k of names) {
+      if (Object.hasOwn(refinements, k)) {
+        assert.equal(selected(treatment, k), k === name);
+      } else if (Object.hasOwn(refinements, name)) {
+        assert.ok(selected(treatment, k) && selected({ ...treatment, after: false }, k));
+      }
+      assert.equal(selected({ ...treatment, previous: true }, k), false);
+    }
+  }
+});

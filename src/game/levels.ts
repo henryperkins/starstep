@@ -52,7 +52,7 @@ export type ReturnPortalDef = {
   verticalTol: number;
   destination: CourseId;
 };
-export type Cue = { id: string; x: number; z: number; r: number } &
+export type Cue = { id: string; x: number; z: number; r: number; requiredSupportIndex?: number } &
   ({ text: string; lesson?: never } | { lesson: LessonId; text?: never });
 export type Spawn = { x: number; y: number; z: number; yaw: number };
 
@@ -67,8 +67,8 @@ export type Prop =
   | { k: "rock"; x: number; y: number; z: number; s?: number }
   | { k: "wisp"; x: number; y: number; z: number; s?: number }
   | { k: "halo"; x: number; y: number; z: number; r: number }
-  | { k: "marker"; kind: "direction" | "stripe" | "jump-cue" | "wall-cue"; x: number; y: number; z: number;
-      walls?: readonly [number, number] };
+  | { k: "marker"; kind: "direction" | "stripe" | "jump-cue" | "wall-cue" | "crown"; x: number; y: number; z: number;
+      walls?: readonly [number, number]; contactHeights?: readonly number[] };
 
 export type Level = {
   id: CourseId;

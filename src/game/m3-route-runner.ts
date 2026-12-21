@@ -32,6 +32,9 @@ export function stepSection(sim: Sim, input: Input, { keys, command }: SectionRo
 export async function playSection(
   route: SectionRoute, treatment: ReviewTreatment, deps: ReviewDeps, observe?: ObserveSection,
 ) {
+  if (route.finish || route.stage === "integrated" || route.stage === "crown") {
+    throw new Error("A full campaign tour must use the mounted game's V2 session");
+  }
   // Opening a campaign can reconcile old saves. Reject even settings-only
   // origins before a listener or a save session has a chance to start.
   const storage = deps.storage.read();
