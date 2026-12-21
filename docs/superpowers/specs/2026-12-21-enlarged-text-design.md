@@ -2,7 +2,7 @@
 
 **Status** · Approved by the owner on 2026-12-21, with the instruction to write it up, plan it and build it. Line numbers are as of `c27e2f9`. Unless a longer path is given, files are under `src/components/game/`.
 
-**Size** · Medium: styles for four cards, two small markup wrappers, one change to arrow-key scrolling, and a browser check that stays in the project.
+**Size** · Medium: a small measuring helper, compact styles for four cards, a change to arrow-key scrolling, and a browser check that stays in the project.
 
 ## Why
 
@@ -19,7 +19,7 @@ Measured at four text sizes on eight screens, in emulated Chromium:
 | "Progress not saved" prompt | At 125% on every sideways phone the choices no longer fit, and the prompt opens scrolled past its own title. |
 | Credits | At 150% on the smallest sideways phone, Next and Skip are partly below the edge. |
 
-At normal text nothing is cut on any of the eight screens.
+At normal text nothing is cut on any of the eight screens, with one exception found while planning. When another tab has changed the save, the reward card shows a longer warning. That card needs 400 to 414 px and sideways phones have 328 to 368, so Retry save is already below the edge.
 
 The cause is shared. The text is sized in `rem`, which grows with the player's setting. The layouts are picked by screen size in pixels, which does not.
 
@@ -37,7 +37,7 @@ The owner approved this as a whole:
 
 - At 125% and 150% text, and at 130% and 150% phone zoom, nothing is cut off, and the reward, prompt and credits buttons are always on screen. That includes Retry save on the reward card.
 - At 200%, everything can be reached by touch, mouse, keyboard and controller.
-- Normal text looks exactly as it does now.
+- Normal text looks exactly as it does now, apart from the other-tab reward card on sideways phones, which is already cut there.
 - A repeatable check stays in the project, and the open finding is updated.
 
 ## Non-goals
@@ -61,22 +61,22 @@ The change fails, even if it works, if it caps or undoes the player's text size,
 
 | Call | Reason |
 |---|---|
-| Where a card can simply give way (the crest shrinks, then the words scroll), it does so by its content, with no size threshold. | It then changes nothing until something would be cut, on any screen. |
-| Thresholds, in `rem`, are used only where the arrangement changes: the prompt's choices side by side, and the journal as one page. | These cannot be decided by content alone. The thresholds sit below every normal-text measurement. |
-| When even that leaves too little space for words, as at 200% on a sideways phone, the whole card scrolls and the buttons go with it. | A two-line reading window above fixed buttons is worse than one page. |
-| Every prompt in the 16-crest game gets the prompt layout, including "Restart course?" and "Return to Skykeep?". | They are the same card. |
+| A card keeps today's arrangement until something would be cut: a button past the edge, a label outside its button, or a journal list with room for fewer than about four lines (6 rem). Only then does it use a compact arrangement. | It is measured on the open card, so it changes nothing that fits, on any screen. My first idea was fixed size limits, but each warning length needed its own. |
+| The picture gives way first. If that is enough, nothing else on the card changes. | This is the order the owner approved. |
+| On the compact reward card the failed-save words scroll with the rest, and only Retry save stays put. | In a trial, keeping the whole notice in place left one or two lines to read on the smallest phones. |
+| Every prompt in the 16-crest game gets the compact arrangement when it needs it, including "Restart course?" and "Return to Skykeep?". | They are the same card. |
 | Up and Down scroll while there is more to read that way, then move between buttons. | This is how the journal already behaves. |
-| A crest that cannot be saved because of another tab, or a damaged save, shows a longer warning under the buttons. That card is covered too. | It is the same card, and it was not in my first measurements. |
+| The other-tab reward card changes at normal text too, on sideways phones. | Leaving it cut at normal text while larger text shows it whole would make no sense. |
 
 ## Left to the builder
 
-- The exact thresholds, and how small the crest, logo and landmarks may get before they are hidden.
+- How small the crest, logo and landmarks may get before they are hidden.
 - Whether choosing a course should bring its list into view when the journal is one page.
 
 ## How we will know it works
 
 - A browser check opens each card in the 16-crest game and fails on lost words, words outside their button, or a button off screen, at the sizes in Goals. It fails today.
 - The same check reaches everything at 200% by touch, wheel, keys and an emulated controller.
-- Screenshots of these cards at normal text match before and after, on all eight screens, in the 16-crest game and the ordinary one.
-- Unit tests cover the choice between scrolling and moving.
+- Screenshots of these cards at normal text match before and after, on all eight screens, in the 16-crest game and the ordinary one. The other-tab reward card on sideways phones is the only difference.
+- Unit tests cover when a card counts as crowded, and the choice between scrolling and moving.
 - The results are recorded against the open finding. Real phones and a real controller remain to be checked by hand.
