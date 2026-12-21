@@ -69,16 +69,20 @@ export function archSilk(level: Level, ramp: T.Texture) {
   const flat = Float32Array.from(p.array);
   const wind = new Float32Array(p.count);
   for (let i = 0; i < p.count; i++) wind[i] = T.MathUtils.smoothstep(2.245 - p.getY(i), 0, 1.39);
-  let last = -1;
-  return { mesh, wave(time: number) {
-    if (last === time) return;
+  let last = -1, lined = false;
+  return { mesh, wave(time: number, tailored = false) {
+    if (last === time && tailored === lined) return;
     last = time;
+    lined = tailored;
     for (let i = 0; i < p.count; i++) {
       const w = wind[i], x = flat[i * 3], z = flat[i * 3 + 2];
       if (w === 0) continue;
-      const a = time * 2.25 - w * 3.5 + x * 0.78;
-      p.setXYZ(i, x + w * 0.066 * Math.cos(a), flat[i * 3 + 1] + 0.013 * w * Math.cos(2 * a),
-        z + w * (0.042 + 0.068 * Math.sin(a)));
+      const weight = !tailored ? 1 : x > 5 ? 0.84 : x < -5 ? 1.2 : 1.08;
+      const a = time * 2.25 * weight - w * 3.5 + x * 0.78;
+      const tug = tailored ? w * w * Math.sin(a * 1.7 - w * 2.7) : 0;
+      p.setXYZ(i, x + w * 0.066 * Math.cos(a) + 0.029 * tug,
+        flat[i * 3 + 1] + 0.013 * w * Math.cos(2 * a) + 0.039 * tug,
+        z + w * (0.042 + weight * 0.068 * Math.sin(a)) + 0.045 * tug);
     }
     p.needsUpdate = true;
   } };

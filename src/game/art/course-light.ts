@@ -26,6 +26,17 @@ const lighting = {
   crown:  { sun: 0xffebc5, sky: 0xe3dcff, up: 0xe6aec3, key: 2.53, bounce: 1.12 },
 } satisfies Record<CourseId, Light>;
 
+// Preserve the eight ink values, exposure and projected shadow direction.
+// The cooler fill gives each warm key a readable unlit side. The forge's
+// brightest bounce belongs below the stone, never on the landing stripe.
+export const reflected = {
+  keep:   { ...lighting.keep, sun: 0xffefd7, sky: 0xb8e1ff, up: 0x9794ae, bounce: 1.09 },
+  meadow: { ...lighting.meadow, sky: 0xcaedff, up: 0x8d8560 },
+  clouds: { ...lighting.clouds, sun: 0xfff4e1, sky: 0xbddbff, up: 0xadb0f6, bounce: 1.11 },
+  ember:  { ...lighting.ember, sun: 0xffeacf, sky: 0xa4acf0, up: 0xff7652, bounce: 1.14 },
+  crown:  { ...lighting.crown, sun: 0xffefd3, sky: 0xd6ddff, up: 0xc1a4de, bounce: 1.16 },
+} satisfies Record<CourseId, Light>;
+
 export function courseLight(
   fill: T.HemisphereLight, sun: T.DirectionalLight, ramp: T.DataTexture, high: boolean,
 ) {
@@ -34,8 +45,8 @@ export function courseLight(
     key: sun.intensity, bounce: fill.intensity,
   };
   let current: Light = original;
-  return (course: CourseId, enabled: boolean) => {
-    const recipe = enabled ? lighting[course] : original;
+  return (course: CourseId, enabled: boolean, local = false) => {
+    const recipe = enabled ? (local ? reflected : lighting)[course] : original;
     if (recipe === current) return;
     if (high && (current === original || recipe === original)) {
       (ramp.image.data as Uint8Array).set(bands(true, enabled));

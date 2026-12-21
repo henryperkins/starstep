@@ -3,6 +3,8 @@ import { fringe, meadowStripes, summit } from "@/game/art/orchard";
 import { Inlay } from "@/game/art/inlay";
 import { orchardAnchors, terrainGeometry } from "@/game/art/terrain";
 import { seedStream } from "@/game/presentation";
+import { joinDeck } from "@/game/art/timber-kit";
+import { crownShape } from "@/game/art/fruitwood";
 import type { Level, Solid } from "../levels";
 
 // Subdivide only the painted top, keeping its actual collision plane. Mix
@@ -180,6 +182,14 @@ export function terraces(
   const verge = fringe(level, performance);
   root.add(verge);
   for (const s of level.solids) if (s.mat === "wood" && !s.move) braces(timber, s);
+  // Keep the underside in the deck batch so the original camera-cover
+  // rule for a landing on the catch applies to the new braces as well.
+  const plain = timber.indexCount;
+  level.solids.forEach((s, i) => {
+    if (s.mat === "wood" && !s.move)
+      edges(timber, s, (face, w, h, side) => joinDeck(face, w, h, side, false, i % 2 === 1));
+  });
+  const finished = timber.indexCount;
   const borders = soil.mesh("grass-border", ramp), ties = timber.mesh("timber-bindings", ramp);
   for (const m of [borders, ties]) {
     m.material.polygonOffset = true;
@@ -189,12 +199,17 @@ export function terraces(
     cover(m);
   }
   const fitted = terrainGeometry(level.id, level.solids, false, true);
-  const groups: { mesh: T.Mesh; study: T.BufferGeometry; production: T.BufferGeometry; kind: "orchard" | "timber" | "terraces" }[] = [];
+  const groups: {
+    mesh: T.Mesh; study: T.BufferGeometry; production: T.BufferGeometry;
+    kind: "orchard" | "timber" | "terraces"; alternate?: T.BufferGeometry;
+  }[] = [];
   for (const mesh of root.children) {
     if (!(mesh instanceof T.Mesh)) continue;
     const study = mesh.geometry as T.BufferGeometry;
     if (mesh.name.startsWith("orchard-")) {
-      groups.push({ mesh, study, production: orchard(study, mesh.name === "orchard-Tiered"), kind: "orchard" });
+      const production = orchard(study, mesh.name === "orchard-Tiered");
+      const alternate = mesh.name === "orchard-Shrub" ? undefined : crownShape(production, mesh.name);
+      groups.push({ mesh, study, production, alternate, kind: "orchard" });
       continue;
     }
     if (!mesh.name.startsWith("terrain-")) continue;
@@ -214,22 +229,29 @@ export function terraces(
     }
   }
   for (const unused of fitted.values()) unused.dispose();
-  const current = { terraces: false, timber: false, orchard: false };
+  const current = { terraces: false, timber: false, orchard: false, fruit: false, hedge: false };
   return {
-    show(turf: boolean, deck: boolean, trees: boolean) {
+    show(turf: boolean, deck: boolean, trees: boolean, carved = false, fruit = false, hedge = false) {
       borders.visible = verge.visible = turf;
       ties.visible = deck;
-      if (current.terraces === turf && current.timber === deck && current.orchard === trees) return;
+      ties.geometry.setDrawRange(0, carved ? finished : plain);
+      if (current.terraces === turf && current.timber === deck && current.orchard === trees &&
+        current.fruit === fruit && current.hedge === hedge) return;
       current.terraces = turf;
       current.timber = deck;
       current.orchard = trees;
-      for (const { mesh, study, production, kind } of groups)
-        mesh.geometry = current[kind] ? production : study;
+      current.fruit = fruit;
+      current.hedge = hedge;
+      for (const { mesh, study, production, kind, alternate } of groups) {
+        const dressed = alternate && (mesh.name === "orchard-Hedge" ? hedge : fruit);
+        mesh.geometry = !current[kind] ? study : dressed ? alternate : production;
+      }
     },
     dispose() {
-      for (const { mesh, study, production } of groups) {
+      for (const { mesh, study, production, alternate } of groups) {
         mesh.geometry = study;
         production.dispose();
+        alternate?.dispose();
       }
     },
   };

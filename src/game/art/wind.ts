@@ -3,6 +3,7 @@ import type { Level } from "@/game/levels";
 import type { Preset } from "@/game/graphics";
 import type { Scenery } from "@/game/scenery";
 import { seedStream } from "@/game/presentation";
+import { produced } from "@/game/production";
 
 // Low tufts in the grass, strictly inside the edges. Use the same points at
 // every density and never fill the gap below the long-jump boards.
@@ -63,6 +64,8 @@ export function meadowTufts(level: Level, preset: Preset) {
 function flex(mesh: T.Mesh, high: boolean) {
   if (mesh.name === "turf-fringe") return "smoothstep(0.,.15,position.y)*.043";
   if (mesh.name === "wind-grass") return "smoothstep(0.,.14,position.y)*.092";
+  if (mesh.name === "gate-ferns") return "smoothstep(.012,.37,position.y)*.083";
+  if (mesh.name === "orchard-Hedge") return "smoothstep(.08,1.17,position.y)*.052*layeredWind";
   if (mesh.name === "meadow-wildflowers" || mesh.name === "courtyard-blooms")
     return "smoothstep(0.,.27,position.y)*.048";
   if (mesh.name.startsWith("orchard-") && mesh.name !== "orchard-Hedge")
@@ -72,6 +75,7 @@ function flex(mesh: T.Mesh, high: boolean) {
 
 export function windField(root: T.Group, level: Level, preset: Preset) {
   const gust = { value: new T.Vector2() }, bend = { value: new T.Vector4() };
+  const layered = { value: 0 };
   const animated = new WeakSet<T.Material>();
   let tuft: T.InstancedMesh | undefined;
   let childCount = -1;
@@ -83,14 +87,16 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
     const leaf = amount.startsWith("ivyFlex");
     const field = mesh.name === "wind-grass";
     const soft = field || mesh.name === "meadow-wildflowers" || mesh.name === "courtyard-blooms";
+    const local = level.id === "keep" || mesh.name === "meadow-wildflowers" || mesh.name === "orchard-Hedge";
     const base = material.onBeforeCompile;
     const key = material.customProgramCacheKey();
     material.customProgramCacheKey = () => key + "/breeze/" + amount;
     material.onBeforeCompile = (shader, renderer) => {
       base.call(material, shader, renderer);
       shader.uniforms.breeze = gust;
+      shader.uniforms.layeredWind = layered;
       if (soft) shader.uniforms.touchGrass = bend;
-      shader.vertexShader = "uniform vec2 breeze;\n" +
+      shader.vertexShader = "uniform vec2 breeze; uniform float layeredWind;\n" +
         (soft ? "uniform vec4 touchGrass;\n" : "") + (leaf ? "attribute float ivyFlex;\n" : "") +
         shader.vertexShader.replace("#include <begin_vertex>", `
           #include <begin_vertex>
@@ -101,6 +107,9 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
           vec3 field=(modelMatrix*windAnchor).xyz;
           float wave=breeze.x*1.37-dot(field.xz,vec2(.35,.23));
           float push=.16*sin(wave*2.1)+.84*max(0.,sin(wave));
+          if (${local ? "layeredWind>.5" : "false"}) {
+            push=push*${leaf ? ".6" : field ? "1.13" : ".91"}+.19*sin(wave*${leaf ? "1.59" : "2.45"}+field.x*.45);
+          }
           vec2 flexDir=vec2(.83,.42);
           #ifdef USE_INSTANCING
             flexDir=normalize(flexDir*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz));
@@ -126,6 +135,7 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
       bend.value.w = clear ? 0 : Math.max(0, bend.value.w - 2.1 * dt);
     },
     show(options: Scenery, time: number, still: boolean) {
+      layered.value = (level.id === "keep" ? produced("westWalk") : produced("hedge")) ? 1 : 0;
       const live = options.wind && !still;
       const needed = live || (options.terrain && !still);
       if (needed && !tuft) {

@@ -6,6 +6,7 @@ import { animatePip } from "./pip-motion";
 import { PIP_SHA256, rigPip } from "./pip-rig";
 import { produced, useProduction } from "../production";
 import { reviewBuild } from "../comparison";
+import { tailor } from "./tailor";
 import { perform } from "./courier";
 import { productionHero } from "./production-hero";
 
@@ -81,9 +82,14 @@ async function loadPip(version: Version, ramp: THREE.Texture, signal: AbortSigna
     owned.add(material);
     if (final) {
       const act = perform(scene, animations, material);
+      const paint = tailor(material);
       return {
         model: scene, verified, dispose,
-        step: (sim, dt, _time, gust, below) => act(sim, dt, gust, produced("greeting"), below, produced("turn")),
+        step: (sim, dt, _time, gust, below) => {
+          paint(produced("courierDetail"));
+          act(sim, dt, gust, produced("greeting"), below, produced("turn"),
+            produced("courierMotion"), produced("opening"), produced("palmRest"));
+        },
       };
     }
     const rig = rigPip(source.geometry, material);

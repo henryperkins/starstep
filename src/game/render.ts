@@ -7,6 +7,7 @@ import { ImpactSample, RouteView } from "@/game/route-view";
 import { receivingPatch } from "@/game/landing-cue";
 import { changed, reviewBuild } from "@/game/comparison";
 import { CameraCover } from "@/game/camera-cover";
+import { timberLip } from "@/game/art/palm";
 import { produced } from "@/game/production";
 import { mint, sprigs } from "@/game/art/medallions";
 import { accents } from "@/game/art/accents";
@@ -14,6 +15,8 @@ import { coronation } from "@/game/art/crown-finish";
 import { forgeFinish, molten } from "@/game/art/forge-finish";
 import { isleFinish } from "@/game/art/isle-finish";
 import { courtFinish } from "@/game/art/skykeep-finish";
+import { townWorks } from "@/game/art/gatehouse";
+import { fields } from "@/game/art/fields";
 import { terraces } from "@/game/art/terraces";
 import { waymarks } from "@/game/art/waymarks";
 import { titleGarden } from "@/game/art/title-garden";
@@ -525,10 +528,13 @@ export class World {
   private foliage?: ReturnType<typeof sprigs>;
   private markers?: ReturnType<typeof waymarks>;
   private readonly furnace = { value: false };
+  private readonly moltenPool = { value: false };
   private crownFinish?: ReturnType<typeof coronation>;
   private forgeFinish?: ReturnType<typeof forgeFinish>;
   private isleFinish?: ReturnType<typeof isleFinish>;
   private courtFinish?: ReturnType<typeof courtFinish>;
+  private townWorks?: ReturnType<typeof townWorks>;
+  private fields?: ReturnType<typeof fields>;
   private meadow?: ReturnType<typeof terraces>;
   private movers: Mover[] = [];
   private camPos = new THREE.Vector3(0, 4, 12);
@@ -569,6 +575,7 @@ export class World {
   private readonly routeView = reviewBuild ? new RouteView() : null;
   private readonly impact = new ImpactSample();
   private readonly cover = new CameraCover();
+  private readonly lip = new THREE.Vector4();
   private lastLook = new THREE.Vector3(0, 2.2, 2);
   private lastLandingY: number | null = null;
   private readonly shakeRandom: () => number;
@@ -710,7 +717,7 @@ export class World {
     // The right adds a two-tone ring, readable on both timber and grass.
     const blobTex = document.createElement("canvas");
     blobTex.width = 128;
-    blobTex.height = 64;
+    blobTex.height = 128;
     const bg = blobTex.getContext("2d");
     if (bg) {
       const grd = bg.createRadialGradient(32, 32, 2, 32, 32, 30);
@@ -733,9 +740,38 @@ export class World {
       bg.strokeStyle = "#fff5c8";
       bg.lineWidth = 3.5;
       bg.stroke();
+      // The second row shares both footprint and UV scale with the archive.
+      // A soft core pins both soles to the ground. Four short ink marks on
+      // the bright ring distinguish the prediction from a fixed target.
+      for (const cx of [32, 96]) {
+        const soft = bg.createRadialGradient(cx, 96, 1, cx, 96, 31);
+        soft.addColorStop(0, "rgba(4,9,25,.78)");
+        soft.addColorStop(0.43, "rgba(6,12,36,.57)");
+        soft.addColorStop(0.74, "rgba(10,20,48,.23)");
+        soft.addColorStop(1, "rgba(12,24,49,0)");
+        bg.fillStyle = soft;
+        bg.fillRect(cx - 32, 64, 64, 64);
+        bg.beginPath();
+        bg.arc(cx, 96, 24, 0, Math.PI * 2);
+        bg.strokeStyle = cx === 32 ? "rgba(7,15,31,.60)" : "#030813";
+        bg.lineWidth = cx === 32 ? 2.4 : 10;
+        bg.stroke();
+        if (cx === 32) continue;
+        bg.strokeStyle = "#fffbd9";
+        bg.lineWidth = 4.5;
+        bg.stroke();
+        for (let i = 0; i < 4; i++) {
+          const a = i * Math.PI / 2;
+          bg.beginPath();
+          bg.arc(cx, 96, 24, a - 0.054, a + 0.054);
+          bg.strokeStyle = "#051427";
+          bg.lineWidth = 6;
+          bg.stroke();
+        }
+      }
     }
     const blobMap = new THREE.CanvasTexture(blobTex);
-    blobMap.repeat.x = 0.5;
+    blobMap.repeat.set(0.5, 0.5);
     this.blob = new THREE.Mesh(
       new THREE.CircleGeometry(0.62, 16),
       new THREE.MeshBasicMaterial({ map: blobMap, transparent: true, depthWrite: false }),
@@ -1189,9 +1225,11 @@ export class World {
       if (level.id === "meadow") {
         this.meadow = terraces(this.levelRoot, level, this.grad, this.plan.effective === "performance",
           mesh => this.cover.add(mesh));
+        this.fields = fields(this.levelRoot, level, this.plan.effective === "performance", mesh => this.cover.add(mesh));
       }
       if (level.id === "keep") {
         this.courtFinish = courtFinish(this.levelRoot, sim, this.grad, (...parts) => this.cover.add(...parts));
+        this.townWorks = townWorks(this.levelRoot, level, (...parts) => this.cover.add(...parts));
       }
       this.accents = accents(this.levelRoot, this.plan.effective);
       this.medals = mint(this.coins, this.reds, this.starRings);
@@ -1214,16 +1252,16 @@ export class World {
       art.sync(sim, this.presentation.time, !sim.reducedMotion && useScenery.getState().wind);
       if (reviewBuild && course === "clouds") {
         this.isleFinish = isleFinish(this.levelRoot, level, this.grad, art.supports,
-          (...parts) => this.cover.add(...parts));
+          (...parts) => this.cover.add(...parts), undefined, this.plan.effective === "performance");
       }
       if (reviewBuild && course === "ember") {
         this.forgeFinish = forgeFinish(this.levelRoot, level, this.grad, art.supports,
-          (...parts) => this.cover.add(...parts));
+          (...parts) => this.cover.add(...parts), undefined, this.plan.effective === "performance");
       }
       const finale = sim.context.campaign.finale;
       if (reviewBuild && course === "crown" && finale) {
         this.crownFinish = coronation(this.levelRoot, level, this.grad, art.root, art.supports,
-          (...parts) => this.cover.add(...parts), finale);
+          (...parts) => this.cover.add(...parts), finale, this.plan.effective === "performance");
       }
       this.cover.add(...art.supports);
       this.levelRoot.add(art.root);
@@ -1366,6 +1404,7 @@ export class World {
         fragmentShader: lavaFragment(),
       });
       this.lavaMat.uniforms.furnace = this.furnace;
+      this.lavaMat.uniforms.magma = this.moltenPool;
       const lava = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), this.lavaMat);
       lava.rotation.x = -Math.PI / 2;
       lava.position.set(0, 0.08, this.lavaCenterZ);
@@ -1577,6 +1616,7 @@ export class World {
     if (pose && this.renderer.domElement.dataset.pipPose !== pose) this.renderer.domElement.dataset.pipPose = pose;
     const blobMat = this.blob.material as THREE.MeshBasicMaterial;
     blobMat.map!.offset.x = p.grounded ? 0 : 0.5;
+    blobMat.map!.offset.y = this.artEnabled && produced("grounding") ? 0 : 0.5;
     if (sim.mode === "title") {
       this.blob.visible = false;
       if (this.pip) {
@@ -1646,10 +1686,10 @@ export class World {
     this.courseArt?.sync(sim, time, !sim.reducedMotion && useScenery.getState().wind);
 
     const stamped = !!this.medals && produced("rewards");
-    this.medals?.show(stamped);
-    this.meadow?.show(produced("terraces"), produced("timber"), produced("orchard"));
-    this.markers?.(produced("markers"), sim, time);
-    this.foliage?.(produced("critters"), sim, time);
+    this.medals?.show(stamped, produced("minting"));
+    this.meadow?.show(produced("terraces"), produced("timber"), produced("orchard"),
+      produced("joinery"), produced("fruit"), produced("hedge"));
+    this.markers?.(produced("markers"), sim, time, produced("wayposts"), produced("dial"));
     this.poseCoins(this.coins, sim, false, stamped);
     this.poseCoins(this.reds, sim, true);
     this.syncRestoration(sim);
@@ -1690,6 +1730,7 @@ export class World {
       root.scale.set(k, e.alive ? 1 : k * 0.4, k);
       if (e.alive) root.rotation.y = Math.sin(sim.time * e.speed) * 0.4;
     });
+    this.foliage?.(produced("critters"), sim, time, produced("moss"));
 
     this.levelRoot.traverse((obj) => {
       if (obj.name === "water") {
@@ -1740,6 +1781,7 @@ export class World {
 
   private poseCoins(mesh: THREE.InstancedMesh | null, sim: Sim, red: boolean, stamped = false) {
     if (!mesh) return;
+    const milled = !!this.medals && produced("minting");
     let i = 0;
     for (const c of sim.coins) {
       if (Boolean(c.red) !== red) continue;
@@ -1751,7 +1793,7 @@ export class World {
         this.dummy.position.set(c.x, c.y + (still ? 0 : Math.sin(this.presentation.time * 3 + i) * 0.1), c.z);
         this.dummy.scale.set(1, 1, 1);
         if (stamped) this.dummy.rotation.set(Math.PI / 2,
-          sim.camYaw + (still ? 0 : 0.68 * Math.sin(this.presentation.time * 2.5 + i)), 0, "YXZ");
+          sim.camYaw + (still ? 0 : (milled ? 0.42 : 0.68) * Math.sin(this.presentation.time * 2.5 + i)), 0, "YXZ");
         else if (red) this.dummy.rotation.set(-0.12, sim.camYaw + (still ? 0 : 0.28 * Math.sin(this.presentation.time * 2 + i)), 0, "YXZ");
         else this.dummy.rotation.set(Math.PI / 2, still ? sim.camYaw : this.presentation.time * 2.4 + i, 0, this.artEnabled || still ? "YXZ" : "XYZ");
       }
@@ -2020,7 +2062,7 @@ export class World {
     const options = useScenery.getState();
     const showHills = this.artEnabled && options.horizon;
     const painted = showHills && produced("distance");
-    this.grade(sim.level.id, this.artEnabled && produced("lighting"));
+    this.grade(sim.level.id, this.artEnabled && produced("lighting"), produced("grounding"));
     const title = this.earlyTitle && sim.mode === "title" && produced("garden");
     if (title && !this.garden) {
       this.garden = titleGarden(this.grad, this.plan.effective === "performance");
@@ -2060,12 +2102,16 @@ export class World {
       return;
     }
     if (painted && !this.panorama) {
-      this.panorama = skyline(sim.level.id, this.plan.effective === "high");
+      this.panorama = skyline(sim.level.id, this.plan.effective === "high", this.plan.effective === "performance");
       this.levelRoot.add(this.panorama.group);
     }
     if (this.panorama) {
       this.panorama.group.visible = painted;
-      if (painted) this.panorama.drift(options.wind && !sim.reducedMotion ? this.presentation.time : 0);
+      this.panorama.local(painted && (sim.level.id === "keep" ? produced("village") :
+        sim.level.id === "meadow" ? produced("orchardRows") :
+        sim.level.id === "clouds" ? produced("observatory") :
+        sim.level.id === "ember" ? produced("badlands") : produced("spireBanks")));
+      if (painted) this.panorama.drift(options.wind && !sim.reducedMotion ? this.presentation.time : 0, produced("quality"));
     }
     this.skyMat.uniforms.distant.value = painted;
     if (painted) this.skyMat.uniforms.mist.value.set(this.panorama!.mist);
@@ -2083,25 +2129,33 @@ export class World {
         const queue = this.initialPaint.finish;
         do { queue.shift()!(); } while (queue.length && (!produced("garden") || performance.now() < until));
       }
-      this.skykeep?.faceCamera(camera.position.z);
+      this.skykeep?.faceCamera(camera.position.z, camera);
       if (this.forgeFinish) {
         this.furnace.value = produced("lava");
-        this.forgeFinish.show(produced("masonry"), produced("kilns"), produced("vault"), painted);
+        this.moltenPool.value = produced("magma");
+        this.forgeFinish.show(produced("masonry"), produced("kilns"), produced("vault"), painted,
+          produced("kilnwork"), this.moltenPool.value, produced("hearth"), produced("badlands"), produced("mill"),
+          options.wind && !sim.reducedMotion ? this.presentation.time : null);
       }
       this.isleFinish?.show(produced("cloudstone"), produced("brass"), produced("shuttle"), produced("wisps"),
-        options.wind && !sim.reducedMotion ? this.presentation.time : 0);
+        options.wind && !sim.reducedMotion ? this.presentation.time : 0,
+        produced("vaults"), produced("gondola"), produced("dial"), produced("vapor"));
       this.crownFinish?.(produced("royal"), produced("carriages"), produced("sunwing"), produced("pennants"),
-        sim.durableFound, options.wind && !sim.reducedMotion ? this.presentation.time : null);
+        sim.durableFound, options.wind && !sim.reducedMotion ? this.presentation.time : null, painted);
       this.courtFinish?.(camera.position.z, this.presentation.time, sim.durableFound,
         produced("court"), produced("banners"), produced("restoration"),
         produced("fountain") && this.renderer.domElement.dataset.skykeep === "illustrated",
-        options.wind && !sim.reducedMotion, options.spring && !sim.reducedMotion);
+        options.wind && !sim.reducedMotion, options.spring && !sim.reducedMotion,
+        produced("springWater"), produced("westWalk"));
+      this.townWorks?.(produced("keepHall"), produced("training"), produced("porticos"), produced("westWalk"));
       const catchPoint = this.timberGuide && this.lastLandingY !== null && onTimberCatch(this.blob.position)
         ? this.blob.position : undefined;
       this.cover.update(camera, sim.mode === "title" || camera !== this.camera ? null : sim.player.pos,
-        catchPoint, produced("gateView"));
+        catchPoint, produced("gateView"), this.timberGuide && produced("palmRest") ?
+          timberLip(this.lip, sim.player, camera.position) : undefined);
+      this.fields?.(produced("banks"), produced("fruit"), produced("hedge"));
       const lawn = this.firstFrame ? this.titleGrass : undefined;
-      this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawn);
+      this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawn, produced("sward"));
       if (lawn && this.renderer.domElement.dataset.skykeep !== "illustrated") {
         this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawn, this.grad);
       }
@@ -2125,7 +2179,7 @@ export class World {
       this.accents?.show(camera, options, produced);
       const hot = this.artEnabled && this.lavaMat && this.plan.effective === "high" && options.heat && !sim.reducedMotion &&
         this.renderer.domElement.dataset.emberArt !== "loading";
-      if (hot) this.shimmer ??= heat(this.levelRoot, sim.level, this.forgePaint, this.lavaCenterZ, this.furnace);
+      if (hot) this.shimmer ??= heat(this.levelRoot, sim.level, this.forgePaint, this.lavaCenterZ, this.furnace, this.moltenPool);
       this.shimmer?.(time, !!hot);
       // Issue the shader links as a batch before the first draw waits on
       // uniforms. Include the actual cover variants used in this frame.
@@ -2239,9 +2293,12 @@ export class World {
     this.meadow?.dispose();
     this.meadow = undefined;
     this.courtFinish = undefined;
+    this.townWorks = undefined;
+    this.fields = undefined;
     this.isleFinish?.dispose();
     this.isleFinish = undefined;
     this.furnace.value = false;
+    this.moltenPool.value = false;
     this.crownFinish = undefined;
     this.forgeFinish?.dispose();
     this.forgeFinish = undefined;

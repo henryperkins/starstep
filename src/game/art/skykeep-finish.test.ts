@@ -77,13 +77,17 @@ test("A pending collection cannot light feathers. Each comparison leaves the cou
 });
 
 test("Gate fabric clears every tablet through a complete wave and returns to its still pose", () => {
+  for (const tailored of [false, true]) compareFabric(tailored);
+});
+
+function compareFabric(tailored: boolean) {
   const flags = archSilk(level, ramp);
   const p = flags.mesh.geometry.attributes.position as T.BufferAttribute;
-  flags.wave(0);
+  flags.wave(0, tailored);
   const still = Float32Array.from(p.array);
   let waving = false;
   for (let t = 1; t <= 18; t++) {
-    flags.wave(t * 0.18);
+    flags.wave(t * 0.18, tailored);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i);
       assert.ok(level.doors.every(d => Math.abs(d.x - x) > 0.955));
@@ -92,16 +96,20 @@ test("Gate fabric clears every tablet through a complete wave and returns to its
     }
   }
   assert.ok(waving);
-  flags.wave(0);
+  flags.wave(0, tailored);
   assert.deepEqual(p.array, still);
   const version = p.version;
-  flags.wave(0);
+  flags.wave(0, tailored);
   assert.equal(p.version, version);
   assert.ok(keepCraft(level, ramp).geometry.index!.count < 10000);
-});
+}
 
 test("The four low streams and spray clear the coin and stay inside the visible fountain", () => {
-  const f = springFans();
+  for (const dressed of [false, true]) compareSpring(dressed);
+});
+
+function compareSpring(dressed: boolean) {
+  const f = springFans(dressed);
   const coin = level.coins.find(c => c.id === "k3")!;
   const point = new T.Vector3();
   for (let t = 0; t < 24; t++) {
@@ -119,4 +127,4 @@ test("The four low streams and spray clear the coin and stay inside the visible 
   assert.ok(f.jet.visible && !f.spray.visible);
   f.show(false, true, 12);
   assert.ok(!f.jet.visible && !f.spray.visible);
-});
+}

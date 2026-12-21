@@ -14,6 +14,8 @@
 
 ## Production and review
 
+- [Full-course production](Full-course-production.md) gives the current order, all 66 zone recommendations and the 22 shared families. [A tour of the illustrated kingdom](World-views.md) shows the matched frames and measurements.
+
 - [Shared assets](Shared-assets.md) and [inventory crosswalk](Inventory-crosswalk.md) trace the production inventory across all five zones.
 - [Visibility, camera and gestures](Refinements.md) pairs seven changes with [ten illustrated comparisons](Illustrated-comparisons.md).
 - [Course and presentation gallery](Comparisons.md) and [41 individual comparisons](Switches.md) show the [earlier treatments](Treatments.md).
@@ -23,12 +25,13 @@
 
 Use the [M3 setup instructions](../../README.md) for this branch. With Node 22 and npm 11, install the locked packages with `npm ci` and start M3 with `npm run dev:m3`.
 
-In **Settings → Compare changes → Production**, select **Visibility, camera and gestures** or one individual change. Enable **Switch during play**. Use **B** or tap the switch to compare the same route. The galleries here are static. The archived playable shortcuts stay with the corresponding local builds.
+In **Settings → Compare changes → Production**, select **Illustrated kingdom** or one individual change. **Visibility, camera and gestures** keeps the seven earlier refinements available. Enable **Switch during play**. Use **B** or tap the switch to compare the same route. The galleries here are static. The archived playable shortcuts stay with the corresponding local builds.
 
 ## Versions
 
 | Source | Evidence boundary |
 | --- | --- |
+| 74a1c21 / f38bd5cb | [Local illustrated edition](Records/74a1c21-f38bd5cb/Edition.json) on the work merged through 4189c24. New recordings and earlier comparisons keep their individual source and output identities. |
 | [9d41e95](https://github.com/henryperkins/starstep/commit/9d41e9591d94a3c4e2b85c6b69e9ccfda22b3ed0) | [Integrated build](Records/9d41e95-cc9a37cf/Integration.json) with the texture worker. The build and focused checks passed. Startup and sustained performance still need measurement on this source. |
 | [186b5d1](Records/084ea9b-e919bfa0/Source-publication.json) | Published source tree matching `084ea9b`. The five lead images and ten recent pairs come from [this comparison](Records/084ea9b-e919bfa0/Refinements.json). |
 | `dd75404` | [Earlier M3 campaign](Records/dd75404-d5d4474f/Campaign.json), route and presentation pairs, and individual art switches. The original zone drafts and their earlier images remain linked as history. |

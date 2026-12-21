@@ -477,6 +477,26 @@ export function addPaving(
     flag(-3.49, 3.22, 1.13, 0.7, -1.38, true, true);
     flag(-4.29, 3.16, 0.92, 0.61, -1.53, false, true);
     flag(-5.06, 3.18, 0.94, 0.62, -1.62, false, true);
+    // Multiplication by one preserves the red contact channel. Green
+    // carries foot wear along the dry bend, clear of the wet basin ring.
+    const route = new Path2D("M0.29 17.3Q0 15.62 -2.61 13.39C-5.72 10.87 -8.8 9.2 -7.2 5S-6.9 0.1 -7.66 -2Q-8.12 -4 -8 -9");
+    ink.save();
+    ink.globalCompositeOperation = "multiply";
+    ink.lineCap = "round";
+    for (const [width, strength] of [[2.83, 0.063], [2.31, 0.105], [1.86, 0.151], [1.37, 0.258], [0.87, 0.245]]) {
+      ink.lineWidth = width;
+      ink.strokeStyle = "rgba(255,0,255," + strength + ")";
+      ink.stroke(route);
+    }
+    for (let j = 0; j < 81; j++) {
+      const p = west.getPointAt(j / 81);
+      const v = (j % 2 ? 1 : -1) * (0.51 + 0.36 * random());
+      ink.fillStyle = "rgba(255,0,255,0.13)";
+      ink.beginPath();
+      ink.ellipse(p.x + v, p.z + v * 0.24, 0.064 + random() * 0.139, 0.109 + random() * 0.184, j, 0, tau);
+      ink.fill();
+    }
+    ink.restore();
   }
   const paving = slabs.add(
     root,
@@ -511,11 +531,8 @@ export function addPaving(
     c.fillStyle = "#9bb75f";
     c.fill(new Path2D("M240 155Q313 136 345 47Q331 153 240 155"));
   });
-  const trail = leaves.add(
-    root,
-    "west-leaves",
-    new T.MeshToonMaterial({ gradientMap: ramp, map: sprig, alphaTest: 0.36 }),
-  );
+  const enamel = new T.MeshToonMaterial({ gradientMap: ramp, map: sprig, alphaTest: 0.36 });
+  const trail = leaves.add(root, "west-leaves", enamel);
   plants.add(
     root,
     "courtyard-plants",
@@ -525,7 +542,8 @@ export function addPaving(
   trail.setDrawRange(0, originals);
   return {
     shade: new T.CanvasTexture(paper),
-    showLeaf(show: boolean) {
+    showLeaf(show: boolean, worn = false) {
+      enamel.emissive.setRGB(worn ? 0.031 : 0, worn ? 0.047 : 0, worn ? 0.008 : 0);
       paving.setDrawRange(0, show ? paving.attributes.position.count : stones);
       trail.setDrawRange(0, show ? trail.attributes.position.count : originals);
     },

@@ -1,0 +1,184 @@
+{
+  "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+  "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+  "relativeTo": "All source records refer to the retained local M3 tree. The two editable scenes ship in the local art folder.",
+  "pip": {
+    "path": "public/assets/hero/pip.glb",
+    "bytes": 348208,
+    "sha256": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b",
+    "ceiling": 350000,
+    "joints": 27,
+    "clips": [
+      "idle",
+      "walk",
+      "run",
+      "jump_takeoff",
+      "jump_air",
+      "land",
+      "jump_chain_2",
+      "jump_chain_3",
+      "jump_long",
+      "jump_backflip",
+      "wall_kick",
+      "ground_pound",
+      "dive",
+      "slide",
+      "bonk",
+      "hurt",
+      "recover",
+      "celebrate_crest"
+    ],
+    "faceShapes": [
+      4
+    ]
+  },
+  "shell": {
+    "state": "The initial import shows the supplied files. Alternate originals, outside authorship and rights remain unverified.",
+    "files": [
+      {
+        "path": "public/favicon.svg",
+        "bytes": 368,
+        "sha256": "fd6a48b9244efafaf2141870197b55c6a244bb02ceb46f8f898ed731777cd9df",
+        "seenAt": "8c7ce9228ce13f1b050ca1a24d65470d9af6f7bb",
+        "then": "fd6a48b9244efafaf2141870197b55c6a244bb02ceb46f8f898ed731777cd9df",
+        "unchangedSince": true
+      },
+      {
+        "path": "public/og.jpg",
+        "bytes": 109879,
+        "sha256": "2aa24b601f24b6e99afc48c373f4f2f06b8ff56ec2c9a94016c69dab9c174ff5",
+        "seenAt": "8c7ce9228ce13f1b050ca1a24d65470d9af6f7bb",
+        "then": "2aa24b601f24b6e99afc48c373f4f2f06b8ff56ec2c9a94016c69dab9c174ff5",
+        "unchangedSince": true
+      },
+      {
+        "path": "public/x-banner.jpg",
+        "bytes": 47879,
+        "sha256": "b11263211195ed2cf4bab25cb3449ccc5ab04cdc87f40825c5556f711fa73a55",
+        "seenAt": "8c7ce9228ce13f1b050ca1a24d65470d9af6f7bb",
+        "then": "b11263211195ed2cf4bab25cb3449ccc5ab04cdc87f40825c5556f711fa73a55",
+        "unchangedSince": true
+      }
+    ]
+  },
+  "basin": {
+    "state": "Recovered raw GLB and local recipe. A new editable reconstruction is available. No original scene in the recovered set. Outside provenance and rights remain open.",
+    "recipe": {
+      "path": "scripts/skykeep/basin.py",
+      "bytes": 14095,
+      "sha256": "61b9a60e9e114c12ac9b1d188c7080b240136337bfa348c38567967f392d4634",
+      "seenAt": "aa2a85dfc871e3716da096a3e449cba7a7ebbff2",
+      "then": "825bdaca73c0353a32d337a97bb860e67e830120bafd1ceb97a8e4505722f39f",
+      "unchangedSince": false
+    },
+    "executedText": "61b9a60e9e114c12ac9b1d188c7080b240136337bfa348c38567967f392d4634",
+    "verifier": {
+      "path": "scripts/skykeep/pack.mjs",
+      "bytes": 12179,
+      "sha256": "f9570957c48362d06c17d04a21504dbcbc2589b49de813a7b37a5298550883c9"
+    },
+    "raw": {
+      "path": "masters/skykeep/Basin.glb",
+      "bytes": 618356,
+      "sha256": "1a2f7320392b168ca405d48e72a2ce431ae3cf7ec075c6a110a6a6604aac28ee"
+    },
+    "reconstructed": {
+      "path": "K03 Basin (reconstruction).blend",
+      "bytes": 247000,
+      "sha256": "7125f706ff0613e5a4e0c43301627057e4afd60a9a79763cf059c3f82d660a33",
+      "blender": "4.5.17 LTS",
+      "exactRawMatch": true,
+      "reopened": true,
+      "paintedPoints": 4230,
+      "uvLoops": 14052
+    },
+    "alternate": {
+      "blender": "5.3.1",
+      "sha256": "3f144295f2a226c6f15b6d1ba2a89d434a2dab02da26c15bcf5a0e7227ceb248",
+      "enamelFirst": true,
+      "exactRawMatch": false,
+      "facesAndPaintMatch": true
+    },
+    "game": {
+      "path": "src/game/art/assets/basin.glb",
+      "bytes": 192528,
+      "sha256": "8bf8f57e76641327bc93031c69bb188db9d6864386e290a71be3728a2088e821",
+      "seenAt": "aa2a85dfc871e3716da096a3e449cba7a7ebbff2",
+      "then": "8bf8f57e76641327bc93031c69bb188db9d6864386e290a71be3728a2088e821",
+      "unchangedSince": true
+    },
+    "triangles": 6808,
+    "roles": [
+      {
+        "name": "BasinStone",
+        "triangles": 4034,
+        "vertices": 7580
+      },
+      {
+        "name": "BasinMetal",
+        "triangles": 1602,
+        "vertices": 3301
+      },
+      {
+        "name": "BasinEnamel",
+        "triangles": 1172,
+        "vertices": 2165
+      }
+    ],
+    "checked": "Original raw, 5.3.1 raw and packed runtime decoded by the project GLTFLoader. Every triangle checked in order, allowing cyclic rotation. Per-component tolerances apply to exported attributes. The 4.5.17 export also matches the raw bytes.",
+    "epsilon": {
+      "position": 0.00007,
+      "normal": 0.00004,
+      "uv": 0.00007,
+      "color": 0.002
+    },
+    "bounds": [
+      [
+        -1.7000000476837158,
+        0,
+        8.299999952316284
+      ],
+      [
+        1.7000000476837158,
+        1,
+        11.700000047683716
+      ]
+    ]
+  },
+  "journal": {
+    "scene": {
+      "path": "Kingdom Journal.blend",
+      "bytes": 309859,
+      "sha256": "41f0bfba2eca3f1e32beb4fd65a32aa030f8d4ba19bd6fa9b11ba45add6f041e"
+    },
+    "blender": "5.3.1",
+    "sources": [
+      {
+        "path": "scripts/skykeep/kingdom-journal.py",
+        "bytes": 8329,
+        "sha256": "f600ad6d8fed4c59b961620b3d67f20f2e18ba79ad98f797f0a2e04e1c353280"
+      },
+      {
+        "path": "scripts/skykeep/journal.py",
+        "bytes": 9010,
+        "sha256": "b6250f1a4a075a000a573c26977e4a5d6a8b8657be4263109d8c7eb12bee20f7"
+      }
+    ],
+    "atlas": {
+      "path": "src/game/art/assets/kingdom-journal.webp",
+      "bytes": 64520,
+      "sha256": "359f1b83b9ab287368e039e2483c9050b359c8654645f836fb0dd666fd847071"
+    },
+    "prior": {
+      "path": "src/game/art/assets/course-journal.webp",
+      "bytes": 78716,
+      "sha256": "40e3a369f0f16e07663b245afab8e28b230d40b13747cad3e408a2cfdb4daf0f"
+    },
+    "matchesOutput": true
+  },
+  "notice": {
+    "path": "public/assets/licenses/STARSTEP-Art.txt",
+    "bytes": 12156,
+    "sha256": "919b66fa1a2f9475b6156ca999dd67bb602fc62eefc75c910eb034ee1ba3d78e"
+  }
+}

@@ -2,6 +2,8 @@ import * as T from "three";
 import type { CourseId, Level } from "@/game/levels";
 import type { Preset } from "@/game/graphics";
 import type { Scenery } from "@/game/scenery";
+import { reviewBuild } from "@/game/comparison";
+import { grassWash } from "@/game/art/grass-wash";
 
 const palettes = {
   keep:   [0x629fe0, 0xfde9af, 0xffeccb],
@@ -98,6 +100,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
   let floors: T.Mesh[] | undefined;
   let rays: T.Group | undefined, lights: T.Group | undefined;
   let currentGrade = "";
+  let orchardWash: ReturnType<typeof grassWash> | undefined;
   function ground(material: T.Material) {
     if (shaded.get(material) === material.onBeforeCompile) return;
     // Chain the live lawn contact map or the camera-cover variant, even
@@ -132,11 +135,15 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
           #include <opaque_fragment>
         `);
     };
+    // Let the daylight grade wrap the map first. The brush then changes
+    // just the sample underneath that grade, including during cover fade.
+    if (reviewBuild && grass) orchardWash = grassWash(material, false);
     shaded.set(material, material.onBeforeCompile);
     material.needsUpdate = true;
   }
 
-  return (options: Scenery, time: number, still: boolean, camera: T.Camera, stars: T.Mesh[], arrivingLawn?: T.Material) => {
+  return (options: Scenery, time: number, still: boolean, camera: T.Camera, stars: T.Mesh[], arrivingLawn?: T.Material,
+    quiet = false) => {
     const grade = options.palette ? "tinted" : "standard";
     if (grade !== currentGrade) {
       const [top, bottom, color] = palettes[level.id];
@@ -155,6 +162,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
       for (const mesh of floors) if (dapple || mesh.name === "terrain-meadow") ground(mesh.material as T.Material);
     }
 
+    orchardWash?.(quiet);
     const shafts = preset === "high" && options.shafts && !still;
     if (shafts) rays ??= beams(root, level);
     if (rays) {

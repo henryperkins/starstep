@@ -138,6 +138,7 @@ export function GameMenu({ hud }: { hud: Hud }) {
   const compareHere = useProduction(p => reviewBuild && !p.previous && p.quick);
   const front = useTreatment("front");
   const prize = useTreatment("prize");
+  const receipt = useTreatment("prizes");
   const book = useTreatment("book");
   const panels = useTreatment("panels");
   const title = !pending && hud.mode === "title" && panel === null;
@@ -195,7 +196,9 @@ export function GameMenu({ hud }: { hud: Hud }) {
         aria-modal={title ? undefined : true}
         aria-labelledby="game-menu-heading"
         data-menu-theme={crest ? "dark" : "light"}
-        data-p5-left={prize && crest && hud.crestId === "meadow-summit" || undefined}
+        data-award={receipt && prize && crest ? hud.crestId ?? undefined : undefined}
+        data-p5-left={prize && crest && (hud.crestId === "meadow-summit" ||
+          (receipt && hud.crestId === "crown-finale")) || undefined}
         data-p4-touchdown={clearLanding || undefined}
         data-p4-pause={showPending && surface === "pause" || undefined}
         data-p4-reward={showPending && crest || undefined}

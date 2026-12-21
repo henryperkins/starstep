@@ -70,12 +70,37 @@ export function courtyardBlooms(root: T.Group) {
   const material = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
   const flowers = new T.InstancedMesh(bloom(), material, beds.length * offsets.length);
   flowers.name = "courtyard-blooms";
+  const mixBeds = { value: false };
+  // The five folds share a single flower. Change the cup and petal ink
+  // above the stem only. Every root stays at its approved bed offset.
+  material.onBeforeCompile = shader => {
+    shader.uniforms.mixBeds = mixBeds;
+    shader.vertexShader = "uniform bool mixBeds;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>", /* glsl */ `
+        #include <begin_vertex>
+        if (mixBeds && position.y > .32) {
+          float batch = mod(float(gl_InstanceID)*5.+floor(float(gl_InstanceID)/9.),7.);
+          float high = smoothstep(.35, .425, position.y);
+          float shade = clamp(vColor.r*1.4-.33, .15, 1.);
+          if (batch == 1. || batch == 4.) {
+            transformed.xz *= 1.+high*.23;
+            transformed.y += .031*high;
+            vColor.rgb = mix(vec3(.87,.26,.04),vec3(1.,.86,.41),high)*shade;
+          } else if (batch == 2. || batch == 5.) {
+            transformed.xz *= .88;
+            transformed.y *= 1.105;
+            vColor.rgb = mix(vec3(.42,.31,.74),vec3(1.,.92,.76),high)*shade;
+          }
+        }
+      `);
+  };
   const pose = new T.Object3D();
   const tint = new T.Color();
   root.add(flowers);
   let prior: RestoredCourt | undefined;
   let start = -Infinity, from = 0;
-  return (state: RestoredCourt, time: number, still: boolean) => {
+  return (state: RestoredCourt, time: number, still: boolean, assorted = false) => {
+    mixBeds.value = assorted;
     if (state !== prior) {
       const change = restorationChange(prior, state);
       from = change.firstBed;

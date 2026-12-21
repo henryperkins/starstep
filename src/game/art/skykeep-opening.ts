@@ -9,6 +9,8 @@ import { prepareScene } from "./prepare-scene";
 import { produced } from "../production";
 import type { Disposable } from "../resources";
 import { addPaving, lawnGeometry, shadeLawn } from "./skykeep-paving";
+import { grassWash } from "@/game/art/grass-wash";
+import { reviewBuild } from "@/game/comparison";
 import { addSpring } from "./skykeep-spring";
 
 const finishes = ["BasinStone", "BasinMetal", "BasinEnamel"];
@@ -219,7 +221,8 @@ export function mountOpening(
   let disposed = false;
   let pending: T.Group | undefined;
   const staged: Disposable[] = [];
-  let showLeaf: ((show: boolean) => void) | undefined;
+  let showLeaf: ((show: boolean, worn: boolean) => void) | undefined;
+  let shadeWalk: ReturnType<typeof grassWash> | undefined;
   let contacts: T.Texture | undefined;
   let spring: ReturnType<typeof addSpring> | undefined;
 
@@ -271,6 +274,7 @@ export function mountOpening(
     wall.material.map = stoneMap;
     wall.material.color.copy(tint);
     shadeLawn(lawn.material, shade);
+    if (reviewBuild) shadeWalk = grassWash(lawn.material, true);
     lawn.geometry = geometry;
     lawn.castShadow = false;
     for (const layer of fallback) {
@@ -294,7 +298,9 @@ export function mountOpening(
   });
   return {
     sync(time: number, glow = 0, leaf = false) {
-      showLeaf?.(leaf);
+      const worn = produced("westWalk");
+      shadeWalk?.(worn);
+      showLeaf?.(leaf, worn);
       spring?.(time, glow);
     },
     dispose() {

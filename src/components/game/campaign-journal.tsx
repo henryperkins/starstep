@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Check, CircleDashed, Compass, LockKeyhole, Star } from "lucide-react";
 import { CrestGlyph } from "./insignia";
+import { KingdomToken } from "./kingdom-token";
 import { useTreatment } from "@/game/production";
 import { useChange } from "@/game/comparison";
 import { pendingCrestName, pendingCrests } from "@/game/hud-model";
@@ -17,17 +18,21 @@ const labels: Record<CourseId, string> = {
 type Page = CourseId | "remaining";
 type Course = ReturnType<typeof buildJournal>[number];
 
-function CrestLine({ row, from, pendingLabel }: { row: Course["rows"][number]; from?: string; pendingLabel?: string }) {
+function CrestLine({ row, from, pendingLabel, guided }: {
+  row: Course["rows"][number]; from?: string; pendingLabel?: string; guided: boolean;
+}) {
   const saved = row.status === "saved", pending = row.status === "pending";
   const named = useChange("save");
-  const Mark = saved ? Check : pending ? CircleDashed : Star;
+  const next = guided && row.suggested && !pending && !saved;
+  const Mark = saved ? Check : pending ? CircleDashed : next ? Compass : Star;
+  const state = saved ? "Saved" : pending ? pendingLabel ?? "Not saved yet" : from ?? row.category;
   return (
-    <li className="journal-crest" data-crest-id={row.id} data-status={row.status}>
+    <li className="journal-crest" data-crest-id={row.id} data-status={row.status} data-next={next || undefined}>
       <span className="journal-stamp"><Mark aria-hidden size={17} strokeWidth={saved ? 3 : 2} /></span>
       <div>
         <div className="journal-row-title">
           <strong>{named && pending ? pendingCrestName(row) : row.name}</strong>
-          <small>{saved ? "Saved" : pending ? pendingLabel ?? "Not saved yet" : from ?? row.category}</small>
+          <small>{next ? "Try next · " : pending && guided ? "Earned · " : ""}{state}</small>
         </div>
         {row.hint && <p>{row.hint}</p>}
         {row.runReds && <p className="journal-reds">{row.runReds}</p>}
@@ -39,6 +44,7 @@ function CrestLine({ row, from, pendingLabel }: { row: Course["rows"][number]; f
 /** Stable map order keeps the same landmark under the same thumb in all five areas. */
 export function CampaignJournal({ hud }: { hud: Hud }) {
   const printed = useTreatment("book");
+  const guide = useTreatment("fieldGuide");
   const courses = buildJournal(hud);
   const pendingLabel = useChange("save") ? pendingCrests(hud)?.label : undefined;
   const campaign = hud.review!.context.campaign;
@@ -62,7 +68,7 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
   const status = current.locked ? `Locked · Need ${current.requirement}` : current.legacy ? "Previously unlocked"
     : current.active ? "Current course" : current.courseId === "crown" ? "Open · East tower" : "Open";
   return (
-    <div className="campaign-journal">
+    <div className="campaign-journal" data-atlas={guide || undefined}>
       <div className="journal-summary">
         <span>{printed ? <CrestGlyph size={17} /> : <Star size={16} aria-hidden fill="currentColor" />}
           {saved}/{campaign.objectives.length} saved{pending > 0 && <strong> · {pending} pending</strong>}
@@ -82,7 +88,8 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
             <button key={course.courseId} type="button" data-pause-action={`journal-${course.courseId}`}
               aria-label={`${course.name}, ${count} earned${course.locked ? ", locked" : course.legacy ? ", previously unlocked" : ""}`}
               aria-pressed={!filtered && current.courseId === course.courseId} onClick={() => setPage(course.courseId)}>
-              <span aria-hidden className="journal-image" style={{ backgroundImage: `url("${atlas}")`, backgroundPosition: `${i * 25}% center` }} />
+              {guide ? <KingdomToken course={course.courseId} className="journal-image" /> :
+                <span aria-hidden className="journal-image" style={{ backgroundImage: `url("${atlas}")`, backgroundPosition: `${i * 25}% center` }} />}
               <span>{labels[course.courseId]}</span>
               <small>{course.locked && <LockKeyhole size={11} aria-hidden />}{count}</small>
             </button>
@@ -103,8 +110,8 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
         </div>
         <ul>
           {filtered ? remaining.map(({ row, course }) => (
-            <CrestLine key={row.id} row={row} from={course.locked ? `${course.name} · Locked` : course.name} />
-          )) : current.rows.map(row => <CrestLine key={row.id} row={row} pendingLabel={pendingLabel} />)}
+            <CrestLine key={row.id} row={row} guided={guide && !course.locked} from={course.locked ? `${course.name} · Locked` : course.name} />
+          )) : current.rows.map(row => <CrestLine key={row.id} row={row} guided={guide && !current.locked} pendingLabel={pendingLabel} />)}
         </ul>
         {!filtered && current.courseId === "crown" && (
           <div className="journal-routes">

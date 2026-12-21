@@ -66,6 +66,13 @@ const revealCatch = /* glsl */ `
     float radius = length(atGround - catchPoint.xy);
     visibility = min(visibility, mix(0.12, 1.0, smoothstep(0.47, 1.08, radius)));
   }
+  // Preserve the bearing edge between the paws. Keep exposing the catch
+  // below the boots, particularly with the camera behind the deck.
+  if (bearing.w > 0.0 && visibility < 1.0) {
+    vec3 delta = coverPosition - bearing.xyz;
+    float band = 1.0 - smoothstep(0.07, 0.23, abs(dot(delta, viewMatrix[1].xyz)));
+    visibility = max(visibility, bearing.w * band * (1.0 - smoothstep(0.54, 0.86, length(delta))));
+  }
 `;
 
 const feather = /* glsl */ `
@@ -78,6 +85,7 @@ export class CameraCover {
   private readonly head = new THREE.Vector3();
   private readonly boots = new THREE.Vector3();
   private readonly catchPoint = new THREE.Vector3();
+  private readonly bearing = new THREE.Vector4(0, 0, 0, 0);
   private readonly variants = new Map<string, THREE.Material>();
   private readonly surfaces: {
     mesh: Surface;
@@ -105,8 +113,11 @@ export class CameraCover {
       shader.uniforms.pipBoots = { value: this.boots };
       const vary = whole ? "varying float objectVisibility;\n" : "varying vec3 coverPosition;\n";
       const header = gate ? "varying vec3 gatePoint; varying float gateHeight;\n" : "";
-      if (timber) shader.uniforms.catchPoint = { value: this.catchPoint };
-      const rays = "uniform vec3 pipHead, pipBoots;\n" + (timber ? "uniform vec3 catchPoint;\n" : "");
+      if (timber) {
+        shader.uniforms.catchPoint = { value: this.catchPoint };
+        shader.uniforms.bearing = { value: this.bearing };
+      }
+      const rays = "uniform vec3 pipHead, pipBoots;\n" + (timber ? "uniform vec3 catchPoint; uniform vec4 bearing;\n" : "");
       if (whole) {
         mesh.geometry.computeBoundingBox();
         const bounds = mesh.geometry.boundingBox!;
@@ -138,10 +149,15 @@ export class CameraCover {
     }
   }
 
-  update(camera: THREE.Camera, body: Vec3 | null, landing?: THREE.Vector3, keepEmblem = false) {
+  update(camera: THREE.Camera, body: Vec3 | null, landing?: THREE.Vector3, keepEmblem = false, lip?: THREE.Vector4) {
     this.catchPoint.set(0, 0, 0);
+    this.bearing.w = 0;
     if (body) {
       camera.updateMatrixWorld();
+      if (lip && lip.w > 0) {
+        this.bearing.set(lip.x, lip.y, lip.z, 1).applyMatrix4(camera.matrixWorldInverse);
+        this.bearing.w = lip.w;
+      }
       if (landing) this.catchPoint.copy(landing).applyMatrix4(camera.matrixWorldInverse);
       this.head.set(body.x, body.y + 0.57, body.z).applyMatrix4(camera.matrixWorldInverse);
       this.boots.set(body.x, body.y - 0.51, body.z).applyMatrix4(camera.matrixWorldInverse);

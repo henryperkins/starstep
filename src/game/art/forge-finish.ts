@@ -4,6 +4,11 @@ import { seedStream } from "@/game/presentation";
 import { hewn } from "@/game/art/quarry";
 import { Inlay, type Point, turn } from "@/game/art/inlay";
 import { edges } from "@/game/art/terraces";
+import { brickWash, dressedPiers, furnace, heatStains, workingFace } from "@/game/art/metalwork";
+import { currentPaint } from "@/game/art/molten-rock";
+import { calderaColumns } from "@/game/art/cinders";
+import { bellows } from "@/game/art/bellows";
+export { brickWash as firelight } from "@/game/art/metalwork";
 
 const iron = 0x39303d, ironBlue = 0x494255, coal = 0x251e2c, oxide = 0x883831;
 const copper = 0xc26c32, sun = 0xffc067, white = 0xffedc0, clay = 0xb05737;
@@ -33,7 +38,7 @@ function kiln(b: Inlay, y: number, width: number) {
   }
 }
 
-function tower(b: Inlay, w: number, h: number, side: number, twin: boolean) {
+function tower(b: Inlay, w: number, h: number, side: number, twin: boolean, ironwork?: number) {
   b.rect(0, -0.36, w, 0.398, 0, oxide, iron);
   b.rect(0, -0.261, w, 0.115, 0, copper, sun);
   b.rect(0, 0.288 - h, w, 0.576, 0, coal, ironBlue);
@@ -56,6 +61,10 @@ function tower(b: Inlay, w: number, h: number, side: number, twin: boolean) {
     }
   }
   if (side % 2 === 0) {
+    if (ironwork !== undefined) {
+      furnace(b, w, h, ironwork, side);
+      return;
+    }
     kiln(b, -h * 0.504, w);
     if (twin) for (const k of [-1, 1]) {
       b.rect(k * 1.21, -h * 0.5, 0.192, 2.325, 0, iron, oxide);
@@ -65,12 +74,12 @@ function tower(b: Inlay, w: number, h: number, side: number, twin: boolean) {
   }
 }
 
-export function forgeEdge(b: Inlay, solid: Solid, index: number, chimney: boolean) {
+export function forgeEdge(b: Inlay, solid: Solid, index: number, chimney: boolean, fitted = false) {
   const { min: a, max: p } = solid;
   const gallery = index >= 10 && index <= 14;
   edges(b, solid, (wall, w, h, side) => {
     if (chimney) {
-      tower(wall, w, h, side, index === 17 || index === 18);
+      tower(wall, w, h, side, index === 17 || index === 18, fitted ? index : undefined);
       return;
     }
     // In the gallery the top is always pale. Warm brick jointing and a
@@ -90,6 +99,7 @@ export function forgeEdge(b: Inlay, solid: Solid, index: number, chimney: boolea
       for (let j = 0; j < n; j++)
         rivet(wall, (j + 0.5 - n / 2) * ((w - 1.01) / n), -0.311, 0.045);
     }
+    if (fitted) dressedPiers(wall, w, p[1], index, side);
   });
   b.at("top", (a[0] + p[0]) / 2, p[1], (a[2] + p[2]) / 2);
   const w = p[0] - a[0], d = p[2] - a[2];
@@ -172,32 +182,9 @@ export function stampVault(b: Inlay, level: Level) {
   }
 }
 
-// Reflect the heat directly in the paint on the lowest row. Matching
-// coordinates share a color, including both sides of a brick joint.
-export function firelight(masonry: T.Mesh) {
-  const { position, color } = masonry.geometry.attributes;
-  const original = Float32Array.from(color.array), live = original.slice();
-  for (let i = 0; i < position.count; i++) {
-    const y = position.getY(i);
-    if (y !== 0) continue;
-    const x = position.getX(i), z = position.getZ(i);
-    const level = 0.6 + 0.21 * Math.sin(x * 2.71 + z * 0.75) + 0.175 * Math.cos(z * 2.57 - x);
-    live[i * 3] = 0.26 + 0.76 * level;
-    live[i * 3 + 1] = 0.031 + 0.078 * level;
-    live[i * 3 + 2] = 0.032 + 0.036 * level;
-  }
-  let lit = false;
-  return (on: boolean) => {
-    if (lit === on) return;
-    lit = on;
-    color.array.set(on ? live : original);
-    color.needsUpdate = true;
-  };
-}
-
 // The outer banks end the 90-unit lava painting in folded rock, far
 // beyond the traversal space. No upper plane or horizontal ledges.
-export function caldera(level: Level) {
+export function caldera(level: Level, low?: boolean) {
   const lava = level.props.find(p => p.k === "lava");
   const z = lava?.k === "lava" ? lava.centerZ ?? 0 : 0;
   const b = new Inlay();
@@ -234,40 +221,62 @@ export function caldera(level: Level) {
     };
     b.quad(a, c, crest(c), crest(a), 0x774056, 0xba655d);
   }
+  const plain = b.indexCount;
+  if (low !== undefined) calderaColumns(b, z, low);
   const rocks = b.mesh("distant-caldera");
+  rocks.userData.plain = plain;
   rocks.material.fog = false;
   return rocks;
 }
 
 export function forgeFinish(
   root: T.Group, level: Level, ramp: T.Texture, supports: readonly T.Mesh[],
-  cover: (...meshes: T.Mesh[]) => void, texture?: T.Texture,
+  cover: (...meshes: T.Mesh[]) => void, texture?: T.Texture, low = false,
 ) {
   const walls = supports.find(m => m.name === "ember-masonry");
   if (!walls) throw new Error("Expected M3 forge masonry");
   const stone = hewn("ember", [walls], texture);
-  const reflect = firelight(walls);
-  const rocks = caldera(level);
+  const reflect = brickWash(walls, level);
+  const rocks = caldera(level, low);
   const towers = new Set<number>();
   for (const p of level.props) if (p.k === "marker" && p.kind === "wall-cue")
     p.walls?.forEach(i => towers.add(i));
-  const b = new Inlay(), forge = new Inlay();
+  const b = new Inlay(), forge = new Inlay(), factory = new Inlay();
   level.solids.forEach((s, i) => forgeEdge(b, s, i, towers.has(i)));
+  level.solids.forEach((s, i) => forgeEdge(factory, s, i, towers.has(i), true));
+  const plain = b.indexCount, wrought = factory.indexCount;
+  heatStains(b, level);
+  heatStains(factory, level);
   const trim = b.layer("hearth-fluting", ramp);
+  const original = trim.geometry, ironwork = factory.geometry();
   const plates = hotPlates(level).layer("kick-engravings");
   stampVault(forge, level);
+  const stamp = forge.indexCount;
+  workingFace(forge, level);
   const vault = forge.layer("vault-gilt", ramp);
   root.add(trim, plates, vault, rocks);
   cover(trim, plates, vault);
-  function show(masonry: boolean, cues: boolean, ceremony: boolean, horizon = false) {
+  const drive = bellows(root, low);
+  function show(masonry: boolean, cues: boolean, ceremony: boolean, horizon = false,
+    doors = false, magma = false, hearth = false, terrain = false, mill = false, time: number | null = null) {
     stone.show(masonry);
-    reflect(masonry);
+    reflect(masonry, magma, doors, hearth);
+    trim.geometry = doors ? ironwork : original;
+    trim.geometry.setDrawRange(0, magma ? Infinity : doors ? wrought : plain);
+    vault.geometry.setDrawRange(0, hearth ? Infinity : stamp);
     rocks.visible = horizon;
+    rocks.geometry.setDrawRange(0, terrain ? Infinity : rocks.userData.plain);
+    drive(horizon && mill, time);
     trim.visible = masonry;
     plates.visible = cues;
     vault.visible = ceremony;
   }
-  return { show, dispose() { reflect(false); stone.dispose(); } };
+  return { show, dispose() {
+    trim.geometry = original;
+    ironwork.dispose();
+    reflect(false);
+    stone.dispose();
+  } };
 }
 
 // Switch the surface and the heat shimmer together. The channels are
@@ -275,6 +284,7 @@ export function forgeFinish(
 export function molten(underpaint: string) {
   return underpaint.replace("lavaAt(", "earlierLava(") + /* glsl */ `
     uniform bool furnace;
+    ${currentPaint}
     vec3 glazedLava(vec2 uv, float time) {
       vec2 p=(uv-.5)*90.;
       vec2 bend=p+vec2(.94*sin(.71*p.y+.23*sin(p.x)),.65*sin(.64*p.x-.39*p.y));
@@ -299,6 +309,7 @@ export function molten(underpaint: string) {
       return mix(vec3(.575,.165,.114),close,.27+.73*fine);
     }
     vec3 lavaAt(vec2 uv, float time) {
+      if (magma) return calderaFlow(uv, time);
       return furnace ? glazedLava(uv, time) : earlierLava(uv, time);
     }
   `;

@@ -10,11 +10,13 @@ import { finishFallback } from "./terrain";
 import { wallBadge } from "./terrain-paint";
 import { mountOpening } from "./skykeep-opening";
 import { changed } from "@/game/comparison";
+import { produced } from "@/game/production";
 import { addDirection, directionEnamel } from "./skykeep-paving";
 import { filterSurface } from "./surface-shading";
 import { courtyardCollection, restoredCourt, sealSurround, type SealSurround } from "@/game/restoration";
 import { courtyardBlooms } from "./courtyard-blooms";
 import { courtTrim } from "./court-trim";
+import { homeLight } from "./home-light";
 
 type Arch = Extract<Prop, { k: "arch" }>;
 type Finishes = Map<string, THREE.Material>;
@@ -140,20 +142,24 @@ function tabletGeometry(floor = 0.51) {
 
 function bindGateFace(map: THREE.CanvasTexture, door: DoorDef, sim: Sim, brushes?: (() => void)[]) {
   let last: GateState | undefined;
+  let lastFace = -1;
+  const ids = sim.context.campaign.objectives.filter(o => o.course === door.course).map(o => o.id);
   const sync = (state: Sim) => {
     const gate = state.gateFor(door.course);
+    const face = produced("porticos") ? (gate.open && ids.length && ids.every(id => state.durableFound.has(id)) ? 2 : 1) : 0;
     // A fresh snapshot with the same requirements does not change a
     // painted tablet. Preserve the identity captured by any queued draw.
-    if (gate === last || (last && gate.open === last.open && gate.legacy === last.legacy &&
+    if (face === lastFace && (gate === last || (last && gate.open === last.open && gate.legacy === last.legacy &&
       gate.requiredCount === last.requiredCount && gate.missingCount === last.missingCount &&
       gate.missingIds.length === last.missingIds.length &&
-      gate.missingIds.every((id, i) => id === last!.missingIds[i]))) return;
+      gate.missingIds.every((id, i) => id === last!.missingIds[i])))) return;
     last = gate;
+    lastFace = face;
     const copy = gateCopy(state.context.campaign, gate);
     const draw = () => {
       // A later sync can replace the queued face before the first draw.
-      if (gate !== last) return;
-      tablet(map.image.getContext("2d")!, door, copy.open, copy);
+      if (gate !== last || face !== lastFace) return;
+      tablet(map.image.getContext("2d")!, door, copy.open, copy, face);
       map.needsUpdate = true;
     };
     if (brushes) {
@@ -241,9 +247,10 @@ function addRestoration(
   facade.name = "crest-restoration";
   const tile = new THREE.BoxGeometry(...layout.tileSize, 0.055);
   const overlay = new THREE.PlaneGeometry(...layout.tileSize);
-  const stone = finish("tile", () => ({ map: inlay("inactive") }));
-  const gold = finish("brass", () => ({ map: inlay("lit"), emissive: "#442304" }));
-  const trim = finish("corners", () => ({ map: inlay("pending") }));
+  let cut = produced("seals");
+  const stone = finish("tile", () => ({ map: inlay("inactive", cut) })) as THREE.MeshToonMaterial;
+  const gold = finish("brass", () => ({ map: inlay("lit", cut), emissive: "#442304" })) as THREE.MeshToonMaterial;
+  const trim = finish("corners", () => ({ map: inlay("pending", cut) })) as THREE.MeshToonMaterial;
   const seals = projectRestoreSeals(collection.ids, sim.found, sim.durableFound, layout).seals.map(
     ({ id, x, y, z }) => {
       const face = new THREE.Mesh(tile, stone);
@@ -340,7 +347,15 @@ function addRestoration(
   let court = restoredCourt(sim.durableFound, collection);
   let flowers: ReturnType<typeof courtyardBlooms> | undefined;
   let regalia: ReturnType<typeof courtTrim> | undefined;
+  let ornament: ReturnType<typeof homeLight> | undefined;
   const refresh = (state: Sim) => {
+    const requested = produced("seals");
+    if (previous < 0 || requested !== cut) {
+      cut = requested;
+      inlay("inactive", cut, stone.map as THREE.CanvasTexture);
+      inlay("pending", cut, trim.map as THREE.CanvasTexture);
+      inlay("lit", cut, gold.map as THREE.CanvasTexture);
+    }
     // The IDs matter, not just how many were collected. Avoid allocations on
     // unchanged frames, including when a full save is swapped for another.
     let key = 0;
@@ -366,7 +381,7 @@ function addRestoration(
       // grows from the previous state, including when several saves retry.
       if (!initial.count) flowers(initial, time, true);
     }
-    flowers?.(court, time, still);
+    flowers?.(court, time, still, produced("homeLight"));
     if (!regalia && court.count > 1) {
       regalia = courtTrim(root, ornaments, layout, frame, registerCover);
       regalia(initial, time, true);
@@ -374,7 +389,17 @@ function addRestoration(
     regalia?.(court, time, still);
   }
   const initial = court;
-  return { facade, ornaments, refresh, present, restored: () => court, dispose: () => regalia?.dispose() };
+  function finishSky(camera: THREE.PerspectiveCamera) {
+    if (court.finale) regalia?.frame(camera, produced("returnSky"), produced("beacon"));
+    const on = produced("homeLight");
+    if (on && frame && court.glow && !ornament) {
+      ornament = homeLight(layout, frame);
+      ornaments.add(ornament.mesh);
+      registerCover([ornament.mesh]);
+    }
+    ornament?.show(court, on);
+  }
+  return { facade, ornaments, refresh, present, finishSky, restored: () => court, dispose: () => regalia?.dispose() };
 }
 
 function addPracticeMarker(
@@ -777,10 +802,11 @@ export function addSkykeep(
     water = undefined;
     onIllustrated?.(retired, ground);
   }, () => finishFallback(root, ramp));
-  const { facade, ornaments, refresh, present, restored, dispose } = addRestoration(root, sim, finish, frame, registerCover);
+  const { facade, ornaments, refresh, present, finishSky, restored, dispose } = addRestoration(root, sim, finish, frame, registerCover);
   // Directly behind an arch the signed boom looks down along K01, inside
   // its shallow relief. Cull only the front dressing when behind its lip.
-  const faceCamera = (eyeZ: number) => {
+  const faceCamera = (eyeZ: number, camera?: THREE.PerspectiveCamera) => {
+    if (camera) finishSky(camera);
     facade.visible = ornaments.visible = wallIvy.visible = eyeZ > layout.beacon[2] + (frame ? 0.35 : 0.19);
   };
   const sync = (state: Sim, elapsed: number) => {

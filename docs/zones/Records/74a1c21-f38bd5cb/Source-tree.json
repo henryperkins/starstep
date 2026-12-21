@@ -1,0 +1,1714 @@
+{
+  "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+  "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+  "parent": "4189c24a031e2eba5dd57a6c9dc1305239030b36",
+  "artBase": "b07941fb797e3c32a164f394735e6521213c2b44",
+  "prior": "084ea9b2a35a66fe2834ea00081df62c72989af6",
+  "total": 420,
+  "sourceDelta": {
+    "scripts/skykeep/kingdom-journal.py": {
+      "sha256": "f600ad6d8fed4c59b961620b3d67f20f2e18ba79ad98f797f0a2e04e1c353280",
+      "bytes": 8329,
+      "introduced": true
+    },
+    "src/components/game/campaign-journal.css": {
+      "sha256": "a1c2d9d1f711caea62131dead377f0f84be55b0e5b5fa65cca8cfcc4c7d3eec3",
+      "bytes": 6706,
+      "introduced": false
+    },
+    "src/components/game/campaign-journal.tsx": {
+      "sha256": "6a22dc39169715929fa9e4a24052bcdd7042d1a7cabebbce3ab41aee0bb1c38d",
+      "bytes": 7325,
+      "introduced": false
+    },
+    "src/components/game/compare-panel.tsx": {
+      "sha256": "19759062507da269d671b47aa1d1e1786f08bcb7d3b14bb6682259d1b72037f7",
+      "bytes": 7117,
+      "introduced": false
+    },
+    "src/components/game/game-menu.tsx": {
+      "sha256": "89fa03128b23b9bde87f0a0b35b57442254c54a400028531d6fe2956ee1ef0fb",
+      "bytes": 14812,
+      "introduced": false
+    },
+    "src/components/game/hud.tsx": {
+      "sha256": "383d3a6668c674337a53aa6175048e5ea1a7c0daa9fc1fe114ae29571d4282a7",
+      "bytes": 13391,
+      "introduced": false
+    },
+    "src/components/game/insignia.tsx": {
+      "sha256": "ab23728a90ebcc7b6a12205bf45b2ade6ef66709f432409522f636d71b2cfdcb",
+      "bytes": 4885,
+      "introduced": false
+    },
+    "src/components/game/kingdom-token.tsx": {
+      "sha256": "aeca6e4aff87d7dbb252628ba4dd12ce7b60c1ad56edf8d8f635bf7a8ae62335",
+      "bytes": 639,
+      "introduced": true
+    },
+    "src/components/game/production.css": {
+      "sha256": "7268de1bb88adff0a07377a5d77e4d18a00a901b57db36e6ff44c84e5d3e66f4",
+      "bytes": 28453,
+      "introduced": false
+    },
+    "src/components/game/rewards.tsx": {
+      "sha256": "f7c20b9c7f4e6b0a5767958e3b148e04b5a26d66968fc18ad87de1fec95c2ec1",
+      "bytes": 4910,
+      "introduced": false
+    },
+    "src/components/game/skykeep-hud.css": {
+      "sha256": "3a43cb4f973a4a0e66d3f07ac478c536dffab494217f688a11f8c768ea90c712",
+      "bytes": 7271,
+      "introduced": false
+    },
+    "src/components/game/victory.css": {
+      "sha256": "03165c74b4228493050c9b859ae0f4af1dc041f194b9f6ad13e735dc6a610f9a",
+      "bytes": 16131,
+      "introduced": false
+    },
+    "src/components/game/victory.tsx": {
+      "sha256": "26abbbe4f6c6d2453fdfaf9a40fe48ac547f70becdffdf23f47d5f33ecb497d1",
+      "bytes": 7291,
+      "introduced": false
+    },
+    "src/game/art/accents.test.ts": {
+      "sha256": "4f6b8eaad29b3a81bf46b430a1c4ea905c18727dfeb043e61430dc483f67f9e1",
+      "bytes": 12453,
+      "introduced": false
+    },
+    "src/game/art/accents.ts": {
+      "sha256": "ef5ea1d6fc8b180dbbd81fa45cde1c30d0264a4a48c4f42aaf5ce162bc15d139",
+      "bytes": 14518,
+      "introduced": false
+    },
+    "src/game/art/arcade.test.ts": {
+      "sha256": "f0968b68b9ee50a5b2de6302cbbc56931561783b7feb9f57fc1769d0aafd4670",
+      "bytes": 2679,
+      "introduced": true
+    },
+    "src/game/art/arcade.ts": {
+      "sha256": "595690fdf86b2e1784d093429342af7dcdbd0f6cbd6dc7fd61126120e11b8126",
+      "bytes": 3412,
+      "introduced": true
+    },
+    "src/game/art/assets/kingdom-journal.webp": {
+      "sha256": "359f1b83b9ab287368e039e2483c9050b359c8654645f836fb0dd666fd847071",
+      "bytes": 64520,
+      "introduced": true
+    },
+    "src/game/art/astrolabe.ts": {
+      "sha256": "fbfca7f8929db40a52e33e2f230e20ec47af050b1893c8040483c8b4e51dc682",
+      "bytes": 3870,
+      "introduced": true
+    },
+    "src/game/art/beacon.test.ts": {
+      "sha256": "582db092af2aff63f99de2e1bc6f65bee0d7a629cae9e84b998a3f2e7edf1962",
+      "bytes": 2437,
+      "introduced": true
+    },
+    "src/game/art/beacon.ts": {
+      "sha256": "2be38d343fc2ec106353ef602bc12173f739e317eff2e5815768bccc4d29c00c",
+      "bytes": 3607,
+      "introduced": true
+    },
+    "src/game/art/bellows.ts": {
+      "sha256": "d05cc0c4de7b02233df71b311dd1cf885172e3c24a05974a11204c71ab675c48",
+      "bytes": 10219,
+      "introduced": true
+    },
+    "src/game/art/billows.ts": {
+      "sha256": "ac4e295bc7357d8c945187c2adb44d26d85c514018243eeee31b091c73c73f90",
+      "bytes": 4076,
+      "introduced": true
+    },
+    "src/game/art/cinders.ts": {
+      "sha256": "86fa41f60f6d375eee6e1b2c58661035dbabd673fae25ee702b3c51c928c92ac",
+      "bytes": 6002,
+      "introduced": true
+    },
+    "src/game/art/cloud-vault.ts": {
+      "sha256": "01d67fbc56dd2250ca032b21fa9108db2fd189eb8ace65e173d81f05b0fdfbbf",
+      "bytes": 9934,
+      "introduced": true
+    },
+    "src/game/art/contact-ink.ts": {
+      "sha256": "9af767ea4ebdc88dc62e9f5c850ae78364813add3c6614062576b076bdc4690f",
+      "bytes": 8283,
+      "introduced": true
+    },
+    "src/game/art/courier-follow.ts": {
+      "sha256": "88dcbaf53fa20634ebccb9b1ad1bb02a637131df94715b92c992ae20d5ddbc99",
+      "bytes": 5472,
+      "introduced": true
+    },
+    "src/game/art/courier.test.ts": {
+      "sha256": "c8dde191c30fd2f056b8b8b0526a4c55b9ec1e792f1b63a0985b34c623e7ee6c",
+      "bytes": 15459,
+      "introduced": false
+    },
+    "src/game/art/courier.ts": {
+      "sha256": "60753fcf4c10e1fef8ca1bad9d8692e2920be2afd538ff4ad048c18fceb3242a",
+      "bytes": 18543,
+      "introduced": false
+    },
+    "src/game/art/course-light.ts": {
+      "sha256": "dbc0f2288563a57c3e494929b502acede75f37a57527f00f96f01ad6043ec150",
+      "bytes": 3093,
+      "introduced": false
+    },
+    "src/game/art/court-banner.ts": {
+      "sha256": "8dc549dc5966ea1d9702f01ebb7d250a8af78b5460c65cb3c9ceedb5aa7c193c",
+      "bytes": 6463,
+      "introduced": false
+    },
+    "src/game/art/court-trim.ts": {
+      "sha256": "e719f4147c335a73df3b6aea9fca40e0d45afdb7eab05f84b34fa8f2f0b87c64",
+      "bytes": 8267,
+      "introduced": false
+    },
+    "src/game/art/courtyard-blooms.ts": {
+      "sha256": "b65ab1842a7ff8eb4bc1df79308aa73fe56830385c7770fc42e0d5e06b7f2637",
+      "bytes": 5422,
+      "introduced": false
+    },
+    "src/game/art/crown-finish.ts": {
+      "sha256": "7f6eb14602d195dfbf69515fc01779fb992b078bc92cb40be688ea7706b72d88",
+      "bytes": 11815,
+      "introduced": false
+    },
+    "src/game/art/crown-mist.test.ts": {
+      "sha256": "c14246b2ecc2242076e0bc62bbd7d4273dab071003b4d1b81c74de8306208dec",
+      "bytes": 3105,
+      "introduced": true
+    },
+    "src/game/art/crown-mist.ts": {
+      "sha256": "7d1d455f248740907f84755a2dde7bd8e2319de36cf0c4e05d039f5cec4ccb40",
+      "bytes": 5138,
+      "introduced": true
+    },
+    "src/game/art/crown-paint.ts": {
+      "sha256": "81ba3d912f3b99f41c4ed42b08fb2f1126a05bf3a84e9156de4b10583c6fcda6",
+      "bytes": 11355,
+      "introduced": false
+    },
+    "src/game/art/crown.ts": {
+      "sha256": "4c6e6a253cd33b883ae7727f010f7baf42b58003875b0de33e91b52f01e95892",
+      "bytes": 10465,
+      "introduced": false
+    },
+    "src/game/art/cut-banks.ts": {
+      "sha256": "b7e67a2a4402b8ebe85c15125df385c9c6a16f744dadaccf0e0888ebd04b916d",
+      "bytes": 4030,
+      "introduced": true
+    },
+    "src/game/art/daylight.ts": {
+      "sha256": "182501cfaafff3b3455eaf7a117d6a5965d01862944a57441b711b8c156bd1b6",
+      "bytes": 7926,
+      "introduced": false
+    },
+    "src/game/art/fields.test.ts": {
+      "sha256": "cf758be443a6b15cc70c89b4098b358d54adbd43a4b18c5d50073711693090f3",
+      "bytes": 5777,
+      "introduced": true
+    },
+    "src/game/art/fields.ts": {
+      "sha256": "877c91e2c7bc3d2d3dfb8f839f0214cb44882b61c4addc54c481210bccaadee8",
+      "bytes": 616,
+      "introduced": true
+    },
+    "src/game/art/forge-finish.test.ts": {
+      "sha256": "db79cd78a1e679ff04fbfe8d70d3393d3bcb5e8425b7a364f204f1d1443e7279",
+      "bytes": 11175,
+      "introduced": false
+    },
+    "src/game/art/forge-finish.ts": {
+      "sha256": "cf64ffb424236b11a1c434a60e9cd4ab17092bf297ce69cba470aff2997db644",
+      "bytes": 14395,
+      "introduced": false
+    },
+    "src/game/art/fruitwood.ts": {
+      "sha256": "adac617db51080f2d93f4e04dd46e93b3503152228f32ba3e8225ebcf06bc73d",
+      "bytes": 7667,
+      "introduced": true
+    },
+    "src/game/art/gatehouse.test.ts": {
+      "sha256": "003a111c339f704357c326be741a535d9086fe83e1317fde8ad413717521328e",
+      "bytes": 3639,
+      "introduced": true
+    },
+    "src/game/art/gatehouse.ts": {
+      "sha256": "f14cf76d6ac124a8eff20ac805d1ca99f3443142bd86bdc4677227afbacaf1ea",
+      "bytes": 15435,
+      "introduced": true
+    },
+    "src/game/art/grass-wash.ts": {
+      "sha256": "9838816e4092573ca24ae020b9f7f997943ac4564b0cb610b2814e43fb91d4f9",
+      "bytes": 1523,
+      "introduced": true
+    },
+    "src/game/art/heat.ts": {
+      "sha256": "a3e2d0d7e5e7dfac7954aa2dd2f7dd76a11203bc70f4e75dd4a89cc6555634b4",
+      "bytes": 3611,
+      "introduced": false
+    },
+    "src/game/art/high-air.ts": {
+      "sha256": "09fe098a6fb3ee3064c197a2b4834007d0ab9c4a394a93e20560f1197dad68ef",
+      "bytes": 2768,
+      "introduced": true
+    },
+    "src/game/art/hilltown.ts": {
+      "sha256": "ecf05e9235fa2ab88a78bce21bd85640a06bb2b9c4646ae770fdcc7d3328c57b",
+      "bytes": 12016,
+      "introduced": true
+    },
+    "src/game/art/home-light.test.ts": {
+      "sha256": "5f7229c95fac284ed33f4eb1520f182431fde12e81718df6b2f059fd03147c2d",
+      "bytes": 2322,
+      "introduced": true
+    },
+    "src/game/art/home-light.ts": {
+      "sha256": "c3273dc0a2eefa57b2384fcc9b0d45125e8a8f0896811be787a6ebc801a7345c",
+      "bytes": 2942,
+      "introduced": true
+    },
+    "src/game/art/home-sky.test.ts": {
+      "sha256": "f4693f8067fd367f33933b76846da3e189cdac16a6e3416e72fbc81c22db91ae",
+      "bytes": 2346,
+      "introduced": true
+    },
+    "src/game/art/home-sky.ts": {
+      "sha256": "f7acac5c6c72244d69a0516ef1f76f63a42e65c885bceafa213ab3b0db6afcc5",
+      "bytes": 4807,
+      "introduced": true
+    },
+    "src/game/art/horizon-batch.test.ts": {
+      "sha256": "83e92e0de9936668c67aba9130b550738af2b2b7ff19de04273f2c7e59dc89bc",
+      "bytes": 4771,
+      "introduced": true
+    },
+    "src/game/art/horizon-batch.ts": {
+      "sha256": "925e67997d7c77a142d96ed72f7f7b8017206d90371d88d7335d15bf68d8b8e1",
+      "bytes": 2343,
+      "introduced": true
+    },
+    "src/game/art/inlay.ts": {
+      "sha256": "2eaedb17e19e275edea56219a9e738088f9dbd9dee8634447363509da9018527",
+      "bytes": 4670,
+      "introduced": false
+    },
+    "src/game/art/isle-finish.test.ts": {
+      "sha256": "2fcaa385eedd63b9ac1ab40dea98fd22ca6d481b60ffb3c7092514bbe9bf49b0",
+      "bytes": 11472,
+      "introduced": false
+    },
+    "src/game/art/isle-finish.ts": {
+      "sha256": "534922639f9e30bfdc1f11f95e8aa1dd0275fa1a3ab9b7bcd8744831743ac704",
+      "bytes": 12299,
+      "introduced": false
+    },
+    "src/game/art/medallions.ts": {
+      "sha256": "ec644aa7f70fc88746f0c0657343883aeabbde236dfa98e092c57e18ecc817e9",
+      "bytes": 9184,
+      "introduced": false
+    },
+    "src/game/art/metalwork.ts": {
+      "sha256": "0703828ef25f6103a6f6aefefa9d5b2f83c63c16633465aaf9c84a63dccb4b6a",
+      "bytes": 15164,
+      "introduced": true
+    },
+    "src/game/art/molten-rock.ts": {
+      "sha256": "6402d47475c320008b26d594669f22519b3c1466f9251eb948091312aa50fef5",
+      "bytes": 2385,
+      "introduced": true
+    },
+    "src/game/art/observatory.ts": {
+      "sha256": "215b4591320338af06074b5507c2e9ec93f617a38160f2fbd942b18ec71c7011",
+      "bytes": 10723,
+      "introduced": true
+    },
+    "src/game/art/palm.test.ts": {
+      "sha256": "cd2517eb2b81940fffff21faccb1b5fdf2b9700697479160c51d901f71ea8ca3",
+      "bytes": 1926,
+      "introduced": true
+    },
+    "src/game/art/palm.ts": {
+      "sha256": "c406445a18b875c29c0fa90e5bb93db8eae006d525ee8c7fa5c49d477d3bde26",
+      "bytes": 1494,
+      "introduced": true
+    },
+    "src/game/art/pip.ts": {
+      "sha256": "783239393d615c457454c79cb8abf3cac45644a0abacb1ba2f28d43f59b4ff07",
+      "bytes": 6772,
+      "introduced": false
+    },
+    "src/game/art/relief.ts": {
+      "sha256": "cf5ff1fe6580df005ade774a5127f1f5a0db5f983dedc6c071530b222892d88b",
+      "bytes": 1578,
+      "introduced": true
+    },
+    "src/game/art/restored-sky.ts": {
+      "sha256": "1d6c0edb151e400c0d0d918c20852069408d0c35893cc1409f7450871f6909ab",
+      "bytes": 3302,
+      "introduced": false
+    },
+    "src/game/art/royal-paint.ts": {
+      "sha256": "868e332bcf33618123628ab927c6c3746f09cfe5493cce577a9473707ef9b043",
+      "bytes": 6924,
+      "introduced": true
+    },
+    "src/game/art/skykeep-finish.test.ts": {
+      "sha256": "6e4a4b3203fb0695523cd7b7e9dd510bfe9d37f0b54a7201a09bbaf2b85a8b35",
+      "bytes": 5363,
+      "introduced": false
+    },
+    "src/game/art/skykeep-finish.ts": {
+      "sha256": "f095559f21aa88f0549372940f6615b9e5859d92c0330f80946cdffe9e573033",
+      "bytes": 4797,
+      "introduced": false
+    },
+    "src/game/art/skykeep-opening.ts": {
+      "sha256": "3cba7b205ca3356558b0ed880bbd6c05cf8d1bf94c7e439d04f6146180fd4585",
+      "bytes": 11716,
+      "introduced": false
+    },
+    "src/game/art/skykeep-paint.ts": {
+      "sha256": "397e306c716a6920b4dd1440035d4f85ecfabfb252fef08e67fde075bc7612d7",
+      "bytes": 20536,
+      "introduced": false
+    },
+    "src/game/art/skykeep-paving.ts": {
+      "sha256": "9f35614a47723e85c419fafdbe12bee272044f8f5fed74e707a8d7dec2d10218",
+      "bytes": 21154,
+      "introduced": false
+    },
+    "src/game/art/skykeep.ts": {
+      "sha256": "54b020676a7f5fafc348817d72c4860f8454d0eab45f7f6111f94b97f71a9f7c",
+      "bytes": 32008,
+      "introduced": false
+    },
+    "src/game/art/skyline.ts": {
+      "sha256": "520f29074ad7465089a3f3aa0220c09e02f0fa11451f0cd93ddc6aa5dde83220",
+      "bytes": 13112,
+      "introduced": false
+    },
+    "src/game/art/spring-fans.ts": {
+      "sha256": "603b0e5fa65aa6980ebb9588159080b967abb818a31d9aee341c141d1296a1d1",
+      "bytes": 4688,
+      "introduced": false
+    },
+    "src/game/art/star-chart.ts": {
+      "sha256": "87d81fc99836f559df2b8d503c8112c9fca110a1ef9ce9039d7fb4aa869b4d99",
+      "bytes": 4010,
+      "introduced": true
+    },
+    "src/game/art/steeples.test.ts": {
+      "sha256": "4a28e807e9e9fbcfea9881d29853eb4a818459b43cea08ff9c227b150fd54291",
+      "bytes": 3845,
+      "introduced": true
+    },
+    "src/game/art/steeples.ts": {
+      "sha256": "172a4bb4bf6c6bbb35000bd99e946dfc4fd672b387bebf3eda3bdddf9ffe5a42",
+      "bytes": 9873,
+      "introduced": true
+    },
+    "src/game/art/tailor.test.ts": {
+      "sha256": "b66d4d6f808fdf98d5e67e938384056f9f17946f66eb8be24150b586cc39ac8c",
+      "bytes": 1760,
+      "introduced": true
+    },
+    "src/game/art/tailor.ts": {
+      "sha256": "cf4b9f3b43b5f436de2a76b953426fcf8939cc1ea653d8b1f3ec5ac95aa89652",
+      "bytes": 5241,
+      "introduced": true
+    },
+    "src/game/art/terraces.ts": {
+      "sha256": "868566f7e2a10be8eeda5028f217a782c3731d813398f55b1c774fafe5f46860",
+      "bytes": 11948,
+      "introduced": false
+    },
+    "src/game/art/terrain.ts": {
+      "sha256": "1de0c1fede4d05c9302db711889d1de36d42088a8877896d4519e622a0a61679",
+      "bytes": 16207,
+      "introduced": false
+    },
+    "src/game/art/timber-kit.ts": {
+      "sha256": "2803ac2b67300f577e2af40a33a160256b2a9a88683c3d23d90c106d075ee403",
+      "bytes": 1910,
+      "introduced": true
+    },
+    "src/game/art/waymarks.ts": {
+      "sha256": "ad9fd50e44a75a0339e4696825cf0c9eb69bacc9eb44057b26620c16e5989d9f",
+      "bytes": 9385,
+      "introduced": false
+    },
+    "src/game/art/wildflowers.ts": {
+      "sha256": "66ead6afc3b5c4dcd0ec8205a5afe7e43bdc7524270143a90ab51dcfe30e4426",
+      "bytes": 3956,
+      "introduced": false
+    },
+    "src/game/art/wind.ts": {
+      "sha256": "37323349551e19cf1c74e94d7ebdb51969b74fcbd3e7135ebdb8dd4cfef59fa0",
+      "bytes": 7568,
+      "introduced": false
+    },
+    "src/game/art/windmill.ts": {
+      "sha256": "49bc622177115e81a6410eab996266c6aab35ccbd2d95334f0d307436c772e97",
+      "bytes": 2510,
+      "introduced": true
+    },
+    "src/game/art/world-art.test.ts": {
+      "sha256": "af8960347ecf18bbef62c7ec58664b386941594d9beeb44c26c4d962d3f5f1b9",
+      "bytes": 3666,
+      "introduced": true
+    },
+    "src/game/camera-cover.ts": {
+      "sha256": "0f1ed93d68238b1e25f741bd294c4e79fafc3a12b104baa9a0110f5eaf66a097",
+      "bytes": 11341,
+      "introduced": false
+    },
+    "src/game/production.test.ts": {
+      "sha256": "ded84050106300bdfa8b2f2fca13952d3672f4ead8bc5017428b65ab78e38d7c",
+      "bytes": 3590,
+      "introduced": false
+    },
+    "src/game/production.ts": {
+      "sha256": "9db49c5304d0d781a2eb5272a452ecee9156dc3306492abbc27bf1a27146baec",
+      "bytes": 13126,
+      "introduced": false
+    },
+    "src/game/render.ts": {
+      "sha256": "48814fd9b15b62a0135763590495ca278fa00d92117b5315ffed65882064a166",
+      "bytes": 104859,
+      "introduced": false
+    }
+  },
+  "trees": {
+    "main": {
+      "base": "4189c24a031e2eba5dd57a6c9dc1305239030b36",
+      "index": "2c39be1509e2205af3710ac311fe17566afd683f0c6b54555e0444e9c4fe7825",
+      "files": {
+        "assets/source/hero/.gitattributes": "26893530ddf70be193f947115f2933a5ef573971bc1f51e446a9afbbb1b27c0f",
+        "assets/source/hero/README.md": "223f049958d697d672fa8975b78187d2cf60ad1da88f4d678a15bbc657baa801",
+        "assets/source/hero/animation.mjs": "87518b02dd2735e519e9d79efda9bfb0b7bde3455a346ae3b2aa51cf6f02d664",
+        "assets/source/hero/atlas.mjs": "07328e90a73164c88da7934ebcda46e8b7548410d3bb007a00df8eadc19caf4d",
+        "assets/source/hero/export.mjs": "d566898e91a633c7feac6df1b3cb476f91b9cdae7741fa43bb5bd66282a99bb6",
+        "assets/source/hero/sculpt.mjs": "ee51dd96394bcbb67293c1d9a1daecef11be31587a5eea17332c4d63e937efbb",
+        "assets/source/hero/skin.mjs": "81b910416b33491c63256354b86f7a70001fcd7406fbca3714677c0cc018d686",
+        "assets/source/tiles/README.md": "12cf1a5e648823001ac9e2e9f347f1634a99851e09c5ac4d619147e3f55dc100",
+        "assets/source/tiles/export.mjs": "5c6e12be28592402e75fc873c0c7df7bac0d1ad2cf246cc84ea3b0feebddd8b5",
+        "assets/source/typography.json": "3dd21a605917239b879310d7133c2469d503af23890159083ffc5a046c676106",
+        "public/__grok/icon-180.png": "3cf5d17d294b51c6cca6c86070309b88554b7ad702b0412e8e2709a01990bc8a",
+        "public/__grok/install/assets/homescreen/glass-puzzle.svg": "bc5c81f92d2ce502bf99f97ea5b1eef0c30430d88b62cbdfc1d7218d41b020bc",
+        "public/__grok/install/assets/homescreen/glass-share.svg": "8cdc764f90e63753839b589ed72fe57ad6106130e49ee505d6d94c23e761be99",
+        "public/__grok/install/assets/homescreen/logo-grok.svg": "ee8ab97130def78b1707c441de0e8ae3c3ad0e0d9add772d3c274e49af6a3e87",
+        "public/__grok/install/assets/homescreen/ob-ipad.png": "4c9b09a4660c662b394597d551a04124293b0e37a7a7c72271dd2948c4499a14",
+        "public/__grok/install/assets/homescreen/ob-phone.png": "80e0a5ede614d9b920c67d7cb79c80a79134687b1fc9f560384e896a88e302db",
+        "public/__grok/install/assets/homescreen/plus.svg": "8881cfe08845a7e9b3308f41f429d366de3805751c5c9a7453719914e6b5925b",
+        "public/__grok/install/styles.css": "bf80a6633be16ee405ff319091f0a499b59fcf819365610e1651984bd0cdec6a",
+        "public/assets/hero/pip.glb": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b",
+        "public/assets/licenses/STARSTEP-Art.txt": "919b66fa1a2f9475b6156ca999dd67bb602fc62eefc75c910eb034ee1ba3d78e",
+        "public/favicon.svg": "9ae5f872ba35d120ce22c6fafdc167bc47e862f92d2596ec0ed5cdfc0e4417da",
+        "public/og.jpg": "2aa24b601f24b6e99afc48c373f4f2f06b8ff56ec2c9a94016c69dab9c174ff5",
+        "public/x-banner.jpg": "b11263211195ed2cf4bab25cb3449ccc5ab04cdc87f40825c5556f711fa73a55",
+        "scripts/skykeep/basin.py": "61b9a60e9e114c12ac9b1d188c7080b240136337bfa348c38567967f392d4634",
+        "scripts/skykeep/campaign-signs.test.mjs": "a21560c45cbfc4f9ca2ec91d60f949117e8cd12c988d13b76ca9caec9d6d57bd",
+        "scripts/skykeep/crown.py": "403ab89f264d327c4867db779bf74acaf4a5334ff585108ff5c920d8f14d799d",
+        "scripts/skykeep/horizon-review.mjs": "edc1f502ac44fa72c7348f0fd318f09a17aa8f5c812c3896ce61de40eb271a88",
+        "scripts/skykeep/horizon.py": "5a8057fc0b95bb94d129445eee1d3337559b06528bbcc13a6eeb1e314b5f06b7",
+        "scripts/skykeep/journal.py": "b6250f1a4a075a000a573c26977e4a5d6a8b8657be4263109d8c7eb12bee20f7",
+        "scripts/skykeep/kingdom-journal.py": "f600ad6d8fed4c59b961620b3d67f20f2e18ba79ad98f797f0a2e04e1c353280",
+        "scripts/skykeep/kit.mjs": "798bfda5f42064f83b8ca900c9557db3313e6d30a462126e506dd89d7a056e1b",
+        "scripts/skykeep/opening.test.mjs": "0435bf8c9d7d2718f75e095a0c14b16c0a321b6171aaef8fec4eea37f5f4593f",
+        "scripts/skykeep/pack.mjs": "f9570957c48362d06c17d04a21504dbcbc2589b49de813a7b37a5298550883c9",
+        "scripts/skykeep/pack.test.mjs": "6af2e39b3e55fc222a89449e0e1875b4bf313f2939415eaecac3c64fe23224a4",
+        "scripts/skykeep/play.mjs": "26b9c0715308fe683fd4987ba91a0602d2fbbac0463e55fa3382fed157863912",
+        "scripts/skykeep/portable.mjs": "b1613a83d74dbcc6366519aa0b3f2b86356680b1b53411b4f21f02aec58beaee",
+        "scripts/skykeep/profile.mjs": "c4a606c848c48a1953b5eb0b973b9c7b4d699fbe864a6339ec6e55e62fa8739a",
+        "scripts/skykeep/restoration.py": "a2069374b4316aef65445cad70eccdba8886b121ef4d34fd2461c59055aaf06b",
+        "scripts/skykeep/review-scenes.mjs": "3b657762af2453f314ec7793082c30d25eed210867146fa8d504720450c9672a",
+        "scripts/skykeep/review.mjs": "63d4ed3fd6bf2df152fd3f925e27163f9decef9211dce3893ce0a34de154854d",
+        "scripts/skykeep/review.test.mjs": "48ef614c2cad7b65a94d58fd0d102971685e2ffa8d06f5086b4e1728e04d9532",
+        "scripts/skykeep/ring-campaign.mjs": "006c7da7f1bba40fb70a889ed9728738c4d6511069d908e0e712c2669c229cec",
+        "scripts/skykeep/ring-check.mjs": "8b606d64f2f052de97a5a6e5770bd5dc3a889a847b505b0852c627144e7b81f8",
+        "scripts/skykeep/ring-framing.mjs": "d02216237ea5cffd6bb66ddb39b9d7ae56c8a012357104c91af99dd403ddb149",
+        "scripts/skykeep/ring-meter.mjs": "40cc55bf24a3da4584e5a5f6c6c4f4004f9b579eba3481262c40a0407ee57264",
+        "scripts/skykeep/ring-trace.mjs": "4baf0edd72afdb3691c33c41c56a84af4443e03c68a45805c5004a67bd9dffc0",
+        "scripts/skykeep/sunwing.py": "43b6d985c7392f5f23e6e3858b69d16c5391865edc63210753983375a268cfa2",
+        "scripts/skykeep/test-imports.mjs": "82afd027fc99ea35c78da87aa6aa194953708037a5cb8b58c5e4a7340fd37904",
+        "scripts/skykeep/textures.mjs": "04cd02c9c0571e58c1639688844b6fab46c63bad2f60cfe66e945ec8342093d1",
+        "scripts/skykeep/tour.mjs": "e3686558b9b54bdb79abf9193821865c25b6278e17427a1e37b320ad391601cd",
+        "scripts/skykeep/trace.mjs": "fcb356b074a4dc31d3479325902a91c7bb03b4ffd695c050efcc278d7ab7b52d",
+        "scripts/skykeep/views.mjs": "886871c16fca88e4a1b3eed1ab980b098a73ed28de2efaf9a4b891e41cad1f19",
+        "src/components/game-canvas.tsx": "f162e208d4da821a259b89a628addb805d3e6010b4567fe1f8a619a33d07c065",
+        "src/components/game-overlay.tsx": "bb698a4547bf4c38da0e6a642a02564092be7787e051e9307f3d25084bcb57ad",
+        "src/components/game/camera-views.css": "238220e0800f11d5ee5b92510de1ce86ce8b50527e934d67316ac19019e83cdf",
+        "src/components/game/camera-views.tsx": "59fb5416cde8d3f4036fe5d3a108907d92d36bd2093de07ff7bdb3be2a95ffe8",
+        "src/components/game/campaign-journal.css": "a1c2d9d1f711caea62131dead377f0f84be55b0e5b5fa65cca8cfcc4c7d3eec3",
+        "src/components/game/campaign-journal.tsx": "6a22dc39169715929fa9e4a24052bcdd7042d1a7cabebbce3ab41aee0bb1c38d",
+        "src/components/game/compare-panel.tsx": "19759062507da269d671b47aa1d1e1786f08bcb7d3b14bb6682259d1b72037f7",
+        "src/components/game/comparison.css": "b86efe921b3549de9316ad7e5f82664e00be1041ea25c045633036bb7bde8e23",
+        "src/components/game/dialog-menu.ts": "80225d538164323f08782980e783000a035120cd5790acc3f3900abfd19db1ed",
+        "src/components/game/game-menu.tsx": "89fa03128b23b9bde87f0a0b35b57442254c54a400028531d6fe2956ee1ef0fb",
+        "src/components/game/graphics.css": "da669d20f0a27a1e03ec676801b7c5b71d25e43266e46c2a58f93f4b93beee8f",
+        "src/components/game/graphics.tsx": "7a002df4ada3c7f724e9b5c03020c79c032600f0afd11fd8c85d7b939d549099",
+        "src/components/game/hud.tsx": "383d3a6668c674337a53aa6175048e5ea1a7c0daa9fc1fe114ae29571d4282a7",
+        "src/components/game/insignia.tsx": "ab23728a90ebcc7b6a12205bf45b2ade6ef66709f432409522f636d71b2cfdcb",
+        "src/components/game/kingdom-token.tsx": "aeca6e4aff87d7dbb252628ba4dd12ce7b60c1ad56edf8d8f635bf7a8ae62335",
+        "src/components/game/menu-action.tsx": "c8282f5fab96cb0c8054aff6939efaf3d12decbecde92b0ca782998aca6d999a",
+        "src/components/game/panels.tsx": "7eec6c749e53812cab30e2c735b59e807e2c430aacbbd97ada3e5033d365bf5c",
+        "src/components/game/production.css": "7268de1bb88adff0a07377a5d77e4d18a00a901b57db36e6ff44c84e5d3e66f4",
+        "src/components/game/recovery-tap.ts": "c5af6d41619b1c108ac8f62e6f53bcc94c4271e6f459b8dc04b9587d12750ad7",
+        "src/components/game/rewards.tsx": "f7c20b9c7f4e6b0a5767958e3b148e04b5a26d66968fc18ad87de1fec95c2ec1",
+        "src/components/game/skykeep-hud.css": "3a43cb4f973a4a0e66d3f07ac478c536dffab494217f688a11f8c768ea90c712",
+        "src/components/game/touch-icon.tsx": "5021b81d359a31e9c32edeaf75a3dee9e08fb2d765116b53801e899126a24243",
+        "src/components/game/touch-layer.css": "e6adb225284ab44731acb1e57e2198be8712808e8e33efd346f85ab16949e02b",
+        "src/components/game/touch-layer.tsx": "7e1091aebe94ccbcbe6f02965e4bd14728023fd214d02845a21a0d3389556061",
+        "src/components/game/type/baloo-2-latin-wght-normal.woff2": "26fb4610d4bc976d2584ca15e66c11465dbc1f267a10dca668fcb3080dfe59c1",
+        "src/components/game/type/outfit-latin-wght-normal.woff2": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887",
+        "src/components/game/typography.css": "979320fea509b44fc8b9c94ffe0b40da94037c1710e1f34913ad707c82bcab46",
+        "src/components/game/victory.css": "03165c74b4228493050c9b859ae0f4af1dc041f194b9f6ad13e735dc6a610f9a",
+        "src/components/game/victory.tsx": "26abbbe4f6c6d2453fdfaf9a40fe48ac547f70becdffdf23f47d5f33ecb497d1",
+        "src/components/preview-host-bridge.tsx": "a5229e1d725cee75c2270d7aaa14bdbc5e2518ac53c0ae9c2894336aee883616",
+        "src/game/alpha-route.ts": "75a12ba890c9c7600c9399936f7164a3981236cf273810b4597321abe88ef2e8",
+        "src/game/art/accents.test.ts": "4f6b8eaad29b3a81bf46b430a1c4ea905c18727dfeb043e61430dc483f67f9e1",
+        "src/game/art/accents.ts": "ef5ea1d6fc8b180dbbd81fa45cde1c30d0264a4a48c4f42aaf5ce162bc15d139",
+        "src/game/art/arcade.test.ts": "f0968b68b9ee50a5b2de6302cbbc56931561783b7feb9f57fc1769d0aafd4670",
+        "src/game/art/arcade.ts": "595690fdf86b2e1784d093429342af7dcdbd0f6cbd6dc7fd61126120e11b8126",
+        "src/game/art/assets/basin.glb": "8bf8f57e76641327bc93031c69bb188db9d6864386e290a71be3728a2088e821",
+        "src/game/art/assets/brush-bank.webp": "1fe0e8f76f132394027337d4da0386aff760d4a9094be839ae2e2f380018c2c7",
+        "src/game/art/assets/brush-grain.webp": "f65edc530d9cdfd5c6be069a19e6bd1932fcd56cff4f82e65a8683cc7cd505da",
+        "src/game/art/assets/brush-limestone.webp": "0519991d6f95cd8f51b77f984dfd4384c6e915944dcb4848b3035b994a92c13b",
+        "src/game/art/assets/brush-orchard.webp": "772a422cb2b866a305ae6fa905ae4d046d3b058e7479a7a35b54e5242a1e7f80",
+        "src/game/art/assets/brush-sod.webp": "a071f7449d0c59d9d85d47316502b55c2f01880d408d6da26762ae19b33daa46",
+        "src/game/art/assets/brush-timber.webp": "0a18ec30081c8bd4230d7c801cc4c41e77824e283e524639c485106af3f5bc9c",
+        "src/game/art/assets/course-journal.webp": "40e3a369f0f16e07663b245afab8e28b230d40b13747cad3e408a2cfdb4daf0f",
+        "src/game/art/assets/crown-sunwing.glb": "1d824aa560d9ba35051691f216062773032b72dd724b6a33af11e04fd50345c8",
+        "src/game/art/assets/crown.glb": "ec75be15d0aedc49adba938f9de07bcc10d3f1ebaeeb15524d76140486c46c6a",
+        "src/game/art/assets/greensward.webp": "ab41693fe4367110418cc615b050bdc5388e33c5c480e0af058c3f1cd7aaf2c4",
+        "src/game/art/assets/kingdom-journal.webp": "359f1b83b9ab287368e039e2483c9050b359c8654645f836fb0dd666fd847071",
+        "src/game/art/assets/restored-sky.glb": "d24c921f407ede093b0e328b85757ffd29a20978f9fcb280cdffe48c2afc5e31",
+        "src/game/art/assets/stonework.webp": "1ac0dfd2a61b103a23a4747a996014f4fa1ff228532c2dd6b5d5b94b989562f1",
+        "src/game/art/assets/sunwing-medal.webp": "a6a171bb8c847d82729000919db855abe60f76a55e752dc4b347f433c7f5a510",
+        "src/game/art/astrolabe.ts": "fbfca7f8929db40a52e33e2f230e20ec47af050b1893c8040483c8b4e51dc682",
+        "src/game/art/beacon.test.ts": "582db092af2aff63f99de2e1bc6f65bee0d7a629cae9e84b998a3f2e7edf1962",
+        "src/game/art/beacon.ts": "2be38d343fc2ec106353ef602bc12173f739e317eff2e5815768bccc4d29c00c",
+        "src/game/art/bellows.ts": "d05cc0c4de7b02233df71b311dd1cf885172e3c24a05974a11204c71ab675c48",
+        "src/game/art/billows.ts": "ac4e295bc7357d8c945187c2adb44d26d85c514018243eeee31b091c73c73f90",
+        "src/game/art/brush-queue.ts": "facba984a1795f9332646e68b76a847261793b5b52663197e66b572d3c798e07",
+        "src/game/art/brush-worker.ts": "455efed109d6ce55ae5e555ca79f4b1c6c14abea8daa80db4b938e4382467cf3",
+        "src/game/art/brushes.test.ts": "9ad165911a171aabccdd9494c405a4c7cb9e2febc4be55bb8a1e3cb86d06207b",
+        "src/game/art/brushes.ts": "fe8adc5c5f1e68ac7f79adc1167f3eaf63b69afa572b3afa3286cb622e9563c0",
+        "src/game/art/cinders.ts": "86fa41f60f6d375eee6e1b2c58661035dbabd673fae25ee702b3c51c928c92ac",
+        "src/game/art/climb-lattice.test.ts": "780f9f435faf1424546dcf3bb9361e1cbb4b4f326797de6e33db74c0ce7558b9",
+        "src/game/art/climb-lattice.ts": "382e2652f5a53ec8fd2ecb510a55ba5fd14a50f7e3df22e6a84c3554a6f273c9",
+        "src/game/art/cloud-vault.ts": "01d67fbc56dd2250ca032b21fa9108db2fd189eb8ace65e173d81f05b0fdfbbf",
+        "src/game/art/collectibles.ts": "01479fb4f507ad89eda70b863bea392de5ff9da5824bed29390c98c47ae06487",
+        "src/game/art/contact-ink.ts": "9af767ea4ebdc88dc62e9f5c850ae78364813add3c6614062576b076bdc4690f",
+        "src/game/art/courier-follow.ts": "88dcbaf53fa20634ebccb9b1ad1bb02a637131df94715b92c992ae20d5ddbc99",
+        "src/game/art/courier.test.ts": "c8dde191c30fd2f056b8b8b0526a4c55b9ec1e792f1b63a0985b34c623e7ee6c",
+        "src/game/art/courier.ts": "60753fcf4c10e1fef8ca1bad9d8692e2920be2afd538ff4ad048c18fceb3242a",
+        "src/game/art/course-illustration.ts": "ef21be777c65bace3f219e47a8c0a5a89cc337d03e20a254f25c79b768a3d3a7",
+        "src/game/art/course-light.ts": "dbc0f2288563a57c3e494929b502acede75f37a57527f00f96f01ad6043ec150",
+        "src/game/art/court-banner.ts": "8dc549dc5966ea1d9702f01ebb7d250a8af78b5460c65cb3c9ceedb5aa7c193c",
+        "src/game/art/court-trim.ts": "e719f4147c335a73df3b6aea9fca40e0d45afdb7eab05f84b34fa8f2f0b87c64",
+        "src/game/art/courtyard-blooms.ts": "b65ab1842a7ff8eb4bc1df79308aa73fe56830385c7770fc42e0d5e06b7f2637",
+        "src/game/art/crown-finish.test.ts": "e970ed8f90487aaf3d60abd4c3b3b2dfd0f029699fad520734bbe55c713f240f",
+        "src/game/art/crown-finish.ts": "7f6eb14602d195dfbf69515fc01779fb992b078bc92cb40be688ea7706b72d88",
+        "src/game/art/crown-mist.test.ts": "c14246b2ecc2242076e0bc62bbd7d4273dab071003b4d1b81c74de8306208dec",
+        "src/game/art/crown-mist.ts": "7d1d455f248740907f84755a2dde7bd8e2319de36cf0c4e05d039f5cec4ccb40",
+        "src/game/art/crown-paint.ts": "81ba3d912f3b99f41c4ed42b08fb2f1126a05bf3a84e9156de4b10583c6fcda6",
+        "src/game/art/crown.ts": "4c6e6a253cd33b883ae7727f010f7baf42b58003875b0de33e91b52f01e95892",
+        "src/game/art/cut-banks.ts": "b7e67a2a4402b8ebe85c15125df385c9c6a16f744dadaccf0e0888ebd04b916d",
+        "src/game/art/daylight.ts": "7dfe2d595007ba95833528952fb61d57cea92543809781f7293200a8b4ccc887",
+        "src/game/art/ember.ts": "47caa8bdff946a2e9d194a948abcee339bff85f838d288344718f4c53c2e70f3",
+        "src/game/art/fields.test.ts": "cf758be443a6b15cc70c89b4098b358d54adbd43a4b18c5d50073711693090f3",
+        "src/game/art/fields.ts": "877c91e2c7bc3d2d3dfb8f839f0214cb44882b61c4addc54c481210bccaadee8",
+        "src/game/art/forge-finish.test.ts": "db79cd78a1e679ff04fbfe8d70d3393d3bcb5e8425b7a364f204f1d1443e7279",
+        "src/game/art/forge-finish.ts": "cf64ffb424236b11a1c434a60e9cd4ab17092bf297ce69cba470aff2997db644",
+        "src/game/art/fruitwood.ts": "adac617db51080f2d93f4e04dd46e93b3503152228f32ba3e8225ebcf06bc73d",
+        "src/game/art/gatehouse.test.ts": "003a111c339f704357c326be741a535d9086fe83e1317fde8ad413717521328e",
+        "src/game/art/gatehouse.ts": "f14cf76d6ac124a8eff20ac805d1ca99f3443142bd86bdc4677227afbacaf1ea",
+        "src/game/art/glints.ts": "6fcc84fa7064e0cc96b3a8ec4f3b775c42be03f881c4d7f71fc927af2747b3b6",
+        "src/game/art/grass-wash.ts": "9838816e4092573ca24ae020b9f7f997943ac4564b0cb610b2814e43fb91d4f9",
+        "src/game/art/heat.ts": "a3e2d0d7e5e7dfac7954aa2dd2f7dd76a11203bc70f4e75dd4a89cc6555634b4",
+        "src/game/art/high-air.ts": "09fe098a6fb3ee3064c197a2b4834007d0ab9c4a394a93e20560f1197dad68ef",
+        "src/game/art/hilltown.ts": "ecf05e9235fa2ab88a78bce21bd85640a06bb2b9c4646ae770fdcc7d3328c57b",
+        "src/game/art/home-light.test.ts": "5f7229c95fac284ed33f4eb1520f182431fde12e81718df6b2f059fd03147c2d",
+        "src/game/art/home-light.ts": "c3273dc0a2eefa57b2384fcc9b0d45125e8a8f0896811be787a6ebc801a7345c",
+        "src/game/art/home-sky.test.ts": "f4693f8067fd367f33933b76846da3e189cdac16a6e3416e72fbc81c22db91ae",
+        "src/game/art/home-sky.ts": "f7acac5c6c72244d69a0516ef1f76f63a42e65c885bceafa213ab3b0db6afcc5",
+        "src/game/art/horizon-batch.test.ts": "83e92e0de9936668c67aba9130b550738af2b2b7ff19de04273f2c7e59dc89bc",
+        "src/game/art/horizon-batch.ts": "925e67997d7c77a142d96ed72f7f7b8017206d90371d88d7335d15bf68d8b8e1",
+        "src/game/art/horizon.ts": "5e30790109da9721d67f186e0eb19da2b4372e8b2c49790fc63fb4877ef86bfd",
+        "src/game/art/inlay.ts": "2eaedb17e19e275edea56219a9e738088f9dbd9dee8634447363509da9018527",
+        "src/game/art/isle-finish.test.ts": "2fcaa385eedd63b9ac1ab40dea98fd22ca6d481b60ffb3c7092514bbe9bf49b0",
+        "src/game/art/isle-finish.ts": "534922639f9e30bfdc1f11f95e8aa1dd0275fa1a3ab9b7bcd8744831743ac704",
+        "src/game/art/medallions.ts": "ec644aa7f70fc88746f0c0657343883aeabbde236dfa98e092c57e18ecc817e9",
+        "src/game/art/metalwork.ts": "0703828ef25f6103a6f6aefefa9d5b2f83c63c16633465aaf9c84a63dccb4b6a",
+        "src/game/art/molten-rock.ts": "6402d47475c320008b26d594669f22519b3c1466f9251eb948091312aa50fef5",
+        "src/game/art/observatory.ts": "215b4591320338af06074b5507c2e9ec93f617a38160f2fbd942b18ec71c7011",
+        "src/game/art/orchard.ts": "1db807c94e728eb9f6c0fa400bdd2e95c9b79c102f2d8261f455ee41c3429e3c",
+        "src/game/art/palm.test.ts": "cd2517eb2b81940fffff21faccb1b5fdf2b9700697479160c51d901f71ea8ca3",
+        "src/game/art/palm.ts": "c406445a18b875c29c0fa90e5bb93db8eae006d525ee8c7fa5c49d477d3bde26",
+        "src/game/art/pip-motion.ts": "fd5686931067968ca3b4969d2f9a4dcb864478064823c2153721973ed4567788",
+        "src/game/art/pip-rig.test.ts": "f01da8ad0e66362236cf4f173ad0facde2bff0728808af8d1cec7ee95e196c3f",
+        "src/game/art/pip-rig.ts": "5832f8beecb24a201aed112d049b74fdcb8adcee032f813db141deb67fdd2745",
+        "src/game/art/pip.ts": "783239393d615c457454c79cb8abf3cac45644a0abacb1ba2f28d43f59b4ff07",
+        "src/game/art/prepare-scene.test.ts": "c186826dc2dc825d8741af5240dbe1c37952b1047e65bfca4871f12e480ab025",
+        "src/game/art/prepare-scene.ts": "414a57b2c731d3f386780b9ab418e1c8257fa59d2b015ddc67482de6ffa2dda9",
+        "src/game/art/production-hero.ts": "e77c637eb967b7812943930c88a9821ef9c14cb62df3b82347a3829949595579",
+        "src/game/art/quarry.ts": "435797f0cd36098681aefbe6d51082d97f97afe40534d8d8b81d4d82678fd020",
+        "src/game/art/relief.ts": "cf5ff1fe6580df005ade774a5127f1f5a0db5f983dedc6c071530b222892d88b",
+        "src/game/art/restored-sky.ts": "1d6c0edb151e400c0d0d918c20852069408d0c35893cc1409f7450871f6909ab",
+        "src/game/art/ring.ts": "00c783503d700c3c3f6314634d8dd918352032a356019c21877ef5d902239456",
+        "src/game/art/royal-paint.ts": "868e332bcf33618123628ab927c6c3746f09cfe5493cce577a9473707ef9b043",
+        "src/game/art/skykeep-finish.test.ts": "6e4a4b3203fb0695523cd7b7e9dd510bfe9d37f0b54a7201a09bbaf2b85a8b35",
+        "src/game/art/skykeep-finish.ts": "f095559f21aa88f0549372940f6615b9e5859d92c0330f80946cdffe9e573033",
+        "src/game/art/skykeep-garden.ts": "f283f2f072a9c6cb0113068237680d29ac6093d12c8b846aa803f991cf49eb0c",
+        "src/game/art/skykeep-opening.ts": "bebe52f7c88dcd98a3563a2c4b664cd04b012384c682c84c23c6fe1d602b7581",
+        "src/game/art/skykeep-paint.ts": "c192aed26a014749bff9fe565e9d82a5f6dfab3b9e12d7f092996c9b97b73000",
+        "src/game/art/skykeep-paving.ts": "9f35614a47723e85c419fafdbe12bee272044f8f5fed74e707a8d7dec2d10218",
+        "src/game/art/skykeep-spring.ts": "795c77826874ac9d8095f5b973eb75f75f635e9fbefe72f9dc94a76218aedda8",
+        "src/game/art/skykeep.ts": "f690b13cca4a5e8fa1dd2316488d1581acc75e0bb81206f8ad23e2b31452c654",
+        "src/game/art/skyline.test.ts": "108174c41f822d26d05be95e0c716cf39cd446c709b4a694103263505d27c9a1",
+        "src/game/art/skyline.ts": "520f29074ad7465089a3f3aa0220c09e02f0fa11451f0cd93ddc6aa5dde83220",
+        "src/game/art/spring-fans.ts": "603b0e5fa65aa6980ebb9588159080b967abb818a31d9aee341c141d1296a1d1",
+        "src/game/art/spring-light.ts": "71a429fba551800e67fccc814c994facebe324db5da054e54948da4cff633d80",
+        "src/game/art/star-chart.ts": "87d81fc99836f559df2b8d503c8112c9fca110a1ef9ce9039d7fb4aa869b4d99",
+        "src/game/art/steeples.test.ts": "4a28e807e9e9fbcfea9881d29853eb4a818459b43cea08ff9c227b150fd54291",
+        "src/game/art/steeples.ts": "172a4bb4bf6c6bbb35000bd99e946dfc4fd672b387bebf3eda3bdddf9ffe5a42",
+        "src/game/art/surface-bursts.ts": "e3d5b885f51fbb07de452d7203693751663e7f7e2cd4cf6eac2aed2516c3d8de",
+        "src/game/art/surface-shading.ts": "7798d14e196c63cb8cfa9753235dd0a504aed8c9df72043c135b749a9f8f9e65",
+        "src/game/art/tailor.test.ts": "b66d4d6f808fdf98d5e67e938384056f9f17946f66eb8be24150b586cc39ac8c",
+        "src/game/art/tailor.ts": "cf4b9f3b43b5f436de2a76b953426fcf8939cc1ea653d8b1f3ec5ac95aa89652",
+        "src/game/art/terraces.test.ts": "2809604992ec74bbf44e6e943eadeae00057de24064f175fe12fcc68be72df57",
+        "src/game/art/terraces.ts": "868566f7e2a10be8eeda5028f217a782c3731d813398f55b1c774fafe5f46860",
+        "src/game/art/terrain-geometry.test.ts": "c497af2022f85a8581a619571ce1e230aa8cfbd97effae7afd062b2d1eea1cb6",
+        "src/game/art/terrain-paint.ts": "686e084093c1f24c0e07fb7ee19e3567eec8ddb60366a9ac7046485d98f07370",
+        "src/game/art/terrain-studies.d.ts": "5e4eeb43a6cf3369e277f13a9e075ae6007b8f716f4f96bbc64547da20d08d9c",
+        "src/game/art/terrain.ts": "1de0c1fede4d05c9302db711889d1de36d42088a8877896d4519e622a0a61679",
+        "src/game/art/timber-guide.ts": "dc11858203e3cea6c4796a0ceb56e73306583c922958e82aea0e7668ca407dcd",
+        "src/game/art/timber-kit.ts": "2803ac2b67300f577e2af40a33a160256b2a9a88683c3d23d90c106d075ee403",
+        "src/game/art/title-garden.test.ts": "43f0eed0dedb8d69284ba1e4d9135e176f861bad6262676b602f8acae06057a1",
+        "src/game/art/title-garden.ts": "b9df425ae789849488d017e5cd7c8608ea9270c8988a56ce22b82326890f0944",
+        "src/game/art/tracks.ts": "ef46633aa41e21e154c6d8eb5bc0c953239854633f5e821e916d6eb01cecd9b6",
+        "src/game/art/waymarks.test.ts": "a2fddb3142f7b04cd1a885c27e00ba9dd05efc397cad4e2694c71834fd2e1101",
+        "src/game/art/waymarks.ts": "ad9fd50e44a75a0339e4696825cf0c9eb69bacc9eb44057b26620c16e5989d9f",
+        "src/game/art/wildflowers.ts": "66ead6afc3b5c4dcd0ec8205a5afe7e43bdc7524270143a90ab51dcfe30e4426",
+        "src/game/art/wildlife.ts": "2938803360bf59f40b4d42cd9e1bed9942a8459746d286465d5a208c0da76d0d",
+        "src/game/art/wind.ts": "37323349551e19cf1c74e94d7ebdb51969b74fcbd3e7135ebdb8dd4cfef59fa0",
+        "src/game/art/windmill.ts": "49bc622177115e81a6410eab996266c6aab35ccbd2d95334f0d307436c772e97",
+        "src/game/art/world-art.test.ts": "af8960347ecf18bbef62c7ec58664b386941594d9beeb44c26c4d962d3f5f1b9",
+        "src/game/assets.ts": "89817363bb66adb504219c1fe89d514e7d5ef20ba7aa4cb0ee9f64dc39698e96",
+        "src/game/audio.ts": "4fecf92ef88f44f4e3339283d6d677159a831bfcdb35a74d6988fad93c812ffb",
+        "src/game/bridge.ts": "4254bffb3a1ab1b0dd4c1fcf217750ee37fb814f525589424ffa2a389898ee67",
+        "src/game/camera-campaign.test.ts": "2255c82ce74d23e46d7ea4c3c4288d034952faa7f22b1aa5bc24866f3e69e7f3",
+        "src/game/camera-campaign.ts": "04a20b7eec215bf4d7cdd2716cbb874a30edcdea1e0a116bbf63fd03b7eda1c5",
+        "src/game/camera-control.ts": "15dd2029eb3da013bbe580e85ece7bc0b780654a674b571ed01d4261f8d8d872",
+        "src/game/camera-cover.ts": "0f1ed93d68238b1e25f741bd294c4e79fafc3a12b104baa9a0110f5eaf66a097",
+        "src/game/camera-lens.ts": "449cb87a91ade3eeb93801804c02479960ce89174d47ec03a94818c71aeb097a",
+        "src/game/camera-visibility.ts": "8348d0af68b561caee2be2e70fb770c6cf91bb113d9d2bdebb902c109c08318c",
+        "src/game/campaign-freeze.test.ts": "c1cc47a0bf436b33c731aa460f5a12ee17d27257da68bfb21bf3019ed3348603",
+        "src/game/campaign-freeze.ts": "6b0865ffea64957f2e15b851a323bc9695657fd8d370f3f403209a46b04d7bdf",
+        "src/game/campaign-tour.ts": "f8e6061c906ac3a7aaedcc3b6f42423c761c1a075e20321356af11cd2262e7a8",
+        "src/game/catalog.ts": "6bee4831555da056592e93a77ffca452cc5fe2a16835c7182cb4854a09d472fc",
+        "src/game/climb.ts": "c4e02f54bbf77a774ea5e324d10959f25ebd59d3d5720aac9926137171e70bcc",
+        "src/game/comparison.ts": "fec5fb581777068584754f4e3c929debbba2487e406ab8d49f1610096c96aa95",
+        "src/game/contact.ts": "e87a9313b89fe744abb09f8fd6379b13f5111a7710a8476eb6c7cfebbd993b57",
+        "src/game/content/campaign.ts": "1b3064c0a39c5298856b2ef59bca268d163832637fa5c14befa5357f3ee9e1c1",
+        "src/game/content/credits.ts": "2e718b0eb64fc4c5b2e234e1d9301bc8c7e9786225ddd93b4e398a46f13d4f0b",
+        "src/game/content/crown.ts": "ade2775457b57040449b73c76452d155a1f930c37ba39a80a13692127317b672",
+        "src/game/content/ember.ts": "9175ede59825aef171cd839c551aca673062f4010029b4dfc6df831c7a8e09ea",
+        "src/game/content/keep-m3.ts": "f2500b690b3516b067136eccaa8362c4531a3268c30a31bb872ff5d696471041",
+        "src/game/content/m2-context.ts": "a80d09c1f4a63710281709c6a98d47f3567b3588ba3145cc1824cd600172c281",
+        "src/game/content/review-context.ts": "29d18d824c59caba8c60f61309f98496d86a1fe849c58a86dcb2cd357f122dfb",
+        "src/game/content/ring.ts": "5e483214188b3a0a45a51d2c6207628b8b293002684c242e48b9c5bb605efbea",
+        "src/game/course-framing.ts": "a21d43096f3cf0f101fff444c0304d16199b3053acaabf16fe49860e96cdd50a",
+        "src/game/course-rules.ts": "507f124d58fd43a59129c2a03127bc672f1f81372882eddb171237cdf6069181",
+        "src/game/course-validation.ts": "d61f9c31bb8ee9b97e10dda84a3b4ce872fa3f864859b043cd02455735772f24",
+        "src/game/cues.ts": "ab5b018aa671b4933b5aa38365a7a5511f3833f7d06d638d578e07039142b92e",
+        "src/game/diagnostics.ts": "e583f0ef3cd0d66da50645a88d64f80aab6672b53edd87feb5c322c81690d798",
+        "src/game/ember-route.ts": "e7c9c7fea55397c1660ecbbab476ee39204ad3dc3593aa7cefc5c8d1689772a6",
+        "src/game/foley.ts": "f02b10c78cd1da80e21e20bc1477d2f6165d5a2d4de5a2d33e9ac241cc527aa0",
+        "src/game/game.ts": "0b2877e0557211cffab6dde80e50a722f41cb83c0bf072c45ecab3d11cfcb0a3",
+        "src/game/geometry-m2.test.ts": "841702b8901ea5288f549cec92a62b0330b6709b670a27090d49ad53e68086dc",
+        "src/game/graphics-store.ts": "745cfcc269fe972db76b7665f96fc96972f14f179b7022d817f182c8181efd93",
+        "src/game/graphics.ts": "d50926a9b4edb7f5d9f1932a26f440f81d56473e67938aa914cd499c2985a425",
+        "src/game/graybox-freeze.test.ts": "4c23e8df5f5f95e50b2acf8271d1cf9aafb31772de33a8342290e211f09c5a3c",
+        "src/game/graybox-freeze.ts": "d28066880b25d1aca6451913c89e54446bdb897506b419d12482d284e4b6d1f1",
+        "src/game/hud-model.ts": "eadc3594c8ccef633443bbf20de17ddcdca52f3db8b1a350b0b9dc6e8a67d745",
+        "src/game/input.ts": "5968de1a86359bcfc6930e9929f6733bc691309340184d7e73376edd9f86d434",
+        "src/game/journal.ts": "444d3e7b423955af54e59a68516fa20ed846b3ff535d2e3173a34757890ab116",
+        "src/game/landing-cue.ts": "9a860d4b823b1883ac5c1305e1aed75d097727dccd4cdbb60f04498e2c624b1d",
+        "src/game/lessons.ts": "86501f39628b09e0c8c8296918d36ee714fda1f48cc2e15f0f725b83ae1964ee",
+        "src/game/levels.ts": "44bb969b0cf18e97858f7381f0f47a2c1651ef354fc3316a02bd3c88de8b80e3",
+        "src/game/m2-replay.test.ts": "392d9ef071a88577f79862313c1804159f0781256c1a9d65f6e067bc07a243f0",
+        "src/game/m2-routes.ts": "a26b52214807973a10b87075d129a97c0622ed4b6f9bf537a28cdf9fa4ce370b",
+        "src/game/m2-test-fixture.ts": "ea7e7278320984261e299c5cf417d9e71a07879ba828a9fa03fbdab8836b05c4",
+        "src/game/m3-persistence.ts": "18afb12fd36a4cac9824ccaeefe9ef8ef61257904582ff820524705fcf15e83c",
+        "src/game/m3-replay-storage.ts": "f6a3118ef8240367ba75abea1a53ae44dcff0528afada9b6d1d3454ab91f2f81",
+        "src/game/m3-replay.test.ts": "540c7fc70e4220b913de81edb8abc0584aa0a7a57207f8259d01020da6d0f422",
+        "src/game/m3-replay.ts": "d74f31ba48225482d0d4de87d3a79a66d2631b1a6ada7aa5fb3eff0b28d0c8f3",
+        "src/game/m3-route-runner.ts": "9417a9904e149f56edf3265e1330d43289c0629de617728bebd52ed8e228a682",
+        "src/game/m3-routes.ts": "3263775295f739d393313fee094f8e3860d02ed69535dc55dfc140401b292dc4",
+        "src/game/meadow-b1.test.ts": "c906678381f839b281f1eb202a993fc7f5bb9afb539dadd6ddc9ed86f9d1483a",
+        "src/game/meadow-route.ts": "52b630bb9e531f6f1634b4298465e41c324badbcea4747ec5303a9046bf077da",
+        "src/game/menu.ts": "7e2d91d79a9911c5cd34a2cfe4cc3300f38da54c11c14201287c8d09ba0d1b11",
+        "src/game/music.ts": "04511cdb984ba6e6089dbcee5818aad4947a6f1a742a77d8cd36b03b3eb551b5",
+        "src/game/music/foley.mp3": "225b922bcfc6dfc99236496f53d2410b04728324485ea2388385dc8cf1655b48",
+        "src/game/music/meadow.mp3": "f9ebf751fb7531c9203e84f6bc17850b0a550b7a1972336d1c6f2353046fa64e",
+        "src/game/music/skykeep.mp3": "97a0e729d12ea19e74b4fca37ea685b17ce2a718ee51b00efd1085d34242ca87",
+        "src/game/objectives.ts": "4ff628ac34e71e80a23e8e58e36cdc395cb12221bddea1649572a35efdd3ac5a",
+        "src/game/photo-camera.ts": "733c5250684be36c12a41b8f2da7107dc65b846ba6fab85ad1be82ca2d826432",
+        "src/game/prefs.ts": "e0225d63cbfb7dc5762a86607357d3cadfd496bf7f5dd15a658680886669eebf",
+        "src/game/presentation.ts": "5b6ae05d190dcd64f9c8e6193826a84d13fc9daf5a636f44edd2c755fc9c614e",
+        "src/game/production.test.ts": "ded84050106300bdfa8b2f2fca13952d3672f4ead8bc5017428b65ab78e38d7c",
+        "src/game/production.ts": "9db49c5304d0d781a2eb5272a452ecee9156dc3306492abbc27bf1a27146baec",
+        "src/game/progression.ts": "b501bdcbae0f509fa28d52d24b3188c77e6a24089f8e24a95c995fe442bf209d",
+        "src/game/render.ts": "48814fd9b15b62a0135763590495ca278fa00d92117b5315ffed65882064a166",
+        "src/game/replay-recording.ts": "0d17672c1c5690552e5e95d0a31ab903219cc452dcedaf0930ac974f4888e128",
+        "src/game/resources.ts": "a38e70f032da647d47a1f519a39f09a813d73137ee37e9cfaf7b25928f721ccb",
+        "src/game/restoration.ts": "1e7636399af719505032a346bdfd67d4919c6f46b55c04e1ed38d6dda3937021",
+        "src/game/review-boot.ts": "30ae7cf700ed293fd382f9701e918f15ad354f0c3890128b9d7db1c0c9cf8ee2",
+        "src/game/ring-route.ts": "8a08a0f61398b76fd63f433cda6a55c3f7a1da2b3a3614e27c9260c637f5e8f4",
+        "src/game/roof-route.ts": "27e9b993b72ee0c5cc7647eb1dc3c6cc0c4bdddedbd89e518fa9d501dc35bc76",
+        "src/game/route-view.ts": "48aab1d5e02d0531e27ce87a43c4685a8d763569e2314215f3895f12b8d0de6d",
+        "src/game/save-events.ts": "6b93b27a46a25fc144adac4640762dfcc211877ba88d2349319bac9c24f7847d",
+        "src/game/save-v2.ts": "ed675cca0f23f0bdd4e75e861bd1ae76a344920a676baf9b2b9b77b9aa121e5d",
+        "src/game/save.ts": "48958ebb5b211ccfd272e07b514d401389ba977b40f5973e5106d4c53e0f7cf0",
+        "src/game/scenery.ts": "a7f379954d7d63889ea1420bfbca43047d53f01b68f9745a2b04bcfa9d9ffe71",
+        "src/game/session-diagnostics.ts": "681be4793bf17c4a0f650a3a75cfaae37286b928d54d019c606befbc1d243836",
+        "src/game/settings-commit.ts": "a3e50ba98c377aa5c263e814ca7d9a8cb28b9d8ed068f15105b057480003ea1e",
+        "src/game/sim.ts": "fd3f3386f6c055415ac88a4f1aa83f7c3f992dfcce869a1aff4d2d755518efea",
+        "src/game/skykeep-b1.test.ts": "c0e764ee572886ab658a074396c4855e144a27478d28d4fde8c4d38e1226f66d",
+        "src/game/sound-mix.ts": "e7786909a9193d7a76683f650125237020eeadce47bd622b3317c29aaefe20d5",
+        "src/game/soundscape.ts": "56a598fdaa281f6196c2ca31c6d0a5764a5ea3eac3da28e1e49a15a976a6728c",
+        "src/game/store.ts": "14cb8e9d481541864efdc0702009b6a4abd4f613220021ac97b45651242c89af",
+        "src/game/tests/climb-fixture.ts": "e3446ebf05f3792253626abd3ae19027d408fb30986f20fdb4473027da7a020a",
+        "src/game/tests/controls/camera.test.ts": "1cd95beafebd0ce89dba42393e52b17ad9ececdb4afe78399c8b2f2525061c3a",
+        "src/game/tests/controls/input.test.ts": "6d24a4d974ebec900db09a32ebd94b302b67dc774455ddc2e6080dcdd18d4c59",
+        "src/game/tests/controls/movement.test.ts": "0f81c3a297b55649a45f299f53436135850f245a7787cefad65483118b58665f",
+        "src/game/tests/controls/photo-camera.test.ts": "68b013fefebe2d6d6373d78e75612a7377b61c0e71e91c455b981fa949c9732a",
+        "src/game/tests/controls/smart-follow.test.ts": "499f4b9cb31721248d56c8675dcdad49894de0a04f3312b2db88df61e933bc81",
+        "src/game/tests/controls/touch-moves.test.ts": "3b217705e76d28563e4968ca94d4e1e1a61d44dbd7a45f5cb4a2d4d184aae76f",
+        "src/game/tests/interface/bridge.test.ts": "50bb14e4b5dc2c0ee24b2fe0d988c99292381c0fba1b28797ddca953a15f1128",
+        "src/game/tests/interface/campaign.test.ts": "ae55ef3ff3260d34f505c2c16528797b824b043642d4aebac12c1e59b9eb9472",
+        "src/game/tests/interface/climb-lessons.test.ts": "f5e33a9592a7f379390ce4eaae8400cc86ac14d5013262f32a9a00fbb39d8865",
+        "src/game/tests/interface/hud-model.test.ts": "0034571660975456081b0af98fe915a511fdd28258a2ebd10692d73b58b2fd7a",
+        "src/game/tests/interface/journal.test.ts": "0fb3baaa3fa1cccee2fe058e45aa6cc2debe40bdb9c05cff4393ecbde0375d95",
+        "src/game/tests/interface/lessons.test.ts": "2cc12073dd1ab5124938e369f0039c7464ff11905213d2ec420aa72c13f63aeb",
+        "src/game/tests/interface/menu.test.ts": "bc43f5c30902387a35be617ef0e11f6ef0c60d48a4640e3daf3984390f3c2726",
+        "src/game/tests/interface/palette.test.ts": "5bfa21dc067f81bc5eb37842d747266c434efe8913aac399ab3a286faec75bd5",
+        "src/game/tests/interface/prefs.test.ts": "2e2379d3e79812705387c19fdeb875cdca7182bc16afdc32f69e96fbe163a831",
+        "src/game/tests/interface/priority4.test.ts": "97d3f9f584d5918348fd4dbcb7e0cdb8d9fdf78a57cbbb9eebfe807bc4075a0b",
+        "src/game/tests/interface/recovery-tap.test.ts": "cab1db7e8d98c5b336fdac33b7f588d1becfcf38dacddf10f4358747a77c825c",
+        "src/game/tests/interface/route-view.test.ts": "7a3b12fb3f65d50085e755744b98ae17a80bba9037c144770ff626fd25d20e2b",
+        "src/game/tests/interface/settings-commit.test.ts": "1b6e39b4e6ee219f4dba839c58558094c8761a54e20bc3057b93c811b5acaed5",
+        "src/game/tests/m3-fixtures.ts": "05de5a54b8fce85f286ceab563f81777c5dfe67227256e135fdd6d28760e94f1",
+        "src/game/tests/m3-play.ts": "641d467ba1f67e99c9fcc8b08532dcd49892c296169123451fde964264e5424c",
+        "src/game/tests/runtime/audio.test.ts": "02bd83e86a53f446769cb312df7aeee78b93124f7f9753f4870caaa362eb332e",
+        "src/game/tests/runtime/climb-cues.test.ts": "1a9aef0944e200c3c983f4164f74eeff31c35332c5c06b84f173a605dce01bbd",
+        "src/game/tests/runtime/climb-recording.test.ts": "5f15afceaa2d41e3b13e33ed6d5a2a5674870fff0cae2b1da24ffc4bf31d8f9e",
+        "src/game/tests/runtime/crest-recovery.test.ts": "a1b0e475f97d786fc548e78633bdfa2b832a2c3da4402951fceee4565b9ae1ea",
+        "src/game/tests/runtime/crown-art.test.ts": "d85799eb29f2ec0c502878eac14ca621d4c5be325b746c78d3e62afbbb7c2803",
+        "src/game/tests/runtime/effects.test.ts": "c107471deb56679ed3a31db33c69046f3dd94968acc397f6fd32839e115059c4",
+        "src/game/tests/runtime/ember-art.test.ts": "3ddaba4ca5e42c61f63144b951b5f82e408984b4f51dcda43e6ee9ddb6dfd24c",
+        "src/game/tests/runtime/graphics-recovery.test.ts": "e5d6218fecae032d75d8d942875bd24a759245a1c053d5e0af3a98b6135290f4",
+        "src/game/tests/runtime/graphics.test.ts": "a29baf5f9c1e7a488d5a70003103945db3ee5053179d6955cda1861c6ea10d17",
+        "src/game/tests/runtime/m3-persistence.test.ts": "83e157418a828cd49ed95971c0a4d0a798f5d26c4ce3ebc5d924725546de3059",
+        "src/game/tests/runtime/replay-recording.test.ts": "4151795a58b0b99eb9c47145317a0bbc64a36436ee30042f26b29cb33506778f",
+        "src/game/tests/runtime/replay.test.ts": "5392cf02aadf81dd3f9415bc9b65fa91d3fb677d1727ef5fd2301427ef2d60f0",
+        "src/game/tests/runtime/resources.test.ts": "9c2483b61dfa5d7c8d6b999837c0bd1fdf94be6c273651a25875eaef9c066e6a",
+        "src/game/tests/runtime/ring-art.test.ts": "83e02087808f27d299ff7a6f23026d7a93851a32e7b646982a1163a2e405c13a",
+        "src/game/tests/runtime/save-events.test.ts": "6f6ac90955a975d777e60f777600985b78fd010573742886fef4db95cec6649d",
+        "src/game/tests/runtime/save-v2.test.ts": "2afd235f1c6030a11e962525d8011e247c66802550eb6ec6ce760873304708aa",
+        "src/game/tests/runtime/save.test.ts": "ad5563dcbaaea2d9e24f7f3b8b2ed447f5162a8f01aa944f76581288058410a4",
+        "src/game/tests/runtime/scenery.test.ts": "6f0e84dbfe75a62fd668f72252a95f367acba040d9990da2811b250a489f374c",
+        "src/game/tests/runtime/session.test.ts": "ca73e2739dec24478b42a2dd629d0ddb6e8a6c540d8afe34cd93d7ba085220a4",
+        "src/game/tests/runtime/timber-guide.test.ts": "de8097dccc36a5efc6072590594e57dfaf8c57455629585d08d346e75f2a9b79",
+        "src/game/tests/runtime/viewing.test.ts": "67aa18d060fd37097191991188ec3cf4f7866ae4a145b1c292b0475a09216fe2",
+        "src/game/tests/simulation/attempts.test.ts": "0eba44ec016bd786ed4cead288ca92f3d787388d106d650f87eba52149ab6aab",
+        "src/game/tests/simulation/campaign-shortcuts.test.ts": "5264fc20088710da2bbd5b6f941a729ea3af4558c34769294166d33b8837199a",
+        "src/game/tests/simulation/campaign.test.ts": "20d020a03b7d964d5b71ef9fba5e4ee80d9805ab378cf5aeadf5040b04638478",
+        "src/game/tests/simulation/climb-geometry.test.ts": "48e216b3382934af6c8fb731c1b68766edd7c95c17d20d107d7f2cf8693d1f23",
+        "src/game/tests/simulation/climb-scope.test.ts": "31b8d3af8e5d206d20cbacc8e9b7e12eec1aed6306c5704ec282739f0c8fae5a",
+        "src/game/tests/simulation/collision.test.ts": "f047e2b37dc063d66e072b5a3f18afb26f69d0a70a68e36bd52d6c9b6f922488",
+        "src/game/tests/simulation/contacts.test.ts": "dee958500c710489af7add2b58aab07b13a95b962b9d945cbb09f3ea8c9db3c1",
+        "src/game/tests/simulation/course-rules.test.ts": "ec4296f9acea3022487c6fa679972443e41fb2090f43ec305590b0e275152e82",
+        "src/game/tests/simulation/course-validation.test.ts": "bb582087385fda6f1cebad8b4ca224f3440bcc7b13fc1d7cfe8274481f73a41f",
+        "src/game/tests/simulation/crossing-envelope.test.ts": "52ccf3ce433ad7a4a09e3fe4eb396370fcac85371840987dcd52b0addbd1fb24",
+        "src/game/tests/simulation/crown-journey.test.ts": "32a572acc2ab824feb716617756a3d826a00519337d4f8ef0777596f5f02c089",
+        "src/game/tests/simulation/crown.test.ts": "f332f57533f7f90eaf9143888648b8c1af98ff53ab81f1ba3bfeded7791c7042",
+        "src/game/tests/simulation/ember.test.ts": "d3433c7c190088fe0c0d016302a80f173327b21fc10189b4c6b8517bbfd288e1",
+        "src/game/tests/simulation/keep-m3.test.ts": "57e5f06faecd0bced489248476d1f5e936e29d190b32e5c3c2e87eaf650eb54d",
+        "src/game/tests/simulation/keep-practice.test.ts": "deeef181c14db0da8bf02676aae60ae585d7900b029a0a59f55ede24862ba19b",
+        "src/game/tests/simulation/ledge-grab.test.ts": "0381046fb6b6e206d3c574af03f0af0a7e8c408eb380f32c1afe41b5e148299f",
+        "src/game/tests/simulation/ledge-pull-up.test.ts": "225fb93ae635461492ea54a7a3cda3eee2eb7bb23fdadd81d4c34ea2e06ef7cf",
+        "src/game/tests/simulation/m3-baseline.test.ts": "77d60e02fc1b0cbef52232742bbc24997e13ee62988b550bc26fdc9513896e9d",
+        "src/game/tests/simulation/meadow-journey.test.ts": "1286410e35eb6d085b99f7cc217e58d3fd48bc80aa9219f9c1eca6f449bfacb3",
+        "src/game/tests/simulation/phase1.test.ts": "91d45b0f27d051523802d6e40d4fe31a46b06344e565842d94b0e2e0412617e7",
+        "src/game/tests/simulation/phase2.test.ts": "ad4962e5b4ad438727be955fe9f1308d4137519121ea7d4c0c07764802238228",
+        "src/game/tests/simulation/restoration.test.ts": "8eecbe33f1734a238b8f19e6a0fd5e430d12f6624438605c358cc4ca70ceefc0",
+        "src/game/tests/simulation/review-context.test.ts": "eb5eef7f7371d87a574da49c5dab68fea980a3db0a51e3e7f828e86eeb86f454",
+        "src/game/tests/simulation/ring.test.ts": "54a45f13c0d6675f01a6bf640f8086ca2403374b02a03cf10546d0e8fd7464bd",
+        "src/game/tests/simulation/stage6-sim.test.ts": "9b5ef199163e74f053f55d189c8ee260f587f4477b73b72c2e0a465a56ce235c",
+        "src/game/tests/simulation/victory.test.ts": "459d09f40c3171923f9a12496f47b7ffb1ed2fb20460c272dde4b3527812ebad",
+        "src/game/tests/simulation/wall-climb.test.ts": "ee91fa7741139ff3ab97f25261d4a18807238f107ec76d6858309d59a5921c67",
+        "src/game/tests/simulation/wall-kicks-unchanged.test.ts": "7d3d73d8315c52215de247428de32ca8c145c27cf787d340751b67049c736708",
+        "src/game/touch-moves.ts": "f841e61f6424cb36ce5568675bf8a4480380510602225c56b2e1cd4cb2a45e92",
+        "src/game/victory.ts": "0dadff35229fbd50f8ae8c835ec8bd9519dd2d3024b9e411c0322896c20f718e",
+        "src/game/view-clip.ts": "a56d88259b5cf2ee96475901461c878ea1eda628a24880a4914098d2d896b8dd",
+        "src/game/view-director.ts": "b39982e5ee13254a4aeb8e8876698591daabac5f49016c252ae27fd9448257cf",
+        "src/game/viewing.ts": "07e438ae41b56dc98543d64bbaa293e91c2d194ca209b199c5a0c900211a1104",
+        "src/lib/app-data/app-data.test.ts": "9137874ca02ecf395acabf600c415cee433f5d87c8fbaca395764fd487b52189",
+        "src/lib/app-data/client.server.ts": "fc43e35b5abda5b7965150cc96f6f8762ac6759a395e1696cba7fd36a6387b91",
+        "src/lib/app-data/errors.ts": "ef021d2d16b400194125f4713cca80bd37e26ae0d991d6408671e24cdb68dd2c",
+        "src/lib/app-data/index.ts": "308d2b3a279ace214d3abab850f5fafb61f08393f7438287164c4200d925abed",
+        "src/lib/app-data/login.ts": "ad2b2d2b985d62f2e525b5fba846d50d68b19badcddef05d87724eea715597dd",
+        "src/lib/app-data/readiness-schedule.test.ts": "9aa272f662cd9f15a983a909f1a0b77823184812848d6425a5996e720cca1f76",
+        "src/lib/app-data/readiness-schedule.ts": "2babbebf1214b95cdf792d8250a0a997ba442f0eb468c3fe68e92ee75e15c559",
+        "src/lib/app-data/readiness.ts": "d5f4bfe60968c4ccaac9d4a2145a2000b9b659e1c9654c46ae3a21f21da6bb11",
+        "src/lib/app-data/server-only.ts": "fcd0dc4dbdde5791032e5bbf112af328da635bc942e04cf6469cfc2306418369",
+        "src/lib/app-data/types.ts": "c4493fa2a479a4e6ffcceb93a7cfede798cf33e49c1965b3156ec21be8113074",
+        "src/lib/app-data/use-connector-readiness.ts": "443ab91807b99824163c5c2d7c504e6a331046e9256efbf10b13673bb2656894",
+        "src/lib/auth/broker-oauth.ts": "5767809e7a58bdac24fca30ed10eeee7d4c1662f26999d807af78f940a11a094",
+        "src/lib/auth/client.ts": "bff6cf3f4b9c4517695118b3c07f97d471b05e4e31e57031b0aea18c5e575cac",
+        "src/lib/auth/email-password.ts": "a6219ed8119a92b321b53dee5805222264b3f7c34193e4d9ab4633ff7c681c24",
+        "src/lib/auth/gate-identity.server.ts": "03e84038516a1a776be6b5b6bf9b00d4a3c6a9c0b5a898fad0844e5e0c8740b5",
+        "src/lib/auth/gate-identity.test.ts": "255b33c026e64cc23898fcac004193398129d0b44dd2b2165b936c3a1ca699b0",
+        "src/lib/auth/gate-session-marker.ts": "bd21cd38301054f1c4be8ca25f2e033cb1889c9cc9e472b3ab7e57faa29882f8",
+        "src/lib/auth/gate-session.server.ts": "c733490565261853e255b03876133b935d69e2d2dbc3cfa2b1784eac392b08f3",
+        "src/lib/auth/gates.tsx": "7d7f23df1b38144937405ccdfd09e35471cbd15de4cd20ce9d52446027be84df",
+        "src/lib/auth/isolation.server.ts": "f313285303082e6e65319510baf6fb0696f8c262822b0fc708913ad486ae11fb",
+        "src/lib/auth/middleware.ts": "6feeb612fb7f2c752f7ada845fe54b0ad4bf954ba2321561e432d3bb47bd10f1",
+        "src/lib/auth/pglite-dialect.ts": "93b6a9cbcf173ff612edea98e66544579b6921191a52246be67ef634057f3345",
+        "src/lib/auth/popup.server.ts": "ae68b70facf73a2d447b421c0232802faba82c0c89562b060875cbcf9e681739",
+        "src/lib/auth/preview.ts": "6862bb0a515063cdc2483fbe33c902882a54c23693383b204a7173d3ea8c2956",
+        "src/lib/auth/provider.tsx": "1b247a52151b008b5f0185dac08622446629b646f99777bf03226caccdcdbd23",
+        "src/lib/auth/providers.ts": "bb9f31f17aa0341bfec4c88edeb10d3c960b520502009741c0f0a670d792cb40",
+        "src/lib/auth/server.ts": "9c5cf8ef564af7298d4f3ce372272f980af39287e070e8df7575e36147e01cf6",
+        "src/lib/auth/sign-in-gate.test.ts": "6bc367309316006bccc814b5017ecbbd501f2b542452446040df6d1d44a474cb",
+        "src/lib/auth/sign-in-gate.ts": "d8d7f976e6aeb286a44e42ddf947429238fa30cfb348c024ed090282b6368845",
+        "src/lib/auth/use-current-user.ts": "1d054fe3c0f8ea5972cac285608a58ccc6d374342578e053abe45bbc7f46e055",
+        "src/lib/auth/verify.server.ts": "f52402a7220b56dcad0c81a8cb3be4ad2531f6200e0d2aef7a5744befa5079c8",
+        "src/lib/db.ts": "ba21e7c67fbb336f507a4d1b063db191dda15fcb7ef09a6e5d351c23ffab204b",
+        "src/lib/env.server.ts": "992bb69468030a41f98927db3241744685fd85900a6f54dd3f645d0b9dea33ca",
+        "src/lib/error-component.tsx": "123ce1f9d788bc5f7f1608765799e7cfa63b9b7a47d41bc579c23751f4223e8f",
+        "src/lib/multiplayer/index.ts": "30481ef626ec4b0c51bca98bdb4ea69c1cfe526698cb1f7f844fa10a60069f50",
+        "src/lib/multiplayer/p2p.ts": "38b928e71ec3784592b4f33bcdede1a6402bcb185cca7dce74d1e16a846229a4",
+        "src/lib/og/site.json": "8f980ec550521cc285543d192e70ebed88842bada58a4b24b37c4069b6dccc46",
+        "src/lib/preview-embedder-origin.ts": "7a408b1050ce7766a011781775fc4ac2306f7713bdd1d538db854aa1d24ff554",
+        "src/lib/preview-host-bridge.ts": "5b1aa3c2a604f0d408626d90a21a7e778816bd1372a3835d9c8f338f83672b91",
+        "src/lib/preview-path-prefix.test.ts": "f622e4b731b51992490281f1588b28e07e1112f1e0cc1494a17fa0a6dff0f237",
+        "src/lib/preview-path-prefix.ts": "025db358110a9eb11231b5e7943e773eee462b98cf3d47bfe59f4fdbf510786c",
+        "src/routeTree.gen.ts": "f4a843c61899ede2abbc4a7153e6a00557765f737b724b152463c533c4e0ddb0",
+        "src/router.tsx": "82f0d28fd8e63feaa2fdfbd082e6cb13f4a41b8cfaf91a65c26a1476a4bdfb0e",
+        "src/routes/__root.tsx": "2a16de05491b30dc6b7adf78eb644348d37fb3da3c319897d1c549d9ed768f1a",
+        "src/routes/index.tsx": "ed9ade61f8225033fc5435cf5ebbc20b65b4bd636e16ffd2481c9e79c3bc85c4",
+        "src/specimen/art02-mount.ts": "a996a08310743bc086360febbfb43ac2abe3238c8a3da2ca4a5da8f09d545c56",
+        "src/styles.css": "f3adbbbbe45d5919a0af0918101c5f14ae40e89fdcbf57a42784d05e57398595"
+      },
+      "retained": []
+    },
+    "production": {
+      "base": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+      "index": "29dab01b579043956f53987bf7fb4b6cf6a1bd5605f01e234270974c8bbfe04f",
+      "files": {
+        "assets/source/hero/.gitattributes": "26893530ddf70be193f947115f2933a5ef573971bc1f51e446a9afbbb1b27c0f",
+        "assets/source/hero/README.md": "223f049958d697d672fa8975b78187d2cf60ad1da88f4d678a15bbc657baa801",
+        "assets/source/hero/animation.mjs": "87518b02dd2735e519e9d79efda9bfb0b7bde3455a346ae3b2aa51cf6f02d664",
+        "assets/source/hero/atlas.mjs": "07328e90a73164c88da7934ebcda46e8b7548410d3bb007a00df8eadc19caf4d",
+        "assets/source/hero/export.mjs": "d566898e91a633c7feac6df1b3cb476f91b9cdae7741fa43bb5bd66282a99bb6",
+        "assets/source/hero/sculpt.mjs": "ee51dd96394bcbb67293c1d9a1daecef11be31587a5eea17332c4d63e937efbb",
+        "assets/source/hero/skin.mjs": "81b910416b33491c63256354b86f7a70001fcd7406fbca3714677c0cc018d686",
+        "assets/source/tiles/README.md": "8c0d7fe0310ff339a292f1ef84472bc8db442f2998f29d55b863690cd8d71f95",
+        "assets/source/tiles/export.mjs": "97587a3a5e3b50f865d7ac809557c002a9797bf7bca3632a179363c2de420d36",
+        "assets/source/typography.json": "3dd21a605917239b879310d7133c2469d503af23890159083ffc5a046c676106",
+        "public/__grok/icon-180.png": "3cf5d17d294b51c6cca6c86070309b88554b7ad702b0412e8e2709a01990bc8a",
+        "public/__grok/install/assets/homescreen/glass-puzzle.svg": "bc5c81f92d2ce502bf99f97ea5b1eef0c30430d88b62cbdfc1d7218d41b020bc",
+        "public/__grok/install/assets/homescreen/glass-share.svg": "8cdc764f90e63753839b589ed72fe57ad6106130e49ee505d6d94c23e761be99",
+        "public/__grok/install/assets/homescreen/logo-grok.svg": "ee8ab97130def78b1707c441de0e8ae3c3ad0e0d9add772d3c274e49af6a3e87",
+        "public/__grok/install/assets/homescreen/ob-ipad.png": "4c9b09a4660c662b394597d551a04124293b0e37a7a7c72271dd2948c4499a14",
+        "public/__grok/install/assets/homescreen/ob-phone.png": "80e0a5ede614d9b920c67d7cb79c80a79134687b1fc9f560384e896a88e302db",
+        "public/__grok/install/assets/homescreen/plus.svg": "8881cfe08845a7e9b3308f41f429d366de3805751c5c9a7453719914e6b5925b",
+        "public/__grok/install/styles.css": "bf80a6633be16ee405ff319091f0a499b59fcf819365610e1651984bd0cdec6a",
+        "public/assets/hero/pip.glb": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b",
+        "public/assets/licenses/STARSTEP-Art.txt": "919b66fa1a2f9475b6156ca999dd67bb602fc62eefc75c910eb034ee1ba3d78e",
+        "public/favicon.svg": "9ae5f872ba35d120ce22c6fafdc167bc47e862f92d2596ec0ed5cdfc0e4417da",
+        "public/og.jpg": "2aa24b601f24b6e99afc48c373f4f2f06b8ff56ec2c9a94016c69dab9c174ff5",
+        "public/x-banner.jpg": "b11263211195ed2cf4bab25cb3449ccc5ab04cdc87f40825c5556f711fa73a55",
+        "scripts/skykeep/basin.py": "61b9a60e9e114c12ac9b1d188c7080b240136337bfa348c38567967f392d4634",
+        "scripts/skykeep/campaign-signs.test.mjs": "a21560c45cbfc4f9ca2ec91d60f949117e8cd12c988d13b76ca9caec9d6d57bd",
+        "scripts/skykeep/crown.py": "403ab89f264d327c4867db779bf74acaf4a5334ff585108ff5c920d8f14d799d",
+        "scripts/skykeep/horizon-review.mjs": "edc1f502ac44fa72c7348f0fd318f09a17aa8f5c812c3896ce61de40eb271a88",
+        "scripts/skykeep/horizon.py": "5a8057fc0b95bb94d129445eee1d3337559b06528bbcc13a6eeb1e314b5f06b7",
+        "scripts/skykeep/journal.py": "b6250f1a4a075a000a573c26977e4a5d6a8b8657be4263109d8c7eb12bee20f7",
+        "scripts/skykeep/kingdom-journal.py": "f600ad6d8fed4c59b961620b3d67f20f2e18ba79ad98f797f0a2e04e1c353280",
+        "scripts/skykeep/kit.mjs": "798bfda5f42064f83b8ca900c9557db3313e6d30a462126e506dd89d7a056e1b",
+        "scripts/skykeep/opening.test.mjs": "aa4d0be2c6b0cc1245528638ca94dfd84760dccf3d262f78e2b458cd83a2e0aa",
+        "scripts/skykeep/pack.mjs": "f9570957c48362d06c17d04a21504dbcbc2589b49de813a7b37a5298550883c9",
+        "scripts/skykeep/pack.test.mjs": "6af2e39b3e55fc222a89449e0e1875b4bf313f2939415eaecac3c64fe23224a4",
+        "scripts/skykeep/play.mjs": "26b9c0715308fe683fd4987ba91a0602d2fbbac0463e55fa3382fed157863912",
+        "scripts/skykeep/portable.mjs": "b1613a83d74dbcc6366519aa0b3f2b86356680b1b53411b4f21f02aec58beaee",
+        "scripts/skykeep/profile.mjs": "c4a606c848c48a1953b5eb0b973b9c7b4d699fbe864a6339ec6e55e62fa8739a",
+        "scripts/skykeep/restoration.py": "a2069374b4316aef65445cad70eccdba8886b121ef4d34fd2461c59055aaf06b",
+        "scripts/skykeep/review-scenes.mjs": "3b657762af2453f314ec7793082c30d25eed210867146fa8d504720450c9672a",
+        "scripts/skykeep/review.mjs": "63d4ed3fd6bf2df152fd3f925e27163f9decef9211dce3893ce0a34de154854d",
+        "scripts/skykeep/review.test.mjs": "48ef614c2cad7b65a94d58fd0d102971685e2ffa8d06f5086b4e1728e04d9532",
+        "scripts/skykeep/ring-campaign.mjs": "006c7da7f1bba40fb70a889ed9728738c4d6511069d908e0e712c2669c229cec",
+        "scripts/skykeep/ring-check.mjs": "8b606d64f2f052de97a5a6e5770bd5dc3a889a847b505b0852c627144e7b81f8",
+        "scripts/skykeep/ring-framing.mjs": "d02216237ea5cffd6bb66ddb39b9d7ae56c8a012357104c91af99dd403ddb149",
+        "scripts/skykeep/ring-meter.mjs": "40cc55bf24a3da4584e5a5f6c6c4f4004f9b579eba3481262c40a0407ee57264",
+        "scripts/skykeep/ring-trace.mjs": "4baf0edd72afdb3691c33c41c56a84af4443e03c68a45805c5004a67bd9dffc0",
+        "scripts/skykeep/sunwing.py": "43b6d985c7392f5f23e6e3858b69d16c5391865edc63210753983375a268cfa2",
+        "scripts/skykeep/test-imports.mjs": "82afd027fc99ea35c78da87aa6aa194953708037a5cb8b58c5e4a7340fd37904",
+        "scripts/skykeep/textures.mjs": "04cd02c9c0571e58c1639688844b6fab46c63bad2f60cfe66e945ec8342093d1",
+        "scripts/skykeep/tour.mjs": "e3686558b9b54bdb79abf9193821865c25b6278e17427a1e37b320ad391601cd",
+        "scripts/skykeep/trace.mjs": "fcb356b074a4dc31d3479325902a91c7bb03b4ffd695c050efcc278d7ab7b52d",
+        "scripts/skykeep/views.mjs": "886871c16fca88e4a1b3eed1ab980b098a73ed28de2efaf9a4b891e41cad1f19",
+        "src/components/game-canvas.tsx": "f162e208d4da821a259b89a628addb805d3e6010b4567fe1f8a619a33d07c065",
+        "src/components/game-overlay.tsx": "bb698a4547bf4c38da0e6a642a02564092be7787e051e9307f3d25084bcb57ad",
+        "src/components/game/camera-views.css": "238220e0800f11d5ee5b92510de1ce86ce8b50527e934d67316ac19019e83cdf",
+        "src/components/game/camera-views.tsx": "59fb5416cde8d3f4036fe5d3a108907d92d36bd2093de07ff7bdb3be2a95ffe8",
+        "src/components/game/campaign-journal.css": "a1c2d9d1f711caea62131dead377f0f84be55b0e5b5fa65cca8cfcc4c7d3eec3",
+        "src/components/game/campaign-journal.tsx": "6a22dc39169715929fa9e4a24052bcdd7042d1a7cabebbce3ab41aee0bb1c38d",
+        "src/components/game/compare-panel.tsx": "19759062507da269d671b47aa1d1e1786f08bcb7d3b14bb6682259d1b72037f7",
+        "src/components/game/comparison.css": "b86efe921b3549de9316ad7e5f82664e00be1041ea25c045633036bb7bde8e23",
+        "src/components/game/dialog-menu.ts": "80225d538164323f08782980e783000a035120cd5790acc3f3900abfd19db1ed",
+        "src/components/game/game-menu.tsx": "89fa03128b23b9bde87f0a0b35b57442254c54a400028531d6fe2956ee1ef0fb",
+        "src/components/game/graphics.css": "da669d20f0a27a1e03ec676801b7c5b71d25e43266e46c2a58f93f4b93beee8f",
+        "src/components/game/graphics.tsx": "7a002df4ada3c7f724e9b5c03020c79c032600f0afd11fd8c85d7b939d549099",
+        "src/components/game/hud.tsx": "383d3a6668c674337a53aa6175048e5ea1a7c0daa9fc1fe114ae29571d4282a7",
+        "src/components/game/insignia.tsx": "ab23728a90ebcc7b6a12205bf45b2ade6ef66709f432409522f636d71b2cfdcb",
+        "src/components/game/kingdom-token.tsx": "aeca6e4aff87d7dbb252628ba4dd12ce7b60c1ad56edf8d8f635bf7a8ae62335",
+        "src/components/game/menu-action.tsx": "c8282f5fab96cb0c8054aff6939efaf3d12decbecde92b0ca782998aca6d999a",
+        "src/components/game/panels.tsx": "7eec6c749e53812cab30e2c735b59e807e2c430aacbbd97ada3e5033d365bf5c",
+        "src/components/game/production.css": "7268de1bb88adff0a07377a5d77e4d18a00a901b57db36e6ff44c84e5d3e66f4",
+        "src/components/game/recovery-tap.ts": "c5af6d41619b1c108ac8f62e6f53bcc94c4271e6f459b8dc04b9587d12750ad7",
+        "src/components/game/rewards.tsx": "f7c20b9c7f4e6b0a5767958e3b148e04b5a26d66968fc18ad87de1fec95c2ec1",
+        "src/components/game/skykeep-hud.css": "3a43cb4f973a4a0e66d3f07ac478c536dffab494217f688a11f8c768ea90c712",
+        "src/components/game/touch-icon.tsx": "5021b81d359a31e9c32edeaf75a3dee9e08fb2d765116b53801e899126a24243",
+        "src/components/game/touch-layer.css": "e6adb225284ab44731acb1e57e2198be8712808e8e33efd346f85ab16949e02b",
+        "src/components/game/touch-layer.tsx": "7e1091aebe94ccbcbe6f02965e4bd14728023fd214d02845a21a0d3389556061",
+        "src/components/game/type/baloo-2-latin-wght-normal.woff2": "26fb4610d4bc976d2584ca15e66c11465dbc1f267a10dca668fcb3080dfe59c1",
+        "src/components/game/type/outfit-latin-wght-normal.woff2": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887",
+        "src/components/game/typography.css": "979320fea509b44fc8b9c94ffe0b40da94037c1710e1f34913ad707c82bcab46",
+        "src/components/game/victory.css": "03165c74b4228493050c9b859ae0f4af1dc041f194b9f6ad13e735dc6a610f9a",
+        "src/components/game/victory.tsx": "26abbbe4f6c6d2453fdfaf9a40fe48ac547f70becdffdf23f47d5f33ecb497d1",
+        "src/components/preview-host-bridge.tsx": "a5229e1d725cee75c2270d7aaa14bdbc5e2518ac53c0ae9c2894336aee883616",
+        "src/game/alpha-route.ts": "75a12ba890c9c7600c9399936f7164a3981236cf273810b4597321abe88ef2e8",
+        "src/game/art/accents.test.ts": "4f6b8eaad29b3a81bf46b430a1c4ea905c18727dfeb043e61430dc483f67f9e1",
+        "src/game/art/accents.ts": "ef5ea1d6fc8b180dbbd81fa45cde1c30d0264a4a48c4f42aaf5ce162bc15d139",
+        "src/game/art/arcade.test.ts": "f0968b68b9ee50a5b2de6302cbbc56931561783b7feb9f57fc1769d0aafd4670",
+        "src/game/art/arcade.ts": "595690fdf86b2e1784d093429342af7dcdbd0f6cbd6dc7fd61126120e11b8126",
+        "src/game/art/assets/basin.glb": "8bf8f57e76641327bc93031c69bb188db9d6864386e290a71be3728a2088e821",
+        "src/game/art/assets/brush-bank.webp": "1fe0e8f76f132394027337d4da0386aff760d4a9094be839ae2e2f380018c2c7",
+        "src/game/art/assets/brush-grain.webp": "f65edc530d9cdfd5c6be069a19e6bd1932fcd56cff4f82e65a8683cc7cd505da",
+        "src/game/art/assets/brush-limestone.webp": "0519991d6f95cd8f51b77f984dfd4384c6e915944dcb4848b3035b994a92c13b",
+        "src/game/art/assets/brush-orchard.webp": "772a422cb2b866a305ae6fa905ae4d046d3b058e7479a7a35b54e5242a1e7f80",
+        "src/game/art/assets/brush-sod.webp": "a071f7449d0c59d9d85d47316502b55c2f01880d408d6da26762ae19b33daa46",
+        "src/game/art/assets/brush-timber.webp": "0a18ec30081c8bd4230d7c801cc4c41e77824e283e524639c485106af3f5bc9c",
+        "src/game/art/assets/course-journal.webp": "40e3a369f0f16e07663b245afab8e28b230d40b13747cad3e408a2cfdb4daf0f",
+        "src/game/art/assets/crown-sunwing.glb": "1d824aa560d9ba35051691f216062773032b72dd724b6a33af11e04fd50345c8",
+        "src/game/art/assets/crown.glb": "ec75be15d0aedc49adba938f9de07bcc10d3f1ebaeeb15524d76140486c46c6a",
+        "src/game/art/assets/greensward.webp": "ab41693fe4367110418cc615b050bdc5388e33c5c480e0af058c3f1cd7aaf2c4",
+        "src/game/art/assets/kingdom-journal.webp": "359f1b83b9ab287368e039e2483c9050b359c8654645f836fb0dd666fd847071",
+        "src/game/art/assets/restored-sky.glb": "d24c921f407ede093b0e328b85757ffd29a20978f9fcb280cdffe48c2afc5e31",
+        "src/game/art/assets/stonework.webp": "1ac0dfd2a61b103a23a4747a996014f4fa1ff228532c2dd6b5d5b94b989562f1",
+        "src/game/art/assets/sunwing-medal.webp": "a6a171bb8c847d82729000919db855abe60f76a55e752dc4b347f433c7f5a510",
+        "src/game/art/astrolabe.ts": "fbfca7f8929db40a52e33e2f230e20ec47af050b1893c8040483c8b4e51dc682",
+        "src/game/art/beacon.test.ts": "582db092af2aff63f99de2e1bc6f65bee0d7a629cae9e84b998a3f2e7edf1962",
+        "src/game/art/beacon.ts": "2be38d343fc2ec106353ef602bc12173f739e317eff2e5815768bccc4d29c00c",
+        "src/game/art/bellows.ts": "d05cc0c4de7b02233df71b311dd1cf885172e3c24a05974a11204c71ab675c48",
+        "src/game/art/billows.ts": "ac4e295bc7357d8c945187c2adb44d26d85c514018243eeee31b091c73c73f90",
+        "src/game/art/brush-queue.ts": "facba984a1795f9332646e68b76a847261793b5b52663197e66b572d3c798e07",
+        "src/game/art/brush-worker.ts": "455efed109d6ce55ae5e555ca79f4b1c6c14abea8daa80db4b938e4382467cf3",
+        "src/game/art/brushes.test.ts": "9ad165911a171aabccdd9494c405a4c7cb9e2febc4be55bb8a1e3cb86d06207b",
+        "src/game/art/brushes.ts": "fe8adc5c5f1e68ac7f79adc1167f3eaf63b69afa572b3afa3286cb622e9563c0",
+        "src/game/art/cinders.ts": "86fa41f60f6d375eee6e1b2c58661035dbabd673fae25ee702b3c51c928c92ac",
+        "src/game/art/climb-lattice.test.ts": "780f9f435faf1424546dcf3bb9361e1cbb4b4f326797de6e33db74c0ce7558b9",
+        "src/game/art/climb-lattice.ts": "382e2652f5a53ec8fd2ecb510a55ba5fd14a50f7e3df22e6a84c3554a6f273c9",
+        "src/game/art/cloud-vault.ts": "01d67fbc56dd2250ca032b21fa9108db2fd189eb8ace65e173d81f05b0fdfbbf",
+        "src/game/art/collectibles.ts": "01479fb4f507ad89eda70b863bea392de5ff9da5824bed29390c98c47ae06487",
+        "src/game/art/contact-ink.ts": "9af767ea4ebdc88dc62e9f5c850ae78364813add3c6614062576b076bdc4690f",
+        "src/game/art/courier-follow.ts": "88dcbaf53fa20634ebccb9b1ad1bb02a637131df94715b92c992ae20d5ddbc99",
+        "src/game/art/courier.test.ts": "c8dde191c30fd2f056b8b8b0526a4c55b9ec1e792f1b63a0985b34c623e7ee6c",
+        "src/game/art/courier.ts": "60753fcf4c10e1fef8ca1bad9d8692e2920be2afd538ff4ad048c18fceb3242a",
+        "src/game/art/course-illustration.ts": "ef21be777c65bace3f219e47a8c0a5a89cc337d03e20a254f25c79b768a3d3a7",
+        "src/game/art/course-light.ts": "dbc0f2288563a57c3e494929b502acede75f37a57527f00f96f01ad6043ec150",
+        "src/game/art/court-banner.ts": "8dc549dc5966ea1d9702f01ebb7d250a8af78b5460c65cb3c9ceedb5aa7c193c",
+        "src/game/art/court-trim.ts": "e719f4147c335a73df3b6aea9fca40e0d45afdb7eab05f84b34fa8f2f0b87c64",
+        "src/game/art/courtyard-blooms.ts": "b65ab1842a7ff8eb4bc1df79308aa73fe56830385c7770fc42e0d5e06b7f2637",
+        "src/game/art/crown-finish.test.ts": "e970ed8f90487aaf3d60abd4c3b3b2dfd0f029699fad520734bbe55c713f240f",
+        "src/game/art/crown-finish.ts": "7f6eb14602d195dfbf69515fc01779fb992b078bc92cb40be688ea7706b72d88",
+        "src/game/art/crown-mist.test.ts": "c14246b2ecc2242076e0bc62bbd7d4273dab071003b4d1b81c74de8306208dec",
+        "src/game/art/crown-mist.ts": "7d1d455f248740907f84755a2dde7bd8e2319de36cf0c4e05d039f5cec4ccb40",
+        "src/game/art/crown-paint.ts": "81ba3d912f3b99f41c4ed42b08fb2f1126a05bf3a84e9156de4b10583c6fcda6",
+        "src/game/art/crown.ts": "4c6e6a253cd33b883ae7727f010f7baf42b58003875b0de33e91b52f01e95892",
+        "src/game/art/cut-banks.ts": "b7e67a2a4402b8ebe85c15125df385c9c6a16f744dadaccf0e0888ebd04b916d",
+        "src/game/art/daylight.ts": "7dfe2d595007ba95833528952fb61d57cea92543809781f7293200a8b4ccc887",
+        "src/game/art/ember.ts": "47caa8bdff946a2e9d194a948abcee339bff85f838d288344718f4c53c2e70f3",
+        "src/game/art/fields.test.ts": "cf758be443a6b15cc70c89b4098b358d54adbd43a4b18c5d50073711693090f3",
+        "src/game/art/fields.ts": "877c91e2c7bc3d2d3dfb8f839f0214cb44882b61c4addc54c481210bccaadee8",
+        "src/game/art/forge-finish.test.ts": "db79cd78a1e679ff04fbfe8d70d3393d3bcb5e8425b7a364f204f1d1443e7279",
+        "src/game/art/forge-finish.ts": "cf64ffb424236b11a1c434a60e9cd4ab17092bf297ce69cba470aff2997db644",
+        "src/game/art/fruitwood.ts": "adac617db51080f2d93f4e04dd46e93b3503152228f32ba3e8225ebcf06bc73d",
+        "src/game/art/gatehouse.test.ts": "003a111c339f704357c326be741a535d9086fe83e1317fde8ad413717521328e",
+        "src/game/art/gatehouse.ts": "f14cf76d6ac124a8eff20ac805d1ca99f3443142bd86bdc4677227afbacaf1ea",
+        "src/game/art/glints.ts": "6fcc84fa7064e0cc96b3a8ec4f3b775c42be03f881c4d7f71fc927af2747b3b6",
+        "src/game/art/grass-wash.ts": "9838816e4092573ca24ae020b9f7f997943ac4564b0cb610b2814e43fb91d4f9",
+        "src/game/art/heat.ts": "a3e2d0d7e5e7dfac7954aa2dd2f7dd76a11203bc70f4e75dd4a89cc6555634b4",
+        "src/game/art/high-air.ts": "09fe098a6fb3ee3064c197a2b4834007d0ab9c4a394a93e20560f1197dad68ef",
+        "src/game/art/hilltown.ts": "ecf05e9235fa2ab88a78bce21bd85640a06bb2b9c4646ae770fdcc7d3328c57b",
+        "src/game/art/home-light.test.ts": "5f7229c95fac284ed33f4eb1520f182431fde12e81718df6b2f059fd03147c2d",
+        "src/game/art/home-light.ts": "c3273dc0a2eefa57b2384fcc9b0d45125e8a8f0896811be787a6ebc801a7345c",
+        "src/game/art/home-sky.test.ts": "f4693f8067fd367f33933b76846da3e189cdac16a6e3416e72fbc81c22db91ae",
+        "src/game/art/home-sky.ts": "f7acac5c6c72244d69a0516ef1f76f63a42e65c885bceafa213ab3b0db6afcc5",
+        "src/game/art/horizon-batch.test.ts": "83e92e0de9936668c67aba9130b550738af2b2b7ff19de04273f2c7e59dc89bc",
+        "src/game/art/horizon-batch.ts": "925e67997d7c77a142d96ed72f7f7b8017206d90371d88d7335d15bf68d8b8e1",
+        "src/game/art/horizon.ts": "5e30790109da9721d67f186e0eb19da2b4372e8b2c49790fc63fb4877ef86bfd",
+        "src/game/art/inlay.ts": "2eaedb17e19e275edea56219a9e738088f9dbd9dee8634447363509da9018527",
+        "src/game/art/isle-finish.test.ts": "2fcaa385eedd63b9ac1ab40dea98fd22ca6d481b60ffb3c7092514bbe9bf49b0",
+        "src/game/art/isle-finish.ts": "534922639f9e30bfdc1f11f95e8aa1dd0275fa1a3ab9b7bcd8744831743ac704",
+        "src/game/art/medallions.ts": "ec644aa7f70fc88746f0c0657343883aeabbde236dfa98e092c57e18ecc817e9",
+        "src/game/art/metalwork.ts": "0703828ef25f6103a6f6aefefa9d5b2f83c63c16633465aaf9c84a63dccb4b6a",
+        "src/game/art/molten-rock.ts": "6402d47475c320008b26d594669f22519b3c1466f9251eb948091312aa50fef5",
+        "src/game/art/observatory.ts": "215b4591320338af06074b5507c2e9ec93f617a38160f2fbd942b18ec71c7011",
+        "src/game/art/orchard.ts": "1db807c94e728eb9f6c0fa400bdd2e95c9b79c102f2d8261f455ee41c3429e3c",
+        "src/game/art/palm.test.ts": "cd2517eb2b81940fffff21faccb1b5fdf2b9700697479160c51d901f71ea8ca3",
+        "src/game/art/palm.ts": "c406445a18b875c29c0fa90e5bb93db8eae006d525ee8c7fa5c49d477d3bde26",
+        "src/game/art/pip-motion.ts": "fd5686931067968ca3b4969d2f9a4dcb864478064823c2153721973ed4567788",
+        "src/game/art/pip-rig.test.ts": "f01da8ad0e66362236cf4f173ad0facde2bff0728808af8d1cec7ee95e196c3f",
+        "src/game/art/pip-rig.ts": "5832f8beecb24a201aed112d049b74fdcb8adcee032f813db141deb67fdd2745",
+        "src/game/art/pip.ts": "783239393d615c457454c79cb8abf3cac45644a0abacb1ba2f28d43f59b4ff07",
+        "src/game/art/prepare-scene.test.ts": "03b63064476909e209309ba7d97a49e85f54d87128b410d540661e7f598dd887",
+        "src/game/art/prepare-scene.ts": "f1b02b3d3a0415fece7d32ca9b1a511872625363d15aa399005017ecf078bfdd",
+        "src/game/art/production-hero.ts": "e77c637eb967b7812943930c88a9821ef9c14cb62df3b82347a3829949595579",
+        "src/game/art/quarry.ts": "435797f0cd36098681aefbe6d51082d97f97afe40534d8d8b81d4d82678fd020",
+        "src/game/art/relief.ts": "cf5ff1fe6580df005ade774a5127f1f5a0db5f983dedc6c071530b222892d88b",
+        "src/game/art/restored-sky.ts": "1d6c0edb151e400c0d0d918c20852069408d0c35893cc1409f7450871f6909ab",
+        "src/game/art/ring.ts": "00c783503d700c3c3f6314634d8dd918352032a356019c21877ef5d902239456",
+        "src/game/art/royal-paint.ts": "868e332bcf33618123628ab927c6c3746f09cfe5493cce577a9473707ef9b043",
+        "src/game/art/skykeep-finish.test.ts": "6e4a4b3203fb0695523cd7b7e9dd510bfe9d37f0b54a7201a09bbaf2b85a8b35",
+        "src/game/art/skykeep-finish.ts": "f095559f21aa88f0549372940f6615b9e5859d92c0330f80946cdffe9e573033",
+        "src/game/art/skykeep-garden.ts": "f283f2f072a9c6cb0113068237680d29ac6093d12c8b846aa803f991cf49eb0c",
+        "src/game/art/skykeep-opening.ts": "3cba7b205ca3356558b0ed880bbd6c05cf8d1bf94c7e439d04f6146180fd4585",
+        "src/game/art/skykeep-paint.ts": "397e306c716a6920b4dd1440035d4f85ecfabfb252fef08e67fde075bc7612d7",
+        "src/game/art/skykeep-paving.ts": "9f35614a47723e85c419fafdbe12bee272044f8f5fed74e707a8d7dec2d10218",
+        "src/game/art/skykeep-spring.ts": "795c77826874ac9d8095f5b973eb75f75f635e9fbefe72f9dc94a76218aedda8",
+        "src/game/art/skykeep.ts": "54b020676a7f5fafc348817d72c4860f8454d0eab45f7f6111f94b97f71a9f7c",
+        "src/game/art/skyline.test.ts": "108174c41f822d26d05be95e0c716cf39cd446c709b4a694103263505d27c9a1",
+        "src/game/art/skyline.ts": "520f29074ad7465089a3f3aa0220c09e02f0fa11451f0cd93ddc6aa5dde83220",
+        "src/game/art/spring-fans.ts": "603b0e5fa65aa6980ebb9588159080b967abb818a31d9aee341c141d1296a1d1",
+        "src/game/art/spring-light.ts": "71a429fba551800e67fccc814c994facebe324db5da054e54948da4cff633d80",
+        "src/game/art/star-chart.ts": "87d81fc99836f559df2b8d503c8112c9fca110a1ef9ce9039d7fb4aa869b4d99",
+        "src/game/art/steeples.test.ts": "4a28e807e9e9fbcfea9881d29853eb4a818459b43cea08ff9c227b150fd54291",
+        "src/game/art/steeples.ts": "172a4bb4bf6c6bbb35000bd99e946dfc4fd672b387bebf3eda3bdddf9ffe5a42",
+        "src/game/art/surface-bursts.ts": "e3d5b885f51fbb07de452d7203693751663e7f7e2cd4cf6eac2aed2516c3d8de",
+        "src/game/art/surface-shading.ts": "7798d14e196c63cb8cfa9753235dd0a504aed8c9df72043c135b749a9f8f9e65",
+        "src/game/art/tailor.test.ts": "b66d4d6f808fdf98d5e67e938384056f9f17946f66eb8be24150b586cc39ac8c",
+        "src/game/art/tailor.ts": "cf4b9f3b43b5f436de2a76b953426fcf8939cc1ea653d8b1f3ec5ac95aa89652",
+        "src/game/art/terraces.test.ts": "2809604992ec74bbf44e6e943eadeae00057de24064f175fe12fcc68be72df57",
+        "src/game/art/terraces.ts": "868566f7e2a10be8eeda5028f217a782c3731d813398f55b1c774fafe5f46860",
+        "src/game/art/terrain-geometry.test.ts": "c497af2022f85a8581a619571ce1e230aa8cfbd97effae7afd062b2d1eea1cb6",
+        "src/game/art/terrain-paint.ts": "686e084093c1f24c0e07fb7ee19e3567eec8ddb60366a9ac7046485d98f07370",
+        "src/game/art/terrain-studies.d.ts": "5e4eeb43a6cf3369e277f13a9e075ae6007b8f716f4f96bbc64547da20d08d9c",
+        "src/game/art/terrain.ts": "1de0c1fede4d05c9302db711889d1de36d42088a8877896d4519e622a0a61679",
+        "src/game/art/timber-guide.ts": "dc11858203e3cea6c4796a0ceb56e73306583c922958e82aea0e7668ca407dcd",
+        "src/game/art/timber-kit.ts": "2803ac2b67300f577e2af40a33a160256b2a9a88683c3d23d90c106d075ee403",
+        "src/game/art/title-garden.test.ts": "43f0eed0dedb8d69284ba1e4d9135e176f861bad6262676b602f8acae06057a1",
+        "src/game/art/title-garden.ts": "b9df425ae789849488d017e5cd7c8608ea9270c8988a56ce22b82326890f0944",
+        "src/game/art/tracks.ts": "ef46633aa41e21e154c6d8eb5bc0c953239854633f5e821e916d6eb01cecd9b6",
+        "src/game/art/waymarks.test.ts": "a2fddb3142f7b04cd1a885c27e00ba9dd05efc397cad4e2694c71834fd2e1101",
+        "src/game/art/waymarks.ts": "ad9fd50e44a75a0339e4696825cf0c9eb69bacc9eb44057b26620c16e5989d9f",
+        "src/game/art/wildflowers.ts": "66ead6afc3b5c4dcd0ec8205a5afe7e43bdc7524270143a90ab51dcfe30e4426",
+        "src/game/art/wildlife.ts": "2938803360bf59f40b4d42cd9e1bed9942a8459746d286465d5a208c0da76d0d",
+        "src/game/art/wind.ts": "37323349551e19cf1c74e94d7ebdb51969b74fcbd3e7135ebdb8dd4cfef59fa0",
+        "src/game/art/windmill.ts": "49bc622177115e81a6410eab996266c6aab35ccbd2d95334f0d307436c772e97",
+        "src/game/art/world-art.test.ts": "af8960347ecf18bbef62c7ec58664b386941594d9beeb44c26c4d962d3f5f1b9",
+        "src/game/assets.ts": "89817363bb66adb504219c1fe89d514e7d5ef20ba7aa4cb0ee9f64dc39698e96",
+        "src/game/audio.ts": "4fecf92ef88f44f4e3339283d6d677159a831bfcdb35a74d6988fad93c812ffb",
+        "src/game/bridge.ts": "4254bffb3a1ab1b0dd4c1fcf217750ee37fb814f525589424ffa2a389898ee67",
+        "src/game/camera-campaign.test.ts": "2255c82ce74d23e46d7ea4c3c4288d034952faa7f22b1aa5bc24866f3e69e7f3",
+        "src/game/camera-campaign.ts": "04a20b7eec215bf4d7cdd2716cbb874a30edcdea1e0a116bbf63fd03b7eda1c5",
+        "src/game/camera-control.ts": "15dd2029eb3da013bbe580e85ece7bc0b780654a674b571ed01d4261f8d8d872",
+        "src/game/camera-cover.ts": "0f1ed93d68238b1e25f741bd294c4e79fafc3a12b104baa9a0110f5eaf66a097",
+        "src/game/camera-lens.ts": "449cb87a91ade3eeb93801804c02479960ce89174d47ec03a94818c71aeb097a",
+        "src/game/camera-visibility.ts": "8348d0af68b561caee2be2e70fb770c6cf91bb113d9d2bdebb902c109c08318c",
+        "src/game/campaign-freeze.test.ts": "c1cc47a0bf436b33c731aa460f5a12ee17d27257da68bfb21bf3019ed3348603",
+        "src/game/campaign-freeze.ts": "6b0865ffea64957f2e15b851a323bc9695657fd8d370f3f403209a46b04d7bdf",
+        "src/game/campaign-tour.ts": "f8e6061c906ac3a7aaedcc3b6f42423c761c1a075e20321356af11cd2262e7a8",
+        "src/game/catalog.ts": "6bee4831555da056592e93a77ffca452cc5fe2a16835c7182cb4854a09d472fc",
+        "src/game/climb.ts": "c4e02f54bbf77a774ea5e324d10959f25ebd59d3d5720aac9926137171e70bcc",
+        "src/game/comparison.ts": "fec5fb581777068584754f4e3c929debbba2487e406ab8d49f1610096c96aa95",
+        "src/game/contact.ts": "e87a9313b89fe744abb09f8fd6379b13f5111a7710a8476eb6c7cfebbd993b57",
+        "src/game/content/campaign.ts": "1b3064c0a39c5298856b2ef59bca268d163832637fa5c14befa5357f3ee9e1c1",
+        "src/game/content/credits.ts": "2e718b0eb64fc4c5b2e234e1d9301bc8c7e9786225ddd93b4e398a46f13d4f0b",
+        "src/game/content/crown.ts": "ade2775457b57040449b73c76452d155a1f930c37ba39a80a13692127317b672",
+        "src/game/content/ember.ts": "9175ede59825aef171cd839c551aca673062f4010029b4dfc6df831c7a8e09ea",
+        "src/game/content/keep-m3.ts": "f2500b690b3516b067136eccaa8362c4531a3268c30a31bb872ff5d696471041",
+        "src/game/content/m2-context.ts": "a80d09c1f4a63710281709c6a98d47f3567b3588ba3145cc1824cd600172c281",
+        "src/game/content/review-context.ts": "29d18d824c59caba8c60f61309f98496d86a1fe849c58a86dcb2cd357f122dfb",
+        "src/game/content/ring.ts": "5e483214188b3a0a45a51d2c6207628b8b293002684c242e48b9c5bb605efbea",
+        "src/game/course-framing.ts": "a21d43096f3cf0f101fff444c0304d16199b3053acaabf16fe49860e96cdd50a",
+        "src/game/course-rules.ts": "507f124d58fd43a59129c2a03127bc672f1f81372882eddb171237cdf6069181",
+        "src/game/course-validation.ts": "d61f9c31bb8ee9b97e10dda84a3b4ce872fa3f864859b043cd02455735772f24",
+        "src/game/cues.ts": "ab5b018aa671b4933b5aa38365a7a5511f3833f7d06d638d578e07039142b92e",
+        "src/game/diagnostics.ts": "e583f0ef3cd0d66da50645a88d64f80aab6672b53edd87feb5c322c81690d798",
+        "src/game/ember-route.ts": "e7c9c7fea55397c1660ecbbab476ee39204ad3dc3593aa7cefc5c8d1689772a6",
+        "src/game/foley.ts": "f02b10c78cd1da80e21e20bc1477d2f6165d5a2d4de5a2d33e9ac241cc527aa0",
+        "src/game/game.ts": "0b2877e0557211cffab6dde80e50a722f41cb83c0bf072c45ecab3d11cfcb0a3",
+        "src/game/geometry-m2.test.ts": "841702b8901ea5288f549cec92a62b0330b6709b670a27090d49ad53e68086dc",
+        "src/game/graphics-store.ts": "745cfcc269fe972db76b7665f96fc96972f14f179b7022d817f182c8181efd93",
+        "src/game/graphics.ts": "d50926a9b4edb7f5d9f1932a26f440f81d56473e67938aa914cd499c2985a425",
+        "src/game/graybox-freeze.test.ts": "4c23e8df5f5f95e50b2acf8271d1cf9aafb31772de33a8342290e211f09c5a3c",
+        "src/game/graybox-freeze.ts": "d28066880b25d1aca6451913c89e54446bdb897506b419d12482d284e4b6d1f1",
+        "src/game/hud-model.ts": "eadc3594c8ccef633443bbf20de17ddcdca52f3db8b1a350b0b9dc6e8a67d745",
+        "src/game/input.ts": "5968de1a86359bcfc6930e9929f6733bc691309340184d7e73376edd9f86d434",
+        "src/game/journal.ts": "444d3e7b423955af54e59a68516fa20ed846b3ff535d2e3173a34757890ab116",
+        "src/game/landing-cue.ts": "9a860d4b823b1883ac5c1305e1aed75d097727dccd4cdbb60f04498e2c624b1d",
+        "src/game/lessons.ts": "86501f39628b09e0c8c8296918d36ee714fda1f48cc2e15f0f725b83ae1964ee",
+        "src/game/levels.ts": "44bb969b0cf18e97858f7381f0f47a2c1651ef354fc3316a02bd3c88de8b80e3",
+        "src/game/m2-replay.test.ts": "392d9ef071a88577f79862313c1804159f0781256c1a9d65f6e067bc07a243f0",
+        "src/game/m2-routes.ts": "a26b52214807973a10b87075d129a97c0622ed4b6f9bf537a28cdf9fa4ce370b",
+        "src/game/m2-test-fixture.ts": "ea7e7278320984261e299c5cf417d9e71a07879ba828a9fa03fbdab8836b05c4",
+        "src/game/m3-persistence.ts": "18afb12fd36a4cac9824ccaeefe9ef8ef61257904582ff820524705fcf15e83c",
+        "src/game/m3-replay-storage.ts": "f6a3118ef8240367ba75abea1a53ae44dcff0528afada9b6d1d3454ab91f2f81",
+        "src/game/m3-replay.test.ts": "540c7fc70e4220b913de81edb8abc0584aa0a7a57207f8259d01020da6d0f422",
+        "src/game/m3-replay.ts": "d74f31ba48225482d0d4de87d3a79a66d2631b1a6ada7aa5fb3eff0b28d0c8f3",
+        "src/game/m3-route-runner.ts": "9417a9904e149f56edf3265e1330d43289c0629de617728bebd52ed8e228a682",
+        "src/game/m3-routes.ts": "3263775295f739d393313fee094f8e3860d02ed69535dc55dfc140401b292dc4",
+        "src/game/meadow-b1.test.ts": "c906678381f839b281f1eb202a993fc7f5bb9afb539dadd6ddc9ed86f9d1483a",
+        "src/game/meadow-route.ts": "52b630bb9e531f6f1634b4298465e41c324badbcea4747ec5303a9046bf077da",
+        "src/game/menu.ts": "7e2d91d79a9911c5cd34a2cfe4cc3300f38da54c11c14201287c8d09ba0d1b11",
+        "src/game/music.ts": "04511cdb984ba6e6089dbcee5818aad4947a6f1a742a77d8cd36b03b3eb551b5",
+        "src/game/music/foley.mp3": "225b922bcfc6dfc99236496f53d2410b04728324485ea2388385dc8cf1655b48",
+        "src/game/music/meadow.mp3": "f9ebf751fb7531c9203e84f6bc17850b0a550b7a1972336d1c6f2353046fa64e",
+        "src/game/music/skykeep.mp3": "97a0e729d12ea19e74b4fca37ea685b17ce2a718ee51b00efd1085d34242ca87",
+        "src/game/objectives.ts": "4ff628ac34e71e80a23e8e58e36cdc395cb12221bddea1649572a35efdd3ac5a",
+        "src/game/photo-camera.ts": "733c5250684be36c12a41b8f2da7107dc65b846ba6fab85ad1be82ca2d826432",
+        "src/game/prefs.ts": "e0225d63cbfb7dc5762a86607357d3cadfd496bf7f5dd15a658680886669eebf",
+        "src/game/presentation.ts": "5b6ae05d190dcd64f9c8e6193826a84d13fc9daf5a636f44edd2c755fc9c614e",
+        "src/game/production.test.ts": "ded84050106300bdfa8b2f2fca13952d3672f4ead8bc5017428b65ab78e38d7c",
+        "src/game/production.ts": "9db49c5304d0d781a2eb5272a452ecee9156dc3306492abbc27bf1a27146baec",
+        "src/game/progression.ts": "b501bdcbae0f509fa28d52d24b3188c77e6a24089f8e24a95c995fe442bf209d",
+        "src/game/render.ts": "48814fd9b15b62a0135763590495ca278fa00d92117b5315ffed65882064a166",
+        "src/game/replay-recording.ts": "0d17672c1c5690552e5e95d0a31ab903219cc452dcedaf0930ac974f4888e128",
+        "src/game/resources.ts": "a38e70f032da647d47a1f519a39f09a813d73137ee37e9cfaf7b25928f721ccb",
+        "src/game/restoration.ts": "1e7636399af719505032a346bdfd67d4919c6f46b55c04e1ed38d6dda3937021",
+        "src/game/review-boot.ts": "30ae7cf700ed293fd382f9701e918f15ad354f0c3890128b9d7db1c0c9cf8ee2",
+        "src/game/ring-route.ts": "8a08a0f61398b76fd63f433cda6a55c3f7a1da2b3a3614e27c9260c637f5e8f4",
+        "src/game/roof-route.ts": "27e9b993b72ee0c5cc7647eb1dc3c6cc0c4bdddedbd89e518fa9d501dc35bc76",
+        "src/game/route-view.ts": "48aab1d5e02d0531e27ce87a43c4685a8d763569e2314215f3895f12b8d0de6d",
+        "src/game/save-events.ts": "6b93b27a46a25fc144adac4640762dfcc211877ba88d2349319bac9c24f7847d",
+        "src/game/save-v2.ts": "ed675cca0f23f0bdd4e75e861bd1ae76a344920a676baf9b2b9b77b9aa121e5d",
+        "src/game/save.ts": "48958ebb5b211ccfd272e07b514d401389ba977b40f5973e5106d4c53e0f7cf0",
+        "src/game/scenery.ts": "a7f379954d7d63889ea1420bfbca43047d53f01b68f9745a2b04bcfa9d9ffe71",
+        "src/game/session-diagnostics.ts": "681be4793bf17c4a0f650a3a75cfaae37286b928d54d019c606befbc1d243836",
+        "src/game/settings-commit.ts": "a3e50ba98c377aa5c263e814ca7d9a8cb28b9d8ed068f15105b057480003ea1e",
+        "src/game/sim.ts": "fd3f3386f6c055415ac88a4f1aa83f7c3f992dfcce869a1aff4d2d755518efea",
+        "src/game/skykeep-b1.test.ts": "c0e764ee572886ab658a074396c4855e144a27478d28d4fde8c4d38e1226f66d",
+        "src/game/sound-mix.ts": "e7786909a9193d7a76683f650125237020eeadce47bd622b3317c29aaefe20d5",
+        "src/game/soundscape.ts": "56a598fdaa281f6196c2ca31c6d0a5764a5ea3eac3da28e1e49a15a976a6728c",
+        "src/game/store.ts": "14cb8e9d481541864efdc0702009b6a4abd4f613220021ac97b45651242c89af",
+        "src/game/tests/climb-fixture.ts": "e3446ebf05f3792253626abd3ae19027d408fb30986f20fdb4473027da7a020a",
+        "src/game/tests/controls/camera.test.ts": "1cd95beafebd0ce89dba42393e52b17ad9ececdb4afe78399c8b2f2525061c3a",
+        "src/game/tests/controls/input.test.ts": "6d24a4d974ebec900db09a32ebd94b302b67dc774455ddc2e6080dcdd18d4c59",
+        "src/game/tests/controls/movement.test.ts": "0f81c3a297b55649a45f299f53436135850f245a7787cefad65483118b58665f",
+        "src/game/tests/controls/photo-camera.test.ts": "68b013fefebe2d6d6373d78e75612a7377b61c0e71e91c455b981fa949c9732a",
+        "src/game/tests/controls/smart-follow.test.ts": "499f4b9cb31721248d56c8675dcdad49894de0a04f3312b2db88df61e933bc81",
+        "src/game/tests/controls/touch-moves.test.ts": "3b217705e76d28563e4968ca94d4e1e1a61d44dbd7a45f5cb4a2d4d184aae76f",
+        "src/game/tests/interface/bridge.test.ts": "50bb14e4b5dc2c0ee24b2fe0d988c99292381c0fba1b28797ddca953a15f1128",
+        "src/game/tests/interface/campaign.test.ts": "ae55ef3ff3260d34f505c2c16528797b824b043642d4aebac12c1e59b9eb9472",
+        "src/game/tests/interface/climb-lessons.test.ts": "f5e33a9592a7f379390ce4eaae8400cc86ac14d5013262f32a9a00fbb39d8865",
+        "src/game/tests/interface/hud-model.test.ts": "0034571660975456081b0af98fe915a511fdd28258a2ebd10692d73b58b2fd7a",
+        "src/game/tests/interface/journal.test.ts": "0fb3baaa3fa1cccee2fe058e45aa6cc2debe40bdb9c05cff4393ecbde0375d95",
+        "src/game/tests/interface/lessons.test.ts": "2cc12073dd1ab5124938e369f0039c7464ff11905213d2ec420aa72c13f63aeb",
+        "src/game/tests/interface/menu.test.ts": "bc43f5c30902387a35be617ef0e11f6ef0c60d48a4640e3daf3984390f3c2726",
+        "src/game/tests/interface/palette.test.ts": "5bfa21dc067f81bc5eb37842d747266c434efe8913aac399ab3a286faec75bd5",
+        "src/game/tests/interface/prefs.test.ts": "2e2379d3e79812705387c19fdeb875cdca7182bc16afdc32f69e96fbe163a831",
+        "src/game/tests/interface/priority4.test.ts": "97d3f9f584d5918348fd4dbcb7e0cdb8d9fdf78a57cbbb9eebfe807bc4075a0b",
+        "src/game/tests/interface/recovery-tap.test.ts": "cab1db7e8d98c5b336fdac33b7f588d1becfcf38dacddf10f4358747a77c825c",
+        "src/game/tests/interface/route-view.test.ts": "7a3b12fb3f65d50085e755744b98ae17a80bba9037c144770ff626fd25d20e2b",
+        "src/game/tests/interface/settings-commit.test.ts": "1b6e39b4e6ee219f4dba839c58558094c8761a54e20bc3057b93c811b5acaed5",
+        "src/game/tests/m3-fixtures.ts": "05de5a54b8fce85f286ceab563f81777c5dfe67227256e135fdd6d28760e94f1",
+        "src/game/tests/m3-play.ts": "641d467ba1f67e99c9fcc8b08532dcd49892c296169123451fde964264e5424c",
+        "src/game/tests/runtime/audio.test.ts": "02bd83e86a53f446769cb312df7aeee78b93124f7f9753f4870caaa362eb332e",
+        "src/game/tests/runtime/climb-cues.test.ts": "1a9aef0944e200c3c983f4164f74eeff31c35332c5c06b84f173a605dce01bbd",
+        "src/game/tests/runtime/climb-recording.test.ts": "5f15afceaa2d41e3b13e33ed6d5a2a5674870fff0cae2b1da24ffc4bf31d8f9e",
+        "src/game/tests/runtime/crest-recovery.test.ts": "a1b0e475f97d786fc548e78633bdfa2b832a2c3da4402951fceee4565b9ae1ea",
+        "src/game/tests/runtime/crown-art.test.ts": "d85799eb29f2ec0c502878eac14ca621d4c5be325b746c78d3e62afbbb7c2803",
+        "src/game/tests/runtime/effects.test.ts": "c107471deb56679ed3a31db33c69046f3dd94968acc397f6fd32839e115059c4",
+        "src/game/tests/runtime/ember-art.test.ts": "3ddaba4ca5e42c61f63144b951b5f82e408984b4f51dcda43e6ee9ddb6dfd24c",
+        "src/game/tests/runtime/graphics-recovery.test.ts": "e5d6218fecae032d75d8d942875bd24a759245a1c053d5e0af3a98b6135290f4",
+        "src/game/tests/runtime/graphics.test.ts": "a29baf5f9c1e7a488d5a70003103945db3ee5053179d6955cda1861c6ea10d17",
+        "src/game/tests/runtime/m3-persistence.test.ts": "83e157418a828cd49ed95971c0a4d0a798f5d26c4ce3ebc5d924725546de3059",
+        "src/game/tests/runtime/replay-recording.test.ts": "4151795a58b0b99eb9c47145317a0bbc64a36436ee30042f26b29cb33506778f",
+        "src/game/tests/runtime/replay.test.ts": "5392cf02aadf81dd3f9415bc9b65fa91d3fb677d1727ef5fd2301427ef2d60f0",
+        "src/game/tests/runtime/resources.test.ts": "9c2483b61dfa5d7c8d6b999837c0bd1fdf94be6c273651a25875eaef9c066e6a",
+        "src/game/tests/runtime/ring-art.test.ts": "83e02087808f27d299ff7a6f23026d7a93851a32e7b646982a1163a2e405c13a",
+        "src/game/tests/runtime/save-events.test.ts": "6f6ac90955a975d777e60f777600985b78fd010573742886fef4db95cec6649d",
+        "src/game/tests/runtime/save-v2.test.ts": "2afd235f1c6030a11e962525d8011e247c66802550eb6ec6ce760873304708aa",
+        "src/game/tests/runtime/save.test.ts": "ad5563dcbaaea2d9e24f7f3b8b2ed447f5162a8f01aa944f76581288058410a4",
+        "src/game/tests/runtime/scenery.test.ts": "6f0e84dbfe75a62fd668f72252a95f367acba040d9990da2811b250a489f374c",
+        "src/game/tests/runtime/session.test.ts": "ca73e2739dec24478b42a2dd629d0ddb6e8a6c540d8afe34cd93d7ba085220a4",
+        "src/game/tests/runtime/timber-guide.test.ts": "de8097dccc36a5efc6072590594e57dfaf8c57455629585d08d346e75f2a9b79",
+        "src/game/tests/runtime/viewing.test.ts": "67aa18d060fd37097191991188ec3cf4f7866ae4a145b1c292b0475a09216fe2",
+        "src/game/tests/simulation/attempts.test.ts": "0eba44ec016bd786ed4cead288ca92f3d787388d106d650f87eba52149ab6aab",
+        "src/game/tests/simulation/campaign-shortcuts.test.ts": "5264fc20088710da2bbd5b6f941a729ea3af4558c34769294166d33b8837199a",
+        "src/game/tests/simulation/campaign.test.ts": "20d020a03b7d964d5b71ef9fba5e4ee80d9805ab378cf5aeadf5040b04638478",
+        "src/game/tests/simulation/climb-geometry.test.ts": "48e216b3382934af6c8fb731c1b68766edd7c95c17d20d107d7f2cf8693d1f23",
+        "src/game/tests/simulation/climb-scope.test.ts": "31b8d3af8e5d206d20cbacc8e9b7e12eec1aed6306c5704ec282739f0c8fae5a",
+        "src/game/tests/simulation/collision.test.ts": "f047e2b37dc063d66e072b5a3f18afb26f69d0a70a68e36bd52d6c9b6f922488",
+        "src/game/tests/simulation/contacts.test.ts": "dee958500c710489af7add2b58aab07b13a95b962b9d945cbb09f3ea8c9db3c1",
+        "src/game/tests/simulation/course-rules.test.ts": "ec4296f9acea3022487c6fa679972443e41fb2090f43ec305590b0e275152e82",
+        "src/game/tests/simulation/course-validation.test.ts": "bb582087385fda6f1cebad8b4ca224f3440bcc7b13fc1d7cfe8274481f73a41f",
+        "src/game/tests/simulation/crossing-envelope.test.ts": "52ccf3ce433ad7a4a09e3fe4eb396370fcac85371840987dcd52b0addbd1fb24",
+        "src/game/tests/simulation/crown-journey.test.ts": "32a572acc2ab824feb716617756a3d826a00519337d4f8ef0777596f5f02c089",
+        "src/game/tests/simulation/crown.test.ts": "f332f57533f7f90eaf9143888648b8c1af98ff53ab81f1ba3bfeded7791c7042",
+        "src/game/tests/simulation/ember.test.ts": "d3433c7c190088fe0c0d016302a80f173327b21fc10189b4c6b8517bbfd288e1",
+        "src/game/tests/simulation/keep-m3.test.ts": "57e5f06faecd0bced489248476d1f5e936e29d190b32e5c3c2e87eaf650eb54d",
+        "src/game/tests/simulation/keep-practice.test.ts": "deeef181c14db0da8bf02676aae60ae585d7900b029a0a59f55ede24862ba19b",
+        "src/game/tests/simulation/ledge-grab.test.ts": "0381046fb6b6e206d3c574af03f0af0a7e8c408eb380f32c1afe41b5e148299f",
+        "src/game/tests/simulation/ledge-pull-up.test.ts": "225fb93ae635461492ea54a7a3cda3eee2eb7bb23fdadd81d4c34ea2e06ef7cf",
+        "src/game/tests/simulation/m3-baseline.test.ts": "77d60e02fc1b0cbef52232742bbc24997e13ee62988b550bc26fdc9513896e9d",
+        "src/game/tests/simulation/meadow-journey.test.ts": "1286410e35eb6d085b99f7cc217e58d3fd48bc80aa9219f9c1eca6f449bfacb3",
+        "src/game/tests/simulation/phase1.test.ts": "91d45b0f27d051523802d6e40d4fe31a46b06344e565842d94b0e2e0412617e7",
+        "src/game/tests/simulation/phase2.test.ts": "ad4962e5b4ad438727be955fe9f1308d4137519121ea7d4c0c07764802238228",
+        "src/game/tests/simulation/restoration.test.ts": "8eecbe33f1734a238b8f19e6a0fd5e430d12f6624438605c358cc4ca70ceefc0",
+        "src/game/tests/simulation/review-context.test.ts": "eb5eef7f7371d87a574da49c5dab68fea980a3db0a51e3e7f828e86eeb86f454",
+        "src/game/tests/simulation/ring.test.ts": "54a45f13c0d6675f01a6bf640f8086ca2403374b02a03cf10546d0e8fd7464bd",
+        "src/game/tests/simulation/stage6-sim.test.ts": "9b5ef199163e74f053f55d189c8ee260f587f4477b73b72c2e0a465a56ce235c",
+        "src/game/tests/simulation/victory.test.ts": "459d09f40c3171923f9a12496f47b7ffb1ed2fb20460c272dde4b3527812ebad",
+        "src/game/tests/simulation/wall-climb.test.ts": "ee91fa7741139ff3ab97f25261d4a18807238f107ec76d6858309d59a5921c67",
+        "src/game/tests/simulation/wall-kicks-unchanged.test.ts": "7d3d73d8315c52215de247428de32ca8c145c27cf787d340751b67049c736708",
+        "src/game/touch-moves.ts": "f841e61f6424cb36ce5568675bf8a4480380510602225c56b2e1cd4cb2a45e92",
+        "src/game/victory.ts": "0dadff35229fbd50f8ae8c835ec8bd9519dd2d3024b9e411c0322896c20f718e",
+        "src/game/view-clip.ts": "a56d88259b5cf2ee96475901461c878ea1eda628a24880a4914098d2d896b8dd",
+        "src/game/view-director.ts": "b39982e5ee13254a4aeb8e8876698591daabac5f49016c252ae27fd9448257cf",
+        "src/game/viewing.ts": "07e438ae41b56dc98543d64bbaa293e91c2d194ca209b199c5a0c900211a1104",
+        "src/lib/app-data/app-data.test.ts": "9137874ca02ecf395acabf600c415cee433f5d87c8fbaca395764fd487b52189",
+        "src/lib/app-data/client.server.ts": "fc43e35b5abda5b7965150cc96f6f8762ac6759a395e1696cba7fd36a6387b91",
+        "src/lib/app-data/errors.ts": "ef021d2d16b400194125f4713cca80bd37e26ae0d991d6408671e24cdb68dd2c",
+        "src/lib/app-data/index.ts": "308d2b3a279ace214d3abab850f5fafb61f08393f7438287164c4200d925abed",
+        "src/lib/app-data/login.ts": "ad2b2d2b985d62f2e525b5fba846d50d68b19badcddef05d87724eea715597dd",
+        "src/lib/app-data/readiness-schedule.test.ts": "9aa272f662cd9f15a983a909f1a0b77823184812848d6425a5996e720cca1f76",
+        "src/lib/app-data/readiness-schedule.ts": "2babbebf1214b95cdf792d8250a0a997ba442f0eb468c3fe68e92ee75e15c559",
+        "src/lib/app-data/readiness.ts": "d5f4bfe60968c4ccaac9d4a2145a2000b9b659e1c9654c46ae3a21f21da6bb11",
+        "src/lib/app-data/server-only.ts": "fcd0dc4dbdde5791032e5bbf112af328da635bc942e04cf6469cfc2306418369",
+        "src/lib/app-data/types.ts": "c4493fa2a479a4e6ffcceb93a7cfede798cf33e49c1965b3156ec21be8113074",
+        "src/lib/app-data/use-connector-readiness.ts": "443ab91807b99824163c5c2d7c504e6a331046e9256efbf10b13673bb2656894",
+        "src/lib/auth/broker-oauth.ts": "5767809e7a58bdac24fca30ed10eeee7d4c1662f26999d807af78f940a11a094",
+        "src/lib/auth/client.ts": "bff6cf3f4b9c4517695118b3c07f97d471b05e4e31e57031b0aea18c5e575cac",
+        "src/lib/auth/email-password.ts": "a6219ed8119a92b321b53dee5805222264b3f7c34193e4d9ab4633ff7c681c24",
+        "src/lib/auth/gate-identity.server.ts": "03e84038516a1a776be6b5b6bf9b00d4a3c6a9c0b5a898fad0844e5e0c8740b5",
+        "src/lib/auth/gate-identity.test.ts": "255b33c026e64cc23898fcac004193398129d0b44dd2b2165b936c3a1ca699b0",
+        "src/lib/auth/gate-session-marker.ts": "bd21cd38301054f1c4be8ca25f2e033cb1889c9cc9e472b3ab7e57faa29882f8",
+        "src/lib/auth/gate-session.server.ts": "c733490565261853e255b03876133b935d69e2d2dbc3cfa2b1784eac392b08f3",
+        "src/lib/auth/gates.tsx": "7d7f23df1b38144937405ccdfd09e35471cbd15de4cd20ce9d52446027be84df",
+        "src/lib/auth/isolation.server.ts": "f313285303082e6e65319510baf6fb0696f8c262822b0fc708913ad486ae11fb",
+        "src/lib/auth/middleware.ts": "6feeb612fb7f2c752f7ada845fe54b0ad4bf954ba2321561e432d3bb47bd10f1",
+        "src/lib/auth/pglite-dialect.ts": "93b6a9cbcf173ff612edea98e66544579b6921191a52246be67ef634057f3345",
+        "src/lib/auth/popup.server.ts": "ae68b70facf73a2d447b421c0232802faba82c0c89562b060875cbcf9e681739",
+        "src/lib/auth/preview.ts": "6862bb0a515063cdc2483fbe33c902882a54c23693383b204a7173d3ea8c2956",
+        "src/lib/auth/provider.tsx": "1b247a52151b008b5f0185dac08622446629b646f99777bf03226caccdcdbd23",
+        "src/lib/auth/providers.ts": "bb9f31f17aa0341bfec4c88edeb10d3c960b520502009741c0f0a670d792cb40",
+        "src/lib/auth/server.ts": "9c5cf8ef564af7298d4f3ce372272f980af39287e070e8df7575e36147e01cf6",
+        "src/lib/auth/sign-in-gate.test.ts": "6bc367309316006bccc814b5017ecbbd501f2b542452446040df6d1d44a474cb",
+        "src/lib/auth/sign-in-gate.ts": "d8d7f976e6aeb286a44e42ddf947429238fa30cfb348c024ed090282b6368845",
+        "src/lib/auth/use-current-user.ts": "1d054fe3c0f8ea5972cac285608a58ccc6d374342578e053abe45bbc7f46e055",
+        "src/lib/auth/verify.server.ts": "f52402a7220b56dcad0c81a8cb3be4ad2531f6200e0d2aef7a5744befa5079c8",
+        "src/lib/db.ts": "ba21e7c67fbb336f507a4d1b063db191dda15fcb7ef09a6e5d351c23ffab204b",
+        "src/lib/env.server.ts": "992bb69468030a41f98927db3241744685fd85900a6f54dd3f645d0b9dea33ca",
+        "src/lib/error-component.tsx": "123ce1f9d788bc5f7f1608765799e7cfa63b9b7a47d41bc579c23751f4223e8f",
+        "src/lib/multiplayer/index.ts": "30481ef626ec4b0c51bca98bdb4ea69c1cfe526698cb1f7f844fa10a60069f50",
+        "src/lib/multiplayer/p2p.ts": "38b928e71ec3784592b4f33bcdede1a6402bcb185cca7dce74d1e16a846229a4",
+        "src/lib/og/site.json": "8f980ec550521cc285543d192e70ebed88842bada58a4b24b37c4069b6dccc46",
+        "src/lib/preview-embedder-origin.ts": "7a408b1050ce7766a011781775fc4ac2306f7713bdd1d538db854aa1d24ff554",
+        "src/lib/preview-host-bridge.ts": "5b1aa3c2a604f0d408626d90a21a7e778816bd1372a3835d9c8f338f83672b91",
+        "src/lib/preview-path-prefix.test.ts": "f622e4b731b51992490281f1588b28e07e1112f1e0cc1494a17fa0a6dff0f237",
+        "src/lib/preview-path-prefix.ts": "025db358110a9eb11231b5e7943e773eee462b98cf3d47bfe59f4fdbf510786c",
+        "src/routeTree.gen.ts": "f4a843c61899ede2abbc4a7153e6a00557765f737b724b152463c533c4e0ddb0",
+        "src/router.tsx": "82f0d28fd8e63feaa2fdfbd082e6cb13f4a41b8cfaf91a65c26a1476a4bdfb0e",
+        "src/routes/__root.tsx": "2a16de05491b30dc6b7adf78eb644348d37fb3da3c319897d1c549d9ed768f1a",
+        "src/routes/index.tsx": "ed9ade61f8225033fc5435cf5ebbc20b65b4bd636e16ffd2481c9e79c3bc85c4",
+        "src/specimen/art02-mount.ts": "a996a08310743bc086360febbfb43ac2abe3238c8a3da2ca4a5da8f09d545c56",
+        "src/styles.css": "f3adbbbbe45d5919a0af0918101c5f14ae40e89fdcbf57a42784d05e57398595"
+      },
+      "retained": [
+        "src/components/game/touch-layer.css",
+        "src/components/game/touch-layer.tsx",
+        "src/game/art/brush-queue.ts",
+        "src/game/art/brush-worker.ts",
+        "src/game/art/brushes.ts",
+        "src/game/course-framing.ts",
+        "src/game/route-view.ts",
+        "src/game/tests/interface/route-view.test.ts"
+      ]
+    }
+  },
+  "tooling": {
+    "package.json": "6dbf7fe51bd67240c24c5d37563cf8071c00f6f190b20d0a88a59208bc7e14d1",
+    "package-lock.json": "0a82296341d482666dabb4cbd3cb4ce15fec5effb8ec533dd9bb59f6930dc3bb",
+    "scripts/check-game.mjs": "bb27f98a85fe94b95db5de5c4756fa22f8aad2c6bcf7109bcdb89d3847f28497",
+    "scripts/game-build.mjs": "34ece49b3c27b9f929175621b2dc22ca5eb64b23e4a3524c79b8cdbb123c1f8c"
+  },
+  "inventory": [
+    {
+      "path": "config.json",
+      "size": 366,
+      "sha256": "ec7bdc89d3083a035cc6dbe3a8b1bc293075db1c9c9a456ef1db6926e3d2bfe0"
+    },
+    {
+      "path": "functions/__server.func/.vc-config.json",
+      "size": 149,
+      "sha256": "14de6d385da313f4426d4a5a9c3100e8b346ad8ea5f7e7c6b15bcfe363369b64"
+    },
+    {
+      "path": "functions/__server.func/_chunks/ssr-renderer.mjs",
+      "size": 905,
+      "sha256": "16c3f2f7d57f37785c970fd1e4fb7684f80848305bd3872c612ca4e1132d990b"
+    },
+    {
+      "path": "functions/__server.func/_libs/@tanstack/react-router+[...].mjs",
+      "size": 744961,
+      "sha256": "8e091ccc71a921e25ade3be93e1f093cc8d1c1477884bd0c17b072d4cf99bfca"
+    },
+    {
+      "path": "functions/__server.func/_libs/@tanstack/router-core+[...].mjs",
+      "size": 109504,
+      "sha256": "59f0b9eb8dcda5102712bbafe9a8c07915749d7017c26074b8ecdcdcfa89abd4"
+    },
+    {
+      "path": "functions/__server.func/_libs/h3+rou3+srvx.mjs",
+      "size": 22493,
+      "sha256": "d1f0ce36d7d7d0502ef00f5a5e84f0454d1fdadd9eba13a659ff47b8eb908a10"
+    },
+    {
+      "path": "functions/__server.func/_libs/h3-v2+rou3.mjs",
+      "size": 9790,
+      "sha256": "5edc59cd6f64363512518e07fc8ce51132c78fa38d7812ffd881c2c14ff2d481"
+    },
+    {
+      "path": "functions/__server.func/_libs/lucide-react.mjs",
+      "size": 16476,
+      "sha256": "564de000d1b569196cb20f803920faf40f167e86e13beae540102d6635e04f10"
+    },
+    {
+      "path": "functions/__server.func/_libs/seroval.mjs",
+      "size": 18010,
+      "sha256": "93942ceea941ca21e397ae73c7386f21319a36c2a94c85b8a2e893d3fd19a9ca"
+    },
+    {
+      "path": "functions/__server.func/_libs/tanstack__history.mjs",
+      "size": 12409,
+      "sha256": "2ae9af3329360e7832de92607bb2cc75014f832c2fb58b49bfd74454743cbd48"
+    },
+    {
+      "path": "functions/__server.func/_libs/three.mjs",
+      "size": 1634177,
+      "sha256": "20ee7a0ef1d5cd1a3c546565851d608693a5ee8f527df44c0809707f45c45224"
+    },
+    {
+      "path": "functions/__server.func/_libs/zod.mjs",
+      "size": 168255,
+      "sha256": "c58029b492e8404d4fba3216b8dd8cce900d8dc9668c044fa5067f219b39e241"
+    },
+    {
+      "path": "functions/__server.func/_libs/zustand.mjs",
+      "size": 1872,
+      "sha256": "a7ce0800003ca3aad2d226d717e7be3e7a3262d312fc59b9e4abb77c899ca1f3"
+    },
+    {
+      "path": "functions/__server.func/_runtime.mjs",
+      "size": 1641,
+      "sha256": "59b39f697670c8c8e77b29370af032ab6b763f557f31aec9ffc0b63c31601c58"
+    },
+    {
+      "path": "functions/__server.func/_ssr/crown-D4blCnXR.mjs",
+      "size": 26721,
+      "sha256": "211247c874661b4bc0f025d20bca6b252c420d674e44285bfd55556d52596f76"
+    },
+    {
+      "path": "functions/__server.func/_ssr/ember-B8ECxKLV.mjs",
+      "size": 8167,
+      "sha256": "0971e2e86540e4adf8fa5162d37f1cd9bc7980e5f241e4f5ea73c1bdabf45308"
+    },
+    {
+      "path": "functions/__server.func/_ssr/empty-plugin-adapters-CeyhLWeJ.mjs",
+      "size": 245,
+      "sha256": "c0661bd9e5774060cb369fe31f83a71f79fe3e314d8d7edc5b2b872ce4f58591"
+    },
+    {
+      "path": "functions/__server.func/_ssr/restored-sky-CBmbcWes.mjs",
+      "size": 2771,
+      "sha256": "650d81b75ac266f71c10c446659bb79a4fb3ef4608596b36238369e12d8feda7"
+    },
+    {
+      "path": "functions/__server.func/_ssr/review-boot-CNI8kh7r.mjs",
+      "size": 36524,
+      "sha256": "704aee4b800c05985023a9d2f66eea21f654de8d6278921c4343aea9def1e563"
+    },
+    {
+      "path": "functions/__server.func/_ssr/ring-Bue9Boct.mjs",
+      "size": 7476,
+      "sha256": "89532d0764ab7f0de539d20442a2ad088c5d75d562da1f5d799411b02b8fb848"
+    },
+    {
+      "path": "functions/__server.func/_ssr/router-CtoaVIrY.mjs",
+      "size": 15863,
+      "sha256": "2009038cb8aed3eab73dccbe6b9da71ccdc8c6541c84790c6feef45c5ab0b76d"
+    },
+    {
+      "path": "functions/__server.func/_ssr/routes-IBHOO2qT.mjs",
+      "size": 1062170,
+      "sha256": "c737596531ef28473aa72a86b4aac09e1d4cc57bd116e8c12b86a588015e5733"
+    },
+    {
+      "path": "functions/__server.func/_ssr/ssr.mjs",
+      "size": 67789,
+      "sha256": "f7bb82608235098e163edbb1dfea5a23d9e81bc6d8bf90e05d5fd6573716f660"
+    },
+    {
+      "path": "functions/__server.func/_ssr/start-COmmreO7.mjs",
+      "size": 155,
+      "sha256": "2be13adabfb007c793a148dc31fe9545d90c3c820b99cc03b36582ff4ef508b6"
+    },
+    {
+      "path": "functions/__server.func/_tanstack-start-manifest_v-fhl78fLt.mjs",
+      "size": 696,
+      "sha256": "a988fd19bc29e422d39a056424d6367bc9df8524d71fb8ab18e1092362b4a397"
+    },
+    {
+      "path": "functions/__server.func/index.mjs",
+      "size": 32343,
+      "sha256": "3a4a1b6193d08276cacfb6972286c4152fbe32624782f6f63bb07a40dc2d5f5b"
+    },
+    {
+      "path": "nitro.json",
+      "size": 568,
+      "sha256": "265c7d40e95084030f2e61f7e91c50777dbeeff38b4a1663885a59b5427c3c10"
+    },
+    {
+      "path": "static/__grok/icon-180.png",
+      "size": 2100,
+      "sha256": "3cf5d17d294b51c6cca6c86070309b88554b7ad702b0412e8e2709a01990bc8a"
+    },
+    {
+      "path": "static/__grok/install/assets/homescreen/glass-puzzle.svg",
+      "size": 1824,
+      "sha256": "bc5c81f92d2ce502bf99f97ea5b1eef0c30430d88b62cbdfc1d7218d41b020bc"
+    },
+    {
+      "path": "static/__grok/install/assets/homescreen/glass-share.svg",
+      "size": 2398,
+      "sha256": "8cdc764f90e63753839b589ed72fe57ad6106130e49ee505d6d94c23e761be99"
+    },
+    {
+      "path": "static/__grok/install/assets/homescreen/logo-grok.svg",
+      "size": 1065,
+      "sha256": "ee8ab97130def78b1707c441de0e8ae3c3ad0e0d9add772d3c274e49af6a3e87"
+    },
+    {
+      "path": "static/__grok/install/assets/homescreen/ob-ipad.png",
+      "size": 101843,
+      "sha256": "4c9b09a4660c662b394597d551a04124293b0e37a7a7c72271dd2948c4499a14"
+    },
+    {
+      "path": "static/__grok/install/assets/homescreen/ob-phone.png",
+      "size": 103612,
+      "sha256": "80e0a5ede614d9b920c67d7cb79c80a79134687b1fc9f560384e896a88e302db"
+    },
+    {
+      "path": "static/__grok/install/assets/homescreen/plus.svg",
+      "size": 2407,
+      "sha256": "8881cfe08845a7e9b3308f41f429d366de3805751c5c9a7453719914e6b5925b"
+    },
+    {
+      "path": "static/__grok/install/styles.css",
+      "size": 7092,
+      "sha256": "bf80a6633be16ee405ff319091f0a499b59fcf819365610e1651984bd0cdec6a"
+    },
+    {
+      "path": "static/assets/baloo-2-latin-wght-normal-B_TVFhwJ.woff2",
+      "size": 33188,
+      "sha256": "26fb4610d4bc976d2584ca15e66c11465dbc1f267a10dca668fcb3080dfe59c1"
+    },
+    {
+      "path": "static/assets/basin-B-Ez_j1N.glb",
+      "size": 192528,
+      "sha256": "8bf8f57e76641327bc93031c69bb188db9d6864386e290a71be3728a2088e821"
+    },
+    {
+      "path": "static/assets/brush-bank-DuE7u37U.webp",
+      "size": 167950,
+      "sha256": "1fe0e8f76f132394027337d4da0386aff760d4a9094be839ae2e2f380018c2c7"
+    },
+    {
+      "path": "static/assets/brush-grain-BIhQF3_w.webp",
+      "size": 47524,
+      "sha256": "f65edc530d9cdfd5c6be069a19e6bd1932fcd56cff4f82e65a8683cc7cd505da"
+    },
+    {
+      "path": "static/assets/brush-limestone-_a1_OeNG.webp",
+      "size": 129062,
+      "sha256": "0519991d6f95cd8f51b77f984dfd4384c6e915944dcb4848b3035b994a92c13b"
+    },
+    {
+      "path": "static/assets/brush-orchard-Ck9Ea7n6.webp",
+      "size": 234026,
+      "sha256": "772a422cb2b866a305ae6fa905ae4d046d3b058e7479a7a35b54e5242a1e7f80"
+    },
+    {
+      "path": "static/assets/brush-sod-CP9_4lPx.webp",
+      "size": 135738,
+      "sha256": "a071f7449d0c59d9d85d47316502b55c2f01880d408d6da26762ae19b33daa46"
+    },
+    {
+      "path": "static/assets/brush-timber-I9FDtnuy.webp",
+      "size": 111400,
+      "sha256": "0a18ec30081c8bd4230d7c801cc4c41e77824e283e524639c485106af3f5bc9c"
+    },
+    {
+      "path": "static/assets/brush-worker-BLtdO3Od.js",
+      "size": 23545,
+      "sha256": "5b1172093fa5163f1e10fe529483c5de7a69e5a0643f3d9f6045daab9c3d6d7f"
+    },
+    {
+      "path": "static/assets/course-journal-DkQes6xh.webp",
+      "size": 78716,
+      "sha256": "40e3a369f0f16e07663b245afab8e28b230d40b13747cad3e408a2cfdb4daf0f"
+    },
+    {
+      "path": "static/assets/crown-D97I5Vdz.js",
+      "size": 17021,
+      "sha256": "050ba23f970b7bce0ed1015f7a72550d9816cabe9306140f2e19e19c9cbe6890"
+    },
+    {
+      "path": "static/assets/crown-sunwing-C_jfHUWL.glb",
+      "size": 152476,
+      "sha256": "1d824aa560d9ba35051691f216062773032b72dd724b6a33af11e04fd50345c8"
+    },
+    {
+      "path": "static/assets/ember-uEpTZ4Bs.js",
+      "size": 4374,
+      "sha256": "75449587ffb1d8ec16d65178073a45e8bcba07f47de7b7e6b3b23be73d335fe3"
+    },
+    {
+      "path": "static/assets/foley-Co9r6kPy.mp3",
+      "size": 22124,
+      "sha256": "225b922bcfc6dfc99236496f53d2410b04728324485ea2388385dc8cf1655b48"
+    },
+    {
+      "path": "static/assets/greensward-CG-WrLPJ.webp",
+      "size": 224430,
+      "sha256": "ab41693fe4367110418cc615b050bdc5388e33c5c480e0af058c3f1cd7aaf2c4"
+    },
+    {
+      "path": "static/assets/hero/pip.glb",
+      "size": 348208,
+      "sha256": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b"
+    },
+    {
+      "path": "static/assets/index-DuaYZyds.js",
+      "size": 438412,
+      "sha256": "80660aba53b7f655a0c099c96e64cb3e91941eea78bbe71de06f4ff2670bb879"
+    },
+    {
+      "path": "static/assets/kingdom-journal-D0KeOQ6b.webp",
+      "size": 64520,
+      "sha256": "359f1b83b9ab287368e039e2483c9050b359c8654645f836fb0dd666fd847071"
+    },
+    {
+      "path": "static/assets/licenses/STARSTEP-Art.txt",
+      "size": 12414,
+      "sha256": "889847bf0e7010458dc6bcbc9b98a033c55d811fd4cb19e7779d43f70ff8a441"
+    },
+    {
+      "path": "static/assets/meadow-tujeCv74.mp3",
+      "size": 88076,
+      "sha256": "f9ebf751fb7531c9203e84f6bc17850b0a550b7a1972336d1c6f2353046fa64e"
+    },
+    {
+      "path": "static/assets/outfit-latin-wght-normal-Bc-8i84L.woff2",
+      "size": 32292,
+      "sha256": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887"
+    },
+    {
+      "path": "static/assets/pip-craft-C0Hy1JjG.glb",
+      "size": 333756,
+      "sha256": "86d08a71090f9425b5207c2b23a6b5cb1c59f65d79d6a19a2d6eccb99888fc81"
+    },
+    {
+      "path": "static/assets/restored-sky-BaFPkcnD.js",
+      "size": 1646,
+      "sha256": "57f723a83bf90468dae3775c0003241f5e7627af402a9590d2847f473a5bd612"
+    },
+    {
+      "path": "static/assets/restored-sky-DfQ4bn_J.glb",
+      "size": 83960,
+      "sha256": "d24c921f407ede093b0e328b85757ffd29a20978f9fcb280cdffe48c2afc5e31"
+    },
+    {
+      "path": "static/assets/review-boot-DXF88hDK.js",
+      "size": 19826,
+      "sha256": "e7546e3a7ed62a13007573f03d935c7c6edb4fde594036ea3e21999dcf890149"
+    },
+    {
+      "path": "static/assets/ring-X7VtmjcB.js",
+      "size": 3572,
+      "sha256": "87dddcabe9efb3439a92c8899f4587bdc38cf28069caa429b3a8cb5ae1734e5c"
+    },
+    {
+      "path": "static/assets/routes-DAQdH49f.css",
+      "size": 52765,
+      "sha256": "913d9d4b9bdc8d703ccdbfa6b8909613a70a47af4a43dc26c4a8478c6c3aaa62"
+    },
+    {
+      "path": "static/assets/routes-FdJh7G7b.js",
+      "size": 1326377,
+      "sha256": "8984c89d1b3122cc8d377806474989d27838d178ed1675c57abcd225ece4e06e"
+    },
+    {
+      "path": "static/assets/skykeep-DaaqsNTt.mp3",
+      "size": 97676,
+      "sha256": "97a0e729d12ea19e74b4fca37ea685b17ce2a718ee51b00efd1085d34242ca87"
+    },
+    {
+      "path": "static/assets/stonework-DB9K3e6S.webp",
+      "size": 74116,
+      "sha256": "1ac0dfd2a61b103a23a4747a996014f4fa1ff228532c2dd6b5d5b94b989562f1"
+    },
+    {
+      "path": "static/assets/styles-vvLslePb.css",
+      "size": 38504,
+      "sha256": "1ec014f6978feef375c45fec144d5bc40ed042c6c4023f71634baa231c9ae8e0"
+    },
+    {
+      "path": "static/assets/sunwing-medal-7xTFfynj.webp",
+      "size": 65146,
+      "sha256": "a6a171bb8c847d82729000919db855abe60f76a55e752dc4b347f433c7f5a510"
+    },
+    {
+      "path": "static/assets/typography-HkuBo4Ay.css",
+      "size": 321,
+      "sha256": "4e2c9df16665a393ad7525a319d51fc536b9d575a966882d949166801662c6c6"
+    },
+    {
+      "path": "static/favicon.svg",
+      "size": 374,
+      "sha256": "9ae5f872ba35d120ce22c6fafdc167bc47e862f92d2596ec0ed5cdfc0e4417da"
+    },
+    {
+      "path": "static/og.jpg",
+      "size": 109879,
+      "sha256": "2aa24b601f24b6e99afc48c373f4f2f06b8ff56ec2c9a94016c69dab9c174ff5"
+    },
+    {
+      "path": "static/x-banner.jpg",
+      "size": 47879,
+      "sha256": "b11263211195ed2cf4bab25cb3449ccc5ab04cdc87f40825c5556f711fa73a55"
+    }
+  ],
+  "scope": "Independent local M3 comparison. Paths include src, public, assets and scripts/skykeep. The two working copies retain their own line endings and indices. Raw file hashes are specific to each checkout. The exact production build was made in the detached comparison tree. No owner approval or campaign qualification."
+}

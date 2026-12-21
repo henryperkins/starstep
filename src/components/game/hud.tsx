@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { CoinGlyph, CrestGlyph } from "./insignia";
+import { CoinGlyph, CrestGlyph, EnamelHeart, RankFlag, RedFacet } from "./insignia";
 import { Coins, Flag, Pause, Star } from "lucide-react";
 import { requestConfirm, requestPause, requestRetryBoot, requestRetrySave } from "@/game/bridge";
 import { useTreatment } from "@/game/production";
@@ -35,6 +35,8 @@ function MeadowGuide({ angle }: { angle: number }) {
 
 export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void }) {
   const tally = useTreatment("tally");
+  const route = useTreatment("routeCard");
+  const ribbons = useTreatment("prizes");
   const clearReturn = useTreatment("returnNotice");
   const sightlines = useTreatment("courtyardView");
   const crest = crestTally(hud.found, hud.durableFound, crestTotal(hud));
@@ -42,7 +44,7 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
   const reds = redTracker(hud);
   const playing = hud.mode === "play" && !hud.pendingConfirm;
   return (
-    <div data-p5-tally={tally || undefined} data-return-notice={clearReturn || undefined}
+    <div data-route-card={route || undefined} data-p5-tally={tally || undefined} data-return-notice={clearReturn || undefined}
       data-sightlines={sightlines || undefined} data-keep-hud={keepPlay(hud) || undefined}
       className="pointer-events-none absolute inset-x-0 top-0 safe-top game-safe-inline">
       <div className="flex items-start justify-between gap-2">
@@ -50,7 +52,8 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
           <p className="font-display text-xl leading-none">{hud.course}</p>
           {hud.checkpointRank > 0 ? (
             <p className="flex items-center gap-1 text-xs font-semibold text-keep-teal">
-              <Flag aria-hidden className="size-3" fill={hud.practiceCue === CHECKPOINT_REACHED ? "currentColor" : "none"} />
+              {route ? <RankFlag active={hud.practiceCue === CHECKPOINT_REACHED} /> :
+                <Flag aria-hidden className="size-3" fill={hud.practiceCue === CHECKPOINT_REACHED ? "currentColor" : "none"} />}
               {hud.courseId === "crown" ? (
                 <span><span className="sr-only">Checkpoint </span>{hud.checkpointRank} · {hud.subtitle}</span>
               ) : <>Checkpoint {hud.checkpointRank}</>}
@@ -59,7 +62,9 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
           <div role="meter" aria-label="Health" aria-valuemin={0} aria-valuemax={HEALTH_MAX} aria-valuenow={hud.health}
             className="mt-2 flex gap-0.5 sm:gap-1">
             {Array.from({ length: HEALTH_MAX }, (_, i) => (
-              <span aria-hidden key={i} data-life={tally ? i < hud.health ? "full" : "spent" : undefined} className={`h-2.5 w-2.5 rounded-sm sm:w-3.5 ${i < hud.health ? "bg-keep-coral-deep" : "border border-keep-muted"}`} />
+              <span aria-hidden key={i} data-life={tally ? i < hud.health ? "full" : "spent" : undefined} className={`h-2.5 w-2.5 rounded-sm sm:w-3.5 ${i < hud.health ? "bg-keep-coral-deep" : "border border-keep-muted"}`}>
+                {route && <EnamelHeart full={i < hud.health} />}
+              </span>
             ))}
           </div>
           {hud.meadowBearing !== null && <MeadowGuide angle={hud.meadowBearing} />}
@@ -70,9 +75,9 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
               <span className="flex items-center gap-1">{tally ? <CrestGlyph size={16} /> : <Star className="size-3.5 text-keep-bronze" aria-hidden />} <span className="sr-only">Crests</span>{crest.text}</span>
               <span className="flex items-center gap-1">{tally ? <CoinGlyph /> : <Coins className="size-3.5 text-keep-bronze" aria-hidden />} <span className="sr-only">Coins</span>{hud.coins}</span>
               {reds && <span data-red-count className="flex items-center gap-1 font-bold text-keep-coral-deep">
-                <svg aria-hidden width="16" height="16" viewBox="0 0 20 20">
+                {route ? <RedFacet /> : <svg aria-hidden width="16" height="16" viewBox="0 0 20 20">
                   <path fill="currentColor" fillRule="evenodd" d="M10 0 17 3 20 10 17 17 10 20 3 17 0 10 3 3Z M10 4 5 10 10 16 15 10Z" />
-                </svg>
+                </svg>}
                 <span className="sr-only sm:not-sr-only">Red coins </span>{reds}
               </span>}
             </div>
@@ -97,7 +102,7 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
         </div>
       )}
       {playing && hud.saveWarning && (
-        <div data-keep-part="warning" data-hud-surface className="pointer-events-auto mt-2 ml-auto flex w-fit max-w-full items-center gap-2 rounded-2xl border border-keep-ink bg-keep-paper p-2 text-xs text-keep-ink shadow-sm">
+        <div data-keep-part="warning" data-hud-surface data-retry-ribbon={ribbons || undefined} className="pointer-events-auto mt-2 ml-auto flex w-fit max-w-full items-center gap-2 rounded-2xl border border-keep-ink bg-keep-paper p-2 text-xs text-keep-ink shadow-sm">
           <p id="save-warning-detail" className="max-w-48 px-1">
             {pending ? <>
               <strong className="block">{pending.short}</strong>

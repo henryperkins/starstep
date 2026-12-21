@@ -28,12 +28,12 @@ export function lavaCenterZ(level: Level) {
 }
 
 export function heat(root: T.Group, level: Level, paint = lavaPaint, centerZ = lavaCenterZ(level),
-  furnace: T.IUniform<boolean> = { value: false }) {
+  furnace: T.IUniform<boolean> = { value: false }, magma: T.IUniform<boolean> = { value: false }) {
   const count = 46, rng = seedStream(844);
   const geom = new T.PlaneGeometry(1, 1);
   const t = { value: 0 };
   const air = new T.InstancedMesh(geom, new T.ShaderMaterial({
-    depthWrite: false, transparent: true, uniforms: { clock: t, furnace, centerZ: { value: centerZ } },
+    depthWrite: false, transparent: true, uniforms: { clock: t, furnace, magma, centerZ: { value: centerZ } },
     vertexShader: `
       varying vec2 arc;
       varying vec3 at;

@@ -13,6 +13,7 @@ import { useProduction, useTreatment } from "@/game/production";
 import { reviewBuild } from "@/game/comparison";
 import { MenuAction } from "./menu-action";
 import { GildedCrest } from "./insignia";
+import { KingdomToken } from "./kingdom-token";
 import "./victory.css";
 
 // The WebP first enters the page on an ending card. Keep the existing
@@ -54,6 +55,7 @@ function CompareEnding() {
 function Credits({ paused, exit }: { paused: boolean; exit: () => void }) {
   const [page, setPage] = useState(0);
   const printed = useTreatment("credits");
+  const places = useTreatment("journeyPages");
   const last = page === campaignCredits.length - 1;
   const menu = useDialogMenu("credits-" + page, true, exit);
   return (
@@ -62,6 +64,10 @@ function Credits({ paused, exit }: { paused: boolean; exit: () => void }) {
       <div className="ending-panel">
         <div className="ending-wordmark"><Wordmark gilt={printed} /></div>
         <div className="ending-sheet" key={page}>
+          {places && <div className="ending-landmarks" aria-hidden>
+            {(last ? ["ember", "crown", "keep"] as const : ["keep", "meadow", "clouds"] as const).map(course =>
+              <KingdomToken course={course} className="ending-token" key={course} />)}
+          </div>}
           <h2 id="credits-heading" className="ending-ribbon">{last ? "Thank you for playing" : "Credits"}</h2>
           <dl>
             {campaignCredits[page].map(([role, name]) => (
@@ -85,10 +91,11 @@ function Credits({ paused, exit }: { paused: boolean; exit: () => void }) {
 
 function Completion({ total, exit }: { total: number; exit: () => void }) {
   const printed = useTreatment("ending");
+  const epilogue = useTreatment("epilogue");
   const menu = useDialogMenu("collection", true, exit);
   return (
     <div {...menu} data-printed={printed || undefined} role="dialog" aria-modal="true" aria-labelledby="collection-title" data-menu-theme="dark"
-      className="ending-view ending-complete game-safe-inline safe-top safe-bottom">
+      data-homecoming={epilogue || undefined} className="ending-view ending-complete game-safe-inline safe-top safe-bottom">
       <div className="ending-panel">
         <Medal />
         <p className="ending-ribbon">100% complete</p>
@@ -108,6 +115,7 @@ function Completion({ total, exit }: { total: number; exit: () => void }) {
 
 export function Victory({ hud, view }: { hud: Hud; view: EndingView }) {
   const controls = useViewing(state => state.controls);
+  const epilogue = useTreatment("epilogue");
   const printed = useTreatment("ending");
   const summary = postgame(hud);
   const reveal = view === "reveal";
@@ -120,7 +128,7 @@ export function Victory({ hud, view }: { hud: Hud; view: EndingView }) {
   return (
     <div {...menu} role="dialog" aria-modal="true" aria-labelledby="victory-title" data-menu-theme="dark"
       data-printed={printed || undefined} data-ending={view} data-still={still || undefined}
-      className="ending-view ending-court game-safe-inline safe-top safe-bottom">
+      data-homecoming={epilogue && !reveal || undefined} className="ending-view ending-court game-safe-inline safe-top safe-bottom">
       {reveal ? <>
         <h2 className="sr-only" id="victory-title">The beacon lights up over Skykeep.</h2>
         <MenuAction action="skip-reveal" tone="light" onClick={controls.exit}>
@@ -140,7 +148,7 @@ export function Victory({ hud, view }: { hud: Hud; view: EndingView }) {
           </div>
         </div>
       )}
-      {!reveal && <CompareEnding />}
+      <CompareEnding />
     </div>
   );
 }

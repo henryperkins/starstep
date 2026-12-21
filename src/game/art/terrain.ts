@@ -286,7 +286,7 @@ export function orchardAnchors(level: Level) {
 // Keep the shared trunk, crown and atlas. Fold small paired leaves out from
 // the upper arcs of the carved canopy, in the very same instanced draw. Using
 // the existing UV chart here also keeps camera fade and shadow ownership whole.
-function dressCanopy(geo: T.BufferGeometry, shrub: boolean) {
+export function dressCanopy(geo: T.BufferGeometry, shrub: boolean) {
   const { position, normal, color, uv } = geo.attributes;
   const xyz = Array.from(position.array),
     norms = Array.from(normal.array);

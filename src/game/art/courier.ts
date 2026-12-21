@@ -2,6 +2,7 @@ import { Bone, Group, MathUtils, MeshToonMaterial, Quaternion, SkinnedMesh, Sphe
 import { CLIMB_TUNE } from "@/game/climb";
 import { MOVEMENT_RULES, TUNE, type Sim } from "@/game/sim";
 import { selectPose, type Pose } from "@/game/art/pip-motion";
+import { followThrough } from "@/game/art/courier-follow";
 
 const { min, max, cos, sin, PI } = Math;
 const { smoothstep, clamp } = MathUtils;
@@ -118,7 +119,7 @@ function phaseOf(pose: Pose, p: Input["player"], elapsed: number, clock: number)
 
 // Additional M3 actions preserve the ledge grip and pull-up reach that sit
 // outside the original 18-clip contract. No collision or mantle timing here.
-function climb(limbs: Limb[], p: Input["player"]) {
+function climb(limbs: Limb[], p: Input["player"], contactHands: boolean) {
   const move = ratio(p.actionT / CLIMB_TUNE.mantleSeconds);
   const t = p.action === "lower" ? 1 - move : p.action === "ledge" ? 0 : move;
   const hook = p.action === "climb" ? 0 : 1 - smoothstep(t, 0, CLIMB_TUNE.mantleRise);
@@ -137,16 +138,29 @@ function climb(limbs: Limb[], p: Input["player"]) {
       knee.rotation.x = 1.1 * tuck + 0.2 * hook;
       elbow.position.multiplyScalar(1 + 0.5 * hook);
       paw.position.multiplyScalar(1 + 0.5 * hook);
+      // First 28% of the authored rise. Hook the fingertips, load the pad,
+      // then lift the wrist clear. Lowering traces the same curve in reverse.
+      if (contactHands && t < .49) {
+        const roll = t * 3.6;
+        const turn = min(1.2, roll);
+        const grip = 1 - smoothstep(roll, 1, 1.75);
+        const extend = 1 + .135 * max(0, 1 - 2.42 * roll) ** 2;
+        elbow.position.multiplyScalar(extend);
+        paw.position.multiplyScalar(extend);
+        upper.rotation.x += (-.018 + .26 * turn + .25 * smoothstep(roll, .22, .97)) * grip;
+        elbow.rotation.x += .1 * grip;
+        paw.rotation.x += (-.19 + .6 * turn) * grip;
+      }
     }
     ankle.rotation.x = -hip.rotation.x - knee.rotation.x;
   }
   return 0.48 * hook;
 }
 
-function greet(limbs: Limb[], head: Bone, spine: Bone, face: number[], time: number, below: boolean) {
+function greet(limbs: Limb[], head: Bone, spine: Bone, face: number[], time: number, below: boolean, welcome: boolean) {
   const t = time % 8.4;
-  const hello = pulse(t, 0.24, 0.69, 1.9, 2.32);
-  const invite = pulse(t, 2.15, 2.7, 3.57, 4.08);
+  const hello = welcome ? pulse(t, .118, .582, 1.72, 2.23) : pulse(t, 0.24, 0.69, 1.9, 2.32);
+  const invite = welcome ? pulse(t, 2.13, 2.675, 3.37, 4.24) : pulse(t, 2.15, 2.7, 3.57, 4.08);
   const smile = pulse(t, 0.64, 0.735, 1.26, 1.37);
   const sway = sin((t - 0.63) * 10.2);
   const [near, far] = limbs;
@@ -182,6 +196,22 @@ function greet(limbs: Limb[], head: Bone, spine: Bone, face: number[], time: num
   }
   if (t < 2.2) face[0] = 0;
   face[3] = smile;
+  if (welcome) {
+    // The ears notice the player, then the eyes lead the pointing paw.
+    // The title has its own clock. No gesture gates Start.
+    const glance = pulse(t, 1.832, 2.19, 2.38, 2.93);
+    const back = pulse(t, 3.265, 3.625, 3.97, 4.34);
+    const tip = pulse(t, .07, .24, .28, .505);
+    head.rotation.y += below ? .063 * glance : -.333 * glance + .282 * back;
+    head.rotation.x += (below ? .21 : .055) * (glance - back) - .073 * tip;
+    head.rotation.z -= .138 * back;
+    near.ear.rotation.z += .276 * tip;
+    far.ear.rotation.z -= .246 * pulse(t, .185, .313, .434, .686);
+    near.paw.rotation.z += hello * .14 * sin(t * 10.2 - .41);
+    face[0] = Math.max(pulse(t, 1.79, 1.856, 1.875, 1.96), pulse(t, 4.39, 4.452, 4.482, 4.577),
+      pulse(t, 7.255, 7.333, 7.365, 7.456));
+    face[3] = Math.max(face[3], .28 * back, .153 * pulse(t, 4.81, 5.28, 6.4, 6.88));
+  }
 }
 
 // One active clip and a snapshot of the actual interrupted pose. The
@@ -196,6 +226,7 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
   const pelvis = bone("pelvis"), spine = bone("spine"), head = bone("head");
   const tail = [bone("tail.01"), bone("tail.02"), bone("tail.03")];
   const collar = bone("scarf.front.01"), pin = bone("scarf.front.02");
+  const follow = followThrough(head, spine, collar, tail, limbs, weights);
   for (const mesh of [body, expression]) {
     mesh.material = material;
     mesh.castShadow = mesh.receiveShadow = true;
@@ -218,11 +249,13 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
     [limbs[0].hip, limbs[1].hip], [limbs[0].knee, limbs[1].knee], [limbs[0].ankle, limbs[1].ankle],
   ];
   function reflect(q: Quaternion) { q.y *= -1; q.z *= -1; }
-  return (sim: Input, dt: number, gust: number, greeting: boolean, below = false, turn = false) => {
+  return (sim: Input, dt: number, gust: number, greeting: boolean, below = false, turn = false,
+    motion = false, opening = false, contactHands = false) => {
     if (sim.mode === "pause" && prior) return;
     const p = sim.player, title = sim.mode === "title", reduce = sim.reducedMotion;
     const distanceSq = (p.pos.x - old.x) ** 2 + (p.pos.y - old.y) ** 2 + (p.pos.z - old.z) ** 2;
     const warp = epoch !== sim.effectEpoch || previousCourse !== sim.level.id || title !== lastTitle || distanceSq > 6.25;
+    follow.prepare(p, dt, warp || reduce);
     if (warp) {
       recovery = !title && prior ? 8 / 60 : 0;
       contact = clock = 0;
@@ -274,7 +307,7 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
       model.rotation.y = Math.atan2(sin(arc), cos(arc)) * pulse(phase, 0.073, 0.346, 0.713, 0.981);
     } else model.rotation.y = 0;
     if (hanging) {
-      model.position.y = climb(limbs, p);
+      model.position.y = climb(limbs, p, contactHands);
       weights[1] = 0.9;
     } else {
       const sample = samples.get(pose);
@@ -308,7 +341,7 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
       }
     }
     if (!reduce) {
-      if (title && greeting) greet(limbs, head, spine, weights, clock, below);
+      if (title && greeting) greet(limbs, head, spine, weights, clock, below, opening);
       else if (pose === "idle" && !p.crouch) {
         const t = clock % 7.8;
         head.rotation.y += 0.33 * pulse(t, 3.2, 3.66, 4.4, 5);
@@ -339,6 +372,12 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
       }
       for (let i = 0; i < weights.length; i++) weights[i] += (oldFace[i] - weights[i]) * blend;
     }
+    if (opening && title && greeting && reduce) {
+      head.rotation.y += .31;
+      head.rotation.z += .072;
+      weights[3] = .135;
+    }
+    if (motion && !title && !reduce) follow.finish(p, pose, clock, ratio(phase), elapsed, mirror);
     if (grounded || title) {
       // A cancelled flip cannot leak pitch or forward drift into contact.
       pelvis.quaternion.identity();

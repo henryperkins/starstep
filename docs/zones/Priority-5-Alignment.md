@@ -1,5 +1,21 @@
 # STARSTEP · Priority 5 alignment
 
+<!-- M3 living production register -->
+
+**Priority 5.2 and 5.3 · Integrated M3 · 21 December 2026 UTC**
+
+The work continues from local merge b07941f with the tooling merged through 4189c24. Both sides keep all seven visibility and interaction repairs, the brush worker and its file fallback. The 16-crest route, Save V2 and both cameras stay in force. Qualification is paused. Owner review remains open.
+
+[Comparison evidence](World-views.md)
+
+Isolated local comparison 74a1c21f5f977ab9cefce68ba08135800f055dc0 · Integrated browser output f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d.
+
+[Working production backlog](Full-course-production.md) · [Historical views](Refinements.md)
+
+The working record takes precedence for new local edits. The earlier alignment and publication receipts below are preserved.
+
+<!-- End M3 living production register -->
+
 [Zone index](README.md) · [How to play](README.md#play) · [Evidence guide](README.md#evidence)
 
 [Skykeep](Skykeep.md) · [Meadow Rise](Meadow-Rise.md) · [Ring Isles](Ring-Isles.md) · [Ember Stair](Ember-Stair.md) · [Crown of Skykeep](Crown-of-Skykeep.md)

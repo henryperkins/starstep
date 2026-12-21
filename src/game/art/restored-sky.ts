@@ -2,6 +2,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { constellationProgress } from "@/game/victory";
+import { diademCuts } from "@/game/art/home-sky";
 import restoredURL from "./assets/restored-sky.glb?url";
 
 function lightConstellations(stars: T.Mesh) {
@@ -23,7 +24,9 @@ function lightConstellations(stars: T.Mesh) {
     );
   };
   stars.material = material;
-  stars.onBeforeRender = (_renderer, _scene, camera) => { reach.value = 18 * constellationProgress(camera); };
+  stars.onBeforeRender = (_renderer, _scene, camera) => {
+    reach.value = 18 * constellationProgress(camera) * (stars.parent?.scale.x ?? 1);
+  };
 }
 
 /** Called only by the confirmed finale. The level owns both parts once attached. */
@@ -58,6 +61,7 @@ export async function installRegalia(
     register([badge]);
     crest.add(badge);
     sky.add(stars);
+    return diademCuts(badge);
   } finally {
     // An exit during decode or a rejected asset still owns its detached parts.
     scene.traverse(part => {

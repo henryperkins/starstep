@@ -1,5 +1,6 @@
 import { GildedCrest } from "./insignia";
-import { Check, Clock3, Star } from "lucide-react";
+import { Check, Clock3, Star, TriangleAlert } from "lucide-react";
+import { useTreatment } from "@/game/production";
 import { requestCancelConfirm, requestConfirm, requestContinueFromCrest, requestReturnFromCrest } from "@/game/bridge";
 import type { PendingConfirm } from "@/game/course-rules";
 import { useChange } from "@/game/comparison";
@@ -8,10 +9,14 @@ import type { Hud } from "@/game/store";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 
 export function CrestCard({ hud, engraved }: { hud: Hud; engraved?: boolean }) {
+  const ribbon = useTreatment("prizes");
   const named = useChange("save") && hud.saveWarning ? pendingCrests(hud) : null;
   const crest = crestCard(hud);
   const finale = !!hud.crestId && hud.crestId === hud.review?.context.campaign.finale;
   const saved = crest.saved ? "Saved" : (finale || hud.review?.context.stage === "integrated") && !hud.saveWarning ? "Saving…" : "Not saved yet";
+  const tally = ribbon && !crest.saved
+    ? `${hud.stars} earned · ${hud.durableFound.length} saved · ${saved}`
+    : `${crest.countText} · ${saved}`;
   const summary = (
     <>
       {engraved ? <GildedCrest className="reward-wings" pending={!crest.saved} /> :
@@ -19,8 +24,9 @@ export function CrestCard({ hud, engraved }: { hud: Hud; engraved?: boolean }) {
       <p className="mt-2 text-xs font-semibold tracking-[0.22em] text-keep-gold uppercase">{finale ? "Final crest" : "Crest"}</p>
       <h2 id="game-menu-heading" className="font-display text-4xl leading-none">{finale ? "Crown of Skykeep" : hud.crest}</h2>
       <p className="mt-3 text-sm font-semibold" data-p5-receipt={engraved ? (crest.saved && !named ? "saved" : "pending") : undefined}>
-        {engraved && (crest.saved && !named ? <Check size={17} strokeWidth={3} aria-hidden /> : <Clock3 size={17} aria-hidden />)}
-        {named ? `${hud.stars} earned · ${named.saved} saved · ${named.count} pending` : `${crest.countText} · ${saved}`}
+        {engraved && (crest.saved && !named ? <Check size={17} strokeWidth={3} aria-hidden />
+          : ribbon && hud.saveWarning ? <TriangleAlert size={17} strokeWidth={2.6} aria-hidden /> : <Clock3 size={17} aria-hidden />)}
+        {named ? `${hud.stars} earned · ${named.saved} saved · ${named.count} pending` : tally}
       </p>
       {finale && crest.saved && <p className="mt-2 text-keep-paper">Return to see the beacon shine.</p>}
       {finale && hud.saveWarning && !crest.saved && <p className="mt-2">Save the crest to restore the beacon.</p>}

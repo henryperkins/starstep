@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { ArrowLeftRight, Check } from "lucide-react";
 import { changes, flipComparison, useComparison, type Change } from "@/game/comparison";
-import { treatments, isRefinement, flipProduction, useProduction, type Treatment } from "@/game/production";
+import { treatments, isRefinement, isWorldArt, flipProduction, useProduction, type Production, type Treatment } from "@/game/production";
 import { MenuAction } from "./menu-action";
 import "./comparison.css";
 
@@ -9,6 +9,7 @@ function groups(previous: boolean) {
   return previous ? changes : treatments;
 }
 function nameFor(previous: boolean, key: string) {
+  if (!previous && key === "kingdom") return "Illustrated kingdom";
   if (!previous && key === "clarity") return "Visibility, camera and gestures";
   if (key === "all") return previous ? "All interaction changes" : "All production changes";
   return previous ? changes[key as Change][0] : treatments[key as Treatment][0];
@@ -69,16 +70,18 @@ export function ComparePanel() {
         </MenuAction>
         <p className="mt-2 text-sm text-keep-muted">
           {previous ? "Compare directions, camera, controls and save feedback on the earlier M3 artwork." :
+            isWorldArt(focus) ? "Both views keep the same 16-crest campaign, Pip and camera. Before shows the merged world." :
             isRefinement(focus) ? "Both views use the illustrated M3 campaign. Before keeps the earlier framing and feedback." :
             "Before keeps the full M3 campaign and earlier interaction changes. After adds the production treatment."} Press B or tap the switch.
         </p>
         <h3 className="mt-4 font-display text-xl">What changes in After</h3>
         <div className="mt-1 grid gap-2 sm:grid-cols-2">
-          {[...(previous ? ["all"] : ["all", "clarity"]), ...Object.keys(options)].map((key) => {
+          {[...(previous ? ["all"] : ["kingdom", "all", "clarity"]), ...Object.keys(options)].map((key) => {
             const [title, detail] =
               key === "all"
                 ? ["All changes", "Try every change across the 16-crest campaign."]
-                : key === "clarity" ? [nameFor(false, key), "Try the latest refinements together on the same illustrated route."]
+                : key === "kingdom" ? [nameFor(false, key), "Switch all new artwork together on the current illustrated route."]
+                : key === "clarity" ? [nameFor(false, key), "Compare the seven visibility and interaction repairs."]
                 : previous ? changes[key as Change] : treatments[key as Treatment];
             return (
               <MenuAction
@@ -88,7 +91,7 @@ export function ComparePanel() {
                 className="items-start justify-start text-left"
                 tone={focus === key ? "primary" : "secondary"}
                 onClick={() => previous ? useComparison.setState({ focus: key as Change | "all" })
-                  : useProduction.setState({ focus: key as Treatment | "all" | "clarity" })}
+                  : useProduction.setState({ focus: key as Production["focus"] })}
               >
                 <span className="grid gap-1">
                   <span>

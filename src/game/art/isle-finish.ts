@@ -3,6 +3,10 @@ import type { Level, Solid } from "@/game/levels";
 import { hewn } from "@/game/art/quarry";
 import { Inlay, turn } from "@/game/art/inlay";
 import { edges } from "@/game/art/terraces";
+import { hangingStone, skyRib } from "@/game/art/cloud-vault";
+import { astrolabe } from "@/game/art/astrolabe";
+import { cirrus } from "@/game/art/observatory";
+import { cloudWash } from "@/game/art/billows";
 
 const navy = 0x253b5c, ink = 0x2e5774, spray = 0x75c7c7, chalk = 0xf6f0d4;
 const oil = 0x694637, metal = 0xbc8136, sun = 0xfcd67b;
@@ -28,7 +32,7 @@ function wing(b: Inlay, x: number, y: number, length: number, scale: number) {
 
 // A low carved tide mark replaces square corner straps on the fixed
 // islands. The tapered curls stay on the dark underside of the slate.
-function tideLine(b: Inlay, w: number, h: number) {
+function tideLine(b: Inlay, w: number, h: number, cuts = 6) {
   const n = Math.max(2, Math.floor(w / 2.88)), width = w / n;
   const base = -h + 0.14;
   const point = (j: number, i: number, edge: boolean): [number, number, number] => {
@@ -42,7 +46,7 @@ function tideLine(b: Inlay, w: number, h: number) {
         point(j, i, true), 0x23324f, 0x425d7c);
     }
     const x = -w / 2 + width * (j + 0.5);
-    b.rim(x, base + 0.033, 0.196, 0.255, 0, 0x6a879a, 6, 0.1, PI * 1.08);
+    b.rim(x, base + 0.033, 0.196, 0.255, 0, 0x6a879a, cuts, 0.1, PI * 1.08);
   }
 }
 
@@ -122,8 +126,9 @@ function corner(b: Inlay, x: number, y: number, dx: number, dy: number, move: bo
 
 // An end-on ring and a folded slate cloud mark the far corners.
 // Keep the takeoff bands, checkpoint plates and center lane clear.
-export function edgePaint(b: Inlay, solid: Solid) {
-  fascia(b, solid);
+export function edgePaint(b: Inlay, solid: Solid, shaped?: number) {
+  if (shaped == null) fascia(b, solid);
+  else skyRib(b, solid, shaped, tideLine, wing);
   const { min: a, max: p } = solid;
   const x = (a[0] + p[0]) / 2, z = (a[2] + p[2]) / 2;
   const w = p[0] - a[0], d = p[2] - a[2], move = !!solid.move;
@@ -199,7 +204,7 @@ export function streamers(level: Level) {
 
 export function isleFinish(
   root: T.Group, level: Level, ramp: T.Texture, supports: readonly T.Mesh[],
-  cover: (...meshes: T.Mesh[]) => void, texture?: T.Texture,
+  cover: (...meshes: T.Mesh[]) => void, texture?: T.Texture, low = false,
 ) {
   const stone = hewn("clouds", supports, texture);
   const main = new Inlay(), shuttle = new Inlay();
@@ -208,19 +213,59 @@ export function isleFinish(
   if (!moving || !level.solids[index].move) throw new Error("M3 shuttle is missing");
   for (const s of level.solids) edgePaint(s.move ? shuttle : main, s);
   wayfinders(main, level);
+  const plain = main.indexCount;
+  astrolabe(main, level);
   const staticTrim = main.layer("isle-rims", ramp);
   const movingTrim = shuttle.layer("shuttle-rim", ramp);
+  const stonework = supports.find(m => m.name === "ring-cloudstone")!;
+  const banks = cloudWash(stonework, level, low);
+  const floor = stonework.geometry, cabin = moving.geometry;
+  const deeper = hangingStone(floor, level.solids, false);
+  const slider = hangingStone(cabin, level.solids, true);
+  const edge = staticTrim.geometry, slide = movingTrim.geometry;
+  const vault = new Inlay(), gondola = new Inlay();
+  level.solids.forEach((s, i) => edgePaint(s.move ? gondola : vault, s, i));
+  wayfinders(vault, level);
+  const cutCount = vault.indexCount;
+  astrolabe(vault, level);
+  const ribs = vault.geometry(), shoes = gondola.geometry();
   const mist = streamers(level);
+  const original = mist.geometry, curled = cirrus(level, low);
+  const base = mist.material, glaze = new T.MeshBasicMaterial({
+    transparent: true, vertexColors: true, side: T.DoubleSide, depthWrite: false,
+  });
+  glaze.forceSinglePass = true;
   root.add(staticTrim, movingTrim, mist);
   cover(staticTrim, movingTrim);
-  function show(tiles: boolean, brass: boolean, carriage: boolean, clouds: boolean, windTime: number) {
+  function show(tiles: boolean, brass: boolean, carriage: boolean, clouds: boolean, windTime: number,
+    cut = false, runner = false, dial = false, vapor = false) {
     stone.show(tiles);
+    stonework.geometry = cut ? deeper : floor;
+    staticTrim.geometry = cut ? ribs : edge;
+    staticTrim.geometry.setDrawRange(0, dial ? Infinity : cut ? cutCount : plain);
+    moving!.geometry = runner ? slider : cabin;
+    movingTrim.geometry = runner ? shoes : slide;
     staticTrim.visible = brass;
     movingTrim.visible = carriage;
     movingTrim.position.copy(moving!.position);
     mist.visible = clouds;
-    mist.position.x = Math.sin(windTime * 0.206) * 0.816;
+    banks.show(vapor && clouds);
+    mist.geometry = vapor ? curled : original;
+    mist.material = vapor ? glaze : base;
+    mist.renderOrder = vapor ? -8 : 0;
+    mist.position.x = vapor ? Math.sin(windTime * 0.228) * 1.935 : Math.sin(windTime * 0.206) * 0.816;
     mist.position.z = Math.cos(windTime * 0.143) * 0.707;
   }
-  return { show, dispose: stone.dispose };
+  return { show, dispose() {
+    stonework.geometry = floor;
+    staticTrim.geometry = edge;
+    moving!.geometry = cabin;
+    movingTrim.geometry = slide;
+    mist.geometry = original;
+    mist.material = base;
+    glaze.dispose();
+    banks.dispose();
+    for (const g of [deeper, slider, ribs, shoes, curled]) g.dispose();
+    stone.dispose();
+  } };
 }

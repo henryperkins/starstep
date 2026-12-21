@@ -107,3 +107,32 @@
   .journal-image { display: none; }
   .journal-guide { display: none; }
 }
+
+/* The gold compass has a straight side, the saved seal a scalloped edge.
+   A punched paper ticket marks an outstanding write, including in gray. */
+.campaign-journal[data-atlas] .journal-crest[data-next] {
+  background: linear-gradient(95deg, #f6cf6445, #ffde8117 65%, transparent);
+}
+.campaign-journal[data-atlas] [data-next] .journal-stamp {
+  position: relative;
+  border-radius: .24rem 50% 50%;
+  background: #fbd06d; color: #253644; border-color: #95551c;
+  box-shadow: inset 0 0 0 1.5px #fff8dc, 0 2px #a25723;
+}
+.campaign-journal[data-atlas] .journal-crest[data-next] small {
+  color: #794211; font-weight: 800;
+}
+.campaign-journal[data-atlas] [data-status="saved"] .journal-stamp {
+  border-radius: 50% 50% 46% 46% / 30% 30% 70% 70%;
+  border: 1.5px solid #113e41;
+}
+.campaign-journal[data-atlas] [data-status="saved"] small {
+  font-weight: 750; color: #125455;
+}
+.campaign-journal[data-atlas] [data-status="pending"] .journal-stamp {
+  border-radius: .24rem; background: #fff6d9; border: 2px dashed #8f3022;
+  box-shadow: 0 2px #f2cba1;
+}
+.campaign-journal[data-atlas] [data-status="pending"] small {
+  color: #85242b; font-weight: 750;
+}

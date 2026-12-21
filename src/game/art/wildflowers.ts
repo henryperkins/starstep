@@ -60,3 +60,31 @@ export function wildflowers(solids: readonly Solid[]) {
   }
   return blooms;
 }
+
+/** Same flowers, in loose groups just inside each supporting margin.
+ * Reuse the existing wind, foot response and camera culling. */
+export function clusterVerge(root: THREE.Group) {
+  const mesh = root.getObjectByName("meadow-wildflowers");
+  if (!(mesh instanceof THREE.InstancedMesh)) return;
+  const original = mesh.instanceMatrix.array.slice(), clustered = original.slice();
+  const matrix = new THREE.Matrix4(), position = new THREE.Vector3();
+  for (let i = 0; i < mesh.count; i++) {
+    const j = Math.floor(i / 3), row = patches[j], k = i % 3;
+    mesh.getMatrixAt(i, matrix);
+    position.setFromMatrixPosition(matrix);
+    // Keep every cluster on its original support on both sides of M04.
+    position.x = row[1] + (k - 1) * (0.223 + 0.095 * Math.sin(j * 5.4)) - (j === 7 ? 0 : 0.17);
+    position.z = row[2] + Math.sin(i * 4.99) * 0.285;
+    const size = 0.93 + 0.198 * Math.cos(1.24 * i);
+    matrix.setPosition(position).scale(new THREE.Vector3(size, size * (k === 1 ? 1.23 : 1), size));
+    matrix.toArray(clustered, i * 16);
+  }
+  let last = false;
+  return (active: boolean) => {
+    if (last === active) return;
+    last = active;
+    mesh.instanceMatrix.array.set(active ? clustered : original);
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  };
+}

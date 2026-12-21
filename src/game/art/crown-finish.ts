@@ -3,6 +3,11 @@ import { CROWN } from "@/game/content/crown";
 import type { Level, Solid } from "@/game/levels";
 import { Inlay, type Point, turn } from "@/game/art/inlay";
 import { edges } from "@/game/art/terraces";
+import { joinDeck } from "@/game/art/timber-kit";
+import { produced } from "@/game/production";
+import { belfryCuts, belfryPaint, bellLight } from "@/game/art/steeples";
+import { dawnSea } from "@/game/art/crown-mist";
+import { enamel, glazeLight, lightPass, solarHeart } from "@/game/art/beacon";
 
 const plum = 0x522e4c, ink = 0x1e334a, lake = 0x145457, jade = 0x39a28d;
 const copper = 0xab5737, gold = 0xf6ad47, silver = 0xffedb7;
@@ -113,6 +118,8 @@ export function chapters(summit: Solid) {
 // position quantization and the fact that both large flags fly to the right.
 function rigFlags(clock: T.Mesh, towers: T.InstancedMesh) {
   const time = { value: -1 };
+  const spires = { value: false };
+  const illumination = { value: -2 };
   const tint = new T.Color();
   const reds = new Set([0xee6545, 0xff9566, 0xc64038, 0x992e35]);
   const rose = new Set([0x8b354b, 0xe56356]);
@@ -130,14 +137,38 @@ function rigFlags(clock: T.Mesh, towers: T.InstancedMesh) {
     mesh.geometry.setAttribute("bannerWave", new T.BufferAttribute(weights, 1, true));
   }
   // Both dispatches share the same glaze and the signed enamel clamp.
+  belfryCuts(towers.geometry);
+  enamel(clock.geometry);
   const glaze = clock.material as T.MeshToonMaterial;
   const paint = glaze.onBeforeCompile;
   glaze.onBeforeCompile = function(shader, renderer) {
     paint.call(this, shader, renderer);
     shader.uniforms.flagTime = time;
-    shader.vertexShader = "attribute float bannerWave;\nuniform float flagTime;\n" + shader.vertexShader
+    shader.uniforms.spireFinish = spires;
+    shader.uniforms.sunPass = illumination;
+    shader.fragmentShader = "varying vec3 sunWash;\n" + (shader.fragmentShader || "").replace("#include <opaque_fragment>", `
+      ${bellLight}
+      #include <opaque_fragment>
+    `);
+    shader.vertexShader = `
+      attribute float bannerWave;
+      uniform float flagTime;
+      varying vec3 sunWash;
+      #ifdef USE_INSTANCING
+        attribute vec4 crownCut;
+        attribute vec2 bellInset;
+        uniform bool spireFinish;
+      #else
+        attribute vec2 sunCut;
+        uniform float sunPass;
+      #endif
+    ` + shader.vertexShader
+      .replace("#include <color_vertex>", "#include <color_vertex>\n" + glazeLight + belfryPaint)
       .replace("#include <begin_vertex>", `
       #include <begin_vertex>
+      #ifdef USE_INSTANCING
+        if (spireFinish) transformed += crownCut.xyz * (0.001 / 19.06);
+      #endif
       if (flagTime >= 0.0 && bannerWave > 0.0) {
         float phase = flagTime * 2.42 - 4.1 * bannerWave;
         #ifdef USE_INSTANCING
@@ -151,41 +182,83 @@ function rigFlags(clock: T.Mesh, towers: T.InstancedMesh) {
       `);
   };
   glaze.needsUpdate = true;
-  return time;
+  return { time, spires, illumination };
+}
+
+// Leave the original moving arrows, turquoise corners and full
+// top unobstructed. Fitted to the lower rail of each 0.72-deep carriage.
+export function undercarriage(brush: Inlay, support: Solid) {
+  edges(brush, support, (face, width, h, side) => {
+    const depth = h - 0.493;
+    face.project(([x, y, z]) => [x, -0.475 + y * depth * 2.19, z * 0.47]);
+    joinDeck(face, width, h, side, true, side % 2 === 1);
+    face.project(p => p);
+    for (const s of [-1, 1]) {
+      const x = (width * 0.5 - 0.305) * s;
+      face.rect(x, -0.532, 0.196, 0.21, 0.009, plum, copper);
+      face.rim(x, -0.559, 0, 0.119, 0.015, ink, 10);
+      face.rim(x, -0.559, 0.078, 0.105, 0.016, gold, 10, 0, turn, 0.019, copper);
+      face.jewel(x, -0.559, 0.055, 0.066, 0.017, silver, jade, 0.008);
+    }
+  });
 }
 
 export function coronation(
   root: T.Group, level: Level, ramp: T.Texture, art: T.Group, supports: readonly T.Mesh[],
-  cover: (...meshes: T.Mesh[]) => void, finale: string,
+  cover: (...meshes: T.Mesh[]) => void, finale: string, low = false,
 ) {
   const clock = art.getObjectByName("CrownBeacon"), towers = art.getObjectByName("crown-belfries");
   if (!(clock instanceof T.Mesh && towers instanceof T.InstancedMesh && towers.material === clock.material)) {
     throw new Error("Missing Crown skyline");
   }
   const clockwork = rigFlags(clock, towers);
+  const backdrop = art.getObjectByName("crown-cloud-bank");
+  const mists = backdrop instanceof T.InstancedMesh ? dawnSea(root, backdrop, level, low) : undefined;
   const hall = new Inlay();
   const decks = [CROWN.west, CROWN.east].map(index => {
     const support = supports.find(m => m.name === "crown-shuttle-" + index);
     if (!support) throw new Error("Missing Crown deck " + index);
     const b = new Inlay();
     heraldry(b, index, level.solids[index]);
-    return { support, trim: b.layer("crown-brace-" + index, ramp) };
+    const plain = b.indexCount;
+    undercarriage(b, level.solids[index]);
+    return { support, trim: b.layer("crown-brace-" + index, ramp), plain, full: b.indexCount };
   });
   level.solids.forEach((s, i) => { if (!s.move) heraldry(hall, i, s); });
   const edges = hall.layer("crown-laurel", ramp), dial = chapters(level.solids[CROWN.summit]);
   root.add(edges, dial, ...decks.map(d => d.trim));
   cover(edges, ...decks.map(d => d.trim));
+  const arrival = lightPass();
+  let heart: ReturnType<typeof solarHeart> | undefined;
   return function show(
     stone: boolean, rails: boolean, sunwing: boolean, wind: boolean,
-    durable: ReadonlySet<string>, time: number | null,
+    durable: ReadonlySet<string>, time: number | null, horizon = true,
   ) {
+    // The cloud sea still exists when distant scenery is off. Keep the
+    // lighter mesh on Performance, without restoring the optional drift.
+    mists?.(produced("spireBanks"), horizon ? time : null);
     edges.visible = stone;
-    for (const { support, trim } of decks) {
+    const fitted = produced("bogies");
+    for (const { support, trim, plain, full } of decks) {
       trim.visible = rails;
+      trim.geometry.setDrawRange(0, fitted ? full : plain);
       if (rails) trim.position.copy(support.position);
     }
     dial.visible = sunwing;
     dial.material.color.setHex(durable.has(finale) ? 0xfffbeb : 0xaa8192);
-    clockwork.value = wind && time !== null ? time : -1;
+    clockwork.time.value = wind && time !== null ? time : -1;
+    clockwork.spires.value = produced("bells");
+    const saved = durable.has(finale), light = arrival(saved, time);
+    const shine = sunwing && produced("beacon");
+    clockwork.illumination.value = shine ? light : -2;
+    if (shine && saved && !heart) {
+      heart = solarHeart(level.solids[CROWN.summit]);
+      root.add(heart);
+    }
+    if (heart) {
+      heart.visible = shine && saved;
+      const flash = Math.sin(light * Math.PI);
+      heart.material.color.setRGB(1, 0.96 + flash * 0.19, 0.92 + flash * 0.49);
+    }
   };
 }

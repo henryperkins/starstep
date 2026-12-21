@@ -1,0 +1,979 @@
+{
+  "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+  "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+  "checkout": {
+    "parent": "4189c24a031e2eba5dd57a6c9dc1305239030b36",
+    "inspected": 420,
+    "modifiedArtPaths": 95,
+    "differences": [
+      {
+        "file": "src/game/art/accents.ts",
+        "previousCheckout": "ef5ea1d6fc8b180dbbd81fa45cde1c30d0264a4a48c4f42aaf5ce162bc15d139",
+        "currentCheckout": "38e6fcdac1532901d136c1e9c54c015bd6e83bbf6e937229ec66bb76b2aff924",
+        "comparisonBlob": "ef5ea1d6fc8b180dbbd81fa45cde1c30d0264a4a48c4f42aaf5ce162bc15d139"
+      },
+      {
+        "file": "src/game/art/crown-paint.ts",
+        "previousCheckout": "81ba3d912f3b99f41c4ed42b08fb2f1126a05bf3a84e9156de4b10583c6fcda6",
+        "currentCheckout": "4ba2116d6d6dc219c2692996c4c5a8bf0ad778699d8ca1c914ca42ba53d08a74",
+        "comparisonBlob": "81ba3d912f3b99f41c4ed42b08fb2f1126a05bf3a84e9156de4b10583c6fcda6"
+      }
+    ],
+    "note": "The recorded visual build precedes two lint-only edits. The comparison source stays intact. The source checks below ran against the current branch.",
+    "sourceIndex": {
+      "file": "world48-source-edition.json",
+      "sha256": "f45136b6b256e4441f624b765378aeaf9a65c268904d6970359aee4c9a4821e8"
+    },
+    "changes": "Remove unused Math aliases and keep the canvas bitmap reset explicit at its original width."
+  },
+  "checks": {
+    "branch": {
+      "command": "npm run check:game",
+      "node": "v22.24.0",
+      "typecheck": "passed",
+      "lint": "passed",
+      "tests": 779,
+      "failed": 0,
+      "receipt": {
+        "file": "branch-checkpoint-check-game.log",
+        "sha256": "b3d11ed938ff65afc4ccd3eb39053bd9943e2ec87ab4a57155db681176e3b3a4"
+      }
+    },
+    "build": {
+      "result": "passed on comparison revision",
+      "command": "npm run build:study -- integrated",
+      "receipt": {
+        "file": "world48-build.log",
+        "sha256": "8fee569f5b5f99878c3882b345c6c390cfdb19fa67c4a0aa431c2adcd1065b49"
+      },
+      "files": 71
+    },
+    "surveys": [
+      {
+        "batch": "survey01",
+        "start": {
+          "file": "survey01-start-pin.json",
+          "sha256": "db6eb7603a5e8fdb7962f5bb57f5519d479bb83a34fa3e26ab8cb69c1dea6640"
+        },
+        "finish": {
+          "file": "survey01-end-pin.json",
+          "sha256": "20181453fccb8110ce049fd7c9d4c310f54ad5c40cc35c0a8b0562b50a8e8691"
+        }
+      },
+      {
+        "batch": "survey02",
+        "start": {
+          "file": "survey02-start-pin.json",
+          "sha256": "6e127d9506b78ce8e769c47770340285485f2621d0e6b51438e4353664fe19ee"
+        },
+        "finish": {
+          "file": "survey02-end-pin.json",
+          "sha256": "2460e14b62766c5986b68ec0fd3a3c344e20de318c1a53868d072406b8e57def"
+        }
+      },
+      {
+        "batch": "survey03",
+        "start": {
+          "file": "survey03-start-pin.json",
+          "sha256": "b5f2155ffd4745229ba9037adb382dc77c12a136627d236cef1b2dfee5c1696e"
+        },
+        "finish": {
+          "file": "survey03-end-pin.json",
+          "sha256": "819035688c9fb8428eac0303eb82224933b9a95eee55da9b75528d7de4bf2d5b"
+        }
+      },
+      {
+        "batch": "survey04",
+        "start": {
+          "file": "survey04-start-pin.json",
+          "sha256": "947df2ba27474ce99b019bfc4bb2277f4f820580cb2fd63d898a08514f04c45b"
+        },
+        "finish": {
+          "file": "survey04-end-pin.json",
+          "sha256": "c1dd05b3449b98cf76a83ef60aba4c4d92006db96d6ca8a983f2d6648c4c1abc"
+        }
+      },
+      {
+        "batch": "survey05",
+        "start": {
+          "file": "survey05-start-pin.json",
+          "sha256": "87c21c84ab290b4c6c428c0b0a92abe2c49966fac61018462f58bbfedd4bd914"
+        },
+        "finish": {
+          "file": "survey05-end-pin.json",
+          "sha256": "1cc094d5bf832da4dacdc05c35791d80bc6e14dc4d242bd176f775ff8bbf14d7"
+        }
+      },
+      {
+        "batch": "survey06",
+        "start": {
+          "file": "survey06-start-pin.json",
+          "sha256": "6d50a615f756d24adce802680c93a33d1b2bb1e48a5ab4b00220875696b8097e"
+        },
+        "finish": {
+          "file": "survey06-end-pin.json",
+          "sha256": "297dcfd62aead0767b6ce8b8ff34b2cfbe24c5714c39ec24bae7fa012a134524"
+        }
+      },
+      {
+        "batch": "survey07",
+        "start": {
+          "file": "survey07-start-pin.json",
+          "sha256": "53cdeae9eccfbd570d270cda0799c6785d332a24061400f0f731c6d67f7bcff7"
+        },
+        "finish": {
+          "file": "survey07-end-pin.json",
+          "sha256": "c26e0d941b481e97ebf07c841f7c6e997503303bcf1e25c8cfc643441950bd5a"
+        }
+      },
+      {
+        "batch": "survey08",
+        "start": {
+          "file": "survey08-start-pin.json",
+          "sha256": "b32d2d121a89f30b20efb59d55b734f11d3b85fa105719e374d2e55d036631d2"
+        },
+        "finish": {
+          "file": "survey08-end-pin.json",
+          "sha256": "9b0b890c27e6068cda14b597654b032a835b506274d842253ad5691ddcb432a5"
+        }
+      },
+      {
+        "batch": "survey09",
+        "start": {
+          "file": "survey09-start-pin.json",
+          "sha256": "b5778e21e9028aa20e4d253872407e167ada8bb50dd97269671eb47c0faec4bf"
+        },
+        "finish": {
+          "file": "survey09-end-pin.json",
+          "sha256": "669b168d6d6128b9fef13cb410ce534f80dc91afb7521216fabacac3f5eaff4f"
+        }
+      },
+      {
+        "batch": "survey10",
+        "start": {
+          "file": "survey10-start-pin.json",
+          "sha256": "2fc08bf7ad781801bb11978c1d8f0f2e25c1ddb34d73572ef7732321f80545f8"
+        },
+        "finish": {
+          "file": "survey10-end-pin.json",
+          "sha256": "4a48e7e1e25d2edfe8643e69cd17651f7bb88a093cca5c64928d74b77cbd2dd5"
+        }
+      }
+    ],
+    "standalone": [
+      {
+        "receipt": {
+          "file": "single10-world48-file-free.json",
+          "sha256": "429f667c6d17ba3ef5d93d952ea5bd45f4794ad61096ac3c16545aae87ce9963"
+        },
+        "camera": "free",
+        "mode": "file",
+        "treatments": 58
+      },
+      {
+        "receipt": {
+          "file": "single10-world48-file-smart.json",
+          "sha256": "f13d18820b7157118d815cf68e6c163be4ad43bfee79a3637d126b4b3e353dbb"
+        },
+        "camera": "smart",
+        "mode": "file",
+        "treatments": 58
+      },
+      {
+        "receipt": {
+          "file": "single10-world48-journey-free.json",
+          "sha256": "0c1eb06a46dc4fe771b6793bfe051452401798b88b5d062486acf8671bef206c"
+        },
+        "camera": "free",
+        "mode": "journey",
+        "treatments": 58
+      },
+      {
+        "receipt": {
+          "file": "single10-world48-journey-smart.json",
+          "sha256": "ceefc910bf8302240ea5205e04ce0c8d9d9cb9abc7e8847fdf590405dfe2ebe6"
+        },
+        "camera": "smart",
+        "mode": "journey",
+        "treatments": 58
+      }
+    ],
+    "rehearsal": [
+      {
+        "receipt": {
+          "file": "proof01-trip-desktop-court.json",
+          "sha256": "c09f829212c8c484dd8e727966e65e909568f3a2a63b77c917d78031d49a950e"
+        },
+        "layout": "desktop",
+        "exercise": "trip",
+        "stops": 24
+      },
+      {
+        "receipt": {
+          "file": "proof02-select-desktop-top.json",
+          "sha256": "cd2bd7fb5cc979cb8d5f2b72b2179f0be0a1dfe90ec56f9c9bd5b5c8b7dbac3b"
+        },
+        "layout": "desktop",
+        "exercise": "select",
+        "stops": 3
+      },
+      {
+        "receipt": {
+          "file": "proof03-retry-desktop-victory.json",
+          "sha256": "97e41f3db79c0a3fa146e115b14cbb944cc65b0a6fb135afd12a9be9df36dd82"
+        },
+        "layout": "desktop",
+        "exercise": "retry",
+        "stops": 3
+      },
+      {
+        "receipt": {
+          "file": "proof04-before-portrait-court.json",
+          "sha256": "620ec4e9ac8b02151faad3dbb47bfc0abeff71c757a01ff013f44fda32521c59"
+        },
+        "layout": "portrait",
+        "exercise": "before",
+        "stops": 7
+      },
+      {
+        "receipt": {
+          "file": "proof05-keys-short-arch.json",
+          "sha256": "0f70a0cde8f89a19037783b652c3f52b2262f38e5e9611064ac9521eb36f9aab"
+        },
+        "layout": "short",
+        "exercise": "keys",
+        "stops": 7
+      }
+    ],
+    "touch": [
+      {
+        "receipt": {
+          "file": "hands01-grip-palmRest-landscape-release-manual.json",
+          "sha256": "ab45802aff94d2f2b5c4d54d3dc7f553b6c9a6ebe2cf07d29c228d50dc771eb0"
+        },
+        "layout": "landscape",
+        "action": "release",
+        "pairs": 5
+      },
+      {
+        "receipt": {
+          "file": "hands01-grip-palmRest-portrait-climb-manual.json",
+          "sha256": "ef9aee61be563f86b55ca4af98094fa34452d07b0da6169a65b9d8eb3e82d06e"
+        },
+        "layout": "portrait",
+        "action": "climb",
+        "pairs": 12
+      }
+    ],
+    "motion": [
+      {
+        "receipt": {
+          "file": "survey02-motion-bowl-12.json",
+          "sha256": "0fb428acb0ae1957446b3337ad68ae006319ce648d95f24ceb54192c514619eb"
+        },
+        "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+        "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+        "variants": [
+          {
+            "variant": "default",
+            "threshold": 12,
+            "visibleChanges": [
+              767,
+              781,
+              775,
+              812,
+              809,
+              801,
+              790,
+              785
+            ],
+            "allDifferences": [
+              2737,
+              2708,
+              2716,
+              2803,
+              2751,
+              2731,
+              2748,
+              2735
+            ]
+          },
+          {
+            "variant": "still",
+            "threshold": 12,
+            "visibleChanges": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "allDifferences": [
+              2,
+              2,
+              0,
+              2,
+              0,
+              2,
+              4,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "receipt": {
+          "file": "survey03-motion-millrace-12.json",
+          "sha256": "f41a844c5b6aed229fcf9d38cfb24b310f3994706f81d188e088fe001adee9ff"
+        },
+        "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+        "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+        "variants": [
+          {
+            "variant": "free-high",
+            "threshold": 12,
+            "visibleChanges": [
+              3374,
+              3277,
+              3180,
+              3098,
+              3013,
+              2952,
+              3061,
+              3163,
+              3312,
+              3427,
+              3580,
+              3661,
+              3658,
+              3603
+            ],
+            "allDifferences": [
+              6744,
+              6493,
+              6153,
+              5808,
+              5665,
+              5598,
+              5673,
+              5854,
+              6115,
+              6428,
+              6717,
+              6958,
+              6934,
+              6800
+            ]
+          },
+          {
+            "variant": "still-high",
+            "threshold": 12,
+            "visibleChanges": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "allDifferences": [
+              6,
+              5,
+              0,
+              0,
+              5,
+              5,
+              0,
+              0,
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "receipt": {
+          "file": "survey04-motion-freshet-12.json",
+          "sha256": "8ca255f7386e65318be22170bd9f8e45b50eb6031b53037d4ca13500fd97c52c"
+        },
+        "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+        "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+        "variants": [
+          {
+            "variant": "free-high",
+            "threshold": 12,
+            "visibleChanges": [
+              593,
+              621,
+              630,
+              629,
+              596,
+              582,
+              541,
+              488,
+              448,
+              377,
+              295,
+              215
+            ],
+            "allDifferences": [
+              17935,
+              18018,
+              17931,
+              17673,
+              17425,
+              17104,
+              16645,
+              16155,
+              15529,
+              14821,
+              13891,
+              12949
+            ]
+          },
+          {
+            "variant": "still-high",
+            "threshold": 12,
+            "visibleChanges": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "allDifferences": [
+              4,
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "receipt": {
+          "file": "survey05-motion-melt-12.json",
+          "sha256": "1944a438002dcfd4749cd8bfe7e732ab0d401e30b549bbb004c6a6530957a1b4"
+        },
+        "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+        "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+        "variants": [
+          {
+            "variant": "free",
+            "threshold": 12,
+            "visibleChanges": [
+              412,
+              426,
+              417,
+              407,
+              393,
+              370,
+              375,
+              338,
+              322
+            ],
+            "allDifferences": [
+              12367,
+              12350,
+              12318,
+              12354,
+              12397,
+              12277,
+              12362,
+              12272,
+              12258
+            ]
+          },
+          {
+            "variant": "still",
+            "threshold": 12,
+            "visibleChanges": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "allDifferences": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "receipt": {
+          "file": "survey05-motion-flywheel-12.json",
+          "sha256": "4e52ab40e993b8458b0c9a822fef70ca09646f22151e86d390e0ac77e7bcee13"
+        },
+        "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+        "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+        "variants": [
+          {
+            "variant": "free",
+            "threshold": 12,
+            "visibleChanges": [
+              3864,
+              3701,
+              3700,
+              3756,
+              3581,
+              3307,
+              3090,
+              2853,
+              3656,
+              4115,
+              4408,
+              4504,
+              4098
+            ],
+            "allDifferences": [
+              10241,
+              9947,
+              9791,
+              9852,
+              9590,
+              9406,
+              9397,
+              9027,
+              9512,
+              9693,
+              9944,
+              10206,
+              10133
+            ]
+          },
+          {
+            "variant": "still",
+            "threshold": 12,
+            "visibleChanges": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "allDifferences": [
+              9,
+              9,
+              30,
+              11,
+              20,
+              13,
+              18,
+              9,
+              21,
+              16,
+              6,
+              16,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "receipt": {
+          "file": "survey06-motion-rosewater-12-clear.json",
+          "sha256": "1a2d7cf6abd9342dd7178cffb671c79956162dd0f8fb65b654b7369e8f014937"
+        },
+        "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+        "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+        "variants": [
+          {
+            "variant": "free-high",
+            "threshold": 12,
+            "visibleChanges": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              5,
+              4,
+              14,
+              18,
+              27,
+              26,
+              24,
+              26
+            ],
+            "allDifferences": [
+              1066,
+              1034,
+              1055,
+              1070,
+              1106,
+              1154,
+              1264,
+              1336,
+              1388,
+              1526,
+              1584,
+              1633,
+              1659,
+              1743
+            ]
+          },
+          {
+            "variant": "still-high",
+            "threshold": 12,
+            "visibleChanges": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "allDifferences": [
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "receipt": {
+          "file": "survey09-motion-valley-12.json",
+          "sha256": "955a38bc77bac95f53471e38eba8acc9577f79809bf2ff854ef742a36a5bdba3"
+        },
+        "source": "74a1c21f5f977ab9cefce68ba08135800f055dc0",
+        "browser": "f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d",
+        "variants": [
+          {
+            "variant": "free-high",
+            "threshold": 12,
+            "visibleChanges": [
+              1,
+              2,
+              3,
+              3,
+              2,
+              2,
+              3,
+              1,
+              1,
+              2,
+              2,
+              2
+            ],
+            "allDifferences": [
+              6402,
+              6385,
+              6387,
+              6394,
+              6345,
+              6280,
+              6402,
+              6221,
+              6212,
+              6095,
+              6010,
+              6102
+            ]
+          },
+          {
+            "variant": "still-high",
+            "threshold": 12,
+            "visibleChanges": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "allDifferences": [
+              3,
+              0,
+              20,
+              23,
+              19,
+              16,
+              2,
+              34,
+              35,
+              3,
+              0,
+              3
+            ]
+          }
+        ]
+      }
+    ],
+    "smoke": {
+      "dev": {
+        "viewports": {
+          "desktop": {
+            "width": 1280,
+            "height": 800,
+            "status": 200,
+            "hasCanvas": true,
+            "errors": 0,
+            "horizontalOverflow": false
+          },
+          "mobile": {
+            "width": 390,
+            "height": 844,
+            "status": 200,
+            "hasCanvas": true,
+            "errors": 0,
+            "horizontalOverflow": false
+          }
+        },
+        "receipt": {
+          "file": "dev.json",
+          "sha256": "df346dec0f7ee4de10e98f53fd4d86b2916e5b4f6775bb05fc820298f2615187"
+        },
+        "divergence": null
+      },
+      "integrated": {
+        "viewports": {
+          "desktop": {
+            "width": 1280,
+            "height": 800,
+            "status": 200,
+            "hasCanvas": true,
+            "errors": 0,
+            "horizontalOverflow": false
+          },
+          "mobile": {
+            "width": 390,
+            "height": 844,
+            "status": 200,
+            "hasCanvas": true,
+            "errors": 0,
+            "horizontalOverflow": false
+          }
+        },
+        "receipt": {
+          "file": "integrated.json",
+          "sha256": "f0d34ea87dae57e47d7b8ac3ad309237c756d2e1f932dfc8a5e81286cf88c404"
+        },
+        "divergence": false
+      }
+    },
+    "alternateApproaches": {
+      "source": "81eeacbfb0a933bba4076eb5242e2aafe3086a27",
+      "browser": "48e9d798afc26dce23d451a87cec0366db4989909a2f05c531709ef568587864",
+      "sets": 36,
+      "pairs": 425,
+      "routes": 25,
+      "receipt": {
+        "file": "world47-alternate-routes.json",
+        "sha256": "dbeccc900d0cbdaafdfab7754c412c2385662c1bda8541e3d0e83a0c3c1b0811"
+      }
+    },
+    "textScale": {
+      "checks": [
+        {
+          "receipt": {
+            "file": "type01-type-fieldGuide-portrait-fresh.json",
+            "sha256": "6b0fe28d0b779b2b653a04da69e6fd71d2c37c9659f77cd27b4270ea83a4cabc"
+          },
+          "layout": "portrait",
+          "study": "fieldGuide",
+          "completed": true,
+          "issueCount": 3,
+          "readings": [
+            16,
+            20,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "receipt": {
+            "file": "type01-type-fieldGuide-short-pending.json",
+            "sha256": "fb2fc594d9b61f3ec0078de0569bd15e485f954cd3d4468d4fcc93a462e7746d"
+          },
+          "layout": "short",
+          "study": "fieldGuide",
+          "completed": false,
+          "issueCount": 3,
+          "readings": [
+            16,
+            20,
+            24
+          ]
+        },
+        {
+          "receipt": {
+            "file": "type01-type-journeyPages-desktop-home.json",
+            "sha256": "eaebce04b958149a001af275ae3ba5d6af701af7760a28f90407a4fcf698fcd0"
+          },
+          "layout": "desktop",
+          "study": "journeyPages",
+          "completed": true,
+          "issueCount": 4,
+          "readings": [
+            16,
+            20,
+            24,
+            24
+          ]
+        },
+        {
+          "receipt": {
+            "file": "type01-type-journeyPages-portrait-home.json",
+            "sha256": "6ee5b4a2e645977aa3bf7ccf3566e0ea44035d7317d0b03648ba8bf49fac542d"
+          },
+          "layout": "portrait",
+          "study": "journeyPages",
+          "completed": true,
+          "issueCount": 4,
+          "readings": [
+            16,
+            20,
+            24,
+            24
+          ]
+        },
+        {
+          "receipt": {
+            "file": "type01-type-journeyPages-short-home.json",
+            "sha256": "ccd8ac8475bbe96cac1326fccf73cf11dbbc93930a03b91114219b8e3a229293"
+          },
+          "layout": "short",
+          "study": "journeyPages",
+          "completed": false,
+          "issueCount": 3,
+          "readings": [
+            16,
+            20,
+            24
+          ]
+        },
+        {
+          "receipt": {
+            "file": "type01-type-prizes-portrait-pending.json",
+            "sha256": "b16b0078bbd9b480f64c1b270642cdecf0b88441f62459d79ed8c67301099f9d"
+          },
+          "layout": "portrait",
+          "study": "prizes",
+          "completed": true,
+          "issueCount": 3,
+          "readings": [
+            16,
+            20,
+            24
+          ]
+        },
+        {
+          "receipt": {
+            "file": "type01-type-prizes-short-pending.json",
+            "sha256": "39fcc9a5c4285d24ea6bc724a3bdd8b4dfa095318d65c68c7f9dd6d1c8432a85"
+          },
+          "layout": "short",
+          "study": "prizes",
+          "completed": true,
+          "issueCount": 3,
+          "readings": [
+            16,
+            20,
+            24
+          ]
+        }
+      ],
+      "complete": false,
+      "remainingMatrix": "type02 not run"
+    }
+  },
+  "qualification": "Paused",
+  "acceptance": "Open",
+  "comparisons": {
+    "treatments": 50,
+    "scenes": 203,
+    "pairs": 791,
+    "index": {
+      "file": "page-checkpoint.json",
+      "sha256": "7d515e2f9383c34d9b9fee477aa5f975d9c896df04fb91945e60315db8d57593"
+    },
+    "exceptions": [
+      "The earlier t14853 capture kept seven confirmed crests although its label suggested sixteen. That frame is excluded."
+    ]
+  },
+  "open": [
+    "At 24 px root text on the emulated short display, portions of the pending-save journal and credit controls are clipped. Their comparison tests stopped at the visibility assertion. Pending reward content requires a scroll, and a long retry label overflows its measured box. Larger text on portrait also exposes a constrained journal tab. Fix and repeat the enlarged-text matrix.",
+    "Several layout diagnostics count the intentionally visually hidden accessibility text. These reports cannot be reduced to a single failed-layout count.",
+    "The crest pickup flash can remain above Pip on the held award frame. Further animation polish and the far cirrus and foliage motion samples remain pending.",
+    "No new integrated qualification. First-entry and Ring frame-time risks, all supported physical devices and controls, resumed Crown travel, stability, inherited artwork provenance and rights, independent and owner review remain open."
+  ]
+}

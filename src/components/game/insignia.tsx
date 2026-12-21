@@ -59,3 +59,35 @@ export function PlayGem() {
     <path fill="#fbbb47" d="M7 14 19 13 7 21Z" />
   </svg>;
 }
+
+// Keep the eight health cells and meter semantics. Leave an outlined
+// socket when a heart is spent, so the count survives desaturation.
+export function EnamelHeart({ full }: { full: boolean }) {
+  return <svg aria-hidden focusable="false" viewBox="0 0 20 19" className="enamel-life">
+    <path d="M10 5C5 -2 1 2 1 6C1 10 5 14 10 18C15 14 19 10 19 6C19 1 14 -1 10 5Z"
+      stroke={full ? "#6e1c25" : "#72573e"} strokeWidth="1.8" fill={full ? "#d83324" : "#fff6dd"} />
+    {full && <g>
+      <path fill="#f5704c" d="M2 7Q2 -2 10 6Q16 -1 18 5L9 10Z" />
+      <path fill="#98202d" d="M4 10L10 13L18 7Q16 12 10 16Z" />
+      <path d="M3.3 6.6Q4 3.1 6.4 4.6" stroke="#fff4bb" strokeLinecap="round" strokeWidth="1.8" fill="none" />
+    </g>}
+  </svg>;
+}
+
+export function RankFlag({ active }: { active: boolean }) {
+  return <svg className="rank-pennant" aria-hidden viewBox="0 0 20 20" width="14" height="14">
+    <path stroke="#55332b" strokeWidth="2" d="M3 2V18M1 18H8" strokeLinecap="round" />
+    <path fill={active ? "#ffc448" : "#19756b"} stroke="#183f46" strokeWidth="1.4" strokeLinejoin="round" d="M4 2L19 4L15 8L19 13L4 12Z" />
+    <path fill={active ? "#243743" : "#fff0ab"} d="M9 4L10 6L13 7L10 8L9 11L8 8L5 7L8 6Z" />
+  </svg>;
+}
+
+export function RedFacet() {
+  return <svg aria-hidden width="16" height="16" viewBox="0 0 22 22">
+    <path stroke="#65162a" strokeWidth="1.4" fill="#c22d30" d="M11 1L18 4L21 11L18 18L11 21L4 18L1 11L4 4Z" />
+    <path fill="#fc8153" d="M2 11L5 5L11 2L17 5L20 11L11 6Z" />
+    <path fill="#902237" d="M3 13L11 16L19 13L17 18L11 20L5 18Z" />
+    <path fill="#ffedc5" d="M11 4L16 11L11 18L6 11Z" />
+    <path fill="#d8432d" d="M11 8L13.4 11L11 14L8.6 11Z" />
+  </svg>;
+}

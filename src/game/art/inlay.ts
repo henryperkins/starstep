@@ -17,16 +17,24 @@ export class Inlay {
   private y = 0;
   private z = 0;
   private face: Face = "front";
+  private relief?: (p: Point) => Point;
 
   at(face: Face, x: number, y: number, z: number) {
+    this.relief = undefined;
     this.face = face;
     this.x = x;
     this.y = y;
     this.z = z;
     return this;
   }
+  // Project an engraving on the current face only. Moving the brush to
+  // the next face returns it to a flat plane.
+  project(map: (p: Point) => Point) {
+    this.relief = map;
+    return this;
+  }
   private put(p: Point, hex: number) {
-    const [u, v, w] = p, x = this.x, y = this.y, z = this.z;
+    const [u, v, w] = this.relief ? this.relief(p) : p, x = this.x, y = this.y, z = this.z;
     switch (this.face) {
       case "front": this.xyz.push(x + u, y + v, z + w); break;
       case "back": this.xyz.push(x - u, y + v, z - w); break;
@@ -77,6 +85,8 @@ export class Inlay {
     }
   }
   get empty() { return this.faces.length === 0; }
+  get indexCount() { return this.faces.length; }
+  get vertexCount() { return this.xyz.length / 3; }
   geometry() {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));

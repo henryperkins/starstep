@@ -7,9 +7,11 @@ import type { Level, Solid } from "@/game/levels";
 import { disposeOwned, type Disposable } from "@/game/resources";
 import type { CourseArt } from "./course-illustration";
 import { crownPaint } from "./crown-paint";
+import { vaultFace } from "./arcade";
+import { crownBanks } from "./crown-mist";
 import crownURL from "./assets/crown-sunwing.glb?url";
 
-type Finish = keyof ReturnType<typeof crownPaint>;
+type Finish = keyof ReturnType<typeof crownPaint>["maps"];
 type Panels = Map<Finish, T.BufferGeometry[]>;
 
 // Cut the charts directly on the physics box. Cornices, pointing and the
@@ -109,12 +111,7 @@ function skyline(root: T.Group, scene: T.Group, floor: Solid, ramp: T.Texture, o
 // Rounded clouds soften the bases of the towers. No level surface is hidden
 // by them: the central bank stays below the fall plane, the rest well outside.
 function cloudSea(root: T.Group, killY: number, owned: Disposable[]) {
-  const rows = [
-    [-19, -5, 3, 8], [20, -5, -8, 11], [-17, -4, -16, 9], [22, -4, -20, 10],
-    [-23, 0, -30, 14], [19, -2, -34, 10], [-15, 0, -44, 8], [21, 3, -54, 12],
-    [-17, 4, -65, 9], [19, 5, -72, 11], [0, 5, -80, 12],
-    [0, killY - 5.5, -9, 14], [0, killY - 5.5, -26, 13], [0, killY - 5.5, -45, 15],
-  ];
+  const rows = crownBanks(killY);
   const geo = new T.SphereGeometry(1, 12, 8), colors: number[] = [];
   const rose = new T.Color("#fff1cd"), shade = new T.Color("#af9fca");
   for (let i = 0; i < geo.attributes.position.count; i++) {
@@ -161,7 +158,8 @@ export async function buildCrownArt(level: Level, ramp: T.Texture, signal: Abort
     signal.throwIfAborted();
     skyline(root, scene, level.solids[CROWN.summit], ramp, owned);
     cloudSea(root, level.killY, owned);
-    const maps = crownPaint(ramp, level);
+    const { maps, sync } = crownPaint(ramp, level);
+    let vaults: ((reveal: boolean) => void) | undefined;
     owned.push(...Object.values(maps));
     const finishes = new Map<Finish, T.Material>();
     function install(batch: Panels, index?: number) {
@@ -179,8 +177,19 @@ export async function buildCrownArt(level: Level, ramp: T.Texture, signal: Abort
           owned.push(mat);
         }
         const geo = mergeGeometries(faces);
-        disposeOwned(faces);
         const mesh = new T.Mesh(geo, finishes.get(role)!);
+        if (role === "arcade") {
+          // Cut only the climbing fronts. Hidden courses between the
+          // walls and the long side elevations share the same painted
+          // depth at the cost of their original two triangles per face.
+          const hollows = faces.map(face =>
+            face.attributes.normal.getZ(0) > 0.5 ? vaultFace(face) : face.clone());
+          const carved = mergeGeometries(hollows);
+          disposeOwned(hollows);
+          owned.push(carved);
+          vaults = reveal => { mesh.geometry = reveal ? carved : geo; };
+        }
+        disposeOwned(faces);
         mesh.name = index === undefined ? "crown-" + role : "crown-shuttle-" + index;
         mesh.castShadow = mesh.receiveShadow = true;
         if (index !== undefined) movers.push({ index, mesh });
@@ -199,6 +208,7 @@ export async function buildCrownArt(level: Level, ramp: T.Texture, signal: Abort
     return {
       root, supports, dispose,
       sync(sim) {
+        vaults?.(sync());
         for (const { index, mesh } of movers) {
           const { ox, oy, oz } = sim.solids[index];
           mesh.position.set(ox, oy, oz);

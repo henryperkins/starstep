@@ -297,7 +297,7 @@ function crownEnamel(c: Brush) {
   c.restore();
 }
 
-export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType<typeof gateCopy>) {
+export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType<typeof gateCopy>, face = 0) {
   const meadow = door.course === "meadow",
     isles = door.course === "clouds", crown = door.course === "crown";
   const ink = meadow ? "#163b37" : isles ? "#193353" : crown ? "#30284e" : "#542a29";
@@ -308,7 +308,8 @@ export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType
   c.fillStyle = meadow ? "#315d57" : isles ? "#345e89" : "#9e4839";
   c.fillRect(22, 22, 468, 596);
   c.save();
-  c.translate(0, 38);
+  c.translate(0, face ? 29 : 38);
+  if (face) c.scale(1, 0.785);
   fill(c, ink, "M22 302Q128 232 260 290 T490 277V488H22Z");
   fill(
     c,
@@ -345,7 +346,7 @@ export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType
   scuff(c, 95, 460, 9, 6, "#fffee50f", "#13333526");
   c.restore();
   c.fillStyle = ink;
-  c.fillRect(18, 396, 476, 232);
+  c.fillRect(18, face ? 268 : 396, 476, face ? 360 : 232);
   const trim = c.createLinearGradient(0, 0, 512, 256);
   trim.addColorStop(0, "#ad7534");
   trim.addColorStop(0.27, "#ffecad");
@@ -358,15 +359,40 @@ export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType
   c.stroke(new Path2D("M33 390V155Q256 -99 479 155V390 M46 610H466"));
   c.textAlign = "center";
   const compact = copy?.showDetail;
+  if (face) {
+    // Put the name on the fixed arch above the 1.52 cover line. The
+    // faceted inner moulding has a shaded return below the lit reveal.
+    const drop = c.createLinearGradient(0, 25, 0, 274);
+    drop.addColorStop(0, "#1c1426d0");
+    drop.addColorStop(0.44, "#1c142600");
+    drop.addColorStop(1, "#1c142637");
+    c.fillStyle = drop;
+    c.fill(new Path2D("M44 275V160Q256 -79 468 160V275Z"));
+    c.lineWidth = 13;
+    c.strokeStyle = "#140f233d";
+    c.stroke(new Path2D("M54 276V166Q256 -58 459 166V276"));
+    c.fillStyle = trim;
+    c.fillRect(32, 261, 448, 9);
+    c.fillRect(36, 354, 440, 8);
+    c.fillStyle = ink;
+    c.fillRect(23, 388, 466, 18);
+    c.strokeStyle = trim;
+    c.lineWidth = 3;
+    c.stroke(new Path2D("M44 390V588H468V390"));
+  }
   c.font = crown ? "bold 52px Georgia, serif" : compact ? "bold 60px Georgia, serif" : "bold 72px Georgia, serif";
   c.fillStyle = paper;
-  c.fillText(door.label, 256, compact ? 450 : 476, 442);
-  if (compact) c.translate(0, -44);
+  c.fillText(door.label, 256, face ? 333 : compact ? 450 : 476, face ? 405 : 442);
+  if (face) c.translate(0, -82);
+  else if (compact) c.translate(0, -44);
   c.strokeStyle = open ? "#c4ed97" : "#ffdb8e";
   c.lineWidth = 12;
   c.lineCap = "round";
   c.lineJoin = "round";
-  c.stroke(new Path2D(open ? "M88 547L106 565L140 524" : "M95 543V531A19 19 0 0 1 133 531V543"));
+  if (face === 2) {
+    fill(c, "#ffda70", "M113 497L130 528L159 542L130 558L113 590L96 558L68 542L96 528Z");
+    fill(c, paper, "M113 516L124 536L140 543L123 552L113 570L104 552L86 543L104 536Z");
+  } else c.stroke(new Path2D(open ? "M88 547L106 565L140 524" : "M95 543V531A19 19 0 0 1 133 531V543"));
   if (!open) {
     c.fillStyle = "#ffdb8e";
     c.fillRect(82, 539, 64, 43);
@@ -375,21 +401,27 @@ export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType
   }
   c.font = "bold 64px system-ui, sans-serif";
   c.fillStyle = paper;
-  c.fillText(copy?.caption ?? door.need + " crest" + (door.need === 1 ? "" : "s"), 296, 569, 255);
+  c.fillText(face === 2 ? "Complete" : copy?.caption ?? door.need + " crest" + (door.need === 1 ? "" : "s"), 296, 569, 255);
+  if (face) c.translate(0, 38);
   if (compact) {
     const missing = copy.routes;
     c.font = missing.length > 1 ? "bold 31px system-ui, sans-serif" : "bold 42px system-ui, sans-serif";
     c.fillStyle = "#ffdf96";
-    const lines = missing.length > 1 ? [missing[0], missing.slice(1).join(" · ")] : [missing[0] ?? copy.detail];
+    const lines = face === 2 ? ["All saved · Open"] : missing.length > 1 ? [missing[0], missing.slice(1).join(" · ")] : [missing[0] ?? copy.detail];
     lines.forEach((line, i) => c.fillText(line, 256, (lines.length > 1 ? 599 : 617) + 33 * i, 422));
+  } else if (face) {
+    c.font = "bold 40px system-ui, sans-serif";
+    c.fillStyle = "#ffdf96";
+    c.fillText(face === 2 ? "All saved · Open" : "Enter", 256, 617, 406);
   }
   c.restore();
 }
 
 // Same cut lines and raised facets as stage7-skykeep/inlay and followup/brass.
 // The pending overlay is separate so the stone underneath stays unearned.
-export function inlay(state: SealProjection["state"]) {
-  return paint(256, 256, (c) => {
+export function inlay(state: SealProjection["state"], cut = false, live?: THREE.CanvasTexture) {
+  if (live && live.userData.cut === cut) return live;
+  const stroke = (c: Brush) => {
     c.setTransform(2, 0, 0, 2, 128, 128);
     const plate = (r: number, k: number, color: string) =>
       polygon(
@@ -405,6 +437,38 @@ export function inlay(state: SealProjection["state"]) {
         [-r, -r + k],
       );
     const brass = state === "lit";
+    if (cut) {
+      const pending = state === "pending";
+      plate(65, 0, "#51382c");
+      plate(61, 8, brass ? "#ffdf80" : "#a88e71");
+      polygon(c, brass ? "#bf741e" : "#edcc94", [-60, 51], [60, -47], [60, 51], [51, 60], [-51, 60]);
+      plate(53, 7, brass ? "#b66a20" : "#382e30");
+      plate(46, 6, brass ? "#ffc937" : "#52423e");
+      const rose = new Path2D("M0 -46L14 -14L46 0L14 14L0 46L-14 14L-46 0L-14 -14Z");
+      c.strokeStyle = brass || pending ? "#402520" : "#92765b";
+      c.lineWidth = 7;
+      c.stroke(rose);
+      c.fillStyle = brass ? "#fff6c3" : "#322832";
+      c.fill(rose);
+      if (pending) {
+        // Cut just the left half. The exposed right side and interrupted
+        // corners remain visible even without motion, glow or color.
+        fill(c, "#ffeba3", "M0 -44V44L-14 14L-44 0L-14 -14Z");
+        c.strokeStyle = "#fff6dc";
+        c.lineWidth = 11;
+        c.stroke(new Path2D("M-55 -22V-55H-22 M55 22V55H22"));
+        c.lineWidth = 5;
+        c.stroke(new Path2D("M-2 -54V54"));
+      } else if (brass) {
+        fill(c, "#fffef4", "M0 -43L14 -14L44 0H0L-13 13L-43 0L-14 -14Z");
+        fill(c, "#ef9728", "M0 0L43 0L14 14L0 44Z");
+        for (let i = 0; i < 4; i++) {
+          c.rotate(Math.PI / 2);
+          polygon(c, "#ffe998", [32, 21], [42, 31], [32, 41], [22, 31]);
+        }
+      }
+      return;
+    }
     if (brass) {
       plate(65, 0, "#75421f");
       plate(61, 9, "#fff8bd");
@@ -484,7 +548,17 @@ export function inlay(state: SealProjection["state"]) {
       ? ["#fffdeb", "#fff5b7", "#fffef3", "#ffe794", "#fffbe0", "#ffeda3", "#fffef2", "#fff6be"]
       : ["#5d4c46", "#483f3c", "#554b47", "#a7957d", "#73665c", "#a7957d", "#5b5049", "#493f3b"];
     rose.forEach((p, i) => polygon(c, facets[i], [0, 0], p, rose[(i + 1) % 8]));
-  });
+  };
+  const map = live ?? paint(256, 256, stroke);
+  if (live) {
+    const c: Brush = live.image.getContext("2d")!;
+    c.save();
+    stroke(c);
+    c.restore();
+    live.needsUpdate = true;
+  }
+  map.userData.cut = cut;
+  return map;
 }
 
 export function pool(c: Brush) {

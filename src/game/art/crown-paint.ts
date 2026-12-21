@@ -3,6 +3,8 @@ import { terrainPainting } from "./terrain";
 import type { Texture } from "three";
 import type { Level } from "@/game/levels";
 import { CROWN, CROWN_KICKS } from "@/game/content/crown";
+import { produced } from "@/game/production";
+import { dressedBay, reflectedGlass, sunPane } from "./royal-paint";
 
 type Brush = CanvasRenderingContext2D;
 
@@ -70,7 +72,7 @@ function arcade(c: Brush, stone: HTMLCanvasElement) {
 
 // A compass rose cut into the terrace, concentric with the existing crest
 // halo. Only the actual collectible floats above the plane or casts a shadow.
-function compass(c: Brush, level: Level) {
+function compass(c: Brush, level: Level, wreath: boolean) {
   const { min, max } = level.solids[CROWN.summit], crest = level.stars[0];
   c.save();
   c.scale(512 / (max[0] - min[0]), 512 / (max[2] - min[2]));
@@ -85,8 +87,30 @@ function compass(c: Brush, level: Level) {
   }
   for (let i = 0; i < 48; i++) {
     c.rotate(Math.PI / 24);
+    if (wreath && (i + 1) % 6 !== 0) continue;
     c.fillStyle = i % 4 === 3 ? "#ffebae" : "#7cb9ab";
     c.fillRect(-0.033, -2.82, 0.066, i % 4 === 3 ? 0.24 : 0.13);
+  }
+  // The whole laurel fits between the sapphire lip and the inner
+  // fillet. Leave every main compass point, the route home and
+  // the central seat for the crest exactly where they were.
+  if (wreath) for (let i = 0; i < 8; i++) {
+    c.save();
+    c.rotate(Math.PI / 8 + i * Math.PI / 4);
+    fill(c, "#f2d494", "M0 -2.84L.12 -2.7L0 -2.56L-.12 -2.7Z");
+    fill(c, "#52847a", "M0 -2.79L.074 -2.7L0 -2.61L-.074 -2.7Z");
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      for (let j = 0; j < 2; j++) {
+        c.rotate(0.041 + j * 0.092);
+        fill(c, "#97c9a6", "M.02 -2.68Q.11 -2.87 .39 -2.81Q.28 -2.67 .02 -2.68Z");
+        fill(c, "#508f83", "M.02 -2.68Q.11 -2.57 .35 -2.55Q.27 -2.71 .02 -2.68Z");
+        fill(c, "#f6d599", "M0 -2.68L.38 -2.81L.16 -2.7Z");
+      }
+      c.restore();
+    }
+    c.restore();
   }
   for (const radius of [2.42, 3.86]) {
     c.rotate(Math.PI / 4);
@@ -102,7 +126,7 @@ function compass(c: Brush, level: Level) {
 
 // Read the direction of the climb on narrow screens where the two side
 // faces disappear at rest. Keep the leading blue and the gold coins distinct.
-function lancet(c: Brush, stone: HTMLCanvasElement) {
+function lancet(c: Brush, stone: HTMLCanvasElement, light: boolean) {
   c.drawImage(stone, 0, 0, 256, 512);
   band(c, 0, 512, "#30254a83");
   const pane = "M42 432V173Q42 109 128 50Q214 109 214 173V432Z";
@@ -142,6 +166,7 @@ function lancet(c: Brush, stone: HTMLCanvasElement) {
     c.restore();
   }
   c.restore();
+  if (light) sunPane(c);
   band(c, 460, 6, "#b19d83");
   band(c, 466, 4, "#5d424a");
   band(c, 470, 35, "#334051");
@@ -235,13 +260,52 @@ export function crownPaint(ramp: Texture, level: Level) {
   const floor = terrainPainting("limestone", ramp);
   const shaft = level.solids[CROWN.left];
   const height = shaft.max[1] - shaft.min[1];
-  return {
-    arcade: paint(512, 512, c => arcade(c, stone)),
+  let cut = produced("arcade"), light = produced("glass");
+  let wreath = produced("meridian");
+  const rose = (c: Brush) => { paving(c, floor); compass(c, level, wreath); };
+  const bay = (c: Brush) => (cut ? dressedBay : arcade)(c, stone);
+  const window = (c: Brush) => lancet(c, stone, light);
+  const facing = (right: boolean) => (c: Brush) => {
+    wall(c, stone, height, right);
+    if (light) reflectedGlass(c, right);
+  };
+  const left = facing(false), right = facing(true);
+  const maps = {
+    arcade: paint(512, 512, bay),
     paving: paint(512, 512, c => paving(c, floor)),
-    summit: paint(512, 512, c => { paving(c, floor); compass(c, level); }),
-    glass: paint(256, 512, c => lancet(c, stone)),
+    summit: paint(512, 512, rose),
+    glass: paint(256, 512, window),
     shuttle: paint(512, 512, c => shuttle(c, terrainPainting("pad", ramp))),
-    left: paint(512, 512, c => wall(c, stone, height, false)),
-    right: paint(512, 512, c => wall(c, stone, height, true)),
+    left: paint(512, 512, left),
+    right: paint(512, 512, right),
+  };
+  // Repaint the existing textures only when switching studies.
+  function refresh(texture: typeof maps.left, draw: (c: Brush) => void) {
+    const tile = texture.image as HTMLCanvasElement;
+    // Reset the bitmap and context while preserving this chart's original size.
+    const { width } = tile;
+    tile.width = width;
+    draw(tile.getContext("2d")!);
+    texture.needsUpdate = true;
+  }
+  return {
+    maps,
+    sync() {
+      if (wreath !== produced("meridian")) {
+        wreath = !wreath;
+        refresh(maps.summit, rose);
+      }
+      if (light !== produced("glass")) {
+        light = !light;
+        refresh(maps.left, left);
+        refresh(maps.right, right);
+        refresh(maps.glass, window);
+      }
+      if (cut !== produced("arcade")) {
+        cut = !cut;
+        refresh(maps.arcade, bay);
+      }
+      return cut;
+    },
   };
 }

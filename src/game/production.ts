@@ -15,7 +15,62 @@ export const refinements = {
   thumb: ["Gesture feedback", "Watch the Dive rim fill and read Run first above your thumb."],
 } as const;
 
+// Each panel compares exactly one revision of the merged illustrated M3.
+// The seven earlier repairs (including camera stability) stay on both sides.
+export const worldArt = {
+  grounding: ["Light and footing", "Compare the shadow beneath the boots and the rim on the next landing."],
+  minting: ["Cut coins and crests", "Read a milled gold edge, a ruby cut and the cradle of a crest."],
+  wayposts: ["Road to Skykeep", "Follow the ranked waystones, eight red sockets and the home emblem."],
+  keepHall: ["Keep and tower", "Look up at the stepped corner stones and the brackets below the tiles."],
+  porticos: ["Four destinations", "Follow the reliefs and the high nameplate through the arch."],
+  training: ["Courier school", "Follow the stamped crates to the last roof step. Look for timber knees on the trellis and stone feet around the practice yard."],
+  village: ["The hill town", "Turn west or climb above the gate to see the blue roofs across the valley."],
+  westWalk: ["The leaf walk", "Follow the worn strip past the spring and under the garden banners."],
+  springWater: ["The four springs", "Watch unequal streams break into beads and ripple against the stone."],
+  seals: ["Seal impressions", "Distinguish empty stone, a half impression awaiting save and a complete stamp."],
+  sward: ["Meadow brushwork", "Check the quiet turf under the gold trail and bright lips at takeoff."],
+  banks: ["Under the turf", "Look for root fans, worn pale stone and fine seams under the rim."],
+  joinery: ["Pegged decks", "Look beneath the takeoff marks for mortises, beams and inset braces."],
+  orchardRows: ["Orchard country", "Follow the rows of trees out to the mill on the hill."],
+  fruit: ["The five fruit trees", "Look for gold and russet clusters, forked branches and leaves under the crowns."],
+  hedge: ["Behind the hedge", "Take the wildflower path and glimpse the sandy shelf beyond the branches."],
+  moss: ["Moss runners", "Watch the eyes lead the turn and the sprig follow the feet. Land squarely for a squash."],
+  vaults: ["Hanging vaults", "Look below the brass for the plaza rose, a telescope, changing moons and the comet trail."],
+  gondola: ["Cloud carriage", "Follow the turquoise runners and opposed arrows through both reversals."],
+  dial: ["Compass and sundials", "Find the rank in the wind rose, a bearing home from Nimbus and the two small dials."],
+  vapor: ["Cloud currents", "Look through the crossing for uneven cloud banks and thin wind strokes moving at different depths."],
+  observatory: ["Broken orreries", "Look through the instruments on the distant floating crags."],
+  kilnwork: ["Furnace doors", "Follow the copper collars, barred fireboxes and twin flues below the pale caps."],
+  magma: ["Molten rock", "See a hot current slide between crusts and light the base of the brickwork."],
+  hearth: ["The anvil", "Compare the worn stamp in the Vault and the violet reflected shadow inside Cinder Alcove."],
+  badlands: ["Broken basalt", "Look past the lava for columns of split rock and thin streams from the far vents."],
+  mill: ["Forge machinery", "Watch the chain roll over the shaft and the gears work the bellows beyond the walls."],
+  arcade: ["The high arcade", "Follow shadow into the cut blue vaults beneath the three rising steps."],
+  bogies: ["Timber carriages", "Follow the pegged braces below the twin arrow rails at each reversal."],
+  glass: ["Glass of the five lands", "Look up the shaft for the winged sun, five emblems and their light on stone."],
+  meridian: ["Leaves of Skykeep", "Look between the points of the compass for a cut sprig from the courtyard."],
+  bells: ["Twelve belfries", "Look for bronze bells, gilt roof courses and forked pennants under the Crown."],
+  spireBanks: ["The far steeples", "Look for the high arches, cupolas and pennons between banks of peach and violet cloud."],
+  beacon: ["Sunwing wakes", "Save the finale to see the sun and a band of light crossing the feather cuts."],
+  returnSky: ["Wings above home", "Watch eight stars on each side of the diadem take shape over the courtyard."],
+  homeLight: ["The last laurel", "See the garden flower as crests are saved. All sixteen finish the frame."],
+  footwork: ["Sparks at the boots", "Watch leaf tips, wood dust and stone chips. A short cut marks each wall kick."],
+  signals: ["Marks on the road", "See cut rubies, checkpoint rings and the different reactions to a stomp, a hit and a safe return."],
+  confetti: ["Paper streamers", "Watch the folds lift beside Pip’s paws and flutter down before the next jump."],
+  courierDetail: ["Pip’s hand stitching", "Look at the folds of the scarf, the cap ribs, the boots and the light on Pip’s shoulders."],
+  courierMotion: ["Scarf and tail", "Watch Pip lean into a turn, settle onto a step and lift both paws at a crest."],
+  palmRest: ["A firm grip", "Watch the paws hook over a ledge and roll flat as Pip pulls up."],
+  opening: ["A wave from Pip", "See Pip look toward Start just before the invitation, then turn back to you."],
+  fieldGuide: ["Course miniatures", "Open the journal. Find the five landmarks, follow the compass and compare the stamps for earned and saved crests."],
+  routeCard: ["Hearts and wayfinding", "Compare the life meter, checkpoint pennant and crest count. Try the route with touch and grayscale."],
+  prizes: ["Crest ribbons", "Earn a crest. Watch the seal change when the save is confirmed. Check the way home beside the award."],
+  epilogue: ["The restored court", "Compare the gates behind the victory message and the separate celebration for sixteen saved crests."],
+  journeyPages: ["Illustrated credits", "Look for the five places Pip visited across the two pages of credits."],
+  quality: ["Air and distance", "Switch the distant brushwork with the same graphics preset and camera. Enable Distant scenery on Performance."],
+} as const;
+
 export const treatments = {
+  ...worldArt,
   ...refinements,
   courier: ["Pip in motion", "Compare the study with the skinned courier and the 18 actions."],
   lighting: ["Light and shade", "Course lighting, Toon A bands and softer contact shadows."],
@@ -62,7 +117,7 @@ export const treatments = {
 
 export type Treatment = keyof typeof treatments;
 export type Production = {
-  focus: Treatment | "all" | "clarity";
+  focus: Treatment | "all" | "clarity" | "kingdom";
   after: boolean;
   quick: boolean;
   previous: boolean;
@@ -73,8 +128,16 @@ export function isRefinement(focus: string) {
   return focus === "clarity" || Object.hasOwn(refinements, focus);
 }
 
+export function isWorldArt(focus: string) {
+  return focus === "kingdom" || Object.hasOwn(worldArt, focus);
+}
+
 export function selected(choice: Production, key: Treatment) {
   if (choice.previous) return false;
+  if (isWorldArt(key)) {
+    return choice.after && (choice.focus === "all" || choice.focus === "kingdom" || choice.focus === key);
+  }
+  if (isWorldArt(choice.focus)) return true;
   if (isRefinement(choice.focus)) {
     return !isRefinement(key) || (choice.after && (choice.focus === "clarity" || choice.focus === key));
   }
@@ -91,7 +154,7 @@ export function productionDefaults(search: string): Production {
   const previous = q.get("compare") === "interaction";
   const quick = q.get("compare") === "quick";
   return {
-    focus: focus === "clarity" ? focus : focus && Object.hasOwn(treatments, focus) ? focus as Treatment : "all",
+    focus: focus === "clarity" || focus === "kingdom" ? focus : focus && Object.hasOwn(treatments, focus) ? focus as Treatment : "all",
     after: focus !== "before" && q.get("view") !== "before",
     quick,
     previous,

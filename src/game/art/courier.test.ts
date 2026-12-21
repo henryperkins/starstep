@@ -4,11 +4,12 @@ import { readFileSync } from "node:fs";
 import { test, type TestContext } from "node:test";
 import { MeshToonMaterial, Quaternion, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CLIMB_TUNE } from "@/game/climb";
+import { CLIMB_TUNE, mantlePose } from "@/game/climb";
 import { buildIntegratedContext } from "@/game/content/review-context";
 import { courseFixture } from "@/game/m2-test-fixture";
-import { TUNE, type Action } from "@/game/sim";
+import { CONTACT_TUNE, TUNE, type Action } from "@/game/sim";
 import { perform } from "./courier.ts";
+import { follow } from "./courier-follow.ts";
 import { productionHero } from "./production-hero.ts";
 
 // Exercise the actual production geometry, joints, inverse binds, morphs and
@@ -38,8 +39,8 @@ async function setup(t: TestContext) {
   p.grounded = true;
   p.action = "idle";
   const sync = perform(scene, animations, mat);
-  const frame = (dt = 1 / 60, greeting = true, below = false, turn = false) => {
-    sync(sim, dt, 0.7, greeting, below, turn);
+  const frame = (dt = 1 / 60, greeting = true, below = false, turn = false, motion = false, opening = false, grip = false) => {
+    sync(sim, dt, 0.7, greeting, below, turn, motion, opening, grip);
     scene.updateMatrixWorld(true);
     return scene.userData.pose;
   };
@@ -213,4 +214,140 @@ test("Title wave, face, gaze, quick jump release and reduced motion use the same
   p.action = "back"; p.vel.y = 0;
   frame(); frame(0.13);
   assert.ok(Math.abs(joint("pelvis").rotation.x) < 0.4);
+});
+
+test("The scarf spring follows the same impulse at 30, 60 and 120 frames, even with held comparisons", () => {
+  const travel = (rate: number) => {
+    const knot = follow(13);
+    knot(0, 0, true);
+    let result = 0;
+    for (let i = 0; i < rate; i++) {
+      result = knot(i < rate / 2 ? 1 : -1, 1 / rate, false);
+      assert.equal(knot(0, 0, false), result);
+    }
+    assert.equal(knot(0.7, 0, true), 0.7);
+    return result;
+  };
+  assert(Math.abs(travel(30) - travel(60)) < 1e-10);
+  assert(Math.abs(travel(120) - travel(60)) < 1e-10);
+});
+
+test("Secondary motion is reversible on the held rig, with the original grounded soles and grip reach", async t => {
+  const { frame, p, sim, joint, body, matrices, face, bones, scene } = await setup(t);
+  const v = new Vector3(), index = body.geometry.attributes.skinIndex;
+  const feet = [bones.indexOf(joint("foot.L")), bones.indexOf(joint("foot.R"))];
+  const sole = Array.from({ length: index.count }, (_, i) => i).filter(i => feet.includes(index.getX(i)));
+  const view = (on: boolean, dt = 0) => frame(dt, true, false, true, on, on);
+  const grip = () => [joint("hand.L"), joint("hand.R")].flatMap(q => q.getWorldPosition(v).toArray());
+  let motion = 0;
+  function check() {
+    const snapshot = sim.replayState();
+    const pose = view(true, 1 / 60);
+    view(false);
+    const hands = grip(), prior = matrices(), heading = scene.rotation.y;
+    assert.equal(view(true), pose);
+    const after = matrices();
+    assert(after.every(Number.isFinite));
+    assert(face.morphTargetInfluences!.every(x => x >= 0 && x <= 1));
+    if (p.grounded) {
+      let bottom = Infinity;
+      for (const i of sole) bottom = Math.min(bottom, body.getVertexPosition(i, v).y);
+      assert(Math.abs(bottom + TUNE.halfY) < 0.0001, pose + " sole " + bottom);
+    }
+    if (pose === "ledge_hang" || pose === "ledge_mantle" || pose === "wall_climb") assert.deepEqual(grip(), hands);
+    assert.equal(scene.rotation.y, heading);
+    assert(bones[0].quaternion.equals(new Quaternion()));
+    view(false); assert.deepEqual(matrices(), prior);
+    view(true); assert.deepEqual(matrices(), after);
+    assert.deepEqual(sim.replayState(), snapshot);
+    if (prior.some((v, i) => Math.abs(v - after[i]) > .003)) motion++;
+  }
+  p.action = "run";
+  for (let i = 0; i < 12; i++) { p.vel.z = i / 1.8; p.runPhase = i * .27; check(); }
+  p.grounded = false;
+  for (const action of ["jump", "wall", "ledge", "mantle", "climb", "hurt", "dive"] as const) {
+    p.action = action;
+    p.wallX = 1;
+    p.wallZ = 0;
+    for (let i = 0; i < 9; i++) { p.actionT = i / 60; p.vel.y = 9 - 1.34 * i; check(); }
+  }
+  p.grounded = true;
+  p.action = "slide";
+  for (let i = 0; i < 13; i++) { p.slideT = .2 - i / 60; check(); }
+  p.vel.x = p.vel.y = p.vel.z = 0;
+  p.action = "idle";
+  sim.effectEpoch++;
+  for (let i = 0; i < 12; i++) check();
+  sim.mode = "crest"; sim.crestId = "keep-roof";
+  for (let i = 0; i < 63; i++) check();
+  assert(motion > 92);
+  sim.prefs = { ...sim.prefs, reducedMotion: true };
+  view(true, 1 / 60);
+  const still = matrices();
+  view(false);
+  assert.deepEqual(matrices(), still);
+});
+
+test("Pip looks toward Start ahead of the reach and rests on a stable greeting in reduced motion", async t => {
+  const { frame, sim, joint, matrices } = await setup(t);
+  sim.mode = "title";
+  const opening = (dt: number, below = false) => frame(dt, true, below, false, false, true);
+  opening(0); opening(2.18);
+  const look = joint("head").rotation.y;
+  frame(0);
+  assert(look < joint("head").rotation.y - 0.23);
+  opening(0, true);
+  const nod = joint("head").rotation.x;
+  frame(0, true, true);
+  assert(nod > joint("head").rotation.x + 0.13);
+  sim.prefs = { ...sim.prefs, reducedMotion: true };
+  opening(.01);
+  const a = matrices();
+  opening(1.65);
+  assert.deepEqual(matrices(), a);
+});
+
+test("Both skinned paw pads take the lip on a catch, rise and reverse lower, without moving the body", async t => {
+  const { body, bones, p, sim, frame, joint } = await setup(t);
+  p.grounded = false;
+  const hang = { x: 0, y: TUNE.halfY - CLIMB_TUNE.hangFeet, z: -TUNE.halfX - CONTACT_TUNE.separation };
+  const stand = { x: 0, y: TUNE.halfY + CONTACT_TUNE.ledgeSeparation, z: TUNE.halfX + CLIMB_TUNE.standInset };
+  const index = body.geometry.attributes.skinIndex, v = new Vector3();
+  const pads = ["hand.L", "hand.R"].map(name => {
+    const id = bones.indexOf(joint(name));
+    return Array.from({ length: index.count }, (_, i) => i).filter(i => index.getX(i) === id);
+  });
+  for (const reducedMotion of [false, true]) {
+    sim.prefs = { ...sim.prefs, reducedMotion };
+    for (const action of ["ledge", "mantle", "lower"] as const) {
+      for (let i = 0; i <= (action === "ledge" ? 0 : 16); ++i) {
+        const phase = i / (4 * 60 * CLIMB_TUNE.mantleSeconds);
+        p.action = action;
+        p.actionT = (action === "lower" ? 1 - phase : phase) * CLIMB_TUNE.mantleSeconds;
+        const pos = mantlePose(hang, stand, phase);
+        Object.assign(p.pos, pos);
+        frame(1 / 60, true, false, false, true, false, true);
+        assert.deepEqual(p.pos, pos);
+        for (const pad of pads) {
+          let reach = -Infinity, bottom = Infinity, across = 0;
+          for (const k of pad) {
+            body.localToWorld(body.getVertexPosition(k, v));
+            reach = Math.max(reach, v.z + pos.z);
+            if (v.z + pos.z < 0) continue;
+            across++;
+            bottom = Math.min(bottom, v.y + pos.y);
+          }
+          assert.ok(across >= 10 && reach > .02, action + " reach " + reach);
+          assert.ok(Math.abs(bottom) < (i ? .012 : .002), action + " at " + phase + " pad " + bottom);
+        }
+      }
+    }
+  }
+  p.action = "ledge";
+  frame();
+  const before = joint("hand.L").matrixWorld.clone();
+  frame(0, true, false, false, false, false, true);
+  assert.ok(!before.equals(joint("hand.L").matrixWorld));
+  frame(0);
+  assert.ok(before.equals(joint("hand.L").matrixWorld));
 });

@@ -2,6 +2,7 @@ import * as T from "three";
 import { RESTORE_FACADE, type FacadeLayout } from "@/game/catalog";
 import type { RestoredCourt, SealSurround } from "@/game/restoration";
 import { constellationProgress } from "@/game/victory";
+import { constellationFit, knots, outlineWings, starThread } from "@/game/art/home-sky";
 
 type Point = [number, number];
 function embroidery() {
@@ -76,8 +77,7 @@ export function simpleRegalia(root: T.Group, facade: T.Group, layout: FacadeLayo
   for (const side of [-1, 1]) {
     stars.triangle([-0.63, 0], [0, side], [0.63, 0], 0xfffada);
   }
-  const points = [[1.35, 13.82, 0.51], [3.06, 14.93, 0.26], [4.97, 14.29, 0.36], [6.91, 16.52, 0.65],
-    [8.73, 15.53, 0.25], [11.01, 17.28, 0.43], [13.57, 17.08, 0.25], [15.32, 18.76, 0.61]];
+  const points = knots;
   const outline = stars.finish("star-outline", 2 * points.length);
   const pose = new T.Matrix4();
   for (const [x, y, r] of points) {
@@ -97,16 +97,36 @@ export function simpleRegalia(root: T.Group, facade: T.Group, layout: FacadeLayo
 function restoredSky(root: T.Group, facade: T.Group, layout: FacadeLayout, register?: (parts: T.Object3D[]) => void) {
   const { crest, sky, badge, outline } = simpleRegalia(root, facade, layout);
   const abort = new AbortController();
+  let light: ((phase: number) => void) | undefined;
+  let thread: ReturnType<typeof starThread> | undefined;
+  let wings: ReturnType<typeof outlineWings> | undefined;
   if (register) {
     register([badge]);
     void import("./restored-sky").then(async ({ installRegalia }) => {
-      await installRegalia(crest, sky, register, abort.signal);
+      light = await installRegalia(crest, sky, register, abort.signal);
       badge.visible = outline.visible = false;
     }).catch((error) => {
       if (!abort.signal.aborted) console.warn("Using the simple Skykeep crown", error);
     });
   }
-  return { crest, sky, dispose: () => abort.abort() };
+  function frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean) {
+    const fit = stars ? constellationFit(camera.aspect) : 1;
+    sky.scale.set(fit, fit, 1);
+    sky.position.y = 13.3 * (1 - fit);
+    if (stars && !thread) {
+      thread = starThread();
+      sky.add(thread);
+    }
+    if (stars && badge.visible && !wings) {
+      wings = outlineWings();
+      crest.add(wings);
+      register?.([wings]);
+    }
+    if (thread) thread.visible = stars;
+    if (wings) wings.visible = stars && badge.visible;
+    light?.(echo ? Math.min(1, constellationProgress(camera) * 2.32) : -1);
+  }
+  return { crest, sky, frame, dispose: () => abort.abort() };
 }
 
 export function courtTrim(
@@ -166,5 +186,10 @@ export function courtTrim(
     cloth.instanceMatrix.needsUpdate = true;
     if (amount === 1) opened = -Infinity;
   };
-  return Object.assign(show, { dispose: () => victory?.dispose() });
+  return Object.assign(show, {
+    frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean) {
+      if (victory?.crest.visible) victory.frame(camera, stars, echo);
+    },
+    dispose: () => victory?.dispose(),
+  });
 }

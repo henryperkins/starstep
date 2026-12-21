@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flipProduction, productionDefaults, refinements, selected, treatments, useProduction, type Treatment } from "./production.ts";
+import { flipProduction, isWorldArt, productionDefaults, refinements, selected, treatments, useProduction, worldArt, type Treatment } from "./production.ts";
 
 import { gateDirection } from "./lessons.ts";
 
@@ -49,15 +49,31 @@ test("Clarity switches keep the full illustrated reference on both sides and sta
   const old = productionDefaults("?p5=clarity&view=before");
   assert.equal(all.focus, "clarity");
   assert.deepEqual(names.filter(k => selected(all, k) !== selected(old, k)), Object.keys(refinements));
-  for (const name of names) {
+  for (const name of names.filter(k => !isWorldArt(k))) {
     const treatment = productionDefaults("?p5=" + name);
     for (const k of names) {
-      if (Object.hasOwn(refinements, k)) {
+      if (isWorldArt(k)) {
+        assert.equal(selected(treatment, k), false);
+      } else if (Object.hasOwn(refinements, k)) {
         assert.equal(selected(treatment, k), k === name);
       } else if (Object.hasOwn(refinements, name)) {
         assert.ok(selected(treatment, k) && selected({ ...treatment, after: false }, k));
       }
       assert.equal(selected({ ...treatment, previous: true }, k), false);
+    }
+  }
+});
+
+test("The kingdom series keeps all 48 inherited treatments in both views, with only the selected art added", () => {
+  assert.equal(names.filter(k => !isWorldArt(k)).length, 48);
+  for (const focus of ["kingdom", ...Object.keys(worldArt)]) {
+    const after = productionDefaults("?p5=" + focus + "&compare=quick");
+    const before = { ...after, after: false };
+    assert.equal(after.focus, focus);
+    for (const k of names) {
+      assert.equal(selected(before, k), !isWorldArt(k));
+      assert.equal(selected(after, k), !isWorldArt(k) || focus === "kingdom" || focus === k);
+      assert.equal(selected({ ...after, previous: true }, k), false);
     }
   }
 });

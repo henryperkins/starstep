@@ -178,3 +178,62 @@
     padding: 5px 8px;
   }
 }
+
+/* A light catches the top left lobe of each heart. The outline and
+   empty sockets keep the spent count clear without hue or motion. */
+.game-root [data-route-card] [data-keep-part="location"] [data-life] {
+  position: relative;
+  box-shadow: none;
+  background: none;
+  border: 0;
+}
+.enamel-life {
+  position: absolute;
+  height: 13px; width: 14px; max-width: calc(100% + .35px);
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+}
+.game-root [data-route-card] [data-keep-part="score"] > div > span:first-child {
+  color: #143743; font-weight: 800;
+}
+.game-root [data-route-card] [data-keep-part="score"] > div > span + span {
+  position: relative;
+}
+.game-root [data-route-card] [data-keep-part="score"] > div > span + span::before {
+  content: "";
+  position: absolute;
+  left: -6px; top: 10%; bottom: 10%; width: 1px;
+  background: #b0854e;
+}
+.game-root [data-route-card] [data-keep-part="location"] > p:nth-child(2) {
+  color: #354556;
+}
+.game-root [data-route-card] [data-keep-part="location"] > p:has(.rank-pennant) {
+  font-weight: 740;
+  color: #11534e;
+}
+.rank-pennant { flex: none; margin-inline: -1px; }
+@media (max-width: 639px) {
+  .game-root [data-route-card] [data-keep-part="score"] > div > span + span::before {
+    left: -4px;
+  }
+  .game-root [data-route-card][data-keep-hud] [data-keep-part="score"] > div > span + span::before {
+    left: -2px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-root [data-route-card] [data-keep-part="location"] { padding: 6px 10px 8px; }
+  .game-root [data-route-card] [data-keep-part="location"] > p:first-child {
+    font-size: 1.095rem;
+    line-height: 1;
+  }
+  .game-root [data-route-card] [data-keep-part="location"] [role="meter"] {
+    margin-top: 5px; gap: 2px;
+  }
+  .game-root [data-route-card] [data-keep-part="location"] [data-life] { width: 12px; }
+}
+@media (forced-colors: active) {
+  .enamel-life path:first-child { fill: Canvas; stroke: CanvasText; }
+  [data-life="full"] .enamel-life path:first-child { fill: CanvasText; }
+  .enamel-life g { display: none; }
+}

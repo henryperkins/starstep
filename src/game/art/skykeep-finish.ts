@@ -84,19 +84,27 @@ export function courtFinish(root: T.Group, sim: Pick<Sim, "context" | "level" | 
   const silk = archSilk(sim.level, ramp);
   const records = featherLedger(sim.manifest, layout, ramp);
   const fan = springFans();
+  let dressed: ReturnType<typeof springFans> | undefined;
   const parts = [stone, silk.mesh, records.mesh, fan.jet, fan.spray];
   root.add(...parts);
   cover(...parts);
   return function show(
     eyeZ: number, time: number, durable: ReadonlySet<string>,
     building: boolean, flags: boolean, ledger: boolean, water: boolean, wind: boolean, flow: boolean,
+    spring = false, garden = false,
   ) {
     stone.visible = building;
     silk.mesh.visible = flags;
-    if (flags) silk.wave(wind ? time : 0);
+    if (flags) silk.wave(wind ? time : 0, garden);
     // A confirmed finale replaces the small record with the sculpted Sunwing.
     records.mesh.visible = ledger && !(finale && durable.has(finale)) && eyeZ > layout.beacon[2] + 0.35;
     if (records.mesh.visible) records.show(durable);
-    fan.show(water, flow, time);
+    if (water && spring && !dressed) {
+      dressed = springFans(true);
+      root.add(dressed.jet, dressed.spray);
+      cover(dressed.jet, dressed.spray);
+    }
+    fan.show(water && !spring, flow, time);
+    dressed?.show(water && spring, flow, time);
   };
 }

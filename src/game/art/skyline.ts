@@ -1,5 +1,12 @@
 import * as T from "three";
 import { seedStream } from "@/game/presentation";
+import { hilltown, farmBelt } from "@/game/art/hilltown";
+import { orreries, type FloatingCrag } from "@/game/art/observatory";
+import { vents } from "@/game/art/cinders";
+import { distantAbbeys } from "@/game/art/steeples";
+import { horizonBatch } from "@/game/art/horizon-batch";
+import { highAir } from "@/game/art/high-air";
+import { turnSails, type Mill } from "@/game/art/windmill";
 import type { CourseId } from "../levels";
 
 // All heights here are angular slopes, on cylinders outside every route.
@@ -40,11 +47,14 @@ function paper(name: string, order: number) {
       faces.push(j - stride, j, j + 1, j - stride, j + 1, j - stride + 1);
     }
   }
+  let earlier = Infinity;
+  const separate = () => { earlier = faces.length; };
   function finish() {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
     geometry.setAttribute("color", new T.Uint8BufferAttribute(rgba.map(x => Math.round(x * 255)), 4, true));
     geometry.setIndex(faces);
+    geometry.setDrawRange(0, earlier);
     const material = new T.MeshBasicMaterial({
       vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false, fog: false,
     });
@@ -54,11 +64,11 @@ function paper(name: string, order: number) {
     mesh.renderOrder = order;
     return mesh;
   }
-  return { point, tri, link, finish };
+  return { point, tri, link, finish, separate };
 }
-type Ink = ReturnType<typeof paper>;
+export type Ink = ReturnType<typeof paper>;
 
-export function skyline(course: CourseId, rich: boolean) {
+export function skyline(course: CourseId, rich: boolean, low = false) {
   const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
   const farm = course === "meadow";
   const phase = farm ? 1.24 : ember ? 2.7 : 0.32;
@@ -164,10 +174,12 @@ export function skyline(course: CourseId, rich: boolean) {
       tri(tip, b, point(a - 1.9 * w, r, y + h * 1.14, rock, 1, snow, 0.41));
     }
   }
+  const crags: FloatingCrag[] = [];
   if (isles) {
     // Suspended, pointed outcrops, never a flat landing or brass edge.
     for (let i = 0; i < 14; ++i) {
       const a = 0.36 + i * 2.4, w = 0.036 + 0.055 * random(), y = random() * 0.22 - 0.035;
+      crags.push([a, y, w]);
       for (let j = 0; j <= 17; j++) {
         const x = j * 2 / 17 - 1, b = a + x * w;
         const h = y + w * ((1 - x * x) * 0.31 + 0.09 * random());
@@ -212,10 +224,52 @@ export function skyline(course: CourseId, rich: boolean) {
     const y = -0.25 - random() * 0.16 + (isles || crown ? 0.088 : 0);
     cloud(land, a, 79, y, 0.26 + random() * 0.29, (ember ? 0.04 : 0.105) + 0.05 * random(), ember ? 0.48 : 0.97);
   }
+  sky.separate();
+  land.separate();
+  highAir(course, sky, land, rich, low);
   const group = new T.Group();
   group.name = course + "-illustrated-horizon";
   group.position.z = crown || isles ? -24 : ember ? -21 : 0;
-  const clouds = sky.finish();
-  group.add(clouds, land.finish());
-  return { group, mist: fog, drift: (seconds: number) => { clouds.rotation.y = seconds * 0.004; } };
+  let trim = false;
+  const add = (mesh: T.Mesh, mills: Mill[] = []) => {
+    // A rotating tip can travel up to twice its radius. Only the blocks
+    // that contain a sail need the larger conservative clip volume.
+    const sweeps = mills.map(m => ({ first: m.first, end: m.first + m.offsets.length, travel: .18 * m.radius }));
+    let batch: ReturnType<typeof horizonBatch> | undefined, active = false;
+    // The live camera includes the phone's clip-space rotation, a photo
+    // lens or the restoration pullback. Read it only after matrix updates.
+    mesh.onBeforeRender = (_renderer, _scene, camera) => {
+      if (!trim && !active) return;
+      batch ??= horizonBatch(mesh, sweeps);
+      batch(camera, trim);
+      active = trim;
+    };
+    group.add(mesh);
+    return mesh;
+  };
+  const clouds = add(sky.finish());
+  add(land.finish());
+  // Allocate the local horizon only when a player can see it. Changing the
+  // comparison uses visibility, never a level reload or another sky pass.
+  let setting: T.Mesh | undefined;
+  let sails: ReturnType<typeof turnSails> | undefined;
+  const local = (enabled: boolean) => {
+    if (enabled && !setting) {
+      const ink = paper(course + "-outskirts", -11);
+      let mills: Mill[] = [];
+      if (crown) distantAbbeys(ink, rich, low);
+      else if (ember) vents(ink, rich);
+      else if (isles) orreries(ink, crags, rich, low);
+      else if (farm) mills = farmBelt(ink, rich, low);
+      else hilltown(ink, rich, low);
+      setting = add(ink.finish(), mills);
+      if (mills.length) sails = turnSails(setting, mills);
+    }
+    if (setting) setting.visible = enabled;
+  };
+  return { group, mist: fog, local, drift: (seconds: number, limit = false) => {
+    trim = limit;
+    clouds.rotation.y = seconds * 0.004;
+    if (setting?.visible) sails?.(seconds);
+  } };
 }
