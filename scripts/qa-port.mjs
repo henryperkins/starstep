@@ -45,9 +45,18 @@ export async function stopProcessTree(child) {
   const exited = hasExited()
     ? Promise.resolve()
     : new Promise((resolve) => child.once("exit", () => resolve()));
+  // A completed shutdown should not keep the CLI alive for the grace period.
+  async function waitForExit(timeoutMs) {
+    let timer;
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(resolve, timeoutMs);
+    });
+    await Promise.race([exited, timeout]);
+    clearTimeout(timer);
+  }
   if (process.platform === "win32") {
     spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
+    await waitForExit(5000);
     return;
   }
   const signalTree = (signal) => {
@@ -66,11 +75,11 @@ export async function stopProcessTree(child) {
   };
   const deadline = Date.now() + 5000;
   signalTree("SIGTERM");
-  await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
+  await waitForExit(5000);
   // A non-detached child can still be running even when no group has its PID.
   if (hasExited() && (await waitGroupGone(child.pid, Math.max(0, deadline - Date.now())))) return;
   signalTree("SIGKILL");
-  await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  await waitForExit(2000);
   await waitGroupGone(child.pid, 2000);
 }
 

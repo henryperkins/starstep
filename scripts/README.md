@@ -26,6 +26,12 @@ An unflagged local `build` still selects M2 and writes to `.output`. The integra
 
 ## Tests
 
+For a local game edit, run **`npm run check:game`**. It runs incremental type checking, ESLint with content caching, and the full game test suite in parallel. It reports each result and elapsed time, then exits with a failure if any check failed. Use `npm test` for the script and library suites as well.
+
+The default uses five game test workers when Node sees at least 16 CPUs and four on smaller machines. `npm run check:game -- --full-speed` lets Node choose the worker count. More workers can slow down CPU-heavy tests.
+
+Every run discovers the current files and tests each in a separate process. The previous timings put the longest files first. Local caches live under `node_modules/.cache/`. On Node 22, workers share the output of Node's type stripping by source content and Node version. On a cache miss you may see an experimental API warning. Test results are never reused.
+
 `npm test` runs these three suites in order. Node discovers files recursively, so a new test that follows the naming pattern needs no entry in `package.json`.
 
 | Command | Files | Use for |
