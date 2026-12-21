@@ -3,7 +3,8 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { platform, release, arch } from "node:os";
+import { availableParallelism, platform, release, arch } from "node:os";
+import { canShareChecks, chromiumInstall, runIndependentChecks, runParallel } from "./alpha-checks.mjs";
 import { QA_DEV_PORT, QA_ID_PATH, QA_PREVIEW_PORT } from "./qa-port.mjs";
 import { checkUiPair, sourceIdentity } from "./m2-ui-pair.mjs";
 import { buildInventory } from "./device-harness/server.mjs";
@@ -47,6 +48,11 @@ const summary = {
 function record() {
   writeFileSync(resolve(dir, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
 }
+function report(check) {
+  summary.checks.push(check);
+  console.log(check.name + ": " + check.status + " (" + resolve(dir, check.log) + ")");
+  record();
+}
 function run(name, command, args, enabled = true, overrides = {}) {
   if (!enabled) {
     summary.checks.push({ name, status: "blocked" });
@@ -68,17 +74,15 @@ function run(name, command, args, enabled = true, overrides = {}) {
   }
   const status = !result.error && result.status === 0 ? "pass" : "fail";
   const elapsedMs = Math.round(performance.now() - started);
-  summary.checks.push({ name, status, elapsedMs, timeoutMs, exitCode: result.status, signal: result.signal, error: result.error?.message, log: name + ".log" });
-  console.log(name + ": " + status + " (" + file + ")");
-  record();
+  report({ name, status, elapsedMs, timeoutMs, exitCode: result.status, signal: result.signal, error: result.error?.message, log: name + ".log" });
   return status === "pass";
 }
 record();
-const installed = run("install", npm, ["ci"]);
+const installed = run("install", npm, ["ci", "--prefer-offline"]);
 if (m2) {
   summary.heroProfile = env.STARSTEP_HERO_PROFILE;
   summary.uiBackend = uiFlags.length ? "accelerated" : "software";
-  const validator = run("validator-install", npm, ["ci", "--prefix", "scripts/stage7-assets", "--ignore-scripts"], installed);
+  const validator = run("validator-install", npm, ["ci", "--prefix", "scripts/stage7-assets", "--ignore-scripts", "--prefer-offline"], installed);
   if (productionHero) {
     run("production-import", process.execPath, ["scripts/stage7-assets/hero-profile.mjs"], validator);
     run("asset-inventory", process.execPath, ["scripts/stage7-assets/inventory.mjs", "--gate"], validator);
@@ -86,17 +90,33 @@ if (m2) {
       "--check", "assets/manifest.json"], validator);
   }
 }
-run("typecheck", npm, ["run", "typecheck"], installed);
-run("lint", npm, ["run", "lint"], installed);
-run("test", npm, ["test"], installed);
-run("game", npm, ["run", "verify:game"], installed);
+const { scripts } = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
+if (installed && canShareChecks(scripts)) {
+  await runIndependentChecks({ dir, npm, env, summary, report });
+} else {
+  run("typecheck", npm, ["run", "typecheck"], installed);
+  run("lint", npm, ["run", "lint"], installed);
+  run("test", npm, ["test"], installed);
+  run("game", npm, ["run", "verify:game"], installed);
+  run("browser-install", npm, chromiumInstall, installed);
+}
 if (m2) summary.source = sourceIdentity();
 const built = run("build", npm, ["run", "build"], installed, { VITE_AUTH_ENABLED: "false" });
 if (m2 && built) summary.outputDigest = buildInventory(root).digest;
-const browser = run("browser-install", npm, ["exec", "--", "playwright", "install", "chromium"], installed);
-run("browser-dev", process.execPath, ["scripts/alpha-browser.mjs"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
-run("browser-production", process.execPath, ["scripts/alpha-browser.mjs", "--production"], browser && built, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
-if (m1) run("browser-m1", process.execPath, ["scripts/alpha-browser.mjs", "--m1-only"], browser, { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha });
+const browser = summary.checks.some((check) => check.name === "browser-install" && check.status === "pass");
+const smokeEnv = { VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha };
+const smoke = ["scripts/alpha-browser.mjs"];
+// Only these two suites use independent ports and mode-prefixed evidence.
+if (browser && built && !env.STARSTEP_QA_PORT && availableParallelism() >= 16) {
+  await runParallel({ dir, env }, (execute) => Promise.all([
+    execute("browser-dev", process.execPath, smoke, smokeEnv).then(report),
+    execute("browser-production", process.execPath, [...smoke, "--production"], smokeEnv).then(report),
+  ]));
+} else {
+  run("browser-dev", process.execPath, smoke, browser, smokeEnv);
+  run("browser-production", process.execPath, [...smoke, "--production"], browser && built, smokeEnv);
+}
+if (m1) run("browser-m1", process.execPath, [...smoke, "--m1-only"], browser, smokeEnv);
 if (m2) {
   // Each M2 browser pass writes its own summary, so give each one its own evidence directory.
   const browserEnv = (name) => ({ VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false", STARSTEP_QA_SHA: sha, STARSTEP_QA_DIR: resolve(dir, name) });
