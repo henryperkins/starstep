@@ -203,7 +203,7 @@ it("crowds a card only when a button is cut, a label leaves its button, or its l
 - Modify: `docs/zones/Full-course-production.md:147`, `docs/verification/README.md`, the spec's status line
 
 - [ ] **Step 1: Compare pictures** of every card at normal text, scene hidden, between `c27e2f9` and this branch: 16-crest "After", "Before", the older comparison, the comparison switch, and the 11-crest game. Expected: identical, except the other-tab reward card on the four sideways screens.
-- [ ] **Step 2: Run** `npm run check:text`, `npm run check:game`, `npm run test:lib`, and `npm run test:scripts`. The script suite already fails 19 tests on an untouched checkout; expect the same 19 and no others.
+- [ ] **Step 2: Run** `npm run check:text`, `npm run check:game`, `npm run test:lib`, and `npm run test:scripts`. The script suite already fails 20 tests on an untouched checkout; expect the same 20 and no others.
 - [ ] **Step 3: Build** the 16-crest game in an isolated copy and run the check against the built files.
 - [ ] **Step 4: Write the record** with before and after pictures, the numbers, and what still needs a real phone and controller. Update the open finding. Leave the archived `Browser-checks.json` as it was recorded.
 - [ ] **Step 5: Commit** `Record the enlarged-text results`
