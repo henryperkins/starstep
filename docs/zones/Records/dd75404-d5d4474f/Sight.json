@@ -1,0 +1,3656 @@
+{
+  "revision": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+  "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+  "observations": [
+    {
+      "name": "zone26-sight-free-portrait-game-317",
+      "batch": "zone26",
+      "caseText": "m3-vision6 free portrait game 317",
+      "started": "2026-12-21T03:27:42.828Z",
+      "ended": "2026-12-21T03:28:11.378Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-vision6.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-m3-vision6-free-portrait-game-317.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-sight-free-portrait-game-317.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone26",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone27-sight-free-portrait-game-14850",
+      "batch": "zone27",
+      "caseText": "m3-vision6 free portrait game 14850",
+      "started": "2026-12-21T03:58:41.727Z",
+      "ended": "2026-12-21T04:00:19.429Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-vision6.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-m3-vision6-free-portrait-game-14850.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone27",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone27-sight-free-landscape-system-14850",
+      "batch": "zone27",
+      "caseText": "m3-vision6 free landscape system 14850",
+      "started": "2026-12-21T04:00:19.690Z",
+      "ended": "2026-12-21T04:01:50.075Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-vision6.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-m3-vision6-free-landscape-system-14850.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone27",
+      "viewport": [
+        844,
+        390,
+        3
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone27-sight-smart-desktop-standard-14850",
+      "batch": "zone27",
+      "caseText": "m3-vision6 smart desktop standard 14850",
+      "started": "2026-12-21T04:01:50.309Z",
+      "ended": "2026-12-21T04:03:03.770Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-vision6.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-m3-vision6-smart-desktop-standard-14850.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone27",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    }
+  ],
+  "failures": [
+    {
+      "name": "zone16-sight-free-portrait-game-317",
+      "batch": "zone16",
+      "caseText": "m3-vision5 free portrait game 317",
+      "started": "2026-12-21T03:20:11.767Z",
+      "ended": "2026-12-21T03:20:31.204Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-vision5.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16-m3-vision5-free-portrait-game-317.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16-sight-free-portrait-game-317.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 1,
+      "pin": "zone16",
+      "error": "AssertionError [ERR_ASSERTION]: clock mismatch at 25"
+    }
+  ],
+  "pins": {
+    "zone16": {
+      "start": "2026-12-21T03:20:11.534Z",
+      "end": "2026-12-21T03:20:31.808Z",
+      "assets": 31,
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16-start-pin.json",
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16-end-pin.json",
+      "trace": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16.jsonl"
+    },
+    "zone26": {
+      "start": "2026-12-21T03:27:42.622Z",
+      "end": "2026-12-21T03:28:11.961Z",
+      "assets": 31,
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-start-pin.json",
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-end-pin.json",
+      "trace": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26.jsonl"
+    },
+    "zone27": {
+      "start": "2026-12-21T03:58:41.495Z",
+      "end": "2026-12-21T04:03:04.422Z",
+      "assets": 31,
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-start-pin.json",
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-end-pin.json",
+      "trace": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27.jsonl"
+    }
+  },
+  "files": {
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-kit.mjs": "06090afef74bdc017cbb08b84c7415a532456ee91509cb5b825de59b9240d6a4",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/driver-local.mjs": "3c3f250fb1c6abb1812877ca50b05356ca6510153f85a434f9b9a76a2f1faba9",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-sequence.mjs": "e6ffefcf16c1421d2ea70b331f029884da3141fd1d57b736678e5d0f4bc8dd90",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-control.js": "dbc001cc6c960f6e9240048b9e60882dcea64a4717cc4312daec9a75dc7cd751",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/watch-lens.mjs": "c2eb0397f627d072777d796f7970e1550787f6d37eeaee42599a603ac0a4ef25",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/vision-session.mjs": "5ef3422cd886c14eb5a67c2f7b80d59ee07b01d09df7cac91c54d17f962ab506",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/zone-png.mjs": "2dcd8637507556ec670084bd800a3527fe0e598db21baaaca9c20013125e41e4",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16-sight-free-portrait-game-317.json": "e0296a89cc027251d62ef98a87071ce9374eeeaac84a36afdc8eb0ca55dd3796",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16-start-pin.json": "c42dc5244f2e588615be5c7791bfb1af37c6f07dade671c2d3214f15f7844fa8",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16-end-pin.json": "621b1a2dc156292b311a9ede2ecda282f06854a7d7b49a95ec3a286096cc9c58",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16.jsonl": "645d940da107d3d42ccc318c865349081856f7f2dfdd8d904ca677c75b61c131",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-vision5.mjs": "7a92357d866ffe3f459c8dca4f36ca8d1c527d0e9cb6c714e220c4a510e8d093",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone16-m3-vision5-free-portrait-game-317.log": "7024894e4f0c54d895b8703727fc4fa5ee7f358cbb1c331afb110032c5210d3c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone16-sight-free-portrait-game-317-cd7cc3b7/failure.json": "c85f5abca823d4edca5dd9fe7ef6f427b027115b36f06635454769653c4bd5f4",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-sight-free-portrait-game-317.json": "839cf3d87690ef61b1719966236adefdc0a692804ec9e5d944622ca527831fe4",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-start-pin.json": "ff837f012d4f4fcde8055429562faffd651dec8c3a965edc201fbe8d6467ae22",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-end-pin.json": "eab08e70cb709dd6505c9a209f338d0d45e37dc31e598f1ad4fbbdc2b0655f1a",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26.jsonl": "b7814dbef8196a31f3085f3de038081e3b72cc9fd177f873f64c1edd65f8dcb3",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-vision6.mjs": "12dea91efd3309382209d08791ca7534422c3910437961040d53069b45f8c6a9",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-m3-vision6-free-portrait-game-317.log": "f8c19fea3c06c1a7eb4d4880920b24a3d82b7b848ad9f7bbfb3817c372b21969",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/title-color.png": "7b2c96c799c52c5c1aadc7b28e6afb8a80b13f8c0e234933117eb80b6d58ef80",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/title-mono.png": "57cf865a590d8789288c4c1fdbea4d36bdde3adbbc202d7ddd73eb3950e80913",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-25-color.png": "1db752cf16c7ab89bd59593b8cb39d4911d6728df4d13b4452d9c95a4407305f",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-25-mono.png": "65bbcb13624f10029413f4161ade91762eecf067e7f4c806783d5447a4940626",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-104-color.png": "b953cdae277a73e18eb7e7558c184e55c43a516d13d87f932a5cf4437b8ae2be",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-104-mono.png": "ea1711dece9d097a892c7776d82fd29a00b0cec39ffec7287780a3999fc9b576",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-140-color.png": "05f8b6cb137bb04d6e37ff87bd32ff08be3952093c178a71de214af791a2289a",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-140-mono.png": "7da6500e3046827f887bc50cea36a847a5ab9677a09582a3b7d96c02234c959c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-317-color.png": "b2fdf7141bc6770a26a6834cbf3719330a48124308c7f68f309fd4a7a90f2e04",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-317-mono.png": "51945e70c935b09ec1e1a954ef701f0b1884b9816db302a80ccaa41c05e1acdd",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json": "be8ee1f43d83987c2923c6f7869bff11d13abbfabdd9f0c999b2ed292480b36a",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-start-pin.json": "ce76223d127e250036381b9d13c2183a927f501976c9bc281926611ff8bf57a7",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-end-pin.json": "031854d63e12b4977821dde9e2e065d8bcce5436fcc0a42e4e96dffc807361fa",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27.jsonl": "449ef512f78285c072344369c1ad2ff8710f0ba34e8c3d518c0d109d94b62a46",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-m3-vision6-free-portrait-game-14850.log": "d9bde4aaae6fe175c8f9b9738aae093aadd7fb693a67ca5b462cb0867a5972d0",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/title-color.png": "7b2c96c799c52c5c1aadc7b28e6afb8a80b13f8c0e234933117eb80b6d58ef80",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/title-mono.png": "57cf865a590d8789288c4c1fdbea4d36bdde3adbbc202d7ddd73eb3950e80913",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-25-color.png": "761455a628f94da8008823d5a99bd92fcd24dc738ad33b46bcf841d72a4b1b1f",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-25-mono.png": "9914411ab6abfc0faf89144714031353b91c457914be43665d6a4ae428a2aa49",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-104-color.png": "3973615710156fc8089c172de28bcb35f7dd0498964d998b98ad8d186fadfb4a",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-104-mono.png": "c90ad5594ecfd115135ce836b5ee6867d5e50549559d689401b5e7d0c5b14902",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-140-color.png": "94f2c6b4090ad78012d7f80e7f8b8c8eeb368f563f0629675b62bc2a97d2d25c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-140-mono.png": "43b12fe68e766aa3706821ecb1c37b567a5f52085ec0973cc1045dc3d036681e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-317-color.png": "b6731b862380c8d1c1a64dc2dc29a8db5306a75daa4539368754d6b158c04113",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-317-mono.png": "66b28bcc7e1762adbe303ad896898465a43759a266816b41b07463e4eadae0f1",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-461-color.png": "f29d2c87c6577ce1d0b87ead269245d0012400d033fbbcf87083e6edf7355245",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-461-mono.png": "1e8ae2e83af55aa8417d73ca6468e10a81008d62e9babc941062286c477e9959",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-614-color.png": "dc5a657915332e3017a09587897cc66cda423c62b88bf81eed679c5f23584b0d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-614-mono.png": "011eaa7032ecfeb025e783c14a7b65b1761a2fac26296a1458f79235a20a48d8",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-1-color.png": "25c81adbe3bf5358fb2b108acb858bcf1d764dea126722b6548a1940c389d785",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-1-mono.png": "b8386387941fce8c20e4f00b43d94b23a63bc177356added6b3b97d62c0bcb9b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-1637-color.png": "c98200e9412d7093933aaa327ee04f38e5c582fb3535a044d4efe16429fd90d0",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-1637-mono.png": "5c028c88ed1a7f71df4b913f00d712f2392069ec66ff63651d73fe69d4d0c180",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-2110-color.png": "2bd7f465313f804d600432b0d4c398658db27ac9c4255bd7374985bd99bdcc88",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-2110-mono.png": "53116a50f63b0d4a9e09a169faadd4b6f351581da651c61aa87854b6d19fd776",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-2117-color.png": "3319cfaf644f791535aa89a094fae0ce2bdba199c87ea7e4ed76e9ca72b39ee5",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-2117-mono.png": "ebfaee036d52cd02309c29af1a9a234bfd1ec6318170793a6693b66365982640",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-4-color.png": "0fa2235c9494e8bf742e6029b162a1c45a421d238ac54aa0b98f8add43a1b71e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-4-mono.png": "7dbaa4286e8876b6aa29fc5a8d901e661fd81d298a1531ee69d5b4761fd07ec4",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-3315-color.png": "a9c6abcdbe53f47b1f54b8567056f703ef0600c0f13e368a28b793adf8fe3da9",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-3315-mono.png": "769c837f2687f16f9d89d9bee74bc4bbee5478730f64ee8eb1a2535b5d7459fd",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-4245-color.png": "a816a9ad1c7a19d3d7e34199af6ac85c617d0f7bf5eadf2080030e7077d25342",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-4245-mono.png": "a4c72591c16fa723c69686cc7963f9f4f8820af89c3c9a2a94af9c61a7f548b7",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-7228-color.png": "f94106685abe9910390852cbfe1cba93138584aa9fbcb8575f1320d26a6d8d5c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-7228-mono.png": "4c95f0b178121e431351b2642aafb137ebda9c9729d318d86b64cc0943e320db",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-7261-color.png": "c763075fb7d0aab393c92d02e27804f55a26c1fddc6ffc1d937abde825aae0fa",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-7261-mono.png": "75cce2e878038a96ba1d64b02fc102bbf02ba3789cd1e9931b1cfc364be6b398",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-9570-color.png": "7949d36370674a7a029a0c9a0dfb47562d4e3b98236fb18c9838cf74892145ae",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-9570-mono.png": "67523e93277b82d59bd39221d8244b7bc2c3674993c7041f86d5c74cf5e60d3c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-9783-color.png": "4e10129f91fa09ebe6940f0007db7fec3d6f8bb93eeb10c56f2c272e4585b744",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-9783-mono.png": "4db6a26db5186e73a35bcd46b5782bcd7a7d61c38a4c052d2f2f53e5f01b05de",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-10201-color.png": "d758cb4648b40d4fdadf987536d7029f574cc188b6c369ff722085143895a8ab",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-10201-mono.png": "1f9c6e6a095482977cded874496aea8ef456a7a52da1689cb4945a05ac771908",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-12-color.png": "55f6e74067aa1210d6edef0129658b81334b5b5109d3c81034dfd9899cc5f85e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-12-mono.png": "766b0240980f9f50f3269707e0402fbe7562e78ca76b4710e8bd81ce03837e32",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-13760-color.png": "2a2fd9735f2921c94f7b1c0c8ce1b0cb648d9b6874d06590da0e9ab43e04ea99",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-13760-mono.png": "16fb0135da5e94965654b19b4e9d86ded3542be17779c9290d2f01ae9163ea7c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-14150-color.png": "feb19f5e244a75c1402a747e69fe76102c83e44313dd892ad8f3f0335084ea5c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-14150-mono.png": "46d9c672aa503b23ca9f5871a3d47c5a084c18983b7a5348fdb7ea0cad54b733",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-14775-color.png": "2901314dd57728ef17589f0a92e8ecfd60d3a7fed6ee89f38425db978e60484d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-14775-mono.png": "59cd4ba08a151492ed06bc6a7bbf7c47042f566fce83d2eeafc05e5c9a350721",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-16-color.png": "a1bf784a2c4f4eb4d44040548779211a754838658b4657488b0d4649d66cad5b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-16-mono.png": "54f1e51a2375a95dffdf07c4af98824d1f0a8b751d3f61cfea1efb88282b5738",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/victory-color.png": "042e578e2aec6545e438034d5becd1494de127f013c8ed49277855d09fe7319e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/victory-mono.png": "0bcaadd2c94893c4495eaa254008b5629f735954bfd42690f163a5cc2d1a3d96",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/collection-color.png": "7a825e5c8331c6d18c9207a87bb96ec9a3c3ce66e9296aadfa71d407cc50bebf",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/collection-mono.png": "6ff2658d99608b60cf5247b78d4ff8bf7901f773a40b225afccc2b5015b3582b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/home-color.png": "f4f995275c174842c5a084a603462f85e63dfa59726034efadb66726b95fbf0e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/home-mono.png": "ffef3ee6e47ac60ab36c1253dbf5cd24aef48f0f2436cf70ee6b56084261c95b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/quality.png": "70e813737cb83815008c8ab5c62cdfd5506226b95a8d513f8086ce56b9dd7116",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/off.png": "3925fe1e3a8d04af5755d41e915c72faf2fbf447cbdbe498a7d5bdaed61ffe1b",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json": "16ed4359507e6702b50fa0c11f9a42c341d4343994c52b57db98fd04141b007f",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-m3-vision6-free-landscape-system-14850.log": "46bcf2b520fe48dad5bcd0dc38157a34334c61c5e9578be235019f4092f73d74",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/title-color.png": "f4f3cf14f20a5107fcf60294f0ac6ad5eb74280265b8a0962c1a60d7ffb4c90b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/title-mono.png": "c531e9134a026e5481f0fa5f896bde85153ec9be6132bfad00f09b6c0c128d2b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-25-color.png": "c06a073f8ab5a7f81f802ea1d59a0cea221fa32ac5e67b9a0960ac65760ebfb2",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-25-mono.png": "f42e8969f5b6d9f724ffcbde7b3ba36756f32ccf022090d67045bf1f58c33091",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-104-color.png": "c0005c6829063b3313ab3f2813f887827cb5337243e510d307a79dd408d04e84",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-104-mono.png": "667bf6c223bc977b9de47fd3e486385129a166d99297dc82d7e319253b75be74",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-140-color.png": "b8efb54b5e597dab6d6a40da2d9aec4e4edbd58d9b035885dee553d74505760d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-140-mono.png": "2bea87b7fa06fe90191140db8b8ecab8a7a439049a465b18b093c3d14e871fb5",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-317-color.png": "aced875b69911a6d2987c4c2ba1375bcb31dc33e77524c7bd06677db9dd378db",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-317-mono.png": "9cd41504df0ce0e542e44f9069092935757a1285f7d8f23421aaed69ec1c34e5",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-461-color.png": "a40c54f77c406c7a12ea6e3da21f8e912176b25b2fd5e518365a182cb61280ac",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-461-mono.png": "5cee61d9402b600c05c65d2a43da0fcd55c7659fa67e007ea29f4423d2b32321",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-614-color.png": "05fc8409588c88d3cb23d3d5cfd06446bc4d60f8d5418ee8cdbcd0bba7f40b75",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-614-mono.png": "a3387f819e385408303e6304d6b8b0ccbfff95ea96806fd4fc1d6e0fc60805d9",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-1-color.png": "3fa5870a66b940fda34da61f1b8dcc5900dfcb62c0f74fb5ca82cf0cac89e905",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-1-mono.png": "4e48a50fcbe90f5b2ef72553a1251d10368e39415310e3c9e78bdcc70bad706b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-1637-color.png": "59ac17cc49170c1414dbda50cf163f864762382d45760be83989e515001cd9d3",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-1637-mono.png": "b2e0c6b510497dce70564082103ed2c77062f6b17ff109da412745f0ac7b9070",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-2110-color.png": "a8d0d85873d4690c6ca7540c34bee13eb707372d7a0a6e7ef44f27eed6a33e58",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-2110-mono.png": "9ab77d5e797ac57704aff669c7c573889f715418c0841312d09a4fd6b3e3e208",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-2117-color.png": "d8d76295ca77a466fc3a16172b1b8b4102c7a318abf8a79454f7c2d1f99c78a7",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-2117-mono.png": "319dbfad57a97be9d24474c7364874eb82ad8efdab6923aa13aa3129f75f0ac3",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-4-color.png": "5232cfd8d845cbb730c0b89d37281d60018ec956e8077221583134f37de240e8",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-4-mono.png": "64f0dff6d97904f62aabcaea1fbb45514227a3dcbfc72997dc7f8370ffe1ac74",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-3315-color.png": "587f090f05e1770214a482d895a861671a7cbbaceed2c21144ecdb58ab7b4d0e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-3315-mono.png": "83885da8a79fd8e86f1eaaf5c70df5fdf05bf3900b199a28691c8c061ac08008",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-4245-color.png": "f9d0351f3623f0b365d054397d250dbbff9d945b0f174f936acf741e7b6be095",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-4245-mono.png": "f9f0fd9fd9089bb5bd90d7bd94e5a39b63468c16d255ccb7ae7ce6ec127671c7",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-7228-color.png": "b595b0b9fcb7c6fcab99052dcfc1b86d316689f6bb8a7b01643c2ff215faaf63",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-7228-mono.png": "d500995ed84fd180820a16dc8800c47f6c205b77b874c76389b781297906e0a6",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-7261-color.png": "353dbb2760b0680ed543bd70da84d1bf78aa44c3a29cee83dae47c6cdb957846",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-7261-mono.png": "1100a9ac6eeec053a2c47ce1d8c43847da8ce853b203c632c1672d17883076bb",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-9570-color.png": "dd224ec827fee78eb082b40e02efce376b0dbfd8353ae7fd50b9bb73ebb7bcf5",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-9570-mono.png": "4c5229dbac07490e64699b7a562e9b560fbfce860e6415a1327ac87cc600d359",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-9783-color.png": "3dc6db483a40defe78cd20e3fd281960ad29d0908022c5f9fc248f5fa027e4ba",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-9783-mono.png": "95994eabc34be4cd0018a94336aff09af0e3bd0441d3264e1f501dc11a1ceb82",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-10201-color.png": "173f9ea0759a56b1fb3eb98dd19c3dd3548dc0a8cce4dcd927eeb876b297e7b0",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-10201-mono.png": "dc4e5a087019bd38e0ee72171a97c4c1f5653d741cdffc41432e16222d8ef2c3",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-12-color.png": "97cc26d9b78337ba1de94bd1303ce01024378a050aae1e5f02e35b8543447cc4",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-12-mono.png": "672a28e613d9623cac8fcf3f4037a8e2676ef290b0fe49577f6a45a825a5b33a",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-13760-color.png": "3926979aaef1ff2881fd67b8a921c61517282e7bd741818837921499d26927d0",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-13760-mono.png": "541f2d4868a526b1eaf0e2d1f501acf1a6120b296b1045ebc96f8be5a2d3f256",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-14150-color.png": "3f2f5a5362407ea7687ef0099571cc6bfef0057ebcf2200809f6b7eaebe669dd",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-14150-mono.png": "5ef662f0c688f092f398202c200c06064392c439e68817f0f383aad764617c00",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-14775-color.png": "5f614adc5214bf8f8f351090dbed1738da0d7682911aef363d98364fdafe443d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-14775-mono.png": "a9e715a1e5d03590c6b94aff0445436723e6ce6978d99869b84e5e30a6b96a3e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-16-color.png": "bc19783006095d0d7bbc7c11d6a7a4d3d005972249a7e8b096a8bda4bfd1b0a8",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-16-mono.png": "401a42221141a4aa9e195fb772db05cb0d052a2fa5e08b5d6eea6ed3500f8779",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/victory-color.png": "5a5ab90e91c797dcaffdab69afa259b6764a3fd6b37b9f4853bd14f679acec58",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/victory-mono.png": "f11bda2172a8e280fd222734d239f708d312f66ef03e035401ff3cb5a741cb69",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/collection-color.png": "22db0f5673ad66f6800a5c849273292cebd3d493fe2d94b057cb9ec7ad604d32",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/collection-mono.png": "5f4a6326fb385bf38c42ce05013a22a8d0248c8507ee84549c6de386da8ba843",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/home-color.png": "d3cc5f20600124e05ce940fb7a99fd7d4428b056bc160698bb07d1a3ed8aa3d1",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/home-mono.png": "6ae81cc3b524c12b94af82945686004b26c6e461b2ca54bac7238fec4954d77a",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/quality.png": "49a3779f6dc8801268cc2b02316df248d157ca6b8a4ba9b5ae89104885bb6a1e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/off.png": "d036e4ccf0bf08dc0d5a98bcec2b2632e2dbbf8529aab01804e525b4edd1ce1d",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json": "143de0701683008b7e3a0a5fa2705b423926900e60c6f88feff1899d2cb0d9c7",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-m3-vision6-smart-desktop-standard-14850.log": "7678292757c8399dd456f39e3895bd32796fff605c9daff9130b400957178d1b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/title-color.png": "cc82364accae695250edcc80bed11b8137a6b9f0f2a405982435744a1e1b076d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/title-mono.png": "81167c96d8be4f5200848675dcf2f5da83d7c8edee9f411013ca5e152fa81bc1",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-25-color.png": "b856fa7f1b2ffc6200f5984f86d847d0ccbf9ebfbf71071f555bff1be6256cd2",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-25-mono.png": "7fd38411ae0d7ddd3b82d65663354759db299e28e89833140e621aaa033b937b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-104-color.png": "e22f30843e3dd367dfafb8b6aa94254e444057c557f8cde5bca260cb06ef87c4",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-104-mono.png": "f50d71b45457daf193b26252c4f2f0aab2af6c22028a356c453e4cc86858305b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-140-color.png": "0407162f024ef132f67c7fbf1e5cc67cc2cafe1624d36ec0b830b79e3ecd8dbb",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-140-mono.png": "065907e3ccef1a5fdaea13941cf6ffe627154a86c9587027b203730b237e3398",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-317-color.png": "9eb19069bf10db6a1b9d1f2569b3d757b6b73822165b2198c5ad0069e3f083ac",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-317-mono.png": "2384519fb935aa9dd25daf5e7f9f8734048faa1013d1bbe73e225b88ed234338",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-461-color.png": "30b5f5b91e6f27a239b111183afe21aa9c16aac9fb75c427198b7bb2c6ceb3e8",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-461-mono.png": "698c9a957a424de29b9a242fa06d554f8230b0f7a5352bbe8cb69484ab73baff",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-614-color.png": "db0ccde9998659327bd0ad5b06b3b42daff883532e94486a6ca3d21d8ad47868",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-614-mono.png": "3c5e025af55b7fdf33ce5d6a32bdc7d8cdfb1f061be75ea267c22e7737e0e096",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-1-color.png": "ed29dd22317202e3bfcbe78bccff5231def8e164897bd4a59b4daba28515ad63",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-1-mono.png": "d308bfb9608c366c1ed0fe6b11d1adf75deaa53d0520478c47c6794881095067",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-1637-color.png": "aa346f9116e8ba40a3f21e724da25e349b7fb78950e8f3786e59180fb3fcda2f",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-1637-mono.png": "862a5dcc31c69f79dec119116890b3a417cfe88ba257690697fbe31891864f1a",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-2110-color.png": "43522270ba23db616b743d314364c6b6d0a65fb40bc05308bf5cf811cc07455e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-2110-mono.png": "66881c9cd9c56dad74f501f58cfdb887db2e45fe8ca08d1441a666f472fa0618",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-2117-color.png": "3158cf0b4868f834680b47839a71129c5be1b1cafc7dd8df99f8971361bce6cb",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-2117-mono.png": "1c6539c2305c222d515f684139761f6e91739d03b317d29ca250619e7e10170d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-4-color.png": "0984ce937ea2a3368dcbbd180158b1c6b28d0d979d11cecafe1978b05277e32a",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-4-mono.png": "4d4c8996be647baf046f49dd050b766ea4b99325e35b890f6bd9c512e7cefa06",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-3315-color.png": "7cf1d40a9dee9f2b73ae0774beb4fcf55173fbb3a80ab9ecb51e6da685eeef30",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-3315-mono.png": "fac9a96426a2afa831f7130a360fe0e517741a09d47586c8923f6951506c03b4",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-4245-color.png": "f5683a8ef6e71b593131eb53adaf9b62534298e4944e12f2fb5e937933f9dede",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-4245-mono.png": "28c607de07f5ccd95812fc18c605020434810e0e138ae8759bfb33a73f45580d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-7228-color.png": "81cd30e3e17bf7ad6a9cb2c8252a2f30c5278f94ee9d4bbb3625f22f22fc0222",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-7228-mono.png": "970783628f26296a856f4dba00ec58793b00324509aac1e9cd9d3593f2c92ce3",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-7261-color.png": "dc96bb6f3d975a8ce47b68bdfcb27f966bbd3e16f667a53697acd78ae16d48e2",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-7261-mono.png": "1b600ea05d095668ab169912a5d2da4aa8a24f3a1cac4022f956fff82df0aedf",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-9570-color.png": "57ea9f9ada6a5e02de571e3f7674d1d7f7794f2ea68f6a1ca57388a75b5f04c6",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-9570-mono.png": "ad122345b571dc7d52298254c616f4e8aeed37ec6efbe6a870578365b6bcefd4",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-9783-color.png": "b77d197d961906723e069cf0a65da7cda53af5c60ee54221a1b30618ad27e45f",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-9783-mono.png": "6756da9ae0bc6e665e80174b383ce508bec900f4eafab4404802a60a61e33faf",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-10201-color.png": "e7018d12a7f71286852f2a7f88f4c10856f6993f4c5d138b933a275210cf4d53",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-10201-mono.png": "d1412da508973013a343910033929788379550fe19043c64be6067aaea6acbff",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-12-color.png": "a7e0f5a18421decb00a97c88bd3a660d78e84ebc470d968cccff9acd44fa07b2",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-12-mono.png": "f11c9ef4ac8a5b3a58ab524fcee536cf9443d5c46949ffe8dbadf9a5a23d6c65",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-13760-color.png": "12033fa0fc674822c12f0357c57070c7a837cea47a25bccf36d85be3944b1c78",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-13760-mono.png": "2dbbc79bb152445b37baa562ce20012314de07e991e716b84b2d991c8c5957b7",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-14150-color.png": "e93e216fab1334edd6cae62208b82322c1759efeb2ee71078ff89c9cf12c08ba",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-14150-mono.png": "29a9345e81e07ee2861873e6f6fbc127c56e08cdfeafb14f5503c11354a4ba9b",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-14775-color.png": "b1f87d6dc5f77d799ffa1ccd8d2705d2ccf5a6e21ef262dc6261789cd0e6f9a0",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-14775-mono.png": "5e2a70e526684119d7a2b63c5df2f9427aeda9ee96e41052c76add34902be644",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-16-color.png": "e9f9f8a9c42f90f1f6f3bcb77a603a3f9a776aaa8a2fd44b5bff42fc43364ca4",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-16-mono.png": "c2fcfde39dcc118394dbfaec6bcd3cc1c4e28fdf42d1d6ba1f6d4819d33dc160",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/victory-color.png": "a6a01784265992389af9ea8e228d5bbfa6db76bc7af097669c7a5cdb257cf474",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/victory-mono.png": "bc0ad3f5552d1afd66d3e8b6b50db0bebddb1d19d4db9d2d46725ef5b89181cb",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/collection-color.png": "5208e45efac54b96082e505714f7c684e76217e2637a4eb009768e3376f32d2c",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/collection-mono.png": "9be24259ae44f620e34edf0677ae7df9a797e38fe29411580c0c264f488fcd13",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/home-color.png": "7d16117205fa9e4c952b558514fbab26c3c7a04c91794fd91571264db1a8ff2d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/home-mono.png": "07fbfcd1c7dbca10ea38a7b78f51abb961b9baf9f8634542b562abc90fa4391d",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/quality.png": "8ac100568e7f4fb0849c82159ba23846090cbe78e14326c6c742f0e2d123ef4e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/off.png": "0ff4b37c25a9860d288778a1b64e09f460647a506c18785abcf41aecf9c8fd9c"
+  },
+  "pairs": [
+    {
+      "name": "title",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "034800d4b289708eede45d167a1dadf4103fd5328606ce7872f8091961af7f07",
+      "camera": "5c465bcd9a357e1ea9ef92d9f5ed4d6c52dbf609bc9b150aa0dbad6ba55f9669",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 0,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/title-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "7b2c96c799c52c5c1aadc7b28e6afb8a80b13f8c0e234933117eb80b6d58ef80",
+        "stat": {
+          "max": 217,
+          "high": 255,
+          "low": 6,
+          "nonGray": 2946100,
+          "mean": 61.388307273733815
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/title-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "57cf865a590d8789288c4c1fdbea4d36bdde3adbbc202d7ddd73eb3950e80913",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-25",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "98377a20cb1e7338a3fc9c633b40ce4fb7ec354d00af66f4969709422ef76d00",
+      "camera": "c13604e1f3b974ffbe65361c07bd02d0673e4e486f00eb33d0a05e2cce815fc3",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 433.3335933333333,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-25-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "761455a628f94da8008823d5a99bd92fcd24dc738ad33b46bcf841d72a4b1b1f",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2961737,
+          "mean": 72.1695771053591
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-25-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "9914411ab6abfc0faf89144714031353b91c457914be43665d6a4ae428a2aa49",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 13,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-104",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "af56e04f105210d005ba75c44427ca84375885525b711755f36fa3deb3cd744e",
+      "camera": "0201cb29b88c8de2493e108836f3a3e82cc4705bf78df11af60dcae5e974afff",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 1750.0010499999992,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-104-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "3973615710156fc8089c172de28bcb35f7dd0498964d998b98ad8d186fadfb4a",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2962055,
+          "mean": 69.5132684543822
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-104-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "c90ad5594ecfd115135ce836b5ee6867d5e50549559d689401b5e7d0c5b14902",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-140",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "3a7d65fdc6a50e3ff0a9277d9dbe9f4b3eea3cd040cd378472e0323aef39491c",
+      "camera": "77d5cf0e9ca6aa38518f291e64fbc452fe035d1772dbd35556bb35bbd88b9f11",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 2350.00141,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-140-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "94f2c6b4090ad78012d7f80e7f8b8c8eeb368f563f0629675b62bc2a97d2d25c",
+        "stat": {
+          "max": 216,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2961952,
+          "mean": 66.90978213904754
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-140-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "43b12fe68e766aa3706821ecb1c37b567a5f52085ec0973cc1045dc3d036681e",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-317",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "86c388aff6f849560f604c7f5fc4e3effc64ec33ac6658ce32827b0ac23c0ece",
+      "camera": "492c16fa319901accdfbe83eacaed4ae7cb1f01983c97799532a96c273abed7a",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 5300.003180000009,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-317-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "b6731b862380c8d1c1a64dc2dc29a8db5306a75daa4539368754d6b158c04113",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 1,
+          "nonGray": 2962412,
+          "mean": 78.67281328904552
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-317-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "66b28bcc7e1762adbe303ad896898465a43759a266816b41b07463e4eadae0f1",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 5,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-461",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "edc9bc14c1eaa5c8a9d03d0752b37d9b5d247d5f872a039dde36ebd68e87900f",
+      "camera": "3cac31d02e68d6ad8926a9fe51e33dbf2580716fec1a9669eac2e0879eac65c0",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 7700.004620000016,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-461-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "f29d2c87c6577ce1d0b87ead269245d0012400d033fbbcf87083e6edf7355245",
+        "stat": {
+          "max": 216,
+          "high": 255,
+          "low": 4,
+          "nonGray": 2962406,
+          "mean": 76.55872659024318
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-461-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "1e8ae2e83af55aa8417d73ca6468e10a81008d62e9babc941062286c477e9959",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 6,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-614",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "b38668e3603962e4d45e5b31a4da0edb6b7ce6310f51bc46d3e6427c1f0a33a4",
+      "camera": "f8ce930488e4acf162e665dcb444dbb5ed981a4da176e239490bc48119153998",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 10250.006149999985,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-614-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "dc5a657915332e3017a09587897cc66cda423c62b88bf81eed679c5f23584b0d",
+        "stat": {
+          "max": 216,
+          "high": 255,
+          "low": 4,
+          "nonGray": 2956794,
+          "mean": 80.1128238884163
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-614-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "011eaa7032ecfeb025e783c14a7b65b1761a2fac26296a1458f79235a20a48d8",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 6,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "award-1",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "f772596011eb1f07a168aeeab01ed1d6ee9ef11402bfb8257fbeebe3b6f4a25b",
+      "camera": "dd72518302df226dd46db5db619a8b63188aa21e314f1d7a673b2a0874afaa78",
+      "save": "c33367675e0a5966ef33cc7408426354e615223127c798f48a8b966c59cb5206",
+      "time": 10716.673096666644,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-1-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "25c81adbe3bf5358fb2b108acb858bcf1d764dea126722b6548a1940c389d785",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2962348,
+          "mean": 65.75535977099958
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-1-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "b8386387941fce8c20e4f00b43d94b23a63bc177356added6b3b97d62c0bcb9b",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-1637",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "84d7c273c1929e8f96dd94ced9e7a7bd4cc268f4727df0022503bc09360b16d4",
+      "camera": "cf084759e2971706ff9c5b6cd5c7c89943db12b5f071eb2d56ab742f3eee1f7d",
+      "save": "19a5532a478ed599797debfa966cd8a8e98731208a995517217979ee5a664ead",
+      "time": 27350.016409999735,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-1637-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "c98200e9412d7093933aaa327ee04f38e5c582fb3535a044d4efe16429fd90d0",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 12,
+          "nonGray": 2962221,
+          "mean": 52.61828458973009
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-1637-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "5c028c88ed1a7f71df4b913f00d712f2392069ec66ff63651d73fe69d4d0c180",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 14,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-2110",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "00a87b5cbc1e0e5545114762f0408a10aea1722d98be7fba310cbf81e4356596",
+      "camera": "c22966aa101c2619f71046628a2663537db1c0f26fcae313c4ae61b74fc3e3a9",
+      "save": "19a5532a478ed599797debfa966cd8a8e98731208a995517217979ee5a664ead",
+      "time": 35233.35447333313,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-2110-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "2bd7f465313f804d600432b0d4c398658db27ac9c4255bd7374985bd99bdcc88",
+        "stat": {
+          "max": 215,
+          "high": 255,
+          "low": 10,
+          "nonGray": 2962116,
+          "mean": 76.3700004050715
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-2110-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "53116a50f63b0d4a9e09a169faadd4b6f351581da651c61aa87854b6d19fd776",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-2117",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "692ab7c61b14b6b16bba5a3e2a83d80a25073dd7fb25b46acefe4598fa4ada2c",
+      "camera": "974b6085d0fe5357fbcc9eae9e15f8b45ac0d6e0533efd71bda70aacb3138b2b",
+      "save": "19a5532a478ed599797debfa966cd8a8e98731208a995517217979ee5a664ead",
+      "time": 35350.0212099998,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-2117-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "3319cfaf644f791535aa89a094fae0ce2bdba199c87ea7e4ed76e9ca72b39ee5",
+        "stat": {
+          "max": 215,
+          "high": 255,
+          "low": 12,
+          "nonGray": 2962292,
+          "mean": 71.63459175544483
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-2117-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "ebfaee036d52cd02309c29af1a9a234bfd1ec6318170793a6693b66365982640",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 14,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "award-4",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "4fe46d8e29e13dcacb6324da5a45e3565e2a5a9a68347b8fb692e30202ca8e25",
+      "camera": "925024103d2afb49bed27498cf456677a0020dce52eae1bd043b666da1e30bc7",
+      "save": "1db0fd00e6df669f4bdc19858f9863861331e114a2ab76ca8c118fed20fe7471",
+      "time": 38816.68995666667,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-4-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "0fa2235c9494e8bf742e6029b162a1c45a421d238ac54aa0b98f8add43a1b71e",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2962341,
+          "mean": 54.58434499939239
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-4-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "7dbaa4286e8876b6aa29fc5a8d901e661fd81d298a1531ee69d5b4761fd07ec4",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-3315",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "258c247c2c5df22b97df99ef7fcdf4838b5a0b723062a0955fb73e97ccc8c664",
+      "camera": "95da2a3c1b84c787224c253236409195d43b9321099bbbfa98020bde89ab83e5",
+      "save": "1db0fd00e6df669f4bdc19858f9863861331e114a2ab76ca8c118fed20fe7471",
+      "time": 55333.36653333429,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-3315-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "a9c6abcdbe53f47b1f54b8567056f703ef0600c0f13e368a28b793adf8fe3da9",
+        "stat": {
+          "max": 210,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2961704,
+          "mean": 75.8567157478295
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-3315-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "769c837f2687f16f9d89d9bee74bc4bbee5478730f64ee8eb1a2535b5d7459fd",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-4245",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "9c99e45cd4403628d155e9f9c8323017b99d98623e295c8edf3763566edd409e",
+      "camera": "c0280829c71ebcce1a4207b1332cda98b98a4c510bb22daf2a5be78aae41801d",
+      "save": "a0a7a75c67435411ecb3eef41ef69546a3774dfae397dc3ada2daac3b1c9787a",
+      "time": 70850.042510001,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-4245-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "a816a9ad1c7a19d3d7e34199af6ac85c617d0f7bf5eadf2080030e7077d25342",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 9,
+          "nonGray": 2962238,
+          "mean": 78.41890164864098
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-4245-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "a4c72591c16fa723c69686cc7963f9f4f8820af89c3c9a2a94af9c61a7f548b7",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 16,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-7228",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "3c053568c95dc4cbb8fe69cd0161df6f67edc83adfe6d0f3ad7e9766a0b16f2e",
+      "camera": "2910805029a9581bb1f40832a645ad9cf99677059f7df61c89f10ff9496df9bc",
+      "save": "73d98668fab78a02cc6de8cc73a7f6441d6429c5c864794744ab5a8d7f9e61b2",
+      "time": 120616.7390366632,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-7228-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "f94106685abe9910390852cbfe1cba93138584aa9fbcb8575f1320d26a6d8d5c",
+        "stat": {
+          "max": 230,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2962329,
+          "mean": 79.0662784731505
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-7228-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "4c95f0b178121e431351b2642aafb137ebda9c9729d318d86b64cc0943e320db",
+        "stat": {
+          "max": 0,
+          "high": 254,
+          "low": 10,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-7261",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "d6c046d03129b88c5cb31b71b27b560ae887e24be839e1074fe59df7a22374ff",
+      "camera": "d628c196c5af4e99be8ec3cc3303b7957853aad81f7eb0885dc0bac11c8cb126",
+      "save": "73d98668fab78a02cc6de8cc73a7f6441d6429c5c864794744ab5a8d7f9e61b2",
+      "time": 121166.73936666314,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-7261-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "c763075fb7d0aab393c92d02e27804f55a26c1fddc6ffc1d937abde825aae0fa",
+        "stat": {
+          "max": 228,
+          "high": 255,
+          "low": 10,
+          "nonGray": 2962369,
+          "mean": 74.2258611144867
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-7261-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "75cce2e878038a96ba1d64b02fc102bbf02ba3789cd1e9931b1cfc364be6b398",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 13,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-9570",
+      "state": "ember",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "8171422a9a6bad34f3863592ff462efde0956fd9cee6fb82fb655112e54b2cea",
+      "camera": "31380d66481a3958003df7844f5818f1f65a5e32655610bd5cdadbfa253d62ec",
+      "save": "63c005087a6dac3fd06867a1f105f27421c33bb0df6ea84b6d978ee7ec4aa364",
+      "time": 159700.0958199933,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-9570-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "7949d36370674a7a029a0c9a0dfb47562d4e3b98236fb18c9838cf74892145ae",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 4,
+          "nonGray": 2962143,
+          "mean": 39.90250604231647
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-9570-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "67523e93277b82d59bd39221d8244b7bc2c3674993c7041f86d5c74cf5e60d3c",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-9783",
+      "state": "ember",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "36638a1d16098d394b6baa60a2692a016975fa4eb63c25f029e3e5ad8adf9d07",
+      "camera": "38bac58a7ca1e1f3e9888b025da7202103f865ee8a71a82c506e21553a0df734",
+      "save": "63c005087a6dac3fd06867a1f105f27421c33bb0df6ea84b6d978ee7ec4aa364",
+      "time": 163250.09794999298,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-9783-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "4e10129f91fa09ebe6940f0007db7fec3d6f8bb93eeb10c56f2c272e4585b744",
+        "stat": {
+          "max": 224,
+          "high": 255,
+          "low": 3,
+          "nonGray": 2958544,
+          "mean": 56.25730411417615
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-9783-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "4db6a26db5186e73a35bcd46b5782bcd7a7d61c38a4c052d2f2f53e5f01b05de",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-10201",
+      "state": "ember",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "3da2d0ef8c10f8ae575b09dab3fa639ac67a766dcdfabec52113c13b49e81ac7",
+      "camera": "616e200aa19ca11e5944b67e55f2389d6ee9ff5460035616a36c3750ddf9e51a",
+      "save": "63c005087a6dac3fd06867a1f105f27421c33bb0df6ea84b6d978ee7ec4aa364",
+      "time": 170216.76879665905,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-10201-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "d758cb4648b40d4fdadf987536d7029f574cc188b6c369ff722085143895a8ab",
+        "stat": {
+          "max": 199,
+          "high": 255,
+          "low": 6,
+          "nonGray": 2955582,
+          "mean": 62.95792758671906
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-10201-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "1f9c6e6a095482977cded874496aea8ef456a7a52da1689cb4945a05ac771908",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "award-12",
+      "state": "ember",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "67ff83781b1dea716d684bc0d5432dc471f76a1db3d43cec780a2cea522675bf",
+      "camera": "1acce916893dcba39d3a2f76c82c8aa2a3a4e4437bbba719c481ceaf71ffc631",
+      "save": "1c3953b767d6df691ae5e4158fbc8faae0777f35398d9c39d78d85cbddf4b75a",
+      "time": 170550.10232999237,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-12-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "55f6e74067aa1210d6edef0129658b81334b5b5109d3c81034dfd9899cc5f85e",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2962249,
+          "mean": 55.842185833299574
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-12-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "766b0240980f9f50f3269707e0402fbe7562e78ca76b4710e8bd81ce03837e32",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-13760",
+      "state": "crown",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "6e9dc71e85f1ae1ca9a6748f8a250ee413d6705ce2eff38af865e59cb6b233ab",
+      "camera": "3e7ebbdf8d096f693fc0811639e61fb2d66492696e96f87a1968c2c1cd8ae777",
+      "save": "4c4ae0babf6a2257acd3a9e4790b97dc1c00d747aa6a26c91e7447e799bc7e8f",
+      "time": 229600.1377599877,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-13760-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "2a2fd9735f2921c94f7b1c0c8ce1b0cb648d9b6874d06590da0e9ab43e04ea99",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2959307,
+          "mean": 61.36380382387491
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-13760-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "16fb0135da5e94965654b19b4e9d86ded3542be17779c9290d2f01ae9163ea7c",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-14150",
+      "state": "crown",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "4a278edbe69a2c5fe312dc8ef22867ba75365531fce70126582a4620c328a9f8",
+      "camera": "51b38b8b1398c677a5871c52447b4c2ebd3724953d2d903ca52b9e648affb8df",
+      "save": "4c4ae0babf6a2257acd3a9e4790b97dc1c00d747aa6a26c91e7447e799bc7e8f",
+      "time": 236100.14165998713,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-14150-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "feb19f5e244a75c1402a747e69fe76102c83e44313dd892ad8f3f0335084ea5c",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 5,
+          "nonGray": 2959307,
+          "mean": 54.39129636380821
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-14150-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "46d9c672aa503b23ca9f5871a3d47c5a084c18983b7a5348fdb7ea0cad54b733",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "at-14775",
+      "state": "crown",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "269045f46d1646ed89e39f7cf9badae393947c9a84bd2ed67302e4aa9bbb63f1",
+      "camera": "a6eac4929eaf32ed64e208d05c98bb7e71c65d29464c691d6dbcc0d994466e2e",
+      "save": "4c4ae0babf6a2257acd3a9e4790b97dc1c00d747aa6a26c91e7447e799bc7e8f",
+      "time": 246516.8145766531,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-14775-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "2901314dd57728ef17589f0a92e8ecfd60d3a7fed6ee89f38425db978e60484d",
+        "stat": {
+          "max": 222,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2961419,
+          "mean": 64.76397901729655
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/at-14775-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "59cd4ba08a151492ed06bc6a7bbf7c47042f566fce83d2eeafc05e5c9a350721",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "award-16",
+      "state": "crown",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "aefc6e4c17322e37d2a56dd24bc52a323303d1085ff8894f3d5ac32edaa72064",
+      "camera": "cf574d693c91ae02d14997871e40cfd40931e7df0d1eacdfd14fba0d18401d37",
+      "save": "d72cdf06cd189deac365c726ab6a89b7982a4a0bbc7a8048772cbce5f3f93783",
+      "time": 247000.1481999865,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-16-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "a1bf784a2c4f4eb4d44040548779211a754838658b4657488b0d4649d66cad5b",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 9,
+          "nonGray": 2953477,
+          "mean": 61.534109382806065
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/award-16-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "54f1e51a2375a95dffdf07c4af98824d1f0a8b751d3f61cfea1efb88282b5738",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 10,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "victory",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "2991f8005e7856534190d4206607a5179e2596de5cc65e78e2220d4c47b66202",
+      "camera": "892c6b20d47a83680ebde2bdf935b5904757bb5cecbd230cb339b56b059178ca",
+      "save": "d72cdf06cd189deac365c726ab6a89b7982a4a0bbc7a8048772cbce5f3f93783",
+      "time": 248050.14882998657,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/victory-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "042e578e2aec6545e438034d5becd1494de127f013c8ed49277855d09fe7319e",
+        "stat": {
+          "max": 194,
+          "high": 255,
+          "low": 6,
+          "nonGray": 2962268,
+          "mean": 86.90587319911964
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/victory-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "0bcaadd2c94893c4495eaa254008b5629f735954bfd42690f163a5cc2d1a3d96",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 19,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "collection",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "2991f8005e7856534190d4206607a5179e2596de5cc65e78e2220d4c47b66202",
+      "camera": "892c6b20d47a83680ebde2bdf935b5904757bb5cecbd230cb339b56b059178ca",
+      "save": "d72cdf06cd189deac365c726ab6a89b7982a4a0bbc7a8048772cbce5f3f93783",
+      "time": 248050.14882998657,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/collection-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "7a825e5c8331c6d18c9207a87bb96ec9a3c3ce66e9296aadfa71d407cc50bebf",
+        "stat": {
+          "max": 193,
+          "high": 255,
+          "low": 0,
+          "nonGray": 2962409,
+          "mean": 60.13657120481765
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/collection-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "6ff2658d99608b60cf5247b78d4ff8bf7901f773a40b225afccc2b5015b3582b",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 14,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "home",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "f585e04c99682e7e691b3dd7610c73e4544a09946cddcc846aab57d25cb2ef6f",
+      "camera": "c13604e1f3b974ffbe65361c07bd02d0673e4e486f00eb33d0a05e2cce815fc3",
+      "save": "d72cdf06cd189deac365c726ab6a89b7982a4a0bbc7a8048772cbce5f3f93783",
+      "time": 248466.8157466532,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/home-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "f4f995275c174842c5a084a603462f85e63dfa59726034efadb66726b95fbf0e",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2961754,
+          "mean": 76.64215916609281
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-portrait-game-14850-7816978b/screenshots/home-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "ffef3ee6e47ac60ab36c1253dbf5cd24aef48f0f2436cf70ee6b56084261c95b",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 13,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-portrait-game-14850.json"
+    },
+    {
+      "name": "title",
+      "state": "keep",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "034800d4b289708eede45d167a1dadf4103fd5328606ce7872f8091961af7f07",
+      "camera": "78b9ecb4dc23ff49e0e7e6ecedebc22d097c58d3bca8b63193fc3c9a94818569",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 0,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/title-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "f4f3cf14f20a5107fcf60294f0ac6ad5eb74280265b8a0962c1a60d7ffb4c90b",
+        "stat": {
+          "max": 217,
+          "high": 255,
+          "low": 6,
+          "nonGray": 2955299,
+          "mean": 69.32895754850732
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/title-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "c531e9134a026e5481f0fa5f896bde85153ec9be6132bfad00f09b6c0c128d2b",
+        "stat": {
+          "max": 0,
+          "high": 251,
+          "low": 15,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-25",
+      "state": "keep",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "98377a20cb1e7338a3fc9c633b40ce4fb7ec354d00af66f4969709422ef76d00",
+      "camera": "a3826c508984d229b55c023f432d7346244d6dbfd7f7c1a18a396413e16f53f0",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 433.3335933333333,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-25-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "c06a073f8ab5a7f81f802ea1d59a0cea221fa32ac5e67b9a0960ac65760ebfb2",
+        "stat": {
+          "max": 218,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2962274,
+          "mean": 72.61456198268995
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-25-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "f42e8969f5b6d9f724ffcbde7b3ba36756f32ccf022090d67045bf1f58c33091",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 14,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-104",
+      "state": "keep",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "af56e04f105210d005ba75c44427ca84375885525b711755f36fa3deb3cd744e",
+      "camera": "8887bf1034efb857b4609fe8813f7512fb2fa9df5e5e408f991dec97b700c0b5",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 1750.0010499999992,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-104-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "c0005c6829063b3313ab3f2813f887827cb5337243e510d307a79dd408d04e84",
+        "stat": {
+          "max": 218,
+          "high": 255,
+          "low": 6,
+          "nonGray": 2961844,
+          "mean": 72.82283523041816
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-104-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "667bf6c223bc977b9de47fd3e486385129a166d99297dc82d7e319253b75be74",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 12,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-140",
+      "state": "keep",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "9965cbf45ec1187d81d91b188f06ed81031025727cf6674cda81fc32be59c3db",
+      "camera": "4af207a2633f9e155555a7198c302d921acb358efdf107840b18478b9e5ac48f",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 2350.00141,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-140-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "b8efb54b5e597dab6d6a40da2d9aec4e4edbd58d9b035885dee553d74505760d",
+        "stat": {
+          "max": 218,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2962265,
+          "mean": 72.81872780545767
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-140-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "2bea87b7fa06fe90191140db8b8ecab8a7a439049a465b18b093c3d14e871fb5",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 10,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-317",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "86c388aff6f849560f604c7f5fc4e3effc64ec33ac6658ce32827b0ac23c0ece",
+      "camera": "901c063105274e10e1d6d3da8439c106e813464187563374d52c0a09fbe4a85e",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 5300.003180000009,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-317-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "aced875b69911a6d2987c4c2ba1375bcb31dc33e77524c7bd06677db9dd378db",
+        "stat": {
+          "max": 230,
+          "high": 255,
+          "low": 1,
+          "nonGray": 2962413,
+          "mean": 77.59366670717381
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-317-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "9cd41504df0ce0e542e44f9069092935757a1285f7d8f23421aaed69ec1c34e5",
+        "stat": {
+          "max": 0,
+          "high": 254,
+          "low": 4,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-461",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "edc9bc14c1eaa5c8a9d03d0752b37d9b5d247d5f872a039dde36ebd68e87900f",
+      "camera": "87ef5b35a20e6539322053ec197b1e12c856fe2ba30321483fd7e09649d2cee4",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 7700.004620000016,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-461-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "a40c54f77c406c7a12ea6e3da21f8e912176b25b2fd5e518365a182cb61280ac",
+        "stat": {
+          "max": 230,
+          "high": 255,
+          "low": 2,
+          "nonGray": 2961041,
+          "mean": 76.88364827642079
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-461-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "5cee61d9402b600c05c65d2a43da0fcd55c7659fa67e007ea29f4423d2b32321",
+        "stat": {
+          "max": 0,
+          "high": 254,
+          "low": 5,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-614",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "b38668e3603962e4d45e5b31a4da0edb6b7ce6310f51bc46d3e6427c1f0a33a4",
+      "camera": "0258c0d8e8da669e6d45ea46d100e26acd9777850b69d63c450b21278a496438",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 10250.006149999985,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-614-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "05fc8409588c88d3cb23d3d5cfd06446bc4d60f8d5418ee8cdbcd0bba7f40b75",
+        "stat": {
+          "max": 216,
+          "high": 255,
+          "low": 4,
+          "nonGray": 2961524,
+          "mean": 79.8443134713277
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-614-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "a3387f819e385408303e6304d6b8b0ccbfff95ea96806fd4fc1d6e0fc60805d9",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 6,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "award-1",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "f772596011eb1f07a168aeeab01ed1d6ee9ef11402bfb8257fbeebe3b6f4a25b",
+      "camera": "c635894633ad59acd166f413d20c53eac1964242f5d34cd72758f589e2af4150",
+      "save": "1b80d22644e53cbcafcd027ea6e9775ddf082c2fb9e28b5ad6cd432acdd69ec6",
+      "time": 10716.673096666644,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-1-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "3fa5870a66b940fda34da61f1b8dcc5900dfcb62c0f74fb5ca82cf0cac89e905",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2961982,
+          "mean": 71.83547346106587
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-1-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "4e48a50fcbe90f5b2ef72553a1251d10368e39415310e3c9e78bdcc70bad706b",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-1637",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "84d7c273c1929e8f96dd94ced9e7a7bd4cc268f4727df0022503bc09360b16d4",
+      "camera": "f5f0566263dd3a283f00a7fd818dd7889ad936a153a3ff56665420040e27fc11",
+      "save": "a5a8418e66ae58f9390754be0a1b457652c1b7f6c0866ca74033225a824a2a82",
+      "time": 27350.016409999735,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-1637-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "59ac17cc49170c1414dbda50cf163f864762382d45760be83989e515001cd9d3",
+        "stat": {
+          "max": 210,
+          "high": 255,
+          "low": 12,
+          "nonGray": 2962357,
+          "mean": 67.96195703541675
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-1637-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "b2e0c6b510497dce70564082103ed2c77062f6b17ff109da412745f0ac7b9070",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 15,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-2110",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "00a87b5cbc1e0e5545114762f0408a10aea1722d98be7fba310cbf81e4356596",
+      "camera": "abbe61fbde09845f270ca9f01c81ec1e7ac8c5480cb5753ad206f8ae5fbc1a56",
+      "save": "a5a8418e66ae58f9390754be0a1b457652c1b7f6c0866ca74033225a824a2a82",
+      "time": 35233.35447333313,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-2110-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "a8d0d85873d4690c6ca7540c34bee13eb707372d7a0a6e7ef44f27eed6a33e58",
+        "stat": {
+          "max": 215,
+          "high": 255,
+          "low": 9,
+          "nonGray": 2962172,
+          "mean": 89.4571127178947
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-2110-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "9ab77d5e797ac57704aff669c7c573889f715418c0841312d09a4fd6b3e3e208",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-2117",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "692ab7c61b14b6b16bba5a3e2a83d80a25073dd7fb25b46acefe4598fa4ada2c",
+      "camera": "8e25a5decaf13ce8f798378cb6e460361d4bf759a3e5672b00a1f2d862dacc63",
+      "save": "a5a8418e66ae58f9390754be0a1b457652c1b7f6c0866ca74033225a824a2a82",
+      "time": 35350.0212099998,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-2117-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "d8d76295ca77a466fc3a16172b1b8b4102c7a318abf8a79454f7c2d1f99c78a7",
+        "stat": {
+          "max": 215,
+          "high": 255,
+          "low": 9,
+          "nonGray": 2962273,
+          "mean": 86.73272741388855
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-2117-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "319dbfad57a97be9d24474c7364874eb82ad8efdab6923aa13aa3129f75f0ac3",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 15,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "award-4",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "4fe46d8e29e13dcacb6324da5a45e3565e2a5a9a68347b8fb692e30202ca8e25",
+      "camera": "3019b937fe20ecc86257ad12d016f341ddbc83e3797997bb41d8f21d1e0d0ea3",
+      "save": "e288056c29eedbf683afa613aafa81e86722ef548ffc24be83c6cfb37665c159",
+      "time": 38816.68995666667,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-4-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "5232cfd8d845cbb730c0b89d37281d60018ec956e8077221583134f37de240e8",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2961863,
+          "mean": 65.0640353897463
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-4-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "64f0dff6d97904f62aabcaea1fbb45514227a3dcbfc72997dc7f8370ffe1ac74",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-3315",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "258c247c2c5df22b97df99ef7fcdf4838b5a0b723062a0955fb73e97ccc8c664",
+      "camera": "2622034c95928182343bc10fa6def426617b44827441997766f788ce417f95b1",
+      "save": "e288056c29eedbf683afa613aafa81e86722ef548ffc24be83c6cfb37665c159",
+      "time": 55333.36653333429,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-3315-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "587f090f05e1770214a482d895a861671a7cbbaceed2c21144ecdb58ab7b4d0e",
+        "stat": {
+          "max": 211,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2961765,
+          "mean": 66.2072170238047
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-3315-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "83885da8a79fd8e86f1eaaf5c70df5fdf05bf3900b199a28691c8c061ac08008",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-4245",
+      "state": "clouds",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "a209d59854ff182dcc72f3fca04ca46a25da863f6f11fdee028a167ca7bb3cbe",
+      "camera": "b55e61261a4779cd5f3980833a544e5e4b512fa8f6cfa793a6d23e8093eeacf9",
+      "save": "00e0f12b999598d83ab1940956b285e9dc7e31e011fcd0a0243bdcbd28cca268",
+      "time": 70850.042510001,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-4245-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "f9d0351f3623f0b365d054397d250dbbff9d945b0f174f936acf741e7b6be095",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 9,
+          "nonGray": 2961874,
+          "mean": 65.64504293757848
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-4245-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "f9f0fd9fd9089bb5bd90d7bd94e5a39b63468c16d255ccb7ae7ce6ec127671c7",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 19,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-7228",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "8e104e98c166a406c22fbc7c6210003076337acdcf724ba7026ea0962ebc2725",
+      "camera": "d63e549f1411cf253bc51914e805c7be97fa62fd40d040a66cc38d1695d6ac0c",
+      "save": "4b4e4b9a9f5e64da16a91b5e494795c5c2f33d12487b43baffa7b9dfbaa85e70",
+      "time": 120616.7390366632,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-7228-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "b595b0b9fcb7c6fcab99052dcfc1b86d316689f6bb8a7b01643c2ff215faaf63",
+        "stat": {
+          "max": 230,
+          "high": 255,
+          "low": 3,
+          "nonGray": 2962415,
+          "mean": 78.9550191733841
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-7228-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "d500995ed84fd180820a16dc8800c47f6c205b77b874c76389b781297906e0a6",
+        "stat": {
+          "max": 0,
+          "high": 254,
+          "low": 13,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-7261",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "8e13ce80f10f2a10b396d130b62347c66e8739696c04e6ee372b8fe5f3a1fdcd",
+      "camera": "c5fc57b85a5adc01e1e8acda8704e2b5d6af05b7a121c578404bd0c56fe0cfb7",
+      "save": "4b4e4b9a9f5e64da16a91b5e494795c5c2f33d12487b43baffa7b9dfbaa85e70",
+      "time": 121166.73936666314,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-7261-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "353dbb2760b0680ed543bd70da84d1bf78aa44c3a29cee83dae47c6cdb957846",
+        "stat": {
+          "max": 230,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2962392,
+          "mean": 73.22768528645305
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-7261-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "1100a9ac6eeec053a2c47ce1d8c43847da8ce853b203c632c1672d17883076bb",
+        "stat": {
+          "max": 0,
+          "high": 254,
+          "low": 14,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-9570",
+      "state": "ember",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "8171422a9a6bad34f3863592ff462efde0956fd9cee6fb82fb655112e54b2cea",
+      "camera": "f8f37dbe438015c29200b2706687668da3e3ca866822dbe8a9c18c361b3d5146",
+      "save": "86e68a2b781221d4f08cf394351c22bf62887a4066047eb0639d21677bf64165",
+      "time": 159700.0958199933,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-9570-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "dd224ec827fee78eb082b40e02efce376b0dbfd8353ae7fd50b9bb73ebb7bcf5",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 4,
+          "nonGray": 2962359,
+          "mean": 54.934269723606214
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-9570-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "4c5229dbac07490e64699b7a562e9b560fbfce860e6415a1327ac87cc600d359",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-9783",
+      "state": "ember",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "36638a1d16098d394b6baa60a2692a016975fa4eb63c25f029e3e5ad8adf9d07",
+      "camera": "7cc64cde2223788e6f407e342d05022a2b352fb38fdb65a4f5984628d3af8633",
+      "save": "86e68a2b781221d4f08cf394351c22bf62887a4066047eb0639d21677bf64165",
+      "time": 163250.09794999298,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-9783-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "3dc6db483a40defe78cd20e3fd281960ad29d0908022c5f9fc248f5fa027e4ba",
+        "stat": {
+          "max": 225,
+          "high": 255,
+          "low": 3,
+          "nonGray": 2962090,
+          "mean": 61.85875967108195
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-9783-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "95994eabc34be4cd0018a94336aff09af0e3bd0441d3264e1f501dc11a1ceb82",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-10201",
+      "state": "ember",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "3da2d0ef8c10f8ae575b09dab3fa639ac67a766dcdfabec52113c13b49e81ac7",
+      "camera": "284268beb79c7f8123cc6bc08df33b240bff5b6d40e5cf833b03e53740a2b77c",
+      "save": "86e68a2b781221d4f08cf394351c22bf62887a4066047eb0639d21677bf64165",
+      "time": 170216.76879665905,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-10201-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "173f9ea0759a56b1fb3eb98dd19c3dd3548dc0a8cce4dcd927eeb876b297e7b0",
+        "stat": {
+          "max": 226,
+          "high": 255,
+          "low": 6,
+          "nonGray": 2958547,
+          "mean": 65.6241844560565
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-10201-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "dc4e5a087019bd38e0ee72171a97c4c1f5653d741cdffc41432e16222d8ef2c3",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "award-12",
+      "state": "ember",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "67ff83781b1dea716d684bc0d5432dc471f76a1db3d43cec780a2cea522675bf",
+      "camera": "25e184e9f542cc8dd08b425836563fddd4d138daf55d80bd7d743f2adc399d60",
+      "save": "9dca8dc90dfb1b6b79a2961eedb8908d723db727bcad9c2a3fa331d27506823c",
+      "time": 170550.10232999237,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-12-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "97cc26d9b78337ba1de94bd1303ce01024378a050aae1e5f02e35b8543447cc4",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2962001,
+          "mean": 57.60089655824253
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-12-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "672a28e613d9623cac8fcf3f4037a8e2676ef290b0fe49577f6a45a825a5b33a",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 10,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-13760",
+      "state": "crown",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "6e9dc71e85f1ae1ca9a6748f8a250ee413d6705ce2eff38af865e59cb6b233ab",
+      "camera": "3669bf47426d07aeeeeb9746c4317a728bd7456ff948a3815b7263d64dc227e2",
+      "save": "4a9e07af49cb11f1b1d8031ca382b18e92430e5d2c7ac73e709691e8f4ad9d2e",
+      "time": 229600.1377599877,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-13760-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "3926979aaef1ff2881fd67b8a921c61517282e7bd741818837921499d26927d0",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 9,
+          "nonGray": 2961725,
+          "mean": 52.14399076436991
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-13760-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "541f2d4868a526b1eaf0e2d1f501acf1a6120b296b1045ebc96f8be5a2d3f256",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-14150",
+      "state": "crown",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "4a278edbe69a2c5fe312dc8ef22867ba75365531fce70126582a4620c328a9f8",
+      "camera": "d5be7500692c9760f7077cc0c0581615a2afc9547b94452ed898e10b9951ff81",
+      "save": "4a9e07af49cb11f1b1d8031ca382b18e92430e5d2c7ac73e709691e8f4ad9d2e",
+      "time": 236100.14165998713,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-14150-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "3f2f5a5362407ea7687ef0099571cc6bfef0057ebcf2200809f6b7eaebe669dd",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 5,
+          "nonGray": 2960775,
+          "mean": 46.09001093693037
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-14150-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "5ef662f0c688f092f398202c200c06064392c439e68817f0f383aad764617c00",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 10,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "at-14775",
+      "state": "crown",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "269045f46d1646ed89e39f7cf9badae393947c9a84bd2ed67302e4aa9bbb63f1",
+      "camera": "6c08c3eac9cbae5c683a6a3baa2b0f7e5193bc7aefff600ebaf4da5c09a0ac2e",
+      "save": "4a9e07af49cb11f1b1d8031ca382b18e92430e5d2c7ac73e709691e8f4ad9d2e",
+      "time": 246516.8145766531,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-14775-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "5f614adc5214bf8f8f351090dbed1738da0d7682911aef363d98364fdafe443d",
+        "stat": {
+          "max": 222,
+          "high": 255,
+          "low": 10,
+          "nonGray": 2961396,
+          "mean": 54.496178150443555
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/at-14775-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "a9e715a1e5d03590c6b94aff0445436723e6ce6978d99869b84e5e30a6b96a3e",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "award-16",
+      "state": "crown",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "f31beea5a797f3e4f2406262d1cdef3879d7ece16216e202527ecc537eab33c1",
+      "camera": "dc02761d92e2d9b96d8c8f63c34b55212fe5120985d89bb0b894038d72244c82",
+      "save": "05530f3db5e7edb72a3cc0239bf4c7b777e38d4cac224ff6d3b20d7edb7a5fc8",
+      "time": 247000.1481999865,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-16-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "bc19783006095d0d7bbc7c11d6a7a4d3d005972249a7e8b096a8bda4bfd1b0a8",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2961933,
+          "mean": 53.45180324327244
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/award-16-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "401a42221141a4aa9e195fb772db05cb0d052a2fa5e08b5d6eea6ed3500f8779",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "victory",
+      "state": "keep",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "2991f8005e7856534190d4206607a5179e2596de5cc65e78e2220d4c47b66202",
+      "camera": "7c321347a0993b8c06c5115299fc2d8ff6f49e701cc8a99432e7cb8981e74f45",
+      "save": "05530f3db5e7edb72a3cc0239bf4c7b777e38d4cac224ff6d3b20d7edb7a5fc8",
+      "time": 248050.14882998657,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/victory-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "5a5ab90e91c797dcaffdab69afa259b6764a3fd6b37b9f4853bd14f679acec58",
+        "stat": {
+          "max": 191,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2959996,
+          "mean": 79.93053327662332
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/victory-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "f11bda2172a8e280fd222734d239f708d312f66ef03e035401ff3cb5a741cb69",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 22,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "collection",
+      "state": "keep",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "2991f8005e7856534190d4206607a5179e2596de5cc65e78e2220d4c47b66202",
+      "camera": "7c321347a0993b8c06c5115299fc2d8ff6f49e701cc8a99432e7cb8981e74f45",
+      "save": "05530f3db5e7edb72a3cc0239bf4c7b777e38d4cac224ff6d3b20d7edb7a5fc8",
+      "time": 248050.14882998657,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/collection-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "22db0f5673ad66f6800a5c849273292cebd3d493fe2d94b057cb9ec7ad604d32",
+        "stat": {
+          "max": 189,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2962429,
+          "mean": 56.28302075316293
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/collection-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "5f4a6326fb385bf38c42ce05013a22a8d0248c8507ee84549c6de386da8ba843",
+        "stat": {
+          "max": 0,
+          "high": 248,
+          "low": 20,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "home",
+      "state": "keep",
+      "mode": "free",
+      "layout": "landscape",
+      "pref": "system",
+      "pose": "f585e04c99682e7e691b3dd7610c73e4544a09946cddcc846aab57d25cb2ef6f",
+      "camera": "a3826c508984d229b55c023f432d7346244d6dbfd7f7c1a18a396413e16f53f0",
+      "save": "05530f3db5e7edb72a3cc0239bf4c7b777e38d4cac224ff6d3b20d7edb7a5fc8",
+      "time": 248466.8157466532,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/home-color.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "d3cc5f20600124e05ce940fb7a99fd7d4428b056bc160698bb07d1a3ed8aa3d1",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2962267,
+          "mean": 74.74972218846627
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-free-landscape-system-14850-95c47783/screenshots/home-mono.png",
+        "w": 2532,
+        "h": 1170,
+        "sha256": "6ae81cc3b524c12b94af82945686004b26c6e461b2ca54bac7238fec4954d77a",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 14,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-free-landscape-system-14850.json"
+    },
+    {
+      "name": "title",
+      "state": "keep",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "034800d4b289708eede45d167a1dadf4103fd5328606ce7872f8091961af7f07",
+      "camera": "f0298b4eba1ece78d868eef28339273e9e43f5ababcd0bcaa8801fcf18a3129b",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 0,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/title-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "cc82364accae695250edcc80bed11b8137a6b9f0f2a405982435744a1e1b076d",
+        "stat": {
+          "max": 217,
+          "high": 255,
+          "low": 8,
+          "nonGray": 1021424,
+          "mean": 69.990478515625
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/title-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "81167c96d8be4f5200848675dcf2f5da83d7c8edee9f411013ca5e152fa81bc1",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 12,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-25",
+      "state": "keep",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "98377a20cb1e7338a3fc9c633b40ce4fb7ec354d00af66f4969709422ef76d00",
+      "camera": "1b103c528fb34ac45b60ab3f011cfbe5aab2b03ca33991d21248d196138b5a5c",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 433.3335933333333,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-25-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "b856fa7f1b2ffc6200f5984f86d847d0ccbf9ebfbf71071f555bff1be6256cd2",
+        "stat": {
+          "max": 218,
+          "high": 255,
+          "low": 4,
+          "nonGray": 1023964,
+          "mean": 79.9840634765625
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-25-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "7fd38411ae0d7ddd3b82d65663354759db299e28e89833140e621aaa033b937b",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 12,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-104",
+      "state": "keep",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "af56e04f105210d005ba75c44427ca84375885525b711755f36fa3deb3cd744e",
+      "camera": "21d42af49f9502c6581abcc91b160d1d09a6d86d5e2fe513a73501362325f554",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 1750.0010499999992,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-104-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "e22f30843e3dd367dfafb8b6aa94254e444057c557f8cde5bca260cb06ef87c4",
+        "stat": {
+          "max": 219,
+          "high": 255,
+          "low": 3,
+          "nonGray": 1023965,
+          "mean": 83.276951171875
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-104-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "f50d71b45457daf193b26252c4f2f0aab2af6c22028a356c453e4cc86858305b",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-140",
+      "state": "keep",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "84d0f957815f8714cd7c07ed469101b23007d41b5b7a0d8cfaf74f53789427d3",
+      "camera": "699537cfcf33d06e7297c81e1ed5df8c76400f5e89ff2a035852fb1bd51051d2",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 2350.00141,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-140-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "0407162f024ef132f67c7fbf1e5cc67cc2cafe1624d36ec0b830b79e3ecd8dbb",
+        "stat": {
+          "max": 219,
+          "high": 255,
+          "low": 3,
+          "nonGray": 1023989,
+          "mean": 81.3214423828125
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-140-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "065907e3ccef1a5fdaea13941cf6ffe627154a86c9587027b203730b237e3398",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-317",
+      "state": "meadow",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "86c388aff6f849560f604c7f5fc4e3effc64ec33ac6658ce32827b0ac23c0ece",
+      "camera": "6d063bfe4d62510905f04446339ecde0c6ad18829906d5e0dbb0b4ec948306ec",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 5300.003180000009,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-317-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "9eb19069bf10db6a1b9d1f2569b3d757b6b73822165b2198c5ad0069e3f083ac",
+        "stat": {
+          "max": 230,
+          "high": 255,
+          "low": 1,
+          "nonGray": 1023998,
+          "mean": 86.4869619140625
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-317-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "2384519fb935aa9dd25daf5e7f9f8734048faa1013d1bbe73e225b88ed234338",
+        "stat": {
+          "max": 0,
+          "high": 254,
+          "low": 4,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-461",
+      "state": "meadow",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "edc9bc14c1eaa5c8a9d03d0752b37d9b5d247d5f872a039dde36ebd68e87900f",
+      "camera": "de3aea476f98e8b32d9ef2aea70ef1449b07926b6844eef5560169dd958c7dd1",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 7700.004620000016,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-461-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "30b5f5b91e6f27a239b111183afe21aa9c16aac9fb75c427198b7bb2c6ceb3e8",
+        "stat": {
+          "max": 230,
+          "high": 255,
+          "low": 1,
+          "nonGray": 1024000,
+          "mean": 83.768677734375
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-461-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "698c9a957a424de29b9a242fa06d554f8230b0f7a5352bbe8cb69484ab73baff",
+        "stat": {
+          "max": 0,
+          "high": 254,
+          "low": 4,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-614",
+      "state": "meadow",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "b38668e3603962e4d45e5b31a4da0edb6b7ce6310f51bc46d3e6427c1f0a33a4",
+      "camera": "2532399c2b1313238ec37d6f2a3f9c5e0f5d39334e3454d41ca8c7020c5317f3",
+      "save": "a984fb87fdeec664043fb610e40c341967d9ad1a73e3799b817ee7fb86bb9160",
+      "time": 10250.006149999985,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-614-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "db0ccde9998659327bd0ad5b06b3b42daff883532e94486a6ca3d21d8ad47868",
+        "stat": {
+          "max": 216,
+          "high": 255,
+          "low": 3,
+          "nonGray": 1024000,
+          "mean": 88.17804296875
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-614-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "3c5e025af55b7fdf33ce5d6a32bdc7d8cdfb1f061be75ea267c22e7737e0e096",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "award-1",
+      "state": "meadow",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "f772596011eb1f07a168aeeab01ed1d6ee9ef11402bfb8257fbeebe3b6f4a25b",
+      "camera": "37ebea11293ad14e38bb0093555854fef0f397d1c05ce86eb7696204cf45aa22",
+      "save": "1b80d22644e53cbcafcd027ea6e9775ddf082c2fb9e28b5ad6cd432acdd69ec6",
+      "time": 10716.673096666644,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-1-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "ed29dd22317202e3bfcbe78bccff5231def8e164897bd4a59b4daba28515ad63",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 6,
+          "nonGray": 1023934,
+          "mean": 75.335412109375
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-1-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "d308bfb9608c366c1ed0fe6b11d1adf75deaa53d0520478c47c6794881095067",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-1637",
+      "state": "clouds",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "84d7c273c1929e8f96dd94ced9e7a7bd4cc268f4727df0022503bc09360b16d4",
+      "camera": "25e1242715ba7892d19cc59194bb4ca80462a3b4108a396719c05ed4443f5ab5",
+      "save": "a5a8418e66ae58f9390754be0a1b457652c1b7f6c0866ca74033225a824a2a82",
+      "time": 27350.016409999735,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-1637-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "aa346f9116e8ba40a3f21e724da25e349b7fb78950e8f3786e59180fb3fcda2f",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 12,
+          "nonGray": 1023986,
+          "mean": 64.6209296875
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-1637-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "862a5dcc31c69f79dec119116890b3a417cfe88ba257690697fbe31891864f1a",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 14,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-2110",
+      "state": "clouds",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "00a87b5cbc1e0e5545114762f0408a10aea1722d98be7fba310cbf81e4356596",
+      "camera": "c7e0e6cd8e8be1470ad325babd426abc2f6bbcd2e7ac55ac9242183d88199619",
+      "save": "a5a8418e66ae58f9390754be0a1b457652c1b7f6c0866ca74033225a824a2a82",
+      "time": 35233.35447333313,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-2110-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "43522270ba23db616b743d314364c6b6d0a65fb40bc05308bf5cf811cc07455e",
+        "stat": {
+          "max": 215,
+          "high": 255,
+          "low": 8,
+          "nonGray": 1023987,
+          "mean": 97.620599609375
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-2110-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "66881c9cd9c56dad74f501f58cfdb887db2e45fe8ca08d1441a666f472fa0618",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-2117",
+      "state": "clouds",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "692ab7c61b14b6b16bba5a3e2a83d80a25073dd7fb25b46acefe4598fa4ada2c",
+      "camera": "4cb7a8da570b44775bc2779d8829fccd21f10ce07d1a0be772b0f0c164838381",
+      "save": "a5a8418e66ae58f9390754be0a1b457652c1b7f6c0866ca74033225a824a2a82",
+      "time": 35350.0212099998,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-2117-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "3158cf0b4868f834680b47839a71129c5be1b1cafc7dd8df99f8971361bce6cb",
+        "stat": {
+          "max": 215,
+          "high": 255,
+          "low": 10,
+          "nonGray": 1023991,
+          "mean": 94.545515625
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-2117-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "1c6539c2305c222d515f684139761f6e91739d03b317d29ca250619e7e10170d",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 14,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "award-4",
+      "state": "clouds",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "4fe46d8e29e13dcacb6324da5a45e3565e2a5a9a68347b8fb692e30202ca8e25",
+      "camera": "0205e55301682b77599d982ca9dccbd6d8f99b77997c3b20a1f03a98d5dbc515",
+      "save": "e288056c29eedbf683afa613aafa81e86722ef548ffc24be83c6cfb37665c159",
+      "time": 38816.68995666667,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-4-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "0984ce937ea2a3368dcbbd180158b1c6b28d0d979d11cecafe1978b05277e32a",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 8,
+          "nonGray": 1023925,
+          "mean": 66.2065517578125
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-4-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "4d4c8996be647baf046f49dd050b766ea4b99325e35b890f6bd9c512e7cefa06",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-3315",
+      "state": "clouds",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "70fa21fb2549f47ab494f41d89b91cd5a9022953fc1da766729365ce85b3f066",
+      "camera": "2062daefcaa5afe85a6da11b2a797364f3578292820fc6dcfa0f059faec0e459",
+      "save": "e288056c29eedbf683afa613aafa81e86722ef548ffc24be83c6cfb37665c159",
+      "time": 55333.36653333429,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-3315-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "7cf1d40a9dee9f2b73ae0774beb4fcf55173fbb3a80ab9ecb51e6da685eeef30",
+        "stat": {
+          "max": 215,
+          "high": 255,
+          "low": 7,
+          "nonGray": 1023958,
+          "mean": 93.2782412109375
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-3315-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "fac9a96426a2afa831f7130a360fe0e517741a09d47586c8923f6951506c03b4",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-4245",
+      "state": "clouds",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "dab1ce95cd0e3c79820cfc5fc897e50d17b2bdb5d1cae184830e485bcf398297",
+      "camera": "d822ebbf71570cd404043b9ae00811ec5388aecb4af05cb14e6740bd5476fe71",
+      "save": "00e0f12b999598d83ab1940956b285e9dc7e31e011fcd0a0243bdcbd28cca268",
+      "time": 70850.04251000108,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-4245-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "f5683a8ef6e71b593131eb53adaf9b62534298e4944e12f2fb5e937933f9dede",
+        "stat": {
+          "max": 211,
+          "high": 255,
+          "low": 7,
+          "nonGray": 1023994,
+          "mean": 97.3944111328125
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-4245-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "28c607de07f5ccd95812fc18c605020434810e0e138ae8759bfb33a73f45580d",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-7228",
+      "state": "meadow",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "59517a9d6de689d48f11053f1c2c23ff1ef787570204e366a85ec293d8822493",
+      "camera": "66ee3e61059a9191944217af86d3b59cf32e39513afc96e1214916a0f4f0e96b",
+      "save": "4b4e4b9a9f5e64da16a91b5e494795c5c2f33d12487b43baffa7b9dfbaa85e70",
+      "time": 120616.73903666332,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-7228-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "81cd30e3e17bf7ad6a9cb2c8252a2f30c5278f94ee9d4bbb3625f22f22fc0222",
+        "stat": {
+          "max": 197,
+          "high": 255,
+          "low": 5,
+          "nonGray": 1023953,
+          "mean": 74.5548759765625
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-7228-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "970783628f26296a856f4dba00ec58793b00324509aac1e9cd9d3593f2c92ce3",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 6,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-7261",
+      "state": "meadow",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "921ec99b4b26ffe3e9de77701140876d8a3d575cb92b419e0c6fa50f2014a041",
+      "camera": "d8ef6217e081a009079c3e5220dfbe3d40be7599d2958d78c08ca3bfbe366940",
+      "save": "4b4e4b9a9f5e64da16a91b5e494795c5c2f33d12487b43baffa7b9dfbaa85e70",
+      "time": 121166.73936666329,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-7261-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "dc96bb6f3d975a8ce47b68bdfcb27f966bbd3e16f667a53697acd78ae16d48e2",
+        "stat": {
+          "max": 197,
+          "high": 255,
+          "low": 3,
+          "nonGray": 1023986,
+          "mean": 73.0170888671875
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-7261-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "1b600ea05d095668ab169912a5d2da4aa8a24f3a1cac4022f956fff82df0aedf",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 4,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-9570",
+      "state": "ember",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "8171422a9a6bad34f3863592ff462efde0956fd9cee6fb82fb655112e54b2cea",
+      "camera": "d2fc8ff55d5b1129ab1a853714ea908555bc515bc36f3b173ef966ec7fbc2a50",
+      "save": "86e68a2b781221d4f08cf394351c22bf62887a4066047eb0639d21677bf64165",
+      "time": 159700.09581999338,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-9570-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "57ea9f9ada6a5e02de571e3f7674d1d7f7794f2ea68f6a1ca57388a75b5f04c6",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 4,
+          "nonGray": 1023992,
+          "mean": 60.397830078125
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-9570-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "ad122345b571dc7d52298254c616f4e8aeed37ec6efbe6a870578365b6bcefd4",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-9783",
+      "state": "ember",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "36638a1d16098d394b6baa60a2692a016975fa4eb63c25f029e3e5ad8adf9d07",
+      "camera": "9e98a1b44ef10fe249d286351a7b1c51f28b2c55efd7de5fc82b87a685cd48c7",
+      "save": "86e68a2b781221d4f08cf394351c22bf62887a4066047eb0639d21677bf64165",
+      "time": 163250.09794999307,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-9783-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "b77d197d961906723e069cf0a65da7cda53af5c60ee54221a1b30618ad27e45f",
+        "stat": {
+          "max": 225,
+          "high": 255,
+          "low": 2,
+          "nonGray": 1023956,
+          "mean": 63.40120703125
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-9783-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "6756da9ae0bc6e665e80174b383ce508bec900f4eafab4404802a60a61e33faf",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-10201",
+      "state": "ember",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "3da2d0ef8c10f8ae575b09dab3fa639ac67a766dcdfabec52113c13b49e81ac7",
+      "camera": "abda7ba50fbbe568a526330014ac2e265317c7a522cce35529890046067352e5",
+      "save": "86e68a2b781221d4f08cf394351c22bf62887a4066047eb0639d21677bf64165",
+      "time": 170216.76879665913,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-10201-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "e7018d12a7f71286852f2a7f88f4c10856f6993f4c5d138b933a275210cf4d53",
+        "stat": {
+          "max": 226,
+          "high": 255,
+          "low": 5,
+          "nonGray": 1024000,
+          "mean": 70.4464384765625
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-10201-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "d1412da508973013a343910033929788379550fe19043c64be6067aaea6acbff",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 7,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "award-12",
+      "state": "ember",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "67ff83781b1dea716d684bc0d5432dc471f76a1db3d43cec780a2cea522675bf",
+      "camera": "a7694f694165792e1c2c710b3a5c979c7ca29f9e80765217a86349dbb00528ca",
+      "save": "9dca8dc90dfb1b6b79a2961eedb8908d723db727bcad9c2a3fa331d27506823c",
+      "time": 170550.10232999246,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-12-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "a7e0f5a18421decb00a97c88bd3a660d78e84ebc470d968cccff9acd44fa07b2",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 7,
+          "nonGray": 1023905,
+          "mean": 53.8716064453125
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-12-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "f11c9ef4ac8a5b3a58ab524fcee536cf9443d5c46949ffe8dbadf9a5a23d6c65",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-13760",
+      "state": "crown",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "6e9dc71e85f1ae1ca9a6748f8a250ee413d6705ce2eff38af865e59cb6b233ab",
+      "camera": "687af94451bac03a7bae614a9ad0ae43e4560c46a7d5f96c9539927331c5abe8",
+      "save": "4a9e07af49cb11f1b1d8031ca382b18e92430e5d2c7ac73e709691e8f4ad9d2e",
+      "time": 229600.13775998756,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-13760-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "12033fa0fc674822c12f0357c57070c7a837cea47a25bccf36d85be3944b1c78",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 8,
+          "nonGray": 1023891,
+          "mean": 56.5568017578125
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-13760-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "2dbbc79bb152445b37baa562ce20012314de07e991e716b84b2d991c8c5957b7",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-14150",
+      "state": "crown",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "4a278edbe69a2c5fe312dc8ef22867ba75365531fce70126582a4620c328a9f8",
+      "camera": "06228c8ad29edd086ae715253a7c6c195452306d45769ed391529f790b19e469",
+      "save": "4a9e07af49cb11f1b1d8031ca382b18e92430e5d2c7ac73e709691e8f4ad9d2e",
+      "time": 236100.14165998696,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-14150-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "e93e216fab1334edd6cae62208b82322c1759efeb2ee71078ff89c9cf12c08ba",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 5,
+          "nonGray": 1023887,
+          "mean": 50.8033935546875
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-14150-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "29a9345e81e07ee2861873e6f6fbc127c56e08cdfeafb14f5503c11354a4ba9b",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "at-14775",
+      "state": "crown",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "269045f46d1646ed89e39f7cf9badae393947c9a84bd2ed67302e4aa9bbb63f1",
+      "camera": "f085e0e9cb199f13b00c68935bf9ece222d46e6d6bf09d4b92394aa31f4dc612",
+      "save": "4a9e07af49cb11f1b1d8031ca382b18e92430e5d2c7ac73e709691e8f4ad9d2e",
+      "time": 246516.8145766528,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-14775-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "b1f87d6dc5f77d799ffa1ccd8d2705d2ccf5a6e21ef262dc6261789cd0e6f9a0",
+        "stat": {
+          "max": 222,
+          "high": 255,
+          "low": 8,
+          "nonGray": 1023979,
+          "mean": 61.7448076171875
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/at-14775-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "5e2a70e526684119d7a2b63c5df2f9427aeda9ee96e41052c76add34902be644",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "award-16",
+      "state": "crown",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "b61d110e61e13b213606b8fa9d8ec4b6bd31c908f15c905bfc8e8e99df498fc5",
+      "camera": "d2fa503653dfb15da144a215dbe4af05b9fb6f4903529811e4b50798d01116f7",
+      "save": "05530f3db5e7edb72a3cc0239bf4c7b777e38d4cac224ff6d3b20d7edb7a5fc8",
+      "time": 247000.14819998608,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-16-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "e9f9f8a9c42f90f1f6f3bcb77a603a3f9a776aaa8a2fd44b5bff42fc43364ca4",
+        "stat": {
+          "max": 188,
+          "high": 255,
+          "low": 8,
+          "nonGray": 1023923,
+          "mean": 52.9674013671875
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/award-16-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "c2fcfde39dcc118394dbfaec6bcd3cc1c4e28fdf42d1d6ba1f6d4819d33dc160",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 10,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "victory",
+      "state": "keep",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "2991f8005e7856534190d4206607a5179e2596de5cc65e78e2220d4c47b66202",
+      "camera": "35542eb75119d4bd3de41db1429a29b3e09cd88862358c87d678ffba6545496b",
+      "save": "05530f3db5e7edb72a3cc0239bf4c7b777e38d4cac224ff6d3b20d7edb7a5fc8",
+      "time": 248050.14882998617,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/victory-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "a6a01784265992389af9ea8e228d5bbfa6db76bc7af097669c7a5cdb257cf474",
+        "stat": {
+          "max": 202,
+          "high": 255,
+          "low": 7,
+          "nonGray": 1022889,
+          "mean": 79.4799267578125
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/victory-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "bc0ad3f5552d1afd66d3e8b6b50db0bebddb1d19d4db9d2d46725ef5b89181cb",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 22,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "collection",
+      "state": "keep",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "2991f8005e7856534190d4206607a5179e2596de5cc65e78e2220d4c47b66202",
+      "camera": "35542eb75119d4bd3de41db1429a29b3e09cd88862358c87d678ffba6545496b",
+      "save": "05530f3db5e7edb72a3cc0239bf4c7b777e38d4cac224ff6d3b20d7edb7a5fc8",
+      "time": 248050.14882998617,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/collection-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "5208e45efac54b96082e505714f7c684e76217e2637a4eb009768e3376f32d2c",
+        "stat": {
+          "max": 192,
+          "high": 255,
+          "low": 10,
+          "nonGray": 1023987,
+          "mean": 47.2831240234375
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/collection-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "9be24259ae44f620e34edf0677ae7df9a797e38fe29411580c0c264f488fcd13",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 23,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    },
+    {
+      "name": "home",
+      "state": "keep",
+      "mode": "smart",
+      "layout": "desktop",
+      "pref": "standard",
+      "pose": "f585e04c99682e7e691b3dd7610c73e4544a09946cddcc846aab57d25cb2ef6f",
+      "camera": "5942a280f4fc63bc60844ae4a19d5eca14306d43150c33d62ec6d811682e0b2f",
+      "save": "05530f3db5e7edb72a3cc0239bf4c7b777e38d4cac224ff6d3b20d7edb7a5fc8",
+      "time": 248466.8157466528,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/home-color.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "7d16117205fa9e4c952b558514fbab26c3c7a04c91794fd91571264db1a8ff2d",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 4,
+          "nonGray": 1023957,
+          "mean": 81.683900390625
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone27-sight-smart-desktop-standard-14850-be2f93d5/screenshots/home-mono.png",
+        "w": 1280,
+        "h": 800,
+        "sha256": "07fbfcd1c7dbca10ea38a7b78f51abb961b9baf9f8634542b562abc90fa4391d",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 12,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone27-sight-smart-desktop-standard-14850.json"
+    }
+  ],
+  "repeats": [
+    {
+      "name": "title",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "034800d4b289708eede45d167a1dadf4103fd5328606ce7872f8091961af7f07",
+      "camera": "5c465bcd9a357e1ea9ef92d9f5ed4d6c52dbf609bc9b150aa0dbad6ba55f9669",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 0,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/title-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "7b2c96c799c52c5c1aadc7b28e6afb8a80b13f8c0e234933117eb80b6d58ef80",
+        "stat": {
+          "max": 217,
+          "high": 255,
+          "low": 6,
+          "nonGray": 2946100,
+          "mean": 61.388307273733815
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/title-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "57cf865a590d8789288c4c1fdbea4d36bdde3adbbc202d7ddd73eb3950e80913",
+        "stat": {
+          "max": 0,
+          "high": 252,
+          "low": 11,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-sight-free-portrait-game-317.json"
+    },
+    {
+      "name": "at-25",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "98377a20cb1e7338a3fc9c633b40ce4fb7ec354d00af66f4969709422ef76d00",
+      "camera": "c13604e1f3b974ffbe65361c07bd02d0673e4e486f00eb33d0a05e2cce815fc3",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 433.3335933333333,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-25-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "1db752cf16c7ab89bd59593b8cb39d4911d6728df4d13b4452d9c95a4407305f",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2961737,
+          "mean": 72.16948292623648
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-25-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "65bbcb13624f10029413f4161ade91762eecf067e7f4c806783d5447a4940626",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 13,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-sight-free-portrait-game-317.json"
+    },
+    {
+      "name": "at-104",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "af56e04f105210d005ba75c44427ca84375885525b711755f36fa3deb3cd744e",
+      "camera": "0201cb29b88c8de2493e108836f3a3e82cc4705bf78df11af60dcae5e974afff",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 1750.0010499999992,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-104-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "b953cdae277a73e18eb7e7558c184e55c43a516d13d87f932a5cf4437b8ae2be",
+        "stat": {
+          "max": 212,
+          "high": 255,
+          "low": 8,
+          "nonGray": 2962055,
+          "mean": 69.5132245716369
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-104-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "ea1711dece9d097a892c7776d82fd29a00b0cec39ffec7287780a3999fc9b576",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 9,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-sight-free-portrait-game-317.json"
+    },
+    {
+      "name": "at-140",
+      "state": "keep",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "3a7d65fdc6a50e3ff0a9277d9dbe9f4b3eea3cd040cd378472e0323aef39491c",
+      "camera": "77d5cf0e9ca6aa38518f291e64fbc452fe035d1772dbd35556bb35bbd88b9f11",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 2350.00141,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-140-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "05f8b6cb137bb04d6e37ff87bd32ff08be3952093c178a71de214af791a2289a",
+        "stat": {
+          "max": 216,
+          "high": 255,
+          "low": 7,
+          "nonGray": 2961952,
+          "mean": 66.90974129433845
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-140-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "7da6500e3046827f887bc50cea36a847a5ab9677a09582a3b7d96c02234c959c",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 8,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-sight-free-portrait-game-317.json"
+    },
+    {
+      "name": "at-317",
+      "state": "meadow",
+      "mode": "free",
+      "layout": "portrait",
+      "pref": "game",
+      "pose": "86c388aff6f849560f604c7f5fc4e3effc64ec33ac6658ce32827b0ac23c0ece",
+      "camera": "492c16fa319901accdfbe83eacaed4ae7cb1f01983c97799532a96c273abed7a",
+      "save": "66fca7a0665f6f7950c502f828212f670db5f40cb7802bba8fd895a4c804346d",
+      "time": 5300.003180000009,
+      "color": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-317-color.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "b2fdf7141bc6770a26a6834cbf3719330a48124308c7f68f309fd4a7a90f2e04",
+        "stat": {
+          "max": 213,
+          "high": 255,
+          "low": 1,
+          "nonGray": 2962412,
+          "mean": 78.67287438732936
+        }
+      },
+      "gray": {
+        "file": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone26-sight-free-portrait-game-317-535a68cd/screenshots/at-317-mono.png",
+        "w": 1170,
+        "h": 2532,
+        "sha256": "51945e70c935b09ec1e1a954ef701f0b1884b9816db302a80ccaa41c05e1acdd",
+        "stat": {
+          "max": 0,
+          "high": 253,
+          "low": 5,
+          "nonGray": 0,
+          "mean": 0
+        }
+      },
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone26-sight-free-portrait-game-317.json"
+    }
+  ],
+  "sources": [
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-kit.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/driver-local.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-sequence.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-control.js",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/watch-lens.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/vision-session.mjs",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/zone-png.mjs"
+  ],
+  "findings": [
+    [
+      "Skykeep",
+      "at-140",
+      "The inlaid leaf, the west arch and the word Open are visible on the same line of travel. Test discovery from the original starting direction."
+    ],
+    [
+      "Meadow",
+      "at-7261",
+      "The marker is already on the deck while Pip is airborne. The free portrait camera faces lengthwise and the deck fills the image. Smart Follow on desktop shows the open gap side-on. Separate camera and screen shape before drawing a conclusion about either."
+    ],
+    [
+      "Ring",
+      "at-2117",
+      "The contact circle, top chevrons and far coin read as different shapes. The shuttle instruction crosses the side arrows in portrait and sits below the island on desktop. Check whether a rider understands the next jump."
+    ],
+    [
+      "Ember",
+      "at-9570",
+      "In the desktop view the chevrons on the near left wall stand out. Portrait shows the path and the next lip, with most of the near wall outside the frame. The prompt refers to Space because these particular routes use keyboard input."
+    ],
+    [
+      "Ember",
+      "at-9783",
+      "A pale horizontal slab meets a dark face. The lava channels are visible to the sides on desktop. The slab fills the portrait width and hides the side channels. This frame cannot establish the hazard threshold."
+    ],
+    [
+      "Crown",
+      "at-14150",
+      "In portrait the arrows on the moving deck pass underneath Pip. The three stacked chevrons remain visible above the next lip. Verify the reversal by tracking the platform through the turn."
+    ],
+    [
+      "Crown",
+      "at-14775",
+      "The pickup, large compass and left wing share the middle of the narrow view. The lower instruction names the compass. The ring and right wing extend out of the portrait crop."
+    ]
+  ],
+  "clockDifference": 0.033333333333333326
+}

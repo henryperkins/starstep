@@ -1,0 +1,3281 @@
+{
+  "source": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+  "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+  "hardware": "Windows desktop with a GeForce GTX 1070. No physical phone samples.",
+  "files": {
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-setup.json": "379a9e46dafccc19c8c153256f3432d908273e5ad54c51661d46f413ff4d5887",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/budget-summary.json": "5ca7cb0bd712fbe5748f8485cfd08f2642e16ef51c6659ae0bc13d79dc98926e",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-gpu.csv": "6c21bf69e383e1fc4c3558b8c1b21f6e3e42b3bb5f1d18fbade628319f984fe4",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-hardware.jsonl": "6c0575e4479d8d4137df28de63eae554391cce2716acb3340441c81cf40592d5",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-run.log": "3ad25f34f682b3cc7ff8d14e69116926d67db95bca9f837ef2af901a3a0f7f62",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-run.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-loopback-1.json": "479fc8f89e419177cbc7f3a8d96174ff63bd7d2abc515882316369b49cc51212",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-loopback-2.json": "9a8b220a92564ce89fed95c1b86cdf26a0550b64ebb24353af087bdb4c641a3e",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-loopback-3.json": "b61d1869689e0f315ac3270a115b5c0635ce53f69e6b0482f100a1d45af303ce",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-loopback-4.json": "6be058a25b6d55d12e60b5ff93d67f36bd98bee1799e05cf2e305c92b420c068",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-loopback-5.json": "15c6026f05d5842e11a22e3867c3a64bffe804b6ba907311ebd3a2b7ea23b50d",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-loopback-6.json": "5ac052cc20a7d4c5063d63d854b92f3b4bfe7de86d998afcf363f69dc1481f5a",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-loopback-7.json": "d94ee1c4ff6cf70def13a95d9887c0a68af1aa53f8f7255dfab7f4c81038e950",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-10mbps-100ms-1.json": "d1d8f9e4af0761385ce1daa45e811f6227db9f2f8efca7508498bf1746c56250",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-10mbps-100ms-2.json": "675efc3fc1ca99b98c786b5e94497d57114956be78489de91af3f32b3dd0af7e",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-10mbps-100ms-3.json": "5d0e12f3b9c9d7c74aa0b4a32fdd65904fef54c5032c73728b88de3d483355ef",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-10mbps-100ms-4.json": "1f76dac16ced5eb52f11b37d5c446f46f831b932fc470348dc6394f31b8cf413",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-10mbps-100ms-5.json": "1f4958daef893ccef821afdeff377babf3b239f48225e872d146ad618468412e",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-10mbps-100ms-6.json": "461963f6171840b7e8539cc62dd77b5f377586cb3719e36c00a9e6d6c7416b97",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/desktop-10mbps-100ms-7.json": "5d4bb8a878400176eff7d071de770b65756634486af9aa80e0f75f0f2c097b04",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/mobile-proxy-10mbps-100ms-cpu4x-1.json": "d39709068407239ab20e90d45dd30d67d650f76f65386545862bb51a77bf56d5",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/mobile-proxy-10mbps-100ms-cpu4x-2.json": "19909704999d14030cf371e0721f258f2d4a11b7b2ba904182ad92e581f62640",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/mobile-proxy-10mbps-100ms-cpu4x-3.json": "5982a55d962cd61699490971b4b450e0cb9b996d623f7a2b1f78a9f9eaf70315",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/mobile-proxy-10mbps-100ms-cpu4x-4.json": "21031e37b5c598206c1e632e8c1749a5663baaffb8cddb1a209bc464b234fdac",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/mobile-proxy-10mbps-100ms-cpu4x-5.json": "7889856f9d46d63df513d858296f49cd0f1e68358eaaebeddd6e0602d4c8b6d0",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/mobile-proxy-10mbps-100ms-cpu4x-6.json": "ee9de4bb4927af9a7f406c819c850ae193d61ad191c9f553c2bf3139f3387aaf",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/mobile-proxy-10mbps-100ms-cpu4x-7.json": "af2fe99b084730628cabf755bc30efaaec311ce5ebf609932c0d7fdb8625e5d5",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-setup.json": "42df64e6030d2773e7581929c07b9ec78b3f95dff9d36afa42e4daaf0f990e0f",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/budget-summary.json": "f2c4fd1d687af023acd9eb13e2d9d1b026309b4331895e6e4c082daf954bf45b",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-gpu.csv": "3af830d9dff3958e1d310917f7fea64da88c88859ce09e00b289a2241db72a5c",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-hardware.jsonl": "12a2c2eee672a8741f6c3479eb7267c296b5c34f025a005caccf926034a156f7",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-run.log": "204de6686941d0196f222919e0d04606516921319222a364ad37b3fe535f063b",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-run.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-loopback-1.json": "eff1c7d4b49cde053eaf3380113a474ad1c39de66eedd11eb4b4d69587ad75af",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-loopback-2.json": "7701f06a46455b5e27ffe2049c7b6801106c1de6b96cf071f2bbaea59e79b0b9",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-loopback-3.json": "85258f4b6078942bc3060ca439fc90261f324dbe98f6bf8b0ddb0df4fa32d6c0",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-loopback-4.json": "58c0487ec9e28e728f40fa14581d3223a5cb69ef66821f8600bfb637a9d259ee",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-loopback-5.json": "f73eba2a2455f5a452892b6846d77a7be85a26cc7a86e447f877bb91b5dc2e39",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-loopback-6.json": "f9862476bc2a4d78863f474e4b66fbd234ffeebecf0f583e09074fe9ac6fd14e",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-loopback-7.json": "55f5319b8e289bfdcc2a90d913d1e2361162e7bde22347bb6c8aba93113892c2",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-10mbps-100ms-1.json": "c23d176a01edc5c0d8299fccdc312c85b5adeb75636d756cad8c852a825fa710",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-10mbps-100ms-2.json": "01aa4823d985b2558a6ecc60913752140cb51ad845af6eae6e5d3a65d01a3ec5",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-10mbps-100ms-3.json": "5b87df93a493ce2aa1d68b684f5dcfbe863fa898d4f3cc43fcb822b194caaeb0",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-10mbps-100ms-4.json": "151a3e9d906498360d5113a48abeeff39cfde024bc45aecb9d16973173c004df",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-10mbps-100ms-5.json": "1ce16b7f6c85f0416803c4a26f63e0773d0caed4a7ffefdfbc6a82a29819e2af",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-10mbps-100ms-6.json": "1b4c512ba459054e28e40af03b7978c9cad97d30276066b330e4ac83fc6b6c8d",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/desktop-10mbps-100ms-7.json": "d230a5bb25c1bb9369d35904aaec5a4699fbb48e78c79ef1e4fb21b1c373a3c8",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/mobile-proxy-10mbps-100ms-cpu4x-1.json": "035075866030db8e57b35f0ba346ef569ccb8ed1859af61c4f1c0792bf81c074",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/mobile-proxy-10mbps-100ms-cpu4x-2.json": "8a6664ca84ab4f1df3e562b5a9179059266d7c6a0b45e0cbe95af6fba2e4af53",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/mobile-proxy-10mbps-100ms-cpu4x-3.json": "0c5206521629bbb808b84a38935ddb882121bb1f95edc70587671b18af8d8304",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/mobile-proxy-10mbps-100ms-cpu4x-4.json": "d7502862f80e92bc0fee59d806df8d289a9b02c07ad5f33c3e3379383518a6ef",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/mobile-proxy-10mbps-100ms-cpu4x-5.json": "ca44dd03b14d5b95fbba066c51366b673c5c952af55bb3b81c98185f4a5d5774",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/mobile-proxy-10mbps-100ms-cpu4x-6.json": "1b96cd1be4996b9624ccd78669c13267e31ded45e936c0488359c494910ee48a",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/mobile-proxy-10mbps-100ms-cpu4x-7.json": "0da872cb350910a3e07772d4ea62db85756e31dcbb86a5da69579751c092804c",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone-cold-protocol.json": "a27b08261ec0a65c74136684282a6559d305fe6264d49e2fb35a606672aaddc0",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/zone-cold.mjs": "f54d992edd19b3cb3a672f270d73779fadb27098cf0fc5ec56efcd41b436b0ac",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/zone-cold-adapter.mjs": "949f59fec4edda3dde683656a6b2e600e00ba7cfb66daccd9bab91bdede8c737",
+    "../../starstep-worktrees/production5-20261220/alignment/game/scripts/device-harness/budget.mjs": "fe08ce38b349c6ac3b42c5a7be14c4da4baa76d6011a8683ee3269c1e94722de",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold2-setup.json": "688e04c274ab551b1f65fe1033dcb4a907708964f4902e1aef7e18b798a49ff1",
+    "../../starstep-worktrees/production5-20261220/alignment/game/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold2/budget-summary.json": "bbc72f82738de5b1f29511d271085929535f04878969d721f6bd43674dc5e3fc",
+    "../../starstep-worktrees/production5-20261220/alignment/game/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold2/preview-server.log": "7d4b6d745c985f041038d0635b2b73dd19d7c96023a4a58702f5f14c0993e62a",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/traversal.json": "1be481ccf71543bc742373cdbc0a682a1378c93841d9f7657efa6409490ec26c",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/trials.json": "506349d3d9d187ff3e2515e043032f1f39152cc0edfc66a6a50b9471e54d6f6f",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonewalk1-gpu.csv": "e59d5fe4c4bcb6d7f8a81e539e78c02d92b08fa97e8e5a6aa28f7519caf2e698",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonewalk1-hardware.jsonl": "be891e0d6f7d55a12fccd15dc7816e081a45c04abd0189894d49459048ebecea",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonewalk1-run.log": "ac676158cdbcf55e5048f7ca90498797a26633f31a6b3765a23739293a7f20c5",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonewalk1-run.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/frames.json": "bae1fd6bf10e765e9210c65a0bbe0f9f0fb2a680e2bd9a8864dbae4a13e384b3",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/resources.json": "ea9c9dee3de21c8cebdd0b873d8c13da4cb9ada63938f2f3b51c287a84faa964",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/active.json": "dcbd9e8c4766176b738bb5f7e9ef03e67bca7b0864898ead1baa0a56fbf9e90b",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/diagnostics.json": "b73baf3de4bd0b1bb72534dc5762966a72ca58d2dcd901ccdc36e94dde1b4be0",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/setup.json": "e451e266d09b2e19dacd27dbeb1e8d47b63ba8fd29d83f09f434dac6ca2bc505",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/frames.json": "8c4b137a2dfbd1bdc34d585a653851f9eb1b61e97440e327206d329d58f9e73d",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/resources.json": "ef037cdfa25d6d37139c3f38825a02859f22730e1d3f0ef8a9f56c838c745ba3",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/active.json": "dcbd9e8c4766176b738bb5f7e9ef03e67bca7b0864898ead1baa0a56fbf9e90b",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/diagnostics.json": "306476490871e7bbae45bda212644ce8c8315d0f77debdd7db020b1cd8e2a734",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/setup.json": "e451e266d09b2e19dacd27dbeb1e8d47b63ba8fd29d83f09f434dac6ca2bc505",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/frames.json": "376ee7ddc9a4a9bfda4411f11d80527939e55dee9a716a881800fdf6333fc99f",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json": "93d0d894ca553623c2bb9ed9b87202b95ccf6cbc45304fcd71420450636950bc",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/active.json": "dcbd9e8c4766176b738bb5f7e9ef03e67bca7b0864898ead1baa0a56fbf9e90b",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/diagnostics.json": "2e4a7647b40eec792f72af6e89d9e2a091c25a16988cb1b5d7939079c5ee867a",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/setup.json": "a0d3547892400192c0be6a36dcdb7412e4c05c90068e4afd5037a622b38d39df",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/frames.json": "df2254ce5e6ae60d2442b2a66844c60c67b32a861eb8db35e5ac2e15fd910439",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/resources.json": "6dfdfab87085e596db06a0d45f26179473dbb1a1244a742b1a6d0047a0383b75",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/active.json": "21f5b3840d96fa85972e93189f0e9f58903c64a48622191b75a3a8abd968bcbe",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/diagnostics.json": "ec4c7c34856f8b5f6c7746565750ac6121a663affe239155aabccde9063ed901",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/setup.json": "901d8492fd572c7d714293697aa71420227d40fecb9328783971515d82d8e3dd",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/frames.json": "ad278b8bc54fff29e3526755202293a85975323a6c89b8e6f1d28f3fbf6ff5bd",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/resources.json": "7b35e25e9f1f328cc54fe30c29c4b5f7a67e4fee63ccb7197c4c33c20e168157",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/active.json": "21f5b3840d96fa85972e93189f0e9f58903c64a48622191b75a3a8abd968bcbe",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/diagnostics.json": "d0b004adc809d5c85419384e2946a8a9d80b319631cdb123e046db57755f5168",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/setup.json": "73cd017b42fcef37c266c0d97cc9e6e4a2843d94afb8735a656aaccdc654b03d",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/frames.json": "dee6f59205d97282eb2d7514a68559a756b826413f062f2550aa732a54987cd5",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json": "f65b0d9c0eafad3576fdd130dc6d822f41d0e24b2d434514764218c2295fe9a0",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/active.json": "21f5b3840d96fa85972e93189f0e9f58903c64a48622191b75a3a8abd968bcbe",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/diagnostics.json": "6b69aaad26084d90ab17c6e5b32bf42f2c91630ffd17f032e096bb5c5b584c12",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/setup.json": "b68d9da583a05a3fdbbfac2f389be2a83cb27fde2b1095efce79dc0f71710f7f",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/frames.json": "5419db208cab67efdfde8176ce88de68c00ccf39fc97af9bc70f82646d768a96",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/resources.json": "b27353e14284ca89b9cc37ccd400908d03f652afe7c653a218698bf8419f3726",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/active.json": "21d73b66b7335c2ca1cc262fd3ca2c6302dff4e21b5ed7c6c85034ce4c969602",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/diagnostics.json": "5c95144e5f0d1cb58f6549a5befdfd5e32b9e103353ffae4dabb23ce26a612a6",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/setup.json": "b69600c2e87930bc89df1e5de64a14acfa679e85144723ebc3e6530391e3f4d3",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/frames.json": "452b48b74a37775db203c986531602cbe449ff4da39efad67e4744d6e017f8e2",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/resources.json": "e95b95418ffbc7d49a52ed47cfeafd5058926893c4dc9d39c0d2e8b304401b7d",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/active.json": "21d73b66b7335c2ca1cc262fd3ca2c6302dff4e21b5ed7c6c85034ce4c969602",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/diagnostics.json": "ff5c6d1208c2e0fe4a17ab3e084c41c374ea5f6ef047f2df400dac639fbb98e9",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/setup.json": "b69600c2e87930bc89df1e5de64a14acfa679e85144723ebc3e6530391e3f4d3",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/frames.json": "417abb02aa35e8d05bcfd170e4e2ad9a0cca1f8d48a0f0184d7c3361308a6e0f",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json": "c5c3ba9849ad0a4c8c9014e83ca8ecbc8bd50b7ff49cb4edc16a31b612fcef6e",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/active.json": "21d73b66b7335c2ca1cc262fd3ca2c6302dff4e21b5ed7c6c85034ce4c969602",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/diagnostics.json": "99c1778b9618bb168dc42b6bb4b37dffa2dd7caa42cd0aa5dd7a782657aaaa44",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/setup.json": "56de55251ba8aa8a15076960bfb1a4b33eef07e82a6c5122325963632376250b",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/frames.json": "ac032eb64203d31fccc6cd7e304662cd979d83b9fe11bbf88d8455e552363751",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/resources.json": "42d8e913051077837b2a7e085039d71958980ee90d76294842929e2f2417629a",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/active.json": "8f0a8bbf12b9f42b007d648259b386d8ccfa2bf8c10bf15176fec8d3b347aefc",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/diagnostics.json": "47382417a985cffaeff10b376daee1242e29898d8a85ca740c2e996f0e441cdc",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/setup.json": "cf32fe3bf031f6ed88450c888558518c392ecf7b9402eb9ed3e29715a68eccb7",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/frames.json": "93eff5ef4491d0c386598e316f4d6d37c4c75784080cb51cacaac012fa34402e",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/resources.json": "77d633131bc06a783ae549f6ef7896c0dc707eeb489c2b7d1b07acd8e35bb313",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/active.json": "8f0a8bbf12b9f42b007d648259b386d8ccfa2bf8c10bf15176fec8d3b347aefc",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/diagnostics.json": "f6abf015cf4043e2609326b422bd05ebb7acc935138d35009aa2fbd191fab8d6",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/setup.json": "cf32fe3bf031f6ed88450c888558518c392ecf7b9402eb9ed3e29715a68eccb7",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/frames.json": "bbd1fcd27591f9a6dfe1dae2f257ef438bf3432d0979f78d106bec766a20bfd6",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json": "9034028c702a001b52121d2f8a04037f027d72302f77e97ddc44e532e6ac1092",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/active.json": "8f0a8bbf12b9f42b007d648259b386d8ccfa2bf8c10bf15176fec8d3b347aefc",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/diagnostics.json": "c3a3211bae63ecdbacaf9d59595c1e2de31a0aa0ce5717a62d9d7e4872ba905f",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/setup.json": "ce69b5af013afb9bfe4ea5e7d91f8b1ee2430ffdfdd3785d162b7cbd98c4c815",
+    "../../starstep-worktrees/production5-20261220/alignment/game/scripts/m3-traversal.mjs": "8decc44fd8bfd96032cd5d190d7ac99353ffa1a14e202842c81ae00dce3a4693",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/diagnostics.json": "b9daac5efb8ff200876cc22c91c4fc1abf31fd8e598177181a628385d104b0a5",
+    "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/meters/webgl.json": "187d3e4d5fa89e0e1b4da5e44601f31d8e7f242cc0f486b2009a450d7e744f98",
+    "../../starstep-worktrees/production5-20261220/alignment/game/scripts/m3-browser/webgl.mjs": "6ee79427180b3993624aef7cd5361f6983c5cbc4a0e1e605e26b181b8615a57f",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-setup.json": "4293f849e9ac8a21d86ef8a974a78061ee910528a66bda7d9af36aa8725a0ed1",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/desktop-soak-summary.json": "8f7e922eb702168fbf3d16187bc4a927d4c1da962feea8063504ab0d86789027",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/mounted-campaign-tour.json": "dd6001fb6a9167b25bedd265e7fab487a848c5c870c5b02c9c11dbd9226bce91",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-gpu.csv": "e2164d659e0f5aa1a625596676a1df05d242d769c69e553aa0c56eccd5017647",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-hardware.jsonl": "ff079850f6ca68bafa47dbbe86a81e85474f8e5dc330d1bb5b3690403c4426fb",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-run.log": "cb32b6966c33949fde280d621ecee0d3b5368eddfe80819d535676ab9b89122d",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-run.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/traversals.jsonl": "630202ad233eab27ad43d491f2fd7582d1b81818cee323f937924d7009f44dad",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/events.jsonl": "1d588c3865dffe9ddcc0af58e6d237b7f47c16f9164b3e0cb4f2572129b3cf00",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/browser-errors.json": "dea7cc44dec70d0150ededd72fb55b25fb65c979942c713b23e8fb8f3f768d40",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/browser-console.json": "49b3b78b91fcfa618e551ce7a65d6c5e19c58656a5b5e95cf71159b40e7d5226",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/reloaded-campaign-v2.json": "1920e3c5dd3b217ce5d87c55dd17c57a86948e6e21ca0b67a14de02fce265565",
+    "../../starstep-worktrees/production5-20261220/alignment/game/scripts/desktop-soak/run.mjs": "2f06a1a0ca915c4034d8101a4c046e947ee282547dc42afc0b2a72bd2bb5241f",
+    "../../starstep-worktrees/production5-20261220/alignment/game/scripts/desktop-soak/checks.mjs": "6f44894f38d36d87959974c4742353f7b0bbf3083a1141a1823c673d3122e1c4",
+    "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/probe.js": "6da98e7efc41556dcb73dd232a27a92e05062c889ce9ba8a5676b9ee39b98222"
+  },
+  "cold": {
+    "setup": "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-setup.json",
+    "start": "2026-12-21T01:50:15.505Z",
+    "finish": "2026-12-21T01:52:22.191Z",
+    "report": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold3/budget-summary.json",
+    "candidate": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "digest": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+    "hardware": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz, 31.9 GiB RAM",
+    "version": "v22.24.0",
+    "device": {
+      "logs": [
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-gpu.csv",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-hardware.jsonl",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-run.log",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold3-run.exit"
+      ],
+      "exit": 0,
+      "gpuCount": 47,
+      "windowsCount": 4,
+      "driver": "560.94",
+      "ramGiB": [
+        10.1,
+        11.1
+      ],
+      "refresh": 60,
+      "load": [
+        16,
+        73
+      ],
+      "gpuMiB": [
+        1204,
+        1693
+      ],
+      "gpuC": [
+        43,
+        51
+      ],
+      "slowdown": 0
+    },
+    "groups": [
+      {
+        "name": "Desktop · local",
+        "key": "desktop-loopback",
+        "n": 7,
+        "browser": "159.0.8154.113",
+        "emulation": {
+          "context": {
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "deviceScaleFactor": 1,
+            "userAgent": "default"
+          },
+          "network": null,
+          "cpuSlowdown": 1,
+          "input": "click"
+        },
+        "viewport": [
+          {
+            "w": 1280,
+            "h": 800
+          },
+          1
+        ],
+        "title": 1174.699999999255,
+        "play": 2565.5999999996275,
+        "firstAndWaitP75": 3356.5,
+        "artObservedP75": 3421.9000000003725,
+        "observedAfterGroundedP75": 67.40000000037253,
+        "maxObserved": 3553.0999999996275,
+        "wire": 2299456,
+        "throughPlay": 2299456,
+        "thirdPartyMax": 0,
+        "passed": {
+          "title": true,
+          "play": true,
+          "wire": true
+        }
+      },
+      {
+        "name": "Desktop · shaped",
+        "key": "desktop-10mbps-100ms",
+        "n": 7,
+        "browser": "159.0.8154.113",
+        "emulation": {
+          "context": {
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "deviceScaleFactor": 1,
+            "userAgent": "default"
+          },
+          "network": {
+            "offline": false,
+            "latency": 100,
+            "downloadThroughput": 1250000,
+            "uploadThroughput": 1250000
+          },
+          "cpuSlowdown": 1,
+          "input": "click"
+        },
+        "viewport": [
+          {
+            "w": 1280,
+            "h": 800
+          },
+          1
+        ],
+        "title": 1456.5999999996275,
+        "play": 2862.5999999996275,
+        "firstAndWaitP75": 3470.4000000003725,
+        "artObservedP75": 3511.0999999996275,
+        "observedAfterGroundedP75": 59.5,
+        "maxObserved": 3534,
+        "wire": 2299456,
+        "throughPlay": 2299456,
+        "thirdPartyMax": 0,
+        "passed": {
+          "title": true,
+          "play": true,
+          "wire": true
+        }
+      },
+      {
+        "name": "Pixel 7 emulation · shaped, CPU ×4",
+        "key": "mobile-proxy-10mbps-100ms-cpu4x",
+        "n": 7,
+        "browser": "159.0.8154.113",
+        "emulation": {
+          "context": {
+            "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+            "viewport": {
+              "width": 412,
+              "height": 839
+            },
+            "screen": {
+              "width": 412,
+              "height": 915
+            },
+            "deviceScaleFactor": 2.625,
+            "isMobile": true,
+            "hasTouch": true
+          },
+          "network": {
+            "offline": false,
+            "latency": 100,
+            "downloadThroughput": 1250000,
+            "uploadThroughput": 1250000
+          },
+          "cpuSlowdown": 4,
+          "input": "tap"
+        },
+        "viewport": [
+          {
+            "w": 412,
+            "h": 915
+          },
+          2.625
+        ],
+        "title": 2519.5,
+        "play": 3901.5000000018626,
+        "firstAndWaitP75": 6395.300000000745,
+        "artObservedP75": 6622.5999999996275,
+        "observedAfterGroundedP75": 284.8999999985099,
+        "maxObserved": 6831.0999999996275,
+        "wire": 2299456,
+        "throughPlay": 2299456,
+        "thirdPartyMax": 0,
+        "passed": {
+          "title": true,
+          "play": true,
+          "wire": true
+        }
+      }
+    ]
+  },
+  "rebuild": {
+    "setup": "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-setup.json",
+    "start": "2026-12-21T01:42:12.931Z",
+    "finish": "2026-12-21T01:45:03.676Z",
+    "report": "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-load-zonecold1/budget-summary.json",
+    "candidate": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "digest": "3689e2942e2108436a70a3fd4f1f64095d61bb5ba1fdac2724f3286ed4d4b6d3",
+    "hardware": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz, 31.9 GiB RAM",
+    "version": "v22.24.0",
+    "device": {
+      "logs": [
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-gpu.csv",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-hardware.jsonl",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-run.log",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonecold1-run.exit"
+      ],
+      "exit": 0,
+      "gpuCount": 63,
+      "windowsCount": 5,
+      "driver": "560.94",
+      "ramGiB": [
+        11.2,
+        12.7
+      ],
+      "refresh": 60,
+      "load": [
+        4,
+        79
+      ],
+      "gpuMiB": [
+        1204,
+        1684
+      ],
+      "gpuC": [
+        42,
+        51
+      ],
+      "slowdown": 0
+    },
+    "groups": [
+      {
+        "name": "Desktop · local",
+        "key": "desktop-loopback",
+        "n": 7,
+        "browser": "159.0.8154.113",
+        "emulation": {
+          "context": {
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "deviceScaleFactor": 1,
+            "userAgent": "default"
+          },
+          "network": null,
+          "cpuSlowdown": 1,
+          "input": "click"
+        },
+        "viewport": [
+          {
+            "w": 1280,
+            "h": 800
+          },
+          1
+        ],
+        "title": 1423.7000000011176,
+        "play": 2885.5,
+        "firstAndWaitP75": 3588.5,
+        "artObservedP75": 3612.9000000003725,
+        "observedAfterGroundedP75": 67.30000000074506,
+        "maxObserved": 4695.300000000745,
+        "wire": 2299456,
+        "throughPlay": 2299456,
+        "thirdPartyMax": 0,
+        "passed": {
+          "title": true,
+          "play": true,
+          "wire": true
+        }
+      },
+      {
+        "name": "Desktop · shaped",
+        "key": "desktop-10mbps-100ms",
+        "n": 7,
+        "browser": "159.0.8154.113",
+        "emulation": {
+          "context": {
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "deviceScaleFactor": 1,
+            "userAgent": "default"
+          },
+          "network": {
+            "offline": false,
+            "latency": 100,
+            "downloadThroughput": 1250000,
+            "uploadThroughput": 1250000
+          },
+          "cpuSlowdown": 1,
+          "input": "click"
+        },
+        "viewport": [
+          {
+            "w": 1280,
+            "h": 800
+          },
+          1
+        ],
+        "title": 1519,
+        "play": 2812.800000000745,
+        "firstAndWaitP75": 3502.5999999996275,
+        "artObservedP75": 3550.7999999988824,
+        "observedAfterGroundedP75": 57.59999999962747,
+        "maxObserved": 3562.5,
+        "wire": 2299456,
+        "throughPlay": 2299456,
+        "thirdPartyMax": 0,
+        "passed": {
+          "title": true,
+          "play": true,
+          "wire": true
+        }
+      },
+      {
+        "name": "Pixel 7 emulation · shaped, CPU ×4",
+        "key": "mobile-proxy-10mbps-100ms-cpu4x",
+        "n": 7,
+        "browser": "159.0.8154.113",
+        "emulation": {
+          "context": {
+            "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+            "viewport": {
+              "width": 412,
+              "height": 839
+            },
+            "screen": {
+              "width": 412,
+              "height": 915
+            },
+            "deviceScaleFactor": 2.625,
+            "isMobile": true,
+            "hasTouch": true
+          },
+          "network": {
+            "offline": false,
+            "latency": 100,
+            "downloadThroughput": 1250000,
+            "uploadThroughput": 1250000
+          },
+          "cpuSlowdown": 4,
+          "input": "tap"
+        },
+        "viewport": [
+          {
+            "w": 412,
+            "h": 915
+          },
+          2.625
+        ],
+        "title": 2472.7999999988824,
+        "play": 3860.39999999851,
+        "firstAndWaitP75": 6416.5,
+        "artObservedP75": 6634.9000000003725,
+        "observedAfterGroundedP75": 287.8999999985099,
+        "maxObserved": 6767.5,
+        "wire": 2299456,
+        "throughPlay": 2299456,
+        "thirdPartyMax": 0,
+        "passed": {
+          "title": true,
+          "play": true,
+          "wire": true
+        }
+      }
+    ]
+  },
+  "walk": {
+    "dir": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal",
+    "script": "../../starstep-worktrees/production5-20261220/alignment/game/scripts/m3-traversal.mjs",
+    "device": {
+      "logs": [
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonewalk1-gpu.csv",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonewalk1-hardware.jsonl",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonewalk1-run.log",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonewalk1-run.exit"
+      ],
+      "exit": 0,
+      "gpuCount": 111,
+      "windowsCount": 8,
+      "driver": "560.94",
+      "ramGiB": [
+        9.6,
+        11
+      ],
+      "refresh": 60,
+      "load": [
+        17,
+        68
+      ],
+      "gpuMiB": [
+        1204,
+        1841
+      ],
+      "gpuC": [
+        44,
+        56
+      ],
+      "slowdown": 0
+    },
+    "entries": [
+      {
+        "name": "desktop-balanced-tap",
+        "zone": "meadow",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "balanced",
+        "mobile": false,
+        "which": "tap",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 604,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 66,
+        "fps": 56.56011654811896,
+        "p50": 17.600000000000364,
+        "p95": 18.200000000000728,
+        "p99": 18.899999999999636,
+        "max": 18.899999999999636,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 690.0999999996275
+          }
+        ]
+      },
+      {
+        "name": "desktop-balanced-long",
+        "zone": "meadow",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "balanced",
+        "mobile": false,
+        "which": "long",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 604,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 58,
+        "fps": 56.807051909892266,
+        "p50": 17.5,
+        "p95": 18.199999999999818,
+        "p99": 18.600000000000364,
+        "max": 18.600000000000364,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 709.6999999992549
+          }
+        ]
+      },
+      {
+        "name": "desktop-balanced-checkpoint",
+        "zone": "crown",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "balanced",
+        "mobile": false,
+        "which": "checkpoint",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 10486,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 421,
+        "fps": 56.678962815369296,
+        "p50": 17.599999999998545,
+        "p95": 18.100000000002183,
+        "p99": 18.400000000001455,
+        "max": 18.600000000002183,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [
+          722.6000000014901,
+          739.8000000007451,
+          729.5999999996275
+        ],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 696.2000000011176
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 548
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 2070,
+            "setupMs": 268.3999999985099
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 431
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 89
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 499.09999999962747
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 70.79999999888241
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 471.3999999985099
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 79.29999999888241
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 459.09999999962747
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 371.7999999988824
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 506.59999999962747
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 325.8999999985099
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 450.2999999988824
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 319.5
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 504.6000000014901
+          },
+          {
+            "from": "keep",
+            "to": "ember",
+            "transfer": 2362,
+            "setupMs": 379.7999999988824
+          },
+          {
+            "from": "ember",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 410.0999999996311
+          },
+          {
+            "from": "keep",
+            "to": "crown",
+            "transfer": 157369,
+            "setupMs": 606.0999999996275
+          }
+        ]
+      },
+      {
+        "name": "desktop-performance-tap",
+        "zone": "meadow",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "performance",
+        "mobile": false,
+        "which": "tap",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 604,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 89,
+        "fps": 56.4649156198452,
+        "p50": 17.699999999999818,
+        "p95": 18.199999999999818,
+        "p99": 18.400000000000546,
+        "max": 18.400000000000546,
+        "over50": 0,
+        "caughtLedge": true,
+        "recovery": [],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 501.19999999925494
+          }
+        ]
+      },
+      {
+        "name": "desktop-performance-long",
+        "zone": "meadow",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "performance",
+        "mobile": false,
+        "which": "long",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 604,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 57,
+        "fps": 56.78421996413627,
+        "p50": 17.600000000000364,
+        "p95": 18.199999999999818,
+        "p99": 18.600000000000364,
+        "max": 18.600000000000364,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 519.1999999992549
+          }
+        ]
+      },
+      {
+        "name": "desktop-performance-checkpoint",
+        "zone": "crown",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "performance",
+        "mobile": false,
+        "which": "checkpoint",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 10486,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 420,
+        "fps": 56.70847791744863,
+        "p50": 17.599999999998545,
+        "p95": 18.100000000002183,
+        "p99": 18.5,
+        "max": 18.700000000000728,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [
+          722.4000000003725,
+          726.8000000007451,
+          725.7000000011176
+        ],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 476.3999999985099
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 498.8999999985099
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 2070,
+            "setupMs": 264.80000000074506
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 351.30000000074506
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 81.19999999925494
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 415.69999999925494
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 64.90000000037253
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 432.6000000014901
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 65
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 453.2000000011176
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 235.09999999962747
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 384.7999999988824
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 242.19999999925312
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 394.4000000003707
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 234.19999999925312
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 391.59999999962747
+          },
+          {
+            "from": "keep",
+            "to": "ember",
+            "transfer": 2362,
+            "setupMs": 352.69999999925494
+          },
+          {
+            "from": "ember",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 319.6000000014901
+          },
+          {
+            "from": "keep",
+            "to": "crown",
+            "transfer": 157369,
+            "setupMs": 589.0999999996275
+          }
+        ]
+      },
+      {
+        "name": "desktop-high-tap",
+        "zone": "meadow",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "high",
+        "mobile": false,
+        "which": "tap",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 604,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 66,
+        "fps": 56.63291573708595,
+        "p50": 17.600000000000364,
+        "p95": 18.200000000000728,
+        "p99": 18.900000000000546,
+        "max": 18.900000000000546,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 694.9000000003725
+          }
+        ]
+      },
+      {
+        "name": "desktop-high-long",
+        "zone": "meadow",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "high",
+        "mobile": false,
+        "which": "long",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 604,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 58,
+        "fps": 56.60745656841692,
+        "p50": 17.600000000000364,
+        "p95": 18.399999999999636,
+        "p99": 18.699999999999818,
+        "max": 18.699999999999818,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 672.0999999996275
+          }
+        ]
+      },
+      {
+        "name": "desktop-high-checkpoint",
+        "zone": "crown",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/active.json",
+        "limit": 20,
+        "meetsTarget": true,
+        "preset": "high",
+        "mobile": false,
+        "which": "checkpoint",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          1280,
+          800,
+          1
+        ],
+        "inputs": 10486,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 1,
+        "samples": 421,
+        "fps": 56.67133318974801,
+        "p50": 17.599999999998545,
+        "p95": 18.100000000002183,
+        "p99": 18.5,
+        "max": 18.599999999998545,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [
+          741.5999999996275,
+          726.3000000007451,
+          722
+        ],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 733.400000000373
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 784.4000000003725
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 2070,
+            "setupMs": 305.59999999962747
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 486.09999999962747
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 105.59999999962747
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 597
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 87.5
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 574.1999999992549
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 121.79999999888241
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 552.5
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 365.2000000011176
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 480.2999999988824
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 337.90000000037253
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 476
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 331.80000000074506
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 525.5
+          },
+          {
+            "from": "keep",
+            "to": "ember",
+            "transfer": 2362,
+            "setupMs": 454
+          },
+          {
+            "from": "ember",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 424.8999999985099
+          },
+          {
+            "from": "keep",
+            "to": "crown",
+            "transfer": 157369,
+            "setupMs": 631
+          }
+        ]
+      },
+      {
+        "name": "iphone-proxy-high-tap",
+        "zone": "meadow",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/active.json",
+        "limit": 40,
+        "meetsTarget": true,
+        "preset": "high",
+        "mobile": true,
+        "which": "tap",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          390,
+          844,
+          3
+        ],
+        "inputs": 604,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 4,
+        "samples": 65,
+        "fps": 55.74614065180103,
+        "p50": 17.600000000000364,
+        "p95": 18.200000000000728,
+        "p99": 35.20000000000073,
+        "max": 35.20000000000073,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 1127.7999999988824
+          }
+        ]
+      },
+      {
+        "name": "iphone-proxy-high-long",
+        "zone": "meadow",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/active.json",
+        "limit": 40,
+        "meetsTarget": true,
+        "preset": "high",
+        "mobile": true,
+        "which": "long",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          390,
+          844,
+          3
+        ],
+        "inputs": 604,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 4,
+        "samples": 49,
+        "fps": 46.19590836240216,
+        "p50": 17.69999999999891,
+        "p95": 34.399999999999636,
+        "p99": 160.10000000000036,
+        "max": 160.10000000000036,
+        "over50": 2,
+        "caughtLedge": false,
+        "recovery": [],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 1034
+          }
+        ]
+      },
+      {
+        "name": "iphone-proxy-high-checkpoint",
+        "zone": "crown",
+        "passed": true,
+        "frameRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/frames.json",
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json",
+        "active": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/active.json",
+        "limit": 40,
+        "meetsTarget": true,
+        "preset": "high",
+        "mobile": true,
+        "which": "checkpoint",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "viewport": [
+          390,
+          844,
+          3
+        ],
+        "inputs": 10486,
+        "network": {
+          "offline": false,
+          "latency": 100,
+          "downloadThroughput": 1250000,
+          "uploadThroughput": 1250000
+        },
+        "cpuSlowdown": 4,
+        "samples": 421,
+        "fps": 56.52979563337545,
+        "p50": 17.60000000000582,
+        "p95": 18.19999999999709,
+        "p99": 18.5,
+        "max": 18.69999999999709,
+        "over50": 0,
+        "caughtLedge": false,
+        "recovery": [
+          728.8000000007451,
+          761.5999999996275,
+          742.1000000014901
+        ],
+        "transitions": [
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 88376,
+            "setupMs": 1132.1999999992568
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 1160.9000000003725
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 2070,
+            "setupMs": 563.5
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 961.5
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 422
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 1116
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 423.30000000074506
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 1067.699999999255
+          },
+          {
+            "from": "keep",
+            "to": "clouds",
+            "transfer": 0,
+            "setupMs": 382.59999999962747
+          },
+          {
+            "from": "clouds",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 1091.800000000745
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 693
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 1147
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 634.1999999992549
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 1076.2999999988824
+          },
+          {
+            "from": "keep",
+            "to": "meadow",
+            "transfer": 0,
+            "setupMs": 678.5
+          },
+          {
+            "from": "meadow",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 999.8000000007451
+          },
+          {
+            "from": "keep",
+            "to": "ember",
+            "transfer": 2362,
+            "setupMs": 797.5999999996275
+          },
+          {
+            "from": "ember",
+            "to": "keep",
+            "transfer": 0,
+            "setupMs": 922.9000000003725
+          },
+          {
+            "from": "keep",
+            "to": "crown",
+            "transfer": 157369,
+            "setupMs": 812.4000000003725
+          }
+        ]
+      }
+    ],
+    "diary": [
+      {
+        "trial": "desktop-balanced-tap",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "meadow",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 690.0999999996275,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-long",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "meadow",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 709.6999999992549,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-long/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 696.2000000011176,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 2,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 548,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 3,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 2070,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "ring-CnBKdxO8.js",
+            "status": 200,
+            "transfer": 2070,
+            "encoded": 1770
+          }
+        ],
+        "observed": 268.3999999985099,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 4,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 431,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 5,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 89,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 6,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 499.09999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 7,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 70.79999999888241,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 8,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 471.3999999985099,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 9,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 79.29999999888241,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 10,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 459.09999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 11,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 371.7999999988824,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 12,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 506.59999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 13,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 325.8999999985099,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 14,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 450.2999999988824,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 15,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 319.5,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 16,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 504.6000000014901,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 17,
+        "to": "ember",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 2362,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "ember-DsLFgKsY.js",
+            "status": 200,
+            "transfer": 2362,
+            "encoded": 2062
+          }
+        ],
+        "observed": 379.7999999988824,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 18,
+        "to": "keep",
+        "from": "ember",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 410.0999999996311,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-balanced-checkpoint",
+        "order": 19,
+        "to": "crown",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 157369,
+        "positive": 2,
+        "requests": [
+          {
+            "path": "crown-BT3wwsS5.js",
+            "status": 200,
+            "transfer": 4593,
+            "encoded": 4293
+          },
+          {
+            "path": "crown-sunwing-C_jfHUWL.glb",
+            "status": 200,
+            "transfer": 152776,
+            "encoded": 152476
+          }
+        ],
+        "observed": 606.0999999996275,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-tap",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "meadow",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 501.19999999925494,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-tap/resources.json"
+      },
+      {
+        "trial": "desktop-performance-long",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "meadow",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 519.1999999992549,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-long/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 476.3999999985099,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 2,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 498.8999999985099,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 3,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 2070,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "ring-CnBKdxO8.js",
+            "status": 200,
+            "transfer": 2070,
+            "encoded": 1770
+          }
+        ],
+        "observed": 264.80000000074506,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 4,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 351.30000000074506,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 5,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 81.19999999925494,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 6,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 415.69999999925494,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 7,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 64.90000000037253,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 8,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 432.6000000014901,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 9,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 65,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 10,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 453.2000000011176,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 11,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 235.09999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 12,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 384.7999999988824,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 13,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 242.19999999925312,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 14,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 394.4000000003707,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 15,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 234.19999999925312,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 16,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 391.59999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 17,
+        "to": "ember",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 2362,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "ember-DsLFgKsY.js",
+            "status": 200,
+            "transfer": 2362,
+            "encoded": 2062
+          }
+        ],
+        "observed": 352.69999999925494,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 18,
+        "to": "keep",
+        "from": "ember",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 319.6000000014901,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-performance-checkpoint",
+        "order": 19,
+        "to": "crown",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 157369,
+        "positive": 2,
+        "requests": [
+          {
+            "path": "crown-BT3wwsS5.js",
+            "status": 200,
+            "transfer": 4593,
+            "encoded": 4293
+          },
+          {
+            "path": "crown-sunwing-C_jfHUWL.glb",
+            "status": 200,
+            "transfer": 152776,
+            "encoded": 152476
+          }
+        ],
+        "observed": 589.0999999996275,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-performance-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-tap",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "meadow",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 694.9000000003725,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-tap/resources.json"
+      },
+      {
+        "trial": "desktop-high-long",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "meadow",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 672.0999999996275,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-long/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 733.400000000373,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 2,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 784.4000000003725,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 3,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 2070,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "ring-CnBKdxO8.js",
+            "status": 200,
+            "transfer": 2070,
+            "encoded": 1770
+          }
+        ],
+        "observed": 305.59999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 4,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 486.09999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 5,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 105.59999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 6,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 597,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 7,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 87.5,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 8,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 574.1999999992549,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 9,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 121.79999999888241,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 10,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 552.5,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 11,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 365.2000000011176,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 12,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 480.2999999988824,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 13,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 337.90000000037253,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 14,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 476,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 15,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 331.80000000074506,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 16,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 525.5,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 17,
+        "to": "ember",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 2362,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "ember-DsLFgKsY.js",
+            "status": 200,
+            "transfer": 2362,
+            "encoded": 2062
+          }
+        ],
+        "observed": 454,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 18,
+        "to": "keep",
+        "from": "ember",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 424.8999999985099,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "desktop-high-checkpoint",
+        "order": 19,
+        "to": "crown",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 157369,
+        "positive": 2,
+        "requests": [
+          {
+            "path": "crown-BT3wwsS5.js",
+            "status": 200,
+            "transfer": 4593,
+            "encoded": 4293
+          },
+          {
+            "path": "crown-sunwing-C_jfHUWL.glb",
+            "status": 200,
+            "transfer": 152776,
+            "encoded": 152476
+          }
+        ],
+        "observed": 631,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-tap",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "meadow",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 1127.7999999988824,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-tap/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-long",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "meadow",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 1034,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-long/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 1,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 88376,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "meadow-tujeCv74.mp3",
+            "status": 200,
+            "transfer": 88376,
+            "encoded": 88076
+          }
+        ],
+        "observed": 1132.1999999992568,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 2,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 1160.9000000003725,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 3,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 2070,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "ring-CnBKdxO8.js",
+            "status": 200,
+            "transfer": 2070,
+            "encoded": 1770
+          }
+        ],
+        "observed": 563.5,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 4,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 961.5,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 5,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 422,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 6,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 1116,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 7,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 423.30000000074506,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 8,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 1067.699999999255,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 9,
+        "to": "clouds",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 382.59999999962747,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 10,
+        "to": "keep",
+        "from": "clouds",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 1091.800000000745,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 11,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 693,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 12,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 1147,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 13,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 634.1999999992549,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 14,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 1076.2999999988824,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 15,
+        "to": "meadow",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 678.5,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 16,
+        "to": "keep",
+        "from": "meadow",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 999.8000000007451,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 17,
+        "to": "ember",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 2362,
+        "positive": 1,
+        "requests": [
+          {
+            "path": "ember-DsLFgKsY.js",
+            "status": 200,
+            "transfer": 2362,
+            "encoded": 2062
+          }
+        ],
+        "observed": 797.5999999996275,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 18,
+        "to": "keep",
+        "from": "ember",
+        "meadowOrCrown": "crown",
+        "first": false,
+        "bytes": 0,
+        "positive": 0,
+        "requests": [],
+        "observed": 922.9000000003725,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      },
+      {
+        "trial": "iphone-proxy-high-checkpoint",
+        "order": 19,
+        "to": "crown",
+        "from": "keep",
+        "meadowOrCrown": "crown",
+        "first": true,
+        "bytes": 157369,
+        "positive": 2,
+        "requests": [
+          {
+            "path": "crown-BT3wwsS5.js",
+            "status": 200,
+            "transfer": 4593,
+            "encoded": 4293
+          },
+          {
+            "path": "crown-sunwing-C_jfHUWL.glb",
+            "status": 200,
+            "transfer": 152776,
+            "encoded": 152476
+          }
+        ],
+        "observed": 812.4000000003725,
+        "resourceRef": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/iphone-proxy-high-checkpoint/resources.json"
+      }
+    ],
+    "visits": [
+      {
+        "zone": "meadow",
+        "name": "Meadow Rise",
+        "samples": 12,
+        "first": [
+          88376,
+          88376
+        ],
+        "peak": 88376,
+        "example": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-tap/resources.json",
+        "resources": [
+          "meadow-tujeCv74.mp3"
+        ],
+        "setup": [
+          476.4,
+          1132.2
+        ],
+        "revisits": 12,
+        "repeat": 0
+      },
+      {
+        "zone": "clouds",
+        "name": "Ring Isles",
+        "samples": 4,
+        "first": [
+          2070,
+          2070
+        ],
+        "peak": 2070,
+        "example": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json",
+        "resources": [
+          "ring-CnBKdxO8.js"
+        ],
+        "setup": [
+          264.8,
+          563.5
+        ],
+        "revisits": 12,
+        "repeat": 0
+      },
+      {
+        "zone": "ember",
+        "name": "Ember Stair",
+        "samples": 4,
+        "first": [
+          2362,
+          2362
+        ],
+        "peak": 2362,
+        "example": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json",
+        "resources": [
+          "ember-DsLFgKsY.js"
+        ],
+        "setup": [
+          352.7,
+          797.6
+        ],
+        "revisits": 0,
+        "repeat": 0
+      },
+      {
+        "zone": "crown",
+        "name": "Crown of Skykeep",
+        "samples": 4,
+        "first": [
+          157369,
+          157369
+        ],
+        "peak": 157369,
+        "example": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/desktop-balanced-checkpoint/resources.json",
+        "resources": [
+          "crown-BT3wwsS5.js",
+          "crown-sunwing-C_jfHUWL.glb"
+        ],
+        "setup": [
+          589.1,
+          812.4
+        ],
+        "revisits": 0,
+        "repeat": 0
+      }
+    ],
+    "source": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "digest": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+    "report": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/traversal.json",
+    "raw": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/trials.json",
+    "passed": true,
+    "diagnostics": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/diagnostics.json",
+    "finish": "2026-12-21T01:58:06.221Z",
+    "start": "2026-12-21T01:53:03.726Z"
+  },
+  "meter": {
+    "source": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+    "file": "../../starstep-worktrees/production5-20261220/alignment/bench/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-d18-2026-12-21T01-52-56.936Z/traversal/meters/webgl.json",
+    "zones": {
+      "keep": {
+        "measured": {
+          "draws": {
+            "p50": 91,
+            "p95": 112,
+            "max": 112
+          },
+          "triangles": {
+            "p50": 126323,
+            "p95": 128936,
+            "max": 128936
+          },
+          "gpuMs": {
+            "p50": 1.859584,
+            "p95": 14.854144,
+            "max": 568.799232
+          },
+          "submitMs": {
+            "p50": 2.699999999254942,
+            "p95": 9.199999999254942,
+            "max": 541.2000000011176
+          }
+        },
+        "n": 60,
+        "uploadBytes": 171514536,
+        "distinctSources": 134,
+        "peakSample": 1
+      },
+      "meadow": {
+        "measured": {
+          "draws": {
+            "p50": 57,
+            "p95": 70,
+            "max": 70
+          },
+          "triangles": {
+            "p50": 104392,
+            "p95": 106952,
+            "max": 106952
+          },
+          "gpuMs": {
+            "p50": 1.54112,
+            "p95": 3.0464,
+            "max": 7.518208
+          },
+          "submitMs": {
+            "p50": 1.5,
+            "p95": 2.600000001490116,
+            "max": 8.899999998509884
+          }
+        },
+        "n": 60,
+        "uploadBytes": 2228224,
+        "distinctSources": 4,
+        "peakSample": 14
+      },
+      "clouds": {
+        "measured": {
+          "draws": {
+            "p50": 38,
+            "p95": 43,
+            "max": 44
+          },
+          "triangles": {
+            "p50": 59122,
+            "p95": 59434,
+            "max": 59480
+          },
+          "gpuMs": {
+            "p50": 1.526784,
+            "p95": 4.032512,
+            "max": 42.2912
+          },
+          "submitMs": {
+            "p50": 1.699999999254942,
+            "p95": 4.300000000745058,
+            "max": 47.5
+          }
+        },
+        "n": 60,
+        "uploadBytes": 2293760,
+        "distinctSources": 7,
+        "peakSample": 1
+      },
+      "ember": {
+        "measured": {
+          "draws": {
+            "p50": 46,
+            "p95": 50,
+            "max": 50
+          },
+          "triangles": {
+            "p50": 77471,
+            "p95": 77649,
+            "max": 77649
+          },
+          "gpuMs": {
+            "p50": 1.22368,
+            "p95": 5.0432,
+            "max": 156.715008
+          },
+          "submitMs": {
+            "p50": 1.200000001117587,
+            "p95": 2.099999999627471,
+            "max": 162.2999999988824
+          }
+        },
+        "n": 60,
+        "uploadBytes": 720896,
+        "distinctSources": 4,
+        "peakSample": 1
+      },
+      "crown": {
+        "measured": {
+          "draws": {
+            "p50": 33,
+            "p95": 35,
+            "max": 36
+          },
+          "triangles": {
+            "p50": 76170,
+            "p95": 76314,
+            "max": 76534
+          },
+          "gpuMs": {
+            "p50": 1.51552,
+            "p95": 3.518464,
+            "max": 228.197376
+          },
+          "submitMs": {
+            "p50": 1.5,
+            "p95": 2.5,
+            "max": 234.2999999988824
+          }
+        },
+        "n": 60,
+        "uploadBytes": 6815744,
+        "distinctSources": 7,
+        "peakSample": 2
+      }
+    },
+    "timer": true,
+    "disjoint": false
+  },
+  "dev": {
+    "label": "zonelong1",
+    "source": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "build": "development",
+    "device": {
+      "logs": [
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-gpu.csv",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-hardware.jsonl",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-run.log",
+        "../../starstep-worktrees/production5-20261220/alignment/evidence/zonelong1-run.exit"
+      ],
+      "exit": 0,
+      "gpuCount": 803,
+      "windowsCount": 53,
+      "driver": "560.94",
+      "ramGiB": [
+        6.4,
+        9.8
+      ],
+      "refresh": 60,
+      "load": [
+        14,
+        74
+      ],
+      "gpuMiB": [
+        1270,
+        2009
+      ],
+      "gpuC": [
+        42,
+        50
+      ],
+      "slowdown": 0
+    },
+    "start": "2026-12-21T01:59:33.589Z",
+    "finish": "2026-12-21T02:39:02.437Z",
+    "status": "pass",
+    "elapsed": 2368848.4631,
+    "quality": "balanced",
+    "viewport": [
+      1280,
+      800,
+      1
+    ],
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 (isolated agent-browser profile; --enable-gpu --use-angle=d3d11)",
+    "hero": {
+      "model": "production",
+      "sha256": "bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b",
+      "url": "/assets/hero/pip.glb"
+    },
+    "report": "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/desktop-soak-summary.json",
+    "traces": "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/traversals.jsonl",
+    "events": "../../starstep-worktrees/production5-20261220/quality10/artifacts/game-qa/dd75404e6adb2398380b380a6ca2991f466ea6bb-soak-zonelong1/events.jsonl",
+    "visits": 72,
+    "remounts": 5,
+    "restores": 6,
+    "reload": {
+      "campaign": "m3-16",
+      "count": 16,
+      "at": "keep",
+      "completed": true
+    },
+    "overall": {
+      "n": 91924,
+      "p50": 17.5,
+      "p95": 18.100000000093132,
+      "p99": 18.5,
+      "max": 219,
+      "windows": 233,
+      "active": 1596.9977000000001,
+      "over20": 60,
+      "over50": 1,
+      "fps": 57.560508697038195
+    },
+    "zones": {
+      "keep": {
+        "n": 4890,
+        "p50": 17.5,
+        "p95": 18.100000000093132,
+        "p99": 18.5,
+        "max": 29.199999999953434,
+        "windows": 17,
+        "active": 85.0040000000002,
+        "over20": 7,
+        "over50": 0,
+        "fps": 57.526704625664536
+      },
+      "meadow": {
+        "n": 21716,
+        "p50": 17.5,
+        "p95": 18.100000000093132,
+        "p99": 18.5,
+        "max": 41.199999999953434,
+        "windows": 54,
+        "active": 377.9689000000006,
+        "over20": 4,
+        "over50": 0,
+        "fps": 57.45446252323926
+      },
+      "clouds": {
+        "n": 21763,
+        "p50": 17.5,
+        "p95": 18.100000000093132,
+        "p99": 18.5,
+        "max": 219,
+        "windows": 54,
+        "active": 378.0176999999998,
+        "over20": 17,
+        "over50": 1,
+        "fps": 57.57137827144076
+      },
+      "ember": {
+        "n": 21784,
+        "p50": 17.5,
+        "p95": 18.100000000093132,
+        "p99": 18.5,
+        "max": 23.300000000046566,
+        "windows": 54,
+        "active": 378.05289999999945,
+        "over20": 6,
+        "over50": 0,
+        "fps": 57.621565659197515
+      },
+      "crown": {
+        "n": 21771,
+        "p50": 17.5,
+        "p95": 18.100000000093132,
+        "p99": 18.5,
+        "max": 33.300000000046566,
+        "windows": 54,
+        "active": 377.95420000000024,
+        "over20": 26,
+        "over50": 0,
+        "fps": 57.602217411527604
+      }
+    },
+    "profiled": {
+      "n": 850,
+      "p50": 17.600000000002183,
+      "p95": 18.19999999999709,
+      "p99": 18.600000000002183,
+      "max": 19.69999999999709,
+      "windows": 5,
+      "active": 15.023899999999996,
+      "over20": 0,
+      "over50": 0,
+      "fps": 56.57652140922132
+    },
+    "timings": {
+      "first-load-after-mount": {
+        "n": 24,
+        "p50": 214.60000000009313,
+        "p95": 618.8000000000466,
+        "p99": 973.3999999992084,
+        "max": 973.3999999992084
+      },
+      "warm": {
+        "n": 102,
+        "p50": 715.1999999983236,
+        "p95": 881.7999999988824,
+        "p99": 993.1000000000932,
+        "max": 1094.4999999995343
+      }
+    },
+    "returns": 18,
+    "samples": 96,
+    "resources": {
+      "keep": {
+        "n": 48,
+        "geometries": 71,
+        "textures": 43,
+        "programs": 50,
+        "high": {
+          "geometries": 72,
+          "textures": 43,
+          "programs": 51
+        }
+      },
+      "meadow": {
+        "n": 12,
+        "geometries": 41,
+        "textures": 23,
+        "programs": 49,
+        "high": {
+          "geometries": 41,
+          "textures": 23,
+          "programs": 49
+        }
+      },
+      "clouds": {
+        "n": 12,
+        "geometries": 31,
+        "textures": 16,
+        "programs": 34,
+        "high": {
+          "geometries": 31,
+          "textures": 16,
+          "programs": 34
+        }
+      },
+      "ember": {
+        "n": 12,
+        "geometries": 38,
+        "textures": 16,
+        "programs": 38,
+        "high": {
+          "geometries": 38,
+          "textures": 16,
+          "programs": 38
+        }
+      },
+      "crown": {
+        "n": 12,
+        "geometries": 30,
+        "textures": 22,
+        "programs": 34,
+        "high": {
+          "geometries": 30,
+          "textures": 22,
+          "programs": 34
+        }
+      }
+    },
+    "stalls": [
+      {
+        "line": 178,
+        "zone": "clouds",
+        "index": 48,
+        "ms": 219,
+        "approximateUTC": "2026-12-21T02:28:52.719Z"
+      }
+    ]
+  }
+}

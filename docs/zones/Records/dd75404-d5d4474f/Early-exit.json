@@ -1,0 +1,169 @@
+{
+  "revision": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+  "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+  "observations": [
+    {
+      "name": "zone37-unconfirmed-smart-written",
+      "batch": "zone37",
+      "caseText": "m3-unconfirmed written smart",
+      "started": "2026-12-21T04:03:18.160Z",
+      "ended": "2026-12-21T04:03:42.043Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-unconfirmed.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-m3-unconfirmed-written-smart.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-unconfirmed-smart-written.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone37",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    },
+    {
+      "name": "zone37-unconfirmed-smart-lost",
+      "batch": "zone37",
+      "caseText": "m3-unconfirmed lost smart",
+      "started": "2026-12-21T04:03:42.370Z",
+      "ended": "2026-12-21T04:04:05.199Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-unconfirmed.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-m3-unconfirmed-lost-smart.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-unconfirmed-smart-lost.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 0,
+      "pin": "zone37",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "treatment": "illustrated"
+    }
+  ],
+  "failures": [
+    {
+      "name": "zone38-unconfirmed-free-written",
+      "batch": "zone38",
+      "caseText": "m3-unconfirmed written free",
+      "started": "2026-12-21T04:04:07.922Z",
+      "ended": "2026-12-21T04:04:17.285Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-unconfirmed.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-m3-unconfirmed-written-free.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-unconfirmed-free-written.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 1,
+      "pin": "zone38",
+      "error": "Error: eval --stdin: {\"success\":false,\"data\":null,\"error\":\"Evaluation error: Error: Missing return in {\\\"s\\\":{\\\"mode\\\":\\\"play\\\",\\\"course\\\":\\\"keep\\\",\\\"tick\\\":10.800000000000116,\\\"x\\\":3.879733039947826,\\\"y\\\":1.5959999999999999,\\\"z\\\":-11.679,\\\"vx\\\":0,\\\"vy\\\":6.219999999999997,\\\"vz\\\":0,\\\"grounded\\\":false,\\\"action\\\":\\\"jump\\\",\\\"health\\\":8,\\\"coins\\\":1,\\\"reds\\\":0,\\\"found\\\":[],\\\"durableFound\\\":[],\\\"muted\\\":false,\\\"saveWarning\\\":null,\\\"pendingConfirm\\\":null,\\\"checkpointRank\\\":0,\\\"masteryQualified\\\":false,\\\"checkpoint\\\":{\\\"x\\\":0,\\\"y\\\":2.1,\\\"z\\\":16,\\\"yaw\\\":0},\\\"support\\\":-1,\\\"wall\\\":1},\\\"raw\\\":null,\\\"text\\\":\\\"Skykeep\\\\n\\\\nThe courtyard\\\\n\\\\nMeadow Rise\\\\nRoute left\\\\nCrests\\\\n0/16\\\\nCoins\\\\n1\\\",\\\"focus\\\":\\\"CANVAS\\\",\\\"actions\\\":[],\\\"assets\\\":{\\\"engine\\\":\\\"three.js r187\\\",\\\"pipModel\\\":\\\"production\\\",\\\"campaign\\\":\\\"{\\\\\\\"campaign\\\\\\\":\\\\\\\"m3-16\\\\\\\",\\\\\\\"revision\\\\\\\":\\\\\\\"m3-16-proposal-2026-12-16\\\\\\\",\\\\\\\"courses\\\\\\\":[\\\\\\\"keep\\\\\\\",\\\\\\\"meadow\\\\\\\",\\\\\\\"clouds\\\\\\\",\\\\\\\"ember\\\\\\\",\\\\\\\"crown\\\\\\\"],\\\\\\\"content\\\\\\\":\\\\\\\"8e47ca4a\\\\\\\",\\\\\\\"stage\\\\\\\":\\\\\\\"integrated\\\\\\\",\\\\\\\"treatment\\\\\\\":\\\\\\\"illustrated\\\\\\\",\\\\\\\"includedIds\\\\\\\":[\\\\\\\"keep-roof\\\\\\\",\\\\\\\"keep-courtyard\\\\\\\",\\\\\\\"keep-lookout\\\\\\\",\\\\\\\"meadow-summit\\\\\\\",\\\\\\\"meadow-secret\\\\\\\",\\\\\\\"meadow-reds\\\\\\\",\\\\\\\"meadow-mastery\\\\\\\",\\\\\\\"clouds-far\\\\\\\",\\\\\\\"clouds-secret\\\\\\\",\\\\\\\"clouds-reds\\\\\\\",\\\\\\\"clouds-mastery\\\\\\\",\\\\\\\"ember-vault\\\\\\\",\\\\\\\"ember-secret\\\\\\\",\\\\\\\"ember-reds\\\\\\\",\\\\\\\"ember-mastery\\\\\\\",\\\\\\\"crown-finale\\\\\\\"],\\\\\\\"assetDigest\\\\\\\":\\\\\\\"d5733d32\\\\\\\"}\\\",\\\"skykeep\\\":\\\"illustrated\\\",\\\"pipDigest\\\":\\\"bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b\\\",\\\"pipPose\\\":\\\"jump_air\\\"},\\\"frameCount\\\":224,\\\"elapsed\\\":10800.006479999978,\\\"viewport\\\":[1280,800,1],\\\"overflow\\\":0}\\n    at button (<anonymous>:98:59)\\n    at async Object.run (<anonymous>:154:18)\"}"
+    },
+    {
+      "name": "zone38-unconfirmed-free-lost",
+      "batch": "zone38",
+      "caseText": "m3-unconfirmed lost free",
+      "started": "2026-12-21T04:04:17.620Z",
+      "ended": "2026-12-21T04:04:26.868Z",
+      "driver": "../../starstep-worktrees/production5-20261220/alignment/tools/m3-unconfirmed.mjs",
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-m3-unconfirmed-lost-free.log",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-unconfirmed-free-lost.json",
+      "output": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+      "exit": 1,
+      "pin": "zone38",
+      "error": "Error: eval --stdin: {\"success\":false,\"data\":null,\"error\":\"Evaluation error: Error: Missing return in {\\\"s\\\":{\\\"mode\\\":\\\"play\\\",\\\"course\\\":\\\"keep\\\",\\\"tick\\\":10.800000000000116,\\\"x\\\":3.879733039947826,\\\"y\\\":1.5959999999999999,\\\"z\\\":-11.679,\\\"vx\\\":0,\\\"vy\\\":6.219999999999997,\\\"vz\\\":0,\\\"grounded\\\":false,\\\"action\\\":\\\"jump\\\",\\\"health\\\":8,\\\"coins\\\":1,\\\"reds\\\":0,\\\"found\\\":[],\\\"durableFound\\\":[],\\\"muted\\\":false,\\\"saveWarning\\\":null,\\\"pendingConfirm\\\":null,\\\"checkpointRank\\\":0,\\\"masteryQualified\\\":false,\\\"checkpoint\\\":{\\\"x\\\":0,\\\"y\\\":2.1,\\\"z\\\":16,\\\"yaw\\\":0},\\\"support\\\":-1,\\\"wall\\\":1},\\\"raw\\\":null,\\\"text\\\":\\\"Skykeep\\\\n\\\\nThe courtyard\\\\n\\\\nMeadow Rise\\\\nRoute left\\\\nCrests\\\\n0/16\\\\nCoins\\\\n1\\\",\\\"focus\\\":\\\"CANVAS\\\",\\\"actions\\\":[],\\\"assets\\\":{\\\"engine\\\":\\\"three.js r187\\\",\\\"pipModel\\\":\\\"production\\\",\\\"campaign\\\":\\\"{\\\\\\\"campaign\\\\\\\":\\\\\\\"m3-16\\\\\\\",\\\\\\\"revision\\\\\\\":\\\\\\\"m3-16-proposal-2026-12-16\\\\\\\",\\\\\\\"courses\\\\\\\":[\\\\\\\"keep\\\\\\\",\\\\\\\"meadow\\\\\\\",\\\\\\\"clouds\\\\\\\",\\\\\\\"ember\\\\\\\",\\\\\\\"crown\\\\\\\"],\\\\\\\"content\\\\\\\":\\\\\\\"8e47ca4a\\\\\\\",\\\\\\\"stage\\\\\\\":\\\\\\\"integrated\\\\\\\",\\\\\\\"treatment\\\\\\\":\\\\\\\"illustrated\\\\\\\",\\\\\\\"includedIds\\\\\\\":[\\\\\\\"keep-roof\\\\\\\",\\\\\\\"keep-courtyard\\\\\\\",\\\\\\\"keep-lookout\\\\\\\",\\\\\\\"meadow-summit\\\\\\\",\\\\\\\"meadow-secret\\\\\\\",\\\\\\\"meadow-reds\\\\\\\",\\\\\\\"meadow-mastery\\\\\\\",\\\\\\\"clouds-far\\\\\\\",\\\\\\\"clouds-secret\\\\\\\",\\\\\\\"clouds-reds\\\\\\\",\\\\\\\"clouds-mastery\\\\\\\",\\\\\\\"ember-vault\\\\\\\",\\\\\\\"ember-secret\\\\\\\",\\\\\\\"ember-reds\\\\\\\",\\\\\\\"ember-mastery\\\\\\\",\\\\\\\"crown-finale\\\\\\\"],\\\\\\\"assetDigest\\\\\\\":\\\\\\\"d5733d32\\\\\\\"}\\\",\\\"skykeep\\\":\\\"illustrated\\\",\\\"pipDigest\\\":\\\"bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b\\\",\\\"pipPose\\\":\\\"jump_air\\\"},\\\"frameCount\\\":224,\\\"elapsed\\\":10800.006479999978,\\\"viewport\\\":[1280,800,1],\\\"overflow\\\":0}\\n    at button (<anonymous>:98:59)\\n    at async Object.run (<anonymous>:154:18)\"}"
+    }
+  ],
+  "pins": {
+    "zone37": {
+      "start": "2026-12-21T04:03:17.876Z",
+      "end": "2026-12-21T04:04:05.827Z",
+      "assets": 31,
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-start-pin.json",
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-end-pin.json",
+      "trace": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37.jsonl"
+    },
+    "zone38": {
+      "start": "2026-12-21T04:04:07.638Z",
+      "end": "2026-12-21T04:04:27.443Z",
+      "assets": 31,
+      "before": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-start-pin.json",
+      "after": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-end-pin.json",
+      "trace": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38.jsonl"
+    }
+  },
+  "files": {
+    "../../starstep-worktrees/production5-20261220/alignment/game/scripts/m3-browser/session.mjs": "bc3f90d339488975a8ea9c746a6b1ba922d2c9b65ff72a50fca4674abb7cf642",
+    "../../starstep-worktrees/production5-20261220/alignment/game/scripts/m3-browser/driver.mjs": "e09c604c8a73f0f96ac8385302eca81cc8b4f5d35bd98df7c3b6b2c0d38e894a",
+    "../../starstep-worktrees/production5-20261220/alignment/game/scripts/m3-browser/probe.js": "fea2b335acfdcea5594ad3b67b2333f7d84fd2320efa1ee9c1906c41a9ac135c",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-unconfirmed-smart-written.json": "a2e9e54f927e870d4c68ba191b1b59140885a5b7eb57ad7031dedc69bc87ab07",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-start-pin.json": "12d1ab981f29d7781dbd28d35ec8c33d1c194ddcf8383c49d19538b2c918b53f",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-end-pin.json": "e1bc9f609ee2067b8478795441ff096ed3d46787bc94e4936c2788d8ffed7c14",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37.jsonl": "787494c64473741f9b4477f42a84ffdbf3c222bb6e006787c729678074a1975d",
+    "../../starstep-worktrees/production5-20261220/alignment/tools/m3-unconfirmed.mjs": "62fcfa42447a6fd7f3a47a494942e808dc5ea2011516480498940d54f9efac77",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-m3-unconfirmed-written-smart.log": "ac3b986810e6503f29cefd07a13cdc9b6f97597ee75f673c715e48b4dce99794",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/final.json": "f559c6018c8093a222a1b566943bebe2453daafb7d0a086ef207a709a2fa5c95",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/home.json": "445d6257388067f30a8842ca08dfd9c5252ac2a7119c95bf50da91a54f41bf36",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/new-title.json": "01def3d49ccbc7d99eaaa68fcd8327a5fc817992985b4f2b88922cc7cc1aedca",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/preclose.json": "075eaf07a9bdc5cb8aadad1ca50f5af56354e647c0d6af8aa3291faecafd2b04",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/result.json": "1a8b703616eacdc99ad7129a3027ff846ac704d0c3acd70f304c1224f7b8bf48",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/title.json": "4d5ea82d0aab1f415fe9e4972c2b18f41bebe0d6e7adeb5814574bf27fc23086",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/warning.json": "4cfaf125f84d1a4bd7858620a084994a5308be62403e523414cb060b5e169b3e",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/screenshots/home.png": "aab03a3f8fed13e726a353feb9ab8e0360b77576ce112681b5bf6a5a5ffa5048",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/screenshots/warning.png": "fad20146cc6abea416b14c1ec4d79a2eadb60a9491bf0dfa8dd795aaacfcb71f",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-unconfirmed-smart-lost.json": "b3da58a61c9e605975765a5589779e27119a089b53eb861647288a92fedfcc92",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-m3-unconfirmed-lost-smart.log": "1b90c74b1fe091dbeab073434be30fccab07b0af66004089a1354bb381dba177",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/final.json": "3aab3e13987f3695d406508b4be2c420224c2446be929aaedca71d2a06bd4d99",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/home.json": "1438aa567eabcd5685a4731bd3c54735bbb3345d0a79fd543fd8d15339a0ae8a",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/new-title.json": "1c2fe6a788e076174bf42423b58604c8da90abdc2501d873d752f10cd702fbc6",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/preclose.json": "0d32c37d7df7f80bfbdbbed2b1f325e51ce136d0377a40b21f1fd68fbc62f6c7",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/result.json": "e3b16674d257dbdf8d35443b668fb26f963644446d0a32c6a19048c75a46df81",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/title.json": "4d5ea82d0aab1f415fe9e4972c2b18f41bebe0d6e7adeb5814574bf27fc23086",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/warning.json": "9fcb8333ac96efc0e91906d9e7f5ba55923a621789057a3c9ec37bece8d94393",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/screenshots/home.png": "bae62f96eab25db15b5bf93b345dc8576e35070d516adcb6a976191ed55cf700",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/screenshots/warning.png": "d4c456832fdf86af10a866383e9c0776912eb86b93c5e9253a34807b342140c9",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-unconfirmed-free-written.json": "2befcb79960d75ce1e5c2f7b4dc8a89c8a5e147844d15539fcfa3f94986e9067",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-start-pin.json": "6168bc69a2d227c826a055953fc763e34f87530fdda996d9c8e3b369411402ef",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-end-pin.json": "17e4c7c1b1df584b9e44e74139cef1ad08ea40bd4b52f44f43628922a5163a05",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38.jsonl": "68a1842f652634d676087199c4fcb7e4bafeed346d910fefeabef3c8034c77c7",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-m3-unconfirmed-written-free.log": "c36c0db169e3eaaac534767d07711850477a7e8d91b64573e470f17603301948",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone38-unconfirmed-free-written-8e368c17/failure.json": "98caba505b097b8508a40bf883e578cd523b2c69af50f722f2966bb3503341a3",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-unconfirmed-free-lost.json": "1c51a2ca4fb527d1c8c29f0e513d59f75c2065d3516c9aa6a76b594122269590",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/zone38-m3-unconfirmed-lost-free.log": "ffaa5b3ca74e134d5319f521801b2f92958f9d9efc7be1229ba8a00aae078166",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone38-unconfirmed-free-lost-e91a4293/failure.json": "27582671bd3dfd06d457c3aa846900068d2e3eca420e6014437a57a7c0c89659"
+  },
+  "entries": [
+    {
+      "mode": "smart",
+      "kind": "written",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-unconfirmed-smart-written.json",
+      "submitted": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721",
+      "stored": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721",
+      "reopened": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721",
+      "ids": [
+        "meadow-summit",
+        "keep-courtyard",
+        "keep-lookout",
+        "clouds-far"
+      ],
+      "record": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/warning.json",
+      "title": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/new-title.json",
+      "home": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-written-3b15f157/home.json"
+    },
+    {
+      "mode": "smart",
+      "kind": "lost",
+      "report": "../../starstep-worktrees/production5-20261220/alignment/evidence/zone37-unconfirmed-smart-lost.json",
+      "submitted": "34375ccd2026d952761d38cc7b2e74a86e70b1f73c498cf28ba8c75efda8e721",
+      "stored": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6",
+      "reopened": "edb84ea03d267c2a6b8aa49be299193154990da3c4d39ef5a7d334fb60db46f6",
+      "ids": [
+        "meadow-summit",
+        "keep-courtyard",
+        "keep-lookout"
+      ],
+      "record": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/warning.json",
+      "title": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/new-title.json",
+      "home": "../../starstep-worktrees/production5-20261220/alignment/screenshots/zone37-unconfirmed-smart-lost-1026995a/home.json"
+    }
+  ]
+}

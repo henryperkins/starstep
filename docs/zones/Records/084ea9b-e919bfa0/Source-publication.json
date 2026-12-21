@@ -1,0 +1,52 @@
+{
+  "commit": "186b5d11444a0044b59a37cbd563177c847dc20a",
+  "baseHash": "7130959aff5cce6d3caff2212d0718426533bfb0",
+  "tree": "2b56896b819524c3360712028147c545a9fa8564",
+  "branch": "handoff/m3-ember",
+  "review": "084ea9b2a35a66fe2834ea00081df62c72989af6",
+  "oldIndex": "6ce81895aa0788177077e5a49b020c20abbe054b1b016ccd0a0315aebc104c6f",
+  "newIndex": "9062f8525b9094ba486d37f0a1915df1c4ecb96b7e2e179ddb37479e9db00458",
+  "focus": "0bfa18e75b207ea9acdb147f0ba3a7e1657100a58994d02bf1cc006a437d93f7",
+  "typecheck": 0,
+  "recordedUTC": "2026-12-21T06:01:59.710Z",
+  "tracking": "186b5d11444a0044b59a37cbd563177c847dc20a",
+  "live": "186b5d11444a0044b59a37cbd563177c847dc20a",
+  "head": "186b5d11444a0044b59a37cbd563177c847dc20a",
+  "ref": "refs/heads/handoff/m3-ember",
+  "origin": "https://github.com/henryperkins/starstep.git",
+  "pushedUTC": "2026-12-21T06:02:14.023Z",
+  "paths": 225,
+  "remaining": [
+    "docs/verification/m3-campaign-review.md"
+  ],
+  "github": {
+    "head": "186b5d11444a0044b59a37cbd563177c847dc20a",
+    "parent": "7130959aff5cce6d3caff2212d0718426533bfb0",
+    "tree": "2b56896b819524c3360712028147c545a9fa8564"
+  },
+  "verifiedUTC": "2026-12-21T06:03:20.348Z",
+  "url": "https://github.com/henryperkins/starstep/commit/186b5d11444a0044b59a37cbd563177c847dc20a",
+  "scope": "Source push only. The reviewed M3 output, local portable file and screenshots keep their original 084ea9b identity. No deployment or qualification.",
+  "tests": {
+    "focused": 24,
+    "failed": 0,
+    "report": "../../starstep-worktrees/production5-20261220/publication-084ea9b/focused.log",
+    "node": "22.24.0",
+    "typescript": "tsc --noEmit passed"
+  },
+  "synced": {
+    "assets/source/tiles/README.md": "12cf1a5e648823001ac9e2e9f347f1634a99851e09c5ac4d619147e3f55dc100",
+    "assets/source/tiles/export.mjs": "5c6e12be28592402e75fc873c0c7df7bac0d1ad2cf246cc84ea3b0feebddd8b5",
+    "scripts/skykeep/opening.test.mjs": "0435bf8c9d7d2718f75e095a0c14b16c0a321b6171aaef8fec4eea37f5f4593f",
+    "scripts/stage7-assets/integrated-art.json": "c950eca7925a82a2de83cdfd914eeaa1be6b5da7c23c465f24eaaa639b0090a2",
+    "src/game/art/assets/brush-grain.webp": "f65edc530d9cdfd5c6be069a19e6bd1932fcd56cff4f82e65a8683cc7cd505da",
+    "src/game/art/assets/brush-sod.webp": "a071f7449d0c59d9d85d47316502b55c2f01880d408d6da26762ae19b33daa46",
+    "src/game/art/brushes.ts": "1c050f3a2c5c3229a99955cccb55abdcd523cc27af1d2385cc20bd85d3cbd44e",
+    "src/game/art/prepare-scene.test.ts": "c186826dc2dc825d8741af5240dbe1c37952b1047e65bfca4871f12e480ab025",
+    "src/game/art/prepare-scene.ts": "414a57b2c731d3f386780b9ab418e1c8257fa59d2b015ddc67482de6ffa2dda9",
+    "src/game/art/skykeep-opening.ts": "266f6aad8628cc8984813494b7a953ad167bb35bd71e452aa173c24e2dc81d87",
+    "src/game/art/skykeep-paint.ts": "4ec6f5f86af55bf5fd38d8e509eafc9880d1b936e7482e9aa3f59df542f48d80",
+    "src/game/art/skykeep.ts": "64a49d17ea4ff45b1d2234a3b2ecaabc3984609e20ff6a5e58cedb4e82f97d6d",
+    "src/game/render.ts": "c8f78f829ade11a554cd0a5b4200dcd3c9f08cd8c38bf33bc12b063284a1799a"
+  }
+}

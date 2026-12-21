@@ -1,0 +1,82 @@
+# Skykeep
+
+**Skykeep**  ·  [Meadow Rise](Meadow-Rise.md)  ·  [Ring Isles](Ring-Isles.md)  ·  [Ember Stair](Ember-Stair.md)  ·  [Crown of Skykeep](Crown-of-Skykeep.md)
+
+**Make home easy to recognize from either side of the fountain.**
+
+STARSTEP · M3 · Priority 5 · Course art · Home hub · `keep`  
+**Playable · Production review open** · 20 December 2026  
+3 crests · 7 gold coins · 4 gates · 17 solid structures
+
+> **Next playtest** — Can a first-time player pick the west gate, clear the fountain and find the next attainable crest after returning?
+
+![Pip follows the leaf inlay past the turquoise fountain toward the open Meadow Rise arch.](Views/Skykeep.png)
+
+*Trace the copper and green leaves from Pip to the arch. The fountain should catch the eye without becoming the destination.*  
+[View at full size](Views/Skykeep.png) · [vista01 / at-75](../../starstep-worktrees/production5-20261220/evidence/vista01-paint-base-smart-desktop-all-default.json) · Development capture · Windows Chrome · 1280 × 800 · Smart Follow · Default · Production Pip
+
+## Visual identity
+
+**A courtyard that remembers you.** Warm limestone holds the scene together. Ivy softens the upper walls. The blue roofs and high tower identify home from a distance. At walking height, the leaf inlay turns west, a square spring anchors the turn and a dark opening frames the name of the first course.
+
+Keep three things distinct at phone size. The inlay gives direction, the gate tells you where it leads, and the seals show which achievements will survive a reload. Reserve the restored skyline for confirmed victory.
+
+Base environment from the [M3 course data](../../starstep/docs/verification/m3-campaign-freeze.json) — upper sky `#6eb6ef` · horizon `#e5f4c4` · fog `#d3ebbc`. Use [Toon A](../../starstep/docs/preproduction/stage7/production-material.json) for the finish.
+
+## Player route
+
+Start here or return through a course portal. **Meadow Rise** opens immediately. **Ring Isles** requires 3 crests including Top of the Rise. **Ember Stair** requires 6 including Last Isle. **Crown of Skykeep** requires 12 other crests including Top of the Rise, Last Isle and The Vault. An inherited Ring or Ember pass never grants Crown access. Test the count and the named requirements separately.
+
+After Top of the Rise alone, Ring is still locked. A player should be able to name two more crests they can pursue. This record owns the courtyard side of every gate and the appearance of home after [the finale](Crown-of-Skykeep.md).
+
+| Crest | Save ID | What the player needs to see |
+| --- | --- | --- |
+| Over the Gate | `keep-roof` | Read the crate steps, roof lip and crest in sequence. |
+| The Courtyard Trail | `keep-courtyard` | Follow the courtyard route without mistaking gate guidance for the prize. |
+| Lookout Lesson | `keep-lookout` | Spot the climb and the safe ledge from below. |
+
+## Completed work
+
+- The illustrated courtyard has gate architecture, planting, directional paving, a fountain and a climbable lattice. [Earlier art review](../../starstep/docs/preproduction/stage7/skykeep/art-evidence.md) documents the existing views.
+- M3 has individual crest seals, gate requirements and postgame guidance. The [hub changes](../../starstep/docs/verification/m3-skykeep-delta.md) describe what a pending seal means.
+- The [portable desktop checks](../STARSTEP-Priority5-20261220/records/hero5a-portable.json) reopened a saved Top of the Rise in both cameras. That covers one return state.
+- [field03](../../starstep-worktrees/production5-20261220/evidence/field03-paint-entry-free-landscape-all-performance.json) includes a Free-camera landscape browser pass for the opening. Physical phone play remains open.
+
+## Remaining work
+
+Use the [existing inventory](../../starstep/docs/preproduction/stage7/asset-inventory.json) as a starting point. For each asset, record whether to retain, refine, replace, author or retire it. The order below is proposed.
+
+| Priority | Asset work | Ready for review when |
+| --- | --- | --- |
+| 1 · Arrival | Refine the arch, banners, tower, wall and stair silhouettes. Match the paving, fountain basin, water and rim to the west turn. | A newcomer can jump or bypass the spring and still name the correct gate in portrait. |
+| 2 · Practice and secrets | Reconcile crates, posts, roof, trellis, practice marks and stone trim with the shared kit. | The roof, wall contacts and landing are distinguishable from decorative masonry. |
+| 3 · Homecoming | Finish the gate symbols, beacon and three seal states (blank, pending, saved). Coordinate the restored skyline with Crown. | A player can point to a saved crest, identify a pending one and choose an attainable next objective. |
+
+### Playable checks still open
+
+- [ ] **ART/SK-V01–V03 and V06** — Approach from spawn, turn west and compare both fountain paths with the HUD and thumbs visible. Keep the entire 3.4 × 3.4 fountain top playable at height 1. Check foot contact on the crates and roof.
+- [ ] **ART/SK-V04–V05** — Read open and locked gate states in grayscale. Meadow stays open. Match the return pose with nothing earned, Top pending, Top saved, and Lookout saved with Top denied. In the last case, keep the beacon and Lookout lit, warn about Top and verify the actual reload.
+- [ ] **ART/SK-V07a and V07b** — Inspect both wall contacts and camera reset. Separately play the practice long jump to KP05, including a miss and recovery.
+
+### Creative ideas · unapproved
+
+- **A well-worn turn** — Paint a brighter worn edge on the copper leaves where feet turn west. Drop it if players follow the paving into the basin.
+- **A seal cut in stone** — Use the same engraved shape for a blank recess, a partial impression and a filled seal. Keep it only if players identify the saved one without color or motion.
+
+## Decisions and evidence
+
+**20 December 2026 · Baseline** — The four M3 gates and per-crest save states govern the hub. [Campaign rules](../../starstep/src/game/content/campaign.ts) supersede earlier gate counts.
+
+**Question for owner review** — Which gate treatment gives the clearest first turn and the clearest way home? Judge both from normal chase distance.
+
+[Opening](../../starstep/src/game/art/skykeep-opening.ts) · [Paving](../../starstep/src/game/art/skykeep-paving.ts) · [Spring](../../starstep/src/game/art/skykeep-spring.ts) · [Lattice](../../starstep/src/game/art/climb-lattice.ts) · [Gate review](../../starstep/docs/verification/skykeep-gate-readability-2026-12-16.md)
+
+[Play portable M3](../STARSTEP-Priority5-20261220/STARSTEP-M3.html) · [hero5a build 7d999ca](../STARSTEP-Priority5-20261220/records/hero5a-portable.json) · [Earlier M3 paired runs](../STARSTEP-Priority4-20261220/records/p4perf17-combined.json) · [Art criteria](../../starstep/docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md) · [Production budgets and tests](../../starstep/docs/verification/priority-5-production.md)
+
+The portable build, development frame and earlier runs are separate evidence. Compare one treatment at a time on the same playable M3 route, holding input, save, pose, lens, viewport and settings constant. Cover these crests in **Smart Follow and Free** as part of all 16 in each mode. Check keyboard, physical controller, iPhone Safari and Android Chrome in both phone orientations. Include low and default graphics, grayscale, reduced motion and muted audio. Measure load time, transfer, frame pacing and 30-minute stability on the exact candidate.
+
+### Change log
+
+- **2026-12-20** — Established this zone record from M3 campaign data, existing art and the vista01 capture. Production review remains open.
+
+*Update this page in place. Add a dated entry for each decision or test, with the build, asset version, reviewer, result and evidence link. Preserve the reason for rejected ideas or failed checks. Record owner approval separately.*

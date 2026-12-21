@@ -1,0 +1,152 @@
+{
+  "cases": [
+    {
+      "page": "Comparisons.html",
+      "heading": "Full scenes",
+      "title": "STARSTEP · The five zones side by side",
+      "width": 390,
+      "height": 844,
+      "anchor": "smart-7228",
+      "count": 110,
+      "scroll": 390,
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesComparisons390r2.log",
+      "target": {
+        "bad": 0,
+        "broken": 0,
+        "status": 17.765625,
+        "width": 390
+      },
+      "snapshots": [
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons390r2.png",
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons390r2-pair.png"
+      ]
+    },
+    {
+      "page": "Switches.html",
+      "heading": "Individual changes",
+      "title": "STARSTEP · 41 production comparisons",
+      "width": 390,
+      "height": 844,
+      "anchor": "greeting",
+      "count": 82,
+      "scroll": 390,
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesSwitches390r2.log",
+      "target": {
+        "bad": 0,
+        "broken": 0,
+        "status": 17.78125,
+        "width": 390
+      },
+      "snapshots": [
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches390r2.png",
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches390r2-pair.png"
+      ]
+    },
+    {
+      "page": "Comparisons.html",
+      "heading": "Full scenes",
+      "title": "STARSTEP · The five zones side by side",
+      "width": 844,
+      "height": 390,
+      "anchor": "smart-75",
+      "count": 110,
+      "scroll": 844,
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesComparisons844r2.log",
+      "target": {
+        "bad": 0,
+        "broken": 0,
+        "status": 17.453125,
+        "width": 844
+      },
+      "snapshots": [
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons844r2.png",
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons844r2-pair.png"
+      ]
+    },
+    {
+      "page": "Switches.html",
+      "heading": "Individual changes",
+      "title": "STARSTEP · 41 production comparisons",
+      "width": 844,
+      "height": 390,
+      "anchor": "court",
+      "count": 82,
+      "scroll": 844,
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesSwitches844r2.log",
+      "target": {
+        "bad": 0,
+        "broken": 0,
+        "status": 17.3125,
+        "width": 844
+      },
+      "snapshots": [
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches844r2.png",
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches844r2-pair.png"
+      ]
+    },
+    {
+      "page": "Comparisons.html",
+      "heading": "Full scenes",
+      "title": "STARSTEP · The five zones side by side",
+      "width": 1280,
+      "height": 850,
+      "anchor": "smart-2110",
+      "count": 110,
+      "scroll": 1280,
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesComparisons1280r2.log",
+      "target": {
+        "bad": 0,
+        "broken": 0,
+        "status": 17.75,
+        "width": 1280
+      },
+      "snapshots": [
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons1280r2.png",
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons1280r2-pair.png"
+      ]
+    },
+    {
+      "page": "Switches.html",
+      "heading": "Individual changes",
+      "title": "STARSTEP · 41 production comparisons",
+      "width": 1280,
+      "height": 850,
+      "anchor": "landing",
+      "count": 82,
+      "scroll": 1280,
+      "log": "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesSwitches1280r2.log",
+      "target": {
+        "bad": 0,
+        "broken": 0,
+        "status": 17.75,
+        "width": 1280
+      },
+      "snapshots": [
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches1280r2.png",
+        "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches1280r2-pair.png"
+      ]
+    }
+  ],
+  "files": {
+    "Comparisons.html": "9516c0fea194249f67e9b513e660f1ef84abc60622a2ab04dfdc62396d91ed50",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons390r2.png": "3836fa03a482d7e601d63141deb8a60da4ab4b75e9e7463a2ff84b03c35def16",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons390r2-pair.png": "97aaa6fd567f5d8a403ab70cff9e714f517e6cc8ac6e8bad1927318ae6fdbf73",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesComparisons390r2.log": "3bcfad19bd4cca2af7415ef3d0ee179816ac7b6a982a1ac1554d5cfdf6cabc91",
+    "Switches.html": "6886d62e833b996319a38ba1bb5b6c91a93af519fa84467513f4d8cd40140aa8",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches390r2.png": "a3355be391369f70461ce9081c87e73b8803be89a1b7d1d8cb2d1ced82e3cf29",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches390r2-pair.png": "2e79ffe88c53b3657cecbbec6b483303e9b65b1d26131f6c699f1921f4234667",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesSwitches390r2.log": "27a45096587602a3a2892bee1cc90cfe51e87d907e31aa622e9f5d631daab3cb",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons844r2.png": "6b5f0c2e32bae5cfeb18c70639b11b1274b8b2f26c190348e81babdd0f8a91b6",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons844r2-pair.png": "5943809ada9c31d621899059bbb15ea85f7b98cced2fa729c51968dac8485b04",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesComparisons844r2.log": "b16374c741e9eeb535562d985e6cf9b608681b2f97545959d31747e628080d29",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches844r2.png": "fe22b4f441c7d1838d76bfc019557f2199859bc67ab1a1588faba930d07071e3",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches844r2-pair.png": "a50add692ce2aa16ebcb9205781d6ae1702eaeecc7ee13e92798a16ecb8e137a",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesSwitches844r2.log": "cfa872ac1471a52cc51a1d3203a6a3966d812582f25e52e0a21d0fd031a6e512",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons1280r2.png": "864cef59a500193b8a371b977f1da40cf5b610a342ebdb9aec3968d109e10f90",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesComparisons1280r2-pair.png": "e2b33a52e160d91efeecd8de3443f8fb765697770218286d3bc7cd9c52ad70d6",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesComparisons1280r2.log": "bb7d117583889013c107d8e27d2b097bb6b9c313e1c959dc49603c7763461145",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches1280r2.png": "129938df371a010efbac29be95740d1ed211094976aa8795ff3b442974b8cda9",
+    "../../starstep-worktrees/production5-20261220/alignment/screenshots/pagesSwitches1280r2-pair.png": "7185cf7dccb2e37a7eb9adea69532268877feb912f79d9587159264660b2a736",
+    "../../starstep-worktrees/production5-20261220/alignment/evidence/pagesSwitches1280r2.log": "036891c5ea1bf6650a90f3ff30bfedb9634b4b781e6c1f55477a4a1cbbb7b406"
+  }
+}

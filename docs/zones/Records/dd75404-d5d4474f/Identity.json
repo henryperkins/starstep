@@ -1,0 +1,254 @@
+{
+  "textDifferencesOnlyCRLF": {
+    "~/starstep then ~/starstep-worktrees/production5-20261220/alignment/game": 511,
+    "~/starstep-worktrees/production5-20261220/alignment/game then ~/starstep-worktrees/production5-20261220/game": 511
+  },
+  "recordedUTC": "2026-12-21T00:42:13.828Z",
+  "candidate": {
+    "sha": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "build": "d5d4474fa3970593c69db1fb26ca33a92da397ece1642f429d6543aa3212c162",
+    "files": 69,
+    "manifest": "f8c4c0e1e13a7dc46fe7e92cd1025662dd0d660e3c14bb254a41ac548dac545b",
+    "zip": "d4e6e40ce4cd03a8e7d7bf08fe92659e77c733a83ef21b1f72f15397adbd48b9",
+    "integrated": "2f9fa276ef9e6416f2f0fdad50cd8b596315ec7b6c7dae9839cedd0b0f41e452",
+    "checkedTrackedFiles": 1129,
+    "campaign": "m3-16"
+  },
+  "active": {
+    "source": "~/starstep-worktrees/production5-20261220/game",
+    "head": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "differentFiles": [
+      {
+        "path": "src/game/art/brush-queue.ts",
+        "before": null,
+        "after": "facba984a1795f9332646e68b76a847261793b5b52663197e66b572d3c798e07"
+      },
+      {
+        "path": "src/game/art/brush-worker.ts",
+        "before": null,
+        "after": "455efed109d6ce55ae5e555ca79f4b1c6c14abea8daa80db4b938e4382467cf3"
+      },
+      {
+        "path": "src/game/art/brushes.ts",
+        "before": "117047f14fe996a6d61effcf7276cd9073c2c8af5c9f0fd5eeb953b011198aac",
+        "after": "fe8adc5c5f1e68ac7f79adc1167f3eaf63b69afa572b3afa3286cb622e9563c0"
+      },
+      {
+        "path": "src/game/art/terrain.ts",
+        "before": "d24fcded896cebc53a40fd9ae9c4df72e6d641b78c667ebd1e0e6841714501bb",
+        "after": "03df52be1a5ef9dfac49c979b07d190fa5a33034fd9fc7f3c8f15b324039b8a4"
+      },
+      {
+        "path": "src/game/render.ts",
+        "before": "88658c77eef33550ad27db00ce4a1b24c17da8f658e3ced0f1721596b7cd5cd8",
+        "after": "039aa5f3204ff917af8f167b4210824a1c2615d44210b4f6fb08a413fd59c7fa"
+      }
+    ]
+  },
+  "userTree": {
+    "root": "~/starstep",
+    "head": "7130959aff5cce6d3caff2212d0718426533bfb0",
+    "index": "6ce81895aa0788177077e5a49b020c20abbe054b1b016ccd0a0315aebc104c6f",
+    "branch": "handoff/m3-ember",
+    "baselineAfter": "db831cdee21680ac113afef9f7a2d18ff67f0f64",
+    "files": 1125,
+    "unexpected": [],
+    "changesToCandidate": [
+      {
+        "path": "assets/source/tiles/README.md",
+        "before": "f957b842937e65b5424eaf1035521089cec64ebffd998733d6bb87d473f6c87e",
+        "after": "8c0d7fe0310ff339a292f1ef84472bc8db442f2998f29d55b863690cd8d71f95"
+      },
+      {
+        "path": "assets/source/tiles/export.mjs",
+        "before": "f105e67310c4ee8f98206e4488654305f530dc72fe7fb40617c7ae03c3bb99dc",
+        "after": "97587a3a5e3b50f865d7ac809557c002a9797bf7bca3632a179363c2de420d36"
+      },
+      {
+        "path": "scripts/skykeep/opening.test.mjs",
+        "before": "91b17b89324f547c0f638c9b72c837e83b938d82c62f853683e955f219fdc358",
+        "after": "aa4d0be2c6b0cc1245528638ca94dfd84760dccf3d262f78e2b458cd83a2e0aa"
+      },
+      {
+        "path": "scripts/stage7-assets/integrated-art.json",
+        "before": "934938df6193fe6ac3dd30287798d3001b7ac7aaf813407859cd7a2f406aed54",
+        "after": "2f9fa276ef9e6416f2f0fdad50cd8b596315ec7b6c7dae9839cedd0b0f41e452"
+      },
+      {
+        "path": "src/game/art/assets/brush-grain.webp",
+        "before": null,
+        "after": "f65edc530d9cdfd5c6be069a19e6bd1932fcd56cff4f82e65a8683cc7cd505da"
+      },
+      {
+        "path": "src/game/art/assets/brush-sod.webp",
+        "before": null,
+        "after": "a071f7449d0c59d9d85d47316502b55c2f01880d408d6da26762ae19b33daa46"
+      },
+      {
+        "path": "src/game/art/brushes.ts",
+        "before": "82892cec5d1b01290f57c6a65a91a117314c4426d61dd28841bb53372c020f95",
+        "after": "117047f14fe996a6d61effcf7276cd9073c2c8af5c9f0fd5eeb953b011198aac"
+      },
+      {
+        "path": "src/game/art/prepare-scene.test.ts",
+        "before": null,
+        "after": "03b63064476909e209309ba7d97a49e85f54d87128b410d540661e7f598dd887"
+      },
+      {
+        "path": "src/game/art/prepare-scene.ts",
+        "before": null,
+        "after": "f1b02b3d3a0415fece7d32ca9b1a511872625363d15aa399005017ecf078bfdd"
+      },
+      {
+        "path": "src/game/art/skykeep-opening.ts",
+        "before": "e696e3aae5e6e670deb338f73783eff49db07c715ee9445e749eace2748eb1b4",
+        "after": "07d24c077e97b0eab98369120ec59537c2b93c2e52dbcd5e69cd0bcaf44e3181"
+      },
+      {
+        "path": "src/game/art/skykeep-paint.ts",
+        "before": "582b3b8ce9ad8ee4ee763f85030bd787c516cecd2e22a7ac5b76c805bb821b1d",
+        "after": "74d1aa95cd0b1de858aa86d2adea00a9b6863b8ef757b97f87bb54f669ada240"
+      },
+      {
+        "path": "src/game/art/skykeep.ts",
+        "before": "5f483a15c60ae5b7df2bf939b9e796bd374d917ae62f49a3718dabf198c81379",
+        "after": "c552472608955c63f3f89895df0f1472a2ff8368ee35953fbb8498c3a1ea8230"
+      },
+      {
+        "path": "src/game/render.ts",
+        "before": "d7600b93bb70e756a11fca4cd16e4093a7b76a4cea03caa65bf3b81a7b278a26",
+        "after": "88658c77eef33550ad27db00ce4a1b24c17da8f658e3ced0f1721596b7cd5cd8"
+      }
+    ],
+    "integrated": "934938df6193fe6ac3dd30287798d3001b7ac7aaf813407859cd7a2f406aed54"
+  },
+  "portable": {
+    "at": "~/Downloads/STARSTEP-Priority5-20261220",
+    "source": "db831cdee21680ac113afef9f7a2d18ff67f0f64",
+    "datedProof": "records/atelier8-portable.json",
+    "assets": [
+      {
+        "name": "STARSTEP-M3.html",
+        "sha256": "0041c96e7a2907f6aaef7566d21744f6d470e525c63a71173f5fd8ac6604a0a6",
+        "verified": true
+      },
+      {
+        "name": "STARSTEP-M3-save-rehearsal.html",
+        "sha256": "c290f884ba82aa3d8186deef84e51eb8d3d5edfa4e96b0480a3b52f2d7b3b98b",
+        "verified": true
+      },
+      {
+        "name": "STARSTEP-M3-save-check.html",
+        "sha256": "1cf76e82c6f3eb532873f4f4ebac9b254f3a1645ec85fa68e5ce656d8820a84d",
+        "verified": true
+      }
+    ]
+  },
+  "scope": "7b31701b9d0df20ece4086c25c3740b43bcbe2a6ef189cc9280874d7f8439f8b",
+  "originals": [
+    {
+      "path": "Crown-of-Skykeep.md",
+      "sha256": "1afe9bdd43941bfd4f127e785890a7fec40d5f734369cde766972df94881d651"
+    },
+    {
+      "path": "Ember-Stair.md",
+      "sha256": "02408a1d0905fe7d677b34d91063f51b3ed8ec157b2deef166ea63616333cb36"
+    },
+    {
+      "path": "Meadow-Rise.md",
+      "sha256": "26abba3ade8904fa20a07569df59baa3e7d5053f8d271e2fb73edb91bfd3c4ee"
+    },
+    {
+      "path": "Ring-Isles.md",
+      "sha256": "a5c2bd0195602927f2c752b6fc2d286498cae15687e09e411c311801bf8623a7"
+    },
+    {
+      "path": "Skykeep.md",
+      "sha256": "efc713f30949b9470698114d423cce3314e89fcb5da1bd7b0792407a9544ded0"
+    },
+    {
+      "path": "Views/Crown-of-Skykeep.png",
+      "sha256": "474b9066e4f92effe6aeb23a7668d204b7a73b683d3f84020617112b5f1087e4"
+    },
+    {
+      "path": "Views/Ember-Stair.png",
+      "sha256": "793321a1cf705518bea3d9633f61ef70aa136bf35f3b835571910254fcd7ba8f"
+    },
+    {
+      "path": "Views/Meadow-Rise.png",
+      "sha256": "989637d3442168b4a857f80facff51ece6c2dcd6f483a2e110cfcd5225a24158"
+    },
+    {
+      "path": "Views/Ring-Isles.png",
+      "sha256": "33f8168ff6a24b3ab6b9519211550b2c04181173afd736e699f4e50c243fb3cf"
+    },
+    {
+      "path": "Views/Skykeep.png",
+      "sha256": "2095209807439513fbfb7bdce093d656c07063f0dd52247ff2ae321b161fc132"
+    }
+  ],
+  "historicalImages": [
+    {
+      "path": "Views/Crown-of-Skykeep.png",
+      "sha256": "474b9066e4f92effe6aeb23a7668d204b7a73b683d3f84020617112b5f1087e4",
+      "frame": "at-13677.png",
+      "development": "local development server",
+      "identity": null,
+      "source": "~/starstep-worktrees/production5-20261220/screenshots/vista01-paint-base-smart-desktop-all-default-40e6653d/screenshots"
+    },
+    {
+      "path": "Views/Ember-Stair.png",
+      "sha256": "793321a1cf705518bea3d9633f61ef70aa136bf35f3b835571910254fcd7ba8f",
+      "frame": "at-9783.png",
+      "development": "local development server",
+      "identity": null,
+      "source": "~/starstep-worktrees/production5-20261220/screenshots/vista01-paint-base-smart-desktop-all-default-40e6653d/screenshots"
+    },
+    {
+      "path": "Views/Meadow-Rise.png",
+      "sha256": "989637d3442168b4a857f80facff51ece6c2dcd6f483a2e110cfcd5225a24158",
+      "frame": "at-385.png",
+      "development": "local development server",
+      "identity": null,
+      "source": "~/starstep-worktrees/production5-20261220/screenshots/vista01-paint-base-smart-desktop-all-default-40e6653d/screenshots"
+    },
+    {
+      "path": "Views/Ring-Isles.png",
+      "sha256": "33f8168ff6a24b3ab6b9519211550b2c04181173afd736e699f4e50c243fb3cf",
+      "frame": "at-1907.png",
+      "development": "local development server",
+      "identity": null,
+      "source": "~/starstep-worktrees/production5-20261220/screenshots/vista01-paint-base-smart-desktop-all-default-40e6653d/screenshots"
+    },
+    {
+      "path": "Views/Skykeep.png",
+      "sha256": "2095209807439513fbfb7bdce093d656c07063f0dd52247ff2ae321b161fc132",
+      "frame": "at-75.png",
+      "development": "local development server",
+      "identity": null,
+      "source": "~/starstep-worktrees/production5-20261220/screenshots/vista01-paint-base-smart-desktop-all-default-40e6653d/screenshots"
+    }
+  ],
+  "portableForThisReview": {
+    "revision": "dd75404e6adb2398380b380a6ca2991f466ea6bb",
+    "record": "Play/dd75404-d5d4474f/records/atelier10-portable.json",
+    "files": [
+      {
+        "out": "STARSTEP-M3.html",
+        "sha256": "7ac6be53e29ef916f23b2b8f43ed0bdbac248f489716c4c773a3c4e738d02692",
+        "bytes": 5267394
+      },
+      {
+        "out": "STARSTEP-M3-save-rehearsal.html",
+        "sha256": "0c8ce7a27ca8d69304e103475f5684a2bf1f23493a13ca720f88e06209364b62",
+        "bytes": 5271421
+      },
+      {
+        "out": "STARSTEP-M3-save-check.html",
+        "sha256": "7ad7c3020366519fdceacd8b4e5aac06ebde5c4c832ccdcad30292a3983e697b",
+        "bytes": 5271444
+      }
+    ]
+  },
+  "proofDirectory": "../../starstep-worktrees/production5-20261220/alignment/evidence"
+}

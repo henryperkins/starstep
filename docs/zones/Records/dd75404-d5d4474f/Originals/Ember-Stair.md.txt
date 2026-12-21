@@ -1,0 +1,79 @@
+# Ember Stair
+
+[Skykeep](Skykeep.md)  ·  [Meadow Rise](Meadow-Rise.md)  ·  [Ring Isles](Ring-Isles.md)  ·  **Ember Stair**  ·  [Crown of Skykeep](Crown-of-Skykeep.md)
+
+**Let the heat fill the depths while the way up stays clear.**
+
+STARSTEP · M3 · Priority 5 · Course art · Forge ascent · `ember`  
+**Playable · Production review open** · 20 December 2026  
+4 crests · 8 gold and 8 red coins · 2 checkpoints · 19 solids
+
+> **Next playtest** — Can a player choose the next wall and see the safe lip while Pip is airborne above lava?
+
+![Pip rises beside a pale stone lip. The forge glows below on the left and a chevron marks the wall on the right.](Views/Ember-Stair.png)
+
+*Read the pale tread, the dark vertical face and the lava below in that order. Find the next wall contact before looking at the crest.*  
+[View at full size](Views/Ember-Stair.png) · [vista01 / at-9783](../../starstep-worktrees/production5-20261220/evidence/vista01-paint-base-smart-desktop-all-default.json) · Development capture · Windows Chrome · 1280 × 800 · Smart Follow · Default · Production Pip
+
+## Visual identity
+
+**A miniature forge built by hand.** Cool basalt and terracotta surround a golden furnace. Pale ivory treads cap the safe route. The wall markings look cut into the masonry. A small anvil mark gives the vault its own identity.
+
+Put the hottest light below the player. Use a continuous painted lava field with a stable pattern, even with heat effects disabled. Keep the chevrons flush and the top edge quiet. Pip’s silhouette, paws and scarf must survive the warm background.
+
+Base environment from the [M3 course data](../../starstep/docs/verification/m3-campaign-freeze.json) — upper sky `#715272` · horizon `#f8b277` · fog `#e99065`. Use [Toon A](../../starstep/docs/preproduction/stage7/production-material.json) for the finish.
+
+## Player route
+
+Enter from Skykeep at 6 crests including Last Isle. Checkpoints sit on supports 3 and 5. The Vault enables the return on support 9. [Crown of Skykeep](Crown-of-Skykeep.md) opens at 12 including Top of the Rise, Last Isle and The Vault.
+
+| Crest | Save ID | What the player needs to see |
+| --- | --- | --- |
+| The Vault | `ember-vault` | Alternate wall kicks to either lip. See the reward and the safe place to stand. |
+| Cinder Alcove | `ember-secret` | Explore the left recess and identify a safe return above the lava. |
+| Ember Reds | `ember-reds` | Collect eight red diamonds and return to the reward on support 5. |
+| The Twin Chimneys | `ember-mastery` | Use the striped long jump to the right, then alternate kicks to support 17. |
+
+## Completed work
+
+- [Ember artwork](../../starstep/src/game/art/ember.ts) supplies the illustrated basalt, pale treads, masonry, chevrons and forge marks. [Heat artwork](../../starstep/src/game/art/heat.ts) and the [earlier study](../../starstep/docs/verification/m3-d14-ember-study.md) document the lava treatment.
+- The integrated campaign contains both wall routes, the alcove, red challenge, checkpoint recovery and return. The desktop view above shows production Pip in the forge. A single view cannot establish contact timing.
+
+## Remaining work
+
+Use the [existing inventory](../../starstep/docs/preproduction/m3/asset-inventory.json) as a starting point. For each asset, record whether to retain, refine, replace, author or retire it. The order below is proposed.
+
+| Priority | Asset work | Ready for review when |
+| --- | --- | --- |
+| 1 · Safe surfaces | Refine `terrain.ember.basalt`. Inventory tread caps, risers, vault lip, forge masonry and the alcove separately. | Players can identify a safe top beside lava at low quality with color removed. |
+| 2 · Wall language | Refine `prop.ember.wall.chevron` on both shafts. Check the striped launch, opposing contact faces and both exits. | Each mark stays on the real wall. The near wall never hides the next contact. |
+| 3 · Heat and rewards | Review `prop.ember.lava.surface`, optional heat, anvil, red post, checkpoint and return emblem. | Hazard boundaries remain stable without effects. A red diamond reads as a pickup against the glow. |
+
+### Playable checks still open
+
+- [ ] **ART/EM-V01–V02** — Approach the lava in color and grayscale. Record alternating wall contacts from both sides, including a missed kick, a camera turn and the near wall passing the lens.
+- [ ] **ART/EM-V03** — Reach The Vault from each lip. Inspect the crest, boots, landing disc and edge. Repeat the right-hand approach and climb in The Twin Chimneys.
+- [ ] **ART/EM-V04–V05** — Fall into lava after checkpoint 2, recover, revisit the alcove and finish the reds. Verify the return and saved crest after reload. Repeat with heat and optional effects removed.
+
+### Creative ideas · unapproved
+
+- **The smith’s hand** — Try a subtle hammered pattern on the vault’s vertical face. Keep it only if the pale rim still reads as one unbroken line.
+- **Cool recesses** — Let the left alcove retain a little violet reflected sky. Drop the idea if it reads as a portal or gives away the secret from spawn.
+
+## Decisions and evidence
+
+**20 December 2026 · Baseline** — The [three inherited orders](../../starstep/docs/preproduction/stage7/asset-inventory.json) cover basalt, lava and wall marks. Preserve existing wall normals, hazard bounds and timing.
+
+**Question for owner review** — Can players identify a safe tread, a usable wall and a hazard at a glance in the narrowest camera view?
+
+[Course integration](../../starstep/src/game/art/course-illustration.ts) · [Earlier campaign views](../STARSTEP-Priority4-20261220/campaign/index.html) · [Return destination](Skykeep.md)
+
+[Play portable M3](../STARSTEP-Priority5-20261220/STARSTEP-M3.html) · [hero5a build 7d999ca](../STARSTEP-Priority5-20261220/records/hero5a-portable.json) · [Earlier M3 paired runs](../STARSTEP-Priority4-20261220/records/p4perf17-combined.json) · [Art criteria](../../starstep/docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md) · [Production budgets and tests](../../starstep/docs/verification/priority-5-production.md)
+
+The portable build, development frame and earlier runs are separate evidence. Compare one treatment at a time on the same playable M3 route, holding input, save, pose, lens, viewport and settings constant. Cover these crests in **Smart Follow and Free** as part of all 16 in each mode. Check keyboard, physical controller, iPhone Safari and Android Chrome in both phone orientations. Include low and default graphics, grayscale, reduced motion and muted audio. Measure load time, transfer, frame pacing and 30-minute stability on the exact candidate.
+
+### Change log
+
+- **2026-12-20** — Established this zone record from M3 campaign data, existing art and the vista01 capture. Production review remains open.
+
+*Update this page in place. Add a dated entry for each decision or test, with the build, asset version, reviewer, result and evidence link. Preserve the reason for rejected ideas or failed checks. Record owner approval separately.*

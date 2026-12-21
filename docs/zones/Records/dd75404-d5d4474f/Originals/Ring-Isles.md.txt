@@ -1,0 +1,80 @@
+# Ring Isles
+
+[Skykeep](Skykeep.md)  ·  [Meadow Rise](Meadow-Rise.md)  ·  **Ring Isles**  ·  [Ember Stair](Ember-Stair.md)  ·  [Crown of Skykeep](Crown-of-Skykeep.md)
+
+**Make the gap feel thrilling and the landing look certain.**
+
+STARSTEP · M3 · Priority 5 · Course art · Moving islands · `clouds`  
+**Playable · Production review open** · 20 December 2026  
+4 crests · 6 gold and 8 red coins · 2 checkpoints · 12 solids including 1 shuttle
+
+> **Next playtest** — Can players tell where the moving island will be when Pip lands, even with reduced graphics and no color?
+
+![Pip faces the crossing from the second checkpoint. Red diamonds flank the plaza and a crest sits beyond the shuttle.](Views/Ring-Isles.png)
+
+*Follow the near brass rim across the gap to the far island. The cloud behind the route must stay visibly separate from the pale walking surface.*  
+[View at full size](Views/Ring-Isles.png) · [vista01 / at-1907](../../starstep-worktrees/production5-20261220/evidence/vista01-paint-base-smart-desktop-all-default.json) · Development capture · Windows Chrome · 1280 × 800 · Smart Follow · Default · Production Pip
+
+## Visual identity
+
+**A chain of stone instruments suspended in clean air.** Pale, matte cloudstone catches the sky. Layered slate sides give each island weight. Restrained brass bands pick out real edges, with clear air beneath them. Keep cloud wisps soft and broken, especially below a jump.
+
+The wide view should feel quieter than [Meadow Rise](Meadow-Rise.md). Use the circular plaza as a landmark for returning players. Reserve the strongest moving outline for the actual shuttle.
+
+Base environment from the [M3 course data](../../starstep/docs/verification/m3-campaign-freeze.json) — upper sky `#4e97dc` · horizon `#d7ecff` · fog `#b9d7f2`. Use [Toon A](../../starstep/docs/preproduction/stage7/production-material.json) for the finish.
+
+## Player route
+
+Enter from Skykeep at 3 crests including Top of the Rise. Checkpoints occupy supports 1 and 3. Last Isle enables the return on support 5. At 6 crests including Last Isle, [Ember Stair](Ember-Stair.md) opens.
+
+| Crest | Save ID | What the player needs to see |
+| --- | --- | --- |
+| Last Isle | `clouds-far` | Read the main crossing, moving shuttle and far crest as one route. |
+| Hidden Nimbus | `clouds-secret` | Look left for the side island. Check the view back to the plaza. |
+| Isle Reds | `clouds-reds` | Collect eight red diamonds and return to the reward on support 3. |
+| Across the Wind | `clouds-mastery` | Read two striped long jumps in sequence and brake on support 11. |
+
+## Completed work
+
+- [Ring artwork](../../starstep/src/game/art/ring.ts) already draws cloudstone tiles, seams, layered edges and brass. [Wind artwork](../../starstep/src/game/art/wind.ts) adds the atmosphere. The [M3 study register](../../starstep/docs/preproduction/m3/asset-inventory.json) records the earlier illustrated work.
+- The shuttle moves horizontally 3.9 world units to either side of center over a 5-second cycle. The view above and [field03](../../starstep-worktrees/production5-20261220/evidence/field03-paint-entry-free-landscape-all-performance.json) show the course in Smart Follow and Free respectively. The latter used a landscape browser viewport.
+- The [earlier save exercise](../STARSTEP-Priority4-20261220/records/p4full17-readback.json) covers the fourth crest when only three were confirmed. Recheck this case on the production build.
+
+## Remaining work
+
+Use the [existing inventory](../../starstep/docs/preproduction/m3/asset-inventory.json) as a starting point. For each asset, record whether to retain, refine, replace, author or retire it. The order below is proposed.
+
+| Priority | Asset work | Ready for review when |
+| --- | --- | --- |
+| 1 · Stone | Refine `terrain.cloud.crown` with its slate sides, contact shading, seams and plaza inlay. | The next island has a readable top and face through the longest required jump. |
+| 2 · Brass | Verify `prop.cloud.mover.rim` against the live platform transform on both edges. Record the fixed and moving variants. | The visible edge agrees with the solid at both extremes, in transit and when the cycle wraps. |
+| 3 · Air and branches | Tune `prop.cloud.wisp` against the far silhouette. Inventory the plaza, branch stripes, posts, rewards and portal beyond the three inherited orders. | No cloud looks solid. Both optional routes and the way home remain recognizable on low settings. |
+
+### Playable checks still open
+
+- [ ] **ART/RI-V01–V02** — Start at the entry and repeat the widest crossing. Keep the target, Pip’s boots and the support disc visible from takeoff through contact. Include a deliberate shortfall.
+- [ ] **ART/RI-V03** — Board from both sides near each extreme and at center. Ride across the cycle boundary, step off and inspect the rim for drift.
+- [ ] **ART/RI-V04–V05** — Find Nimbus, complete the reds and both mastery jumps, recover at checkpoint 2 and return home. Compare depth in grayscale. Check a failed readback, retry and actual reload.
+
+### Creative ideas · unapproved
+
+- **A windward edge** — Brush a faint weathering pattern along the vertical slate face. Keep it if players judge height better without seeing a second ledge.
+- **Brass with a rhythm** — Try paired engraved ticks on the moving rim and a plain fixed rim. Reject them if they resemble jump commands or imply a longer deck.
+
+## Decisions and evidence
+
+**20 December 2026 · Baseline** — [Three inherited orders](../../starstep/docs/preproduction/stage7/asset-inventory.json) identify the stone, wisp and moving rim. Their deferred status records earlier scope. Priority 5 covers the full course and all branches.
+
+**Question for owner review** — Which rim and fog combination makes the moving target easiest to predict throughout a full cycle?
+
+[Course integration](../../starstep/src/game/art/course-illustration.ts) · [Campaign review](../../starstep/docs/verification/m3-campaign-review.md) · [Earlier landing views](../STARSTEP-Priority4-20261220/landings/index.html)
+
+[Play portable M3](../STARSTEP-Priority5-20261220/STARSTEP-M3.html) · [hero5a build 7d999ca](../STARSTEP-Priority5-20261220/records/hero5a-portable.json) · [Earlier M3 paired runs](../STARSTEP-Priority4-20261220/records/p4perf17-combined.json) · [Art criteria](../../starstep/docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md) · [Production budgets and tests](../../starstep/docs/verification/priority-5-production.md)
+
+The portable build, development frame and earlier runs are separate evidence. Compare one treatment at a time on the same playable M3 route, holding input, save, pose, lens, viewport and settings constant. Cover these crests in **Smart Follow and Free** as part of all 16 in each mode. Check keyboard, physical controller, iPhone Safari and Android Chrome in both phone orientations. Include low and default graphics, grayscale, reduced motion and muted audio. Measure load time, transfer, frame pacing and 30-minute stability on the exact candidate.
+
+### Change log
+
+- **2026-12-20** — Established this zone record from M3 campaign data, existing art and the vista01 capture. Production review remains open.
+
+*Update this page in place. Add a dated entry for each decision or test, with the build, asset version, reviewer, result and evidence link. Preserve the reason for rejected ideas or failed checks. Record owner approval separately.*

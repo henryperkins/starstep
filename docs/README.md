@@ -1,6 +1,6 @@
 # STARSTEP project guide
 
-[Game and source map](../README.md) · [Tools and tests](../scripts/README.md) · [Verification records](verification/README.md)
+[Game and source map](../README.md) · [Tools and tests](../scripts/README.md) · [Verification records](verification/README.md) · [Zone production records](zones/README.md)
 
 ## Design and milestones
 
