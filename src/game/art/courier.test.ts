@@ -39,13 +39,14 @@ async function setup(t: TestContext) {
   p.grounded = true;
   p.action = "idle";
   const sync = perform(scene, animations, mat);
-  const frame = (dt = 1 / 60, greeting = true, below = false, turn = false, motion = false, opening = false, grip = false) => {
-    sync(sim, dt, 0.7, greeting, below, turn, motion, opening, grip);
+  const frame = (dt = 1 / 60, greeting = true, below = false, turn = false, motion = false, opening = false, grip = false,
+    hold = false) => {
+    sync(sim, dt, 0.7, greeting, below, turn, motion, opening, grip, hold);
     scene.updateMatrixWorld(true);
     return scene.userData.pose;
   };
   const matrices = () => bones.flatMap(v => v.matrixWorld.elements).concat(face.morphTargetInfluences!);
-  return { sim, p, scene, frame, body, bones, face, animations, joint, matrices, mat };
+  return { sim, p, scene, frame, body, bones, face, animations, joint, matrices, mat, sync };
 }
 
 test("M3 selects the 18 clips on the exported skin and never keys the root or writes to play", async t => {
@@ -185,6 +186,37 @@ test("Crest turn and interruption keep the two game headings, fixed root and act
   salute(1 / 60);
   assert.equal(scene.rotation.y, 0);
   assert.equal(JSON.stringify([p, sim.camYaw]), initial);
+});
+
+test("The crest moment holds the second lift, turned to the player, until the card closes", async t => {
+  const { sim, p, frame, scene, joint, sync } = await setup(t);
+  const paw = joint("hand.L");
+  assert.ok(sync.paw === paw, "the salute exposes Pip's left paw");
+  sim.mode = "crest";
+  sim.crestId = "meadow-summit";
+  sim.camYaw = -0.23;
+  const facing = () => scene.rotation.y + p.yaw + Math.PI + 0.19 - sim.camYaw;
+  const salute = (hold: boolean) => frame(1 / 60, true, false, true, false, false, false, hold);
+  let raised: number[] = [];
+  for (let i = 1; i <= 180; i++) {
+    assert.equal(salute(true), "celebrate_crest");
+    if (i === 45) raised = paw.matrixWorld.elements.slice();
+  }
+  // Three seconds in, the crest paw is where it was at 0.75 s, still turned to the player.
+  assert.equal(scene.userData.phase, 0.61);
+  assert.deepEqual(paw.matrixWorld.elements, raised);
+  assert.ok(Math.abs(Math.sin(facing())) < 1e-5);
+  assert.ok(Math.cos(facing()) > 0.99);
+  sim.mode = "play";
+  sim.crestId = null;
+  assert.notEqual(salute(true), "celebrate_crest");
+  assert.equal(scene.rotation.y, 0);
+  // Without the crest moment the same salute lowers the paw and faces the path again.
+  sim.mode = "crest";
+  sim.crestId = "meadow-summit";
+  for (let i = 1; i <= 180; i++) salute(false);
+  assert.equal(scene.rotation.y, 0);
+  assert.notDeepEqual(paw.matrixWorld.elements, raised);
 });
 
 test("Title wave, face, gaze, quick jump release and reduced motion use the same actor", async t => {

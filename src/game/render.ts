@@ -11,6 +11,7 @@ import { timberLip } from "@/game/art/palm";
 import { produced } from "@/game/production";
 import { mint, sprigs } from "@/game/art/medallions";
 import { accents } from "@/game/art/accents";
+import { crestCatch } from "@/game/art/crest-catch";
 import { coronation } from "@/game/art/crown-finish";
 import { forgeFinish, molten } from "@/game/art/forge-finish";
 import { isleFinish } from "@/game/art/isle-finish";
@@ -549,6 +550,7 @@ export class World {
   private spring?: ReturnType<typeof springLight>;
   private tracks?: ReturnType<typeof terrainTracks>;
   private accents?: ReturnType<typeof accents>;
+  private catcher?: ReturnType<typeof crestCatch>;
   private glints?: ReturnType<typeof pickupGlints>;
   private shimmer?: ReturnType<typeof heat>;
   private lavaMat: THREE.ShaderMaterial | null = null;
@@ -1609,8 +1611,13 @@ export class World {
     // The earned-crest salute has its own brief animation over the held scenery.
     const gust = this.wind && useScenery.getState().wind && !sim.reducedMotion
       ? breezeAt(this.hero.position.x, this.hero.position.z, time) : 0;
-    this.pip?.sync(sim, sim.mode === "crest" ? Math.min(elapsed, 0.05) : dt, time, gust,
-      sim.mode === "title" && this.titleStacked());
+    const reward = sim.mode === "crest" ? Math.min(elapsed, 0.05) : dt;
+    this.pip?.sync(sim, reward, time, gust, sim.mode === "title" && this.titleStacked());
+    // The earned crest hops into Pip's left paw on the salute's own clock.
+    const celebrate = produced("salute");
+    if (celebrate && sim.mode === "crest") this.catcher ??= crestCatch(this.levelRoot);
+    this.catcher?.observe(sim, reward, celebrate,
+      this.starMeshes[sim.stars.findIndex(s => s.id === sim.crestId)], this.pip?.paw);
 
     const pose = this.pip?.pose;
     if (pose && this.renderer.domElement.dataset.pipPose !== pose) this.renderer.domElement.dataset.pipPose = pose;
@@ -1849,6 +1856,8 @@ export class World {
           continue;
         }
         if (fx.kind === "footstep" || wet) continue;
+      } else if (this.catcher?.claims(fx)) {
+        continue;
       } else if (this.artEnabled && glints && (fx.kind === "star" || fx.kind === "coin")) {
         this.glints ??= pickupGlints(this.levelRoot, preset);
         this.glints.add(fx, fx.kind === "star", time);
@@ -2289,6 +2298,8 @@ export class World {
     this.tracks = undefined;
     this.glints = undefined;
     this.accents = undefined;
+    this.catcher?.clear();
+    this.catcher = undefined;
     this.shimmer = undefined;
     this.meadow?.dispose();
     this.meadow = undefined;
