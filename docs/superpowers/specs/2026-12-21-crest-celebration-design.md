@@ -1,6 +1,6 @@
 # STARSTEP · Crest celebration: the crest lands in Pip's paw
 
-**Status** · Approved by the owner on 2026-12-21, with the instruction to implement it now. Line numbers are as of `c27e2f9`. Unless a longer path is given, files are under `src/game/`.
+**Status** · Approved by the owner on 2026-12-21, with the instruction to implement it now. Implemented on branch `crest-celebration`. See the [verification record](../../verification/m3-crest-celebration.md) for results. Line numbers are as of `c27e2f9`. Unless a longer path is given, files are under `src/game/`.
 
 **Size** · A small change: runtime code on top of Pip's existing salute, its tests, and new comparison captures. Pip's model file does not change.
 

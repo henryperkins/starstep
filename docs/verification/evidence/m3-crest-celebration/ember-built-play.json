@@ -1,0 +1,30 @@
+{
+  "kind": "ember",
+  "tree": "a70436f + crest celebration working tree",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "loadedSeconds": 8.787,
+      "pipModel": "craft",
+      "skykeep": "illustrated",
+      "pipPoseInPlay": "idle",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "name": "portrait",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "loadedSeconds": 7.276,
+      "pipModel": "craft",
+      "skykeep": "illustrated",
+      "pipPoseInPlay": "idle",
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ]
+}

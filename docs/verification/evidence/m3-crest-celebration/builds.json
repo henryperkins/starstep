@@ -1,0 +1,107 @@
+{
+  "schema": "starstep-crest-celebration-builds/v1",
+  "tree": "a70436f + crest celebration working tree",
+  "base": "a70436f55a7914e579802cc7f906771c7939d7f5",
+  "method": "production-smoke.mjs: scripts/study-build.mjs studyEnvironment + npm run build, serve() (npm run preview), scripts/browser-smoke.mjs as scripts/m3-browser.mjs runs it",
+  "started": "2026-12-21T16:11:03.059Z",
+  "finished": "2026-12-21T16:12:32.632Z",
+  "runs": [
+    {
+      "kind": "dev",
+      "exit": 0,
+      "seconds": 19.606,
+      "views": {
+        "desktop": {
+          "status": 200,
+          "hasCanvas": true,
+          "bodyTextLen": 119,
+          "horizontalOverflow": false,
+          "consoleErrors": [],
+          "pageErrors": []
+        },
+        "mobile": {
+          "status": 200,
+          "hasCanvas": true,
+          "bodyTextLen": 119,
+          "horizontalOverflow": false,
+          "consoleErrors": [],
+          "pageErrors": []
+        }
+      },
+      "brandWarnings": [],
+      "authWarnings": [],
+      "divergesFromBaseline": null,
+      "baselineReasons": []
+    },
+    {
+      "kind": "integrated",
+      "exit": 0,
+      "seconds": 18.679,
+      "views": {
+        "desktop": {
+          "status": 200,
+          "hasCanvas": true,
+          "bodyTextLen": 119,
+          "horizontalOverflow": false,
+          "consoleErrors": [],
+          "pageErrors": []
+        },
+        "mobile": {
+          "status": 200,
+          "hasCanvas": true,
+          "bodyTextLen": 119,
+          "horizontalOverflow": false,
+          "consoleErrors": [],
+          "pageErrors": []
+        }
+      },
+      "brandWarnings": [],
+      "authWarnings": [],
+      "divergesFromBaseline": false,
+      "baselineReasons": [],
+      "build": {
+        "stage": "integrated",
+        "seconds": 21.668,
+        "digest": "f2c80ac57a8d9940fd749c49b55a16ad07880e6c9190c04f15d99190ea8d6d57",
+        "files": 44,
+        "gameBytes": 4657545,
+        "gameGzip": 2874568
+      }
+    },
+    {
+      "kind": "ember",
+      "exit": 0,
+      "seconds": 3.577,
+      "views": {
+        "desktop": {
+          "status": 200,
+          "hasCanvas": true,
+          "bodyTextLen": 122,
+          "horizontalOverflow": false,
+          "consoleErrors": [],
+          "pageErrors": []
+        },
+        "mobile": {
+          "status": 200,
+          "hasCanvas": true,
+          "bodyTextLen": 122,
+          "horizontalOverflow": false,
+          "consoleErrors": [],
+          "pageErrors": []
+        }
+      },
+      "brandWarnings": [],
+      "authWarnings": [],
+      "divergesFromBaseline": null,
+      "baselineReasons": [],
+      "build": {
+        "stage": "ember",
+        "seconds": 21.265,
+        "digest": "9dc7d2e157eab7d9f9a7da8688c659840a8c9101caf26337277dc7f9b3f42b40",
+        "files": 44,
+        "gameBytes": 4540412,
+        "gameGzip": 2825518
+      }
+    }
+  ]
+}
