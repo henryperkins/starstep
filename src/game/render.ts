@@ -2169,7 +2169,7 @@ export class World {
         this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawn, this.grad);
       }
       const { time } = this.presentation;
-      this.wind?.show(options, time, sim.reducedMotion);
+      this.wind?.show(options, time, sim.reducedMotion, produced("breeze") ? this.presentation.air : undefined);
       const animals = options.wildlife && !sim.reducedMotion;
       const leaves = options.wind && !sim.reducedMotion;
       if (this.wind && (animals || leaves)) {
