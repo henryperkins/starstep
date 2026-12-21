@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test, type TestContext } from "node:test";
-import { MeshToonMaterial, Quaternion, SkinnedMesh, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Group, Mesh, MeshToonMaterial, Quaternion, Raycaster, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { CHASE_CAMERA } from "@/game/camera-lens";
 import { CLIMB_TUNE, mantlePose } from "@/game/climb";
 import { buildIntegratedContext } from "@/game/content/review-context";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { CONTACT_TUNE, TUNE, type Action } from "@/game/sim";
 import { perform } from "./courier.ts";
 import { follow } from "./courier-follow.ts";
+import { crestCatch } from "./crest-catch.ts";
 import { productionHero } from "./production-hero.ts";
 
 // Exercise the actual production geometry, joints, inverse binds, morphs and
@@ -217,6 +219,68 @@ test("The crest moment holds the second lift, turned to the player, until the ca
   for (let i = 1; i <= 180; i++) salute(false);
   assert.equal(scene.rotation.y, 0);
   assert.notDeepEqual(paw.matrixWorld.elements, raised);
+});
+
+test("With reduced motion the held crest is in plain view on every heading, and Pip neither turns nor moves", async t => {
+  const { sim, p, scene, body, face, frame, sync } = await setup(t);
+  const hero = new Group(), course = new Group();
+  hero.add(scene);
+  const source = new Mesh(), catcher = crestCatch(course);
+  sim.prefs = { ...sim.prefs, reducedMotion: true };
+  sim.mode = "crest";
+  sim.crestId = "keep-roof";
+  sim.camYaw = -0.23;
+  // The posed skin as plain triangles, so a sight line can be tested quickly.
+  const skins = [body, face].map(skin => {
+    const { count } = skin.geometry.attributes.position;
+    const shape = new BufferGeometry().setIndex(skin.geometry.index);
+    shape.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3));
+    return { skin, solid: new Mesh(shape) };
+  });
+  const v = new Vector3(), eye = new Vector3(), ray = new Raycaster();
+  const blocked = (point: Vector3) => {
+    ray.set(eye, v.subVectors(point, eye).normalize());
+    ray.far = point.distanceTo(eye) - 0.01;
+    return ray.intersectObjects(skins.map(s => s.solid)).length > 0;
+  };
+  for (let heading = 0; heading < 360; heading += 9) {
+    p.yaw = sim.camYaw - heading * Math.PI / 180;
+    hero.position.set(p.pos.x, p.pos.y, p.pos.z);
+    hero.rotation.y = p.yaw + Math.PI;
+    sim.effectEpoch++;
+    const hold = (frames: number) => {
+      for (let i = 0; i < frames; i++) frame(1 / 60, true, false, true, true, false, true, true);
+      hero.updateMatrixWorld(true);
+      catcher.observe(sim, 1 / 60, true, source, sync.paw);
+      return sync.paw.matrixWorld.elements.slice();
+    };
+    const raised = hold(12);
+    assert.deepEqual(hold(60), raised, "the paw stays where it is");
+    assert.equal(scene.rotation.y, 0, "Pip keeps facing the path");
+    for (const { skin, solid } of skins) {
+      const at = solid.geometry.attributes.position;
+      for (let i = 0; i < at.count; i++) {
+        skin.localToWorld(skin.getVertexPosition(i, v));
+        at.setXYZ(i, v.x, v.y, v.z);
+      }
+      solid.geometry.computeBoundingSphere();
+    }
+    const crest = catcher.crest;
+    assert.ok(crest);
+    // The jewel and four points along each long ray.
+    const points = [new Vector3()];
+    for (const r of [0.1, 0.2, 0.3, 0.4])
+      points.push(new Vector3(r, 0, 0), new Vector3(-r, 0, 0), new Vector3(0, r, 0), new Vector3(0, -r, 0));
+    course.updateMatrixWorld(true);
+    for (const point of points) crest.localToWorld(point);
+    for (const pitch of [CHASE_CAMERA.minPitch, CHASE_CAMERA.restPitch, CHASE_CAMERA.maxPitch]) {
+      const flat = CHASE_CAMERA.distance * Math.cos(pitch);
+      eye.set(p.pos.x + flat * Math.sin(sim.camYaw), p.pos.y + CHASE_CAMERA.targetOffsetY + CHASE_CAMERA.distance * Math.sin(pitch),
+        p.pos.z + flat * Math.cos(sim.camYaw));
+      const seen = points.filter(point => !blocked(point)).length / points.length;
+      assert.ok(seen > 0.6, `heading ${heading}, camera pitch ${pitch}: only ${Math.round(seen * 100)}% of the crest shows`);
+    }
+  }
 });
 
 test("Title wave, face, gaze, quick jump release and reduced motion use the same actor", async t => {

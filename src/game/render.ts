@@ -29,7 +29,7 @@ import { windField } from "@/game/art/wind";
 import { wildlife } from "@/game/art/wildlife";
 import { springLight, springRadius } from "@/game/art/spring-light";
 import { terrainTracks, debris } from "@/game/art/tracks";
-import { animateBurst, burst, type Particle } from "@/game/art/surface-bursts";
+import { animateBurst, burst, retireCrests, type Particle } from "@/game/art/surface-bursts";
 import { pickupGlints } from "@/game/art/glints";
 import { heat, lavaFragment } from "@/game/art/heat";
 import { latticeGeometry } from "@/game/art/climb-lattice";
@@ -1837,6 +1837,12 @@ export class World {
     if (!moving) this.clearParticles();
     if (!moving || !terrain) this.tracks?.clear();
     if (!glints) this.glints?.clear();
+    // Switching to After under an open card catches a crest whose sparkle or
+    // burst is already on screen. Take that back and leave every other effect.
+    if (this.catcher?.crest) {
+      this.glints?.retireCrests();
+      retireCrests(this.particles);
+    }
     for (const fx of sim.fx) {
       if ("relative" in fx) {
         if (!moving) continue;
@@ -1877,6 +1883,7 @@ export class World {
     for (const part of this.particles) {
       if (part.life > 0) continue;
       part.reaction = undefined;
+      part.crest = kind === "star";
       part.mesh.rotation.set(0, 0, 0);
       const mat = part.mesh.material as THREE.MeshBasicMaterial;
       if (dust) {

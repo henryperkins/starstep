@@ -6,7 +6,8 @@ import { buildIntegratedContext } from "@/game/content/review-context";
 import { courseFixture } from "@/game/m2-test-fixture";
 
 // A raised forearm leaning outward, the wrist ahead of the elbow. The world
-// crest hangs where Pip touched it, turned partway round.
+// crest hangs where Pip touched it, turned partway round. Pip runs towards
+// the camera.
 function setup(t: TestContext) {
   const { sim, input } = courseFixture("meadow", undefined, buildIntegratedContext());
   t.after(() => input.dispose());
@@ -22,6 +23,7 @@ function setup(t: TestContext) {
   sim.mode = "crest";
   sim.crestId = sim.stars[0].id;
   sim.camYaw = -0.23;
+  sim.player.yaw = sim.camYaw + Math.PI;
   const catcher = crestCatch(root);
   const step = (dt = 1 / 60, on = true, hand: T.Object3D | null = paw) => {
     catcher.observe(sim, dt, on, source, hand ?? undefined);
@@ -36,7 +38,8 @@ function grip(forearm: T.Object3D, paw: T.Object3D) {
   const along = wrist.clone().sub(forearm.getWorldPosition(new T.Vector3())).normalize();
   return wrist.addScaledVector(along, 0.1);
 }
-const lowestRay = (crest: T.Object3D) => crest.position.clone().add(new T.Vector3(0, -0.48 * crest.scale.y, 0));
+const lowestRay = (crest: T.Object3D) =>
+  new T.Vector3(0, -0.48 * crest.scale.y, 0).applyQuaternion(crest.quaternion).add(crest.position);
 const facing = (yaw: number) => new T.Quaternion().setFromEuler(new T.Euler(0, yaw, 0));
 
 test("A touched crest hops into Pip's left paw in a quarter second, at paw size and facing the camera", t => {
@@ -97,6 +100,49 @@ test("With reduced motion the crest is already in the paw, with no flight", t =>
   assert.ok(crest && Math.abs(crest.scale.x - 0.62) < 1e-9);
   assert.ok(lowestRay(crest).distanceTo(grip(forearm, paw)) < 0.05);
   assert.ok(crest.quaternion.angleTo(facing(sim.camYaw)) < 1e-6);
+});
+
+test("With reduced motion the crest tips outward on the headings that put the paw behind Pip", t => {
+  const { sim, forearm, paw, step } = setup(t);
+  const view = facing(sim.camYaw);
+  const right = new T.Vector3(1, 0, 0).applyQuaternion(view), near = new T.Vector3(0, 0, 1).applyQuaternion(view);
+  // Heading 0 runs straight away from the camera, 90 to picture right.
+  const lean = (heading: number, reducedMotion = true) => {
+    sim.player.yaw = sim.camYaw - heading * Math.PI / 180;
+    sim.prefs = { ...sim.prefs, reducedMotion };
+    for (let i = 0; i < 20; i++) step();
+    const crest = step();
+    assert.ok(crest);
+    assert.ok(lowestRay(crest).distanceTo(grip(forearm, paw)) < 0.05, "the paw still holds its lowest ray");
+    assert.ok(near.distanceTo(new T.Vector3(0, 0, 1).applyQuaternion(crest.quaternion)) < 1e-6, "its face is still to the camera");
+    return Math.round(Math.asin(new T.Vector3(0, 1, 0).applyQuaternion(crest.quaternion).dot(right)) * 180 / Math.PI);
+  };
+  for (const heading of [-15, 0, 45, 70]) assert.equal(lean(heading), -50, `heading ${heading} tips to the left`);
+  for (const heading of [72, 90, 135, 150]) assert.equal(lean(heading), 50, `heading ${heading} tips to the right`);
+  for (const heading of [160, 180, -135, -90, -45]) assert.ok(lean(heading) === 0, `heading ${heading} stands upright`);
+  for (const heading of [0, 45, 90, 180]) assert.ok(lean(heading, false) === 0, "with motion on Pip turns instead");
+  // The arm is still coming up when the card opens. The lean must not follow it.
+  lean(45);
+  for (const [x, z] of [[-1, 0], [0, -1], [1, 0], [0, 1]]) {
+    forearm.position.set(sim.player.pos.x + x, 0.9, sim.player.pos.z + z);
+    assert.equal(lean(45), -50);
+  }
+});
+
+test("Reduced motion turned on during the flight puts the crest in the paw at once, for good", t => {
+  const { sim, forearm, paw, step } = setup(t);
+  for (let i = 0; i < 6; i++) step();
+  const crest = step();
+  assert.ok(crest && crest.scale.x > 0.63, "the crest is still on its way");
+  const landed = (why: string) => {
+    assert.equal(step(), crest);
+    assert.ok(Math.abs(crest.scale.x - 0.62) < 1e-9, why);
+    assert.ok(lowestRay(crest).distanceTo(grip(forearm, paw)) < 0.05, why);
+  };
+  sim.setSystemReducedMotion(true);
+  landed("the next frame has no flight left");
+  sim.setSystemReducedMotion(false);
+  landed("turning it off again does not replay the flight");
 });
 
 test("Only a caught crest claims its own pickup, so coins keep their sparkle", t => {

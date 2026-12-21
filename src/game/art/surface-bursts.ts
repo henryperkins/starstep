@@ -9,6 +9,7 @@ export type Particle = {
   span: number;
   vel: T.Vector3;
   dust: boolean;
+  crest?: boolean;
   reaction?: Debris;
 };
 
@@ -33,7 +34,7 @@ export function burst(pool: Particle[], kind: Debris, hit: Contact, random: () =
     const push = s.reach * (0.5 + 0.5 * random()) * strength;
     part.vel.set(Math.sin(angle) * push, s.lift * (0.75 + 0.25 * random()) * strength, Math.cos(angle) * push);
     part.reaction = kind;
-    part.dust = false;
+    part.dust = part.crest = false;
     part.life = part.span = s.span * (0.84 + random() * 0.16);
     mesh.position.set(hit.x, hit.y + 0.035, hit.z);
     mesh.rotation.set(0, angle, 0);
@@ -63,4 +64,13 @@ export function animateBurst(part: Particle, kind: Debris, dt: number, radius: n
     mesh.material.opacity = Math.min(1, k * 3);
   }
   mesh.visible = part.life > 0;
+}
+
+// Take back a crest pickup's own burst. Coins, dust and debris keep their slots.
+export function retireCrests(pool: Particle[]) {
+  for (const part of pool) {
+    if (!part.crest) continue;
+    part.life = 0;
+    part.mesh.visible = false;
+  }
 }

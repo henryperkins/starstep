@@ -3,6 +3,7 @@ import { CLIMB_TUNE } from "@/game/climb";
 import { MOVEMENT_RULES, TUNE, type Sim } from "@/game/sim";
 import { selectPose, type Pose } from "@/game/art/pip-motion";
 import { followThrough } from "@/game/art/courier-follow";
+import { crestStill } from "@/game/art/crest-catch";
 
 const { min, max, cos, sin, PI } = Math;
 const { smoothstep, clamp } = MathUtils;
@@ -12,6 +13,7 @@ const pulse = (t: number, a: number, b: number, c: number, d: number) =>
 const ratio = (n: number) => clamp(n, 0, 1);
 // The second lift of celebrate_crest, where the left paw is high and Pip still faces the camera.
 const CREST_HOLD = 0.61;
+const UP = new Vector3(0, 1, 0);
 type Input = Pick<Sim, "player" | "mode" | "level" | "time" | "prefs" | "reducedMotion" | "effectEpoch" | "crestId" | "camYaw">;
 type Limb = { upper: Bone; elbow: Bone; paw: Bone; hip: Bone; knee: Bone; ankle: Bone;
   ear: Bone; scarf: Bone; tip: Bone; sign: number };
@@ -318,6 +320,9 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
       const sample = samples.get(pose);
       if (!sample) throw new Error("Missing Pip clip " + pose);
       sample(reduce && pose === "celebrate_crest" ? 0.41 : phase);
+      // Pip does not turn in that still, so the arm brings the crest into view.
+      if (reduce && hold && pose === "celebrate_crest")
+        limbs[0].upper.quaternion.premultiply(swap.setFromAxisAngle(UP, crestStill(sim).swing));
     }
     if (pose === "wall_kick" && mirror) {
       reflect(head.quaternion);
