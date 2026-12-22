@@ -46,7 +46,7 @@ export function faults(reading, rule) {
   return found;
 }
 
-/** A lost graphics context puts its own screen over the card. That says nothing about the card, so start the visit again. */
+/** Allow one retry for a disrupted visit, then record any repeat failure so the other visits can finish. */
 async function visitOnceMore(run, next) {
   try {
     return await visit(run, next);

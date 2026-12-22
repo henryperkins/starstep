@@ -24,7 +24,7 @@ An open card is measured when it opens, when its words change, and when its room
 | Credits | The logo and landmarks shrink. | Both are hidden and the names scroll. Next and Skip stay in place. |
 | Victory | The shade behind the words grows with them. | The medal is hidden, and screen readers keep its description. The screen scrolls if it still needs to. |
 
-The collection screen wraps by itself and is not measured. The arrow keys now scroll it when it is taller than the display.
+The collection screen wraps by itself and is not measured. On a narrow page the sixteen seals wrap into two rows when they no longer fit in one. The arrow keys and controller scroll the ending when it is taller than the display. If Continue has scrolled out of sight, the first activation brings it back into view.
 
 | File | Change |
 | --- | --- |
@@ -108,6 +108,25 @@ Merging main and adding the production scope's screens turned up four more.
 
 The check also failed once through its own fault. It held a simulated controller press for 80 ms, and a machine without a graphics card can go longer than that without drawing, so the game never saw the press. It now waits for frames.
 
+## Pull request review
+
+An independent review of `c0e4b4c` reproduced two collection-screen faults. At 24 px text on 360 × 640, the row of seals caused 17 px of horizontal overflow. On 320 × 568 it caused 37 px of overflow at 24 px and 103 px at 32 px. At 32 px on the latter display, Continue was completely out of sight after scrolling to the top of the card, but Enter still dismissed the screen.
+
+Reviewed source `1cfc51d375b414d67c44aa1a5341baf704ba303d` wraps the seals according to the available width and applies the first-press focus protection to scrollable printed endings. The browser checker also measures horizontal overflow and treats missing action buttons as a fault. A visit that fails twice is recorded as a failure and the other visits can finish.
+
+![All sixteen seals and Continue on the integrated built game at 150% text, 360 × 640](evidence/m3-enlarged-text/collection-built-360x640-150.png)
+
+| Review check | Result |
+| --- | --- |
+| `npm run check:game` | 818/818 game tests, typecheck and lint passed on the review fix. |
+| `node --test scripts/enlarged-text-check.test.mjs` | 8/8 passed, including missing actions and horizontal overflow. |
+| `npm run check:text -- --visit "all sixteen"` | 44/44 passed, including all 43 display and text combinations and the new 200% keyboard and emulated-controller activation regression. |
+| `npm run check:text -- --visit "thirteen crests"` | 89/89 passed, including enlarged-text victory with and without reduced motion, contrast and the transition to credits. The first attempt was terminated externally and the retry completed. |
+| `npm run build:study -- integrated` | Passed in an isolated, unlinked checkout. Built-output digest `c0ef68a71602426789b35d32180ec1d42073b341817d9e6f3a505f393144ddd3`. |
+| Focused check against that integrated build | 114/114 readings passed. Checked 640 × 360, 390 × 844, 360 × 640 and 320 × 568 at 16 and 24 px. Included failed and saved rewards, the other-tab warning, prompts, fresh and pending journals, the Crown page, both credits pages, collection, rotations and focus return. Continue also passed the offscreen activation test at 32 px. Every button measured at least 44 px in both dimensions. |
+
+The built-output check used the new checker's five visits (failed save, saved in another tab, first visit, credits and all sixteen), with its display sweep narrowed to the four fixtures above. It exercised the integrated game in Chromium, using normal game input to collect the courtyard crest from prepared saves and reading the rendered cards. The reward, journal and collection screenshots were inspected. No page or console errors were reported during the card checks.
+
 ## Choices made along the way
 
 - At 200% on the shortest sideways displays, Retry save scrolls with its warning. Continue and Return stay in place.
@@ -122,7 +141,7 @@ The check also failed once through its own fault. It held a simulated controller
 
 ## Still to check by hand
 
-- The finished build in a browser at enlarged text.
+- The remainder of the full enlarged-text matrix on the integrated built game, including the thirteen-crest victory. The focused built-output checks in the pull request review passed.
 
 - Real phones, with the browser's own text size and page zoom, and a real controller. Everything here ran in emulated Chromium.
 - Safari and Firefox.
