@@ -19,26 +19,6 @@ function embroidery() {
     triangle([x, y], [x, y - h], [x + w, y - h], tint, depth);
     triangle([x, y], [x + w, y], [x + w, y - h], tint, depth);
   };
-  // Cut every layer at the same even heights. The stitching then bends
-  // along the same lines as the fabric beneath it.
-  const cut = (step: number) => {
-    const xyz = positions.splice(0), rgb = colors.splice(0);
-    for (let i = 0; i < xyz.length; i += 9) {
-      let rest = [0, 3, 6].map((k): Point => [xyz[i + k], xyz[i + k + 1]]);
-      const heights = rest.map(p => p[1]), bottom = Math.min(...heights);
-      for (let y = (Math.ceil(Math.max(...heights) / step - 1e-6) - 1) * step; rest.length; y -= step) {
-        const last = y <= bottom + 1e-6;
-        const [band, below] = last ? [rest, []] : halves(rest, y);
-        for (let j = 2; j < band.length; j++) {
-          for (const [u, v] of [band[0], band[j - 1], band[j]]) {
-            positions.push(u, v, xyz[i + 2]);
-            colors.push(rgb[i], rgb[i + 1], rgb[i + 2]);
-          }
-        }
-        rest = below;
-      }
-    }
-  };
   const finish = (name: string, count: number) => {
     const cloth = new T.BufferGeometry();
     cloth.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
@@ -50,7 +30,7 @@ function embroidery() {
     mesh.count = 0;
     return mesh;
   };
-  return { triangle, rect, cut, finish };
+  return { triangle, rect, finish };
 }
 
 // Split a convex shape along a level line, in winding order.
@@ -68,8 +48,31 @@ function halves(shape: Point[], y: number) {
   return [above, below];
 }
 
+// Cut a flat drawing at even heights so it can bend. Every layer folds along
+// the same lines, which keeps the stitching on the fabric beneath it.
+function banded(flat: T.BufferGeometry, step: number) {
+  const { position, color } = flat.attributes;
+  const xyz: number[] = [], rgb: number[] = [];
+  for (let i = 0; i < position.count; i += 3) {
+    let rest = [0, 1, 2].map((k): Point => [position.getX(i + k), position.getY(i + k)]);
+    const heights = rest.map(p => p[1]), bottom = Math.min(...heights);
+    for (let y = (Math.ceil(Math.max(...heights) / step - 1e-6) - 1) * step; rest.length; y -= step) {
+      const [band, below] = y <= bottom + 1e-6 ? [rest, []] : halves(rest, y);
+      for (let j = 2; j < band.length; j++) for (const [u, v] of [band[0], band[j - 1], band[j]]) {
+        xyz.push(u, v, position.getZ(i));
+        rgb.push(color.getX(i), color.getY(i), color.getZ(i));
+      }
+      rest = below;
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+  g.setAttribute("color", new T.Float32BufferAttribute(rgb, 3));
+  return g;
+}
+
 function pennants(raised: boolean) {
-  const { triangle, rect, cut, finish } = embroidery();
+  const { triangle, rect, finish } = embroidery();
   const gold = 0xf5ba53;
   const stitch = raised ? 0.012 : 0;
   rect(-0.62, 0, 1.24, 0.075, gold);
@@ -87,7 +90,6 @@ function pennants(raised: boolean) {
       triangle(center, notch, [0.343 * side, -0.84], side !== end ? 0xffe4a7 : gold, stitch);
     }
   }
-  if (raised) cut(0.245);
   return finish("courtyard-pennants", 3);
 }
 
@@ -194,9 +196,10 @@ export function courtTrim(
   const pair = [-pier, pier].map(x => [x, top - 0.14, layout.facadeZ + 0.16, 1.13]);
   const rails = frame ? [...pair, tower] : [tower, ...pair];
   let cloth: ReturnType<typeof pennants> | undefined;
+  let flat: T.BufferGeometry | undefined, bent: T.BufferGeometry | undefined;
   let victory: ReturnType<typeof restoredSky> | undefined;
   let previous: RestoredCourt | undefined, from = 0, opened = -Infinity;
-  const show = (court: RestoredCourt, time: number, still: boolean) => {
+  const hang = (court: RestoredCourt, time: number, still: boolean) => {
     if (previous !== court) {
       from = previous?.banners ?? court.banners;
       opened = !still && court.banners > from ? time : -Infinity;
@@ -207,6 +210,7 @@ export function courtTrim(
       if (victory) victory.crest.visible = victory.sky.visible = court.finale;
       if (court.banners && !cloth) {
         cloth = pennants(!!frame);
+        flat = cloth.geometry;
         root.add(cloth);
         if (frame) register?.([cloth]);
       }
@@ -222,10 +226,20 @@ export function courtTrim(
     cloth.instanceMatrix.needsUpdate = true;
     if (amount === 1) opened = -Infinity;
   };
+  // Bending cloth is cut into bands. The earlier view keeps the original.
+  const show = (court: RestoredCourt, time: number, still: boolean, bends = false) => {
+    hang(court, time, still);
+    if (cloth && flat) cloth.geometry = bends ? bent ??= banded(flat, 0.245) : flat;
+  };
   return Object.assign(show, {
     frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean) {
       if (victory?.crest.visible) victory.frame(camera, stars, echo);
     },
-    dispose: () => victory?.dispose(),
+    dispose() {
+      victory?.dispose();
+      if (cloth && flat) cloth.geometry = flat;
+      bent?.dispose();
+      bent = undefined;
+    },
   });
 }

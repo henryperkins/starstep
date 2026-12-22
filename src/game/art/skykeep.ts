@@ -375,7 +375,7 @@ function addRestoration(
     inset.material =
       progress.beacon === "lit" ? light : progress.beacon === "pending" ? ash : shade;
   };
-  function present(time: number, still: boolean) {
+  function present(time: number, still: boolean, bends: boolean) {
     if (!flowers && court.count > 0) {
       flowers = courtyardBlooms(root);
       // A saved game already has its flowers on entry. A new confirmation
@@ -387,7 +387,7 @@ function addRestoration(
       regalia = courtTrim(root, ornaments, layout, frame, registerCover);
       regalia(initial, time, true);
     }
-    regalia?.(court, time, still);
+    regalia?.(court, time, still, bends);
   }
   const initial = court;
   function finishSky(camera: THREE.PerspectiveCamera) {
@@ -817,7 +817,7 @@ export function addSkykeep(
     for (const update of tablets) update(state);
     const still = state.prefs.reducedMotion || !!systemMotion?.matches;
     const time = still ? 0 : elapsed;
-    present(time, still);
+    present(time, still, air !== undefined);
     const { glow } = restored();
     // Use the same session objective as the HUD bearing. A saved Lookout
     // alone still calls for Meadow, even where a different door is open.

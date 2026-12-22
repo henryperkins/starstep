@@ -171,8 +171,9 @@ function drawing(mesh: T.Mesh) {
 }
 
 test("The star banners can bend, and still hang as the same flat drawing", () => {
-  const plain = starBanners(), dressed = starBanners(frame);
-  for (const { show, court } of [plain, dressed]) show(court, 1, true);
+  const plain = starBanners(frame), dressed = starBanners(frame);
+  plain.show(plain.court, 1, true);
+  dressed.show(dressed.court, 1, true, true);
   const before = drawing(plain.cloth()), after = drawing(dressed.cloth());
   assert.ok(before.tallest > 1.4);
   assert.ok(after.tallest < 0.2451, "tallest " + after.tallest);
@@ -182,6 +183,24 @@ test("The star banners can bend, and still hang as the same flat drawing", () =>
     assert.ok(Math.abs(after.box.min[k] - before.box.min[k]) < 1e-6);
     assert.ok(Math.abs(after.box.max[k] - before.box.max[k]) < 1e-6);
   }
+});
+
+test("The earlier view hangs the original cloth, and leaving releases the cut one", () => {
+  const { show, court, cloth } = starBanners(frame);
+  show(court, 1, true);
+  const original = cloth().geometry;
+  show(court, 2, true, true);
+  const bent = cloth().geometry;
+  assert.notEqual(bent, original);
+  show(court, 3, true);
+  assert.equal(cloth().geometry, original);
+  show(court, 4, true, true);
+  assert.equal(cloth().geometry, bent);
+  let released = 0;
+  bent.addEventListener("dispose", () => { released++; });
+  show.dispose();
+  assert.equal(cloth().geometry, original);
+  assert.equal(released, 1);
 });
 
 test("The star banners hang from a still rail, and the widest gust leaves the seals clear", () => {
