@@ -420,9 +420,9 @@ const sections = {
     return rows;
   },
 
-  // Before the merge. Where the card is at its least width: landscape views
+  // Before the merge. Where the card's limit stops at 14.5rem: landscape views
   // under 640 px wide, and phones with 24 px root text. First how much of the
-  // crest it leaves clear, then the card's fit with that least width and without.
+  // crest it leaves clear, then the card's fit with that 14.5rem and without.
   async narrow(save) {
     const rows = [], sizes = [[568, 320], [533, 320], [600, 360], [600, 500]];
     const run = await enter({ size: sizes[0] });

@@ -15,7 +15,7 @@ The change belongs to the After path of the integrated entry, under the existing
 | `src/game/art/pip.ts` | The production courier receives `produced("salute")` as `hold`. `mountPip` exposes `paw` only while the production courier is the visible one (line 157). |
 | `src/game/render.ts` | In crest mode with `produced("salute")` on, the renderer creates the catcher and drives it with the salute's own clock, the frame time capped at 0.05 s (lines 1614-1620). The catcher updates before `contacts()` runs in the same frame (line 1756), so it claims the crest's `star` effect on the touch frame and no pickup sparkle is spawned (line 1865). If the crest was earned in Before, its sparkle or particles are already on screen when the catcher takes over, and `contacts()` takes them back (line 1842). Coins keep their sparkle. `disposeLevel()` clears the catcher (line 2308). |
 | `src/game/art/glints.ts`, `src/game/art/surface-bursts.ts` | Each pickup trail and particle records whether a crest made it, and `retireCrests()` ends only those. |
-| `src/components/game/production.css` | In landscape the crest card stops 18% of the view's height short of the middle of the picture, but never gets narrower than 14.5rem (line 226). Up to 780 × 500 the receipt and the pending notice use slightly smaller type (line 752). |
+| `src/components/game/production.css` | In landscape the crest card stops 18% of the view's height short of the middle of the picture, but this limit never takes it below 14.5rem (line 226). Up to 780 × 500 the receipt and the pending notice use slightly smaller type (line 752). |
 | `src/game/production.ts` | The descriptions of the "Pip's salute" and "Crest celebration" switches now describe the held turn and the catch. |
 
 Each switch keeps one meaning. With "Crest celebration" on and "Pip's salute" off (`?p5=salute`), Pip catches the crest and holds it up facing the path. With "Crest celebration" off, crest pickups keep the original sparkle.
@@ -199,9 +199,9 @@ From 157.5° round to 337.5°, 88 to 100% of the crest is clear with the fix. A 
 
 The reduced-motion sight-line test in `courier.test.ts` now covers this mix as well. That case failed on `08b249d` first, with 53% of the crest in view.
 
-### The card's least width
+### The limit on the card's width
 
-The card is never narrower than 14.5rem. Where that is more than the room beside the crest, the card covers part of it. That happens on phones under about 640 px wide in landscape and in small, nearly square windows. The smallest landscape size in the [interface plan](../superpowers/plans/2026-12-11-m2-stage6-interface-graybox-plan.md), 640 × 360, stays clear. It also happens with enlarged text, because the least width grows with the text. The table gives the share of the crest clear of the card at Last Isle, approached from the left. The 20 fps figure is the worst of three starting distances.
+The limit that keeps the card off the crest never goes below 14.5rem, which is 232 px at the usual text size. Where that is more than the room beside the crest, the card covers part of it. At 533 × 320 the card's normal width is already a little less, 224 or 229 px. That happens on phones under about 640 px wide in landscape and in small, nearly square windows. The smallest landscape size in the [interface plan](../superpowers/plans/2026-12-11-m2-stage6-interface-graybox-plan.md), 640 × 360, stays clear. It also happens with enlarged text, because 14.5rem grows with the text. The table gives the share of the crest clear of the card at Last Isle, approached from the left. The 20 fps figure is the worst of three starting distances.
 
 | View | Saved card, 60 fps | Pending card, 60 fps | Saved card, 20 fps | Pending card, 20 fps |
 | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ The card is never narrower than 14.5rem. Where that is more than the room beside
 | 667 × 375, 24 px root text | 77% | 35% | 7% | 1% |
 | 640 × 360, 24 px root text | 76% | 34% | 8% | 1% |
 
-The least width stays. Without it the crest is clear, but more of the 14 campaign states push an action below the fold: 11 instead of 4 at 568 × 320, and 12 instead of 6 at 533 × 320. The comment in `production.css` and the design now state the limit. Enlarged text is still open, below.
+The 14.5rem stays. Without it the crest is clear, but more of the 14 campaign states push an action below the fold: 11 instead of 4 at 568 × 320, and 12 instead of 6 at 533 × 320. The comment in `production.css` and the design now state the limit. Enlarged text is still open, below.
 
 ### Checks before the merge
 
