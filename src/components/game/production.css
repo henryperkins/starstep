@@ -221,10 +221,11 @@
     background: linear-gradient(270deg, #06163229, #0616320a 50%, #07183275);
   }
   /* Pip's raised crest reaches 18% of the view's height to either side of the
-     middle, slow frames included, so the card stops there. Under 14.5rem its
-     buttons drop out of sight, so below about 640px wide it overlaps instead. */
+     middle, slow frames included, so the card stops there. Under 232px its
+     buttons drop out of sight, so below about 640px wide it overlaps instead.
+     Larger text must not bring the card any closer, so this is not in rem. */
   [data-p5-surface="reward"] .game-menu-card {
-    max-width: max(14.5rem, 50vw - var(--reward-edge) - 18dvh);
+    max-width: max(232px, 50vw - var(--reward-edge) - 18dvh);
   }
 }
 
@@ -257,7 +258,7 @@
 [data-p5-receipt="pending"] { color: #ffe6a0; }
 [data-p5-receipt] svg { flex: none; }
 [data-p5-surface="reward"] .reward-plate > p.text-keep-gold { color: #ffe593; }
-[data-p5-surface="reward"] .game-menu-card > [data-pending-crests] {
+[data-p5-surface="reward"] .game-menu-card [data-pending-crests] {
   color: #fff3ce;
   background: #421a29;
   border-color: #ffcb7c;
@@ -347,7 +348,7 @@
     box-shadow: inset 0 0 0 4px #193348, inset 0 0 0 5px #ffda888f,
       0 0 0 3px var(--quill), 0 5px 0 #8a512f, 0 9px 10px -6px #0e244778;
   }
-  [data-p5-surface="reward"] .game-menu-card > [data-pending-crests] {
+  [data-p5-surface="reward"] .game-menu-card [data-pending-crests] {
     flex-shrink: 0;
     border-width: 2px;
     box-shadow: 0 1px 0 2px #0e263c;
@@ -382,7 +383,7 @@
   [data-p5-surface="reward"] .game-menu-card[data-p4-reward] h2 { padding: 0; }
   [data-p5-surface="reward"] .game-menu-card[data-p4-reward] .reward-wings { height: 1.64rem; width: 4rem; }
   [data-p5-surface="reward"] .game-menu-card[data-p4-reward] > .grid { grid-template-columns: 1fr 1fr; }
-  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] > [data-pending-crests] {
+  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] [data-pending-crests] {
     padding: 4px 7px; gap: 4px; font-size: 0.78rem;
   }
 }
@@ -692,7 +693,7 @@
   text-decoration: underline dashed #8d4e35;
   text-underline-offset: 3px;
 }
-[data-p5-surface="reward"] .game-menu-card[data-award] > [data-pending-crests] {
+[data-p5-surface="reward"] .game-menu-card[data-award] [data-pending-crests] {
   background: #421c2a;
   border: 1px dashed #faca79;
   color: #fffbea;

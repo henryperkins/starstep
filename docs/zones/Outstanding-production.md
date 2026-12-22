@@ -30,7 +30,7 @@ An obsolete action in A08 is resolved in source. Meadow's recessed timber joint 
 
 | Priority | Package | Current finding | Deliverable |
 | --- | --- | --- | --- |
-| 1 | Accessible presentation | Reproduced enlarged-text clipping and constrained controls | Reflow journal, reward and ending layouts with focused paired play evidence |
+| 1 | Accessible presentation | Implemented in [PR #18](https://github.com/henryperkins/starstep/pull/18). Focused enlarged-text checks pass on the integrated built game ([verification record](../verification/m3-enlarged-text.md)) | Real phones, a real controller, Safari and Firefox, and the remaining matrix in later qualification |
 | 2 | Pickup and crest flourish | The crest part is merged at `3da4fef`. The effect of a coin taken just before a crest can still linger on the held award frame | Coin effect that finishes during the award, with the remaining pickup evidence |
 | 3 | Environmental motion | The shared breeze is merged at `f4666da`. Branch `living-scenery` moves the scenery that still stood still in play and records the sequences | The owner's look on a phone and a PC, above all at the cloud shade on Ring and Crown stone |
 | 4 | Restoration and repeatable comparison evidence | Earlier seven-saved frame carried a sixteen-saved label and is excluded. Repeated Crown repaint needs a dedicated check | Correct confirmed-state views and stable repeated treatment changes on a pinned integrated output |
@@ -40,7 +40,9 @@ An obsolete action in A08 is resolved in source. Meadow's recessed timber joint 
 
 ## 1. Accessible presentation
 
-**Ready for implementation.** [A18](Shared-assets.md#production-a18), [A18b](Shared-assets.md#production-a18b), [A19](Shared-assets.md#production-a19), [A20](Shared-assets.md#production-a20) and [A20b](Shared-assets.md#production-a20b).
+**Implemented in PR #18. Physical devices remain for later qualification.** [A18](Shared-assets.md#production-a18), [A18b](Shared-assets.md#production-a18b), [A19](Shared-assets.md#production-a19), [A20](Shared-assets.md#production-a20) and [A20b](Shared-assets.md#production-a20b).
+
+The journal, reward card, prompts, both credits pages, victory and collection now make room for larger text, and the [verification record](../verification/m3-enlarged-text.md) answers the evidence list below. The original findings and requirements follow.
 
 The exploratory text-scale pass completed five of seven cases. At 24 px root text on a 640 × 360 emulated landscape display, the pending-save journal and credits stopped at comparison visibility assertions. Screenshots show clipped journal content and credit actions. A long retry label overflows its box, reward actions may require vertical scrolling, and a portrait journal tab is constrained. Some diagnostics also report intentionally visually hidden screen-reader text. Review those elements separately from real visual clipping.
 

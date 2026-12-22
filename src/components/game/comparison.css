@@ -113,7 +113,8 @@
     height: 24px;
   }
 
-  .game-menu-card:is([data-p4-reward], [data-p4-decision]) > h2 {
+  .game-menu-card:is([data-p4-reward], [data-p4-decision]) > h2,
+  .game-menu-card[data-p4-decision] > .card-words > h2 {
     font-size: 1.65rem;
   }
 
@@ -121,7 +122,8 @@
     padding-inline: 60px;
   }
 
-  .game-menu-card:is([data-p4-reward], [data-p4-decision]) > p {
+  .game-menu-card:is([data-p4-reward], [data-p4-decision]) > p,
+  .game-menu-card[data-p4-decision] > .card-words > p {
     margin-top: 4px;
     line-height: 1.125rem;
   }
@@ -131,7 +133,7 @@
     gap: 6px;
   }
 
-  .game-menu-card[data-p4-reward] > [data-pending-crests] {
+  .game-menu-card[data-p4-reward] [data-pending-crests] {
     padding-block: 5px;
   }
 }
@@ -208,7 +210,7 @@
     padding-inline: 4px;
   }
 
-  .game-menu-card[data-p4-touchdown] > [data-pending-crests] {
+  .game-menu-card[data-p4-touchdown] [data-pending-crests] {
     padding-inline: 6px;
     font-size: 12px;
   }
