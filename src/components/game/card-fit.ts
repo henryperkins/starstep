@@ -12,7 +12,8 @@ function pastTheShade(card: HTMLElement) {
   const words = [...card.querySelectorAll<HTMLElement>(":scope > .ending-result > :is(p, h2)")];
   if (!words.length) return false;
   const reach = card.getBoundingClientRect().bottom - words[0].getBoundingClientRect().top - card.scrollTop;
-  // With no limit to read, the words count as past it. They stay readable, and check:text reports the card.
+  // If no rule sets a limit, the words count as past it and stay readable. A new shade that leaves its own out is
+  // not caught here, because the card then takes another rule's.
   const shade = parseFloat(getComputedStyle(card).getPropertyValue("--shade")) || 0;
   return (!card.dataset.crowded && reach > shade * card.clientHeight) || words.some((item) => item.scrollWidth > item.clientWidth + 1);
 }

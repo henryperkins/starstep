@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { faults } from "./enlarged-text-check.mjs";
+import { contrastWith } from "./enlarged-text/cards.mjs";
 
 const button = { action: "continue", shown: 100, width: 200, height: 48 };
 const good = { crowded: null, title: true, lost: [], spilled: [], overlaps: [], pinned: true, buttons: [button],
@@ -59,4 +60,11 @@ test("a card must have its actions and fit horizontally, including at the larges
     assert.match(faults({ ...good, horizontal: 37 }, rule).join(), /overflows horizontally by 37 px/);
     assert.deepEqual(faults({ ...good, horizontal: 1 }, rule), []);
   }
+});
+
+test("words are compared with everything behind them, not only with the middle", () => {
+  const white = [255, 255, 255, 255], black = [0, 0, 0, 255];
+  // Two thirds of this row are as white as the words. Against its middle alone they would read 21.
+  assert.equal(contrastWith([255, 255, 255], [...white, ...black, ...white]).toFixed(2), "1.47");
+  assert.equal(contrastWith([255, 255, 255], [...black, ...black, ...black]).toFixed(2), "21.00");
 });

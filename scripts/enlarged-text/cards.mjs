@@ -74,42 +74,52 @@ async function collect(page, outcome, course = "keep", pos = { x: -9.5, y: 0.6, 
   await page.waitForTimeout(300);
 }
 
-/** The contrast between some words and whatever is behind them, from 1 (none) to 21. A visit hides the scene
-    to save time. Show it for this picture, or the words are compared with the empty page. */
+/** The contrast between a colour and the average light of every pixel behind it, from 1 (none) to 21. */
+export function contrastWith(color, pixels) {
+  const light = (rgb) => [0.2126, 0.7152, 0.0722].reduce((sum, share, i) => {
+    const v = rgb[i] / 255;
+    return sum + share * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  }, 0);
+  let behind = 0;
+  for (let i = 0; i < pixels.length; i += 4) behind += light(pixels.slice(i, i + 3));
+  const [low, high] = [behind / (pixels.length / 4), light(color)].sort((a, b) => a - b);
+  return (high + 0.05) / (low + 0.05);
+}
+
+/** The contrast between some words and whatever is right behind their letters. A visit hides the scene to save
+    time. Show it for this picture, or the words are compared with the empty page. */
 async function contrast(page, cdp, words) {
   const { color, ...clip } = await page.evaluate((what) => {
-    const item = document.querySelector(what), { x, y, width, height } = item.getBoundingClientRect(), { color } = getComputedStyle(item);
+    const item = document.querySelector(what), letters = document.createRange(), { color } = getComputedStyle(item);
+    letters.selectNodeContents(item);
+    const { x, y, width, height } = letters.getBoundingClientRect();
     document.querySelector("canvas").style.visibility = "visible";
     item.style.visibility = "hidden";
     return { x, y, width, height, color };
   }, words);
   await frames(page);
   const { data } = await cdp.send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 } });
-  return page.evaluate(async ({ what, color, png }) => {
+  const behind = await page.evaluate(async ({ what, png }) => {
     for (const shown of [what, "canvas"]) document.querySelector(shown).style.visibility = "";
     const picture = new Image();
     picture.src = `data:image/png;base64,${png}`;
     await picture.decode();
-    // One pixel is the average of everything behind the words.
-    const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
-    pen.imageSmoothingQuality = "high";
-    pen.drawImage(picture, 0, 0, 1, 1);
-    const light = (rgb) => [0.2126, 0.7152, 0.0722].reduce((sum, share, i) => {
-      const v = rgb[i] / 255;
-      return sum + share * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-    }, 0);
-    const [low, high] = [light(pen.getImageData(0, 0, 1, 1).data), light(color.match(/[\d.]+/g).map(Number))].sort((a, b) => a - b);
-    return (high + 0.05) / (low + 0.05);
-  }, { what: words, color, png: data });
+    // Keep it at full size. Squeezed into one pixel, only the middle of a wide picture would count.
+    const { width, height } = picture, pen = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d");
+    pen.drawImage(picture, 0, 0);
+    return [...pen.getImageData(0, 0, width, height).data];
+  }, { what: words, png: data });
+  return contrastWith(color.match(/[\d.]+/g).map(Number), behind);
 }
 
 /** The count is the highest of the victory words, so it leaves the shade first. Each arrangement fades its shade out
-    at its own height. The larger screens are where the count once stood on the bare castle, with motion on or off. */
+    at its own height, and has a size here whose count stands on the bare castle if its limit is set too high. */
 async function* overTheCastle(motion) {
-  for (const [width, height, px] of [[640, 360, 24], [390, 844, 24], [960, 540, 20], [960, 540, 24], [1024, 600, 24], [1024, 768, 24], [768, 1024, 32]])
+  for (const [width, height, px] of [[640, 360, 24], [844, 390, 24], [412, 732, 22], [390, 844, 24], [768, 1024, 32],
+    [960, 540, 20], [960, 540, 24], [1024, 600, 24], [1024, 768, 24], [1024, 804, 24]])
     yield { card: "victory", state: `words over the castle, ${motion}`, at: { size: [width, height], px }, async moment(p, cdp) {
       const found = await contrast(p, cdp, ".ending-ribbon");
-      return found >= 4.5 ? [] : [`the words do not stand out from the castle: contrast ${found.toFixed(1)}, not 4.5`];
+      return found >= 4.5 ? [] : [`the words do not stand out from the castle: contrast ${found.toFixed(2)}, under 4.5`];
     } };
 }
 

@@ -103,7 +103,7 @@ Merging main and adding the production scope's screens turned up four more.
 
 1. Main's crest rule limited the reward card's width in rem, so larger text brought the card up to 44 px further over Pip. The limit is now in px.
 2. At 200% on upright phones the victory screen ran off the side, and the arrow keys could not scroll it.
-3. At 125% and 150% the victory label sat on the golden seals with a contrast of 1.5. The shade now follows the words, and the check asks for at least 4.5.
+3. At 125% and 150% the victory label sat on the golden seals with a contrast of 1.5. The shade now follows the words, and the check asks for at least 4.5. That reading was wrong until [this correction](#victory-contrast-corrected).
 4. Three sizes in between lost something: the Meadow tab at 412×915 and 22 px, the credits' names at 320×480 and 28 px, and the victory title at 568×320 and 26 px. The check keeps all three.
 
 The check also failed once through its own fault. It held a simulated controller press for 80 ms, and a machine without a graphics card can go longer than that without drawing, so the game never saw the press. It now waits for frames.
@@ -121,11 +121,45 @@ Reviewed source `1cfc51d375b414d67c44aa1a5341baf704ba303d` wraps the seals accor
 | `npm run check:game` | 818/818 game tests, typecheck and lint passed on the review fix. |
 | `node --test scripts/enlarged-text-check.test.mjs` | 8/8 passed, including missing actions and horizontal overflow. |
 | `npm run check:text -- --visit "all sixteen"` | 44/44 passed, including all 43 display and text combinations and the new 200% keyboard and emulated-controller activation regression. |
-| `npm run check:text -- --visit "thirteen crests"` | 89/89 passed, including enlarged-text victory with and without reduced motion, contrast and the transition to credits. The first attempt was terminated externally and the retry completed. |
+| `npm run check:text -- --visit "thirteen crests"` | 89/89 passed, including enlarged-text victory with and without reduced motion, contrast and the transition to credits. The contrast part did not count, see [the correction](#victory-contrast-corrected). The first attempt was terminated externally and the retry completed. |
 | `npm run build:study -- integrated` | Passed in an isolated, unlinked checkout. Built-output digest `c0ef68a71602426789b35d32180ec1d42073b341817d9e6f3a505f393144ddd3`. |
 | Focused check against that integrated build | 114/114 readings passed. Checked 640 × 360, 390 × 844, 360 × 640 and 320 × 568 at 16 and 24 px. Included failed and saved rewards, the other-tab warning, prompts, fresh and pending journals, the Crown page, both credits pages, collection, rotations and focus return. Continue also passed the offscreen activation test at 32 px. Every button measured at least 44 px in both dimensions. |
 
 The built-output check used the new checker's five visits (failed save, saved in another tab, first visit, credits and all sixteen), with its display sweep narrowed to the four fixtures above. It exercised the integrated game in Chromium, using normal game input to collect the courtyard crest from prepared saves and reading the rendered cards. The reward, journal and collection screenshots were inspected. No page or console errors were reported during the card checks.
+
+## Victory contrast, corrected
+
+Added on December 22, 2026 and measured on commit `fcb6315`. [PR #20](https://github.com/henryperkins/starstep/pull/20) gave each arrangement its own limit, 24% for wide windows. The fixes that followed it lowered that one to 23.4% and corrected how the check reads the count.
+
+The victory contrast recorded above did not count. The check hides the scene to save time, so it had compared the crest count with the empty page. With the castle showing, the count was too faint at larger text in wide windows and on large upright screens. One limit, 35% of the screen's height, had stood in for shades that fade out at different heights. Each arrangement in `victory.css` now states its own:
+
+| Arrangement | The words get their dark backing when they reach past |
+| --- | --- |
+| Wide, more than 520 px tall | 23.4% of the height |
+| Upright | 31% |
+| Sideways up to 520 px tall, and upright up to 539×745 | 35% |
+
+Contrast right behind the count's letters with motion on, against a target of 4.5:
+
+| Screen and text size | Old limit | Now |
+| --- | ---: | ---: |
+| 960×540 at 125% | 3.82 | 9.56 |
+| 960×540 at 150% | 2.42 | 9.01 |
+| 1024×600 at 150% | 3.66 | 9.50 |
+| 1024×768 at 150% | 4.15 | 9.60 |
+| 1024×804 at 150% | 4.29 | 9.65 |
+| 768×1024 at 200% | 3.70 | 9.53 |
+
+The check now averages every pixel right behind the letters. It used to squeeze the whole row into one pixel, which took in only the middle third. It reads ten screens with motion on and off, and the lowest is 8.76. It fails if a limit is set too high: 24% for wide windows, 35% for upright screens, or 45% for the two phone arrangements.
+
+The victory, comparison and collection visits passed 155 of 155 checks. The victory visit was cut in two so that its halves could run side by side.
+
+At normal text, the nine screens above look as they did. A comparison of 540 window sizes at normal text, with motion on and off, found the backing in these as well:
+
+- About 540 to 960 px wide and 521 to 532 px tall.
+- Squarish windows of about 540 to 630 px.
+- Pages about 300 px wide and 746 to 800 px tall, and phone pages near 390×750 with a 34 px inset at the bottom.
+- With reduced motion, also about 560 to 640 px wide and up to 550 px tall, and about 960 to 990 px wide and 800 to 930 px tall.
 
 ## Choices made along the way
 
