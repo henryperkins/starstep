@@ -129,7 +129,7 @@ The built-output check used the new checker's five visits (failed save, saved in
 
 ## Victory contrast, corrected
 
-Added on December 22, 2026 with [PR #20](https://github.com/henryperkins/starstep/pull/20) and measured on its commit `fcb6315`.
+Added on December 22, 2026 and measured on commit `fcb6315`. [PR #20](https://github.com/henryperkins/starstep/pull/20) gave each arrangement its own limit, 24% for wide windows. The fixes that followed it lowered that one to 23.4% and corrected how the check reads the count.
 
 The victory contrast recorded above did not count. The check hides the scene to save time, so it had compared the crest count with the empty page. With the castle showing, the count was too faint at larger text in wide windows and on large upright screens. One limit, 35% of the screen's height, had stood in for shades that fade out at different heights. Each arrangement in `victory.css` now states its own:
 
