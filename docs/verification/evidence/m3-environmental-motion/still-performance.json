@@ -1,0 +1,120 @@
+{
+ "preset": "performance",
+ "query": "",
+ "courses": {
+  "keep": {
+   "looked": 102,
+   "wind on": {
+    "skykeep-pennant": 51,
+    "garden-ivy": 761,
+    "garden-ivy-wall": 731,
+    "courtyard-plants": 242,
+    "coins/BufferGeometry": 247,
+    "starMeshes/BufferGeometry": 29,
+    "arch-embroidery": 292,
+    "gate-ferns": 382,
+    "crest-light/PlaneGeometry": 197,
+    "courtyard-blooms": 95,
+    "courtyard-pennants": 158,
+    "wind-grass": 91,
+    "sky": 31028,
+    "Pip": 204,
+    "Expression": 9
+   },
+   "wind off": {
+    "coins/BufferGeometry": 263,
+    "starMeshes/BufferGeometry": 19,
+    "crest-light/PlaneGeometry": 194,
+    "Pip": 204,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  },
+  "meadow": {
+   "looked": 53,
+   "wind on": {
+    "orchard-Tiered": 853,
+    "orchard-Narrow": 30,
+    "orchard-Hedge": 148,
+    "meadow-wildflowers": 86,
+    "home-beacon": 12,
+    "coins/BufferGeometry": 260,
+    "reds/BufferGeometry": 769,
+    "turf-fringe": 199,
+    "orchard-fruit-Tiered": 91,
+    "wind-grass": 248,
+    "wind-seeds": 3,
+    "sky": 31111,
+    "Pip": 207,
+    "Expression": 9
+   },
+   "wind off": {
+    "home-beacon": 7,
+    "coins/BufferGeometry": 254,
+    "reds/BufferGeometry": 802,
+    "Pip": 205,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  },
+  "clouds": {
+   "looked": 30,
+   "wind on": {
+    "home-beacon": 1,
+    "coins/BufferGeometry": 161,
+    "reds/BufferGeometry": 63,
+    "ring-vapor": 3766,
+    "ring-wisps": 4970,
+    "sky": 31374,
+    "Pip": 207,
+    "Expression": 9
+   },
+   "wind off": {
+    "home-beacon": 1,
+    "coins/BufferGeometry": 181,
+    "reds/BufferGeometry": 68,
+    "Pip": 203,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  },
+  "ember": {
+   "looked": 35,
+   "wind on": {
+    "lava/PlaneGeometry": 31383,
+    "home-beacon": 2,
+    "coins/BufferGeometry": 93,
+    "reds/BufferGeometry": 137,
+    "Pip": 211,
+    "Expression": 9
+   },
+   "wind off": {
+    "lava/PlaneGeometry": 31358,
+    "home-beacon": 2,
+    "coins/BufferGeometry": 103,
+    "reds/BufferGeometry": 145,
+    "Pip": 205,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  },
+  "crown": {
+   "looked": 35,
+   "wind on": {
+    "home-beacon": 2,
+    "coins/BufferGeometry": 247,
+    "crown-belfries": 136,
+    "Pip": 209,
+    "Expression": 9
+   },
+   "wind off": {
+    "home-beacon": 2,
+    "coins/BufferGeometry": 261,
+    "Pip": 203,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  }
+ },
+ "problems": []
+}

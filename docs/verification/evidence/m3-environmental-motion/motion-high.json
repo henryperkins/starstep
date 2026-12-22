@@ -12,7 +12,7 @@
     "garden-ivy": 33,
     "garden-ivy-wall": 64,
     "courtyard-plants": 81,
-    "arch-embroidery": 69,
+    "arch-embroidery": 66,
     "gate-ferns": 30,
     "keep-alpine-cloud": 92,
     "wind-grass": 4890,
@@ -21,24 +21,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 4482,
+     "one frame of wind": 2497,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 4415
+     "one frame of wind again": 2545
     },
     "high": {
-     "one frame of wind": 6860,
+     "one frame of wind": 3718,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 6965
+     "one frame of wind again": 3641
     }
    },
    "cost": {
@@ -65,24 +65,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 5842,
+     "one frame of wind": 3357,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 5700
+     "one frame of wind again": 3397
     },
     "high": {
-     "one frame of wind": 4879,
+     "one frame of wind": 2596,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 4901
+     "one frame of wind again": 2638
     }
    },
    "cost": {
@@ -99,24 +99,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 19832,
+     "one frame of wind": 6973,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 20306
+     "one frame of wind again": 7239
     },
     "high": {
-     "one frame of wind": 9832,
+     "one frame of wind": 3474,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 9970
+     "one frame of wind again": 3541
     }
    },
    "cost": {
@@ -143,14 +143,14 @@
      "one frame of wind again": 0
     },
     "high": {
-     "one frame of wind": 3636,
+     "one frame of wind": 2272,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 3610
+     "one frame of wind again": 2255
     }
    },
    "cost": {
@@ -167,24 +167,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 3757,
+     "one frame of wind": 2826,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 3781
+     "one frame of wind again": 2890
     },
     "high": {
-     "one frame of wind": 4065,
+     "one frame of wind": 2533,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 4043
+     "one frame of wind again": 2610
     }
    },
    "cost": {

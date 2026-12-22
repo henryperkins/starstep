@@ -20,24 +20,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 788,
+     "one frame of wind": 2114,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 835
+     "one frame of wind again": 2238
     },
     "high": {
-     "one frame of wind": 692,
+     "one frame of wind": 6504,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 623
+     "one frame of wind again": 6541
     }
    },
    "cost": {
@@ -62,24 +62,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 672,
+     "one frame of wind": 2160,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 737
+     "one frame of wind again": 2216
     },
     "high": {
-     "one frame of wind": 441,
+     "one frame of wind": 6611,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 454
+     "one frame of wind again": 6549
     }
    },
    "cost": {
@@ -95,24 +95,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 16178,
+     "one frame of wind": 10390,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 16255
+     "one frame of wind again": 10470
     },
     "high": {
-     "one frame of wind": 5973,
+     "one frame of wind": 10041,
      "wind switched off": 0,
      "ten seconds off": 0,
      "wind switched on": 0,
      "reduced motion on": 0,
      "ten seconds reduced": 0,
      "reduced motion off": 0,
-     "one frame of wind again": 5586
+     "one frame of wind again": 9837
     }
    },
    "cost": {

@@ -2,7 +2,7 @@
 
 December 22, 2026 · branch `environmental-motion` from `c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb` · [Approved design](../superpowers/specs/2026-12-21-environmental-motion-design.md) · [Production note](../zones/Full-course-production.md#current-local-development-checkpoint)
 
-One gust now crosses Skykeep. The lawn leans as it arrives, the gate and star banners fill from the hem, the tower flag lifts and ripples downwind, and all of it settles as the gust passes. Clouds ahead of Pip travel the same way as the leaves. The title meadow moves with the same wave. With the wind off or reduced motion on, plants, cloth and clouds hold the pose they were in and continue from it later.
+One gust now crosses Skykeep. The lawn leans as it arrives, the gate and star banners fill from the hem, the tower flag lifts and ripples downwind, and all of it settles as the gust passes. Clouds ahead of Pip travel the same way as the leaves. The title meadow moves with the same wave. With the wind off or reduced motion on, plants, cloth and clouds hold the pose they were in and continue from it later. Performance starts with the wind off, so its sky and tower flag now stand still until a player turns the wind on.
 
 The change belongs to the integrated 16-crest entry, under a new comparison choice, "One breeze". Before shows the version at `c27e2f9`. The ordinary build never selects it and draws as it did.
 
@@ -16,10 +16,12 @@ Qualification remains paused. This record is not an approval.
 | The star banners earned at 6, 11 and 16 crests never moved, and the tower flag turned like a signboard | The banners bend from a fixed rail. The flag ripples and sags on its pole |
 | Clouds ahead of Pip drifted against the wind in all five courses | They drift with it, at the same speed |
 | Wind off left the tower flag moving and returned the sky to its starting position, 41 degrees after three minutes. Reduced motion did the same to the sky | Both hold their place |
+| With distant scenery off, as on Performance, the simple sky drifted against the wind, kept moving with the wind off, and jumped when reduced motion changed | Its clouds travel with the wind and hold with it |
 | Cloud shadows returned to their starting position in the same way | They hold with the clouds |
-| Reduced motion removed the loose grass in Skykeep and Meadow | The grass stays where it is, at rest |
+| Reduced motion removed the loose grass in Skykeep and Meadow | The grass stays, in the pose it held |
 | Ivy moved on High only | It moves on every level while the wind is on |
 | The title's grass and flowers were still | They lean with the gust |
+| One gate banner at the Crown cut 1.1 cm into its pier | All eight gate banners hang clear of the stone |
 
 ## Measurements
 
@@ -34,29 +36,58 @@ Two development servers ran the integrated entry, one at `c27e2f9` and one on th
 | Skykeep lawn | 0 → 81 | 0 → 82 | 0 → 68 |
 | Star banners | 0 → 1,173 | 0 → 1,173 | 0 → 747 |
 | Tower flag | 18,085 → 3,910 | 18,085 → 3,910 | 18,085 → 3,910 |
-| Gate banners | 84 → 69 | 84 → 69 | 88 → 71 |
+| Gate banners | 84 → 66 | 84 → 66 | 88 → 71 |
 | Free-standing ivy | 33 → 33 | 0 → 33 | 0 → 29 |
 | Wall ivy | 64 → 64 | 0 → 64 | 0 → 45 |
 | Title grass and flowers | 0 → 3,118 | 0 → 3,118 | 0 → 2,482 |
 
-The tower flag changes fewer pixels because it ripples downwind and no longer swings from side to side. The gate banners now rise and fall with the gust, so some moments are quieter than their old constant beat.
+The tower flag changes fewer pixels because it ripples downwind and no longer swings from side to side. The gate banners now rise and fall with the gust, so some moments are quieter than their old constant beat. On Performance the plants and star banners move at two thirds of their strength. The gate banners and the tower flag keep their full movement there, as the gate banners already did.
 
-The samples that were still pending are the far clouds and the foliage away from the frame border. The far clouds change 69 to 110 pixels in 0.4 s on High and Balanced in all five courses, and Performance leaves them out by default. The trees, fruit, wildflowers, hedge, turf edges, loose grass and gate ferns moved before this change. They still move on every level where they are drawn, and their counts are the same.
+The samples that were still pending are the far clouds and the foliage away from the frame border. The far clouds change 69 to 110 pixels in 0.4 s on High and Balanced in all five courses, and Performance leaves them out by default. The soft clouds of its simple sky move too slowly for this sample, so they are measured over ten seconds below. The trees, fruit, wildflowers, hedge, turf edges, loose grass and gate ferns moved before this change. They still move on every level where they are drawn, and their counts are the same.
 
 ### What holds
 
-The same script played two minutes of wind through the renderer's own frame path, then switched the wind off, waited ten seconds, switched it back on, and repeated this with reduced motion. It counted every pixel that differed at all between steps, from the play camera and from a high view.
+The same script played two minutes of wind through the renderer's own frame path, then switched the wind off, waited ten seconds, switched it back on, and repeated this with reduced motion. It counted every pixel that differed at all between steps, from the play camera and from a high view, with every wind-driven object and the sky in the picture.
 
 | Step | `c27e2f9` | This branch |
 | --- | --- | --- |
-| Wind switched off | up to 74,617 | 0 |
-| Ten seconds with the wind off | up to 56 | 0 |
-| Wind switched back on | up to 60,407 | 0 |
-| Reduced motion switched on | up to 60,407 | 0 |
+| Wind switched off | up to 74,578 | 0 |
+| Ten seconds with the wind off | up to 31,697 | 0 |
+| Wind switched back on | up to 60,364 | 0 |
+| Reduced motion switched on | up to 71,780 | 0 |
 | Ten seconds with reduced motion | 0 | 0 |
-| Reduced motion switched off | up to 79,946 | 0 |
+| Reduced motion switched off | up to 79,903 | 0 |
 
-The zeros cover five courses, three graphics levels and two views, 30 runs of the sequence. The view has 144,000 pixels. [`title.mjs`](evidence/m3-environmental-motion/title.mjs) repeated the sequence on the title with the same result.
+The zeros cover five courses, three graphics levels and two views, 30 runs of the sequence. In four of them, all in Ember Stair, nothing wind-driven is in view even with the wind on, so those four show nothing either way. The view has 144,000 pixels. [`title.mjs`](evidence/m3-environmental-motion/title.mjs) repeated the sequence on the title with the same result.
+
+### What still moves
+
+The first version of these captures drew only a list of wind-driven objects. The review found that the list left out the simple sky, which was still on its old clock. [`still.mjs`](evidence/m3-environmental-motion/still.mjs) now looks at every object in view, 30 to 109 in each course, and draws each one alone before and after ten seconds of play.
+
+- **Wind off.** Only Pip, coins and crests, the crest light, the beacon's glow, birds and bees, lava and its heat shimmer changed.
+- **Reduced motion.** Nothing changed.
+- **Wind on.** The plants, cloth and clouds changed. So did the ground under the cloud shadows, which stopped with the wind off, so the shadows do hold with the clouds.
+
+| Performance's simple sky over ten seconds | Wind on | Wind off | Reduced motion |
+| --- | --- | --- | --- |
+| Skykeep | 31,028 | 0 | 0 |
+| Meadow Rise | 31,111 | 0 | 0 |
+| Ring Isles | 31,374 | 0 | 0 |
+
+Ember Stair and the Crown draw no clouds in that sky.
+
+### Clear of the stone
+
+[`clearance.mjs`](evidence/m3-environmental-motion/clearance.mjs) ran the game's own banner code through ten minutes of wind against the finished gates. This is the closest either banner came to the stone around it.
+
+| Gate | `c27e2f9` | This branch |
+| --- | --- | --- |
+| Meadow Rise | 0.7 cm | 4.6 cm |
+| Ring Isles | 1.4 cm | 5.0 cm |
+| Ember Stair | 4.6 cm | 6.6 cm |
+| Crown | 1.1 cm inside | 1.4 cm |
+
+A gust adds only outward swing, and cloth that leans with it lifts off the wall. The star banners never swing closer to the wall than they hang. Unit tests hold both.
 
 ### Before is today's version
 
@@ -79,7 +110,7 @@ The ordinary game was compared the same way in Skykeep and Meadow. All 72 frames
 | Integrated | Title and play render, no overflow, no console errors. The project's smoke check passes and does not differ from the development run | [play](evidence/m3-environmental-motion/play-integrated.json) · [smoke](evidence/m3-environmental-motion/smoke-integrated.json) · [development smoke](evidence/m3-environmental-motion/smoke-dev.json) |
 | Ordinary | Title and play render, no overflow, no console errors. The smoke check passes | [play](evidence/m3-environmental-motion/play-ordinary.json) · [smoke](evidence/m3-environmental-motion/smoke-ordinary.json) |
 
-[`switches.mjs`](evidence/m3-environmental-motion/switches.mjs) used the menu's own buttons in the integrated build and compared the sky and the ivy on the far wall over two seconds. With the wind on, at least 4,865 of 22,400 pixels differed. With it off, and again with reduced motion on, none did.
+[`switches.mjs`](evidence/m3-environmental-motion/switches.mjs) used the menu's own buttons in the integrated build and compared the sky and the ivy on the far wall over two seconds. It ran once with the painted sky and once with the simple one. With the wind on, at least 4,518 and 1,251 of 22,400 pixels differed. With it off, and again with reduced motion on, none did.
 
 ### Cost
 
@@ -97,14 +128,21 @@ The other courses keep their draw calls and shader programs, and the title gains
 | --- | --- |
 | `npm run typecheck` | Passed |
 | `npm run lint` | Passed with no warnings |
-| `npm run test:game` | Passed. 801 of 801, which is 779 from before and 22 new |
+| `npm run test:game` | Passed. 804 of 804, which is 779 from before and 25 new |
 | `npm run test:lib` | Passed. 59 of 59 |
 | `npm run test:scripts` | 632 of 652 passed. The same 20 tests fail on an untouched checkout of `c27e2f9` on this machine |
 | `npm run build`, integrated and ordinary | Passed |
 
 ## Pictures
 
-Six moments across one gust: [lawn and gate](evidence/m3-environmental-motion/lawn-and-gate-after.jpg), [star banner](evidence/m3-environmental-motion/star-banner-after.jpg) ([before](evidence/m3-environmental-motion/star-banner-before.jpg)), [gate banners](evidence/m3-environmental-motion/gate-banner-after.jpg), [tower flag](evidence/m3-environmental-motion/tower-flag-after.jpg) ([before](evidence/m3-environmental-motion/tower-flag-before.jpg)) and [title](evidence/m3-environmental-motion/title-after.jpg). Clouds at 0, 60 and 120 seconds [before](evidence/m3-environmental-motion/clouds-before.jpg) and [after](evidence/m3-environmental-motion/clouds-after.jpg). The [Ring's mist](evidence/m3-environmental-motion/ring-vapor-after.jpg) at 0, 4 and 8 seconds.
+Six moments across one gust: [lawn and gate](evidence/m3-environmental-motion/lawn-and-gate-after.jpg), [star banner](evidence/m3-environmental-motion/star-banner-after.jpg) ([before](evidence/m3-environmental-motion/star-banner-before.jpg)), [gate banners](evidence/m3-environmental-motion/gate-banner-after.jpg), [Crown gate from the side](evidence/m3-environmental-motion/crown-gate-side-after.jpg), [tower flag](evidence/m3-environmental-motion/tower-flag-after.jpg) ([before](evidence/m3-environmental-motion/tower-flag-before.jpg)) and [title](evidence/m3-environmental-motion/title-after.jpg). Clouds at 0, 60 and 120 seconds [before](evidence/m3-environmental-motion/clouds-before.jpg) and [after](evidence/m3-environmental-motion/clouds-after.jpg), and the simple sky at the same moments [before](evidence/m3-environmental-motion/simple-sky-before.jpg) and [after](evidence/m3-environmental-motion/simple-sky-after.jpg). The [Ring's mist](evidence/m3-environmental-motion/ring-vapor-after.jpg) at 0, 4 and 8 seconds.
+
+## Small things left as they are
+
+- In a Crown course entered with the wind already off, the red pennants take their waving shape in a single frame when the wind is first turned on.
+- An Ember Stair entered with the wind already off shows a faint, still plume above its chimneys on High and Balanced. At `c27e2f9` it shows none.
+- Flipping to Before on an ending view leaves the tower flag in its new shape until play resumes.
+- Two details have no test of their own: that the plants' gust matches the one the flags use, and that the star banners' hems follow it late.
 
 ## Not covered
 

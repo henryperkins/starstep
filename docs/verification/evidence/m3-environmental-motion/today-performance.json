@@ -20,24 +20,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 502,
-     "wind switched off": 1800,
-     "ten seconds off": 0,
+     "one frame of wind": 2715,
+     "wind switched off": 4087,
+     "ten seconds off": 15161,
      "wind switched on": 1692,
-     "reduced motion on": 1692,
+     "reduced motion on": 27109,
      "ten seconds reduced": 0,
-     "reduced motion off": 1790,
-     "one frame of wind again": 607
+     "reduced motion off": 29698,
+     "one frame of wind again": 2810
     },
     "high": {
-     "one frame of wind": 416,
-     "wind switched off": 992,
-     "ten seconds off": 56,
+     "one frame of wind": 7818,
+     "wind switched off": 8228,
+     "ten seconds off": 30694,
      "wind switched on": 935,
-     "reduced motion on": 1007,
+     "reduced motion on": 59450,
      "ten seconds reduced": 0,
-     "reduced motion off": 976,
-     "one frame of wind again": 350
+     "reduced motion off": 59639,
+     "one frame of wind again": 7123
     }
    },
    "cost": {
@@ -62,24 +62,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 672,
-     "wind switched off": 1566,
-     "ten seconds off": 0,
+     "one frame of wind": 3011,
+     "wind switched off": 3895,
+     "ten seconds off": 15098,
      "wind switched on": 1727,
-     "reduced motion on": 1727,
+     "reduced motion on": 27430,
      "ten seconds reduced": 0,
-     "reduced motion off": 2207,
-     "one frame of wind again": 708
+     "reduced motion off": 30585,
+     "one frame of wind again": 3112
     },
     "high": {
-     "one frame of wind": 441,
-     "wind switched off": 956,
-     "ten seconds off": 0,
+     "one frame of wind": 8119,
+     "wind switched off": 8596,
+     "ten seconds off": 31496,
      "wind switched on": 927,
-     "reduced motion on": 927,
+     "reduced motion on": 62059,
      "ten seconds reduced": 0,
-     "reduced motion off": 1274,
-     "one frame of wind again": 651
+     "reduced motion off": 62610,
+     "one frame of wind again": 8303
     }
    },
    "cost": {
@@ -95,24 +95,24 @@
    },
    "hold": {
     "play": {
-     "one frame of wind": 16178,
-     "wind switched off": 25943,
-     "ten seconds off": 0,
-     "wind switched on": 28477,
-     "reduced motion on": 28477,
+     "one frame of wind": 11368,
+     "wind switched off": 27198,
+     "ten seconds off": 15559,
+     "wind switched on": 27874,
+     "reduced motion on": 54531,
      "ten seconds reduced": 0,
-     "reduced motion off": 25809,
-     "one frame of wind again": 12354
+     "reduced motion off": 55030,
+     "one frame of wind again": 10479
     },
     "high": {
-     "one frame of wind": 5973,
-     "wind switched off": 9733,
-     "ten seconds off": 0,
-     "wind switched on": 10551,
-     "reduced motion on": 10551,
+     "one frame of wind": 11785,
+     "wind switched off": 17661,
+     "ten seconds off": 31697,
+     "wind switched on": 10348,
+     "reduced motion on": 71780,
      "ten seconds reduced": 0,
-     "reduced motion off": 9644,
-     "one frame of wind again": 4081
+     "reduced motion off": 71072,
+     "one frame of wind again": 10901
     }
    },
    "cost": {

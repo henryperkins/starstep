@@ -42,6 +42,8 @@ export async function open(url, { preset, width = 480, height = 300, query = "" 
       world, sim,
       crests(n) { sim.found = new Set(sim.manifest.slice(0, n)); sim.durableFound = new Set(sim.found); },
       wind(on) { useScenery.setState({ wind: on }); },
+      // Distant scenery. Without it the sky draws its own simple clouds.
+      horizon(on) { useScenery.setState({ horizon: on }); },
       calm(on) { sim.prefs = { ...sim.prefs, reducedMotion: on }; },
       // Play the presentation forward through its own frame path.
       step(frames, dt = 0.05) { for (let i = 0; i < frames; i++) world.sync(sim, dt); },
@@ -66,6 +68,12 @@ export async function open(url, { preset, width = 480, height = 300, query = "" 
           for (let p = o; p; p = p.parent) if (!p.visible) return;
           out.push(o);
         });
+        return out;
+      },
+      // Everything on show, named or not.
+      drawn() {
+        const out = [];
+        world.scene.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) out.push(o); });
         return out;
       },
       // Draw a set of meshes alone, under the course's own lights.

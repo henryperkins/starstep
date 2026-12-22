@@ -41,7 +41,7 @@ With Wind and leaves off, or reduced motion on, the scene holds the pose it was 
 
 - One gust field and one clock drive every wind-moved object.
 - The hold is exact: no change between frames while held, and no jump on hold or release.
-- A course opened with reduced motion already on shows today's rest poses.
+- A course opened with reduced motion already on shows today's rest poses. Ember Stair's chimney smoke is the exception. It hangs as a faint, still plume, so turning motion back on does not make it pop in.
 
 ## Non-goals
 
@@ -82,13 +82,15 @@ These are the builder's calls, open to correction.
 - **Forge smoke and the Ring's wisps hold as well.** Today the smoke vanishes and the wisps snap to center.
 - **Drifting leaves and wildlife still leave the scene** when switched off, as today. A leaf hanging in mid-air would look broken.
 - **Sound follows the visible gusts** while the wind is on, and keeps breathing as it does today when the wind is off. Reduced motion is not a request for silence.
-- **Performance keeps wind off by default,** so its tower flag is now still. Turning wind on moves everything there at the existing lighter strength.
+- **Performance keeps wind off by default,** so its tower flag and its simple sky are now still. Turning wind on moves the plants and star banners there at the existing lighter strength. The gate banners and tower flag keep their full movement, as the gate banners already did.
 
 ## Added while building
 
 - **Cloud shadows hold with the clouds.** They reset with the sky on wind off, a fault the first survey missed. They now travel and hold on the same clock.
 - **The comparison keeps the finished world on both sides.** Other single-artwork comparisons switch off all other new artwork. This one changes only the breeze, so Before is today's version.
 - **Before hangs the original star banner cloth.** The cut that lets the cloth bend moved one slanted edge by up to 6 pixels, so it is used only in the new view.
+- **The simple sky follows the same clock.** With distant scenery off, as on Performance, the sky draws its own clouds. The first build missed them, and the review found them.
+- **A gust adds only outward swing to the gate banners.** The first build carried a hem corner several centimeters into the stone behind it.
 
 ## Left to the builder
 

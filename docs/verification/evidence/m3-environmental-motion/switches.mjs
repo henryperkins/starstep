@@ -2,11 +2,13 @@
 // buttons in a finished M3 bundle. Counts every pixel that differs over two
 // seconds in the sky and on the ivy of the far wall. Birds share that sky, so
 // their switch goes off first.
-//   node switches.mjs <address> <out.json>
+//   node switches.mjs <address> <out.json> [simple]
+// With "simple" it first turns Distant scenery off, which leaves the simple
+// sky that Performance draws.
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const [origin, out] = process.argv.slice(2);
+const [origin, out, simple] = process.argv.slice(2);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 640, height: 400 } }), lens = await browser.newPage();
 const press = async name => {
@@ -50,6 +52,7 @@ async function changed() {
 
 const scenery = ["settings", "graphics", "scenery"], result = {};
 await choose(...scenery, "scene-wildlife");
+if (simple) await choose(...scenery, "scene-horizon");
 result["wind on"] = await changed();
 await choose(...scenery, "scene-wind");
 result["wind off"] = await changed();
@@ -59,4 +62,4 @@ await choose("settings", "reduce-motion");
 result["reduced motion"] = await changed();
 await browser.close();
 writeFileSync(out, JSON.stringify(result, null, 1) + "\n");
-console.log(JSON.stringify(result));
+console.log(simple ?? "painted", "sky", JSON.stringify(result));

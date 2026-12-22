@@ -27,13 +27,14 @@ for (const course of courses) {
         moves[mesh.name] = Math.max(moves[mesh.name] ?? 0, most);
       });
     }
-    // All of them together, through the frame path a player uses. Any pixel
-    // that differs at all counts.
+    // All of them together in front of the sky, through the frame path a
+    // player uses. Any pixel that differs at all counts.
+    const sky = s.drawn().filter(o => o.material === s.world.skyMat);
     const views = { play: s.world.camera, high: s.look([0, 9, 14], [0, 7, -30], 60) }, hold = {};
     for (const [name, view] of Object.entries(views)) {
       s.at(0);
       s.step(2400);
-      s.alone(meshes, view, eye => {
+      s.alone([...meshes, ...sky], view, eye => {
         const shots = [s.shot(eye)], names = [];
         const then = (label, act) => { act(); shots.push(s.shot(eye)); names.push(label); };
         then("one frame of wind", () => s.step(1));
