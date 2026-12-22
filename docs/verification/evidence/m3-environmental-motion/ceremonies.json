@@ -1,0 +1,105 @@
+{
+ "finale": {
+  "wind on": {
+   "before saving": {
+    "light": -1,
+    "flags": 20.05
+   },
+   "first frame after": {
+    "light": 0,
+    "flags": 20.1
+   },
+   "1.5 s later": {
+    "light": 1,
+    "flags": 21.6
+   }
+  },
+  "wind off": {
+   "before saving": {
+    "light": -1,
+    "flags": 20
+   },
+   "first frame after": {
+    "light": 1,
+    "flags": 20
+   },
+   "1.5 s later": {
+    "light": 1,
+    "flags": 20
+   }
+  },
+  "reduced motion": {
+   "before saving": {
+    "light": -1,
+    "flags": 20
+   },
+   "first frame after": {
+    "light": 1,
+    "flags": 20
+   },
+   "1.5 s later": {
+    "light": 1,
+    "flags": 20
+   }
+  }
+ },
+ "banner": {
+  "wind on": {
+   "first frame": [
+    1,
+    0.25
+   ],
+   "1 s later": [
+    1,
+    1
+   ]
+  },
+  "wind off": {
+   "first frame": [
+    1,
+    0.25
+   ],
+   "1 s later": [
+    1,
+    1
+   ]
+  },
+  "reduced motion": {
+   "first frame": [
+    1,
+    1
+   ],
+   "1 s later": [
+    1,
+    1
+   ]
+  }
+ },
+ "visits": [
+  {
+   "geometries": 77,
+   "textures": 35,
+   "programs": 47,
+   "flag": "0.65754"
+  },
+  {
+   "geometries": 77,
+   "textures": 35,
+   "programs": 47,
+   "flag": "0.65754"
+  },
+  {
+   "geometries": 77,
+   "textures": 35,
+   "programs": 47,
+   "flag": "0.65754"
+  },
+  {
+   "geometries": 77,
+   "textures": 35,
+   "programs": 47,
+   "flag": "0.65754"
+  }
+ ],
+ "problems": []
+}

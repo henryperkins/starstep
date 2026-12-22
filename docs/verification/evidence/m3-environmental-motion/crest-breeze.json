@@ -1,0 +1,80 @@
+[
+ {
+  "view": "after",
+  "cases": [
+   {
+    "name": "wind on",
+    "caught": true,
+    "gripAfter1_5s": 0.359,
+    "gripAfter4_5s": 0.359,
+    "airWhileHeld": 0,
+    "sceneryPixelsWhileHeld": 0,
+    "cleared": true,
+    "airAfterContinue": 1.05,
+    "sceneryPixelsAfterContinue": 21976
+   },
+   {
+    "name": "wind off",
+    "caught": true,
+    "gripAfter1_5s": 0.359,
+    "gripAfter4_5s": 0.359,
+    "airWhileHeld": 0,
+    "sceneryPixelsWhileHeld": 0,
+    "cleared": true,
+    "airAfterContinue": 0,
+    "sceneryPixelsAfterContinue": 0
+   },
+   {
+    "name": "reduced motion",
+    "caught": true,
+    "gripAfter1_5s": 0.357,
+    "gripAfter4_5s": 0.357,
+    "airWhileHeld": 0,
+    "sceneryPixelsWhileHeld": 0,
+    "cleared": true,
+    "airAfterContinue": 0,
+    "sceneryPixelsAfterContinue": 0
+   }
+  ],
+  "problems": []
+ },
+ {
+  "view": "before",
+  "cases": [
+   {
+    "name": "wind on",
+    "caught": true,
+    "gripAfter1_5s": 0.359,
+    "gripAfter4_5s": 0.359,
+    "airWhileHeld": 0,
+    "sceneryPixelsWhileHeld": 0,
+    "cleared": true,
+    "airAfterContinue": 1.05,
+    "sceneryPixelsAfterContinue": 20036
+   },
+   {
+    "name": "wind off",
+    "caught": true,
+    "gripAfter1_5s": 0.359,
+    "gripAfter4_5s": 0.359,
+    "airWhileHeld": 0,
+    "sceneryPixelsWhileHeld": 0,
+    "cleared": true,
+    "airAfterContinue": 0,
+    "sceneryPixelsAfterContinue": 90
+   },
+   {
+    "name": "reduced motion",
+    "caught": true,
+    "gripAfter1_5s": 0.357,
+    "gripAfter4_5s": 0.357,
+    "airWhileHeld": 0,
+    "sceneryPixelsWhileHeld": 0,
+    "cleared": true,
+    "airAfterContinue": 0,
+    "sceneryPixelsAfterContinue": 0
+   }
+  ],
+  "problems": []
+ }
+]

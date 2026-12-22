@@ -91,11 +91,11 @@ export function courtFinish(root: T.Group, sim: Pick<Sim, "context" | "level" | 
   return function show(
     eyeZ: number, time: number, durable: ReadonlySet<string>,
     building: boolean, flags: boolean, ledger: boolean, water: boolean, wind: boolean, flow: boolean,
-    spring = false, garden = false,
+    spring = false, garden = false, air?: number,
   ) {
     stone.visible = building;
     silk.mesh.visible = flags;
-    if (flags) silk.wave(wind ? time : 0, garden);
+    if (flags) silk.wave(air ?? (wind ? time : 0), garden, air !== undefined);
     // A confirmed finale replaces the small record with the sculpted Sunwing.
     records.mesh.visible = ledger && !(finale && durable.has(finale)) && eyeZ > layout.beacon[2] + 0.35;
     if (records.mesh.visible) records.show(durable);

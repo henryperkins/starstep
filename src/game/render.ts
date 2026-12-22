@@ -21,7 +21,7 @@ import { fields } from "@/game/art/fields";
 import { terraces } from "@/game/art/terraces";
 import { waymarks } from "@/game/art/waymarks";
 import { titleGarden } from "@/game/art/title-garden";
-import { skyline } from "@/game/art/skyline";
+import { skyline, wisps, wispTime } from "@/game/art/skyline";
 import { bands, courseLight } from "@/game/art/course-light";
 import { landscape } from "@/game/art/horizon";
 import { daylight } from "@/game/art/daylight";
@@ -582,6 +582,7 @@ export class World {
   private lastLandingY: number | null = null;
   private readonly shakeRandom: () => number;
   private readonly presentation = new PresentationClock();
+  private windy = false;
   private effectEpoch = -1;
   private reframe = true;
 
@@ -684,7 +685,7 @@ export class World {
             #include <colorspace_fragment>
             return;
           }
-          float wisps = sin(n.x * 9.0 + uTime * 0.04) * sin(n.z * 7.0 + n.y * 3.0 + uTime * 0.03);
+          float wisps = ${wisps};
           float band = smoothstep(0.38, 0.62, h) * (1.0 - smoothstep(0.62, 0.96, h));
           float cool = smoothstep(0.35, 0.7, top.b);
           col = mix(col, vec3(1.0, 0.99, 0.97), smoothstep(0.2, 0.72, wisps) * band * 0.62 * cool);
@@ -1543,7 +1544,8 @@ export class World {
       this.garden.dispose();
       this.garden = undefined;
     }
-    this.presentation.step(sim, elapsed);
+    this.windy = useScenery.getState().wind && !sim.reducedMotion;
+    this.presentation.step(sim, elapsed, this.windy);
     const { dt, running } = this.presentation;
     const time = sim.reducedMotion ? 0 : this.presentation.time;
     if (this.effectEpoch !== sim.effectEpoch) {
@@ -1609,8 +1611,8 @@ export class World {
       this.parts.eyeR.scale.y = blink ? 0.15 : 1.12;
     }
     // The earned-crest salute has its own brief animation over the held scenery.
-    const gust = this.wind && useScenery.getState().wind && !sim.reducedMotion
-      ? breezeAt(this.hero.position.x, this.hero.position.z, time) : 0;
+    const gust = this.wind && this.windy
+      ? breezeAt(this.hero.position.x, this.hero.position.z, this.air()) : 0;
     const reward = sim.mode === "crest" ? Math.min(elapsed, 0.05) : dt;
     this.pip?.sync(sim, reward, time, gust, sim.mode === "title" && this.titleStacked());
     // The earned crest hops into Pip's left paw on the salute's own clock.
@@ -1690,7 +1692,7 @@ export class World {
       m.side.position.set(m.baseSide.x + s.ox, m.baseSide.y + s.oy, m.baseSide.z + s.oz);
       m.top.position.set(m.baseTop.x + s.ox, m.baseTop.y + s.oy, m.baseTop.z + s.oz);
     }
-    this.courseArt?.sync(sim, time, !sim.reducedMotion && useScenery.getState().wind);
+    this.courseArt?.sync(sim, this.breeze ?? time, this.windy || this.breeze !== undefined);
 
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
@@ -1700,7 +1702,7 @@ export class World {
     this.poseCoins(this.coins, sim, false, stamped);
     this.poseCoins(this.reds, sim, true);
     this.syncRestoration(sim);
-    this.skykeep?.sync(sim, time);
+    this.skykeep?.sync(sim, time, this.breeze);
     this.crownGate?.(sim);
     this.courseMarks?.(sim.checkpointRank);
     if (this.returnPortal && sim.level.returnPortal) {
@@ -1750,7 +1752,7 @@ export class World {
       if (obj.name === "flag") obj.rotation.y = Math.sin(time * 2) * 0.4;
     });
     if (this.lavaMat) this.lavaMat.uniforms.uTime.value = time;
-    this.skyMat.uniforms.uTime.value = time;
+    this.skyMat.uniforms.uTime.value = wispTime(time, this.breeze);
 
     this.accents?.observe(sim, dt, elapsed, this.poolRadius);
     const radius = this.contacts(sim, dt);
@@ -1819,8 +1821,20 @@ export class World {
     }
   }
 
+  // One reading for everything the wind moves. It holds its place while the
+  // wind is off. The earlier view has none, and resets each shape instead.
+  private get breeze() {
+    return produced("breeze") ? this.presentation.air : undefined;
+  }
+
+  private air() {
+    return this.breeze ?? (this.windy ? this.presentation.time : 0);
+  }
+
+  // The sound of a gust arrives with the gust. With the wind off the course
+  // still breathes, since reduced motion is not a request for silence.
   get sceneryTime() {
-    return this.presentation.time;
+    return (this.windy ? this.breeze : undefined) ?? this.presentation.time;
   }
 
   get poolRadius() {
@@ -2090,8 +2104,8 @@ export class World {
       const top = this.skyMat.uniforms.top.value as THREE.Color;
       const bottom = this.skyMat.uniforms.bottom.value as THREE.Color;
       const canvas = this.renderer.domElement;
-      const time = options.wind && !sim.reducedMotion ? this.presentation.time : 0;
-      this.garden.update(this.hero.position, canvas.clientWidth, canvas.clientHeight, time, showHills);
+      this.garden.update(this.hero.position, canvas.clientWidth, canvas.clientHeight, this.air(), showHills,
+        this.breeze !== undefined);
       // A comparison swap changes only the scenery. Keep a single live
       // camera, shadow map, hero, input layer and animation clock.
       this.levelRoot.visible = false;
@@ -2127,7 +2141,7 @@ export class World {
         sim.level.id === "meadow" ? produced("orchardRows") :
         sim.level.id === "clouds" ? produced("observatory") :
         sim.level.id === "ember" ? produced("badlands") : produced("spireBanks")));
-      if (painted) this.panorama.drift(options.wind && !sim.reducedMotion ? this.presentation.time : 0, produced("quality"));
+      if (painted) this.panorama.drift(this.air(), produced("quality"), this.breeze !== undefined);
     }
     this.skyMat.uniforms.distant.value = painted;
     if (painted) this.skyMat.uniforms.mist.value.set(this.panorama!.mist);
@@ -2146,23 +2160,26 @@ export class World {
         do { queue.shift()!(); } while (queue.length && (!produced("garden") || performance.now() < until));
       }
       this.skykeep?.faceCamera(camera.position.z, camera);
+      // The earlier view tells moving air from a rest pose by null. Held air
+      // keeps its reading, except at zero, where the Crown flags hang flat.
+      const moving = this.breeze ?? (this.windy ? this.presentation.time : null);
       if (this.forgeFinish) {
         this.furnace.value = produced("lava");
         this.moltenPool.value = produced("magma");
         this.forgeFinish.show(produced("masonry"), produced("kilns"), produced("vault"), painted,
           produced("kilnwork"), this.moltenPool.value, produced("hearth"), produced("badlands"), produced("mill"),
-          options.wind && !sim.reducedMotion ? this.presentation.time : null);
+          moving);
       }
       this.isleFinish?.show(produced("cloudstone"), produced("brass"), produced("shuttle"), produced("wisps"),
-        options.wind && !sim.reducedMotion ? this.presentation.time : 0,
+        this.air(),
         produced("vaults"), produced("gondola"), produced("dial"), produced("vapor"));
       this.crownFinish?.(produced("royal"), produced("carriages"), produced("sunwing"), produced("pennants"),
-        sim.durableFound, options.wind && !sim.reducedMotion ? this.presentation.time : null, painted);
+        sim.durableFound, this.breeze === 0 ? null : moving, painted, this.windy);
       this.courtFinish?.(camera.position.z, this.presentation.time, sim.durableFound,
         produced("court"), produced("banners"), produced("restoration"),
         produced("fountain") && this.renderer.domElement.dataset.skykeep === "illustrated",
         options.wind && !sim.reducedMotion, options.spring && !sim.reducedMotion,
-        produced("springWater"), produced("westWalk"));
+        produced("springWater"), produced("westWalk"), this.breeze);
       this.townWorks?.(produced("keepHall"), produced("training"), produced("porticos"), produced("westWalk"));
       const catchPoint = this.timberGuide && this.lastLandingY !== null && onTimberCatch(this.blob.position)
         ? this.blob.position : undefined;
@@ -2171,12 +2188,13 @@ export class World {
           timberLip(this.lip, sim.player, camera.position) : undefined);
       this.fields?.(produced("banks"), produced("fruit"), produced("hedge"));
       const lawn = this.firstFrame ? this.titleGrass : undefined;
-      this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawn, produced("sward"));
+      this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawn, produced("sward"),
+        this.breeze);
       if (lawn && this.renderer.domElement.dataset.skykeep !== "illustrated") {
         this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawn, this.grad);
       }
       const { time } = this.presentation;
-      this.wind?.show(options, time, sim.reducedMotion);
+      this.wind?.show(options, time, sim.reducedMotion, this.breeze);
       const animals = options.wildlife && !sim.reducedMotion;
       const leaves = options.wind && !sim.reducedMotion;
       if (this.wind && (animals || leaves)) {
@@ -2184,7 +2202,7 @@ export class World {
       }
       const court = this.skykeep?.restored();
       this.visitors?.(time, animals, leaves, court && court.count >= 2 ? court.beds : 0,
-        sim.player.pos, camera.position);
+        sim.player.pos, camera.position, this.air());
       if (this.skykeep && (options.spring || options.reflections)) {
         this.spring ??= springLight(this.levelRoot, this.plan.effective);
       }

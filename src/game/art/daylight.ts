@@ -143,7 +143,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
   }
 
   return (options: Scenery, time: number, still: boolean, camera: T.Camera, stars: T.Mesh[], arrivingLawn?: T.Material,
-    quiet = false) => {
+    quiet = false, air?: number) => {
     const grade = options.palette ? "tinted" : "standard";
     if (grade !== currentGrade) {
       const [top, bottom, color] = palettes[level.id];
@@ -155,7 +155,9 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
     fog.near = options.haze ? mist[level.id][0] : 28;
     fog.far = options.haze ? mist[level.id][1] : 78;
     const dapple = options.shadows && (level.id === "keep" || level.id === "meadow");
-    sunlight.value.set(still || preset === "performance" ? 0 : time, dapple ? 1 : 0);
+    // The shade belongs to the clouds, so it travels and holds with them.
+    const drift = air ?? (still ? 0 : time);
+    sunlight.value.set(preset === "performance" ? 0 : drift, dapple ? 1 : 0);
     if (arrivingLawn && dapple) ground(arrivingLawn);
     if (dapple || level.id === "meadow") {
       floors ??= root.children.filter((m): m is T.Mesh => m instanceof T.Mesh && floorNames.has(m.name));

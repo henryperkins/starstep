@@ -67,6 +67,7 @@ export const worldArt = {
   epilogue: ["The restored court", "Compare the gates behind the victory message and the separate celebration for sixteen saved crests."],
   journeyPages: ["Illustrated credits", "Look for the five places Pip visited across the two pages of credits."],
   quality: ["Air and distance", "Switch the distant brushwork with the same graphics preset and camera. Enable Distant scenery on Performance."],
+  breeze: ["One breeze", "Watch a gust cross the lawn, the banners and the tower flag, then settle. Turn the wind off and everything stays where it is."],
 } as const;
 
 export const treatments = {
@@ -135,6 +136,8 @@ export function isWorldArt(focus: string) {
 export function selected(choice: Production, key: Treatment) {
   if (choice.previous) return false;
   if (isWorldArt(key)) {
+    // The breeze passes through every other artwork. Keep them on both sides.
+    if (choice.focus === "breeze" && key !== "breeze") return true;
     return choice.after && (choice.focus === "all" || choice.focus === "kingdom" || choice.focus === key);
   }
   if (isWorldArt(choice.focus)) return true;

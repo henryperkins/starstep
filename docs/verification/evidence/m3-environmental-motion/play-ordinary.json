@@ -1,0 +1,23 @@
+{
+ "label": "ordinary",
+ "views": [
+  {
+   "name": "desktop",
+   "width": 1280,
+   "height": 800,
+   "pipModel": "craft",
+   "skykeep": "illustrated",
+   "overflow": false,
+   "errors": []
+  },
+  {
+   "name": "phone",
+   "width": 390,
+   "height": 844,
+   "pipModel": "craft",
+   "skykeep": "illustrated",
+   "overflow": false,
+   "errors": []
+  }
+ ]
+}

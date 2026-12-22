@@ -1,0 +1,54 @@
+{
+ "preset": "balanced",
+ "moves": {
+  "greeting-turf": 0,
+  "greeting-meadow": 3118,
+  "greeting-hills": 0,
+  "greeting-clouds": 523,
+  "greeting-skykeep": 0,
+  "greeting-pennants": 36
+ },
+ "today": {
+  "greeting-turf": 0,
+  "greeting-meadow": 0,
+  "greeting-hills": 0,
+  "greeting-clouds": 523,
+  "greeting-skykeep": 0,
+  "greeting-pennants": 36
+ },
+ "hold": [
+  7906,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  7883
+ ],
+ "hold today": [
+  3467,
+  50629,
+  0,
+  54394,
+  54394,
+  0,
+  51258,
+  3214
+ ],
+ "Before against today": [
+  0,
+  0,
+  0
+ ],
+ "control": [
+  0,
+  0,
+  0
+ ],
+ "programs": {
+  "today": 23,
+  "after": 24
+ },
+ "problems": []
+}

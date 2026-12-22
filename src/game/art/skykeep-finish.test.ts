@@ -80,6 +80,46 @@ test("Gate fabric clears every tablet through a complete wave and returns to its
   for (const tailored of [false, true]) compareFabric(tailored);
 });
 
+test("Gate fabric fills as a gust reaches its own arch, clears the tablet and opens from the same pose", () => {
+  const flags = archSilk(level, ramp);
+  const p = flags.mesh.geometry.attributes.position as T.BufferAttribute;
+  flags.wave(0, true);
+  const still = Float32Array.from(p.array);
+  flags.wave(0, true, true);
+  assert.deepEqual(p.array, still);
+  const door = level.doors.find(d => d.course === "meadow")!;
+  const x = door.x - 1.47;
+  // How far this one banner travels across the wall, through a full second
+  // around a time. Toward the wall it is held back, so depth cannot tell.
+  const travel = (middle: number, gusts: boolean) => {
+    const low = Float32Array.from(p.array).fill(Infinity), high = low.slice().fill(-Infinity);
+    for (let t = middle - 0.5; t <= middle + 0.5; t += 0.05) {
+      flags.wave(t, true, gusts);
+      for (let i = 0; i < p.count; i++) {
+        assert.ok(level.doors.every(d => Math.abs(d.x - p.getX(i)) > 0.955));
+        assert.ok(p.getY(i) > 0.8);
+        if (Math.abs(still[i * 3] - x) > 0.4) continue;
+        [p.getX(i), p.getY(i)].forEach((v, k) => {
+          low[i * 3 + k] = Math.min(low[i * 3 + k], v);
+          high[i * 3 + k] = Math.max(high[i * 3 + k], v);
+        });
+      }
+    }
+    const span = (at: number) => Math.max(0, high[at] - low[at]);
+    return Math.max(...Array.from(still, (_, i) => (i % 3 ? 0 : Math.hypot(span(i), span(i + 1)))));
+  };
+  const crest = (Math.PI / 2 + 0.35 * x + 0.23 * door.z + 4 * Math.PI) / 1.37;
+  // Against the constant wave at the same instants, so its own rhythm
+  // cannot stand in for the gust.
+  const share = (t: number) => travel(t, true) / travel(t, false);
+  assert.ok(share(crest) > 1.05, "gust " + share(crest));
+  assert.ok(share(crest + Math.PI / 1.37) < 0.65, "lull " + share(crest + Math.PI / 1.37));
+  flags.wave(crest, true, true);
+  const { version } = p;
+  flags.wave(crest, true, true);
+  assert.equal(p.version, version);
+});
+
 function compareFabric(tailored: boolean) {
   const flags = archSilk(level, ramp);
   const p = flags.mesh.geometry.attributes.position as T.BufferAttribute;
@@ -103,6 +143,28 @@ function compareFabric(tailored: boolean) {
   assert.equal(p.version, version);
   assert.ok(keepCraft(level, ramp).geometry.index!.count < 10000);
 }
+
+test("Gate fabric stays in front of its pier, however a gust lands", () => {
+  const flags = archSilk(level, ramp);
+  const p = flags.mesh.geometry.attributes.position as T.BufferAttribute;
+  // The finished piers: half their span across the door, and how far the
+  // face stands out. The Crown's carry an enamel strip and raised gems.
+  const piers = [[1.298, 0.15]], royal = [[1.298, 0.122], [1.211, 0.157], [1.198, 0.195]];
+  let closest = Infinity;
+  for (let t = 1; t < 180; t += 0.1) {
+    flags.wave(t, true, true);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i);
+      const door = level.doors.find(d => Math.abs(d.x - x) < 2.2)!;
+      if (y > 2.1) continue;
+      for (const [half, face] of door.course === "crown" ? royal : piers) {
+        if (Math.abs(door.x - x) > half || (face === 0.195 && (y < 0.94 || y > 1.14))) continue;
+        closest = Math.min(closest, p.getZ(i) - door.z - face);
+      }
+    }
+  }
+  assert.ok(closest > 0, "closest " + closest);
+});
 
 test("The four low streams and spray clear the coin and stay inside the visible fountain", () => {
   for (const dressed of [false, true]) compareSpring(dressed);

@@ -2,6 +2,7 @@ import * as T from "three";
 import { Inlay, type Point } from "@/game/art/inlay";
 import type { FacadeLayout } from "../catalog";
 import type { Level } from "../levels";
+import { breath, breezeAt } from "@/game/presentation";
 
 // Embroidery hangs from the existing arch capitals. The badge and its
 // unlock text are separate, with nothing moving over the lettering.
@@ -69,20 +70,38 @@ export function archSilk(level: Level, ramp: T.Texture) {
   const flat = Float32Array.from(p.array);
   const wind = new Float32Array(p.count);
   for (let i = 0; i < p.count; i++) wind[i] = T.MathUtils.smoothstep(2.245 - p.getY(i), 0, 1.39);
-  let last = -1, lined = false;
-  return { mesh, wave(time: number, tailored = false) {
-    if (last === time && tailored === lined) return;
+  // Each banner fills as the shared gust reaches its own arch.
+  const rails = level.doors.flatMap(d => [-1, 1].map(s => ({ x: d.x + s * 1.47, z: d.z, swell: 1, lean: 0 })));
+  const bay = Uint8Array.from({ length: p.count }, (_, i) => {
+    const away = rails.map(r => Math.hypot(r.x - p.getX(i), r.z - p.getZ(i)));
+    return away.indexOf(Math.min(...away));
+  });
+  let last = -1, lined = false, shared = false;
+  return { mesh, wave(time: number, tailored = false, gusts = false) {
+    if (last === time && tailored === lined && gusts === shared) return;
     last = time;
     lined = tailored;
+    shared = gusts;
+    const open = gusts ? breath(time) : 0;
+    const calm = 1 - 0.4 * open;
+    for (const rail of rails) {
+      const gust = Math.max(0, breezeAt(rail.x, rail.z, time));
+      rail.swell = calm + open * 0.9 * gust;
+      rail.lean = open * gust * 0.06;
+    }
     for (let i = 0; i < p.count; i++) {
       const w = wind[i], x = flat[i * 3], z = flat[i * 3 + 2];
       if (w === 0) continue;
       const weight = !tailored ? 1 : x > 5 ? 0.84 : x < -5 ? 1.2 : 1.08;
       const a = time * 2.25 * weight - w * 3.5 + x * 0.78;
       const tug = tailored ? w * w * Math.sin(a * 1.7 - w * 2.7) : 0;
-      p.setXYZ(i, x + w * 0.066 * Math.cos(a) + 0.029 * tug,
-        flat[i * 3 + 1] + 0.013 * w * Math.cos(2 * a) + 0.039 * tug,
-        z + w * (0.042 + weight * 0.068 * Math.sin(a)) + 0.045 * tug);
+      const { swell, lean } = rails[bay[i]];
+      // A gust adds only outward swing, and cloth that leans with it lifts off
+      // the wall. Neither can carry a hem into the pier behind it.
+      const bulge = w * weight * 0.068 * Math.sin(a) + 0.045 * tug;
+      p.setXYZ(i, x + swell * (w * 0.066 * Math.cos(a) + 0.029 * tug) + lean * w * w,
+        flat[i * 3 + 1] + swell * (0.013 * w * Math.cos(2 * a) + 0.039 * tug),
+        z + w * 0.042 + bulge * (bulge > 0 ? swell : calm) + 0.5 * lean * w * w);
     }
     p.needsUpdate = true;
   } };
