@@ -1827,6 +1827,12 @@ export class World {
     return produced("breeze") ? this.presentation.air : undefined;
   }
 
+  // Everything added on top of the breeze. It has no motion of its own to
+  // fall back on, so it needs the breeze's clock.
+  private get living() {
+    return produced("living") ? this.breeze : undefined;
+  }
+
   private air() {
     return this.breeze ?? (this.windy ? this.presentation.time : 0);
   }

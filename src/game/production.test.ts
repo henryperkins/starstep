@@ -66,7 +66,7 @@ test("Clarity switches keep the full illustrated reference on both sides and sta
 
 test("The kingdom series keeps all 48 inherited treatments in both views, with only the selected art added", () => {
   assert.equal(names.filter(k => !isWorldArt(k)).length, 48);
-  for (const focus of ["kingdom", ...Object.keys(worldArt).filter(k => k !== "breeze")]) {
+  for (const focus of ["kingdom", ...Object.keys(worldArt).filter(k => k !== "breeze" && k !== "living")]) {
     const after = productionDefaults("?p5=" + focus + "&compare=quick");
     const before = { ...after, after: false };
     assert.equal(after.focus, focus);
@@ -91,4 +91,16 @@ test("The breeze moves through the finished world, so Before is that same world 
   // Another artwork's study still leaves the breeze out of both views.
   const study = productionDefaults("?p5=village");
   assert.ok(!selected(study, "breeze") && !selected({ ...study, after: false }, "breeze"));
+});
+
+test("Living scenery compares today's breeze with only its own additions missing", () => {
+  const after = productionDefaults("?p5=living&compare=quick");
+  const before = productionDefaults("?p5=living&view=before&compare=quick");
+  assert.equal(after.focus, "living");
+  for (const k of names) {
+    assert.ok(selected(after, k), k);
+    assert.equal(selected(before, k), k !== "living", k);
+  }
+  const study = productionDefaults("?p5=village");
+  assert.ok(!selected(study, "living") && !selected({ ...study, after: false }, "living"));
 });
