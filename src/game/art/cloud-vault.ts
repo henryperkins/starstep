@@ -38,7 +38,7 @@ export function flank(s: Solid, index: number, face: number) {
 // vault. Keep both geometry buffers for instant comparison in flight.
 export function hangingStone(source: T.BufferGeometry, solids: readonly Solid[], moving: boolean) {
   const g = source.clone();
-  const { position: p, color, normal, uv } = g.attributes;
+  const { position: p, color, normal, uv, tread } = g.attributes;
   const palette = [cool, ice, blue].map(row => row.map(c => new T.Color(c)));
   const cap: number[] = [], base: number[] = [], chart: number[] = [];
   const tint = new T.Color();
@@ -99,6 +99,9 @@ export function hangingStone(source: T.BufferGeometry, solids: readonly Solid[],
   g.setAttribute("position", new T.Float32BufferAttribute([...p.array, ...cap], 3));
   g.setAttribute("color", new T.Float32BufferAttribute([...color.array, ...base], 3));
   g.setAttribute("uv", new T.Float32BufferAttribute([...uv.array, ...chart], 2));
+  // The new plates face down, so cloud shade never falls on them. They still
+  // need a mark each: Firefox and Safari draw nothing if one buffer is short.
+  g.setAttribute("tread", new T.Uint8BufferAttribute([...tread.array, ...new Uint8Array(cap.length / 3)], 1, true));
   g.deleteAttribute("normal");
   g.computeVertexNormals();
   g.computeBoundingSphere();

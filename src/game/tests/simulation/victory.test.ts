@@ -30,7 +30,13 @@ function fixture(t: TestContext, initial: string[]) {
   const sim = new Sim(port, "smart", context);
   const input = new Input();
   const camera = new PerspectiveCamera(52, 1.6, 0.12, 240);
-  const world = { camera, sync() {}, render() {} };
+  // What the renderer is asked to do, in order. A number is seconds of scenery.
+  const drawn: (number | "draw")[] = [];
+  const world = {
+    camera, sync() {},
+    linger(_: Sim, elapsed: number) { drawn.push(elapsed); },
+    render() { drawn.push("draw"); },
+  };
   const views = directViews(world as unknown as World, sim, () => input.cancelAll(), () => false);
   const controls = useViewing.getState().controls!;
   t.after(() => { views.dispose(); input.dispose(); });
@@ -61,7 +67,7 @@ function fixture(t: TestContext, initial: string[]) {
     sim.load("crown", false);
     contact(finale!);
   }
-  return { sim, views, controls, camera, port, confirm, contact, land, crown };
+  return { sim, views, controls, camera, port, confirm, contact, land, crown, drawn };
 }
 
 const mode = () => useViewing.getState().mode;
@@ -196,6 +202,36 @@ test("D16 · a 16-crest reload and a saved finale revisit stay quiet", t => {
   controls.exit();
   assert.equal(sim.mode, "pause");
   assert.equal(port.saves.length, 0);
+});
+
+test("Every ending card keeps the scenery playing, and never steps the game", t => {
+  const { sim, views, controls, crown, land, confirm, drawn } = fixture(t, ordinary);
+  crown();
+  confirm(ids);
+  sim.returnFromCrest();
+  land();
+  const seen: string[] = [];
+  function watch(frames: number) {
+    const held = JSON.stringify(sim.replayState());
+    for (let i = 0; i < frames; i++) {
+      seen.push(mode()!);
+      drawn.length = 0;
+      views.render(0.04);
+      assert.deepEqual(drawn, [0.04, "draw"], mode() + " held the scenery");
+    }
+    assert.equal(JSON.stringify(sim.replayState()), held);
+  }
+  assert.equal(mode(), "reveal");
+  watch(Math.ceil(revealSeconds / 0.04) - 1);
+  assert.equal(mode(), "reveal", "The reveal ended early");
+  watch(1);
+  assert.equal(mode(), "victory", "The reveal ran on");
+  watch(3);
+  controls.credits();
+  watch(3);
+  controls.exit();
+  watch(3);
+  assert.deepEqual([...new Set(seen)], ["reveal", "victory", "credits", "complete"]);
 });
 
 test("D16 · the independent reveal lens contains both seal rows through the pullback", () => {

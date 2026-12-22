@@ -18,6 +18,7 @@ function viewing(course: CourseId) {
   camera.lookAt(x, y, z);
   const copies: number[][] = [];
   const world = {
+    linger: () => assert.fail("A photo or an introduction moved the scenery"),
     camera, viewBounds: () => visualSolidBoxes(sim.solids),
     sync: (_: unknown, dt: number) => assert.equal(dt, 0),
     render: (_: unknown, lens: PerspectiveCamera) => {

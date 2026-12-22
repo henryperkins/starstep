@@ -1,5 +1,6 @@
 import * as T from "three";
 import type { Level } from "@/game/levels";
+import { rolling } from "@/game/art/cloud-roll";
 
 const { PI, sin, cos, max, min } = Math;
 
@@ -71,11 +72,12 @@ export function cloudProfile(low: boolean) {
 export function dawnSea(root: T.Group, source: T.InstancedMesh, level: Level, low: boolean) {
   const rows = crownBanks(level.killY);
   if (source.count !== rows.length * 6) throw Error("Crown cloud group changed");
-  let cloud: T.InstancedMesh | undefined;
-  return (show: boolean, time: number | null) => {
+  let cloud: T.InstancedMesh | undefined, roll: ReturnType<typeof rolling> | undefined;
+  return (show: boolean, time: number | null, air?: number) => {
     if (!cloud && show) {
       cloud = new T.InstancedMesh(cloudProfile(low), new T.MeshBasicMaterial({ vertexColors: true }), rows.length);
       cloud.name = "crown-dawn";
+      roll = rolling(cloud.material as T.Material, "dawn");
       const matrix = new T.Matrix4(), scale = new T.Vector3(), ink = new T.Color();
       rows.forEach(([x, y, z, s], i) => {
         const turn = (i % 2 ? PI : 0) + .285 * sin(i * 1.647);
@@ -91,7 +93,9 @@ export function dawnSea(root: T.Group, source: T.InstancedMesh, level: Level, lo
     source.visible = !show;
     if (!cloud) return;
     cloud.visible = show;
-    const t = low ? 0 : time ?? 0;
+    roll?.(air);
+    // Rolling banks stay on their stations, on Performance too.
+    const t = low || air !== undefined ? 0 : time ?? 0;
     cloud.position.set(.41 * sin(.167 * t), .066 * sin(.256 * t), .112 * sin(.201 * t));
   };
 }

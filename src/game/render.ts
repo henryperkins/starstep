@@ -31,6 +31,7 @@ import { springLight, springRadius } from "@/game/art/spring-light";
 import { terrainTracks, debris } from "@/game/art/tracks";
 import { animateBurst, burst, retireCrests, type Particle } from "@/game/art/surface-bursts";
 import { pickupGlints } from "@/game/art/glints";
+import { airborne } from "@/game/art/airborne";
 import { heat, lavaFragment } from "@/game/art/heat";
 import { latticeGeometry } from "@/game/art/climb-lattice";
 import { mountCourseIllustration, type CourseArtBinding } from "@/game/art/course-illustration";
@@ -547,6 +548,7 @@ export class World {
   private daylight?: ReturnType<typeof daylight>;
   private wind?: ReturnType<typeof windField>;
   private visitors?: ReturnType<typeof wildlife>;
+  private flecks?: ReturnType<typeof airborne>;
   private spring?: ReturnType<typeof springLight>;
   private tracks?: ReturnType<typeof terrainTracks>;
   private accents?: ReturnType<typeof accents>;
@@ -1692,7 +1694,58 @@ export class World {
       m.side.position.set(m.baseSide.x + s.ox, m.baseSide.y + s.oy, m.baseSide.z + s.oz);
       m.top.position.set(m.baseTop.x + s.ox, m.baseTop.y + s.oy, m.baseTop.z + s.oz);
     }
-    this.courseArt?.sync(sim, this.breeze ?? time, this.windy || this.breeze !== undefined);
+    this.pose(sim);
+
+    this.accents?.observe(sim, dt, elapsed, this.poolRadius);
+    const radius = this.contacts(sim, dt);
+    for (const part of this.particles) {
+      if (dt === 0 || part.life <= 0) continue;
+      part.life -= dt;
+      part.mesh.position.addScaledVector(part.vel, dt);
+      const mat = part.mesh.material as THREE.MeshBasicMaterial;
+      if (part.reaction) {
+        animateBurst(part, part.reaction, dt, radius);
+      } else if (part.dust) {
+        part.vel.y -= 1.4 * dt;
+        part.vel.x *= Math.max(0, 1 - 3 * dt);
+        part.vel.z *= Math.max(0, 1 - 3 * dt);
+        const k = part.span > 0 ? Math.max(0, part.life / part.span) : 0;
+        part.mesh.scale.setScalar(0.45 + (1 - k) * 2.1);
+        mat.opacity = k;
+      } else {
+        part.vel.y -= 8 * dt;
+        part.mesh.scale.setScalar(1);
+        mat.opacity = Math.max(0, part.life * 2);
+      }
+      part.mesh.visible = part.life > 0;
+    }
+
+    if (running || this.reframe || sim.snapCam) this.frameCamera(sim, dt);
+    this.reframe = false;
+    this.timberGuide?.(sim, this.camera, this.renderer.domElement.clientHeight);
+    // A hit still has a cue on the fallback model. Never blink Pip out of
+    // play, including during loading, camera compression or invulnerability.
+    this.fallbackHero.scale.setScalar(p.invuln > 0 && !sim.reducedMotion ? 1 + 0.035 * Math.sin(sim.time * 20) : 1);
+    this.hero.visible = !(sim.mode === "title" && this.pip?.pending);
+    this.followSun(sim);
+  }
+
+  /** One frame behind an ending. The scenery carries on from where play left
+   * it, while Pip, the camera, bursts and the simulation hold still. The
+   * earlier view holds the scenery too. */
+  linger(sim: Sim, elapsed: number) {
+    this.windy = useScenery.getState().wind && !sim.reducedMotion;
+    this.presentation.step(sim, this.living === undefined ? 0 : elapsed, this.windy);
+    this.pose(sim);
+  }
+
+  // Place everything that follows the presentation clock. The same clock and
+  // simulation always give the same scene.
+  private pose(sim: Sim) {
+    const time = sim.reducedMotion ? 0 : this.presentation.time;
+    // Ring's low banks slide to and fro here. Alive, they roll where they lie.
+    this.courseArt?.sync(sim, this.breeze ?? time,
+      this.living === undefined && (this.windy || this.breeze !== undefined));
 
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
@@ -1753,39 +1806,6 @@ export class World {
     });
     if (this.lavaMat) this.lavaMat.uniforms.uTime.value = time;
     this.skyMat.uniforms.uTime.value = wispTime(time, this.breeze);
-
-    this.accents?.observe(sim, dt, elapsed, this.poolRadius);
-    const radius = this.contacts(sim, dt);
-    for (const part of this.particles) {
-      if (dt === 0 || part.life <= 0) continue;
-      part.life -= dt;
-      part.mesh.position.addScaledVector(part.vel, dt);
-      const mat = part.mesh.material as THREE.MeshBasicMaterial;
-      if (part.reaction) {
-        animateBurst(part, part.reaction, dt, radius);
-      } else if (part.dust) {
-        part.vel.y -= 1.4 * dt;
-        part.vel.x *= Math.max(0, 1 - 3 * dt);
-        part.vel.z *= Math.max(0, 1 - 3 * dt);
-        const k = part.span > 0 ? Math.max(0, part.life / part.span) : 0;
-        part.mesh.scale.setScalar(0.45 + (1 - k) * 2.1);
-        mat.opacity = k;
-      } else {
-        part.vel.y -= 8 * dt;
-        part.mesh.scale.setScalar(1);
-        mat.opacity = Math.max(0, part.life * 2);
-      }
-      part.mesh.visible = part.life > 0;
-    }
-
-    if (running || this.reframe || sim.snapCam) this.frameCamera(sim, dt);
-    this.reframe = false;
-    this.timberGuide?.(sim, this.camera, this.renderer.domElement.clientHeight);
-    // A hit still has a cue on the fallback model. Never blink Pip out of
-    // play, including during loading, camera compression or invulnerability.
-    this.fallbackHero.scale.setScalar(p.invuln > 0 && !sim.reducedMotion ? 1 + 0.035 * Math.sin(sim.time * 20) : 1);
-    this.hero.visible = !(sim.mode === "title" && this.pip?.pending);
-    this.followSun(sim);
   }
 
   private poseCoins(mesh: THREE.InstancedMesh | null, sim: Sim, red: boolean, stamped = false) {
@@ -1825,6 +1845,12 @@ export class World {
   // wind is off. The earlier view has none, and resets each shape instead.
   private get breeze() {
     return produced("breeze") ? this.presentation.air : undefined;
+  }
+
+  // Everything added on top of the breeze. It has no motion of its own to
+  // fall back on, so it needs the breeze's clock.
+  private get living() {
+    return produced("living") ? this.breeze : undefined;
   }
 
   private air() {
@@ -2141,7 +2167,8 @@ export class World {
         sim.level.id === "meadow" ? produced("orchardRows") :
         sim.level.id === "clouds" ? produced("observatory") :
         sim.level.id === "ember" ? produced("badlands") : produced("spireBanks")));
-      if (painted) this.panorama.drift(this.air(), produced("quality"), this.breeze !== undefined);
+      if (painted) this.panorama.drift(this.air(), produced("quality"), this.breeze !== undefined,
+        this.living !== undefined);
     }
     this.skyMat.uniforms.distant.value = painted;
     if (painted) this.skyMat.uniforms.mist.value.set(this.panorama!.mist);
@@ -2168,13 +2195,13 @@ export class World {
         this.moltenPool.value = produced("magma");
         this.forgeFinish.show(produced("masonry"), produced("kilns"), produced("vault"), painted,
           produced("kilnwork"), this.moltenPool.value, produced("hearth"), produced("badlands"), produced("mill"),
-          moving);
+          moving, this.living !== undefined);
       }
       this.isleFinish?.show(produced("cloudstone"), produced("brass"), produced("shuttle"), produced("wisps"),
         this.air(),
-        produced("vaults"), produced("gondola"), produced("dial"), produced("vapor"));
+        produced("vaults"), produced("gondola"), produced("dial"), produced("vapor"), this.living);
       this.crownFinish?.(produced("royal"), produced("carriages"), produced("sunwing"), produced("pennants"),
-        sim.durableFound, this.breeze === 0 ? null : moving, painted, this.windy);
+        sim.durableFound, this.breeze === 0 ? null : moving, painted, this.windy, this.living);
       this.courtFinish?.(camera.position.z, this.presentation.time, sim.durableFound,
         produced("court"), produced("banners"), produced("restoration"),
         produced("fountain") && this.renderer.domElement.dataset.skykeep === "illustrated",
@@ -2189,12 +2216,13 @@ export class World {
       this.fields?.(produced("banks"), produced("fruit"), produced("hedge"));
       const lawn = this.firstFrame ? this.titleGrass : undefined;
       this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawn, produced("sward"),
-        this.breeze);
+        this.breeze, this.living !== undefined);
       if (lawn && this.renderer.domElement.dataset.skykeep !== "illustrated") {
         this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawn, this.grad);
       }
       const { time } = this.presentation;
-      this.wind?.show(options, time, sim.reducedMotion, this.breeze);
+      this.wind?.show(options, time, sim.reducedMotion, this.breeze, this.living !== undefined);
+      this.forgeFinish?.burn(this.living);
       const animals = options.wildlife && !sim.reducedMotion;
       const leaves = options.wind && !sim.reducedMotion;
       if (this.wind && (animals || leaves)) {
@@ -2203,6 +2231,9 @@ export class World {
       const court = this.skykeep?.restored();
       this.visitors?.(time, animals, leaves, court && court.count >= 2 ? court.beds : 0,
         sim.player.pos, camera.position, this.air());
+      const flecks = leaves && this.living !== undefined;
+      if (flecks) this.flecks ??= airborne(this.levelRoot, sim.level, this.plan.effective);
+      this.flecks?.(this.air(), flecks, sim.player.pos, camera.position);
       if (this.skykeep && (options.spring || options.reflections)) {
         this.spring ??= springLight(this.levelRoot, this.plan.effective);
       }
@@ -2319,6 +2350,7 @@ export class World {
     this.daylight = undefined;
     this.wind = undefined;
     this.visitors = undefined;
+    this.flecks = undefined;
     this.spring = undefined;
     this.tracks = undefined;
     this.glints = undefined;

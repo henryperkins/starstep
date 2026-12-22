@@ -4,6 +4,7 @@ import { turn, type Point } from "@/game/art/inlay";
 import { panoramaBrush } from "@/game/art/hilltown";
 import type { Ink } from "@/game/art/skyline";
 import { seedStream } from "@/game/presentation";
+import { turning, type Moving } from "@/game/art/slow-turns";
 const { PI, sin, cos } = Math;
 
 export type FloatingCrag = [number, number, number];
@@ -16,17 +17,28 @@ const lit = 0xe8e2ce, cloud = 0xc2d4ed, warm = 0xdcc9ae;
 export function orreries(ink: Ink, anchors: FloatingCrag[], rich: boolean, low = false) {
   const { wash, quad, tri } = panoramaBrush(ink, 105);
   type XY = [number, number];
-  function orbit(x: number, y: number, v: number, h: number, tilt: number, a: number, sweep: number, size: number) {
-    const project = (t: number, r: number): XY => {
-      const u = (v + r) * cos(t), b = (h + r) * sin(t);
+  const rings: Moving[] = [];
+  // A ring with a speed turns about its long axis. The others are mounted.
+  function orbit(x: number, y: number, v: number, h: number, tilt: number, a: number, sweep: number, size: number,
+    speed = 0) {
+    const project = (t: number, r: number, wide = v, tall = h): XY => {
+      const u = (wide + r) * cos(t), b = (tall + r) * sin(t);
       return [x + u * cos(tilt) - b * sin(tilt), y + u * sin(tilt) + b * cos(tilt)];
     };
     const n = v < .022 && sweep <= PI * 1.2 ? (low ? 5 : rich ? 10 : 7) : (low ? 13 : rich ? 28 : 18);
+    let first = -1;
     for (let i = 0; i < n; i++) {
       const t = a + sweep * i / n, e = t + sweep / n;
-      quad(project(t, 0), project(e, 0), project(e, size), project(t, size),
+      const k = quad(project(t, 0), project(e, 0), project(e, size), project(t, size),
         sin(t) > 0 ? blue : violet, sin(t) > 0 ? warm : stone);
+      if (first < 0) first = k;
     }
+    if (!speed) return;
+    const long = Math.max(v, h), half = turning(long, Math.min(v, h), speed);
+    rings.push({ first, count: n * 4, travel: 210 * long, at: (i, air) => {
+      const corner = i % 4, t = a + sweep * ((i >> 2) + (corner === 1 || corner === 2 ? 1 : 0)) / n;
+      return project(t, corner > 1 ? size : 0, v > h ? v : half(air), v > h ? half(air) : h);
+    } });
   }
   function moon(x: number, y: number, r: number, ochre: boolean) {
     const n = rich ? 13 : 9;
@@ -105,8 +117,8 @@ export function orreries(ink: Ink, anchors: FloatingCrag[], rich: boolean, low =
       const u = x - w * 0.168, k = x + w * 0.168;
       quad([u, heel], [k, heel], [x + w * 0.058, top], [x - w * 0.058, top], shadow, blue);
       orbit(x, top, r, r, 0.13, 2.52, 5.236, w * 0.073);
-      orbit(x, top, r * 1.24, r * 0.364, sign * 0.495, 0.056, turn - 0.14, w * 0.059);
-      if (rich) orbit(x, top, r * 0.374, r, sign * 0.346, 0, turn, w * 0.038);
+      orbit(x, top, r * 1.24, r * 0.364, sign * 0.495, 0.056, turn - 0.14, w * 0.059, sign * (0.085 + 0.012 * (i % 3)));
+      if (rich) orbit(x, top, r * 0.374, r, sign * 0.346, 0, turn, w * 0.038, -sign * 0.124);
       moon(x, top, w * 0.179, true);
       if (!low) {
         orbit(x, top, .213 * w, .081 * w, -.526, PI, PI * 1.17, .025 * w);
@@ -152,13 +164,14 @@ export function orreries(ink: Ink, anchors: FloatingCrag[], rich: boolean, low =
       if (k) ink.link(j, 3);
     }
   });
+  return rings;
 }
 
 // Bent, paired strokes with an unpainted core. No planar cloud deck,
 // shadow caster, additional transparency pass or geometry above the void.
 export function cirrus(level: Level, light: boolean) {
   const random = seedStream(18023);
-  const xyz: number[] = [], rgba: number[] = [], faces: number[] = [];
+  const xyz: number[] = [], rgba: number[] = [], faces: number[] = [], starts: number[] = [];
   const dusk = new T.Color(0x94abd5), foam = new T.Color(0xfffaeb), haze = new T.Color(0xd9eaff);
   const arcs = [
     [-9, 2, 9], [11, -6, 9], [-7, -12, 6], [7, -17, 6],
@@ -191,6 +204,10 @@ export function cirrus(level: Level, light: boolean) {
         xyz.push(...point(t, -1.9), a, b, c, a + .32 * frost, b + frost, c - .52 * frost);
         const alpha = Math.min(.963, arc * 1.34) * (j ? .61 : .954);
         rgba.push(...dusk.toArray(), 0, ...(j ? haze : foam).toArray(), alpha, ...haze.toArray(), 0);
+        // Where the stroke starts on its path downwind. None restarts in the
+        // first second, while the breeze is still rising.
+        const start = Math.round(229 * ((i * 0.618 + j * 0.27) % 1));
+        starts.push(start, start, start);
         if (m) {
           for (let k = base; k < base + 2; ++k) faces.push(k - 3, k, k + 1, k - 3, k + 1, k - 2);
         }
@@ -200,6 +217,7 @@ export function cirrus(level: Level, light: boolean) {
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
   g.setAttribute("color", new T.Uint8BufferAttribute(rgba.map(v => Math.round(255 * v)), 4, true));
+  g.setAttribute("stream", new T.Uint8BufferAttribute(starts, 1, true));
   g.setIndex(faces);
   return g;
 }

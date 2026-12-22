@@ -1,0 +1,96 @@
+{
+ "preset": "high",
+ "courses": {
+  "keep": {
+   "drawn": {
+    "before": {
+     "calls": 123,
+     "triangles": 150674,
+     "programs": 55
+    },
+    "after": {
+     "calls": 123,
+     "triangles": 150674,
+     "programs": 55
+    }
+   },
+   "milliseconds of work per frame": {
+    "before": 0.453,
+    "after": 0.495
+   }
+  },
+  "meadow": {
+   "drawn": {
+    "before": {
+     "calls": 60,
+     "triangles": 112938,
+     "programs": 40
+    },
+    "after": {
+     "calls": 60,
+     "triangles": 112938,
+     "programs": 40
+    }
+   },
+   "milliseconds of work per frame": {
+    "before": 0.18,
+    "after": 0.178
+   }
+  },
+  "clouds": {
+   "drawn": {
+    "before": {
+     "calls": 38,
+     "triangles": 62552,
+     "programs": 27
+    },
+    "after": {
+     "calls": 39,
+     "triangles": 63032,
+     "programs": 32
+    }
+   },
+   "milliseconds of work per frame": {
+    "before": 0.077,
+    "after": 0.87
+   }
+  },
+  "ember": {
+   "drawn": {
+    "before": {
+     "calls": 19,
+     "triangles": 70751,
+     "programs": 26
+    },
+    "after": {
+     "calls": 20,
+     "triangles": 71507,
+     "programs": 28
+    }
+   },
+   "milliseconds of work per frame": {
+    "before": 1.055,
+    "after": 1.325
+   }
+  },
+  "crown": {
+   "drawn": {
+    "before": {
+     "calls": 35,
+     "triangles": 83914,
+     "programs": 27
+    },
+    "after": {
+     "calls": 36,
+     "triangles": 84682,
+     "programs": 31
+    }
+   },
+   "milliseconds of work per frame": {
+    "before": 0.07,
+    "after": 0.25
+   }
+  }
+ },
+ "problems": []
+}

@@ -14,11 +14,16 @@ const slate = ["#405876", "#53738b", "#67889c", "#49647e", "#7793a2", "#b2c7ca"]
 class CarvedStone {
   private readonly xyz: number[] = [];
   private readonly rgb: number[] = [];
+  private readonly walked: number[] = [];
+  /** Set while the tiles of a fixed island are laid. Cloud shade falls on
+   * those alone, not on the brass lip, a cut side or the shuttle. */
+  tiling = false;
 
   quad(a: Point, b: Point, c: Point, d: Point, light: THREE.Color, shade = light) {
     this.xyz.push(...a, ...b, ...c, ...a, ...c, ...d);
     this.rgb.push(...light.toArray(), ...shade.toArray(), ...shade.toArray(),
       ...light.toArray(), ...shade.toArray(), ...light.toArray());
+    for (let i = 0; i < 6; i++) this.walked.push(this.tiling ? 255 : 0);
   }
 
   plate(x0: number, x1: number, y: number, z0: number, z1: number, color: THREE.Color, shade = color) {
@@ -29,6 +34,7 @@ class CarvedStone {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(this.xyz, 3));
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(this.rgb, 3));
+    geometry.setAttribute("tread", new THREE.Uint8BufferAttribute(this.walked, 1, true));
     geometry.computeVertexNormals();
     return geometry;
   }
@@ -55,6 +61,7 @@ function carve(batch: CarvedStone, solid: Solid, index: number) {
 
   // Each tile, seam and inlay meets the next at the collision height.
   const innerW = w - 2 * rim, innerD = d - 2 * rim;
+  batch.tiling = !move;
   if (innerW > 0 && innerD > 0) {
     const rows = Math.max(1, Math.ceil(innerD / 1.9)), columns = Math.max(1, Math.ceil(innerW / 2.05));
     const dw = innerW / columns, dd = innerD / rows;
@@ -74,6 +81,8 @@ function carve(batch: CarvedStone, solid: Solid, index: number) {
       }
     }
   }
+
+  batch.tiling = false;
 
   const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
   const strata = [0, 0.12, 0.36, 0.52, 0.73, 0.87, 1];

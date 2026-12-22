@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
 import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildRingArt } from "@/game/art/ring";
 import { LEVELS } from "@/game/levels";
 import { restoredCourt, sealSurround } from "@/game/restoration";
 import { sceneryDefaults } from "@/game/scenery";
@@ -36,8 +37,9 @@ function lean(material: T.Material, y: number, ivyFlex = 0) {
   const amount = material.customProgramCacheKey().split("/breeze/")[1];
   assert.ok(amount, "The plant has no breeze");
   const { smoothstep } = T.MathUtils;
-  const reach = new Function("position", "ivyFlex", "freshWind", "layeredWind", "smoothstep", "min", "return " + amount);
-  return reach({ y }, ivyFlex, uniforms(material).freshWind?.value, 1,
+  const reach = new Function("position", "ivyFlex", "freshWind", "lushWind", "layeredWind", "smoothstep", "min", "return " + amount);
+  const { freshWind, lushWind } = uniforms(material);
+  return reach({ y }, ivyFlex, freshWind?.value, lushWind?.value, 1,
     (a: number, b: number, x: number) => smoothstep(x, a, b), Math.min) as number;
 }
 
@@ -66,6 +68,21 @@ test("Ivy leans on every preset, and below High only with the new breeze", () =>
     assert.equal(lean(ivy, 1, 0), 0);
     wind.show(on, 5, false);
     assert.equal(lean(ivy, 1, 1) > 0, preset === "high", preset);
+  }
+});
+
+test("Alive, the ivy leans about twice as far, still rooted, and hands today's lean back", () => {
+  for (const preset of ["performance", "balanced", "high"] as const) {
+    const root = new T.Group(), wind = windField(root, level, preset);
+    const ivy = plant("garden-ivy", root, true);
+    wind.show(on, 5, false, 5);
+    const today = lean(ivy, 1, 1);
+    wind.show(on, 5, false, 5, true);
+    const alive = lean(ivy, 1, 1);
+    assert.ok(alive > 1.8 * today && alive < 2.3 * today, preset + " " + alive);
+    assert.equal(lean(ivy, 1, 0), 0);
+    wind.show(on, 5, false, 5);
+    assert.equal(lean(ivy, 1, 1), today);
   }
 });
 
@@ -144,7 +161,82 @@ test("Cloud shadows cross the lawn with the clouds, and hold where they are with
   assert.deepEqual(shade(on, 34, true), [0, 1]);
 });
 
-const { campaign } = buildIntegratedContext();
+test("The same shade crosses the flat stone of Ring and the Crown, fainter, and never a rim, a wall or a moving deck", () => {
+  const courses = {
+    clouds: { art: "ring-isles-art", floors: ["ring-cloudstone"], kept: ["isle-rims", "shuttle-rim", "ring-shuttle-4"] },
+    crown: { art: "crown-sky-clock", floors: ["crown-paving", "crown-summit"], kept: ["crown-laurel", "crown-arcade", "crown-shuttle-4", "crown-left"] },
+  };
+  const plain = new T.MeshToonMaterial();
+  for (const [id, { art: kit, floors, kept }] of Object.entries(courses)) {
+    const place = levels[id as "clouds" | "crown"]!, root = new T.Group();
+    const sky = new T.ShaderMaterial({ uniforms: { top: { value: new T.Color() }, bottom: { value: new T.Color() } } });
+    const update = daylight(root, place, sky, new T.Fog(0xffffff, 1, 2), "balanced");
+    const show = (options: typeof on, air: number | undefined, stone: boolean) =>
+      update(options, 40, false, new T.PerspectiveCamera(), [], undefined, false, air, stone);
+    // The painted stone can arrive late, or never. The crest that waits on
+    // the summit shares its floor's name, and is there first.
+    const crest = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
+    crest.name = floors.at(-1)!;
+    root.add(crest);
+    show(on, 1, true);
+    const art = new T.Group();
+    art.name = kit;
+    root.add(art);
+    const [stones, others] = [floors, kept].map(names => names.map(name => {
+      const mesh = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
+      mesh.name = name;
+      art.add(mesh);
+      return mesh.material;
+    }));
+    show(on, 6, false);
+    for (const material of [...stones, ...others]) assert.equal(material.onBeforeCompile, plain.onBeforeCompile, "The earlier view was repainted");
+    show(on, 7, true);
+    for (const material of [...others, crest.material]) assert.equal(material.onBeforeCompile, plain.onBeforeCompile);
+    for (const material of stones) {
+      show(on, 7, true);
+      const { patchSun } = uniforms(material);
+      assert.deepEqual(patchSun.value.toArray(), [7, 1]);
+      show(off, 7, true);
+      assert.deepEqual(patchSun.value.toArray(), [7, 1]);
+      show({ ...on, shadows: false }, 8, true);
+      assert.equal(patchSun.value.y, 0);
+      show(on, 9, false);
+      assert.equal(patchSun.value.y, 0);
+      const shader = { uniforms: {}, vertexShader: "", fragmentShader: "#include <opaque_fragment>" };
+      material.onBeforeCompile(shader as never, undefined as never);
+      const [red, green, blue] = shader.fragmentShader.match(/coolShade\*vec3\(([^)]+)/)![1].split(",").map(Number);
+      assert.ok(red < 0.135 * 0.8 && green < 0.106 * 0.8 && blue < 0.062 * 0.8 && red > 0.09, "Shade " + [red, green, blue]);
+      assert.match(shader.fragmentShader, /coolShade\*=smoothstep\([^)]*stoneUp\)/, "Shade falls on walls too");
+    }
+  }
+});
+
+test("Where the stone marks its own tiles the shade keeps to them, and unmarked stone still takes it", () => {
+  const ramp = new T.Texture(), ring = buildRingArt(levels.clouds!, ramp);
+  const crown = new T.Group(), paving = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
+  crown.name = "crown-sky-clock";
+  paving.name = "crown-paving";
+  crown.add(paving);
+  const lift = (id: "clouds" | "crown", art: T.Group, mesh: T.Mesh) => {
+    const root = new T.Group(), sky = new T.ShaderMaterial({ uniforms: { top: { value: new T.Color() }, bottom: { value: new T.Color() } } });
+    root.add(art);
+    daylight(root, levels[id]!, sky, new T.Fog(0xffffff, 1, 2), "balanced")(on, 40, false, new T.PerspectiveCamera(), [], undefined, false, 7, true);
+    const shader = { uniforms: {}, vertexShader: "#include <project_vertex>", fragmentShader: "" };
+    (mesh.material as T.Material).onBeforeCompile(shader as never, undefined as never);
+    return shader.vertexShader;
+  };
+  // A geometry without the marks would read them as zero, and lose its shade.
+  const marked = lift("clouds", ring.root, ring.supports.find(m => m.name === "ring-cloudstone")!);
+  assert.match(marked, /attribute float tread;/);
+  assert.match(marked, /stoneUp=[^;]*\*tread;/);
+  const bare = lift("crown", crown, paving);
+  assert.match(bare, /stoneUp=/);
+  assert.doesNotMatch(bare, /tread/);
+  ring.dispose();
+  ramp.dispose();
+});
+
+const { campaign, levels } = buildIntegratedContext();
 const crests = campaign.objectives.map(o => o.id);
 const frame = sealSurround(crests.length, campaign.facade);
 

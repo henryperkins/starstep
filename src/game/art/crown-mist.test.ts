@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { buildIntegratedContext } from "@/game/content/review-context";
+import { seas } from "./cloud-roll.ts";
 import { crownBanks, cloudProfile, dawnSea } from "./crown-mist.ts";
 
 const level = buildIntegratedContext().levels.crown!;
@@ -69,4 +70,28 @@ test("The moving sky clears both carriage sweeps and every fixed floor, includin
     assert.equal(group.children.length, 1);
     assert.equal(group.children[0], bank);
   }
+});
+
+test("At its widest roll the dawn sea still clears every floor, both carriage sweeps and the fall height", () => {
+  const { lean, swell } = seas.dawn, group = new T.Group();
+  const show = dawnSea(group, new T.InstancedMesh(new T.BufferGeometry(), new T.MeshBasicMaterial(), 84), level, false);
+  show(true, 9, 9);
+  const bank = group.children[0] as T.InstancedMesh, matrix = new T.Matrix4();
+  assert.equal(bank.position.length(), 0, "The banks slide as well as roll");
+  bank.geometry.computeBoundingBox();
+  crownBanks(level.killY).forEach(([, y], i) => {
+    bank.getMatrixAt(i, matrix);
+    const hull = bank.geometry.boundingBox!.clone().applyMatrix4(matrix);
+    // Downwind only, along (0.83, 0.42).
+    hull.max.add(new T.Vector3(0.83 * lean, swell, 0.42 * lean));
+    hull.min.y -= swell;
+    if (y < level.killY - 5) assert(hull.max.y < level.killY - 0.88, "Bank " + i + " reaches a fall");
+    for (const s of level.solids) {
+      const travel = s.move?.amp ?? 0;
+      assert(hull.max.y < level.killY || hull.max.z < s.min[2] - 1.44 || hull.min.z > s.max[2] + 1.44 ||
+        hull.max.x < s.min[0] - travel - 1.44 || hull.min.x > s.max[0] + travel + 1.44, "Bank " + i + " reaches the stone");
+    }
+  });
+  show(true, 9);
+  assert.notEqual(bank.position.length(), 0, "The earlier view lost its drift");
 });

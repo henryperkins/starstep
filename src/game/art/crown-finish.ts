@@ -6,6 +6,8 @@ import { edges } from "@/game/art/terraces";
 import { joinDeck } from "@/game/art/timber-kit";
 import { produced } from "@/game/production";
 import { belfryCuts, belfryPaint, bellLight } from "@/game/art/steeples";
+import { gustField } from "@/game/art/wind";
+import { breath } from "@/game/presentation";
 import { dawnSea } from "@/game/art/crown-mist";
 import { enamel, glazeLight, lightPass, solarHeart } from "@/game/art/beacon";
 
@@ -117,7 +119,7 @@ export function chapters(summit: Solid) {
 // Only the red pennants in the source GLB receive weights. Account for
 // position quantization and the fact that both large flags fly to the right.
 function rigFlags(clock: T.Mesh, towers: T.InstancedMesh) {
-  const time = { value: -1 };
+  const time = { value: -1 }, breeze = { value: new T.Vector2() };
   const spires = { value: false };
   const illumination = { value: -2 };
   const tint = new T.Color();
@@ -144,6 +146,7 @@ function rigFlags(clock: T.Mesh, towers: T.InstancedMesh) {
   glaze.onBeforeCompile = function(shader, renderer) {
     paint.call(this, shader, renderer);
     shader.uniforms.flagTime = time;
+    shader.uniforms.breeze = breeze;
     shader.uniforms.spireFinish = spires;
     shader.uniforms.sunPass = illumination;
     shader.fragmentShader = "varying vec3 sunWash;\n" + (shader.fragmentShader || "").replace("#include <opaque_fragment>", `
@@ -153,6 +156,7 @@ function rigFlags(clock: T.Mesh, towers: T.InstancedMesh) {
     shader.vertexShader = `
       attribute float bannerWave;
       uniform float flagTime;
+      uniform vec2 breeze;
       varying vec3 sunWash;
       #ifdef USE_INSTANCING
         attribute vec4 crownCut;
@@ -179,10 +183,32 @@ function rigFlags(clock: T.Mesh, towers: T.InstancedMesh) {
         transformed.z += 0.0095 * bannerWave * sin(phase);
         transformed.y += 0.0045 * bannerWave * sin(phase * 1.51);
       }
+      if (breeze.y > 0.0 && bannerWave > 0.0) {
+        // Swing on the pole to the wind's own bearing. Hang between gusts,
+        // then lift, stretch and ripple as one crosses the towers.
+        vec2 lee = vec2(.83, .42);
+        #ifdef USE_INSTANCING
+          vec3 field = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz;
+          float post = .04 / 19.06;
+          lee = normalize(lee * mat2(instanceMatrix[0].xz, instanceMatrix[2].xz));
+        #else
+          vec3 field = (modelMatrix * vec4(position, 1.)).xyz;
+          float post = sign(position.x) * 3.573 / 16.3395;
+        #endif
+        ${gustField}
+        push = max(0., push);
+        lee = normalize(mix(vec2(1., 0.), lee, breeze.y));
+        float run = position.x - post, slack = breeze.y * (1. - push) * bannerWave;
+        float ripple = bannerWave * breeze.y * (.0016 + .0058 * push) * sin(6.4 * bannerWave - 5.6 * breeze.x + field.x * .37 + 60. * position.y);
+        run *= 1. + .12 * breeze.y * push - .2 * slack;
+        transformed.x = post + run * lee.x - ripple * lee.y;
+        transformed.z += run * lee.y + ripple * lee.x;
+        transformed.y -= .62 * slack * run;
+      }
       `);
   };
   glaze.needsUpdate = true;
-  return { time, spires, illumination };
+  return { time, breeze, spires, illumination };
 }
 
 // Leave the original moving arrows, turquoise corners and full
@@ -232,11 +258,11 @@ export function coronation(
   let heart: ReturnType<typeof solarHeart> | undefined;
   return function show(
     stone: boolean, rails: boolean, sunwing: boolean, wind: boolean,
-    durable: ReadonlySet<string>, time: number | null, horizon = true, live = true,
+    durable: ReadonlySet<string>, time: number | null, horizon = true, live = true, air?: number,
   ) {
     // The cloud sea still exists when distant scenery is off. Keep the
     // lighter mesh on Performance, without restoring the optional drift.
-    mists?.(produced("spireBanks"), horizon ? time : null);
+    mists?.(produced("spireBanks"), horizon ? time : null, horizon ? air : undefined);
     edges.visible = stone;
     const fitted = produced("bogies");
     for (const { support, trim, plain, full } of decks) {
@@ -246,7 +272,9 @@ export function coronation(
     }
     dial.visible = sunwing;
     dial.material.color.setHex(durable.has(finale) ? 0xfffbeb : 0xaa8192);
-    clockwork.time.value = wind && time !== null ? time : -1;
+    const gusty = wind && air !== undefined;
+    clockwork.time.value = wind && time !== null && !gusty ? time : -1;
+    clockwork.breeze.value.set(gusty ? air : 0, gusty ? breath(air) : 0);
     clockwork.spires.value = produced("bells");
     const saved = durable.has(finale), light = arrival(saved, time, live);
     const shine = sunwing && produced("beacon");

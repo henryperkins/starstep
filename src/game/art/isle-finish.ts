@@ -7,6 +7,7 @@ import { hangingStone, skyRib } from "@/game/art/cloud-vault";
 import { astrolabe } from "@/game/art/astrolabe";
 import { cirrus } from "@/game/art/observatory";
 import { cloudWash } from "@/game/art/billows";
+import { streaming } from "@/game/art/cloud-roll";
 
 const navy = 0x253b5c, ink = 0x2e5774, spray = 0x75c7c7, chalk = 0xf6f0d4;
 const oil = 0x694637, metal = 0xbc8136, sun = 0xfcd67b;
@@ -235,10 +236,11 @@ export function isleFinish(
     transparent: true, vertexColors: true, side: T.DoubleSide, depthWrite: false,
   });
   glaze.forceSinglePass = true;
+  const stream = streaming(glaze);
   root.add(staticTrim, movingTrim, mist);
   cover(staticTrim, movingTrim);
   function show(tiles: boolean, brass: boolean, carriage: boolean, clouds: boolean, windTime: number,
-    cut = false, runner = false, dial = false, vapor = false) {
+    cut = false, runner = false, dial = false, vapor = false, air?: number) {
     stone.show(tiles);
     stonework.geometry = cut ? deeper : floor;
     staticTrim.geometry = cut ? ribs : edge;
@@ -255,6 +257,11 @@ export function isleFinish(
     mist.renderOrder = vapor ? -8 : 0;
     mist.position.x = vapor ? Math.sin(windTime * 0.228) * 1.935 : Math.sin(windTime * 0.206) * 0.816;
     mist.position.z = Math.cos(windTime * 0.143) * 0.707;
+    const alive = vapor ? air : undefined;
+    stream(alive);
+    banks.roll(alive);
+    // The whole layer no longer slides to and fro. Each stroke travels.
+    if (alive !== undefined) mist.position.set(0, 0, 0);
   }
   return { show, dispose() {
     stonework.geometry = floor;

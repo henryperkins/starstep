@@ -1,18 +1,23 @@
 // Prove that the Before view is still today's picture. Draws the same moments
 // on two servers and compares every pixel of the finished frame. Today's
 // version is drawn twice as a control, so run-to-run noise cannot hide here.
-//   node same.mjs <server at c27e2f9> <this branch> <preset> <out.json> [m2]
+//   node same.mjs <server at c27e2f9> <this branch> <preset> <out.json> [m2 | Before query]
 // With "m2" both servers run the ordinary game, which must not have changed.
+// The Before query is the breeze's, "&p5=breeze&view=before", unless given.
 import { writeFileSync } from "node:fs";
 import { courses, enter, open } from "./stage.mjs";
 
-const [base, branch, preset, out, ordinary] = process.argv.slice(2);
+const [base, branch, preset, out, what = "&p5=breeze&view=before"] = process.argv.slice(2);
+const ordinary = what === "m2";
 const places = ordinary ? courses.slice(0, 2) : courses;
 const moments = [["windy", true, false, 7.3], ["wind off", false, false, 7.3], ["reduced motion", true, true, 7.3], ["later", true, false, 95.1]];
 
 async function capture(url, query) {
   const { browser, page, problems } = await open(url, { preset, width: 400, height: 250, query });
   const frames = {};
+  // A development server runs the 16-crest game unless it is told otherwise.
+  const stage = await page.evaluate(() => window.stage.sim.context.stage);
+  if ((stage === "integrated") === !!ordinary) throw new Error(`${url} runs the ${stage} game`);
   for (const course of places) {
     await enter(page, course);
     Object.assign(frames, await page.evaluate(([course, moments]) => {
@@ -38,7 +43,7 @@ async function capture(url, query) {
 }
 
 const [today, again, before] = await Promise.all([
-  capture(base, ""), capture(base, ""), capture(branch, ordinary ? "" : "&p5=breeze&view=before"),
+  capture(base, ""), capture(base, ""), capture(branch, ordinary ? "" : what),
 ]);
 const rows = {}, differ = (x, y) => {
   const p = Buffer.from(x, "base64"), q = Buffer.from(y, "base64");

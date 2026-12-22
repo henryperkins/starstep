@@ -1,0 +1,144 @@
+{
+ "preset": "high",
+ "query": "&p5=living",
+ "courses": {
+  "keep": {
+   "looked": 109,
+   "wind on": {
+    "terrain-courtyard": 30800,
+    "skykeep-pennant": 51,
+    "garden-ivy": 1207,
+    "garden-ivy-wall": 1198,
+    "courtyard-plants": 339,
+    "coins/BufferGeometry": 247,
+    "starMeshes/BufferGeometry": 29,
+    "arch-embroidery": 292,
+    "gate-ferns": 401,
+    "keep-alpine-cloud": 26994,
+    "keep-outskirts": 62,
+    "crest-light/PlaneGeometry": 197,
+    "wind-grass": 339,
+    "courtyard-blooms": 120,
+    "courtyard-pennants": 253,
+    "garden-visitors": 25,
+    "Pip": 202,
+    "Expression": 9
+   },
+   "wind off": {
+    "coins/BufferGeometry": 263,
+    "starMeshes/BufferGeometry": 19,
+    "crest-light/PlaneGeometry": 194,
+    "garden-visitors": 26,
+    "Pip": 204,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  },
+  "meadow": {
+   "looked": 60,
+   "wind on": {
+    "terrain-meadow": 24591,
+    "terrain-sand": 698,
+    "terrain-timber": 2206,
+    "orchard-Tiered": 883,
+    "orchard-Narrow": 32,
+    "orchard-Hedge": 148,
+    "meadow-wildflowers": 130,
+    "home-beacon": 12,
+    "coins/BufferGeometry": 260,
+    "reds/BufferGeometry": 769,
+    "turf-fringe": 392,
+    "orchard-fruit-Tiered": 170,
+    "meadow-alpine-cloud": 24128,
+    "meadow-outskirts": 333,
+    "wind-grass": 791,
+    "wind-seeds": 3,
+    "garden-visitors": 32,
+    "Pip": 207,
+    "Expression": 9
+   },
+   "wind off": {
+    "home-beacon": 7,
+    "coins/BufferGeometry": 254,
+    "reds/BufferGeometry": 802,
+    "garden-visitors": 27,
+    "Pip": 205,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  },
+  "clouds": {
+   "looked": 34,
+   "wind on": {
+    "coins/BufferGeometry": 161,
+    "reds/BufferGeometry": 63,
+    "clouds-alpine-cloud": 24231,
+    "clouds-painted-valley": 29237,
+    "clouds-outskirts": 80,
+    "breeze-flecks": 61,
+    "ring-vapor": 6931,
+    "ring-cloudstone": 8877,
+    "ring-wisps": 4391,
+    "Pip": 206,
+    "Expression": 9
+   },
+   "wind off": {
+    "coins/BufferGeometry": 180,
+    "reds/BufferGeometry": 68,
+    "Pip": 205,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  },
+  "ember": {
+   "looked": 43,
+   "wind on": {
+    "lava/PlaneGeometry": 31383,
+    "home-beacon": 1,
+    "coins/BufferGeometry": 93,
+    "reds/BufferGeometry": 137,
+    "ember-alpine-cloud": 16182,
+    "breeze-flecks": 73,
+    "hearth-fluting": 853,
+    "ember-transmission": 1281,
+    "works-exhaust": 7350,
+    "ember-heat": 2343,
+    "Pip": 210,
+    "Expression": 9
+   },
+   "wind off": {
+    "lava/PlaneGeometry": 31358,
+    "coins/BufferGeometry": 103,
+    "reds/BufferGeometry": 145,
+    "ember-heat": 2085,
+    "Pip": 206,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  },
+  "crown": {
+   "looked": 39,
+   "wind on": {
+    "home-beacon": 2,
+    "coins/BufferGeometry": 242,
+    "crown-alpine-cloud": 22085,
+    "crown-painted-valley": 28448,
+    "breeze-flecks": 191,
+    "CrownBeacon": 1,
+    "crown-belfries": 179,
+    "crown-paving": 1866,
+    "crown-dawn": 30820,
+    "Pip": 209,
+    "Expression": 9
+   },
+   "wind off": {
+    "home-beacon": 1,
+    "coins/BufferGeometry": 258,
+    "Pip": 204,
+    "Expression": 6
+   },
+   "reduced motion": {}
+  }
+ },
+ "problems": []
+}

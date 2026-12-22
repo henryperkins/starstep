@@ -68,6 +68,7 @@ export const worldArt = {
   journeyPages: ["Illustrated credits", "Look for the five places Pip visited across the two pages of credits."],
   quality: ["Air and distance", "Switch the distant brushwork with the same graphics preset and camera. Enable Distant scenery on Performance."],
   breeze: ["One breeze", "Watch a gust cross the lawn, the banners and the tower flag, then settle. Turn the wind off and everything stays where it is."],
+  living: ["Living scenery", "Look for flames, embers, ice flecks and petals, rolling cloud seas, and a courtyard that stays alive behind the ending."],
 } as const;
 
 export const treatments = {
@@ -136,8 +137,8 @@ export function isWorldArt(focus: string) {
 export function selected(choice: Production, key: Treatment) {
   if (choice.previous) return false;
   if (isWorldArt(key)) {
-    // The breeze passes through every other artwork. Keep them on both sides.
-    if (choice.focus === "breeze" && key !== "breeze") return true;
+    // The air passes through every other artwork. Keep them on both sides.
+    if ((choice.focus === "breeze" || choice.focus === "living") && key !== choice.focus) return true;
     return choice.after && (choice.focus === "all" || choice.focus === "kingdom" || choice.focus === key);
   }
   if (isWorldArt(choice.focus)) return true;

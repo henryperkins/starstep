@@ -32,7 +32,7 @@ An obsolete action in A08 is resolved in source. Meadow's recessed timber joint 
 | --- | --- | --- | --- |
 | 1 | Accessible presentation | Implemented in [PR #18](https://github.com/henryperkins/starstep/pull/18). Focused enlarged-text checks pass on the integrated built game ([verification record](../verification/m3-enlarged-text.md)) | Real phones, a real controller, Safari and Firefox, and the remaining matrix in later qualification |
 | 2 | Pickup and crest flourish | The crest part is merged at `3da4fef`. The effect of a coin taken just before a crest can still linger on the held award frame | Coin effect that finishes during the award, with the remaining pickup evidence |
-| 3 | Environmental motion | Some current footage clearly shows motion. Further foliage, cloth and high-cloud evidence is weak or incomplete | Representative normal, reduced and disabled motion sequences, with targeted corrections where warranted |
+| 3 | Environmental motion | The shared breeze is merged at `f4666da`. Branch `living-scenery` moves the scenery that still stood still in play and records the sequences | The owner's look on a phone and a PC, above all at the cloud shade on Ring and Crown stone |
 | 4 | Restoration and repeatable comparison evidence | Earlier seven-saved frame carried a sixteen-saved label and is excluded. Repeated Crown repaint needs a dedicated check | Correct confirmed-state views and stable repeated treatment changes on a pinned integrated output |
 | 5 | Zone finish review | Five distinct zone identities are visible in the current archive | Review each zone's remaining visual questions on its actual routes and refine specific assets where evidence identifies a problem |
 | Parallel | Provenance and cost accounting | A22 has recovered editable work but unresolved origin and usage rights. Performance observations are tied to historical outputs | Complete source recovery and record incremental production costs |
@@ -69,7 +69,11 @@ Coins and reds keep their original pickup effect, which is dated against the cou
 
 ## 3. Environmental motion and atmospheric depth
 
-**Ready for focused evidence and refinement.** [A10](Shared-assets.md#production-a10), [A11](Shared-assets.md#production-a11), [A12](Shared-assets.md#production-a12) and [A21](Shared-assets.md#production-a21).
+**Breeze merged. Play-view motion built and recorded on a branch. The owner's look remains.** [A10](Shared-assets.md#production-a10), [A11](Shared-assets.md#production-a11), [A12](Shared-assets.md#production-a12) and [A21](Shared-assets.md#production-a21).
+
+The shared breeze was merged into main on 22 December 2026 UTC at [f4666da](https://github.com/henryperkins/starstep/commit/f4666da). Its [verification record](../verification/m3-environmental-motion.md) covers the foliage, cloth and cloud samples that were pending. A review of 339 play views then found Ring Isles and the Crown almost still. Branch `living-scenery` answers it with eight changes under the "Living scenery" comparison: Ember's fires and smoke, specks in the air, rolling cloud seas, the Crown's pennants, cloud shade on stone, Ring's turning instruments, Skykeep's ivy and village flags, and scenery that carries on behind the ending. Its [verification record](../verification/m3-living-scenery.md) has the measurements and the 24 recorded sequences, which cover every row below in Free and Smart Follow.
+
+The rest of this section is the original scope.
 
 The recorded image tests establish visible motion in isolated regions of the fountain, mill sails, Ring clouds, lava and forge flywheel. The seven recorded regions used a 12-channel-level difference threshold. The selected far Crown cloud region changed by 0–27 pixels per interval and the valley cirrus region by 1–3. Reduced-motion intervals in these regions had zero pixels at that threshold. Small subthreshold differences are possible. These samples describe image changes rather than hardware frame time.
 
@@ -155,4 +159,4 @@ Collect separate owner decisions for O02 camera, O02 controls, O03 illustrated o
 
 Each active production package should leave a coherent playable M3 integrated appearance with the individual Before/After control, matching camera, pose, movement, save state, moving-platform phase, graphics, elapsed presentation time and framing. Exclude irrelevant border and control pixels from visual measurements. Document the actual source and browser output, retained previous evidence, implementation, editable source, provenance, runtime binding, comparison treatment, verification, measured cost, remaining action, dependency, dated history and owner status in the appropriate zone record and Shared-assets.md.
 
-The immediate production sequence is enlarged-text reflow, the remaining coin-pickup work, environmental motion evidence/refinement, and corrected restoration/repeated-switch evidence. Follow with the focused zone review and finish any evidenced polish. Continue provenance recovery and incremental cost accounting alongside that work. The existing qualification hold governs when the complete integrated device and owner review resumes.
+The immediate production sequence is enlarged-text reflow, the remaining coin-pickup work, the owner's look at the living scenery, and corrected restoration/repeated-switch evidence. Follow with the focused zone review and finish any evidenced polish. Continue provenance recovery and incremental cost accounting alongside that work. The existing qualification hold governs when the complete integrated device and owner review resumes.

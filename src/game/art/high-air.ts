@@ -6,7 +6,7 @@ import type { CourseId } from "../levels";
 // The first and last sections taper to a point. Heights are slopes from
 // the course origin, on cylinders well beyond the reach of a jump.
 function stroke(ink: Ink, a: number, y: number, width: number, height: number, curve: number,
-                warm: number, cool: number, density: number, n: number, radius: number) {
+                warm: number, cool: number, density: number, n: number, radius: number, sway = 0) {
   for (let j = 0; j <= n; ++j) {
     const t = j / n, x = a + width * (t - .5);
     const fade = Math.sin(Math.PI * t), swell = fade * (.42 + t);
@@ -17,6 +17,7 @@ function stroke(ink: Ink, a: number, y: number, width: number, height: number, c
     ink.point(x, radius, edge, warm, alpha);
     ink.point(x, radius, v - height * swell * .27, cool, alpha * .66, warm, .17);
     ink.point(x, radius, v - height * swell * .81, cool, 0);
+    if (sway) ink.lift(k, sway * fade, sway * fade, sway * fade, sway * fade);
     if (j) ink.link(k, 4);
   }
 }
@@ -30,7 +31,8 @@ const air = {
 } satisfies Record<CourseId, [number, number]>;
 
 // Two existing layers. Long, fine cirrus moves with the cloud canopy.
-// Slower banks of reflected light remain locked to the mountain folds.
+// Slower banks of reflected light remain locked to the mountain folds,
+// except over a sea of cloud, where they roll with it.
 export function highAir(course: CourseId, sky: Ink, land: Ink, high: boolean, low: boolean) {
   const [warm, cool] = air[course];
   const rng = seedStream(4817);
@@ -48,9 +50,9 @@ export function highAir(course: CourseId, sky: Ink, land: Ink, high: boolean, lo
     if (!low) stroke(sky, a + .057, height - .021, w * .73, .008, bend * .63, warm, cool, .77, n, 135);
     if (high) stroke(sky, a - .117, height + .028, w * .38, .006, bend * .39, warm, cool, .67, 9, 134);
     const y = (clouds || crown ? -.057 : .045) - .09 * rng();
-    stroke(land, a - .25, y, w * 1.27, .036, -.038, warm, cool, forge ? .41 : .28, n, 86);
-    if (!low) stroke(land, a - .18, y - .013, w * .61, .009, -.021, warm, cool, .36, 10, 85);
-    if (clouds || crown)
-      stroke(land, a + .14, y - .249, w * 1.74, .084, .074, warm, cool, .52, n, 81);
+    const sea = clouds || crown ? 1 : 0;
+    stroke(land, a - .25, y, w * 1.27, .036, -.038, warm, cool, forge ? .41 : .28, n, 86, .4 * sea);
+    if (!low) stroke(land, a - .18, y - .013, w * .61, .009, -.021, warm, cool, .36, 10, 85, .4 * sea);
+    if (sea) stroke(land, a + .14, y - .249, w * 1.74, .084, .074, warm, cool, .52, n, 81, .8);
   }
 }

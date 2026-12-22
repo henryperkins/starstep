@@ -8,6 +8,7 @@ import { brickWash, dressedPiers, furnace, heatStains, workingFace } from "@/gam
 import { currentPaint } from "@/game/art/molten-rock";
 import { calderaColumns } from "@/game/art/cinders";
 import { bellows } from "@/game/art/bellows";
+import { hearthFire, kindle } from "@/game/art/hearth-fire";
 export { brickWash as firelight } from "@/game/art/metalwork";
 
 const iron = 0x39303d, ironBlue = 0x494255, coal = 0x251e2c, oxide = 0x883831;
@@ -244,11 +245,12 @@ export function forgeFinish(
   const b = new Inlay(), forge = new Inlay(), factory = new Inlay();
   level.solids.forEach((s, i) => forgeEdge(b, s, i, towers.has(i)));
   level.solids.forEach((s, i) => forgeEdge(factory, s, i, towers.has(i), true));
-  const plain = b.indexCount, wrought = factory.indexCount;
+  const plain = b.indexCount, wrought = factory.indexCount, fitted = factory.vertexCount;
   heatStains(b, level);
   heatStains(factory, level);
   const trim = b.layer("hearth-fluting", ramp);
   const original = trim.geometry, ironwork = factory.geometry();
+  kindle(ironwork, fitted);
   const plates = hotPlates(level).layer("kick-engravings");
   stampVault(forge, level);
   const stamp = forge.indexCount;
@@ -256,9 +258,10 @@ export function forgeFinish(
   const vault = forge.layer("vault-gilt", ramp);
   root.add(trim, plates, vault, rocks);
   cover(trim, plates, vault);
-  const drive = bellows(root, low);
+  const drive = bellows(root, low), burn = hearthFire(trim);
   function show(masonry: boolean, cues: boolean, ceremony: boolean, horizon = false,
-    doors = false, magma = false, hearth = false, terrain = false, mill = false, time: number | null = null) {
+    doors = false, magma = false, hearth = false, terrain = false, mill = false, time: number | null = null,
+    tall = false) {
     stone.show(masonry);
     reflect(masonry, magma, doors, hearth);
     trim.geometry = doors ? ironwork : original;
@@ -266,12 +269,12 @@ export function forgeFinish(
     vault.geometry.setDrawRange(0, hearth ? Infinity : stamp);
     rocks.visible = horizon;
     rocks.geometry.setDrawRange(0, terrain ? Infinity : rocks.userData.plain);
-    drive(horizon && mill, time);
+    drive(horizon && mill, time, tall);
     trim.visible = masonry;
     plates.visible = cues;
     vault.visible = ceremony;
   }
-  return { show, dispose() {
+  return { show, burn, dispose() {
     trim.geometry = original;
     ironwork.dispose();
     reflect(false);

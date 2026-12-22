@@ -103,7 +103,7 @@ export async function recorder(seed: Raw = {}) {
     input = new Input();
     sim = new Sim(campaign.port, "smart", context);
     const lens = new PerspectiveCamera(52, 1.6, .12, 240);
-    const world = { camera: lens, sync() {}, render() {} } as unknown as World;
+    const world = { camera: lens, sync() {}, linger() {}, render() {} } as unknown as World;
     views = directViews(world, sim, () => input.cancelAll(), () => false);
   }
 

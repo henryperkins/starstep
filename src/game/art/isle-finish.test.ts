@@ -230,6 +230,23 @@ test("Hanging vaults retain the exact charted deck and join every side and botto
   art.dispose();
 });
 
+// Firefox and Safari refuse a whole draw when one attribute runs out before its
+// vertices do. Every island then vanishes, while Chromium shows nothing wrong.
+test("Hanging vaults give each vertex every attribute and mark no new plate for cloud shade", () => {
+  const art = buildRingArt(ring, pool), root = new T.Group();
+  const original = art.supports.map(m => m.geometry);
+  const study = isleFinish(root, ring, pool, art.supports, () => {}, new T.Texture());
+  study.show(true, true, true, true, 0, true, true);
+  for (const [i, m] of art.supports.entries()) {
+    const { position, tread } = m.geometry.attributes, charted = original[i].attributes.tread;
+    assert.notEqual(m.geometry, original[i]);
+    for (const [name, a] of Object.entries(m.geometry.attributes)) assert.equal(a.count, position.count, m.name + " " + name);
+    for (let j = 0; j < tread.count; j++) assert.equal(tread.getX(j), j < charted.count ? charted.getX(j) : 0);
+  }
+  study.dispose();
+  art.dispose();
+});
+
 test("Every carved panel fits beneath the matching brass and preserves the surface paint", () => {
   let faces = 0;
   for (const [i, solid] of ring.solids.entries()) {

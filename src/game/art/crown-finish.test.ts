@@ -116,6 +116,18 @@ test("Only Sunwing and belfry cloth waves, each carriage follows its own deck, a
   // Held flags keep the shape they had, through any number of frames.
   for (let i = 0; i < 2; i++) show(true, true, true, true, durable, 40, true, false);
   assert.equal(shader.uniforms.flagTime.value, 40);
+  // Alive, the shared gust replaces the pennants' own beat. It opens from
+  // the flat cloth, holds with the breeze and hands the old beat back.
+  const breeze = shader.uniforms.breeze as unknown as { value: T.Vector2 };
+  assert.deepEqual(breeze.value.toArray(), [0, 0]);
+  show(true, true, true, true, durable, 0, true, true, 0);
+  assert.deepEqual([shader.uniforms.flagTime.value, ...breeze.value.toArray()], [-1, 0, 0]);
+  for (let i = 0; i < 2; i++) show(true, true, true, true, durable, 52, true, false, 52);
+  assert.deepEqual([shader.uniforms.flagTime.value, ...breeze.value.toArray()], [-1, 52, 1]);
+  show(true, true, true, false, durable, 52, true, false, 52);
+  assert.deepEqual([shader.uniforms.flagTime.value, breeze.value.y], [-1, 0]);
+  show(true, true, true, true, durable, 52);
+  assert.deepEqual([shader.uniforms.flagTime.value, breeze.value.y], [52, 0]);
   show(false, false, false, false, durable, 13);
   assert.ok(root.children.every(m => !m.visible));
   assert.equal(shader.uniforms.flagTime.value, -1);

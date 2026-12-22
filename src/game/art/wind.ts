@@ -81,12 +81,13 @@ function flex(mesh: T.Mesh, high: boolean) {
   if (mesh.name === "courtyard-plants")
     return "(smoothstep(0.,.11,position.y)*.03+smoothstep(.06,.75,position.y)*.06)*freshWind";
   if (mesh.name === "courtyard-pennants") return "smoothstep(0.,1.96,-position.y)*.15*freshWind";
-  if (mesh.geometry.hasAttribute("ivyFlex")) return high ? "ivyFlex*.047" : "ivyFlex*.047*freshWind";
+  // Seen from the court, today's lean is about a pixel. Alive, it doubles.
+  if (mesh.geometry.hasAttribute("ivyFlex")) return "ivyFlex*(.047+.05*lushWind)" + (high ? "" : "*freshWind");
 }
 
 export function windField(root: T.Group, level: Level, preset: Preset) {
   const gust = { value: new T.Vector2() }, bend = { value: new T.Vector4() };
-  const layered = { value: 0 }, fresh = { value: 0 };
+  const layered = { value: 0 }, fresh = { value: 0 }, lush = { value: 0 };
   const animated = new WeakSet<T.Material>();
   let tuft: T.InstancedMesh | undefined;
   let childCount = -1, wide = false;
@@ -112,9 +113,10 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
       shader.uniforms.layeredWind = layered;
       if (shared) shader.uniforms.freshWind = fresh;
       if (soft) shader.uniforms.touchGrass = bend;
+      if (leaf) shader.uniforms.lushWind = lush;
       shader.vertexShader = "uniform vec2 breeze; uniform float layeredWind;\n" +
         (shared ? "uniform float freshWind;\n" : "") +
-        (soft ? "uniform vec4 touchGrass;\n" : "") + (leaf ? "attribute float ivyFlex;\n" : "") +
+        (soft ? "uniform vec4 touchGrass;\n" : "") + (leaf ? "attribute float ivyFlex; uniform float lushWind;\n" : "") +
         shader.vertexShader.replace("#include <begin_vertex>", `
           #include <begin_vertex>
           vec4 windAnchor=vec4(position,1.);
@@ -126,6 +128,7 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
           if (${local ? "layeredWind>.5" : "false"}) {
             push=push*${leaf ? ".6" : field ? "1.13" : ".91"}+.19*sin(wave*${leaf ? "1.59" : "2.45"}+field.x*.45);
           }
+          ${leaf ? "push+=lushWind*(.12+.3*max(0.,push))*sin(wave*3.1+field.x*2.3+field.y*1.9);" : ""}
           vec2 flexDir=vec2(.83,.42);
           #ifdef USE_INSTANCING
             flexDir=normalize(flexDir*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz));
@@ -153,7 +156,7 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
     },
     // With `air`, the shared breeze holds its place while the wind is off.
     // Without it, the earlier view stands every plant up again.
-    show(options: Scenery, time: number, still: boolean, air?: number) {
+    show(options: Scenery, time: number, still: boolean, air?: number, alive = false) {
       layered.value = (level.id === "keep" ? produced("westWalk") : produced("hedge")) ? 1 : 0;
       const live = options.wind && !still;
       const active = live || (options.terrain && !still);
@@ -166,6 +169,7 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
       if (tuft) tuft.visible = needed;
       const strength = preset === "performance" ? 0.66 : 1;
       fresh.value = air === undefined ? 0 : 1;
+      lush.value = alive ? 1 : 0;
       if (air === undefined) gust.value.set(time, live ? strength : 0);
       else gust.value.set(air, strength * breath(air));
       if (!active && !air) return;
