@@ -15,7 +15,7 @@
 /* The victory words stand on a shade that fades out up the screen. --shade is
    how far up they can still be read on it, as a share of the screen's height.
    card-fit.ts darkens the castle behind words that need more. A new shade
-   needs its own. */
+   needs its own. If it is left out, the card quietly takes another rule's. */
 .ending-court {
   --shade: .35;
   align-items: end;
@@ -243,7 +243,7 @@
    approach. On a still return keep the hinged compass beside the text. */
 @media (min-width: 540px) and (orientation: landscape) {
   .ending-view.ending-court[data-homecoming][data-ending="victory"] {
-    --shade: .24;
+    --shade: .234;
     background: linear-gradient(0deg, #071b31 1%, #16374bee 12%, #143145b5 19%, transparent 31%);
   }
   .ending-court[data-homecoming] .ending-result {
