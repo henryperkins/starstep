@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { pickupGlints } from "@/game/art/glints";
 import { heat } from "@/game/art/heat";
-import { animateBurst, burst, type Particle } from "@/game/art/surface-bursts";
+import { animateBurst, burst, retireCrests, type Particle } from "@/game/art/surface-bursts";
 import { debris, imprintScale, terrainTracks } from "@/game/art/tracks";
 import { meadowTufts } from "@/game/art/wind";
 import { wildlife } from "@/game/art/wildlife";
@@ -136,6 +136,46 @@ test("pickup trails are bounded, fixed when held, static with reduced motion and
     glints.show(zero, camera, 2.05, false);
     assert.equal(batch.count, 0);
   }
+});
+
+test("a caught crest takes back only its own sparkle, never a coin's", () => {
+  for (const preset of presets) {
+    const group = new T.Group(), camera = new T.PerspectiveCamera();
+    const glints = pickupGlints(group, preset);
+    const batch = group.children[0] as T.InstancedMesh;
+    const shown = (time: number) => {
+      glints.show(zero, camera, time, true);
+      return Array.from({ length: batch.count }, (_, i) => at(batch, i).x);
+    };
+    glints.add({ x: 1, y: 1, z: 0 }, false, 1);
+    glints.add({ x: 2, y: 1, z: 0 }, true, 1);
+    glints.add({ x: 3, y: 1, z: 0 }, false, 1);
+    glints.add({ x: 4, y: 1, z: 0 }, true, 1);
+    assert.deepEqual(shown(1), [1, 2, 3, 4]);
+    glints.retireCrests();
+    assert.deepEqual(shown(1), [1, 3]);
+    glints.add({ x: 5, y: 1, z: 0 }, true, 1.1);
+    assert.deepEqual(shown(1.1), [1, 3, 5], "a later crest still sparkles");
+  }
+});
+
+test("a caught crest takes back only its own burst, even after its slots are reused", () => {
+  const slot = (crest?: boolean): Particle => ({
+    mesh: new T.Mesh(new T.OctahedronGeometry(0.05), new T.MeshBasicMaterial()),
+    vel: new T.Vector3(), life: 0.45, span: 0.45, dust: false, crest,
+  });
+  const [star, coin, idle] = [slot(true), slot(false), slot()];
+  idle.life = 0;
+  const pool = [star, coin, idle];
+  burst(pool, "stone", impact, seedStream(1));
+  assert.ok(idle.life > 0);
+  retireCrests(pool);
+  assert.deepEqual([star.life, star.mesh.visible], [0, false]);
+  assert.ok(coin.life > 0 && coin.mesh.visible && idle.life > 0 && idle.mesh.visible);
+  burst(pool, "stone", impact, seedStream(2));
+  assert.ok(star.life > 0, "the debris takes the freed slot");
+  retireCrests(pool);
+  assert.ok(star.life > 0 && star.mesh.visible, "which is no longer the crest's");
 });
 
 test("wind stays inset on grass and all heat sources avoid the Ember treads", () => {

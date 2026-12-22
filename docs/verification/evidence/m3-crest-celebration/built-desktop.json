@@ -1,0 +1,89 @@
+{
+  "origin": "http://127.0.0.1:35485",
+  "query": "",
+  "view": "desktop",
+  "flags": [],
+  "record": [
+    {
+      "beat": "touch",
+      "frame": 0,
+      "seconds": 0,
+      "mode": "crest",
+      "x": -8.962777777777774,
+      "y": 0.58,
+      "z": 14.591666666666672,
+      "grounded": true,
+      "pose": "celebrate_crest"
+    },
+    {
+      "beat": "catch",
+      "frame": 7,
+      "seconds": 0.112,
+      "mode": "crest",
+      "x": -8.962777777777774,
+      "y": 0.58,
+      "z": 14.591666666666672,
+      "grounded": true,
+      "pose": "celebrate_crest"
+    },
+    {
+      "beat": "caught",
+      "frame": 16,
+      "seconds": 0.256,
+      "mode": "crest",
+      "x": -8.962777777777774,
+      "y": 0.58,
+      "z": 14.591666666666672,
+      "grounded": true,
+      "pose": "celebrate_crest"
+    },
+    {
+      "beat": "hold",
+      "frame": 47,
+      "seconds": 0.752,
+      "mode": "crest",
+      "x": -8.962777777777774,
+      "y": 0.58,
+      "z": 14.591666666666672,
+      "grounded": true,
+      "pose": "celebrate_crest"
+    },
+    {
+      "beat": "held",
+      "frame": 127,
+      "seconds": 2.032,
+      "mode": "crest",
+      "x": -8.962777777777774,
+      "y": 0.58,
+      "z": 14.591666666666672,
+      "grounded": true,
+      "pose": "celebrate_crest"
+    },
+    {
+      "card": "CrestThe Courtyard Trail1 of 16 crests · SavedContinue exploringReturn to Skykeep"
+    },
+    {
+      "beat": "continue",
+      "frame": 128,
+      "seconds": 2.048,
+      "mode": "play",
+      "x": -8.962777777777774,
+      "y": 0.58,
+      "z": 14.591666666666672,
+      "grounded": true,
+      "pose": "run"
+    },
+    {
+      "beat": "continued",
+      "frame": 148,
+      "seconds": 2.368,
+      "mode": "play",
+      "x": -9.612777777777774,
+      "y": 0.58,
+      "z": 14.591666666666672,
+      "grounded": true,
+      "pose": "idle"
+    }
+  ],
+  "errors": []
+}

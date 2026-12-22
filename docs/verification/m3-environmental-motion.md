@@ -149,4 +149,4 @@ Six moments across one gust: [lawn and gate](evidence/m3-environmental-motion/la
 - Every run used software rendering. The look at normal speed on a phone and on a PC with a graphics card is still to come, and it belongs to the owner.
 - Frame time on a real device was not measured.
 - Drifting leaves and wildlife leave the scene when switched off, as before. The slow back-and-forth of the Ring, Crown and title clouds is unchanged.
-- The dated browser check record and rows A11 and A21 of `docs/zones/Shared-assets.md` were not edited. They describe the recorded comparison output, and the owner has newer edits to those files.
+- The dated browser check record and rows A11 and A21 of `docs/zones/Shared-assets.md` were not edited. They describe the recorded comparison output.

@@ -11,6 +11,7 @@ import { timberLip } from "@/game/art/palm";
 import { produced } from "@/game/production";
 import { mint, sprigs } from "@/game/art/medallions";
 import { accents } from "@/game/art/accents";
+import { crestCatch } from "@/game/art/crest-catch";
 import { coronation } from "@/game/art/crown-finish";
 import { forgeFinish, molten } from "@/game/art/forge-finish";
 import { isleFinish } from "@/game/art/isle-finish";
@@ -28,7 +29,7 @@ import { windField } from "@/game/art/wind";
 import { wildlife } from "@/game/art/wildlife";
 import { springLight, springRadius } from "@/game/art/spring-light";
 import { terrainTracks, debris } from "@/game/art/tracks";
-import { animateBurst, burst, type Particle } from "@/game/art/surface-bursts";
+import { animateBurst, burst, retireCrests, type Particle } from "@/game/art/surface-bursts";
 import { pickupGlints } from "@/game/art/glints";
 import { heat, lavaFragment } from "@/game/art/heat";
 import { latticeGeometry } from "@/game/art/climb-lattice";
@@ -549,6 +550,7 @@ export class World {
   private spring?: ReturnType<typeof springLight>;
   private tracks?: ReturnType<typeof terrainTracks>;
   private accents?: ReturnType<typeof accents>;
+  private catcher?: ReturnType<typeof crestCatch>;
   private glints?: ReturnType<typeof pickupGlints>;
   private shimmer?: ReturnType<typeof heat>;
   private lavaMat: THREE.ShaderMaterial | null = null;
@@ -1611,8 +1613,13 @@ export class World {
     // The earned-crest salute has its own brief animation over the held scenery.
     const gust = this.wind && this.windy
       ? breezeAt(this.hero.position.x, this.hero.position.z, this.air()) : 0;
-    this.pip?.sync(sim, sim.mode === "crest" ? Math.min(elapsed, 0.05) : dt, time, gust,
-      sim.mode === "title" && this.titleStacked());
+    const reward = sim.mode === "crest" ? Math.min(elapsed, 0.05) : dt;
+    this.pip?.sync(sim, reward, time, gust, sim.mode === "title" && this.titleStacked());
+    // The earned crest hops into Pip's left paw on the salute's own clock.
+    const celebrate = produced("salute");
+    if (celebrate && sim.mode === "crest") this.catcher ??= crestCatch(this.levelRoot);
+    this.catcher?.observe(sim, reward, celebrate,
+      this.starMeshes[sim.stars.findIndex(s => s.id === sim.crestId)], this.pip?.paw, produced("turn"));
 
     const pose = this.pip?.pose;
     if (pose && this.renderer.domElement.dataset.pipPose !== pose) this.renderer.domElement.dataset.pipPose = pose;
@@ -1844,6 +1851,12 @@ export class World {
     if (!moving) this.clearParticles();
     if (!moving || !terrain) this.tracks?.clear();
     if (!glints) this.glints?.clear();
+    // Switching to After under an open card catches a crest whose sparkle or
+    // burst is already on screen. Take that back and leave every other effect.
+    if (this.catcher?.crest) {
+      this.glints?.retireCrests();
+      retireCrests(this.particles);
+    }
     for (const fx of sim.fx) {
       if ("relative" in fx) {
         if (!moving) continue;
@@ -1863,6 +1876,8 @@ export class World {
           continue;
         }
         if (fx.kind === "footstep" || wet) continue;
+      } else if (this.catcher?.claims(fx)) {
+        continue;
       } else if (this.artEnabled && glints && (fx.kind === "star" || fx.kind === "coin")) {
         this.glints ??= pickupGlints(this.levelRoot, preset);
         this.glints.add(fx, fx.kind === "star", time);
@@ -1882,6 +1897,7 @@ export class World {
     for (const part of this.particles) {
       if (part.life > 0) continue;
       part.reaction = undefined;
+      part.crest = kind === "star";
       part.mesh.rotation.set(0, 0, 0);
       const mat = part.mesh.material as THREE.MeshBasicMaterial;
       if (dust) {
@@ -2307,6 +2323,8 @@ export class World {
     this.tracks = undefined;
     this.glints = undefined;
     this.accents = undefined;
+    this.catcher?.clear();
+    this.catcher = undefined;
     this.shimmer = undefined;
     this.meadow?.dispose();
     this.meadow = undefined;
