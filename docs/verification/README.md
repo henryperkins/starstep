@@ -15,6 +15,7 @@
 | What changed in the Phase 1 graphics presets? | [Phase 1 graphics verification and preset contract](graphics-phase1.md) |
 | What did the Skykeep review cover? | [Visual verdict](skykeep-visual-review.md), [ART-02 evidence](art-02-reconciliation.md) and [phase ledger](../preproduction/stage7/phase-acceptance.json) |
 | What has been verified in the M3 course studies? | [D13 grayboxes](m3-d13-grayboxes.md), [D14 Ring & Ember inventory](../preproduction/m3/asset-inventory.json) and [D14 Ember illustration](m3-d14-ember-study.md) |
+| What happens to the cards at enlarged text? | [M3 enlarged text](m3-enlarged-text.md) |
 | How can I reproduce a run? | [Recording and inspection guide](replay-diagnostics.md), [tooling results](replay-tooling-status.md) and [original alpha trace](alpha-replay-trace.json) |
 
 The [early baseline](baseline.md), [frame sample](frame-sample.json), [steady sample](frame-sample-steady.json) and [production probe](production-probe.json) describe their original runs. For a later candidate, check its commit, environment and coverage in the corresponding record.

@@ -1,6 +1,6 @@
 # STARSTEP · Enlarged text: the journal, reward card and credits fit the room they have
 
-**Status** · Approved by the owner on 2026-12-21, with the instruction to write it up, plan it and build it. Line numbers are as of `c27e2f9`. Unless a longer path is given, files are under `src/components/game/`.
+**Status** · Approved by the owner on 2026-12-21, with the instruction to write it up, plan it and build it. On 2026-12-22 the owner's [production scope](../../zones/Outstanding-production.md#1-accessible-presentation) added the victory and collection screens, a 360 × 640 display, the live Before/After switch, and matching saves and poses. The [verification record](../../verification/m3-enlarged-text.md) has the results. Line numbers are as of `c27e2f9`. Unless a longer path is given, files are under `src/components/game/`.
 
 **Size** · Medium: a small measuring helper, compact styles for four cards, a change to arrow-key scrolling, and a browser check that stays in the project.
 
@@ -44,7 +44,7 @@ The owner approved this as a whole:
 
 - The ordinary 11-crest game, which keeps its cards, markup and key handling.
 - The "Before" side of the comparisons, which stays as recorded.
-- The pause, victory and collection screens. They lose nothing at 150%.
+- The pause screen. It loses nothing at 150%. Victory and collection were on this list until the production scope asked for them. Checking them showed that the victory label could not be read over the golden seals at 125% and 150%.
 - The title screen, settings and in-play display. They have not been checked.
 
 ## Anti-goals
@@ -67,6 +67,8 @@ The change fails, even if it works, if it caps or undoes the player's text size,
 | Every prompt in the 16-crest game gets the compact arrangement when it needs it, including "Restart course?" and "Return to Skykeep?". | They are the same card. |
 | Up and Down scroll while there is more to read that way, then move between buttons. | This is how the journal already behaves. |
 | The other-tab reward card changes at normal text too, on sideways phones. | Leaving it cut at normal text while larger text shows it whole would make no sense. |
+| The victory screen's shade follows its words, and its medal gives way if they still need room. | The words and buttons matter more than the picture. Screen readers keep the medal's description. |
+| The least width that main's crest rule leaves the reward card is in px, not rem. | In rem, larger text brought the card further over Pip. |
 
 ## Left to the builder
 
