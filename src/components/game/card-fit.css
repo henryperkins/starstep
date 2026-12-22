@@ -154,3 +154,25 @@
   }
   .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-page { grid-area: 1 / 2 / -1 / auto; }
 }
+
+/* Credits: the logo and landmarks shrink, then leave, and then the names scroll. */
+.ending-view.ending-credits[data-crowded] { grid-template-rows: minmax(0, 1fr); }
+.ending-view.ending-credits[data-crowded] > .ending-panel { display: flex; flex-direction: column; max-height: 100%; }
+.ending-view.ending-credits[data-crowded] > .ending-panel > * { flex: none; }
+.ending-view.ending-credits[data-crowded="art"] > .ending-panel > .ending-wordmark { width: 6.25rem; }
+.ending-view.ending-credits[data-crowded="art"] .ending-token { width: 1.6rem; }
+.ending-view.ending-credits[data-crowded="words"] :is(.ending-wordmark, .ending-landmarks) { display: none; }
+.ending-view.ending-credits[data-crowded="words"] > .ending-panel { padding-block: 14px; }
+.ending-view.ending-credits[data-crowded="words"] > .ending-panel > .ending-sheet {
+  flex: 0 1 auto;
+  min-height: 3rem;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+.ending-view.ending-credits[data-crowded="words"] .ending-sheet > * { grid-column: 1 / -1; }
+.ending-view.ending-credits[data-crowded="words"] .ending-actions { gap: 8px; margin-top: 10px; }
+.ending-view.ending-credits[data-crowded="words"] .ending-actions button { min-width: 0; min-height: 44px; padding: 6px 14px; line-height: 1.15; }

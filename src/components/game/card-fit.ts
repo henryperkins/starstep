@@ -11,7 +11,7 @@ const corner = (item: HTMLElement, border = 0) => {
   return { right: right - border, bottom: bottom - border };
 };
 
-function isCrowded(card: HTMLElement) {
+function isCrowded(card: HTMLElement, clearance: number) {
   // Until a card is crowded its words have no box of their own, so nothing in them scrolls.
   const lists = [...card.querySelectorAll<HTMLElement>("[data-menu-scroll]")]
     .filter((list) => getComputedStyle(list).display !== "contents");
@@ -22,7 +22,7 @@ function isCrowded(card: HTMLElement) {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   // The credits sit on a panel, and the panel has to fit the screen too.
   const panel = card.querySelector<HTMLElement>(".ending-panel"), frame = panel ?? card;
-  return crowded({ ...corner(frame, frame.clientTop), buttons, lists }, rem) ||
+  return crowded({ ...corner(frame, frame.clientTop + clearance), buttons, lists }, rem) ||
     (!!panel && crowded({ ...corner(card), buttons: [{ ...corner(panel), spills: false }], lists: [] }, rem));
 }
 
@@ -35,7 +35,9 @@ function fit(card: HTMLElement) {
     else delete card.dataset.crowded;
     // Opening focus may have scrolled the card past its title.
     card.scrollTop = 0;
-    tight = isCrowded(card);
+    // The usual arrangement stays if nothing is cut. One that already gave way
+    // should also clear the frame drawn inside the card's edge.
+    tight = isCrowded(card, step ? 6 : 0);
     if (!tight) break;
   }
   lists.forEach((list, i) => { list.scrollTop = places[i]; });

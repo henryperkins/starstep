@@ -6,6 +6,7 @@ import { postgame } from "@/game/hud-model";
 import { effectiveReducedMotion } from "@/game/prefs";
 import type { Hud } from "@/game/store";
 import { useViewing, type EndingView } from "@/game/viewing";
+import { useCardFit } from "./card-fit";
 import { useDialogMenu } from "./dialog-menu";
 import { Wordmark } from "./game-menu";
 import { PlaySwitch } from "./compare-panel";
@@ -58,12 +59,13 @@ function Credits({ paused, exit }: { paused: boolean; exit: () => void }) {
   const places = useTreatment("journeyPages");
   const last = page === campaignCredits.length - 1;
   const menu = useDialogMenu("credits-" + page, true, exit);
+  useCardFit(menu.ref, printed);
   return (
     <div {...menu} data-printed={printed || undefined} className="ending-view ending-credits game-safe-inline safe-top safe-bottom"
       role="dialog" aria-modal="true" aria-labelledby="credits-heading" data-menu-theme="dark">
       <div className="ending-panel">
         <div className="ending-wordmark"><Wordmark gilt={printed} /></div>
-        <div className="ending-sheet" key={page}>
+        <div className="ending-sheet" key={page} data-menu-scroll={printed ? "then-move" : undefined}>
           {places && <div className="ending-landmarks" aria-hidden>
             {(last ? ["ember", "crown", "keep"] as const : ["keep", "meadow", "clouds"] as const).map(course =>
               <KingdomToken course={course} className="ending-token" key={course} />)}
