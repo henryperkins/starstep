@@ -1,0 +1,36 @@
+{
+ "schema": "starstep-crest-review-builds/v1",
+ "revision": "bf891444ff285d6084c64bbc1d6b3c0ddd0f0fdf",
+ "method": "production-smoke.mjs and built-play.mjs, then review.mjs built and capture.mjs on the served integrated bundle",
+ "smoke": [
+  {"kind": "dev", "exit": 0, "views": {"desktop": {"status": 200, "hasCanvas": true, "bodyTextLen": 119, "horizontalOverflow": false, "consoleErrors": [], "pageErrors": []}, "mobile": {"status": 200, "hasCanvas": true, "bodyTextLen": 119, "horizontalOverflow": false, "consoleErrors": [], "pageErrors": []}}, "brandWarnings": [], "authWarnings": [], "divergesFromBaseline": null},
+  {"kind": "integrated", "exit": 0, "views": {"desktop": {"status": 200, "hasCanvas": true, "bodyTextLen": 119, "horizontalOverflow": false, "consoleErrors": [], "pageErrors": []}, "mobile": {"status": 200, "hasCanvas": true, "bodyTextLen": 119, "horizontalOverflow": false, "consoleErrors": [], "pageErrors": []}}, "brandWarnings": [], "authWarnings": [], "divergesFromBaseline": false, "build": {"seconds": 37.725, "files": 44, "gameBytes": 4658956, "gameGzip": 2874960, "digest": "6048eb18aec793ae03ff5ae710a68c4db2b8a534843447483ff51d97dabdbb99"}},
+  {"kind": "ember", "exit": 0, "views": {"desktop": {"status": 200, "hasCanvas": true, "bodyTextLen": 122, "horizontalOverflow": false, "consoleErrors": [], "pageErrors": []}, "mobile": {"status": 200, "hasCanvas": true, "bodyTextLen": 122, "horizontalOverflow": false, "consoleErrors": [], "pageErrors": []}}, "brandWarnings": [], "authWarnings": [], "divergesFromBaseline": null, "build": {"seconds": 39.465, "files": 44, "gameBytes": 4541822, "gameGzip": 2825892, "digest": "c83706c4d4d715fd5097ef8067368a179ed685745b481f8e0211d0fa11143fe6"}},
+  {"kind": "m2", "exit": 0, "views": {"desktop": {"status": 200, "hasCanvas": true, "bodyTextLen": 122, "horizontalOverflow": false, "consoleErrors": [], "pageErrors": []}, "mobile": {"status": 200, "hasCanvas": true, "bodyTextLen": 122, "horizontalOverflow": false, "consoleErrors": [], "pageErrors": []}}, "brandWarnings": [], "authWarnings": [], "divergesFromBaseline": null, "build": {"seconds": 6.762}}
+ ],
+ "play": [
+  {"bundle": "ember", "name": "desktop", "status": 200, "loadedSeconds": 11.993, "pipModel": "craft", "pipPoseInPlay": "idle", "consoleErrors": [], "pageErrors": []},
+  {"bundle": "ember", "name": "portrait", "status": 200, "loadedSeconds": 11.656, "pipModel": "craft", "pipPoseInPlay": "idle", "consoleErrors": [], "pageErrors": []},
+  {"bundle": "m2", "name": "desktop", "status": 200, "loadedSeconds": 20.608, "pipModel": "craft", "pipPoseInPlay": "idle", "consoleErrors": [], "pageErrors": []},
+  {"bundle": "m2", "name": "portrait", "status": 200, "loadedSeconds": 16.826, "pipModel": "craft", "pipPoseInPlay": "idle", "consoleErrors": [], "pageErrors": []}
+ ],
+ "pendingCard": [
+  {"size": "844x390", "state": "pending", "card": [329, 258], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "667x375", "state": "pending", "card": [248, 257], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "640x360", "state": "pending", "card": [238, 257], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "740x360", "state": "pending", "card": [285, 250], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "844x390+47", "state": "pending", "card": [305, 273], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "812x375+50", "state": "pending", "card": [289, 273], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "852x393+59", "state": "pending", "card": [296, 273], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "932x430+59", "state": "pending", "card": [330, 258], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "1024x768", "state": "pending", "card": [346, 418], "gap": 18, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "1280x800", "state": "pending", "card": [416, 423], "gap": 23.7, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []},
+  {"size": "1440x900", "state": "pending", "card": [416, 435], "gap": 29.5, "scrolls": 0, "cut": false, "offScreen": false, "small": [], "belowFold": []}
+ ],
+ "captures": {
+  "desktop": {"beats": [{"beat": "touch", "frame": 0, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "catch", "frame": 7, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "caught", "frame": 16, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "hold", "frame": 47, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "held", "frame": 127, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "continue", "frame": 128, "mode": "play", "pose": "run"}, {"beat": "continued", "frame": 148, "mode": "play", "pose": "idle"}], "errors": []},
+  "portrait, refused save, Return then Stay": {"beats": [{"beat": "touch", "frame": 0, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "catch", "frame": 7, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "caught", "frame": 16, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "hold", "frame": 47, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "held", "frame": 127, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "confirm", "frame": 157, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "stayed", "frame": 187, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "continue", "frame": 188, "mode": "play", "pose": "run"}, {"beat": "continued", "frame": 208, "mode": "play", "pose": "idle"}], "errors": []},
+  "landscape, refused save": {"beats": [{"beat": "touch", "frame": 0, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "catch", "frame": 7, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "caught", "frame": 16, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "hold", "frame": 47, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "held", "frame": 127, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "continue", "frame": 128, "mode": "play", "pose": "run"}, {"beat": "continued", "frame": 148, "mode": "play", "pose": "idle"}], "errors": []},
+  "desktop, reduced motion": {"beats": [{"beat": "touch", "frame": 0, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "catch", "frame": 7, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "caught", "frame": 16, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "hold", "frame": 47, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "held", "frame": 127, "mode": "crest", "pose": "celebrate_crest"}, {"beat": "continue", "frame": 128, "mode": "play", "pose": "run"}, {"beat": "continued", "frame": 148, "mode": "play", "pose": "idle"}], "errors": []}
+ }
+}

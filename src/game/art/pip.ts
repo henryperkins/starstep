@@ -14,6 +14,7 @@ type Version = "production" | "craft";
 interface Actor {
   model: THREE.Group | THREE.SkinnedMesh;
   verified?: string;
+  paw?: THREE.Object3D;
   step: (sim: Sim, dt: number, time: number, gust: number, below: boolean) => void;
   dispose: () => void;
 }
@@ -84,11 +85,11 @@ async function loadPip(version: Version, ramp: THREE.Texture, signal: AbortSigna
       const act = perform(scene, animations, material);
       const paint = tailor(material);
       return {
-        model: scene, verified, dispose,
+        model: scene, verified, dispose, paw: act.paw,
         step: (sim, dt, _time, gust, below) => {
           paint(produced("courierDetail"));
           act(sim, dt, gust, produced("greeting"), below, produced("turn"),
-            produced("courierMotion"), produced("opening"), produced("palmRest"));
+            produced("courierMotion"), produced("opening"), produced("palmRest"), produced("salute"));
         },
       };
     }
@@ -152,6 +153,11 @@ export function mountPip(
     get pending() { return !active; },
     get production() { return active === "production" && actors.has(active); },
     get pose() { return active && actors.get(active)?.model.userData.pose as string | undefined; },
+    // The production courier's left paw, while that courier is the one shown.
+    get paw() {
+      const actor = active && actors.get(active);
+      return actor && actor.model.visible ? actor.paw : undefined;
+    },
     sync(sim: Sim, dt: number, time = sim.time, gust = 0, below = false) {
       for (const actor of actors.values()) actor.step(sim, dt, time, gust, below);
     },

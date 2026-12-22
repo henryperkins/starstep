@@ -192,8 +192,9 @@
 /* The course camera and its landing stay in place during the salute.
    Give the right-hand page its own pool of shade instead of dimming Pip. */
 .game-menu-position[data-p5-surface="reward"] {
+  --reward-edge: max(2.7vw, env(safe-area-inset-left), env(safe-area-inset-right));
   justify-items: end;
-  padding-inline: max(2.7vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  padding-inline: var(--reward-edge);
   background: linear-gradient(90deg, #06163229, #0616320a 50%, #07183275);
 }
 
@@ -218,6 +219,12 @@
   .game-menu-position[data-p5-surface="reward"]:has([data-p5-left]) {
     justify-items: start;
     background: linear-gradient(270deg, #06163229, #0616320a 50%, #07183275);
+  }
+  /* Pip's raised crest reaches 18% of the view's height to either side of the
+     middle, slow frames included, so the card stops there. Under 14.5rem its
+     buttons drop out of sight, so below about 640px wide it overlaps instead. */
+  [data-p5-surface="reward"] .game-menu-card {
+    max-width: max(14.5rem, 50vw - var(--reward-edge) - 18dvh);
   }
 }
 
@@ -739,4 +746,14 @@
     font-size: .84rem;
     gap: .25rem;
   }
+}
+/* The smallest landscape phones leave a card of about 240px beside Pip. Keep
+   the receipt on one line and, while a save is pending, every action in sight. */
+@media (orientation: landscape) and (max-width: 780px) and (max-height: 500px) {
+  [data-award] .reward-plate [data-p5-receipt] { padding-inline: 9px; font-size: .75rem; }
+  [data-award] .reward-plate [data-p5-receipt] svg { width: 14px; height: 14px; }
+  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] { padding: 8px 12px 11px; }
+  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] .reward-plate > [data-p5-receipt] ~ p { font-size: .8rem; line-height: 1rem; }
+  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] [data-pending-crests] { font-size: .75rem; line-height: 1.15; }
+  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] [data-pending-crests] button { padding-inline: 8px; font-size: .75rem; }
 }

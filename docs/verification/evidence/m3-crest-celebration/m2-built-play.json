@@ -1,0 +1,39 @@
+{
+  "kind": "m2",
+  "tree": "a70436f + crest celebration working tree",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "loadedSeconds": 8.624,
+      "pipModel": "craft",
+      "skykeep": "illustrated",
+      "pipPoseInPlay": "idle",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "name": "portrait",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "loadedSeconds": 7.141,
+      "pipModel": "craft",
+      "skykeep": "illustrated",
+      "pipPoseInPlay": "idle",
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "build": {
+    "command": "npm run build",
+    "env": "localEnv()",
+    "seconds": 4.594
+  },
+  "smoke": {
+    "exit": 0,
+    "verdict": "/workspace/screenshots/crest-celebration/m2-built.json"
+  }
+}
