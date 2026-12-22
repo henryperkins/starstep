@@ -31,6 +31,7 @@ import { springLight, springRadius } from "@/game/art/spring-light";
 import { terrainTracks, debris } from "@/game/art/tracks";
 import { animateBurst, burst, retireCrests, type Particle } from "@/game/art/surface-bursts";
 import { pickupGlints } from "@/game/art/glints";
+import { airborne } from "@/game/art/airborne";
 import { heat, lavaFragment } from "@/game/art/heat";
 import { latticeGeometry } from "@/game/art/climb-lattice";
 import { mountCourseIllustration, type CourseArtBinding } from "@/game/art/course-illustration";
@@ -547,6 +548,7 @@ export class World {
   private daylight?: ReturnType<typeof daylight>;
   private wind?: ReturnType<typeof windField>;
   private visitors?: ReturnType<typeof wildlife>;
+  private flecks?: ReturnType<typeof airborne>;
   private spring?: ReturnType<typeof springLight>;
   private tracks?: ReturnType<typeof terrainTracks>;
   private accents?: ReturnType<typeof accents>;
@@ -2210,6 +2212,9 @@ export class World {
       const court = this.skykeep?.restored();
       this.visitors?.(time, animals, leaves, court && court.count >= 2 ? court.beds : 0,
         sim.player.pos, camera.position, this.air());
+      const flecks = leaves && this.living !== undefined;
+      if (flecks) this.flecks ??= airborne(this.levelRoot, sim.level, this.plan.effective);
+      this.flecks?.(this.air(), flecks, sim.player.pos, camera.position);
       if (this.skykeep && (options.spring || options.reflections)) {
         this.spring ??= springLight(this.levelRoot, this.plan.effective);
       }
@@ -2326,6 +2331,7 @@ export class World {
     this.daylight = undefined;
     this.wind = undefined;
     this.visitors = undefined;
+    this.flecks = undefined;
     this.spring = undefined;
     this.tracks = undefined;
     this.glints = undefined;
