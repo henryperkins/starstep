@@ -1,6 +1,6 @@
 # M3 · Crest celebration
 
-December 21, 2026 · branch `crest-celebration` from `c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb`, with the approved design committed as `a70436f`. Updated December 22 with the fixes for [the review of `2051f6c`](#the-review-of-2051f6c). [Approved design](../superpowers/specs/2026-12-21-crest-celebration-design.md) · [Production note](../zones/Full-course-production.md#current-local-development-checkpoint) · [Browser check record](../zones/Records/74a1c21-f38bd5cb/Browser-checks.json)
+December 21, 2026 · branch `crest-celebration` from `c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb`, with the approved design committed as `a70436f`. Updated December 22 with the fixes for [the review of `2051f6c`](#the-review-of-2051f6c), and again with [the check before the merge](#before-the-merge). [Approved design](../superpowers/specs/2026-12-21-crest-celebration-design.md) · [Production note](../zones/Full-course-production.md#current-local-development-checkpoint) · [Browser check record](../zones/Records/74a1c21-f38bd5cb/Browser-checks.json)
 
 The crest Pip touches now flies into Pip's raised left paw in 0.25 s and stays there, with Pip turned to the player, until the crest card closes. Crest pickups no longer add the pickup sparkle that froze above Pip while the card was up and then flew over the play view after Continue. That sparkle is the open finding "The crest pickup flash can remain above Pip on the held award frame" (`Browser-checks.json:976`).
 
@@ -10,12 +10,12 @@ The change belongs to the After path of the integrated entry, under the existing
 
 | File | Change |
 | --- | --- |
-| `src/game/art/crest-catch.ts` (new) | On the first frame of crest mode, a copy of the touched crest replaces it at the same spot, sharing its geometry and material. Over 0.25 s the copy eases into Pip's left paw with a 0.35-unit hop at mid-flight, turns to face the camera and shrinks to 0.62 of its world size. The paw grips the lowest ray 0.1 units past the wrist. The copy follows the paw every frame. It is removed as soon as the mode leaves `crest`, the switch is off, the paw is unavailable or the level is disposed. With reduced motion it starts in the paw, and lands there at once if the preference is turned on during the flight. While it exists, it claims the crest's `star` pickup effect. `crestStill()` (line 19) gives the reduced-motion still its lean, from Pip's heading alone. |
-| `src/game/art/courier.ts` | With the new `hold` argument, the `celebrate_crest` phase stops at 0.61 (`CREST_HOLD`, line 15), the clip's second lift, about 0.7 s in. The turn to the camera and the follow-through read the same held phase, so Pip stays turned until the card closes. In the reduced-motion still, the raised arm swings to the nearer side of the picture where Pip would hide the crest (line 325). The returned function exposes the left paw bone for reading. |
+| `src/game/art/crest-catch.ts` (new) | On the first frame of crest mode, a copy of the touched crest replaces it at the same spot, sharing its geometry and material. Over 0.25 s the copy eases into Pip's left paw with a 0.35-unit hop at mid-flight, turns to face the camera and shrinks to 0.62 of its world size. The paw grips the lowest ray 0.1 units past the wrist. The copy follows the paw every frame. It is removed as soon as the mode leaves `crest`, the switch is off, the paw is unavailable or the level is disposed. With reduced motion it starts in the paw, and lands there at once if the preference is turned on during the flight. While it exists, it claims the crest's `star` pickup effect. `crestStill()` (line 19) gives a crest held facing the path its lean, from Pip's heading alone. |
+| `src/game/art/courier.ts` | With the new `hold` argument, the `celebrate_crest` phase stops at 0.61 (`CREST_HOLD`, line 15), the clip's second lift, about 0.7 s in. The turn to the camera and the follow-through read the same held phase, so Pip stays turned until the card closes. Where Pip faces the path instead, with reduced motion or with "Pip's salute" off, the phase stops at 0.41 (`CREST_STILL`, line 17) and the raised arm swings to the nearer side of the picture where Pip would hide the crest (line 329). The returned function exposes the left paw bone for reading. |
 | `src/game/art/pip.ts` | The production courier receives `produced("salute")` as `hold`. `mountPip` exposes `paw` only while the production courier is the visible one (line 157). |
 | `src/game/render.ts` | In crest mode with `produced("salute")` on, the renderer creates the catcher and drives it with the salute's own clock, the frame time capped at 0.05 s (lines 1614-1620). The catcher updates before `contacts()` runs in the same frame (line 1756), so it claims the crest's `star` effect on the touch frame and no pickup sparkle is spawned (line 1865). If the crest was earned in Before, its sparkle or particles are already on screen when the catcher takes over, and `contacts()` takes them back (line 1842). Coins keep their sparkle. `disposeLevel()` clears the catcher (line 2308). |
 | `src/game/art/glints.ts`, `src/game/art/surface-bursts.ts` | Each pickup trail and particle records whether a crest made it, and `retireCrests()` ends only those. |
-| `src/components/game/production.css` | In landscape the crest card stops 18% of the view's height short of the middle of the picture (line 226). Up to 780 × 500 the receipt and the pending notice use slightly smaller type (line 752). |
+| `src/components/game/production.css` | In landscape the crest card stops 18% of the view's height short of the middle of the picture, but never gets narrower than 14.5rem (line 226). Up to 780 × 500 the receipt and the pending notice use slightly smaller type (line 752). |
 | `src/game/production.ts` | The descriptions of the "Pip's salute" and "Crest celebration" switches now describe the held turn and the catch. |
 
 Each switch keeps one meaning. With "Crest celebration" on and "Pip's salute" off (`?p5=salute`), Pip catches the crest and holds it up facing the path. With "Crest celebration" off, crest pickups keep the original sparkle.
@@ -64,7 +64,7 @@ The fresh checkout's additional failure is "repository packages agree on 57 M2 +
 
 ## The crest moment in the browser
 
-These captures are from the first round. The review's fixes change nothing at these sizes and headings.
+These captures are from the first round. The review's fixes change nothing at these sizes and headings. The check before the merge changed one of them, the hold without "Pip's salute", which now stops earlier in the salute.
 
 Two disposable worktrees of `a70436f` ran the integrated development entry (`vite dev --mode starstep-m3`) on loopback. One was unchanged and served as the prior version. The other had this change's seven files copied in. [`capture.mjs`](evidence/m3-crest-celebration/capture.mjs) drove Playwright 1.64 Chromium with ANGLE SwiftShader. After entering play, it paused the page clock and advanced one 16 ms animation frame per step. Each run held W until z < 14.95 and then A until crest mode, the Courtyard approach of the M2 interface check, which earns `keep-courtyard`.
 
@@ -175,14 +175,66 @@ The preference was read only when the crest was created. In `2051f6c` a crest fi
 
 On the served integrated bundle, `review.mjs built` measured the pending card at the 11 landscape sizes. Its width and its gap to the middle of the picture are the same as on the development server at every size. [`capture.mjs`](evidence/m3-crest-celebration/capture.mjs) repeated the desktop run and added three that the first round made only on the development server: portrait with a refused save, Return and Stay, [short landscape with a refused save](evidence/m3-crest-celebration/review-built-landscape.jpg), and reduced motion. No run logged a browser error. The desktop beats match the first round's, except that Pip has run one tick further (0.1 units) on the first frame after Continue.
 
+## Before the merge
+
+The pull request was checked once more at `08b249d` before it was merged. That found one more way for Pip to hide the crest, and one claim about the card that was too broad. The figures come from two sections added to [`review.mjs`](evidence/m3-crest-celebration/review.mjs), `facing` and `narrow`, on the integrated development entry with and without the fix ([`08b249d`](evidence/m3-crest-celebration/merge-prior.json) · [fixed](evidence/m3-crest-celebration/merge-fixed.json)). No run logged a browser console error.
+
+### The hat hides the crest with "Pip's salute" off
+
+With "Crest celebration" on and "Pip's salute" off, Pip faces the path with motion on too. Only the reduced-motion still had the lean, so the hat hid the crest on the same headings as in the still. Both now lean the same way. The lean is fitted to the still's pose, so this mix holds there too, at clip phase 0.41. With the lean at the old phase, 0.61, the worst heading had 59% of the crest in view by the test's sight lines, which ask for more than 60%. With Pip turned, the hold is unchanged. Only the comparison panel offers this mix.
+
+The table gives the share of the crest clear of Pip at Lookout Lesson for each heading, `08b249d` → fixed.
+
+| Heading | Lowest camera | Resting camera | Highest camera |
+| --- | --- | --- | --- |
+| 0° | 76% → 100% | 77% → 100% | 91% → 100% |
+| 22.5° | 43% → 100% | 54% → 100% | 97% → 100% |
+| 45° | 15% → 97% | 32% → 98% | 95% → 99% |
+| 67.5° | 1% → 77% | 37% → 87% | 96% → 97% |
+| 90° | 15% → 94% | 52% → 99% | 95% → 100% |
+| 112.5° | 64% → 98% | 79% → 100% | 88% → 100% |
+| 135° | 84% → 100% | 87% → 100% | 87% → 100% |
+
+From 157.5° round to 337.5°, 88 to 100% of the crest is clear with the fix. A walk into Lookout Lesson at 45° went from [33%](evidence/m3-crest-celebration/merge-prior-facing.jpg) to [98%](evidence/m3-crest-celebration/merge-fixed-facing.jpg) with the camera at rest, and from 16% to 98% at its lowest.
+
+The reduced-motion sight-line test in `courier.test.ts` now covers this mix as well. That case failed on `08b249d` first, with 53% of the crest in view.
+
+### The card's least width
+
+The card is never narrower than 14.5rem. Where that is more than the room beside the crest, the card covers part of it. That happens on phones under about 640 px wide in landscape and in small, nearly square windows. The smallest landscape size in the [interface plan](../superpowers/plans/2026-12-11-m2-stage6-interface-graybox-plan.md), 640 × 360, stays clear. It also happens with enlarged text, because the least width grows with the text. The table gives the share of the crest clear of the card at Last Isle, approached from the left. The 20 fps figure is the worst of three starting distances.
+
+| View | Saved card, 60 fps | Pending card, 60 fps | Saved card, 20 fps | Pending card, 20 fps |
+| --- | --- | --- | --- | --- |
+| 568 × 320 | 94% | 94% | 28% | 28% |
+| 533 × 320 | 65% | 25% | 5% | 0% |
+| 600 × 360 | 100% | 100% | 86% | 86% |
+| 600 × 500 | 86% | 86% | 14% | 14% |
+| 844 × 390, 24 px root text | 100% | 100% | 100% | 74% |
+| 667 × 375, 24 px root text | 77% | 35% | 7% | 1% |
+| 640 × 360, 24 px root text | 76% | 34% | 8% | 1% |
+
+The least width stays. Without it the crest is clear, but more of the 14 campaign states push an action below the fold: 11 instead of 4 at 568 × 320, and 12 instead of 6 at 533 × 320. The comment in `production.css` and the design now state the limit. Enlarged text is still open, below.
+
+### Checks before the merge
+
+| Command | Result |
+| --- | --- |
+| `npm run check:game` | Passed on a clean checkout of `510a96e`, the fix. Typecheck, lint with no warnings, and 791 of 791 game tests, one of them new. |
+| `npm run test:lib` | Passed. 59 of 59. |
+| `npm run test:scripts` | Failed as before this change. 632 of 652 passed. The 20 failures are the 19 listed under [Checks](#checks) and the one that appears only in a fresh checkout. The same checkout at `08b249d` fails the same 20 with the same messages. It also failed "M3 waits for the bound music to decode and start, ignoring silent titles and unrelated foley" once, while the browser measurements were running. That file then passed five times out of five on its own. |
+| `review.mjs`, the six original sections | The same as the [recorded run](evidence/m3-crest-celebration/review-fixed.json) for how much of the crest shows, and for each card's width and position. The photo, still and switch sections match exactly. Eight of the 154 cards are 14 to 16 px shorter here, seven airborne crests reach up to 0.3 points more or less, and one crest in the air is 0.003 units lower. |
+
+The integrated, Ember and ordinary M2 bundles were built from the same checkout ([record](evidence/m3-crest-celebration/merge-built.json)). All three passed the smoke at both sizes with no overflow, browser errors or warnings, and the integrated bundle matched its development baseline. Each then loaded its title and played for 4 s at both sizes without a browser error. These checks ran on Windows, where `production-smoke.mjs` and `built-play.mjs` do not run as written, so a small driver called `buildStudy()` and `serve()` from `scripts/study-build.mjs` directly.
+
+On the served integrated bundle, the pending card has the recorded width and gap at all 11 landscape sizes. `capture.mjs` ran at desktop size as before, with "Pip's salute" off ([held](evidence/m3-crest-celebration/merge-built-facing.jpg)) and with reduced motion. No run logged a browser error.
+
 ## Not covered
 
 - All browser runs used headless Chromium with SwiftShader software rendering. Physical devices, hardware GPUs and frame time were not tested. The 20 fps frames and the notch insets were emulated.
-- On the built integrated bundle, the switch combinations were not captured, and only the card was measured, not how much of the crest shows.
+- On the built integrated bundle, "Pip's salute" off is the only switch combination that was captured, and only the card was measured, not how much of the crest shows.
 - Six of the 16 crests were observed: Courtyard Trail, Lookout Lesson, Last Isle, Hidden Nimbus, Timber Trail and, in the air, Top of the Rise. Apart from the Courtyard Trail walk of the first round, the diagnostic `pose()` placed Pip near each crest. The finale's card was measured, but its crest was not captured here. The review itself passed an airborne pickup and the finale.
 - A dive or a long jump into a crest at 20 fps can draw Pip up to 0.63 units past the middle of the view, by calculation from the speeds. The card could still cover part of the crest then.
-- With "Crest celebration" on and "Pip's salute" off, Pip faces the path with motion on too, and the hold does not lean, so the hat can hide the crest as it did in the still. Only the comparison panel offers that mix.
-- Pausing with the card open removes the crest at once, but Pip stays in the raised pose until Resume. The pause menu covers Pip at 1280 × 800. The code behind this is the same in `2051f6c` and was not changed.
+- Pausing with the card open removes the crest at once, but Pip stays in the raised pose until Resume. The pause menu covers Pip at 1280 × 800, 390 × 844 and 844 × 390. Photo mode, opened from that menu, shows Pip turned to the player with the raised paw empty. The code behind this is the same in `2051f6c` and was not changed.
 - The dated browser check record and row A16 of `docs/zones/Shared-assets.md` were not edited. They describe the recorded comparison output `74a1c21 / f38bd5cb`. The paired World-views captures were not regenerated, because the tooling that produced them is not in the repository. The [production note](../zones/Full-course-production.md#current-local-development-checkpoint) points to this record.
 - The far cirrus and foliage motion samples listed with the same finding, and the enlarged-text findings, remain open.
 - On the first frame after Continue, every run shows Pip in the `run` pose, and 20 frames later Pip is idle 0.65 units toward −x, at x = −9.61. The cause was not investigated. It occurs in all five prior-version runs as well.

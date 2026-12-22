@@ -4,9 +4,11 @@
 //
 // Serve the integrated entry from a separate checkout, as in capture.mjs, then
 // run from the repository root, so that playwright resolves:
-//   node review.mjs http://127.0.0.1:8474 <out-dir> <tag> [card] [fit] [photos] [still] [switch] [preference]
-// With no section named, it runs them all. The section "built" runs only when
-// named, against the integrated bundle served as in built-capture.mjs.
+//   node docs/verification/evidence/m3-crest-celebration/review.mjs http://127.0.0.1:8474 <out-dir> <tag>
+//     [card] [fit] [photos] [still] [switch] [preference] [facing] [narrow] [built]
+// With no section named, it runs the first six. "facing" and "narrow" were
+// added for the check before the merge. "built" needs the integrated bundle,
+// served as in built-capture.mjs.
 //
 // The game does not publish its scene. The browser receives a copy of game.ts
 // with one more line that does, so no source file changes.
@@ -195,6 +197,27 @@ async function resize(run, [width, height, inset = 0]) {
   await run.cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, left: inset, right: inset, bottom: inset && 21 } });
   await run.step(3);
 }
+// The held crest clear of Pip at every heading, at the camera's lowest, resting
+// and highest pitch.
+async function headings(run) {
+  const rows = [], pitches = [-0.15, 0.32, 1.05];
+  for (let heading = 0; heading < 360; heading += 22.5) {
+    const row = { heading };
+    for (const pitch of pitches) {
+      await run.page.evaluate(([heading, pitch]) => {
+        sim.player.yaw = sim.camYaw - heading * Math.PI / 180;
+        for (let i = 0; i < 10; i++) world.sync(sim, 1 / 60);
+        const { pos } = sim.player, look = new THREE.Vector3(pos.x, pos.y + 0.42, pos.z), flat = 5.7 * Math.cos(pitch);
+        world.camera.position.set(look.x + flat * Math.sin(sim.camYaw), look.y + 5.7 * Math.sin(pitch), look.z + flat * Math.cos(sim.camYaw));
+        world.camera.lookAt(look);
+        world.camera.updateMatrixWorld(true);
+      }, [heading, pitch]);
+      row[pitch] = percent((await run.measure()).clearOfPip);
+    }
+    rows.push(row);
+  }
+  return rows;
+}
 const sections = {
   // Finding 1. How much of the crest the card leaves in view. The crest is
   // touched on whichever tick of a frame reaches it, so slow frames start from
@@ -242,7 +265,7 @@ const sections = {
 
   // Finding 1, the other side. The card's room and fit in real campaign states:
   // anything that scrolls, is cut off or is off screen, and any action under 44 px.
-  async fit() {
+  async fit(save, sizes = landscapes, css = "") {
     const warnings = { failed: "Progress could not be saved on this device. Retry save before closing.",
       unconfirmed: "Progress could not be verified. Retry save before closing.",
       conflict: "The saved campaign no longer matches this session. Check your other tabs before retrying." };
@@ -261,9 +284,10 @@ const sections = {
       ["Timber Trail, unconfirmed, 12th, opens a course", "meadow-mastery", 11, 3, "unconfirmed", "Crown of Skykeep"],
     ];
     const run = await enter({}), rows = [];
+    if (css) await run.page.addStyleTag({ content: css });
     await run.earn("Last Isle", { heading: 0 });
     await run.step(60);
-    for (const size of landscapes) {
+    for (const size of sizes) {
       await resize(run, size);
       for (const [state, id, earned, saved, warning, opens] of states) {
         await run.page.evaluate(async ([id, earned, saved, warning, opens]) => {
@@ -306,28 +330,13 @@ const sections = {
     return rows;
   },
 
-  // Finding 2. The held crest clear of Pip at every heading, at the camera's
-  // lowest, resting and highest pitch, and the reported case walked for real.
+  // Finding 2. The held crest at every heading, and the reported case walked
+  // for real.
   async still() {
-    const rows = [], pitches = [-0.15, 0.32, 1.05];
     const run = await enter({ reduced: true });
     await run.earn("Lookout Lesson", { heading: 45, from: 1.35 });
     await run.step(12);
-    for (let heading = 0; heading < 360; heading += 22.5) {
-      const row = { heading };
-      for (const pitch of pitches) {
-        await run.page.evaluate(([heading, pitch]) => {
-          sim.player.yaw = sim.camYaw - heading * Math.PI / 180;
-          for (let i = 0; i < 10; i++) world.sync(sim, 1 / 60);
-          const { pos } = sim.player, look = new THREE.Vector3(pos.x, pos.y + 0.42, pos.z), flat = 5.7 * Math.cos(pitch);
-          world.camera.position.set(look.x + flat * Math.sin(sim.camYaw), look.y + 5.7 * Math.sin(pitch), look.z + flat * Math.cos(sim.camYaw));
-          world.camera.lookAt(look);
-          world.camera.updateMatrixWorld(true);
-        }, [heading, pitch]);
-        row[pitch] = percent((await run.measure()).clearOfPip);
-      }
-      rows.push(row);
-    }
+    const rows = await headings(run);
     await run.close();
     for (const reduced of [true, false]) {
       const walk = await enter({ size: [1280, 800], reduced });
@@ -392,6 +401,53 @@ const sections = {
     return rows;
   },
 
+  // Before the merge. "Pip's salute" switched off leaves Pip facing the path
+  // with motion on too. The same headings, and the same walk.
+  async facing() {
+    const query = "&p5=salute", run = await enter({ query });
+    await run.earn("Lookout Lesson", { heading: 45, from: 1.35 });
+    await run.step(60);
+    const rows = await headings(run);
+    await run.close();
+    for (const [camera, pitch] of [["resting", 0.32], ["lowest", -0.15]]) {
+      const walk = await enter({ size: [1280, 800], query });
+      await walk.earn("Lookout Lesson", { heading: 45, from: 1.35, pitch });
+      await walk.step(75);
+      rows.push({ walked: `Lookout Lesson at 45°, ${camera} camera`, clearOfPip: percent((await walk.measure()).clearOfPip) });
+      if (camera === "resting") await walk.photo("facing", { x: 340, y: 160, width: 600, height: 450 });
+      await walk.close();
+    }
+    return rows;
+  },
+
+  // Before the merge. Where the card is at its least width: landscape views
+  // under 640 px wide, and phones with 24 px root text. First how much of the
+  // crest it leaves clear, then the card's fit with that least width and without.
+  async narrow(save) {
+    const rows = [], sizes = [[568, 320], [533, 320], [600, 360], [600, 500]];
+    const run = await enter({ size: sizes[0] });
+    for (const [text, size] of [...sizes.map(size => [16, size]), ...landscapes.slice(0, 3).map(size => [24, size])]) {
+      for (const [frame, from] of [[16, 2.1], [50, 2.1], [50, 2.2], [50, 2.3]]) {
+        await run.leave();
+        await run.page.evaluate(text => { document.documentElement.style.fontSize = text + "px"; }, text);
+        await resize(run, size);
+        await run.earn("Last Isle", { heading: 90, from, frame });
+        await run.step(Math.ceil(850 / frame));
+        const row = { text, size: name(size), frame, from };
+        for (const state of ["saved", "pending"]) {
+          await run.save(state === "pending");
+          row[state] = percent((await run.measure()).clearOfCard);
+        }
+        rows.push(row);
+        save(rows);
+      }
+    }
+    await run.close();
+    const none = "@media (orientation: landscape) { [data-p5-surface=reward] .game-menu-card { max-width: calc(50vw - var(--reward-edge) - 18dvh) !important; } }";
+    for (const css of ["", none]) for (const row of await sections.fit(save, sizes, css)) rows.push({ leastWidth: css ? "none" : "14.5rem", ...row });
+    return rows;
+  },
+
   // Finding 1 in the production bundle, which minifies the CSS. It has neither
   // the scene nor pose(), so Pip walks capture.mjs's route to the Courtyard
   // crest with the write refused, and only the card is measured.
@@ -425,7 +481,7 @@ const save = section => rows => {
   writeFileSync(`${out}/${tag}.json`, `{\n "tag": ${JSON.stringify(tag)},\n "errors": ${JSON.stringify(errors)},\n${lines.join(",\n")}\n}\n`);
 };
 for (const [section, run] of Object.entries(sections)) {
-  if (only.length ? !only.includes(section) : section === "built") continue;
+  if (only.length ? !only.includes(section) : ["facing", "narrow", "built"].includes(section)) continue;
   const rows = await run(save(section));
   save(section)(rows);
   console.log(section, rows.length, "rows");
