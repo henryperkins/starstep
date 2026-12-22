@@ -1,0 +1,1210 @@
+{
+  "schema": "starstep-crest-celebration-captures/v1",
+  "captured": "2026-12-21",
+  "entry": "integrated local development (vite dev --mode starstep-m3)",
+  "browser": "Playwright 1.64.0 Chromium, ANGLE SwiftShader",
+  "clock": "page.clock paused after entering play; one 16 ms animation frame per step",
+  "route": "hold W until z < 14.95, then hold A until crest mode (the M2 interface check's Courtyard approach)",
+  "runs": [
+    {
+      "run": "base-before-desktop",
+      "build": "prior (a70436f)",
+      "query": "?diag&view=before",
+      "view": "desktop",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "base-desktop",
+      "build": "prior (a70436f)",
+      "query": "?diag",
+      "view": "desktop",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "base-landscape",
+      "build": "prior (a70436f)",
+      "query": "?diag",
+      "view": "landscape",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "base-portrait",
+      "build": "prior (a70436f)",
+      "query": "?diag",
+      "view": "portrait",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "base-reduced-desktop",
+      "build": "prior (a70436f)",
+      "query": "?diag",
+      "view": "desktop",
+      "flags": [
+        "reduced"
+      ],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "mine-before-desktop",
+      "build": "this change (a70436f + working tree)",
+      "query": "?diag&view=before",
+      "view": "desktop",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "mine-desktop",
+      "build": "this change (a70436f + working tree)",
+      "query": "?diag",
+      "view": "desktop",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "mine-landscape",
+      "build": "this change (a70436f + working tree)",
+      "query": "?diag",
+      "view": "landscape",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "mine-pending-desktop",
+      "build": "this change (a70436f + working tree)",
+      "query": "?diag",
+      "view": "desktop",
+      "flags": [
+        "pending",
+        "return"
+      ],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "confirm",
+          "frame": 157,
+          "seconds": 2.512,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "stayed",
+          "frame": 187,
+          "seconds": 2.992,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 188,
+          "seconds": 3.008,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 208,
+          "seconds": 3.328,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 earned \u00b7 0 saved \u00b7 1 pendingThe Courtyard Trail \u00b7 Not saved yetNo crests confirmed as saved. Progress could not be saved on this devic",
+      "warning": "Progress not savedThe Courtyard Trail \u00b7 Not saved yetProgress could not be saved on this device. Retry save before closing. Unsaved progress stays in this sessi",
+      "consoleErrors": []
+    },
+    {
+      "run": "mine-pending-portrait",
+      "build": "this change (a70436f + working tree)",
+      "query": "?diag",
+      "view": "portrait",
+      "flags": [
+        "pending",
+        "return"
+      ],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "confirm",
+          "frame": 157,
+          "seconds": 2.512,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "stayed",
+          "frame": 187,
+          "seconds": 2.992,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 188,
+          "seconds": 3.008,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 208,
+          "seconds": 3.328,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 earned \u00b7 0 saved \u00b7 1 pendingThe Courtyard Trail \u00b7 Not saved yetNo crests confirmed as saved. Progress could not be saved on this devic",
+      "warning": "Progress not savedThe Courtyard Trail \u00b7 Not saved yetProgress could not be saved on this device. Retry save before closing. Unsaved progress stays in this sessi",
+      "consoleErrors": []
+    },
+    {
+      "run": "mine-portrait",
+      "build": "this change (a70436f + working tree)",
+      "query": "?diag",
+      "view": "portrait",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "mine-reduced-desktop",
+      "build": "this change (a70436f + working tree)",
+      "query": "?diag",
+      "view": "desktop",
+      "flags": [
+        "reduced"
+      ],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    },
+    {
+      "run": "mine-salute-desktop",
+      "build": "this change (a70436f + working tree)",
+      "query": "?diag&p5=salute",
+      "view": "desktop",
+      "flags": [],
+      "beats": [
+        {
+          "beat": "touch",
+          "frame": 0,
+          "seconds": 0,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "catch",
+          "frame": 7,
+          "seconds": 0.112,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "caught",
+          "frame": 16,
+          "seconds": 0.256,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "hold",
+          "frame": 47,
+          "seconds": 0.752,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "held",
+          "frame": 127,
+          "seconds": 2.032,
+          "mode": "crest",
+          "x": -8.9628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "celebrate_crest"
+        },
+        {
+          "beat": "continue",
+          "frame": 128,
+          "seconds": 2.048,
+          "mode": "play",
+          "x": -9.0628,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "run"
+        },
+        {
+          "beat": "continued",
+          "frame": 148,
+          "seconds": 2.368,
+          "mode": "play",
+          "x": -9.6128,
+          "y": 0.58,
+          "z": 14.5917,
+          "grounded": true,
+          "pose": "idle"
+        }
+      ],
+      "card": "CrestThe Courtyard Trail1 of 16 crests \u00b7 SavedContinue exploringReturn to Skykeep",
+      "consoleErrors": []
+    }
+  ]
+}

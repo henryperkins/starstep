@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:39713/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "STARSTEP",
+      "hasCanvas": true,
+      "bodyTextLen": 122,
+      "bodyTextHash": "6eed71f241c7ebecbd34ccbdaab6ae7af8b6dea034d26065f52af68e3fdf72e3",
+      "bodyTextPrefix": "STARSTEP Guide Pip through Skykeep. Chain your jumps, then bring",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/crest-celebration/ember.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "STARSTEP",
+      "hasCanvas": true,
+      "bodyTextLen": 122,
+      "bodyTextHash": "6eed71f241c7ebecbd34ccbdaab6ae7af8b6dea034d26065f52af68e3fdf72e3",
+      "bodyTextPrefix": "STARSTEP Guide Pip through Skykeep. Chain your jumps, then bring",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/crest-celebration/ember-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/crest-celebration/ember.json"
+}

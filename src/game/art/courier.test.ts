@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test, type TestContext } from "node:test";
-import { MeshToonMaterial, Quaternion, SkinnedMesh, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Group, Mesh, MeshToonMaterial, Quaternion, Raycaster, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { CHASE_CAMERA } from "@/game/camera-lens";
 import { CLIMB_TUNE, mantlePose } from "@/game/climb";
 import { buildIntegratedContext } from "@/game/content/review-context";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { CONTACT_TUNE, TUNE, type Action } from "@/game/sim";
 import { perform } from "./courier.ts";
 import { follow } from "./courier-follow.ts";
+import { crestCatch } from "./crest-catch.ts";
 import { productionHero } from "./production-hero.ts";
 
 // Exercise the actual production geometry, joints, inverse binds, morphs and
@@ -39,13 +41,14 @@ async function setup(t: TestContext) {
   p.grounded = true;
   p.action = "idle";
   const sync = perform(scene, animations, mat);
-  const frame = (dt = 1 / 60, greeting = true, below = false, turn = false, motion = false, opening = false, grip = false) => {
-    sync(sim, dt, 0.7, greeting, below, turn, motion, opening, grip);
+  const frame = (dt = 1 / 60, greeting = true, below = false, turn = false, motion = false, opening = false, grip = false,
+    hold = false) => {
+    sync(sim, dt, 0.7, greeting, below, turn, motion, opening, grip, hold);
     scene.updateMatrixWorld(true);
     return scene.userData.pose;
   };
   const matrices = () => bones.flatMap(v => v.matrixWorld.elements).concat(face.morphTargetInfluences!);
-  return { sim, p, scene, frame, body, bones, face, animations, joint, matrices, mat };
+  return { sim, p, scene, frame, body, bones, face, animations, joint, matrices, mat, sync };
 }
 
 test("M3 selects the 18 clips on the exported skin and never keys the root or writes to play", async t => {
@@ -185,6 +188,105 @@ test("Crest turn and interruption keep the two game headings, fixed root and act
   salute(1 / 60);
   assert.equal(scene.rotation.y, 0);
   assert.equal(JSON.stringify([p, sim.camYaw]), initial);
+});
+
+test("The crest moment holds the second lift, turned to the player, until the card closes", async t => {
+  const { sim, p, frame, scene, joint, sync } = await setup(t);
+  const paw = joint("hand.L");
+  assert.ok(sync.paw === paw, "the salute exposes Pip's left paw");
+  sim.mode = "crest";
+  sim.crestId = "meadow-summit";
+  sim.camYaw = -0.23;
+  const facing = () => scene.rotation.y + p.yaw + Math.PI + 0.19 - sim.camYaw;
+  const salute = (hold: boolean) => frame(1 / 60, true, false, true, false, false, false, hold);
+  let raised: number[] = [];
+  for (let i = 1; i <= 180; i++) {
+    assert.equal(salute(true), "celebrate_crest");
+    if (i === 45) raised = paw.matrixWorld.elements.slice();
+  }
+  // Three seconds in, the crest paw is where it was at 0.75 s, still turned to the player.
+  assert.equal(scene.userData.phase, 0.61);
+  assert.deepEqual(paw.matrixWorld.elements, raised);
+  assert.ok(Math.abs(Math.sin(facing())) < 1e-5);
+  assert.ok(Math.cos(facing()) > 0.99);
+  sim.mode = "play";
+  sim.crestId = null;
+  assert.notEqual(salute(true), "celebrate_crest");
+  assert.equal(scene.rotation.y, 0);
+  // Without the crest moment the same salute lowers the paw and faces the path again.
+  sim.mode = "crest";
+  sim.crestId = "meadow-summit";
+  for (let i = 1; i <= 180; i++) salute(false);
+  assert.equal(scene.rotation.y, 0);
+  assert.notDeepEqual(paw.matrixWorld.elements, raised);
+});
+
+// Pip also faces the path when the crest celebration is compared on its own.
+for (const [when, reducedMotion, turn, settle] of [
+  ["With reduced motion", true, true, 12],
+  ["With Pip's turn switched off", false, false, 45],
+] as const) test(when + " the held crest is in plain view on every heading, and Pip neither turns nor moves", async t => {
+  const { sim, p, scene, body, face, frame, sync } = await setup(t);
+  const hero = new Group(), course = new Group();
+  hero.add(scene);
+  const source = new Mesh(), catcher = crestCatch(course);
+  sim.prefs = { ...sim.prefs, reducedMotion };
+  sim.mode = "crest";
+  sim.crestId = "keep-roof";
+  sim.camYaw = -0.23;
+  // The posed skin as plain triangles, so a sight line can be tested quickly.
+  const skins = [body, face].map(skin => {
+    const { count } = skin.geometry.attributes.position;
+    const shape = new BufferGeometry().setIndex(skin.geometry.index);
+    shape.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3));
+    return { skin, solid: new Mesh(shape) };
+  });
+  const v = new Vector3(), eye = new Vector3(), ray = new Raycaster();
+  const blocked = (point: Vector3) => {
+    ray.set(eye, v.subVectors(point, eye).normalize());
+    ray.far = point.distanceTo(eye) - 0.01;
+    return ray.intersectObjects(skins.map(s => s.solid)).length > 0;
+  };
+  for (let heading = 0; heading < 360; heading += 9) {
+    p.yaw = sim.camYaw - heading * Math.PI / 180;
+    hero.position.set(p.pos.x, p.pos.y, p.pos.z);
+    hero.rotation.y = p.yaw + Math.PI;
+    sim.effectEpoch++;
+    const hold = (frames: number) => {
+      for (let i = 0; i < frames; i++) {
+        frame(1 / 60, true, false, turn, turn, false, turn, true);
+        hero.updateMatrixWorld(true);
+        catcher.observe(sim, 1 / 60, true, source, sync.paw, turn);
+      }
+      return sync.paw.matrixWorld.elements.slice();
+    };
+    const raised = hold(settle);
+    assert.deepEqual(hold(60), raised, "the paw stays where it is");
+    assert.equal(scene.rotation.y, 0, "Pip keeps facing the path");
+    for (const { skin, solid } of skins) {
+      const at = solid.geometry.attributes.position;
+      for (let i = 0; i < at.count; i++) {
+        skin.localToWorld(skin.getVertexPosition(i, v));
+        at.setXYZ(i, v.x, v.y, v.z);
+      }
+      solid.geometry.computeBoundingSphere();
+    }
+    const crest = catcher.crest;
+    assert.ok(crest);
+    // The jewel and four points along each long ray.
+    const points = [new Vector3()];
+    for (const r of [0.1, 0.2, 0.3, 0.4])
+      points.push(new Vector3(r, 0, 0), new Vector3(-r, 0, 0), new Vector3(0, r, 0), new Vector3(0, -r, 0));
+    course.updateMatrixWorld(true);
+    for (const point of points) crest.localToWorld(point);
+    for (const pitch of [CHASE_CAMERA.minPitch, CHASE_CAMERA.restPitch, CHASE_CAMERA.maxPitch]) {
+      const flat = CHASE_CAMERA.distance * Math.cos(pitch);
+      eye.set(p.pos.x + flat * Math.sin(sim.camYaw), p.pos.y + CHASE_CAMERA.targetOffsetY + CHASE_CAMERA.distance * Math.sin(pitch),
+        p.pos.z + flat * Math.cos(sim.camYaw));
+      const seen = points.filter(point => !blocked(point)).length / points.length;
+      assert.ok(seen > 0.6, `heading ${heading}, camera pitch ${pitch}: only ${Math.round(seen * 100)}% of the crest shows`);
+    }
+  }
 });
 
 test("Title wave, face, gaze, quick jump release and reduced motion use the same actor", async t => {

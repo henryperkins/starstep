@@ -18,12 +18,16 @@ export function pickupGlints(root: T.Group, preset: Preset) {
   mesh.count = 0;
   root.add(mesh);
   const pose = new T.Object3D();
-  const picks: (Vec3 & { at: number; span: number })[] = [];
+  const picks: (Vec3 & { at: number; span: number; crest: boolean })[] = [];
   return {
     clear() { picks.length = 0; mesh.count = 0; },
+    // The next show() draws whatever is left, so coins keep their trails.
+    retireCrests() {
+      for (let i = picks.length - 1; i >= 0; i--) if (picks[i].crest) picks.splice(i, 1);
+    },
     add(point: Vec3, crest: boolean, time: number) {
       if (picks.length === cap) picks.shift();
-      picks.push({ ...point, at: time, span: crest ? 0.45 : 0.26 });
+      picks.push({ ...point, at: time, span: crest ? 0.45 : 0.26, crest });
     },
     show(to: Vec3, camera: T.Camera, time: number, still: boolean) {
       let n = 0;

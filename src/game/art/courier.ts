@@ -3,6 +3,7 @@ import { CLIMB_TUNE } from "@/game/climb";
 import { MOVEMENT_RULES, TUNE, type Sim } from "@/game/sim";
 import { selectPose, type Pose } from "@/game/art/pip-motion";
 import { followThrough } from "@/game/art/courier-follow";
+import { crestStill } from "@/game/art/crest-catch";
 
 const { min, max, cos, sin, PI } = Math;
 const { smoothstep, clamp } = MathUtils;
@@ -10,6 +11,11 @@ const loop = (v: number) => v - Math.floor(v);
 const pulse = (t: number, a: number, b: number, c: number, d: number) =>
   smoothstep(t, a, b) * (1 - smoothstep(t, c, d));
 const ratio = (n: number) => clamp(n, 0, 1);
+// The second lift of celebrate_crest, where the left paw is high and Pip still faces the camera.
+const CREST_HOLD = 0.61;
+// Facing the path instead, Pip holds this pose. crestStill() is fitted to it.
+const CREST_STILL = 0.41;
+const UP = new Vector3(0, 1, 0);
 type Input = Pick<Sim, "player" | "mode" | "level" | "time" | "prefs" | "reducedMotion" | "effectEpoch" | "crestId" | "camYaw">;
 type Limb = { upper: Bone; elbow: Bone; paw: Bone; hip: Bone; knee: Bone; ankle: Bone;
   ear: Bone; scarf: Bone; tip: Bone; sign: number };
@@ -249,8 +255,8 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
     [limbs[0].hip, limbs[1].hip], [limbs[0].knee, limbs[1].knee], [limbs[0].ankle, limbs[1].ankle],
   ];
   function reflect(q: Quaternion) { q.y *= -1; q.z *= -1; }
-  return (sim: Input, dt: number, gust: number, greeting: boolean, below = false, turn = false,
-    motion = false, opening = false, contactHands = false) => {
+  const play = (sim: Input, dt: number, gust: number, greeting: boolean, below = false, turn = false,
+    motion = false, opening = false, contactHands = false, hold = false) => {
     if (sim.mode === "pause" && prior) return;
     const p = sim.player, title = sim.mode === "title", reduce = sim.reducedMotion;
     const distanceSq = (p.pos.x - old.x) ** 2 + (p.pos.y - old.y) ** 2 + (p.pos.z - old.z) ** 2;
@@ -298,11 +304,16 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
     }
     weights.fill(0);
     model.position.y = 0;
-    const phase = phaseOf(pose, p, elapsed, reduce ? 0 : clock);
+    const raw = phaseOf(pose, p, elapsed, reduce ? 0 : clock);
+    // A held crest stays up on the salute's second lift until the card
+    // closes. The turn and the follow-through read the same held phase.
+    // Pip faces the path with reduced motion or with the turn switched off.
+    const ahead = reduce || !turn;
+    const phase = hold && pose === "celebrate_crest" ? min(raw, ahead ? CREST_STILL : CREST_HOLD) : raw;
     // Turn with the raised heel, centered on the stance. Only the presentation
     // group turns. The body, clip root, camera, input yaw and reward clock
     // keep their original values. An interruption restores facing immediately.
-    if (turn && !reduce && pose === "celebrate_crest") {
+    if (!ahead && pose === "celebrate_crest") {
       const arc = sim.camYaw - (p.yaw + PI) - 0.19;
       model.rotation.y = Math.atan2(sin(arc), cos(arc)) * pulse(phase, 0.073, 0.346, 0.713, 0.981);
     } else model.rotation.y = 0;
@@ -312,7 +323,10 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
     } else {
       const sample = samples.get(pose);
       if (!sample) throw new Error("Missing Pip clip " + pose);
-      sample(reduce && pose === "celebrate_crest" ? 0.41 : phase);
+      sample(reduce && pose === "celebrate_crest" ? CREST_STILL : phase);
+      // Without the turn, the arm brings the held crest out from behind the hat.
+      if (ahead && hold && pose === "celebrate_crest")
+        limbs[0].upper.quaternion.premultiply(swap.setFromAxisAngle(UP, crestStill(sim).swing));
     }
     if (pose === "wall_kick" && mirror) {
       reflect(head.quaternion);
@@ -387,4 +401,6 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
     material.emissive.setRGB(glow, glow * 0.18, glow * 0.06);
     model.userData.phase = ratio(phase);
   };
+  // A caught crest rides the left paw. Read it, never pose it.
+  return Object.assign(play, { paw: limbs[0].paw });
 }
