@@ -1,6 +1,6 @@
 # One breeze: environmental motion for the 16-crest M3 campaign
 
-**Status:** Approved by the owner in conversation on 2026-12-21. The owner then added two items that the first draft left out: ivy below High, and the grass on the title screen.
+**Status:** Approved by the owner in conversation on 2026-12-21, and built on branch `environmental-motion`. The [verification record](../../verification/m3-environmental-motion.md) has the results. The owner added two items that the first draft left out: ivy below High, and the grass on the title screen.
 
 **Size:** A small change across several drawing files. No level, collision, save, control or camera change.
 
@@ -83,6 +83,12 @@ These are the builder's calls, open to correction.
 - **Drifting leaves and wildlife still leave the scene** when switched off, as today. A leaf hanging in mid-air would look broken.
 - **Sound follows the visible gusts** while the wind is on, and keeps breathing as it does today when the wind is off. Reduced motion is not a request for silence.
 - **Performance keeps wind off by default,** so its tower flag is now still. Turning wind on moves everything there at the existing lighter strength.
+
+## Added while building
+
+- **Cloud shadows hold with the clouds.** They reset with the sky on wind off, a fault the first survey missed. They now travel and hold on the same clock.
+- **The comparison keeps the finished world on both sides.** Other single-artwork comparisons switch off all other new artwork. This one changes only the breeze, so Before is today's version.
+- **Before hangs the original star banner cloth.** The cut that lets the cloth bend moved one slanted edge by up to 6 pixels, so it is used only in the new view.
 
 ## Left to the builder
 

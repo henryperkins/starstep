@@ -1,0 +1,23 @@
+{
+ "label": "integrated",
+ "views": [
+  {
+   "name": "desktop",
+   "width": 1280,
+   "height": 800,
+   "pipModel": "production",
+   "skykeep": "illustrated",
+   "overflow": false,
+   "errors": []
+  },
+  {
+   "name": "phone",
+   "width": 390,
+   "height": 844,
+   "pipModel": "production",
+   "skykeep": "illustrated",
+   "overflow": false,
+   "errors": []
+  }
+ ]
+}

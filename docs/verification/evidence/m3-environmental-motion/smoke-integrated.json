@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:40029/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "STARSTEP",
+      "hasCanvas": true,
+      "bodyTextLen": 119,
+      "bodyTextHash": "ba958535d7c5434e4a0316b8f8a9dcb91daf00fdd65838f296a54da129a68b61",
+      "bodyTextPrefix": "STARSTEP Guide Pip across five sky islands. Bring the crests hom",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/environmental-motion/integrated-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "STARSTEP",
+      "hasCanvas": true,
+      "bodyTextLen": 119,
+      "bodyTextHash": "ba958535d7c5434e4a0316b8f8a9dcb91daf00fdd65838f296a54da129a68b61",
+      "bodyTextPrefix": "STARSTEP Guide Pip across five sky islands. Bring the crests hom",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/environmental-motion/integrated-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/environmental-motion/integrated-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

@@ -1,0 +1,7 @@
+{
+ "kind": "integrated",
+ "sha": "d11f2450d1ac561fa3565c619289d3f2b5978ce1",
+ "command": "npm run build",
+ "exit": 0,
+ "seconds": 13
+}

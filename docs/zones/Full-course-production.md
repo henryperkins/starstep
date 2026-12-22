@@ -146,4 +146,6 @@ The recorded comparison output is 74a1c21 / f38bd5cb. The current development br
 
 Enlarged text remains an open presentation finding. At 24 px root text on the emulated short display the pending journal and credits clipped content or actions, and the comparison assertions failed. Several reward labels and portrait journal tabs need review at enlarged text. The crest pickup flourish on the held award frame and supplemental cirrus and foliage motion views also remain open. These findings are included in the browser check record.
 
+Branch `environmental-motion` records the cirrus and foliage motion samples on all three graphics levels. It also carries one gust through Skykeep's lawn, banners and tower flag, turns the clouds to travel with the wind, and holds the scenery in place when the wind is off. Its [verification record](../verification/m3-environmental-motion.md) has the measurements and what remains for a physical phone.
+
 This is a development checkpoint while qualification is paused. Retain the earlier performance, device, route, save recovery, 30-minute stability, independent-player and owner checks. No new qualification result or owner decision was recorded.

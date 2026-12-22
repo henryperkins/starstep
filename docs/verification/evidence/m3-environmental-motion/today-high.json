@@ -1,0 +1,198 @@
+{
+ "preset": "high",
+ "query": "",
+ "courses": {
+  "keep": {
+   "moves": {
+    "orchard-Tiered": 11256,
+    "orchard-Narrow": 10493,
+    "orchard-Low": 9459,
+    "orchard-Shrub": 8630,
+    "skykeep-pennant": 18085,
+    "garden-ivy": 33,
+    "garden-ivy-wall": 64,
+    "courtyard-plants": 0,
+    "arch-embroidery": 84,
+    "gate-ferns": 30,
+    "keep-alpine-cloud": 102,
+    "wind-grass": 4890,
+    "courtyard-blooms": 10821,
+    "courtyard-pennants": 0
+   },
+   "hold": {
+    "play": {
+     "one frame of wind": 5100,
+     "wind switched off": 27178,
+     "ten seconds off": 0,
+     "wind switched on": 28139,
+     "reduced motion on": 28075,
+     "ten seconds reduced": 0,
+     "reduced motion off": 28781,
+     "one frame of wind again": 5088
+    },
+    "high": {
+     "one frame of wind": 5865,
+     "wind switched off": 39161,
+     "ten seconds off": 56,
+     "wind switched on": 39431,
+     "reduced motion on": 39471,
+     "ten seconds reduced": 0,
+     "reduced motion off": 39858,
+     "one frame of wind again": 6040
+    }
+   },
+   "cost": {
+    "calls": 123,
+    "triangles": 150506,
+    "programs": 54
+   }
+  },
+  "meadow": {
+   "moves": {
+    "orchard-Tiered": 11247,
+    "orchard-Narrow": 8757,
+    "orchard-Low": 7383,
+    "orchard-Shrub": 8308,
+    "orchard-Hedge": 6296,
+    "meadow-wildflowers": 15311,
+    "turf-fringe": 2064,
+    "orchard-fruit-Tiered": 1169,
+    "orchard-fruit-Low": 732,
+    "orchard-fruit-Narrow": 1114,
+    "meadow-alpine-cloud": 110,
+    "meadow-outskirts": 41,
+    "wind-grass": 5599
+   },
+   "hold": {
+    "play": {
+     "one frame of wind": 4963,
+     "wind switched off": 25450,
+     "ten seconds off": 0,
+     "wind switched on": 25896,
+     "reduced motion on": 25637,
+     "ten seconds reduced": 0,
+     "reduced motion off": 26075,
+     "one frame of wind again": 4514
+    },
+    "high": {
+     "one frame of wind": 5656,
+     "wind switched off": 32681,
+     "ten seconds off": 0,
+     "wind switched on": 33208,
+     "reduced motion on": 33157,
+     "ten seconds reduced": 0,
+     "reduced motion off": 33833,
+     "one frame of wind again": 5469
+    }
+   },
+   "cost": {
+    "calls": 60,
+    "triangles": 113034,
+    "programs": 41
+   }
+  },
+  "clouds": {
+   "moves": {
+    "clouds-alpine-cloud": 115,
+    "ring-vapor": 965,
+    "ring-wisps": 53
+   },
+   "hold": {
+    "play": {
+     "one frame of wind": 19793,
+     "wind switched off": 40747,
+     "ten seconds off": 0,
+     "wind switched on": 43086,
+     "reduced motion on": 43086,
+     "ten seconds reduced": 0,
+     "reduced motion off": 40637,
+     "one frame of wind again": 15903
+    },
+    "high": {
+     "one frame of wind": 10230,
+     "wind switched off": 41384,
+     "ten seconds off": 0,
+     "wind switched on": 41832,
+     "reduced motion on": 41832,
+     "ten seconds reduced": 0,
+     "reduced motion off": 40883,
+     "one frame of wind again": 8642
+    }
+   },
+   "cost": {
+    "calls": 38,
+    "triangles": 62504,
+    "programs": 28
+   }
+  },
+  "ember": {
+   "moves": {
+    "ember-alpine-cloud": 80,
+    "ember-transmission": 1006,
+    "works-exhaust": 533
+   },
+   "hold": {
+    "play": {
+     "one frame of wind": 0,
+     "wind switched off": 0,
+     "ten seconds off": 0,
+     "wind switched on": 0,
+     "reduced motion on": 0,
+     "ten seconds reduced": 0,
+     "reduced motion off": 0,
+     "one frame of wind again": 0
+    },
+    "high": {
+     "one frame of wind": 3578,
+     "wind switched off": 26772,
+     "ten seconds off": 0,
+     "wind switched on": 27366,
+     "reduced motion on": 27366,
+     "ten seconds reduced": 0,
+     "reduced motion off": 27972,
+     "one frame of wind again": 3785
+    }
+   },
+   "cost": {
+    "calls": 18,
+    "triangles": 70427,
+    "programs": 27
+   }
+  },
+  "crown": {
+   "moves": {
+    "crown-alpine-cloud": 101,
+    "crown-belfries": 50,
+    "crown-dawn": 161
+   },
+   "hold": {
+    "play": {
+     "one frame of wind": 3953,
+     "wind switched off": 74617,
+     "ten seconds off": 0,
+     "wind switched on": 60407,
+     "reduced motion on": 60407,
+     "ten seconds reduced": 0,
+     "reduced motion off": 79946,
+     "one frame of wind again": 3594
+    },
+    "high": {
+     "one frame of wind": 4091,
+     "wind switched off": 50751,
+     "ten seconds off": 0,
+     "wind switched on": 46668,
+     "reduced motion on": 46668,
+     "ten seconds reduced": 0,
+     "reduced motion off": 54526,
+     "one frame of wind again": 4282
+    }
+   },
+   "cost": {
+    "calls": 35,
+    "triangles": 83914,
+    "programs": 28
+   }
+  }
+ },
+ "problems": []
+}
