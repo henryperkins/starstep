@@ -20,7 +20,7 @@ import { fields } from "@/game/art/fields";
 import { terraces } from "@/game/art/terraces";
 import { waymarks } from "@/game/art/waymarks";
 import { titleGarden } from "@/game/art/title-garden";
-import { skyline } from "@/game/art/skyline";
+import { skyline, wisps, wispTime } from "@/game/art/skyline";
 import { bands, courseLight } from "@/game/art/course-light";
 import { landscape } from "@/game/art/horizon";
 import { daylight } from "@/game/art/daylight";
@@ -683,7 +683,7 @@ export class World {
             #include <colorspace_fragment>
             return;
           }
-          float wisps = sin(n.x * 9.0 + uTime * 0.04) * sin(n.z * 7.0 + n.y * 3.0 + uTime * 0.03);
+          float wisps = ${wisps};
           float band = smoothstep(0.38, 0.62, h) * (1.0 - smoothstep(0.62, 0.96, h));
           float cool = smoothstep(0.35, 0.7, top.b);
           col = mix(col, vec3(1.0, 0.99, 0.97), smoothstep(0.2, 0.72, wisps) * band * 0.62 * cool);
@@ -1745,7 +1745,7 @@ export class World {
       if (obj.name === "flag") obj.rotation.y = Math.sin(time * 2) * 0.4;
     });
     if (this.lavaMat) this.lavaMat.uniforms.uTime.value = time;
-    this.skyMat.uniforms.uTime.value = time;
+    this.skyMat.uniforms.uTime.value = wispTime(time, this.breeze);
 
     this.accents?.observe(sim, dt, elapsed, this.poolRadius);
     const radius = this.contacts(sim, dt);

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
 import { bands, courseLight } from "./course-light.ts";
-import { skyline } from "./skyline.ts";
+import { skyline, wisps, wispTime } from "./skyline.ts";
 
 const areas = ["keep", "meadow", "clouds", "ember", "crown"] as const;
 
@@ -55,6 +55,16 @@ test("Clouds ahead of Pip travel downwind, as slowly as before, and hold where t
     assert.equal(clouds.rotation.y, -earlier);
     group.traverse(o => { if (o instanceof T.Mesh) { o.geometry.dispose(); o.material.dispose(); } });
   }
+});
+
+test("The simple sky's clouds travel downwind, hold with the wind and keep their old path in the earlier view", () => {
+  const cloud = new Function("n", "uTime", "const { sin } = Math; return " + wisps) as (n: object, uTime: number) => number;
+  const here = { x: 0.3, y: 0.2, z: -0.8 };
+  // Nine seconds of wind carry a cloud east and toward the courtyard.
+  const there = { x: 0.3 + 0.04, y: 0.2, z: -0.8 + 9 * 0.03 / 7 };
+  assert.ok(Math.abs(cloud(here, wispTime(50, 20)) - cloud(there, wispTime(80, 29))) < 1e-9);
+  assert.equal(wispTime(95, 29), wispTime(80, 29));
+  assert.equal(wispTime(80), 80);
 });
 
 test("The two painted skyline batches remain beyond the route, with only cloud ink drifting", () => {

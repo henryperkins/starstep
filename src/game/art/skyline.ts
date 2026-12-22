@@ -9,6 +9,15 @@ import { highAir } from "@/game/art/high-air";
 import { turnSails, type Mill } from "@/game/art/windmill";
 import type { CourseId } from "../levels";
 
+/** Clouds in the simple sky, drawn when distant scenery is off. */
+export const wisps = "sin(n.x * 9.0 + uTime * 0.04) * sin(n.z * 7.0 + n.y * 3.0 + uTime * 0.03)";
+
+/** Their clock. The pattern moves against it, so shared air runs it backward
+ * and the clouds travel downwind. The earlier view keeps its old clock. */
+export function wispTime(time: number, air?: number) {
+  return air === undefined ? time : -air;
+}
+
 // All heights here are angular slopes, on cylinders outside every route.
 // Paint the distant sky, crags and valley mist back to front. No textures,
 // scene copy, lights or depth writes. Two draws including the drifting ink.
