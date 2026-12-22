@@ -83,9 +83,10 @@ export function archSilk(level: Level, ramp: T.Texture) {
     lined = tailored;
     shared = gusts;
     const open = gusts ? breath(time) : 0;
+    const calm = 1 - 0.4 * open;
     for (const rail of rails) {
       const gust = Math.max(0, breezeAt(rail.x, rail.z, time));
-      rail.swell = 1 + open * (0.9 * gust - 0.4);
+      rail.swell = calm + open * 0.9 * gust;
       rail.lean = open * gust * 0.06;
     }
     for (let i = 0; i < p.count; i++) {
@@ -95,9 +96,12 @@ export function archSilk(level: Level, ramp: T.Texture) {
       const a = time * 2.25 * weight - w * 3.5 + x * 0.78;
       const tug = tailored ? w * w * Math.sin(a * 1.7 - w * 2.7) : 0;
       const { swell, lean } = rails[bay[i]];
+      // A gust adds only outward swing, and cloth that leans with it lifts off
+      // the wall. Neither can carry a hem into the pier behind it.
+      const bulge = w * weight * 0.068 * Math.sin(a) + 0.045 * tug;
       p.setXYZ(i, x + swell * (w * 0.066 * Math.cos(a) + 0.029 * tug) + lean * w * w,
         flat[i * 3 + 1] + swell * (0.013 * w * Math.cos(2 * a) + 0.039 * tug),
-        z + w * 0.042 + swell * (w * weight * 0.068 * Math.sin(a) + 0.045 * tug));
+        z + w * 0.042 + bulge * (bulge > 0 ? swell : calm) + 0.5 * lean * w * w);
     }
     p.needsUpdate = true;
   } };

@@ -219,6 +219,20 @@ test("The star banners hang from a still rail, and the widest gust leaves the se
   assert.ok(-frame.pier + 1.13 * (0.47 + 1.3 * hem) < -frame.half);
 });
 
+test("The star banners never swing closer to the wall than they hang", () => {
+  const { site, show, court, cloth } = starBanners(frame);
+  const wind = windField(site, level, "balanced");
+  show(court, 1, true);
+  wind.show(on, 5, false, 5);
+  const shader = { uniforms: {}, vertexShader: "#include <begin_vertex>", fragmentShader: "" };
+  (cloth().material as T.Material).onBeforeCompile(shader as never, undefined as never);
+  const read = (pattern: RegExp) => pattern.exec(shader.vertexShader)!.slice(1).map(Number);
+  // Between gusts the push turns back by this much, along the wind's bearing.
+  const [ripple] = read(/push=([.\d]+)\*sin\(wave/), [share, flutter] = read(/push=push\*([.\d]+)\+([.\d]+)\*sin/);
+  const [, outward] = read(/flexDir=vec2\(([.\d]+),([.\d]+)\)/), [lift] = read(/transformed\.z\+=\(.+\)\*([.\d]+)\*breeze\.y/);
+  assert.ok(lift > outward * (ripple * share + flutter), "lift " + lift);
+});
+
 test("A banner earned under reduced motion hangs at full length", () => {
   const { show, court, cloth } = starBanners(frame);
   const held = { ids: crests, finale: campaign.finale };
