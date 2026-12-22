@@ -5,15 +5,16 @@ import "./card-fit.css";
 // Pictures give way first. If that is not enough, the buttons stay and the words scroll.
 const steps = [undefined, "art", "words"];
 
-/** The victory words stand on a shade over the castle. It is dark enough to read them on up to about this
-    share of the screen's height. When the words need more, the card is crowded and the shade follows them. */
-const SHADE = 0.35;
-
+/** The victory words stand on a shade over the castle. Each arrangement in victory.css fades its shade out at its
+    own height, and `--shade` beside it says how much of the screen's height words can be read on. When they need
+    more, the card is crowded and the shade follows them. */
 function pastTheShade(card: HTMLElement) {
   const words = [...card.querySelectorAll<HTMLElement>(":scope > .ending-result > :is(p, h2)")];
   if (!words.length) return false;
   const reach = card.getBoundingClientRect().bottom - words[0].getBoundingClientRect().top - card.scrollTop;
-  return (!card.dataset.crowded && reach > SHADE * card.clientHeight) || words.some((item) => item.scrollWidth > item.clientWidth + 1);
+  // With no limit to read, the words count as past it. They stay readable, and check:text reports the card.
+  const shade = parseFloat(getComputedStyle(card).getPropertyValue("--shade")) || 0;
+  return (!card.dataset.crowded && reach > shade * card.clientHeight) || words.some((item) => item.scrollWidth > item.clientWidth + 1);
 }
 
 /** The parts of a card that have a scrolling box of their own. Until a card is crowded its words do not. */

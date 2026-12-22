@@ -74,17 +74,19 @@ async function collect(page, outcome, course = "keep", pos = { x: -9.5, y: 0.6, 
   await page.waitForTimeout(300);
 }
 
-/** The contrast between some words and whatever is behind them, from 1 (none) to 21. */
+/** The contrast between some words and whatever is behind them, from 1 (none) to 21. A visit hides the scene
+    to save time. Show it for this picture, or the words are compared with the empty page. */
 async function contrast(page, cdp, words) {
   const { color, ...clip } = await page.evaluate((what) => {
     const item = document.querySelector(what), { x, y, width, height } = item.getBoundingClientRect(), { color } = getComputedStyle(item);
+    document.querySelector("canvas").style.visibility = "visible";
     item.style.visibility = "hidden";
     return { x, y, width, height, color };
   }, words);
   await frames(page);
   const { data } = await cdp.send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 } });
   return page.evaluate(async ({ what, color, png }) => {
-    document.querySelector(what).style.visibility = "";
+    for (const shown of [what, "canvas"]) document.querySelector(shown).style.visibility = "";
     const picture = new Image();
     picture.src = `data:image/png;base64,${png}`;
     await picture.decode();
@@ -99,6 +101,16 @@ async function contrast(page, cdp, words) {
     const [low, high] = [light(pen.getImageData(0, 0, 1, 1).data), light(color.match(/[\d.]+/g).map(Number))].sort((a, b) => a - b);
     return (high + 0.05) / (low + 0.05);
   }, { what: words, color, png: data });
+}
+
+/** The count is the highest of the victory words, so it leaves the shade first. Each arrangement fades its shade out
+    at its own height. The larger screens are where the count once stood on the bare castle, with motion on or off. */
+async function* overTheCastle(motion) {
+  for (const [width, height, px] of [[640, 360, 24], [390, 844, 24], [960, 540, 20], [960, 540, 24], [1024, 600, 24], [1024, 768, 24], [768, 1024, 32]])
+    yield { card: "victory", state: `words over the castle, ${motion}`, at: { size: [width, height], px }, async moment(p, cdp) {
+      const found = await contrast(p, cdp, ".ending-ribbon");
+      return found >= 4.5 ? [] : [`the words do not stand out from the castle: contrast ${found.toFixed(1)}, not 4.5`];
+    } };
 }
 
 /** Save the last crest and go on to the screen for all sixteen. */
@@ -351,14 +363,16 @@ export const visits = [
   } },
   { name: "thirteen crests", stars: thirteenth, placed: true, async *cards(page) {
     await bringTheLightHome(page);
-    for (const size of [[640, 360], [390, 844]]) yield { card: "victory", state: "words over the castle", at: { size }, async moment(p, cdp) {
-      const found = await contrast(p, cdp, ".ending-ribbon");
-      return found >= 4.5 ? [] : [`the words do not stand out from the castle: contrast ${found.toFixed(1)}, not 4.5`];
-    } };
+    yield* overTheCastle("still");
+    // A small window at normal text keeps the usual arrangement. Its count reaches almost as far up as it can be read.
+    const usual = { card: "victory", at: { size: [960, 540], px: 16 }, rule: "normal", moment: () => [] };
+    yield { ...usual, state: "normal text, still" };
     yield { card: "victory", state: "thirteen crests, still" };
     // With motion on, the medal is left out and the words stand alone.
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.waitForSelector('[data-ending="victory"]:not([data-still])', { timeout: 30000 });
+    yield* overTheCastle("moving");
+    yield { ...usual, state: "normal text" };
     yield { card: "victory", state: "thirteen crests" };
     yield { card: "credits", state: "after the victory", async moment(p) {
       await press(p, "victory-credits");
