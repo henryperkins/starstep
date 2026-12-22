@@ -1,0 +1,37 @@
+{
+ "stones": [
+  "terrain-masonry",
+  "gate-backing-crown",
+  "gate-frame-crown",
+  "gate-backing-meadow",
+  "gate-backing-clouds",
+  "gate-backing-ember",
+  "skykeep-arches",
+  "garden-coping",
+  "garden-inlay",
+  "court-enamel"
+ ],
+ "closest, in centimeters": {
+  "before": {
+   "meadow left": 0.8,
+   "meadow right": 0.7,
+   "clouds left": 1.4,
+   "clouds right": 1.4,
+   "ember left": 4.6,
+   "ember right": 4.6,
+   "crown left": 0.7,
+   "crown right": -1.1
+  },
+  "now": {
+   "meadow left": 4.6,
+   "meadow right": 4.6,
+   "clouds left": 5,
+   "clouds right": 5,
+   "ember left": 6.6,
+   "ember right": 6.6,
+   "crown left": 1.4,
+   "crown right": 4
+  }
+ },
+ "problems": []
+}

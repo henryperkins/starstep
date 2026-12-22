@@ -103,9 +103,9 @@ export function wildlife(root: T.Group, level: Level, preset: Preset) {
   const { visitors, motes } = density[preset];
   let flock: ReturnType<typeof swarm> | undefined;
   let drift: ReturnType<typeof driftingLeaves> | undefined;
-  return (time: number, active: boolean, wind: boolean, stage: number, pip: Vec3, eye: T.Vector3) => {
+  return (time: number, active: boolean, wind: boolean, stage: number, pip: Vec3, eye: T.Vector3, air = time) => {
     if (wind) drift ??= driftingLeaves(root, level, motes);
-    drift?.(time, wind, pip);
+    drift?.(air, wind, pip);
     const garden = level.id === "keep";
     const open = garden ? Math.min(sites.length, stage) : sites.length;
     const count = !active || !open ? 0 : garden ? Math.min(visitors, open + 1) : visitors;

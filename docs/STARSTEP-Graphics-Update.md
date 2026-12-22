@@ -118,6 +118,8 @@ In a seeded replay, vary particle density from zero to the preset limit and comp
 
 Review a quiet interval, a passing gust and a sprint through the same patch. The scene should settle when the gust passes. Repeated passes must reuse the same plants and particle pool.
 
+The 16-crest campaign carries this gust through Skykeep's lawn, banners and tower flag, the clouds and the title meadow. With the wind off or reduced motion on, plants, cloth and clouds hold the pose they were in. The [motion record](verification/m3-environmental-motion.md) has the measurements.
+
 ## Phase 4. Water and reactive terrain
 
 **Contact events first.** [Simulation](../src/game/sim.ts) now reports separate [footstep, departure and impact events](../src/game/contact.ts). Each includes world contact position, support ID, surface, world velocity and velocity relative to the support. Impact records preserve incoming vertical speed before collision resolution. Verify a held stance emits no steps, a jump emits one departure and one impact, and walking off a moving support, a hard landing and an interrupted jump produce no duplicate splash or stale event. Preserve physics, replay outcomes and the existing independent support marker.
@@ -190,7 +192,7 @@ The [active preset](../src/game/scenery.ts) sets the scenery on launch. Course i
 | --- | --- | --- |
 | **Performance** | Procedural sky with nature sounds. | Crest glow, spring ripples and pickup glints. |
 | **Balanced** | Adds layered landscapes in all four courses, course colors, haze, moving cloud shadows, wind and wildlife. | Adds spring reflections, footprints and surface reactions. |
-| **High** | Adds denser scenery, ivy motion and sunbeams. | Adds localized heat shimmer above lava and more particles. |
+| **High** | Adds denser scenery, ivy motion and sunbeams. In the 16-crest campaign, ivy moves on every preset while the wind is on. | Adds localized heat shimmer above lava and more particles. |
 
 All presets retain the same gameplay, progress, photo controls, skip options, hazard markings and landing information. With **reduced motion**, keep stable lighting, still foliage, clear surface colors, static restoration changes and visible pickup confirmation. Suppress moving shafts, cloud shadows, heat shimmer, decorative swarms, trails and camera sweeps. A player can still deliberately frame a photo. Keep sound and motion settings independent.
 

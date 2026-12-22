@@ -70,7 +70,9 @@ export function solarHeart(summit: Solid) {
 // rewards, retry and level transitions must never depend on the pulse.
 export function lightPass() {
   let previous: boolean | undefined, origin = -Infinity;
-  return (saved: boolean, time: number | null) => {
+  // While the air is held the clock cannot carry a sweep. Finish it.
+  return (saved: boolean, now: number | null, live = true) => {
+    const time = live ? now : null;
     if (saved && previous === false && time !== null) origin = time;
     previous = saved;
     if (time === null || !saved) origin = -Infinity;

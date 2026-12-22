@@ -1,5 +1,7 @@
 import * as T from "three";
 import { Inlay, turn, type Point } from "@/game/art/inlay";
+import { gustField } from "@/game/art/wind";
+import { breath } from "@/game/presentation";
 
 // A title-only view across the gardens. Coordinates are metres relative
 // to the courier, facing the same camera as the courtyard. Nothing in the
@@ -211,6 +213,22 @@ function florets(low: boolean) {
   return b.mesh("greeting-meadow");
 }
 
+// Lean the grass and flower heads from fixed roots. The key keeps this
+// apart from the plain program shared by the hills, clouds and castle.
+function sway(material: T.Material) {
+  const breeze = { value: new T.Vector2() };
+  material.customProgramCacheKey = () => "greeting-breeze";
+  material.onBeforeCompile = shader => {
+    shader.uniforms.breeze = breeze;
+    shader.vertexShader = "uniform vec2 breeze;\n" + shader.vertexShader.replace("#include <begin_vertex>", `
+          #include <begin_vertex>
+          vec3 field=(modelMatrix*vec4(position,1.)).xyz;${gustField}
+          transformed.xz+=vec2(.83,.42)*smoothstep(0.,.3,position.y)*.05*push*breeze.y;
+        `);
+  };
+  return breeze.value;
+}
+
 // A small tile of overlapping strokes. Shade the near grass without a
 // second illustration download or a change of surface as Skykeep arrives.
 function brushwork() {
@@ -280,7 +298,7 @@ export function titleGarden(ramp: T.Texture, low: boolean) {
   skyline(mountains);
   const { castle, wave } = belfries();
   const grass = slope(ramp), plants = florets(low);
-  const ridges = mountains.mesh("greeting-hills");
+  const ridges = mountains.mesh("greeting-hills"), gust = sway(plants.material);
   root.add(grass, plants, ridges, clouds, castle);
   root.name = "skykeep-title-garden";
   root.rotation.y = 0.14;
@@ -288,7 +306,7 @@ export function titleGarden(ramp: T.Texture, low: boolean) {
   return {
     root,
     shown: false,
-    update(hero: T.Vector3, width: number, height: number, t: number, hills: boolean) {
+    update(hero: T.Vector3, width: number, height: number, t: number, hills: boolean, breeze = false) {
       root.position.set(hero.x, 0, hero.z);
       const tall = width < 1024 && width <= height;
       const ratio = width / Math.max(1, height);
@@ -304,6 +322,7 @@ export function titleGarden(ramp: T.Texture, low: boolean) {
       castle.scale.setScalar(scale);
       clouds.position.x = 1.73 * sin(0.096 * t);
       clouds.visible = ridges.visible = hills;
+      gust.set(t, breeze ? (low ? 0.66 : 1) * breath(t) : 0);
       if (last !== t) wave(t);
       last = t;
     },

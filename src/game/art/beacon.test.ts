@@ -8,6 +8,21 @@ import { buildIntegratedContext } from "@/game/content/review-context";
 import { CROWN } from "@/game/content/crown";
 import { enamel, lightPass, solarHeart } from "./beacon.ts";
 
+test("A finale saved while the wind is held lights the Sunwing at once, and a live one still sweeps", () => {
+  const held = lightPass();
+  assert.equal(held(false, 40, false), -1);
+  assert.equal(held(true, 40, false), 1);
+  assert.equal(held(true, 40, false), 1);
+  // Letting the wind back in does not replay the ceremony.
+  assert.equal(held(true, 40.02, true), 1);
+  const live = lightPass();
+  live(false, 40, true);
+  assert.equal(live(true, 40, true), 0);
+  assert.ok(live(true, 40.3, true) > 0.2);
+  // Holding it midway finishes the sweep.
+  assert.equal(live(true, 40.3, false), 1);
+});
+
 test("Only a fresh confirmation sends light outwards, still and restored entries go straight to the end", () => {
   const drive = lightPass();
   assert.equal(drive(false, 0), -1);
