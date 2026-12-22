@@ -50,8 +50,9 @@ test("The lawn under the gates joins the breeze when its art arrives, rooted in 
   root.add(bed);
   wind.show(on, 5, false, 5);
   assert.equal(lean(lawn, 0), 0);
-  // A short blade reads from the path. A tall frond never lies down.
-  assert.ok(lean(lawn, 0.07) > 0.008 && lean(lawn, 0.07) < 0.03, "blade " + lean(lawn, 0.07));
+  // A typical blade leans a fifth of its height, between the ferns and the
+  // turf edge beside it. A tall frond never lies down.
+  assert.ok(lean(lawn, 0.14) > 0.028 && lean(lawn, 0.14) < 0.041, "blade " + lean(lawn, 0.14));
   assert.ok(lean(lawn, 0.6) > 0.04 && lean(lawn, 0.6) < 0.12, "frond " + lean(lawn, 0.6));
   assert.deepEqual(uniforms(lawn).breeze.value.toArray(), [5, 1]);
 });
@@ -212,7 +213,8 @@ test("The star banners hang from a still rail, and the widest gust leaves the se
   assert.equal(lean(fabric, 0), 0);
   assert.ok(lean(fabric, -0.075) < 0.002);
   const hem = lean(fabric, -1.96);
-  assert.ok(hem > 0.06 && hem < 0.2, "hem " + hem);
+  // Less would not read from the middle of the courtyard.
+  assert.ok(hem > 0.14 && hem < 0.2, "hem " + hem);
   // The left banner sways toward the seals. Its cloth is 0.47 wide each side.
   assert.ok(-frame.pier + 1.13 * (0.47 + 1.3 * hem) < -frame.half);
 });

@@ -79,8 +79,8 @@ function flex(mesh: T.Mesh, high: boolean) {
     return mesh.name === "orchard-Shrub" ? "smoothstep(.1,.55,position.y)*.034" : "smoothstep(.64,1.85,position.y)*.091";
   // The courtyard lawn holds short blades and tall fronds in one mesh.
   if (mesh.name === "courtyard-plants")
-    return "(smoothstep(0.,.11,position.y)*.019+smoothstep(.06,.75,position.y)*.06)*freshWind";
-  if (mesh.name === "courtyard-pennants") return "smoothstep(0.,1.96,-position.y)*.12*freshWind";
+    return "(smoothstep(0.,.11,position.y)*.03+smoothstep(.06,.75,position.y)*.06)*freshWind";
+  if (mesh.name === "courtyard-pennants") return "smoothstep(0.,1.96,-position.y)*.15*freshWind";
   if (mesh.geometry.hasAttribute("ivyFlex")) return high ? "ivyFlex*.047" : "ivyFlex*.047*freshWind";
 }
 
