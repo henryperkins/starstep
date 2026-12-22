@@ -2174,7 +2174,7 @@ export class World {
         this.moltenPool.value = produced("magma");
         this.forgeFinish.show(produced("masonry"), produced("kilns"), produced("vault"), painted,
           produced("kilnwork"), this.moltenPool.value, produced("hearth"), produced("badlands"), produced("mill"),
-          moving);
+          moving, this.living !== undefined);
       }
       this.isleFinish?.show(produced("cloudstone"), produced("brass"), produced("shuttle"), produced("wisps"),
         this.air(),
@@ -2201,6 +2201,7 @@ export class World {
       }
       const { time } = this.presentation;
       this.wind?.show(options, time, sim.reducedMotion, this.breeze);
+      this.forgeFinish?.burn(this.living);
       const animals = options.wildlife && !sim.reducedMotion;
       const leaves = options.wind && !sim.reducedMotion;
       if (this.wind && (animals || leaves)) {

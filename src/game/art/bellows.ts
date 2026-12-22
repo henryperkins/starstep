@@ -191,13 +191,14 @@ function vapor() {
   }
   const geo = b.geometry();
   geo.setAttribute("offset", new T.Float32BufferAttribute(offsets, 1));
-  geo.boundingSphere = new T.Sphere(new T.Vector3(-3, 13, 0), 7.4);
-  const t = { value: 0 };
+  geo.boundingSphere = new T.Sphere(new T.Vector3(2, 17, 0), 24);
+  const t = { value: 0 }, tall = { value: 0 };
   const material = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide });
   material.forceSinglePass = true;
   material.onBeforeCompile = s => {
     s.uniforms.drift = t;
-    s.vertexShader = "uniform float drift; attribute float offset; varying float ink;\n" +
+    s.uniforms.tall = tall;
+    s.vertexShader = "uniform float drift, tall; attribute float offset; varying float ink;\n" +
       s.vertexShader.replace("#include <begin_vertex>", /* glsl */ `
         #include <begin_vertex>
         float u=fract(drift*.212+offset);
@@ -206,14 +207,29 @@ function vapor() {
         transformed.y+=10.14+u*5.47;
         transformed.z=-.77+offset*.01;
         ink=.393*(1.-u*u)*smoothstep(0.,.125,u)*(1.-length(position.xy));
+        if (tall > 0.) {
+          // The same nine puffs climb twice as far, and every chimney trails
+          // them downwind whichever way its engine faces.
+          u=fract(drift*.074+offset);
+          vec2 lee=normalize(vec2(.83,.42)*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz));
+          float reach=17.*u*(.45+.55*u);
+          transformed.xy=position.xy*(1.24+3.9*u);
+          transformed+=vec3(-4.758+lee.x*reach+.42*sin(6.*u-drift*.5+offset*9.), 10.2+11.5*u*(1.-.22*u), -.77+offset*.01+lee.y*reach);
+          ink=(1.-u)*smoothstep(0.,.07,u)*(1.-dot(position.xy,position.xy)*1.9);
+        }
+      `).replace("#include <fog_vertex>", `
+        #include <fog_vertex>
+        #ifdef USE_FOG
+          vFogDepth*=1.-.5*tall;
+        #endif
       `);
     s.fragmentShader = "varying float ink;\n" + s.fragmentShader.replace("#include <color_fragment>", `
       #include <color_fragment>
-      diffuseColor.a*=ink;
+      diffuseColor.a*=min(ink,.56);
     `);
   };
   material.customProgramCacheKey = () => "chimney-smoke";
-  return { mesh: strikes(geo, material, "works-exhaust"), t };
+  return { mesh: strikes(geo, material, "works-exhaust"), t, tall };
 }
 
 export function bellows(root: T.Group, light: boolean) {
@@ -228,12 +244,13 @@ export function bellows(root: T.Group, light: boolean) {
   const plume = light ? null : vapor();
   root.add(assemblyMesh);
   if (plume) root.add(plume.mesh);
-  return (visible: boolean, time: number | null) => {
+  return (visible: boolean, time: number | null, tall = false) => {
     assemblyMesh.visible = visible;
     if (visible) transmission(time ?? 0, drive.value);
     if (plume) {
       plume.mesh.visible = visible && time !== null;
       plume.t.value = time ?? 0;
+      plume.tall.value = tall ? 1 : 0;
     }
   };
 }
