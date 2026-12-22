@@ -528,6 +528,10 @@ export class Game {
       if (views.active()) {
         acc = 0;
         views.render(raw);
+        // Hear a gust behind an ending as it is seen. Held air stays level.
+        if (views.ending()) {
+          placeListener(this.sim.level, this.sim.player.pos, this.world.sceneryTime, [], this.world.poolRadius);
+        }
         this.raf = requestAnimationFrame(loop);
         return;
       }

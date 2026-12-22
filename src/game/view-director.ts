@@ -74,6 +74,7 @@ export function directViews(world: World, sim: Sim, cancel: () => void, blocked:
 
   return {
     active: () => !!shot || !!ending,
+    ending: () => !!ending,
     celebrate() {
       if (shot || ending || blocked()) return;
       const reward = sim.takeCelebration();
@@ -102,6 +103,7 @@ export function directViews(world: World, sim: Sim, cancel: () => void, blocked:
           ending.elapsed += Math.max(0, delta);
           if (sim.reducedMotion || ending.elapsed >= revealSeconds) show("victory");
         }
+        world.linger(sim, Math.max(0, delta));
         if (ending.lens) {
           ending.lens.aspect = world.camera.aspect;
           frameRestoration(ending.lens, sim.context.campaign.facade, ending.kind === "reveal" ? ending.elapsed : revealSeconds);

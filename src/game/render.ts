@@ -1694,6 +1694,55 @@ export class World {
       m.side.position.set(m.baseSide.x + s.ox, m.baseSide.y + s.oy, m.baseSide.z + s.oz);
       m.top.position.set(m.baseTop.x + s.ox, m.baseTop.y + s.oy, m.baseTop.z + s.oz);
     }
+    this.pose(sim);
+
+    this.accents?.observe(sim, dt, elapsed, this.poolRadius);
+    const radius = this.contacts(sim, dt);
+    for (const part of this.particles) {
+      if (dt === 0 || part.life <= 0) continue;
+      part.life -= dt;
+      part.mesh.position.addScaledVector(part.vel, dt);
+      const mat = part.mesh.material as THREE.MeshBasicMaterial;
+      if (part.reaction) {
+        animateBurst(part, part.reaction, dt, radius);
+      } else if (part.dust) {
+        part.vel.y -= 1.4 * dt;
+        part.vel.x *= Math.max(0, 1 - 3 * dt);
+        part.vel.z *= Math.max(0, 1 - 3 * dt);
+        const k = part.span > 0 ? Math.max(0, part.life / part.span) : 0;
+        part.mesh.scale.setScalar(0.45 + (1 - k) * 2.1);
+        mat.opacity = k;
+      } else {
+        part.vel.y -= 8 * dt;
+        part.mesh.scale.setScalar(1);
+        mat.opacity = Math.max(0, part.life * 2);
+      }
+      part.mesh.visible = part.life > 0;
+    }
+
+    if (running || this.reframe || sim.snapCam) this.frameCamera(sim, dt);
+    this.reframe = false;
+    this.timberGuide?.(sim, this.camera, this.renderer.domElement.clientHeight);
+    // A hit still has a cue on the fallback model. Never blink Pip out of
+    // play, including during loading, camera compression or invulnerability.
+    this.fallbackHero.scale.setScalar(p.invuln > 0 && !sim.reducedMotion ? 1 + 0.035 * Math.sin(sim.time * 20) : 1);
+    this.hero.visible = !(sim.mode === "title" && this.pip?.pending);
+    this.followSun(sim);
+  }
+
+  /** One frame behind an ending. The scenery carries on from where play left
+   * it, while Pip, the camera, bursts and the simulation hold still. The
+   * earlier view holds the scenery too. */
+  linger(sim: Sim, elapsed: number) {
+    this.windy = useScenery.getState().wind && !sim.reducedMotion;
+    this.presentation.step(sim, this.living === undefined ? 0 : elapsed, this.windy);
+    this.pose(sim);
+  }
+
+  // Place everything that follows the presentation clock. The same clock and
+  // simulation always give the same scene.
+  private pose(sim: Sim) {
+    const time = sim.reducedMotion ? 0 : this.presentation.time;
     // Ring's low banks slide to and fro here. Alive, they roll where they lie.
     this.courseArt?.sync(sim, this.breeze ?? time,
       this.living === undefined && (this.windy || this.breeze !== undefined));
@@ -1757,39 +1806,6 @@ export class World {
     });
     if (this.lavaMat) this.lavaMat.uniforms.uTime.value = time;
     this.skyMat.uniforms.uTime.value = wispTime(time, this.breeze);
-
-    this.accents?.observe(sim, dt, elapsed, this.poolRadius);
-    const radius = this.contacts(sim, dt);
-    for (const part of this.particles) {
-      if (dt === 0 || part.life <= 0) continue;
-      part.life -= dt;
-      part.mesh.position.addScaledVector(part.vel, dt);
-      const mat = part.mesh.material as THREE.MeshBasicMaterial;
-      if (part.reaction) {
-        animateBurst(part, part.reaction, dt, radius);
-      } else if (part.dust) {
-        part.vel.y -= 1.4 * dt;
-        part.vel.x *= Math.max(0, 1 - 3 * dt);
-        part.vel.z *= Math.max(0, 1 - 3 * dt);
-        const k = part.span > 0 ? Math.max(0, part.life / part.span) : 0;
-        part.mesh.scale.setScalar(0.45 + (1 - k) * 2.1);
-        mat.opacity = k;
-      } else {
-        part.vel.y -= 8 * dt;
-        part.mesh.scale.setScalar(1);
-        mat.opacity = Math.max(0, part.life * 2);
-      }
-      part.mesh.visible = part.life > 0;
-    }
-
-    if (running || this.reframe || sim.snapCam) this.frameCamera(sim, dt);
-    this.reframe = false;
-    this.timberGuide?.(sim, this.camera, this.renderer.domElement.clientHeight);
-    // A hit still has a cue on the fallback model. Never blink Pip out of
-    // play, including during loading, camera compression or invulnerability.
-    this.fallbackHero.scale.setScalar(p.invuln > 0 && !sim.reducedMotion ? 1 + 0.035 * Math.sin(sim.time * 20) : 1);
-    this.hero.visible = !(sim.mode === "title" && this.pip?.pending);
-    this.followSun(sim);
   }
 
   private poseCoins(mesh: THREE.InstancedMesh | null, sim: Sim, red: boolean, stamped = false) {
