@@ -136,6 +136,8 @@ export function isWorldArt(focus: string) {
 export function selected(choice: Production, key: Treatment) {
   if (choice.previous) return false;
   if (isWorldArt(key)) {
+    // The breeze passes through every other artwork. Keep them on both sides.
+    if (choice.focus === "breeze" && key !== "breeze") return true;
     return choice.after && (choice.focus === "all" || choice.focus === "kingdom" || choice.focus === key);
   }
   if (isWorldArt(choice.focus)) return true;
