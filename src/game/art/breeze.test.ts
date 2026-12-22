@@ -144,7 +144,57 @@ test("Cloud shadows cross the lawn with the clouds, and hold where they are with
   assert.deepEqual(shade(on, 34, true), [0, 1]);
 });
 
-const { campaign } = buildIntegratedContext();
+test("The same shade crosses the flat stone of Ring and the Crown, fainter, and never a rim, a wall or a moving deck", () => {
+  const courses = {
+    clouds: { art: "ring-isles-art", floors: ["ring-cloudstone"], kept: ["isle-rims", "shuttle-rim", "ring-shuttle-4"] },
+    crown: { art: "crown-sky-clock", floors: ["crown-paving", "crown-summit"], kept: ["crown-laurel", "crown-arcade", "crown-shuttle-4", "crown-left"] },
+  };
+  const plain = new T.MeshToonMaterial();
+  for (const [id, { art: kit, floors, kept }] of Object.entries(courses)) {
+    const place = levels[id as "clouds" | "crown"]!, root = new T.Group();
+    const sky = new T.ShaderMaterial({ uniforms: { top: { value: new T.Color() }, bottom: { value: new T.Color() } } });
+    const update = daylight(root, place, sky, new T.Fog(0xffffff, 1, 2), "balanced");
+    const show = (options: typeof on, air: number | undefined, stone: boolean) =>
+      update(options, 40, false, new T.PerspectiveCamera(), [], undefined, false, air, stone);
+    // The painted stone can arrive late, or never. The crest that waits on
+    // the summit shares its floor's name, and is there first.
+    const crest = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
+    crest.name = floors.at(-1)!;
+    root.add(crest);
+    show(on, 1, true);
+    const art = new T.Group();
+    art.name = kit;
+    root.add(art);
+    const [stones, others] = [floors, kept].map(names => names.map(name => {
+      const mesh = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
+      mesh.name = name;
+      art.add(mesh);
+      return mesh.material;
+    }));
+    show(on, 6, false);
+    for (const material of [...stones, ...others]) assert.equal(material.onBeforeCompile, plain.onBeforeCompile, "The earlier view was repainted");
+    show(on, 7, true);
+    for (const material of [...others, crest.material]) assert.equal(material.onBeforeCompile, plain.onBeforeCompile);
+    for (const material of stones) {
+      show(on, 7, true);
+      const { patchSun } = uniforms(material);
+      assert.deepEqual(patchSun.value.toArray(), [7, 1]);
+      show(off, 7, true);
+      assert.deepEqual(patchSun.value.toArray(), [7, 1]);
+      show({ ...on, shadows: false }, 8, true);
+      assert.equal(patchSun.value.y, 0);
+      show(on, 9, false);
+      assert.equal(patchSun.value.y, 0);
+      const shader = { uniforms: {}, vertexShader: "", fragmentShader: "#include <opaque_fragment>" };
+      material.onBeforeCompile(shader as never, undefined as never);
+      const [red, green, blue] = shader.fragmentShader.match(/coolShade\*vec3\(([^)]+)/)![1].split(",").map(Number);
+      assert.ok(red < 0.135 * 0.8 && green < 0.106 * 0.8 && blue < 0.062 * 0.8 && red > 0.09, "Shade " + [red, green, blue]);
+      assert.match(shader.fragmentShader, /coolShade\*=smoothstep\([^)]*stoneUp\)/, "Shade falls on walls too");
+    }
+  }
+});
+
+const { campaign, levels } = buildIntegratedContext();
 const crests = campaign.objectives.map(o => o.id);
 const frame = sealSurround(crests.length, campaign.facade);
 

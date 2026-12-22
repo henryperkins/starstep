@@ -56,7 +56,7 @@ These are the builder's calls, open to correction.
 - **The forge runs on the breeze's clock.** Its wheels and bellows already stop with the wind, so the fires they feed stop too. The lava keeps flowing, as today.
 - **Flecks leave when the wind is off,** like the drifting leaves. A petal hanging in mid-air would look broken.
 - **Embers rise only over open lava,** never over a floor. Ice flecks and petals stay above head height over a floor. All of them fade near Pip and near the lens.
-- **Shade falls on flat stone only.** Brass rims, painted marks and corner fans keep today's brightness, so an edge stands out at least as well as now.
+- **Shade falls on fixed, flat stone only.** Brass rims, corner fans, walls and moving decks keep today's brightness, so an edge stands out at least as well as now. Patterns painted into the Crown's floors, such as the summit compass, take the shade evenly with the stone around them.
 - **The Crown's banks lean by at most 0.6 units.** They keep the 1.44 units of clear air from floors and carriage sweeps that the present test asks for.
 - **Every ending view stays alive,** including the credits and the card for all sixteen crests. A photo and a pause still hold the scene.
 - **Before keeps today's paused ending.**
