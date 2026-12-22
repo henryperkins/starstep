@@ -1617,7 +1617,7 @@ export class World {
     const celebrate = produced("salute");
     if (celebrate && sim.mode === "crest") this.catcher ??= crestCatch(this.levelRoot);
     this.catcher?.observe(sim, reward, celebrate,
-      this.starMeshes[sim.stars.findIndex(s => s.id === sim.crestId)], this.pip?.paw);
+      this.starMeshes[sim.stars.findIndex(s => s.id === sim.crestId)], this.pip?.paw, produced("turn"));
 
     const pose = this.pip?.pose;
     if (pose && this.renderer.domElement.dataset.pipPose !== pose) this.renderer.domElement.dataset.pipPose = pose;

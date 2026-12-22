@@ -221,12 +221,16 @@ test("The crest moment holds the second lift, turned to the player, until the ca
   assert.notDeepEqual(paw.matrixWorld.elements, raised);
 });
 
-test("With reduced motion the held crest is in plain view on every heading, and Pip neither turns nor moves", async t => {
+// Pip also faces the path when the crest celebration is compared on its own.
+for (const [when, reducedMotion, turn, settle] of [
+  ["With reduced motion", true, true, 12],
+  ["With Pip's turn switched off", false, false, 45],
+] as const) test(when + " the held crest is in plain view on every heading, and Pip neither turns nor moves", async t => {
   const { sim, p, scene, body, face, frame, sync } = await setup(t);
   const hero = new Group(), course = new Group();
   hero.add(scene);
   const source = new Mesh(), catcher = crestCatch(course);
-  sim.prefs = { ...sim.prefs, reducedMotion: true };
+  sim.prefs = { ...sim.prefs, reducedMotion };
   sim.mode = "crest";
   sim.crestId = "keep-roof";
   sim.camYaw = -0.23;
@@ -249,12 +253,14 @@ test("With reduced motion the held crest is in plain view on every heading, and 
     hero.rotation.y = p.yaw + Math.PI;
     sim.effectEpoch++;
     const hold = (frames: number) => {
-      for (let i = 0; i < frames; i++) frame(1 / 60, true, false, true, true, false, true, true);
-      hero.updateMatrixWorld(true);
-      catcher.observe(sim, 1 / 60, true, source, sync.paw);
+      for (let i = 0; i < frames; i++) {
+        frame(1 / 60, true, false, turn, turn, false, turn, true);
+        hero.updateMatrixWorld(true);
+        catcher.observe(sim, 1 / 60, true, source, sync.paw, turn);
+      }
       return sync.paw.matrixWorld.elements.slice();
     };
-    const raised = hold(12);
+    const raised = hold(settle);
     assert.deepEqual(hold(60), raised, "the paw stays where it is");
     assert.equal(scene.rotation.y, 0, "Pip keeps facing the path");
     for (const { skin, solid } of skins) {

@@ -11,11 +11,11 @@ const RAY = 0.48; // compassCrest's long rays
 
 type Model = Pick<Sim, "mode" | "crestId" | "reducedMotion" | "effectEpoch" | "camYaw" | "player">;
 
-// Reduced motion keeps Pip facing the path, so the raised paw could end up
-// behind the hat. On those headings the arm swings round to the nearer side of
-// the picture and the crest tips outward about the paw. Heading 0 runs straight
-// away from the camera and rises towards picture right. It is fixed while the
-// card is open, so neither one moves.
+// Reduced motion keeps Pip facing the path, and so does switching the turn off,
+// so the raised paw could end up behind the hat. On those headings the arm
+// swings round to the nearer side of the picture and the crest tips outward
+// about the paw. Heading 0 runs straight away from the camera and rises towards
+// picture right. It is fixed while the card is open, so neither one moves.
 export function crestStill({ camYaw, player }: Pick<Sim, "camYaw" | "player">) {
   const turn = camYaw - player.yaw, heading = atan2(sin(turn), cos(turn));
   if (heading < -0.35 || heading > 2.65) return { swing: 0, tip: 0 };
@@ -44,7 +44,7 @@ export function crestCatch(root: T.Object3D) {
     return q.premultiply(root.getWorldQuaternion(local).invert());
   }
 
-  function observe(sim: Model, dt: number, on: boolean, source?: T.Mesh, paw?: T.Object3D) {
+  function observe(sim: Model, dt: number, on: boolean, source?: T.Mesh, paw?: T.Object3D, turns = true) {
     const elbowJoint = paw?.parent;
     if (!on || sim.mode !== "crest" || !sim.crestId || !paw || !elbowJoint) {
       clear();
@@ -73,7 +73,7 @@ export function crestCatch(root: T.Object3D) {
     wrist.setFromMatrixPosition(paw.matrixWorld);
     elbow.setFromMatrixPosition(elbowJoint.matrixWorld);
     hold.subVectors(wrist, elbow).normalize().multiplyScalar(CREST_CATCH.reach).add(wrist);
-    face.setFromEuler(turn.set(0, sim.camYaw, sim.reducedMotion ? crestStill(sim).tip : 0));
+    face.setFromEuler(turn.set(0, sim.camYaw, turns && !sim.reducedMotion ? 0 : crestStill(sim).tip));
     hold.add(ray.set(0, RAY * CREST_CATCH.size * CREST_CATCH.rise, 0).applyQuaternion(face));
     root.worldToLocal(hold);
     toRoot(face);

@@ -220,9 +220,9 @@
     justify-items: start;
     background: linear-gradient(270deg, #06163229, #0616320a 50%, #07183275);
   }
-  /* Pip holds the earned crest up beside the middle of the view. With the
-     drift of a slow frame it reaches 18% of the view's height to either
-     side, so the card stops there, whatever its message or safe area. */
+  /* Pip's raised crest reaches 18% of the view's height to either side of the
+     middle, slow frames included, so the card stops there. Under 14.5rem its
+     buttons drop out of sight, so below about 640px wide it overlaps instead. */
   [data-p5-surface="reward"] .game-menu-card {
     max-width: max(14.5rem, 50vw - var(--reward-edge) - 18dvh);
   }

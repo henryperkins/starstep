@@ -13,6 +13,8 @@ const pulse = (t: number, a: number, b: number, c: number, d: number) =>
 const ratio = (n: number) => clamp(n, 0, 1);
 // The second lift of celebrate_crest, where the left paw is high and Pip still faces the camera.
 const CREST_HOLD = 0.61;
+// Facing the path instead, Pip holds this pose. crestStill() is fitted to it.
+const CREST_STILL = 0.41;
 const UP = new Vector3(0, 1, 0);
 type Input = Pick<Sim, "player" | "mode" | "level" | "time" | "prefs" | "reducedMotion" | "effectEpoch" | "crestId" | "camYaw">;
 type Limb = { upper: Bone; elbow: Bone; paw: Bone; hip: Bone; knee: Bone; ankle: Bone;
@@ -305,11 +307,13 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
     const raw = phaseOf(pose, p, elapsed, reduce ? 0 : clock);
     // A held crest stays up on the salute's second lift until the card
     // closes. The turn and the follow-through read the same held phase.
-    const phase = hold && pose === "celebrate_crest" ? min(raw, CREST_HOLD) : raw;
+    // Pip faces the path with reduced motion or with the turn switched off.
+    const ahead = reduce || !turn;
+    const phase = hold && pose === "celebrate_crest" ? min(raw, ahead ? CREST_STILL : CREST_HOLD) : raw;
     // Turn with the raised heel, centered on the stance. Only the presentation
     // group turns. The body, clip root, camera, input yaw and reward clock
     // keep their original values. An interruption restores facing immediately.
-    if (turn && !reduce && pose === "celebrate_crest") {
+    if (!ahead && pose === "celebrate_crest") {
       const arc = sim.camYaw - (p.yaw + PI) - 0.19;
       model.rotation.y = Math.atan2(sin(arc), cos(arc)) * pulse(phase, 0.073, 0.346, 0.713, 0.981);
     } else model.rotation.y = 0;
@@ -319,9 +323,9 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
     } else {
       const sample = samples.get(pose);
       if (!sample) throw new Error("Missing Pip clip " + pose);
-      sample(reduce && pose === "celebrate_crest" ? 0.41 : phase);
-      // Pip does not turn in that still, so the arm brings the crest into view.
-      if (reduce && hold && pose === "celebrate_crest")
+      sample(reduce && pose === "celebrate_crest" ? CREST_STILL : phase);
+      // Without the turn, the arm brings the held crest out from behind the hat.
+      if (ahead && hold && pose === "celebrate_crest")
         limbs[0].upper.quaternion.premultiply(swap.setFromAxisAngle(UP, crestStill(sim).swing));
     }
     if (pose === "wall_kick" && mirror) {
