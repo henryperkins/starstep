@@ -76,6 +76,29 @@ test("inner cloudstone tiles meet the brass rim symmetrically on all four edges"
   }
 });
 
+test("Only the tiles of fixed islands are marked as tread, never the brass lip, a cut side or the shuttle", t => {
+  const { level, art } = study(t);
+  const fixed = level.solids.filter(s => !s.move);
+  const inside = (v: number, from: number, to: number) => v >= from + 0.12 - 1e-5 && v <= to - 0.12 + 1e-5;
+  for (const mesh of art.supports) {
+    const { position: p, tread } = mesh.geometry.attributes;
+    assert.ok(tread, mesh.name + " has no marks");
+    let area = 0;
+    for (let i = 0; i < p.count; i += 3) {
+      const [a, b, c] = [i, i + 1, i + 2].map(k => {
+        assert.equal(tread.getX(k), tread.getX(i));
+        return new THREE.Vector3().fromBufferAttribute(p, k);
+      });
+      if (!tread.getX(i)) continue;
+      for (const { x, y, z } of [a, b, c]) assert.ok(fixed.some(({ min, max }) =>
+        Math.abs(y - max[1]) < 1e-5 && inside(x, min[0], max[0]) && inside(z, min[2], max[2])), "Marked off the tiles: " + [x, y, z]);
+      area += b.sub(a).cross(c.sub(a)).length() / 2;
+    }
+    const tiles = mesh.name === "ring-cloudstone" ? fixed.reduce((sum, { min, max }) => sum + (max[0] - min[0] - 0.24) * (max[2] - min[2] - 0.24), 0) : 0;
+    assert.ok(Math.abs(area - tiles) <= tiles * 0.001, `${mesh.name}: marked ${area} of ${tiles}`);
+  }
+});
+
 test("buildRingArt stays finite and within AABB bounds on narrow solids and disposes owned resources once", t => {
   const { level } = buildRing();
   const solids = [

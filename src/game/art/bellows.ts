@@ -181,13 +181,25 @@ const step = /* glsl */ `
   else if (part == 7.) transformed.xy+=crank();
 `;
 
+/** Tall smoke, by the age of a puff from 0 to 1: its size, how high and how
+ * far downwind it has gone, and how dark its middle is. */
+export const tallSmoke = {
+  puffs: 18,
+  size: "1.8+4.2*u", rise: "11.5*u*(1.-.22*u)", reach: "17.*u*(.45+.55*u)", ink: ".4*(1.-u)*smoothstep(0.,.07,u)",
+};
+
 function vapor() {
   const b = new Inlay();
   const offsets: number[] = [];
-  for (let i = 0; i < 9; i++) {
-    const seed = i / 9;
+  // The nine puffs of the low plume come first, and are drawn alone for it.
+  // Tall smoke puts another between each two.
+  const low = 9;
+  let few = 0;
+  for (let i = 0; i < tallSmoke.puffs; i++) {
+    const seed = i < low ? i / low : (i - low + 0.5) / low;
     b.rim(0, 0, 0, 0.654 + 0.111 * sin(i * 2.4), 0, 0x72485d, 9, 0.68 * i, turn, 0, 0xc68272);
     while (offsets.length < b.vertexCount) offsets.push(seed);
+    if (i === low - 1) few = b.indexCount;
   }
   const geo = b.geometry();
   geo.setAttribute("offset", new T.Float32BufferAttribute(offsets, 1));
@@ -198,7 +210,7 @@ function vapor() {
   material.onBeforeCompile = s => {
     s.uniforms.drift = t;
     s.uniforms.tall = tall;
-    s.vertexShader = "uniform float drift, tall; attribute float offset; varying float ink;\n" +
+    s.vertexShader = "uniform float drift, tall; attribute float offset; varying float ink, soft;\n" +
       s.vertexShader.replace("#include <begin_vertex>", /* glsl */ `
         #include <begin_vertex>
         float u=fract(drift*.212+offset);
@@ -207,15 +219,22 @@ function vapor() {
         transformed.y+=10.14+u*5.47;
         transformed.z=-.77+offset*.01;
         ink=.393*(1.-u*u)*smoothstep(0.,.125,u)*(1.-length(position.xy));
+        soft=1.;
         if (tall > 0.) {
-          // The same nine puffs climb twice as far, and every chimney trails
-          // them downwind whichever way its engine faces.
+          // These puffs climb twice as far, and every chimney trails them
+          // downwind whichever way its engine faces.
           u=fract(drift*.074+offset);
           vec2 lee=normalize(vec2(.83,.42)*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz));
-          float reach=17.*u*(.45+.55*u);
-          transformed.xy=position.xy*(1.24+3.9*u);
-          transformed+=vec3(-4.758+lee.x*reach+.42*sin(6.*u-drift*.5+offset*9.), 10.2+11.5*u*(1.-.22*u), -.77+offset*.01+lee.y*reach);
-          ink=(1.-u)*smoothstep(0.,.07,u)*(1.-dot(position.xy,position.xy)*1.9);
+          float reach=${tallSmoke.reach};
+          // Each one faces the eye. Flat to its engine, it would shrink to a
+          // sliver from the side and leave the plume in dots.
+          mat3 seen=mat3(modelViewMatrix)*mat3(instanceMatrix);
+          vec2 q=position.xy*(${tallSmoke.size});
+          transformed=normalize(vec3(seen[0].x,seen[1].x,seen[2].x))*q.x
+            +normalize(vec3(seen[0].y,seen[1].y,seen[2].y))*q.y;
+          transformed+=vec3(-4.758+lee.x*reach+.42*sin(6.*u-drift*.5+offset*9.), 10.2+${tallSmoke.rise}, -.77+offset*.01+lee.y*reach);
+          ink=${tallSmoke.ink};
+          soft=1.-step(.1,dot(position.xy,position.xy));
         }
       `).replace("#include <fog_vertex>", `
         #include <fog_vertex>
@@ -223,13 +242,19 @@ function vapor() {
           vFogDepth*=1.-.5*tall;
         #endif
       `);
-    s.fragmentShader = "varying float ink;\n" + s.fragmentShader.replace("#include <color_fragment>", `
+    s.fragmentShader = "uniform float tall; varying float ink, soft;\n" + s.fragmentShader.replace("#include <color_fragment>", `
       #include <color_fragment>
       diffuseColor.a*=min(ink,.56);
+      if (tall > 0.) diffuseColor.a*=smoothstep(0.,1.,soft);
     `);
   };
   material.customProgramCacheKey = () => "chimney-smoke";
-  return { mesh: strikes(geo, material, "works-exhaust"), t, tall };
+  const show = (time: number, high: boolean) => {
+    t.value = time;
+    tall.value = high ? 1 : 0;
+    geo.setDrawRange(0, high ? Infinity : few);
+  };
+  return { mesh: strikes(geo, material, "works-exhaust"), show };
 }
 
 export function bellows(root: T.Group, light: boolean) {
@@ -249,8 +274,7 @@ export function bellows(root: T.Group, light: boolean) {
     if (visible) transmission(time ?? 0, drive.value);
     if (plume) {
       plume.mesh.visible = visible && time !== null;
-      plume.t.value = time ?? 0;
-      plume.tall.value = tall ? 1 : 0;
+      plume.show(time ?? 0, tall);
     }
   };
 }

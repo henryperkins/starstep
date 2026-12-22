@@ -20,7 +20,9 @@ const mist = { keep: [25, 64], meadow: [24, 60], clouds: [32, 72], ember: [26, 6
 const floorNames = new Set(["terrain-courtyard", "terrain-meadow", "terrain-timber",
   "terrain-pad", "terrain-lookout", "terrain-sand"]);
 // The fixed floors in a course's painted art. Rims, walls and moving decks
-// keep their light. Look only inside the art: a crest can share a floor's name.
+// keep their light. Ring paints its brass lip and its shuttle with the floor's
+// own material, so its stone also marks the tiles that may take shade.
+// Look only inside the art: a crest can share a floor's name.
 const paving: Partial<Record<CourseId, { art: string; floors: string[] }>> = {
   clouds: { art: "ring-isles-art", floors: ["ring-cloudstone"] },
   crown: { art: "crown-sky-clock", floors: ["crown-paving", "crown-summit"] },
@@ -108,14 +110,14 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
   let rays: T.Group | undefined, lights: T.Group | undefined;
   let currentGrade = "";
   let orchardWash: ReturnType<typeof grassWash> | undefined;
-  function ground(material: T.Material, stone = false) {
+  function ground(material: T.Material, stone = false, marked = false) {
     if (shaded.get(material) === material.onBeforeCompile) return;
     // Chain the live lawn contact map or the camera-cover variant, even
     // when the late illustration has just replaced the shader callback.
     const original = material.onBeforeCompile;
     const key = material.customProgramCacheKey();
     const grass = material instanceof T.MeshToonMaterial && material.map?.name === "meadow-grass";
-    material.customProgramCacheKey = () => key + (grass ? "/daylight/grass" : stone ? "/daylight/stone" : "/daylight");
+    material.customProgramCacheKey = () => key + (grass ? "/daylight/grass" : marked ? "/daylight/tread" : stone ? "/daylight/stone" : "/daylight");
     material.onBeforeCompile = (shader, renderer) => {
       original.call(material, shader, renderer);
       if (grass) {
@@ -130,10 +132,10 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
       }
       shader.uniforms.patchSun = sunlight;
       const face = stone ? "varying float stoneUp;\n" : "";
-      shader.vertexShader = "varying vec2 lawnPosition;\n" + face + shader.vertexShader.replace(
+      shader.vertexShader = "varying vec2 lawnPosition;\n" + face + (marked ? "attribute float tread;\n" : "") + shader.vertexShader.replace(
         "#include <project_vertex>",
         "#include <project_vertex>\nlawnPosition=(modelMatrix*vec4(transformed,1.)).xz;" +
-        (stone ? "\nstoneUp=normalize(mat3(modelMatrix)*normal).y;" : ""),
+        (stone ? `\nstoneUp=normalize(mat3(modelMatrix)*normal).y${marked ? "*tread" : ""};` : ""),
       );
       shader.fragmentShader = "varying vec2 lawnPosition; uniform vec2 patchSun;\n" + face +
         shader.fragmentShader.replace("#include <opaque_fragment>", `
@@ -175,7 +177,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
       // The painted stone arrives after the course, or not at all.
       slabs ??= root.getObjectByName(paved.art)?.children
         .filter((m): m is T.Mesh => m instanceof T.Mesh && paved.floors.includes(m.name));
-      for (const mesh of slabs ?? []) ground(mesh.material as T.Material, true);
+      for (const mesh of slabs ?? []) ground(mesh.material as T.Material, true, mesh.geometry.hasAttribute("tread"));
     } else if (dapple || level.id === "meadow") {
       floors ??= root.children.filter((m): m is T.Mesh => m instanceof T.Mesh && floorNames.has(m.name));
       for (const mesh of floors) if (dapple || mesh.name === "terrain-meadow") ground(mesh.material as T.Material);

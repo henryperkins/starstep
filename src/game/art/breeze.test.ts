@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
 import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildRingArt } from "@/game/art/ring";
 import { LEVELS } from "@/game/levels";
 import { restoredCourt, sealSurround } from "@/game/restoration";
 import { sceneryDefaults } from "@/game/scenery";
@@ -208,6 +209,31 @@ test("The same shade crosses the flat stone of Ring and the Crown, fainter, and 
       assert.match(shader.fragmentShader, /coolShade\*=smoothstep\([^)]*stoneUp\)/, "Shade falls on walls too");
     }
   }
+});
+
+test("Where the stone marks its own tiles the shade keeps to them, and unmarked stone still takes it", () => {
+  const ramp = new T.Texture(), ring = buildRingArt(levels.clouds!, ramp);
+  const crown = new T.Group(), paving = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
+  crown.name = "crown-sky-clock";
+  paving.name = "crown-paving";
+  crown.add(paving);
+  const lift = (id: "clouds" | "crown", art: T.Group, mesh: T.Mesh) => {
+    const root = new T.Group(), sky = new T.ShaderMaterial({ uniforms: { top: { value: new T.Color() }, bottom: { value: new T.Color() } } });
+    root.add(art);
+    daylight(root, levels[id]!, sky, new T.Fog(0xffffff, 1, 2), "balanced")(on, 40, false, new T.PerspectiveCamera(), [], undefined, false, 7, true);
+    const shader = { uniforms: {}, vertexShader: "#include <project_vertex>", fragmentShader: "" };
+    (mesh.material as T.Material).onBeforeCompile(shader as never, undefined as never);
+    return shader.vertexShader;
+  };
+  // A geometry without the marks would read them as zero, and lose its shade.
+  const marked = lift("clouds", ring.root, ring.supports.find(m => m.name === "ring-cloudstone")!);
+  assert.match(marked, /attribute float tread;/);
+  assert.match(marked, /stoneUp=[^;]*\*tread;/);
+  const bare = lift("crown", crown, paving);
+  assert.match(bare, /stoneUp=/);
+  assert.doesNotMatch(bare, /tread/);
+  ring.dispose();
+  ramp.dispose();
 });
 
 const { campaign, levels } = buildIntegratedContext();
