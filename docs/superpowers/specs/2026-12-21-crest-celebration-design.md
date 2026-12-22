@@ -1,6 +1,6 @@
 # STARSTEP · Crest celebration: the crest lands in Pip's paw
 
-**Status** · Approved by the owner on 2026-12-21, with the instruction to implement it now. Implemented on branch `crest-celebration`. See the [verification record](../../verification/m3-crest-celebration.md) for results. Line numbers are as of `c27e2f9`. Unless a longer path is given, files are under `src/game/`.
+**Status** · Approved by the owner on 2026-12-21, with the instruction to implement it now. Implemented on branch `crest-celebration`. See the [verification record](../../verification/m3-crest-celebration.md) for results. Amended after the review of `2051f6c`, see [After the review](#after-the-review). Line numbers are as of `c27e2f9`. Unless a longer path is given, files are under `src/game/`.
 
 **Size** · A small change: runtime code on top of Pip's existing salute, its tests, and new comparison captures. Pip's model file does not change.
 
@@ -28,7 +28,7 @@ The [storyboard](https://new.express.adobe.com/id/urn:aaid:sc:US:4c15b4c4-39b8-4
 | Hold it up | from about 0.7 s | The salute plays through both lifts and stops on the second. Pip stays turned to the player with the crest raised. The streamers play as today. |
 | Card closes | first frame of play | The crest is gone. Pip faces the path at once, as Pip does today when Continue cuts the salute short. The arms blend down over the existing tenth of a second. |
 
-With reduced motion there is no flight, no sparkle and no turn (Pip never turns under reduced motion, `art/courier.ts:305`). Pip shows the existing still raised pose, seen from behind, with the crest already in the left paw.
+With reduced motion there is no flight, no sparkle and no turn (Pip never turns under reduced motion, `art/courier.ts:305`). Pip shows the existing still raised pose, seen from behind, with the crest already in the left paw. Where Pip would hide the crest, the arm and the crest lean to the side ([After the review](#after-the-review)).
 
 The moment is the same whether the save is pending, failed or done. The crest is earned on touch, and the card reports the save as it does today.
 
@@ -43,7 +43,7 @@ The moment is the same whether the save is pending, failed or done. The crest is
 - The original ("Before") path, which stays as recorded, frozen sparks included.
 - Pip's model file (`public/assets/hero/pip.glb`: 348,208 bytes, 27 joints, 18 clips).
 - The far cirrus and foliage motion samples listed with the same finding.
-- The crest card itself, the camera and the streamers.
+- The crest card itself, the camera and the streamers. The review made one exception, the card's width in landscape.
 - Review combinations with the crest moment switched off. Crest pickups there keep today's sparkle.
 - The enlarged-text findings, which get their own design.
 
@@ -91,3 +91,14 @@ The change fails, even if it works, if it delays input or the card's buttons, mo
   - no crest sparkle while the crest moment is on, with coin sparkles unchanged.
 - New paired captures for the crest celebration comparison show touch, catch, hold and the first frame after Continue. They cover landscape, portrait and desktop, at all reward heights including a pending write, plus the reduced-motion still.
 - The results are recorded against the open finding in the browser check record and the production note.
+
+## After the review
+
+The review of `2051f6c` reproduced four faults ([results](../../verification/m3-crest-celebration.md#the-review-of-2051f6c)) and asked for each outcome below. How each is reached is a call made in the fix.
+
+| Call | Reason |
+|---|---|
+| In landscape the crest card stops 18% of the view's height short of the middle of the picture, whatever its message or safe area. On the smallest phones the receipt and the pending notice use slightly smaller type, so the narrower card still fits. | The hold and the camera are fixed, so the card gives way. The raised crest reaches 12% of the view's height from the middle, and 18% when a 20 fps frame draws Pip three ticks past it. |
+| In the reduced-motion still, the raised arm swings to the nearer side of the picture and the crest tips 50° outward about the paw. Both follow from Pip's heading, which is fixed while the card is up, so nothing moves. With motion on, the hold is unchanged. | Pip never turns there, so the paw is behind the hat when Pip runs away and to the right. At the worst heading and camera pitch the crest was completely hidden. Swinging only the arm shows 17% of it, tipping only the crest 14%, and both together 74%. |
+| Switching from Before to After with the card up takes back the crest's own sparkle, or its particles when "Pickup glints" is off. Coins keep theirs. | The catch claims only effects that have not been drawn yet, so the switch would bring the original fault back. |
+| Turning reduced motion on during the flight puts the crest in the paw on the next frame. Turning it off again does not replay the flight. | "No flight" holds from the moment the preference is on. |
