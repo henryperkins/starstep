@@ -39,7 +39,9 @@ export function installReader() {
   }
 
   function onScreen({ parent, box }) {
-    if (area(showing(box, parent)) < 0.9 * area(box)) return false;
+    // The end of a line is a letter. A sliver above or below it is not.
+    const part = showing(box, parent);
+    if (part.right - part.left < box.right - box.left - 1.5 || part.bottom - part.top < 0.9 * (box.bottom - box.top)) return false;
     // A button resting on the text hides it without clipping it.
     return [0.1, 0.5, 0.9].every((at) => {
       const top = document.elementFromPoint(box.left + (box.right - box.left) * at, (box.top + box.bottom) / 2);
@@ -59,13 +61,20 @@ export function installReader() {
 
   const unique = (list) => [...new Set(list)];
   window.__card = {
+    /** The button a key or the controller would press now, and how much of it can be seen. */
+    focused() {
+      const { action, shown } = buttons().find((b) => b.action === document.activeElement?.dataset?.pauseAction) ?? {};
+      return action ? { action, shown } : null;
+    },
+
     rewind() { for (const e of all()) if (e.scrollTop) e.scrollTop = 0; },
 
     read() {
       const frame = showing(card().getBoundingClientRect(), card().parentElement);
       const top = document.elementFromPoint((frame.left + frame.right) / 2, (frame.top + frame.bottom) / 2);
       if (!card().contains(top)) throw new Error(`Something covers the card: ${top?.textContent.trim().slice(0, 60)}`);
-      const text = lines(), controls = buttons(), seen = new Set(text.filter(onScreen).map((line) => line.id));
+      const text = lines(), controls = buttons(), focused = window.__card.focused();
+      const seen = new Set(text.filter(onScreen).map((line) => line.id));
       const heading = document.getElementById(card().getAttribute("aria-labelledby"));
       const title = text.filter((line) => heading.contains(line.parent)).every((line) => seen.has(line.id));
       const spilled = text.filter(({ parent, box }) => {
@@ -93,7 +102,7 @@ export function installReader() {
         }
         region.scrollTop = start;
       }
-      return { crowded: card().dataset.crowded ?? null, title, spilled: unique(spilled.map((line) => line.text)), overlaps: unique(overlaps),
+      return { crowded: card().dataset.crowded ?? null, title, focused, spilled: unique(spilled.map((line) => line.text)), overlaps: unique(overlaps),
         lost: unique(text.filter((line) => !seen.has(line.id)).map((line) => line.text)),
         buttons: controls.map(({ action, shown, width, height }) => ({ action, shown, width, height })) };
     },

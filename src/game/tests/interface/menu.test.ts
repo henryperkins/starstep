@@ -41,10 +41,11 @@ it("scrolls a card's text while there is more that way, then lets the arrows mov
   assert.equal(scrollStep({ scrollTop: 0, scrollHeight: 100, clientHeight: 100 }, 1), 0);
 });
 
-it("crowds a card only when a button is cut, a label leaves its button, or its list is a few lines", () => {
+it("crowds a card only when words or a button are cut, a label leaves its button, or its list is a few lines", () => {
   const button = { right: 300, bottom: 200, spills: false };
-  const card = { right: 320, bottom: 220, buttons: [button], lists: [] };
+  const card = { right: 320, bottom: 220, wide: false, buttons: [button], lists: [] };
   assert.equal(crowded(card, 16), false);
+  assert.equal(crowded({ ...card, wide: true }, 16), true, "a long word runs past the edge");
   assert.equal(crowded({ ...card, buttons: [{ ...button, bottom: 221 }] }, 16), false, "one pixel is rounding");
   assert.equal(crowded({ ...card, buttons: [{ ...button, bottom: 222 }] }, 16), true);
   assert.equal(crowded({ ...card, buttons: [{ ...button, right: 322 }] }, 16), true);

@@ -5,6 +5,10 @@ import "./card-fit.css";
 // Pictures give way first. If that is not enough, the buttons stay and the words scroll.
 const steps = [undefined, "art", "words"];
 
+/** The parts of a card that have a scrolling box of their own. Until a card is crowded its words do not. */
+const lists = (card: HTMLElement) => [...card.querySelectorAll<HTMLElement>("[data-menu-scroll]")]
+  .filter((list) => getComputedStyle(list).display !== "contents");
+
 /** The far corner of a box. Inside its border when other things have to fit in it. */
 const corner = (item: HTMLElement, border = 0) => {
   const { right, bottom } = item.getBoundingClientRect();
@@ -12,54 +16,83 @@ const corner = (item: HTMLElement, border = 0) => {
 };
 
 function isCrowded(card: HTMLElement, clearance: number) {
-  // Until a card is crowded its words have no box of their own, so nothing in them scrolls.
-  const lists = [...card.querySelectorAll<HTMLElement>("[data-menu-scroll]")]
-    .filter((list) => getComputedStyle(list).display !== "contents");
+  const reading = lists(card);
   // A button inside a list is reached by scrolling it.
   const buttons = [...card.querySelectorAll<HTMLElement>("[data-pause-action]")]
-    .filter((button) => !lists.some((list) => list.contains(button)))
+    .filter((button) => !reading.some((list) => list.contains(button)))
     .map((button) => ({ ...corner(button), spills: button.scrollWidth > button.clientWidth + 1 }));
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   // The credits sit on a panel, and the panel has to fit the screen too.
   const panel = card.querySelector<HTMLElement>(".ending-panel"), frame = panel ?? card;
-  return crowded({ ...corner(frame, frame.clientTop + clearance), buttons, lists }, rem) ||
-    (!!panel && crowded({ ...corner(card), buttons: [{ ...corner(panel), spills: false }], lists: [] }, rem));
+  const edge = corner(frame, frame.clientTop + clearance), screen = corner(card);
+  // What a card holds moves when it is scrolled. Compare as if it were at the top.
+  if (panel) screen.bottom -= card.scrollTop;
+  else edge.bottom -= card.scrollTop;
+  return crowded({ ...edge, wide: frame.scrollWidth > frame.clientWidth + 1, buttons, lists: reading }, rem) ||
+    (!!panel && crowded({ ...screen, wide: false, buttons: [{ ...corner(panel), spills: false }], lists: [] }, rem));
 }
 
 function fit(card: HTMLElement) {
-  const lists = [...card.querySelectorAll<HTMLElement>("[data-menu-scroll]")];
-  const places = lists.map((list) => list.scrollTop);
-  let tight = false;
+  const scrolled = [...card.querySelectorAll<HTMLElement>("[data-menu-scroll]")].map((list) => [list, list.scrollTop] as const);
   for (const step of steps) {
     if (step) card.dataset.crowded = step;
     else delete card.dataset.crowded;
-    // Opening focus may have scrolled the card past its title.
-    card.scrollTop = 0;
     // The usual arrangement stays if nothing is cut. One that already gave way
     // should also clear the frame drawn inside the card's edge.
-    tight = isCrowded(card, step ? 6 : 0);
-    if (!tight) break;
+    if (!isCrowded(card, step ? 6 : 0)) break;
   }
-  lists.forEach((list, i) => { list.scrollTop = places[i]; });
-  // Too small even so. Never leave the chosen button out of sight.
-  if (tight && card.contains(document.activeElement)) document.activeElement?.scrollIntoView({ block: "nearest" });
+  for (const [list, top] of scrolled) list.scrollTop = top;
+}
+
+/** Is at least half of this button in sight? On a crowded card it can be scrolled away. */
+function inView(card: HTMLElement, button: Element) {
+  const box = button.getBoundingClientRect();
+  const { top, bottom } = (lists(card).find((list) => list.contains(button)) ?? card).getBoundingClientRect();
+  return Math.min(box.bottom, bottom) - Math.max(box.top, top) >= box.height / 2;
+}
+
+/** Nobody should press a button they cannot see. The first press only brings it back, and returns true. */
+export function bringBack(card: HTMLElement, button: Element | null) {
+  if (!button || !card.dataset.crowded || inView(card, button)) return false;
+  button.scrollIntoView({ block: "nearest" });
+  return true;
 }
 
 /** Keep a card's usual arrangement while everything on it fits the room and the
     player's text. Otherwise `data-crowded` turns on a compact one in card-fit.css. */
-export function useCardFit(ref: RefObject<HTMLElement | null>, active: boolean) {
-  // After every render. A save can finish and take its warning with it.
+export function useCardFit(ref: RefObject<HTMLElement | null>, active: boolean, surface: string) {
   useLayoutEffect(() => {
-    if (!ref.current) return;
-    if (active) fit(ref.current);
-    else delete ref.current.dataset.crowded;
-  });
-  useLayoutEffect(() => {
-    const room = active && ref.current?.closest(".game-menu-position, .ending-view");
-    if (!room) return;
-    // The room changes with the screen, page zoom and text size, never with the card inside it.
-    const watch = new ResizeObserver(() => { if (ref.current) fit(ref.current); });
-    watch.observe(room);
-    return () => watch.disconnect();
-  }, [ref, active]);
+    const card = ref.current;
+    if (!card) return;
+    if (!active) {
+      delete card.dataset.crowded;
+      return;
+    }
+    fit(card);
+    // The room changes with the screen, page zoom and text size, never with the card
+    // inside it. A chosen button that was in sight before the change stays in sight.
+    let seen = true;
+    const chosen = () => card.contains(document.activeElement) ? document.activeElement : null;
+    const scrolled = () => {
+      const button = chosen();
+      seen = !button || inView(card, button);
+    };
+    const focused = () => { seen = true; };
+    const room = new ResizeObserver(() => {
+      fit(card);
+      if (seen) chosen()?.scrollIntoView({ block: "nearest" });
+    });
+    room.observe(card.closest(".game-menu-position, .ending-view") ?? card);
+    // A save can finish and take its warning with it, or the journal can turn a page.
+    const words = new MutationObserver(() => fit(card));
+    words.observe(card, { childList: true, characterData: true, subtree: true });
+    card.addEventListener("scroll", scrolled, true);
+    card.addEventListener("focusin", focused);
+    return () => {
+      room.disconnect();
+      words.disconnect();
+      card.removeEventListener("scroll", scrolled, true);
+      card.removeEventListener("focusin", focused);
+    };
+  }, [ref, active, surface]);
 }

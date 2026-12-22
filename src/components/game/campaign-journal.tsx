@@ -55,16 +55,16 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
   const [page, setPage] = useState<Page>(won && remaining.length ? "remaining" : hud.courseId);
   const map = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
-  const turned = useRef(false);
+  const [turns, setTurns] = useState(0);
   const turnTo = (next: Page) => {
-    turned.current = true;
     setPage(next);
+    setTurns(turns + 1);
   };
-  // With enlarged text the map and the list can be one long page. Show that
-  // the choice did something, and never move the page before there is one.
+  // With enlarged text the map and the list can be one long page. Show that the
+  // choice did something, even when its page was open, but never before there is one.
   useLayoutEffect(() => {
-    if (printed && turned.current) heading.current?.scrollIntoView({ block: "nearest" });
-  }, [page, printed]);
+    if (printed && turns) heading.current?.scrollIntoView({ block: "nearest" });
+  }, [turns, printed]);
   const showCourse = (course: CourseId) => {
     map.current?.querySelector<HTMLButtonElement>(`[data-pause-action="journal-${course}"]`)?.focus();
     turnTo(course);

@@ -3,11 +3,11 @@
 // enlarged text and phone zoom, and fails if a player would lose anything.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, openSync, writeFileSync } from "node:fs";
+import { delimiter, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkedUrl } from "./browser-guard.mjs";
-import { begin, visits } from "./enlarged-text/cards.mjs";
+import { begin, frames, hold, visits } from "./enlarged-text/cards.mjs";
 import { installReader } from "./enlarged-text/read-card.mjs";
 import { findQaPort, qaServerCommand, stopProcessTree } from "./qa-port.mjs";
 
@@ -21,8 +21,12 @@ const rounds = [
   ...zoomed.map((size) => ({ size, px: 16, rule: "held" })),
 ];
 
-/** What a player would lose on this card. "normal" and "held" keep the buttons in view. "reach" only needs scrolling to work. */
+/** What a player would lose on this card. "normal" and "held" keep the buttons in view, "opened" the focused one
+    too. "reach" only needs scrolling to work. "focus" looks at nothing but the button that has the focus. */
 export function faults(reading, rule) {
+  const { focused } = reading, unseen = !focused ? ["no button has the focus"]
+    : focused.shown < 95 ? [`${focused.action} has the focus but is ${focused.shown}% on screen`] : [];
+  if (rule === "focus") return unseen;
   const found = [
     ...reading.lost.map((text) => `lost: ${text}`),
     ...reading.spilled.map((text) => `outside its button: ${text}`),
@@ -32,6 +36,7 @@ export function faults(reading, rule) {
   if (rule === "normal" && reading.crowded) found.push(`compact at normal text (${reading.crowded})`);
   if (rule === "reach") return found;
   if (!reading.title) found.push("opens past its title");
+  if (rule === "opened") found.push(...unseen);
   if (reading.pinned) found.push(...reading.buttons.filter((b) => b.shown < 95).map((b) => `${b.action} is ${b.shown}% on screen`));
   return found;
 }
@@ -46,7 +51,6 @@ async function visitOnceMore(run, next) {
   }
 }
 
-const frames = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 async function show(view, { size: [width, height], px }) {
   const now = view.page.viewportSize();
   if (now.width !== width || now.height !== height) await view.page.setViewportSize({ width, height });
@@ -61,12 +65,7 @@ async function read({ page }, card) {
 /** Real input. Each way is tried until nothing moves and nothing new shows. */
 const walks = {
   keys: { ways: ["ArrowDown", "ArrowUp", "ArrowRight"], step: ({ page }, key) => page.keyboard.press(key) },
-  controller: { ways: [13, 12, 15], async step({ page }, button) {
-    for (const held of [button, null]) {
-      await page.evaluate((value) => { window.__pad = value; }, held);
-      await frames(page);
-    }
-  } },
+  controller: { ways: [13, 12, 15], step: ({ page }, button) => hold(page, button, null) },
   wheel: { ways: [1, -1], async step({ page }, way, at) {
     await page.mouse.move(at.x, (at.top + at.bottom) / 2);
     await page.mouse.wheel(0, way * at.step);
@@ -113,7 +112,7 @@ async function walk(view, name) {
   ];
 }
 
-async function visit({ launch, origin, wanted, shots, dir }, { name, cards, placed, ...setup }) {
+async function visit({ launch, origin, wanted, shots, sweep, dir }, { name, cards, placed, ...setup }) {
   const browser = await launch(), results = [];
   try {
     const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, reducedMotion: "reduce" });
@@ -125,12 +124,14 @@ async function visit({ launch, origin, wanted, shots, dir }, { name, cards, plac
     });
     const page = await begin(context, origin, setup), errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    if (placed && !await page.evaluate(() => !!window.__controlsTest.pose)) return [{ visit: name, skipped: "needs a development build", faults: [] }];
+    if (placed && !await page.evaluate(() => !!window.__controlsTest.pose)) {
+      console.log(`${name}: skipped, because only a development build can go there directly.`);
+      return [];
+    }
     const view = { page, cdp: await context.newCDPSession(page) };
     // The scene costs the most to draw and is only needed in pictures.
     if (!shots) await page.addStyleTag({ content: "canvas { visibility: hidden }" });
-    for await (const { card, state, reopen, moment, at, crowdedWhenShort } of cards(page)) {
-      if (!wanted(card)) continue;
+    for await (const { card, state, reopen, moment, at, rule, crowdedWhenShort } of cards(page)) {
       if (!wanted(card)) continue;
       const note = (round, found, extra) => {
         results.push({ card, state, size: round.size.join("x"), px: round.px, rule: round.rule, faults: found, ...extra });
@@ -138,19 +139,18 @@ async function visit({ launch, origin, wanted, shots, dir }, { name, cards, plac
       };
       const tight = { size: [640, 360], px: 24, rule: "held" };
       if (moment) {
-        // Something happens to a card that is already open and short of room.
-        const round = { ...tight, ...at };
+        // Something happens to a card that is already open.
+        const round = { ...tight, ...at, rule: rule ?? "opened" };
         await show(view, round);
         await page.evaluate(() => window.__card.rewind());
         const wrong = await moment(page) ?? [];
         await frames(page);
-        const reading = await read(view, card), { focus, actions } = await page.evaluate(() => window.__card.glance());
-        if (!actions.includes(focus)) wrong.push("no button has the focus");
-        note(round, [...wrong, ...faults(reading, "held")], { crowded: reading.crowded });
+        const reading = await read(view, card);
+        note(round, [...wrong, ...faults(reading, round.rule)], { crowded: reading.crowded });
         continue;
       }
       await page.evaluate(() => window.__controlsTest.holdFrame?.(true));
-      for (const round of rounds) {
+      for (const round of sweep ? rounds : []) {
         await show(view, round);
         await page.evaluate(() => window.__card.rewind());
         const reading = await read(view, card), short = round.size[0] > round.size[1] && round.size[1] < 500;
@@ -164,15 +164,18 @@ async function visit({ launch, origin, wanted, shots, dir }, { name, cards, plac
         }
       }
       if (reopen) {
-        // Turn the phone with the card open. It must end up like a card opened that way.
+        // Turn the phone with the card open and its last button chosen. It must end up like a card opened that way.
         await show(view, { size: [390, 844], px: 24 });
+        await page.evaluate(() => [...document.querySelectorAll(".ending-view [data-pause-action], .game-menu-card [data-pause-action]")].at(-1).focus());
         await show(view, tight);
-        await page.evaluate(() => { window.__card.rewind(); window.__controlsTest.holdFrame?.(false); });
+        await page.evaluate(() => window.__controlsTest.holdFrame?.(false));
         const turned = await read(view, card);
         await reopen(page);
         await frames(page);
-        const fresh = await read(view, card), found = faults(fresh, "held"), look = ({ crowded, buttons }) => JSON.stringify([crowded, buttons]);
+        const fresh = await read(view, card), found = faults(fresh, "opened");
+        const look = ({ crowded, buttons }) => JSON.stringify([crowded, buttons.map((b) => [b.action, b.width, b.height])]);
         if (look(turned) !== look(fresh)) found.push(`turning the phone leaves it different: ${look(turned)} not ${look(fresh)}`);
+        found.push(...faults(turned, "focus").map((fault) => `after turning the phone ${fault}`));
         note({ ...tight, rule: "reopened" }, found, { crowded: fresh.crowded });
       }
       await show(view, { size: [844, 390], px: 16 });
@@ -194,19 +197,22 @@ async function main(args) {
     if (!origin) {
       const port = await findQaPort(), { command, args: serve } = qaServerCommand("dev", port);
       origin = `http://127.0.0.1:${port}`;
-      server = spawn(command, serve, { stdio: "ignore", detached: process.platform !== "win32" });
+      const log = openSync(join(dir, "server.log"), "w"), PATH = resolve("node_modules/.bin") + delimiter + process.env.PATH;
+      server = spawn(command, serve, { stdio: ["ignore", log, log], detached: process.platform !== "win32", env: { ...process.env, PATH } });
       for (let i = 0; ; i++) {
-        assert.ok(server.exitCode === null && i < 120, "the development server did not start");
+        assert.ok(server.exitCode === null && i < 120, `The development server did not start. See ${join(dir, "server.log")}`);
         if (await fetch(origin, { signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false)) break;
         await new Promise((done) => setTimeout(done, 1000));
       }
     }
     const { chromium } = await import("playwright");
     const launch = () => chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-    const run = { launch, origin, dir, shots: args.includes("--shots"), wanted: (card) => !only || only.includes(card) };
+    const run = { launch, origin, dir, shots: args.includes("--shots"), sweep: !args.includes("--moments"), wanted: (card) => !only || only.includes(card) };
     const waiting = visits.filter(({ name }) => !args.includes("--visit") || name === value("--visit")), results = [];
     const lane = async () => { for (let next; (next = waiting.shift());) results.push(...await visitOnceMore(run, next)); };
     await Promise.all([lane(), lane(), lane()]);
+    // A mistyped option must not look like a pass.
+    assert.ok(results.length, "Nothing was checked. Look at the names given to --only and --visit.");
     const failed = results.filter((result) => result.faults.length);
     writeFileSync(join(dir, "report.json"), JSON.stringify({ passed: !failed.length, checked: results.length, failed: failed.length, results }, null, 1) + "\n");
     console.log(`${results.length} checks, ${failed.length} with faults. ${join(dir, "report.json")}`);

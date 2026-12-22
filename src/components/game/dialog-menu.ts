@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { bringBack, useCardFit } from "@/components/game/card-fit";
 import { menuEdges, readPadMenu, scrollStep, sliderStep, stepMenu } from "@/game/menu";
 
 function actions(root: HTMLElement) {
@@ -31,9 +32,11 @@ function scrollPanel(root: HTMLElement, dir: -1 | 1) {
   return true;
 }
 
-export function useDialogMenu(surface: string, enabled: boolean, back: (() => void) | undefined) {
+export function useDialogMenu(surface: string, enabled: boolean, back: (() => void) | undefined, fitted = false) {
   const ref = useRef<HTMLDivElement>(null);
   const focusBySurface = useRef(new Map<string, string>());
+  // Arrange the card first. Focus scrolls to its button, so it needs the final layout.
+  useCardFit(ref, fitted, surface);
 
   useLayoutEffect(() => {
     const root = ref.current;
@@ -96,7 +99,7 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
           } else {
             const focused = items[selected] ?? items[0];
             if (edge.use && focused instanceof HTMLButtonElement) {
-              focused.click();
+              if (!bringBack(root, focused)) focused.click();
             } else if ((edge.left || edge.right) && focused instanceof HTMLInputElement && focused.type === "range") {
               focused.valueAsNumber = sliderStep(focused.valueAsNumber, edge.left ? -1 : 1, {
                 min: Number(focused.min), max: Number(focused.max), step: Number(focused.step),
@@ -145,7 +148,8 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
         if (!event.repeat) back();
         return;
       }
-      if ((event.key === "Enter" || event.key === " ") && event.repeat) {
+      if ((event.key === "Enter" || event.key === " ") &&
+        (event.repeat || bringBack(event.currentTarget, document.activeElement))) {
         event.preventDefault();
         return;
       }

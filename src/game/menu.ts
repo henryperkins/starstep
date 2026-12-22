@@ -15,7 +15,7 @@ export function scrollStep(box: ScrollBox, dir: -1 | 1, covered = 0) {
 }
 
 type Fitting = {
-  right: number; bottom: number;
+  right: number; bottom: number; wide: boolean;
   buttons: readonly { right: number; bottom: number; spills: boolean }[];
   lists: readonly Pick<ScrollBox, "scrollHeight" | "clientHeight">[];
 };
@@ -23,10 +23,10 @@ type Fitting = {
 /** About four lines. Every list has at least 9 rem at normal text on the smallest screen checked. */
 const LIST_ROOM = 6;
 
-/** Would a player lose something on this card? A button is cut, a label
-    leaves its button, or a list has room for only a few lines. */
+/** Would a player lose something on this card? A word is wider than it, a button
+    is cut, a label leaves its button, or a list has room for only a few lines. */
 export function crowded(card: Fitting, rem: number) {
-  return card.buttons.some((item) => item.spills || item.right > card.right + 1 || item.bottom > card.bottom + 1) ||
+  return card.wide || card.buttons.some((item) => item.spills || item.right > card.right + 1 || item.bottom > card.bottom + 1) ||
     card.lists.some((list) => list.clientHeight < Math.min(list.scrollHeight, LIST_ROOM * rem));
 }
 

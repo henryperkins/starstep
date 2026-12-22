@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Camera, Gamepad2, Home, RotateCcw, Settings, Volume2, VolumeX } from "lucide-react";
 import { useViewing } from "@/game/viewing";
 import { PhotoMode } from "./camera-views";
-import { useCardFit } from "@/components/game/card-fit";
 import { useDialogMenu } from "@/components/game/dialog-menu";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 import { ControlsPanel, JournalPanel, SettingsPanel } from "@/components/game/panels";
@@ -173,8 +172,8 @@ export function GameMenu({ hud }: { hud: Hud }) {
   const surface = pending ? `confirm-${pending.token}` : panel ? `${hud.mode}-${panel}` : hud.mode;
   const back = pending ? requestCancelConfirm : panel ? close : crest ? requestPause : hud.mode === "pause" ? requestResume : undefined;
   const photo = useViewing(state => state.mode === "photo");
-  const menu = useDialogMenu(surface, hud.ready && !photo, back);
-  useCardFit(menu.ref, !photo && (crest ? prize : pending ? panels : campaignJournal && book));
+  const fitted = !photo && (crest ? prize : pending ? panels : campaignJournal && book);
+  const menu = useDialogMenu(surface, hud.ready && !photo, back, fitted);
   const wasTakingPhoto = useRef(false);
   useLayoutEffect(() => {
     // A graphics interruption unmounts the menu, including its focus map.

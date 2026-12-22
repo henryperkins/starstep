@@ -6,7 +6,6 @@ import { postgame } from "@/game/hud-model";
 import { effectiveReducedMotion } from "@/game/prefs";
 import type { Hud } from "@/game/store";
 import { useViewing, type EndingView } from "@/game/viewing";
-import { useCardFit } from "./card-fit";
 import { useDialogMenu } from "./dialog-menu";
 import { Wordmark } from "./game-menu";
 import { PlaySwitch } from "./compare-panel";
@@ -58,8 +57,7 @@ function Credits({ paused, exit }: { paused: boolean; exit: () => void }) {
   const printed = useTreatment("credits");
   const places = useTreatment("journeyPages");
   const last = page === campaignCredits.length - 1;
-  const menu = useDialogMenu("credits-" + page, true, exit);
-  useCardFit(menu.ref, printed);
+  const menu = useDialogMenu("credits-" + page, true, exit, printed);
   return (
     <div {...menu} data-printed={printed || undefined} className="ending-view ending-credits game-safe-inline safe-top safe-bottom"
       role="dialog" aria-modal="true" aria-labelledby="credits-heading" data-menu-theme="dark">
