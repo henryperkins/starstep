@@ -1,6 +1,7 @@
 import { seedStream } from "@/game/presentation";
 import type { Ink } from "@/game/art/skyline";
 import { windmill, type Mill } from "@/game/art/windmill";
+import { flagAt, type Moving } from "@/game/art/slow-turns";
 
 // Draw in angular coordinates. The distance between two ends of a roof is
 // measured along the cylinder, so looking west never uncovers a cut edge.
@@ -14,6 +15,7 @@ export function panoramaBrush(ink: Ink, radius: number) {
     point(d, hi);
     ink.tri(i, i + 1, i + 2);
     ink.tri(i, i + 2, i + 3);
+    return i;
   }
   function tri(a: P, b: P, c: P, lo: number, hi = lo) {
     ink.tri(point(a, lo), point(b, lo), point(c, hi));
@@ -31,7 +33,8 @@ const eaves = 0x608497, sun = 0xf0d7a0, cloud = 0xb2d4d5;
 
 // Turn the house about its ridge. Paint the wall returns, lintels and lit
 // cheeks before laying the slate, so the eaves cast one continuous shadow.
-function cottage(b: Brush, x: number, y: number, h: number, tower: boolean, rich: boolean, low: boolean) {
+function cottage(b: Brush, x: number, y: number, h: number, tower: boolean, rich: boolean, low: boolean,
+  flags?: Moving[]) {
   const { tri, quad, wash } = b;
   const seed = Math.floor(x * 127 + h * 91), flip = seed & 1 ? -1 : 1;
   const w = h * (tower ? .149 : .5 + .06 * Math.sin(seed));
@@ -76,8 +79,12 @@ function cottage(b: Brush, x: number, y: number, h: number, tower: boolean, rich
     if (seed % 3 !== 0) {
       const pole = x, cap = y + h * helm;
       wash(pole, cap - .001, .00078, .021, eaves);
-      quad([pole, cap + .008], [pole - .011, cap + .006], [pole - .011, cap + .016], [pole, cap + .019], 0xbc7a6b, 0xe6b38b);
-      tri([pole - .01, cap + .016], [pole - .01, cap + .006], [pole - .026, cap + .009], 0xa7696a, 0xf0d299);
+      const cloth: Point[] = [[0, .008], [.011, .006], [.011, .016], [0, .019], [.01, .016], [.01, .006], [.026, .009]];
+      const [k, l, m, n, o, q, r] = cloth.map(([u, v]): Point => [pole - u, cap + v]);
+      const first = quad(k, l, m, n, 0xbc7a6b, 0xe6b38b);
+      tri(o, q, r, 0xa7696a, 0xf0d299);
+      flags?.push({ first, count: cloth.length, travel: 5, at: (i, air) =>
+        flagAt(pole, 74, .026, cloth[i][0] / .026, cap + cloth[i][1], air) });
     } else if (!low) {
       line(0, helm - .01, .046, .049, slate, sun);
     }
@@ -119,7 +126,7 @@ function cottage(b: Brush, x: number, y: number, h: number, tower: boolean, rich
 // The village sits below the high valley rim, separated from K07 by a
 // wash of air and steep pine slopes. Keep the middle of the seal wall clear.
 export function hilltown(ink: Ink, rich: boolean, low = false) {
-  const b = panoramaBrush(ink, 74), rng = seedStream(4107);
+  const b = panoramaBrush(ink, 74), rng = seedStream(4107), flags: Moving[] = [];
   for (const x of [-0.71, 0.74, 1.61, 2.5, 3.32, 4.13, 4.94]) {
     const y = -0.073 + rng() * 0.049;
     const fold = (t: number) => y + 0.053 * (1 - t * t) + 0.008 * Math.sin(9 * t + x);
@@ -132,7 +139,7 @@ export function hilltown(ink: Ink, rich: boolean, low = false) {
     }
     for (const u of [-0.48, 0.17, 0.47]) {
       const height = (u === 0.17 ? 0.129 : 0.086) + rng() * 0.044;
-      cottage(b, x + u * 0.35, fold(u) - 0.024, height, true, rich, low);
+      cottage(b, x + u * 0.35, fold(u) - 0.024, height, true, rich, low, flags);
     }
     for (let i = 0; i < (rich ? 12 : 8); ++i) {
       const t = ((i % 6) - 2.5) * 0.26 + rng() * 0.071, a = x + t * 0.36;
@@ -169,6 +176,7 @@ export function hilltown(ink: Ink, rich: boolean, low = false) {
       }
     }
   }
+  return flags;
 }
 
 export function farmBelt(ink: Ink, rich: boolean, low = false) {

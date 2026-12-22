@@ -36,8 +36,9 @@ function lean(material: T.Material, y: number, ivyFlex = 0) {
   const amount = material.customProgramCacheKey().split("/breeze/")[1];
   assert.ok(amount, "The plant has no breeze");
   const { smoothstep } = T.MathUtils;
-  const reach = new Function("position", "ivyFlex", "freshWind", "layeredWind", "smoothstep", "min", "return " + amount);
-  return reach({ y }, ivyFlex, uniforms(material).freshWind?.value, 1,
+  const reach = new Function("position", "ivyFlex", "freshWind", "lushWind", "layeredWind", "smoothstep", "min", "return " + amount);
+  const { freshWind, lushWind } = uniforms(material);
+  return reach({ y }, ivyFlex, freshWind?.value, lushWind?.value, 1,
     (a: number, b: number, x: number) => smoothstep(x, a, b), Math.min) as number;
 }
 
@@ -66,6 +67,21 @@ test("Ivy leans on every preset, and below High only with the new breeze", () =>
     assert.equal(lean(ivy, 1, 0), 0);
     wind.show(on, 5, false);
     assert.equal(lean(ivy, 1, 1) > 0, preset === "high", preset);
+  }
+});
+
+test("Alive, the ivy leans about twice as far, still rooted, and hands today's lean back", () => {
+  for (const preset of ["performance", "balanced", "high"] as const) {
+    const root = new T.Group(), wind = windField(root, level, preset);
+    const ivy = plant("garden-ivy", root, true);
+    wind.show(on, 5, false, 5);
+    const today = lean(ivy, 1, 1);
+    wind.show(on, 5, false, 5, true);
+    const alive = lean(ivy, 1, 1);
+    assert.ok(alive > 1.8 * today && alive < 2.3 * today, preset + " " + alive);
+    assert.equal(lean(ivy, 1, 0), 0);
+    wind.show(on, 5, false, 5);
+    assert.equal(lean(ivy, 1, 1), today);
   }
 });
 

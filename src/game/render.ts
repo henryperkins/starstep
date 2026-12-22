@@ -2205,7 +2205,7 @@ export class World {
         this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawn, this.grad);
       }
       const { time } = this.presentation;
-      this.wind?.show(options, time, sim.reducedMotion, this.breeze);
+      this.wind?.show(options, time, sim.reducedMotion, this.breeze, this.living !== undefined);
       this.forgeFinish?.burn(this.living);
       const animals = options.wildlife && !sim.reducedMotion;
       const leaves = options.wind && !sim.reducedMotion;

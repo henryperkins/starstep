@@ -8,6 +8,7 @@ import { horizonBatch } from "@/game/art/horizon-batch";
 import { rolling, seas } from "@/game/art/cloud-roll";
 import { highAir } from "@/game/art/high-air";
 import { turnSails, type Mill } from "@/game/art/windmill";
+import { slowTurns, type Moving } from "@/game/art/slow-turns";
 import type { CourseId } from "../levels";
 
 /** Clouds in the simple sky, drawn when distant scenery is off. */
@@ -275,18 +276,19 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
   // Allocate the local horizon only when a player can see it. Changing the
   // comparison uses visibility, never a level reload or another sky pass.
   let setting: T.Mesh | undefined;
-  let sails: ReturnType<typeof turnSails> | undefined;
+  let sails: ReturnType<typeof turnSails> | undefined, turns: ReturnType<typeof slowTurns> | undefined;
   const local = (enabled: boolean) => {
     if (enabled && !setting) {
       const ink = paper(course + "-outskirts", -11);
-      let mills: Mill[] = [];
+      let mills: Mill[] = [], moving: Moving[] = [];
       if (crown) distantAbbeys(ink, rich, low);
       else if (ember) vents(ink, rich);
-      else if (isles) orreries(ink, crags, rich, low);
+      else if (isles) moving = orreries(ink, crags, rich, low);
       else if (farm) mills = farmBelt(ink, rich, low);
-      else hilltown(ink, rich, low);
-      setting = add(ink.finish(), mills);
+      else moving = hilltown(ink, rich, low);
+      setting = add(ink.finish(), mills, i => moving.find(m => i >= m.first && i < m.first + m.count)?.travel ?? 0);
       if (mills.length) sails = turnSails(setting, mills);
+      if (moving.length) turns = slowTurns(setting, moving, isles ? 105 : 74);
     }
     if (setting) setting.visible = enabled;
   };
@@ -296,6 +298,8 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
     for (const { roll } of [clouds, valley]) roll?.(living ? seconds : undefined);
     // Plants and flags lean toward +x. Ahead of Pip, so does a cloud.
     clouds.mesh.rotation.y = seconds * (downwind ? -0.004 : 0.004);
-    if (setting?.visible) sails?.(seconds);
+    if (!setting?.visible) return;
+    sails?.(seconds);
+    turns?.(living ? seconds : undefined);
   } };
 }
