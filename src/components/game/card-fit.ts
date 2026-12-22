@@ -5,6 +5,17 @@ import "./card-fit.css";
 // Pictures give way first. If that is not enough, the buttons stay and the words scroll.
 const steps = [undefined, "art", "words"];
 
+/** The victory words stand on a shade over the castle. It is dark enough to read them on up to about this
+    share of the screen's height. When the words need more, the card is crowded and the shade follows them. */
+const SHADE = 0.35;
+
+function pastTheShade(card: HTMLElement) {
+  const words = [...card.querySelectorAll<HTMLElement>(":scope > .ending-result > :is(p, h2)")];
+  if (!words.length) return false;
+  const reach = card.getBoundingClientRect().bottom - words[0].getBoundingClientRect().top - card.scrollTop;
+  return (!card.dataset.crowded && reach > SHADE * card.clientHeight) || words.some((item) => item.scrollWidth > item.clientWidth + 1);
+}
+
 /** The parts of a card that have a scrolling box of their own. Until a card is crowded its words do not. */
 const lists = (card: HTMLElement) => [...card.querySelectorAll<HTMLElement>("[data-menu-scroll]")]
   .filter((list) => getComputedStyle(list).display !== "contents");
@@ -20,7 +31,7 @@ function isCrowded(card: HTMLElement, clearance: number) {
   // A button inside a list is reached by scrolling it.
   const buttons = [...card.querySelectorAll<HTMLElement>("[data-pause-action]")]
     .filter((button) => !reading.some((list) => list.contains(button)))
-    .map((button) => ({ ...corner(button), spills: button.scrollWidth > button.clientWidth + 1 }));
+    .map((button) => ({ ...corner(button), spills: button.scrollWidth > button.clientWidth }));
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   // The credits sit on a panel, and the panel has to fit the screen too.
   const panel = card.querySelector<HTMLElement>(".ending-panel"), frame = panel ?? card;
@@ -28,7 +39,7 @@ function isCrowded(card: HTMLElement, clearance: number) {
   // What a card holds moves when it is scrolled. Compare as if it were at the top.
   if (panel) screen.bottom -= card.scrollTop;
   else edge.bottom -= card.scrollTop;
-  return crowded({ ...edge, wide: frame.scrollWidth > frame.clientWidth + 1, buttons, lists: reading }, rem) ||
+  return pastTheShade(card) || crowded({ ...edge, wide: frame.scrollWidth > frame.clientWidth + 1, buttons, lists: reading }, rem) ||
     (!!panel && crowded({ ...screen, wide: false, buttons: [{ ...corner(panel), spills: false }], lists: [] }, rem));
 }
 

@@ -18,8 +18,9 @@ function focusAcrossRow(target: EventTarget | null, direction: -1 | 1) {
 }
 
 function scrollPanel(root: HTMLElement, dir: -1 | 1) {
-  // A card that is short of room scrolls in a different place. Use the part that can move.
-  const panels = [...root.querySelectorAll<HTMLElement>("[data-menu-scroll]")];
+  // A card that is short of room scrolls in a different place, and the endings scroll as a whole.
+  // Use the part that can move.
+  const panels = [root, ...root.querySelectorAll<HTMLElement>("*")].filter((item) => item.dataset.menuScroll !== undefined);
   const panel = panels.find((item) => scrollStep(item, 1) || scrollStep(item, -1)) ?? panels[0];
   if (!panel) return false;
   const step = scrollStep(panel, dir, parseFloat(getComputedStyle(panel).scrollPaddingBottom) || 0);

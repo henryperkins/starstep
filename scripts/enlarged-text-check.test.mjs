@@ -42,6 +42,13 @@ test("words that are lost, outside their button or on top of each other are faul
   }
 });
 
+test("larger text never moves the reward card further over Pip", () => {
+  for (const rule of ["held", "reach"]) {
+    assert.match(faults({ ...good, overPip: 39 }, rule).join(), /39 px further over Pip than at normal text/);
+    assert.deepEqual(faults({ ...good, overPip: 1 }, rule), [], "one pixel is rounding");
+  }
+});
+
 test("buttons stay big enough to tap", () => {
   assert.match(faults({ ...good, buttons: [{ ...button, height: 40 }] }, "held").join(), /continue is 200x40/);
 });

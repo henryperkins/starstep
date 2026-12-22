@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Opens the 16-crest game's journal, reward card, prompts and credits at
-// enlarged text and phone zoom, and fails if a player would lose anything.
+// Opens the 16-crest game's journal, reward card, prompts, credits and endings
+// at enlarged text and phone zoom, and fails if a player would lose anything.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdirSync, openSync, writeFileSync } from "node:fs";
@@ -11,14 +11,16 @@ import { begin, frames, hold, visits } from "./enlarged-text/cards.mjs";
 import { installReader } from "./enlarged-text/read-card.mjs";
 import { findQaPort, qaServerCommand, stopProcessTree } from "./qa-port.mjs";
 
-const screens = [[844, 390], [667, 375], [640, 360], [640, 400], [390, 844], [360, 800], [320, 568], [1280, 800]];
+const screens = [[844, 390], [667, 375], [640, 360], [640, 400], [390, 844], [360, 800], [360, 640], [320, 568], [1280, 800]];
 // Phones at 130% and 150% page zoom lay out in fewer pixels, with text still at 16.
 const zoomed = [[649, 300], [300, 649], [563, 260], [260, 563]];
+// In-between sizes where the arrangements change over. Each of these once lost something.
+const between = [{ size: [412, 915], px: 22, rule: "held" }, { size: [568, 320], px: 26, rule: "reach" }, { size: [320, 480], px: 28, rule: "reach" }];
 // One screen at a time, because resizing the game is the slow part.
 const rounds = [
   ...screens.flatMap((size) => [{ size, px: 16, rule: "normal" }, { size, px: 20, rule: "held" },
     { size, px: 24, rule: "held" }, { size, px: 32, rule: "reach" }]),
-  ...zoomed.map((size) => ({ size, px: 16, rule: "held" })),
+  ...zoomed.map((size) => ({ size, px: 16, rule: "held" })), ...between,
 ];
 
 /** What a player would lose on this card. "normal" and "held" keep the buttons in view, "opened" the focused one
@@ -33,6 +35,7 @@ export function faults(reading, rule) {
     ...reading.overlaps.map((pair) => `overlap: ${pair}`),
     ...reading.buttons.filter((b) => b.width < 43.5 || b.height < 43.5).map((b) => `${b.action} is ${b.width}x${b.height}, too small to tap`),
   ];
+  if (reading.overPip > 1) found.push(`reaches ${reading.overPip} px further over Pip than at normal text`);
   if (rule === "normal" && reading.crowded) found.push(`compact at normal text (${reading.crowded})`);
   if (rule === "reach") return found;
   if (!reading.title) found.push("opens past its title");
@@ -143,17 +146,20 @@ async function visit({ launch, origin, wanted, shots, sweep, dir }, { name, card
         const round = { ...tight, ...at, rule: rule ?? "opened" };
         await show(view, round);
         await page.evaluate(() => window.__card.rewind());
-        const wrong = await moment(page) ?? [];
+        const wrong = await moment(page, view.cdp) ?? [];
         await frames(page);
         const reading = await read(view, card);
         note(round, [...wrong, ...faults(reading, round.rule)], { crowded: reading.crowded });
         continue;
       }
       await page.evaluate(() => window.__controlsTest.holdFrame?.(true));
+      const usual = {};
       for (const round of sweep ? rounds : []) {
         await show(view, round);
         await page.evaluate(() => window.__card.rewind());
-        const reading = await read(view, card), short = round.size[0] > round.size[1] && round.size[1] < 500;
+        const reading = await read(view, card), wide = round.size[0] > round.size[1], short = wide && round.size[1] < 500;
+        // Every screen starts at normal text. A reward card stands beside Pip when the screen is wide.
+        if (card === "reward" && wide) reading.overPip = reading.overCrest - (usual[round.size] ??= reading.overCrest);
         const found = faults(reading, round.rule === "normal" && crowdedWhenShort && short ? "held" : round.rule);
         if (round.rule === "reach") for (const input of Object.keys(walks)) found.push(...await walk(view, input));
         await page.evaluate(() => { window.__pad = undefined; });

@@ -182,5 +182,26 @@
   scrollbar-width: thin;
 }
 .ending-view.ending-credits[data-printed][data-crowded="words"] .ending-sheet > * { grid-column: 1 / -1; }
+/* On a narrow screen, half is too little for a role beside its name. */
+@media (max-width: 18em) {
+  .ending-view.ending-credits[data-printed][data-crowded="words"] .ending-sheet dl div { display: block; }
+  .ending-view.ending-credits[data-printed][data-crowded="words"] .ending-sheet :is(dt, dd) { text-align: center; }
+}
 .ending-view.ending-credits[data-printed][data-crowded="words"] .ending-actions { gap: 8px; margin-top: 10px; }
 .ending-view.ending-credits[data-printed][data-crowded="words"] .ending-actions button { min-width: 0; min-height: 44px; padding: 6px 14px; line-height: 1.15; }
+
+/* The victory words wrap and the medal shrinks to fit an upright phone, instead of running off its side. */
+.ending-view.ending-court[data-printed][data-ending="victory"] { grid-template-columns: minmax(0, 1fr); }
+.ending-view.ending-court[data-printed][data-ending="victory"] > .ending-result { max-width: 100%; }
+/* Larger words reach past their usual shade, onto the castle's wall of seals. Then the shade follows them. */
+.ending-view.ending-court[data-printed][data-crowded] > .ending-result {
+  border-image: linear-gradient(0deg, #112f43f5, #142f43d9 calc(100% - 3rem), transparent) fill 0 / 0 / 3rem 100vw;
+}
+/* The medal gives way if they are still short of room. Screen readers keep its description. */
+.ending-view.ending-court[data-printed][data-crowded="words"] .ending-medal {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

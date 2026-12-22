@@ -42,9 +42,14 @@ export function installReader() {
     // The end of a line is a letter. A sliver above or below it is not.
     const part = showing(box, parent);
     if (part.right - part.left < box.right - box.left - 1.5 || part.bottom - part.top < 0.9 * (box.bottom - box.top)) return false;
-    // A button resting on the text hides it without clipping it.
+    // A button resting on the text hides it without clipping it. A heading's tall font
+    // also answers for points above its own box, where there is nothing to see.
     return [0.1, 0.5, 0.9].every((at) => {
-      const top = document.elementFromPoint(box.left + (box.right - box.left) * at, (box.top + box.bottom) / 2);
+      const x = box.left + (box.right - box.left) * at, y = (box.top + box.bottom) / 2;
+      const top = document.elementsFromPoint(x, y).find((e) => {
+        const r = e.getBoundingClientRect();
+        return r.left <= x && x <= r.right && r.top <= y && y <= r.bottom;
+      });
       return top && (top.contains(parent) || parent.contains(top));
     });
   }
@@ -102,7 +107,9 @@ export function installReader() {
         }
         region.scrollTop = start;
       }
-      return { crowded: card().dataset.crowded ?? null, title, focused, spilled: unique(spilled.map((line) => line.text)), overlaps: unique(overlaps),
+      // Pip stands in the middle and holds the crest up within 18% of the screen's height to either side.
+      const side = card().getBoundingClientRect(), beside = Math.max(side.left - innerWidth / 2, innerWidth / 2 - side.right);
+      return { crowded: card().dataset.crowded ?? null, title, focused, overCrest: Math.max(0, Math.round(0.18 * innerHeight - beside)), spilled: unique(spilled.map((line) => line.text)), overlaps: unique(overlaps),
         lost: unique(text.filter((line) => !seen.has(line.id)).map((line) => line.text)),
         buttons: controls.map(({ action, shown, width, height }) => ({ action, shown, width, height })) };
     },

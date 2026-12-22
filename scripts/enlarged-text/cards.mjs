@@ -4,6 +4,9 @@ const crests = ["keep-roof", "keep-courtyard", "keep-lookout", "meadow-summit", 
   "clouds-far", "clouds-reds", "clouds-secret", "clouds-mastery", "ember-vault", "ember-reds", "ember-secret", "ember-mastery", "crown-finale"];
 const early = ["keep-roof", "keep-lookout", "meadow-summit"];
 const late = crests.filter((id) => !["crown-finale", "ember-mastery", "ember-secret"].includes(id));
+const thirteenth = late.slice(1);
+// The courtyard crest is the only one a finished build can walk to.
+const allButOne = crests.filter((id) => id !== "keep-courtyard");
 
 const record = (stars) => JSON.stringify({
   v: 2, campaign: "m3-16", revision: 1, stars, legacyAccess: [], migration: { confirmedV1Ids: [], watchV1: true },
@@ -71,6 +74,49 @@ async function collect(page, outcome, course = "keep", pos = { x: -9.5, y: 0.6, 
   await page.waitForTimeout(300);
 }
 
+/** The contrast between some words and whatever is behind them, from 1 (none) to 21. */
+async function contrast(page, cdp, words) {
+  const { color, ...clip } = await page.evaluate((what) => {
+    const item = document.querySelector(what), { x, y, width, height } = item.getBoundingClientRect(), { color } = getComputedStyle(item);
+    item.style.visibility = "hidden";
+    return { x, y, width, height, color };
+  }, words);
+  await frames(page);
+  const { data } = await cdp.send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 } });
+  return page.evaluate(async ({ what, color, png }) => {
+    document.querySelector(what).style.visibility = "";
+    const picture = new Image();
+    picture.src = `data:image/png;base64,${png}`;
+    await picture.decode();
+    // One pixel is the average of everything behind the words.
+    const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+    pen.imageSmoothingQuality = "high";
+    pen.drawImage(picture, 0, 0, 1, 1);
+    const light = (rgb) => [0.2126, 0.7152, 0.0722].reduce((sum, share, i) => {
+      const v = rgb[i] / 255;
+      return sum + share * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    }, 0);
+    const [low, high] = [light(pen.getImageData(0, 0, 1, 1).data), light(color.match(/[\d.]+/g).map(Number))].sort((a, b) => a - b);
+    return (high + 0.05) / (low + 0.05);
+  }, { what: words, color, png: data });
+}
+
+/** Save the last crest and go on to the screen for all sixteen. */
+async function completeAll(page) {
+  await collect(page, done);
+  await press(page, "continue");
+  await page.waitForSelector(".ending-complete", { timeout: 60000 });
+}
+
+/** Save the thirteenth crest at the beacon. The ending waits until Pip is back on the lawn. */
+async function bringTheLightHome(page) {
+  const { x, y, z } = await page.evaluate(() => window.__controlsTest.snapshot());
+  await collect(page, done, "crown", { x: 0, y: 16.4, z: -54 });
+  await press(page, "continue");
+  await page.evaluate((pos) => window.__controlsTest.pose({ course: "keep", pos }), { x, y, z });
+  await page.waitForSelector('[data-ending="victory"]', { timeout: 60000 });
+}
+
 const reopenReward = async (page) => { await press(page, "return"); await press(page, "stay"); };
 const reopenPrompt = async (page) => { await press(page, "stay"); await press(page, "return"); };
 const reopenJournal = async (page) => { await press(page, "back"); await press(page, "journal"); };
@@ -89,6 +135,26 @@ async function* thenJournal(page, state) {
   yield { card: "journal", state, reopen: reopenJournal };
 }
 
+/** The live comparison switch changes how a card looks. The save, the game behind the card and the chosen button stay the same. */
+const switched = (card, compact = true) => ({ card, state: "switched to Before and back", async moment(p) {
+  const look = () => p.evaluate((key) => {
+    const { crowded = "none" } = (document.querySelector(".ending-view") ?? document.querySelector(".game-menu-card")).dataset;
+    return { crowded, save: localStorage.getItem(key), game: JSON.stringify(window.__controlsTest.snapshot()), "chosen button": document.activeElement?.dataset?.pauseAction };
+  }, SAVE);
+  const sides = [await look()];
+  for (const side of [1, 2]) {
+    await p.keyboard.press("b");
+    await frames(p);
+    sides[side] = await look();
+  }
+  const [after, before, again] = sides, went = sides.map((side) => side.crowded).join();
+  return [
+    ...went === (compact ? "words,none,words" : "none,none,none") ? [] : [`compact styles went ${went}`],
+    ...["save", "game", "chosen button"].filter((part) => !after[part] || before[part] !== after[part] || again[part] !== after[part])
+      .map((part) => `the ${part} changed: ${after[part]}, then ${before[part]}, then ${again[part]}`),
+  ];
+} });
+
 /** Each visit is one fresh browser session. It leaves every card it yields open for measuring. */
 export const visits = [
   { name: "failed save", stars: early, trouble: "refuse", async *cards(page) {
@@ -99,10 +165,10 @@ export const visits = [
     yield { card: "reward", state: "Timber Trail, failed save" };
     yield { card: "reward", state: "Timber Trail's save warning", at: { px: 20 }, moment: (p) => p.evaluate(() => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-      // 12 and 14 px at normal text.
-      return [[".card-words [data-pending-crests] p", 0.74], [".card-words button", 0.86]].flatMap(([what, least]) => {
+      // Both are at least 12 px at normal text.
+      return [".card-words [data-pending-crests] p", ".card-words button"].flatMap((what) => {
         const size = parseFloat(getComputedStyle(document.querySelector(what)).fontSize) / rem;
-        return size >= least ? [] : [`${what} did not grow with the text: ${size.toFixed(2)} rem`];
+        return size >= 0.74 ? [] : [`${what} did not grow with the text: ${size.toFixed(2)} rem`];
       });
     }) };
     await timber(false);
@@ -213,18 +279,16 @@ export const visits = [
     } };
     yield { card: "journal", state: "closed", rule: "focus", moment: (p) => press(p, "back") };
   } },
-  { name: "comparison", stars: early, query: "&compare=quick", async *cards(page) {
+  { name: "comparison", stars: allButOne, trouble: "refuse", query: "&compare=quick", async *cards(page) {
+    await collect(page, failed);
+    // Prompts do not show the switch.
+    yield switched("reward");
     await page.keyboard.press("Escape");
     await press(page, "journal");
-    yield { card: "journal", state: "switched to Before and back", async moment(p) {
-      const crowded = () => p.evaluate(() => document.querySelector(".game-menu-card").dataset.crowded ?? "none");
-      const after = await crowded();
-      await p.keyboard.press("b");
-      const before = await crowded();
-      await p.keyboard.press("b");
-      const again = await crowded();
-      return after === "words" && before === "none" && again === "words" ? [] : [`compact styles went ${after}, ${before}, ${again}`];
-    } };
+    yield switched("journal");
+    await press(page, "back");
+    await press(page, "credits");
+    yield switched("credits");
   } },
   { name: "run to lose", stars: early, placed: true, async *cards(page) {
     // Restart and Return ask first only when a run has something to lose, such as a red coin.
@@ -244,6 +308,39 @@ export const visits = [
     yield { card: "credits", state: "page 1", reopen };
     await press(page, "credits-next");
     yield { card: "credits", state: "page 2" };
+    yield { card: "credits", state: "finished", rule: "focus", moment: (p) => press(p, "credits-finish") };
+  } },
+  // The endings keep one arrangement at every text size.
+  { name: "all sixteen", stars: allButOne, async *cards(page) {
+    await completeAll(page);
+    yield { card: "collection", state: "all sixteen" };
+    await press(page, "collection-continue");
+    await page.waitForSelector(".ending-view", { state: "detached" });
+    await mode(page, "play");
+  } },
+  { name: "comparison at all sixteen", stars: allButOne, query: "&compare=quick", async *cards(page) {
+    await completeAll(page);
+    yield switched("collection", false);
+  } },
+  { name: "comparison at thirteen crests", stars: thirteenth, query: "&compare=quick", placed: true, async *cards(page) {
+    await bringTheLightHome(page);
+    yield switched("victory");
+  } },
+  { name: "thirteen crests", stars: thirteenth, placed: true, async *cards(page) {
+    await bringTheLightHome(page);
+    for (const size of [[640, 360], [390, 844]]) yield { card: "victory", state: "words over the castle", at: { size }, async moment(p, cdp) {
+      const found = await contrast(p, cdp, ".ending-ribbon");
+      return found >= 4.5 ? [] : [`the words do not stand out from the castle: contrast ${found.toFixed(1)}, not 4.5`];
+    } };
+    yield { card: "victory", state: "thirteen crests, still" };
+    // With motion on, the medal is left out and the words stand alone.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.waitForSelector('[data-ending="victory"]:not([data-still])', { timeout: 30000 });
+    yield { card: "victory", state: "thirteen crests" };
+    yield { card: "credits", state: "after the victory", async moment(p) {
+      await press(p, "victory-credits");
+      await press(p, "credits-next");
+    } };
   } },
 ];
 

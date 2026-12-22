@@ -221,10 +221,11 @@
     background: linear-gradient(270deg, #06163229, #0616320a 50%, #07183275);
   }
   /* Pip's raised crest reaches 18% of the view's height to either side of the
-     middle, slow frames included, so the card stops there. Under 14.5rem its
-     buttons drop out of sight, so below about 640px wide it overlaps instead. */
+     middle, slow frames included, so the card stops there. Under 232px its
+     buttons drop out of sight, so below about 640px wide it overlaps instead.
+     Larger text must not bring the card any closer, so this is not in rem. */
   [data-p5-surface="reward"] .game-menu-card {
-    max-width: max(14.5rem, 50vw - var(--reward-edge) - 18dvh);
+    max-width: max(232px, 50vw - var(--reward-edge) - 18dvh);
   }
 }
 
