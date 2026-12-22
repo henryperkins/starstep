@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+// Opens the 16-crest game's journal, reward card, prompts and credits at
+// enlarged text and phone zoom, and fails if a player would lose anything.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { checkedUrl } from "./browser-guard.mjs";
+import { begin, visits } from "./enlarged-text/cards.mjs";
+import { installReader } from "./enlarged-text/read-card.mjs";
+import { findQaPort, qaServerCommand, stopProcessTree } from "./qa-port.mjs";
+
+const screens = [[844, 390], [667, 375], [640, 360], [640, 400], [390, 844], [360, 800], [320, 568], [1280, 800]];
+// Phones at 130% and 150% page zoom lay out in fewer pixels, with text still at 16.
+const zoomed = [[649, 300], [300, 649], [563, 260], [260, 563]];
+// One screen at a time, because resizing the game is the slow part.
+const rounds = [
+  ...screens.flatMap((size) => [{ size, px: 16, rule: "normal" }, { size, px: 20, rule: "held" },
+    { size, px: 24, rule: "held" }, { size, px: 32, rule: "reach" }]),
+  ...zoomed.map((size) => ({ size, px: 16, rule: "held" })),
+];
+
+/** What a player would lose on this card. "normal" and "held" keep the buttons in view. "reach" only needs scrolling to work. */
+export function faults(reading, rule) {
+  const found = [
+    ...reading.lost.map((text) => `lost: ${text}`),
+    ...reading.spilled.map((text) => `outside its button: ${text}`),
+    ...reading.overlaps.map((pair) => `overlap: ${pair}`),
+    ...reading.buttons.filter((b) => b.width < 43.5 || b.height < 43.5).map((b) => `${b.action} is ${b.width}x${b.height}, too small to tap`),
+  ];
+  if (rule === "normal" && reading.crowded) found.push(`compact at normal text (${reading.crowded})`);
+  if (rule === "reach") return found;
+  if (!reading.title) found.push("opens past its title");
+  if (reading.pinned) found.push(...reading.buttons.filter((b) => b.shown < 95).map((b) => `${b.action} is ${b.shown}% on screen`));
+  return found;
+}
+
+/** A lost graphics context puts its own screen over the card. That says nothing about the card, so start the visit again. */
+async function visitOnceMore(run, next) {
+  try {
+    return await visit(run, next);
+  } catch (error) {
+    console.log(`${next.name}: ${error.message.split("\n")[0]} Starting this visit again.`);
+    return visit(run, next);
+  }
+}
+
+const frames = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+async function show(view, { size: [width, height], px }) {
+  const now = view.page.viewportSize();
+  if (now.width !== width || now.height !== height) await view.page.setViewportSize({ width, height });
+  // Chrome's own text size setting, as a player would change it.
+  await view.cdp.send("Page.setFontSizes", { fontSizes: { standard: px, fixed: 13 } });
+  await frames(view.page);
+}
+async function read({ page }, card) {
+  return { ...await page.evaluate(() => window.__card.read()), pinned: card !== "journal" };
+}
+
+/** Real input. Each way is tried until it stops showing anything new. */
+const walks = {
+  keys: { ways: ["ArrowDown", "ArrowUp", "ArrowRight"], step: ({ page }, key) => page.keyboard.press(key) },
+  controller: { ways: [13, 12, 15], async step({ page }, button) {
+    for (const held of [button, null]) {
+      await page.evaluate((value) => { window.__pad = value; }, held);
+      await frames(page);
+    }
+  } },
+  wheel: { ways: [60, -60], async step({ page }, distance, at) {
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.wheel(0, distance);
+    await page.waitForTimeout(60);
+  } },
+  touch: { ways: [-1, 1], async step({ page, cdp }, way, at) {
+    const finger = (type, moved) => cdp.send("Input.dispatchTouchEvent", { type,
+      touchPoints: moved === undefined ? [] : [{ x: at.x, y: at.y + way * moved }] });
+    await finger("touchStart", 0);
+    for (const moved of [12, 24, 36]) await finger("touchMove", moved);
+    // Stop before lifting, so the text does not fly on.
+    await page.waitForTimeout(60);
+    await finger("touchMove", 36);
+    await finger("touchEnd");
+  } },
+};
+async function walk(view, name) {
+  const { page } = view, { ways, step } = walks[name], byButton = name === "keys" || name === "controller";
+  await page.evaluate(() => {
+    window.__card.rewind();
+    const actions = [...document.querySelectorAll(".ending-view [data-pause-action], .game-menu-card [data-pause-action]")];
+    (actions.find((e) => e.hasAttribute("data-menu-default")) ?? actions[0]).focus({ preventScroll: true });
+  });
+  await frames(page);
+  const seen = new Set(), used = new Set();
+  const look = async () => {
+    const now = await page.evaluate(() => window.__card.glance()), before = seen.size + used.size;
+    now.seen.forEach((id) => seen.add(id));
+    if (byButton) used.add(now.focus);
+    return { ...now, news: seen.size + used.size > before,
+      done: seen.size === now.text.length && (!byButton || now.actions.every((action) => used.has(action))) };
+  };
+  let now = await look();
+  for (const way of ways) for (let idle = 0; !now.done && idle < 5 && (byButton || now.at); idle = now.news ? 0 : idle + 1) {
+    await step(view, way, now.at);
+    await frames(page);
+    now = await look();
+  }
+  return [
+    ...new Set(now.text.filter((_, id) => !seen.has(id)).map((text) => `${name} never showed: ${text}`)),
+    ...(byButton ? now.actions.filter((action) => !used.has(action)).map((action) => `${name} never reached: ${action}`) : []),
+  ];
+}
+
+async function visit({ launch, origin, wanted, shots, dir }, { name, cards, placed, ...setup }) {
+  const browser = await launch(), results = [];
+  try {
+    const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, reducedMotion: "reduce" });
+    await context.addInitScript(installReader);
+    await context.addInitScript(() => {
+      const buttons = (held) => Array.from({ length: 17 }, (_, i) => ({ pressed: i === held, touched: i === held, value: +(i === held) }));
+      navigator.getGamepads = () => window.__pad === undefined ? []
+        : [{ index: 0, id: "check", connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: buttons(window.__pad) }];
+    });
+    const page = await begin(context, origin, setup), errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    if (placed && !await page.evaluate(() => !!window.__controlsTest.pose)) return [{ visit: name, skipped: "needs a development build", faults: [] }];
+    const view = { page, cdp: await context.newCDPSession(page) };
+    // The scene costs the most to draw and is only needed in pictures.
+    if (!shots) await page.addStyleTag({ content: "canvas { visibility: hidden }" });
+    for await (const { card, state, reopen, moment, crowdedWhenShort } of cards(page)) {
+      if (!wanted(card)) continue;
+      if (!wanted(card)) continue;
+      const note = (round, found, extra) => {
+        results.push({ card, state, size: round.size.join("x"), px: round.px, rule: round.rule, faults: found, ...extra });
+        for (const fault of found) console.log(`${card} · ${state} · ${round.size.join("x")} at ${round.px} px: ${fault}`);
+      };
+      const tight = { size: [640, 360], px: 24, rule: "held" };
+      if (moment) {
+        // Something happens to a card that is already open and short of room.
+        await show(view, tight);
+        const wrong = await moment(page) ?? [];
+        await frames(page);
+        const reading = await read(view, card), { focus, actions } = await page.evaluate(() => window.__card.glance());
+        if (!actions.includes(focus)) wrong.push("no button has the focus");
+        note(tight, [...wrong, ...faults(reading, "held")], { crowded: reading.crowded });
+        continue;
+      }
+      await page.evaluate(() => window.__controlsTest.holdFrame?.(true));
+      for (const round of rounds) {
+        await show(view, round);
+        await page.evaluate(() => window.__card.rewind());
+        const reading = await read(view, card), short = round.size[0] > round.size[1] && round.size[1] < 500;
+        const found = faults(reading, round.rule === "normal" && crowdedWhenShort && short ? "held" : round.rule);
+        if (round.rule === "reach") for (const input of Object.keys(walks)) found.push(...await walk(view, input));
+        await page.evaluate(() => { window.__pad = undefined; });
+        note(round, found, { crowded: reading.crowded, buttons: reading.buttons });
+        if (shots) {
+          const { data } = await view.cdp.send("Page.captureScreenshot", { format: "png" });
+          writeFileSync(join(dir, `${card}-${state}-${round.size.join("x")}-${round.px}.png`.replace(/[ ,]+/g, "_")), Buffer.from(data, "base64"));
+        }
+      }
+      if (reopen) {
+        // Turn the phone with the card open. It must end up like a card opened that way.
+        await show(view, { size: [390, 844], px: 24 });
+        await show(view, tight);
+        await page.evaluate(() => { window.__card.rewind(); window.__controlsTest.holdFrame?.(false); });
+        const turned = await read(view, card);
+        await reopen(page);
+        await frames(page);
+        const fresh = await read(view, card), found = faults(fresh, "held"), look = ({ crowded, buttons }) => JSON.stringify([crowded, buttons]);
+        if (look(turned) !== look(fresh)) found.push(`turning the phone leaves it different: ${look(turned)} not ${look(fresh)}`);
+        note({ ...tight, rule: "reopened" }, found, { crowded: fresh.crowded });
+      }
+      await show(view, { size: [844, 390], px: 16 });
+      await page.evaluate(() => window.__controlsTest.holdFrame?.(false));
+    }
+    if (errors.length) results.push({ card: "page", state: name, faults: [...new Set(errors)].map((text) => `error: ${text}`) });
+    return results;
+  } finally {
+    await browser.close();
+  }
+}
+
+async function main(args) {
+  const value = (flag) => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined;
+  const only = value("--only")?.split(","), dir = join("artifacts/game-qa/enlarged-text", new Date().toISOString().replace(/[:.]/g, "-"));
+  mkdirSync(dir, { recursive: true });
+  let origin = value("--url") && checkedUrl(value("--url")).replace(/\/$/, ""), server;
+  try {
+    if (!origin) {
+      const port = await findQaPort(), { command, args: serve } = qaServerCommand("dev", port);
+      origin = `http://127.0.0.1:${port}`;
+      server = spawn(command, serve, { stdio: "ignore", detached: process.platform !== "win32" });
+      for (let i = 0; ; i++) {
+        assert.ok(server.exitCode === null && i < 120, "the development server did not start");
+        if (await fetch(origin, { signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false)) break;
+        await new Promise((done) => setTimeout(done, 1000));
+      }
+    }
+    const { chromium } = await import("playwright");
+    const launch = () => chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+    const run = { launch, origin, dir, shots: args.includes("--shots"), wanted: (card) => !only || only.includes(card) };
+    const waiting = [...visits], results = [];
+    const lane = async () => { for (let next; (next = waiting.shift());) results.push(...await visitOnceMore(run, next)); };
+    await Promise.all([lane(), lane(), lane()]);
+    const failed = results.filter((result) => result.faults.length);
+    writeFileSync(join(dir, "report.json"), JSON.stringify({ passed: !failed.length, checked: results.length, failed: failed.length, results }, null, 1) + "\n");
+    console.log(`${results.length} checks, ${failed.length} with faults. ${join(dir, "report.json")}`);
+    return failed.length ? 1 : 0;
+  } finally {
+    if (server) await stopProcessTree(server);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = await main(process.argv.slice(2));

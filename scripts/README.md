@@ -67,6 +67,7 @@ node --experimental-strip-types --import ./scripts/game-test-register.mjs --test
 | Record, verify or inspect a route | [Replay diagnostics](../docs/verification/replay-diagnostics.md) covers `replay:check` and `replay:inspect` |
 | Review framing and touch controls | `npm run camera:m2` measures Pip’s silhouette, compares touch-only Lookout climbs and checks the HUD |
 | Check camera settings and reduced motion | `npm run ui:m2` runs against development and a local production build |
+| Check the journal, reward card, prompts and credits at enlarged text | `npm run check:text` opens each card in the 16-crest game at 100%, 125%, 150% and 200% text and at phone zoom, and fails if words or buttons are lost. Add `-- --only journal` for one card, `--shots` for pictures or `--url` for a game that is already running |
 | Collect session and device evidence | [Desktop soak](desktop-soak/), [device harness](device-harness/) and [measurement guide](../docs/verification/replay-diagnostics.md#collect-m1-soak-and-frame-evidence) |
 
 ## Art and audio tools
