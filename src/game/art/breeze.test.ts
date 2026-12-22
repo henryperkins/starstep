@@ -6,6 +6,7 @@ import { LEVELS } from "@/game/levels";
 import { restoredCourt, sealSurround } from "@/game/restoration";
 import { sceneryDefaults } from "@/game/scenery";
 import { courtTrim } from "./court-trim.ts";
+import { daylight } from "./daylight.ts";
 import { towerFlag } from "./tower-flag.ts";
 import { windField } from "./wind.ts";
 
@@ -119,6 +120,27 @@ test("The ordinary build leaves the lawn, the star banners and low-preset ivy as
   }
   assert.ok(lean(trees, 1.8) > 0);
   assert.equal(uniforms(trees).freshWind, undefined);
+});
+
+test("Cloud shadows cross the lawn with the clouds, and hold where they are with them", () => {
+  const root = new T.Group();
+  const lawn = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
+  lawn.name = "terrain-courtyard";
+  root.add(lawn);
+  const sky = new T.ShaderMaterial({ uniforms: { top: { value: new T.Color() }, bottom: { value: new T.Color() } } });
+  const update = daylight(root, level, sky, new T.Fog(0xffffff, 1, 2), "balanced");
+  const camera = new T.PerspectiveCamera();
+  const shade = (options: typeof on, time: number, still: boolean, air?: number) => {
+    update(options, time, still, camera, [], undefined, false, air);
+    return uniforms(lawn.material).patchSun.value.toArray();
+  };
+  assert.deepEqual(shade(on, 5, false, 5), [5, 1]);
+  assert.deepEqual(shade(off, 30, false, 5), [5, 1]);
+  assert.deepEqual(shade(on, 31, true, 5), [5, 1]);
+  // Their own switch still removes them, and the earlier view still resets.
+  assert.deepEqual(shade({ ...on, shadows: false }, 32, false, 6), [6, 0]);
+  assert.deepEqual(shade(off, 33, false), [33, 1]);
+  assert.deepEqual(shade(on, 34, true), [0, 1]);
 });
 
 const { campaign } = buildIntegratedContext();

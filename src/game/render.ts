@@ -2172,7 +2172,8 @@ export class World {
           timberLip(this.lip, sim.player, camera.position) : undefined);
       this.fields?.(produced("banks"), produced("fruit"), produced("hedge"));
       const lawn = this.firstFrame ? this.titleGrass : undefined;
-      this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawn, produced("sward"));
+      this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawn, produced("sward"),
+        this.breeze);
       if (lawn && this.renderer.domElement.dataset.skykeep !== "illustrated") {
         this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawn, this.grad);
       }
