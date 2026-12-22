@@ -3,8 +3,8 @@
    pictures give way. With "words" the buttons stay put and the words scroll.
    Sizes in rem grow with the player's text. Tap targets stay at 44px or more. */
 
-/* This wrapper has no box, and so no effect, until a card is crowded. */
-.card-words { display: contents; }
+/* These wrappers have no box, and so no effect, until a card is crowded. */
+.card-words, .journal-body { display: contents; }
 
 /* A long warning sits under the buttons while there is room for it there. */
 .game-menu-card:is([data-crowded], :has(> .card-words[data-below])) { display: flex; flex-direction: column; }
@@ -98,3 +98,59 @@
 .game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .card-words > h2 { font-size: clamp(1.15rem, 11vw, 1.65rem); }
 .game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .card-words > p { margin-top: 6px; line-height: 1.25; }
 .game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .grid button { flex-basis: auto; padding-inline: 12px; }
+
+/* Journal: the title and Back stay, and everything below them is one page. */
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] { padding: 12px 16px; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] > :first-child { flex-wrap: wrap; row-gap: 6px; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] > :first-child h2 { flex: 1 1 min-content; font-size: 1.5rem; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] > .journal-body {
+  container: journal-body / inline-size;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 4px -6px -6px;
+  padding: 2px 6px 6px;
+  scroll-padding: 8px;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #52788563 transparent;
+}
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] button { min-height: 44px; line-height: 1.15; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .campaign-journal {
+  display: grid;
+  grid-template: none / minmax(0, 1fr);
+}
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-page {
+  grid-area: auto;
+  padding-right: 0;
+  overflow: visible;
+}
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-guide { display: flex; align-self: start; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-routes button { flex-wrap: wrap; }
+/* The save warning's button drops below its words when they get too narrow to read. */
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] [data-pending-crests] { flex-wrap: wrap; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] [data-pending-crests] > p { flex: 999 1 8rem; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] [data-pending-crests] > button { flex: 1 0 auto; }
+
+/* Five courses share a row when each has room for its name. Otherwise three and two. */
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands button { font-size: .72rem; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-image { width: min(90%, 2.9rem, 12dvh); }
+@container journal-body (width < 15.5rem) or (22rem <= width < 34rem) {
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands button { grid-column: span 2; }
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands button:nth-child(4) { grid-column: 2 / span 2; }
+}
+@container journal-body (width < 9.5rem) {
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands button:nth-child(n) { grid-column: auto; }
+}
+/* The list sits beside the map when both have room. */
+@container journal-body (width >= 22rem) {
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .campaign-journal {
+    grid-template: auto auto 1fr / minmax(0, 46fr) minmax(0, 54fr);
+    column-gap: 1rem;
+  }
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-page { grid-area: 1 / 2 / -1 / auto; }
+}

@@ -98,12 +98,15 @@ export function installReader() {
         buttons: controls.map(({ action, shown, width, height }) => ({ action, shown, width, height })) };
     },
 
-    /** What is on screen right now, and where a finger or pointer would go to scroll the rest. */
+    /** What is on screen right now, how far it is scrolled, and where and how far a finger or wheel would move it next. */
     glance() {
       const text = lines(), [region] = scrolling(), window = region && showing(region.getBoundingClientRect(), region);
       return { text: text.map((line) => line.text), seen: text.filter(onScreen).map((line) => line.id),
         actions: buttons().map((b) => b.action), focus: document.activeElement?.dataset?.pauseAction ?? null,
-        at: window && { x: (window.left + window.right) / 2, y: window.top + (window.bottom - window.top) * 0.5 } };
+        place: scrolling().map((e) => Math.round(e.scrollTop)).join(),
+        // Leave about three lines in view from one step to the next.
+        at: window && { x: (window.left + window.right) / 2, top: window.top + 8, bottom: window.bottom - 8,
+          step: Math.max(36, window.bottom - window.top - 120) } };
     },
   };
 }

@@ -121,6 +121,34 @@ export const visits = [
       await p.waitForSelector(done, { timeout: 30000 });
     } };
   } },
+  { name: "choosing a course", stars: early, async *cards(page) {
+    await page.keyboard.press("Escape");
+    await press(page, "journal");
+    yield { card: "journal", state: "a course chosen below the list", at: { size: [320, 568], px: 24 }, async moment(p) {
+      const heading = () => p.evaluate(() => {
+        const box = document.getElementById("journal-page").getBoundingClientRect(), page = document.querySelector(".journal-body").getBoundingClientRect();
+        return { name: document.getElementById("journal-page").textContent, shown: box.top >= page.top && box.bottom <= page.bottom };
+      });
+      const opened = await heading();
+      await press(p, "journal-meadow");
+      const chosen = await heading();
+      return [...opened.shown ? ["this screen shows the list without scrolling, so it proves nothing"] : [],
+        ...chosen.shown && chosen.name === "Meadow Rise" ? [] : [`${chosen.name} is out of sight after choosing Meadow`]];
+    } };
+  } },
+  { name: "comparison", stars: early, query: "&compare=quick", async *cards(page) {
+    await page.keyboard.press("Escape");
+    await press(page, "journal");
+    yield { card: "journal", state: "switched to Before and back", async moment(p) {
+      const crowded = () => p.evaluate(() => document.querySelector(".game-menu-card").dataset.crowded ?? "none");
+      const after = await crowded();
+      await p.keyboard.press("b");
+      const before = await crowded();
+      await p.keyboard.press("b");
+      const again = await crowded();
+      return after === "words" && before === "none" && again === "words" ? [] : [`compact styles went ${after}, ${before}, ${again}`];
+    } };
+  } },
   { name: "run to lose", stars: early, placed: true, async *cards(page) {
     // Restart and Return ask first only when a run has something to lose, such as a red coin.
     await page.evaluate(() => window.__controlsTest.pose({ course: "meadow", pos: { x: -8, y: 1.6, z: 14 } }));
@@ -143,10 +171,10 @@ export const visits = [
 ];
 
 /** Start the game and reach the lawn, with this visit's save and trouble in place. */
-export async function begin(context, origin, { stars, trouble }) {
+export async function begin(context, origin, { stars, trouble, query = "" }) {
   await context.addInitScript(storage, { key: SAVE, seed: stars && record(stars) });
   const page = await context.newPage();
-  await page.goto(`${origin}/?diag=1`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${origin}/?diag=1${query}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.__controlsTest?.snapshot, undefined, { timeout: 120000 });
   await page.waitForSelector(`${button("start")}:enabled`, { timeout: 120000 });
   await page.click(button("start"));

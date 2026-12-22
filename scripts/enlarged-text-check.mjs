@@ -58,7 +58,7 @@ async function read({ page }, card) {
   return { ...await page.evaluate(() => window.__card.read()), pinned: card !== "journal" };
 }
 
-/** Real input. Each way is tried until it stops showing anything new. */
+/** Real input. Each way is tried until nothing moves and nothing new shows. */
 const walks = {
   keys: { ways: ["ArrowDown", "ArrowUp", "ArrowRight"], step: ({ page }, key) => page.keyboard.press(key) },
   controller: { ways: [13, 12, 15], async step({ page }, button) {
@@ -67,19 +67,19 @@ const walks = {
       await frames(page);
     }
   } },
-  wheel: { ways: [60, -60], async step({ page }, distance, at) {
-    await page.mouse.move(at.x, at.y);
-    await page.mouse.wheel(0, distance);
+  wheel: { ways: [1, -1], async step({ page }, way, at) {
+    await page.mouse.move(at.x, (at.top + at.bottom) / 2);
+    await page.mouse.wheel(0, way * at.step);
     await page.waitForTimeout(60);
   } },
   touch: { ways: [-1, 1], async step({ page, cdp }, way, at) {
-    const finger = (type, moved) => cdp.send("Input.dispatchTouchEvent", { type,
-      touchPoints: moved === undefined ? [] : [{ x: at.x, y: at.y + way * moved }] });
+    const finger = (type, part) => cdp.send("Input.dispatchTouchEvent", { type,
+      touchPoints: part === undefined ? [] : [{ x: at.x, y: (way < 0 ? at.bottom : at.top) + way * part * at.step }] });
     await finger("touchStart", 0);
-    for (const moved of [12, 24, 36]) await finger("touchMove", moved);
-    // Stop before lifting, so the text does not fly on.
-    await page.waitForTimeout(60);
-    await finger("touchMove", 36);
+    for (const part of [0.3, 0.6, 1]) await finger("touchMove", part);
+    // Hold still before lifting, or the text flies on past the next reading.
+    await page.waitForTimeout(150);
+    await finger("touchMove", 1);
     await finger("touchEnd");
   } },
 };
@@ -92,15 +92,17 @@ async function walk(view, name) {
   });
   await frames(page);
   const seen = new Set(), used = new Set();
+  let place;
   const look = async () => {
-    const now = await page.evaluate(() => window.__card.glance()), before = seen.size + used.size;
+    const now = await page.evaluate(() => window.__card.glance()), before = seen.size + used.size, moved = now.place !== place;
+    place = now.place;
     now.seen.forEach((id) => seen.add(id));
     if (byButton) used.add(now.focus);
-    return { ...now, news: seen.size + used.size > before,
+    return { ...now, news: moved || seen.size + used.size > before,
       done: seen.size === now.text.length && (!byButton || now.actions.every((action) => used.has(action))) };
   };
   let now = await look();
-  for (const way of ways) for (let idle = 0; !now.done && idle < 5 && (byButton || now.at); idle = now.news ? 0 : idle + 1) {
+  for (const way of ways) for (let idle = 0; !now.done && idle < 3 && (byButton || now.at); idle = now.news ? 0 : idle + 1) {
     await step(view, way, now.at);
     await frames(page);
     now = await look();
@@ -127,7 +129,7 @@ async function visit({ launch, origin, wanted, shots, dir }, { name, cards, plac
     const view = { page, cdp: await context.newCDPSession(page) };
     // The scene costs the most to draw and is only needed in pictures.
     if (!shots) await page.addStyleTag({ content: "canvas { visibility: hidden }" });
-    for await (const { card, state, reopen, moment, crowdedWhenShort } of cards(page)) {
+    for await (const { card, state, reopen, moment, at, crowdedWhenShort } of cards(page)) {
       if (!wanted(card)) continue;
       if (!wanted(card)) continue;
       const note = (round, found, extra) => {
@@ -137,12 +139,14 @@ async function visit({ launch, origin, wanted, shots, dir }, { name, cards, plac
       const tight = { size: [640, 360], px: 24, rule: "held" };
       if (moment) {
         // Something happens to a card that is already open and short of room.
-        await show(view, tight);
+        const round = { ...tight, ...at };
+        await show(view, round);
+        await page.evaluate(() => window.__card.rewind());
         const wrong = await moment(page) ?? [];
         await frames(page);
         const reading = await read(view, card), { focus, actions } = await page.evaluate(() => window.__card.glance());
         if (!actions.includes(focus)) wrong.push("no button has the focus");
-        note(tight, [...wrong, ...faults(reading, "held")], { crowded: reading.crowded });
+        note(round, [...wrong, ...faults(reading, "held")], { crowded: reading.crowded });
         continue;
       }
       await page.evaluate(() => window.__controlsTest.holdFrame?.(true));
@@ -200,7 +204,7 @@ async function main(args) {
     const { chromium } = await import("playwright");
     const launch = () => chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
     const run = { launch, origin, dir, shots: args.includes("--shots"), wanted: (card) => !only || only.includes(card) };
-    const waiting = [...visits], results = [];
+    const waiting = visits.filter(({ name }) => !args.includes("--visit") || name === value("--visit")), results = [];
     const lane = async () => { for (let next; (next = waiting.shift());) results.push(...await visitOnceMore(run, next)); };
     await Promise.all([lane(), lane(), lane()]);
     const failed = results.filter((result) => result.faults.length);
