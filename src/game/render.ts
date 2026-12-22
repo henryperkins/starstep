@@ -2088,8 +2088,8 @@ export class World {
       const top = this.skyMat.uniforms.top.value as THREE.Color;
       const bottom = this.skyMat.uniforms.bottom.value as THREE.Color;
       const canvas = this.renderer.domElement;
-      const time = options.wind && !sim.reducedMotion ? this.presentation.time : 0;
-      this.garden.update(this.hero.position, canvas.clientWidth, canvas.clientHeight, time, showHills);
+      this.garden.update(this.hero.position, canvas.clientWidth, canvas.clientHeight, this.air(), showHills,
+        this.breeze !== undefined);
       // A comparison swap changes only the scenery. Keep a single live
       // camera, shadow map, hero, input layer and animation clock.
       this.levelRoot.visible = false;

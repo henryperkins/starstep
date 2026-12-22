@@ -56,6 +56,36 @@ test("The greeting is a single removable scene and does not own the campaign ram
   }
 });
 
+test("The greeting meadow leans with the shared gust, and stands still without it", () => {
+  for (const low of [false, true]) {
+    const { root, dispose, update } = titleGarden(new T.Texture(), low);
+    const get = (name: string) => root.getObjectByName(name) as T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>;
+    const meadow = get("greeting-meadow");
+    const shader = { uniforms: {} as Record<string, { value: T.Vector2 }>, vertexShader: "#include <begin_vertex>", fragmentShader: "" };
+    meadow.material.onBeforeCompile(shader as never, undefined as never);
+    const { breeze } = shader.uniforms;
+    const pos = new T.Vector3(8.85, TUNE.halfY, 20.3);
+    update(pos, 1280, 800, 5, true);
+    assert.equal(breeze.value.y, 0);
+    update(pos, 1280, 800, 5, true, true);
+    assert.deepEqual(breeze.value.toArray(), [5, low ? 0.66 : 1]);
+    // Reduced motion from the first frame keeps the picture it had before.
+    update(pos, 1280, 800, 0, true, true);
+    assert.equal(breeze.value.y, 0);
+    // The hills, clouds and castle share one plain program. If the meadow
+    // joined it, either nothing would lean or everything would.
+    for (const name of ["greeting-hills", "greeting-clouds", "greeting-skykeep", "greeting-pennants"]) {
+      const { material } = get(name);
+      assert.notEqual(meadow.material.customProgramCacheKey(), material.customProgramCacheKey(), name);
+      const plain = { uniforms: {}, vertexShader: "#include <begin_vertex>", fragmentShader: "" };
+      material.onBeforeCompile(plain as never, undefined as never);
+      assert.deepEqual(plain.uniforms, {}, name);
+    }
+    assert.equal((meadow.geometry.attributes.position as T.BufferAttribute).version, 0);
+    dispose();
+  }
+});
+
 test("The camera looks onto grass all the way to the lower corners, including the portrait Start control", () => {
   const { root, dispose, update } = titleGarden(new T.Texture(), false);
   const target = new T.Vector3(0, TUNE.halfY, 0);
