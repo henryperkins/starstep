@@ -14,6 +14,22 @@ export function scrollStep(box: ScrollBox, dir: -1 | 1, covered = 0) {
   return left > 1 ? dir * Math.ceil((box.clientHeight - covered) * 0.8) : 0;
 }
 
+type Fitting = {
+  right: number; bottom: number;
+  buttons: readonly { right: number; bottom: number; spills: boolean }[];
+  lists: readonly Pick<ScrollBox, "scrollHeight" | "clientHeight">[];
+};
+
+/** About four lines. Every list has at least 9 rem at normal text on the smallest screen checked. */
+const LIST_ROOM = 6;
+
+/** Would a player lose something on this card? A button is cut, a label
+    leaves its button, or a list has room for only a few lines. */
+export function crowded(card: Fitting, rem: number) {
+  return card.buttons.some((item) => item.spills || item.right > card.right + 1 || item.bottom > card.bottom + 1) ||
+    card.lists.some((list) => list.clientHeight < Math.min(list.scrollHeight, LIST_ROOM * rem));
+}
+
 export type PadMenuState = { up: boolean; down: boolean; use: boolean };
 
 // A first sample is a baseline, never a newly pressed command.

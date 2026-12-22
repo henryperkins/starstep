@@ -1,0 +1,100 @@
+/* When a card's text outgrows its room. card-fit.ts measures the open card and
+   sets data-crowded only if something on it would be cut. With "art" the
+   pictures give way. With "words" the buttons stay put and the words scroll.
+   Sizes in rem grow with the player's text. Tap targets stay at 44px or more. */
+
+/* This wrapper has no box, and so no effect, until a card is crowded. */
+.card-words { display: contents; }
+
+/* A long warning sits under the buttons while there is room for it there. */
+.game-menu-card:is([data-crowded], :has(> .card-words[data-below])) { display: flex; flex-direction: column; }
+.game-menu-card > .card-words[data-below] > :last-child { order: 1; }
+
+/* Nothing gives way unless a rule below says so. */
+.game-menu-card:has(> .card-words) > *,
+.game-menu-card > .card-words > *,
+.game-menu-card > .card-words > .reward-plate > * { flex: none; }
+
+.game-menu-position[data-p5-surface] > [data-crowded="words"] > .card-words {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 3rem;
+  /* Leave room inside the edge for focus rings and shadows. */
+  margin: -6px;
+  padding: 6px;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+
+/* Choices share a row while each has room for its longest word. */
+.game-menu-position[data-p5-surface] > [data-crowded="words"] > .grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.game-menu-position[data-p5-surface] > [data-crowded="words"] > .grid button {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 6px;
+  line-height: 1.12;
+}
+
+/* Reward card: the crest shrinks, then leaves. */
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="art"] .reward-plate > .reward-wings { flex: 0 1 auto; min-height: 1rem; }
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] .reward-plate > .reward-wings { display: none; }
+/* The ornaments give up their room before the text between them wraps. */
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] .reward-plate > p:first-of-type::before,
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] .reward-plate > p:first-of-type::after { flex: 0 9999 2.65rem; }
+
+/* The save warning scrolls with the other words. Only its button stays, resting on them. */
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words { scroll-padding-bottom: calc(44px + .5rem); }
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words > :not(.reward-plate) { display: contents; font-size: .82rem; }
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words > :not(.reward-plate) > p {
+  flex: none;
+  margin-top: 8px;
+  padding: 5px 9px;
+  line-height: 1.25;
+  text-align: left;
+  color: #fffbea;
+  background: #421c2a;
+  border: 1px dashed #faca79;
+  border-radius: .75rem;
+}
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words [data-pause-action="retry-save"] {
+  position: sticky;
+  /* Flush with the edge, so no words show below it. */
+  bottom: -6px;
+  flex: none;
+  min-height: 44px;
+  margin-top: .5rem;
+  padding: 6px 10px;
+  font-size: .875rem;
+  line-height: 1.12;
+  /* Wide enough to cover the notches its round corners leave. */
+  box-shadow: 0 0 0 .45rem #1a3047;
+}
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words [data-pause-action="retry-save"]:focus {
+  outline: 3px solid #16283f;
+  outline-offset: -6px;
+}
+/* At twice the text size on a small sideways phone the words need this button's
+   room too. An em here is the player's own text size. */
+@media (orientation: landscape) and (max-height: 12em) {
+  .game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words { scroll-padding-bottom: 6px; }
+  .game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words [data-pause-action="retry-save"] { position: static; }
+}
+@media (orientation: portrait) {
+  /* The plate keeps its place at the top and the warning stays near the buttons. */
+  .game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words { flex-grow: 1; }
+  .game-menu-position[data-p5-surface="reward"] > [data-crowded="art"] > .card-words > .reward-plate > .reward-wings { height: 1rem; }
+}
+
+/* Prompts */
+.game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] { padding: 12px 16px; }
+.game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .card-words > h2 { font-size: clamp(1.15rem, 11vw, 1.65rem); }
+.game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .card-words > p { margin-top: 6px; line-height: 1.25; }
+.game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .grid button { flex-basis: auto; padding-inline: 12px; }
