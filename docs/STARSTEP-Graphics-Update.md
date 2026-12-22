@@ -118,7 +118,7 @@ In a seeded replay, vary particle density from zero to the preset limit and comp
 
 Review a quiet interval, a passing gust and a sprint through the same patch. The scene should settle when the gust passes. Repeated passes must reuse the same plants and particle pool.
 
-The 16-crest campaign carries this gust through Skykeep's lawn, banners and tower flag, the clouds and the title meadow. With the wind off or reduced motion on, plants, cloth and clouds hold the pose they were in. The [motion record](verification/m3-environmental-motion.md) has the measurements.
+The 16-crest campaign carries this gust through Skykeep's lawn, banners and tower flag, the clouds and the title meadow. With the wind off or reduced motion on, plants, cloth and clouds hold the pose they were in. The [motion record](verification/m3-environmental-motion.md) has the measurements. The same gust now also moves Ember's smoke, the cloud seas of Ring Isles and the Crown, the Crown's pennants and a few specks in the air of those three courses. The [living scenery record](verification/m3-living-scenery.md) covers them.
 
 ## Phase 4. Water and reactive terrain
 

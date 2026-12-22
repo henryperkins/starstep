@@ -73,7 +73,7 @@ for (const n of names) {
   const { shots, cards, air, untouched, problems } = done[n], [a, b] = shots.slice(-2).map(pixels);
   report[n] = { cards, air, "pixels that change at all between 5 s and 7 s": apart(a, b, 1), "percent of the picture that visibly changes": +(100 * apart(a, b, 12) / (a.length / 4)).toFixed(2),
     "Pip, the camera and the simulation untouched": untouched, problems };
-  shots.forEach((shot, i) => { if (n === "before" || n === "after") writeFileSync(`${out}/${preset}-${n}-${marks[i]}s.jpg`, Buffer.from(shot.jpg, "base64")); });
+  shots.forEach((shot, i) => { if (n === "before" || n === "after") writeFileSync(`${out}/ending-${preset}-${n}-${marks[i]}s.jpg`, Buffer.from(shot.jpg, "base64")); });
 }
-writeFileSync(`${out}/${preset}.json`, JSON.stringify(report, null, 1) + "\n");
+writeFileSync(`${out}/ending-${preset}.json`, JSON.stringify(report, null, 1) + "\n");
 console.log(JSON.stringify(report, null, 1));

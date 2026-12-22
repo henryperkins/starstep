@@ -1,0 +1,248 @@
+{
+ "game": "integrated",
+ "preset": "balanced",
+ "pixels": 100000,
+ "rows": {
+  "keep/windy/play": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/windy/high": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/windy/side": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/wind off/play": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/wind off/high": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/wind off/side": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/reduced motion/play": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/reduced motion/high": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/reduced motion/side": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/later/play": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/later/high": {
+   "control": 0,
+   "before": 0
+  },
+  "keep/later/side": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/windy/play": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/windy/high": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/windy/side": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/wind off/play": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/wind off/high": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/wind off/side": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/reduced motion/play": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/reduced motion/high": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/reduced motion/side": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/later/play": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/later/high": {
+   "control": 0,
+   "before": 0
+  },
+  "meadow/later/side": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/windy/play": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/windy/high": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/windy/side": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/wind off/play": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/wind off/high": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/wind off/side": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/reduced motion/play": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/reduced motion/high": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/reduced motion/side": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/later/play": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/later/high": {
+   "control": 0,
+   "before": 0
+  },
+  "clouds/later/side": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/windy/play": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/windy/high": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/windy/side": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/wind off/play": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/wind off/high": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/wind off/side": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/reduced motion/play": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/reduced motion/high": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/reduced motion/side": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/later/play": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/later/high": {
+   "control": 0,
+   "before": 0
+  },
+  "ember/later/side": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/windy/play": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/windy/high": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/windy/side": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/wind off/play": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/wind off/high": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/wind off/side": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/reduced motion/play": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/reduced motion/high": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/reduced motion/side": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/later/play": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/later/high": {
+   "control": 0,
+   "before": 0
+  },
+  "crown/later/side": {
+   "control": 0,
+   "before": 0
+  }
+ },
+ "problems": []
+}

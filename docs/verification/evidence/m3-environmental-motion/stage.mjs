@@ -4,29 +4,34 @@
 import { chromium } from "playwright";
 
 export const courses = ["keep", "meadow", "clouds", "ember", "crown"];
+// A shared machine can take minutes to open a page. Waiting changes no result.
+const patience = 240000;
 
-// Everything the wind moves, by mesh name.
+// Everything the wind moves, by mesh name. The outskirts of Skykeep and Ring,
+// the painted valleys, the forge brickwork and the flecks joined with the
+// living scenery, as did the shade on Ring and Crown stone.
 export const windy = {
-  keep: /^(courtyard-(plants|pennants|blooms)|arch-embroidery|skykeep-pennant|garden-ivy(-wall)?|gate-ferns|turf-fringe|wind-grass|orchard-.+|keep-alpine-cloud)$/,
+  keep: /^(courtyard-(plants|pennants|blooms)|arch-embroidery|skykeep-pennant|garden-ivy(-wall)?|gate-ferns|turf-fringe|wind-grass|orchard-.+|keep-(alpine-cloud|outskirts))$/,
   meadow: /^(orchard-.+|wind-grass|turf-fringe|meadow-wildflowers|meadow-outskirts|meadow-alpine-cloud)$/,
-  clouds: /^(ring-(vapor|wisps)|clouds-alpine-cloud)$/,
-  ember: /^(ember-transmission|works-exhaust|ember-alpine-cloud)$/,
-  crown: /^(crown-(belfries|dawn)|crown-alpine-cloud)$/,
+  clouds: /^(ring-(vapor|wisps|cloudstone)|clouds-(alpine-cloud|painted-valley|outskirts)|breeze-flecks)$/,
+  ember: /^(ember-transmission|works-exhaust|hearth-fluting|ember-alpine-cloud|breeze-flecks)$/,
+  crown: /^(crown-(belfries|dawn|paving|summit)|crown-(alpine-cloud|painted-valley)|breeze-flecks)$/,
 };
 
 export async function open(url, { preset, width = 480, height = 300, query = "" }) {
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 })).newPage();
+  page.setDefaultTimeout(patience);
   const problems = [];
   page.on("pageerror", e => problems.push("page: " + e.message));
   page.on("console", m => { if (m.type() === "error") problems.push("console: " + m.text().slice(0, 300)); });
   await page.addInitScript(p => localStorage.setItem("starstep-graphics-v1", JSON.stringify({ v: 1, preset: p })), preset);
-  await page.goto(`${url}/?diag=1${query}`, { waitUntil: "load", timeout: 40000 });
+  await page.goto(`${url}/?diag=1${query}`, { waitUntil: "load", timeout: patience });
   await page.waitForFunction(() => document.querySelector('[data-pause-action="start"]:enabled') &&
-    window.__controlsTest && !["", "procedural"].includes(document.querySelector("canvas")?.dataset.pipModel ?? ""), null, { timeout: 60000 });
+    window.__controlsTest && !["", "procedural"].includes(document.querySelector("canvas")?.dataset.pipModel ?? ""), null, { timeout: patience });
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "play" &&
-    document.querySelector("canvas").dataset.skykeep === "illustrated", null, { timeout: 60000 });
+    document.querySelector("canvas").dataset.skykeep === "illustrated", null, { timeout: patience });
   await page.evaluate(async () => {
     const probe = window.__controlsTest;
     probe.holdFrame(true);
@@ -133,14 +138,14 @@ export async function enter(page, course) {
     window.__controlsTest.pose({ course: c, pos: { x: 0, y: 1.2, z: 6 }, camYaw: 0, support: 0 });
   }, course);
   const key = { keep: "skykeep", clouds: "ringArt", ember: "emberArt", crown: "crownArt" }[course];
-  if (key) await page.waitForFunction(k => document.querySelector("canvas").dataset[k] === "illustrated", key, { timeout: 30000 });
+  if (key) await page.waitForFunction(k => document.querySelector("canvas").dataset[k] === "illustrated", key, { timeout: patience });
   // The sculpted crown over the gate replaces a simple outline when it loads.
   // The ordinary campaign has no crown.
   if (course === "keep") await page.waitForFunction(() => {
     window.stage.at(0.4);
     window.stage.shot();
     return !window.stage.world.scene.getObjectByName("crown-outline")?.visible;
-  }, null, { timeout: 30000 });
+  }, null, { timeout: patience });
   // Two frames let late materials bind before anything is measured.
   await page.evaluate(() => { const s = window.stage; s.at(0.5); s.shot(); s.at(1); s.shot(); });
 }

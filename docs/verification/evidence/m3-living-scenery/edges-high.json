@@ -1,0 +1,52 @@
+{
+ "preset": "high",
+ "courses": {
+  "clouds": {
+   "first isle": {
+    "edge samples": 10889,
+    "contrast without shade": 1.978,
+    "contrast under shade": 1.856,
+    "still visible under shade, percent": 97.1,
+    "darkest step, of 255": 11
+   },
+   "main hall": {
+    "edge samples": 11985,
+    "contrast without shade": 2.341,
+    "contrast under shade": 2.226,
+    "still visible under shade, percent": 98.9,
+    "darkest step, of 255": 12
+   },
+   "far isle": {
+    "edge samples": 7597,
+    "contrast without shade": 2.358,
+    "contrast under shade": 2.209,
+    "still visible under shade, percent": 99.2,
+    "darkest step, of 255": 12
+   }
+  },
+  "crown": {
+   "terrace": {
+    "edge samples": 4254,
+    "contrast without shade": 4.051,
+    "contrast under shade": 3.917,
+    "still visible under shade, percent": 99.8,
+    "darkest step, of 255": 13
+   },
+   "upper deck": {
+    "edge samples": 3061,
+    "contrast without shade": 4.099,
+    "contrast under shade": 3.88,
+    "still visible under shade, percent": 99.1,
+    "darkest step, of 255": 13
+   },
+   "summit": {
+    "edge samples": 3957,
+    "contrast without shade": 1.972,
+    "contrast under shade": 2.031,
+    "still visible under shade, percent": 99.3,
+    "darkest step, of 255": 13
+   }
+  }
+ },
+ "problems": []
+}
