@@ -754,6 +754,6 @@
   [data-award] .reward-plate [data-p5-receipt] svg { width: 14px; height: 14px; }
   [data-p5-surface="reward"] .game-menu-card[data-p4-reward] { padding: 8px 12px 11px; }
   [data-p5-surface="reward"] .game-menu-card[data-p4-reward] .reward-plate > [data-p5-receipt] ~ p { font-size: .8rem; line-height: 1rem; }
-  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] > [data-pending-crests] { font-size: .75rem; line-height: 1.15; }
-  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] > [data-pending-crests] button { padding-inline: 8px; font-size: .75rem; }
+  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] [data-pending-crests] { font-size: .75rem; line-height: 1.15; }
+  [data-p5-surface="reward"] .game-menu-card[data-p4-reward] [data-pending-crests] button { padding-inline: 8px; font-size: .75rem; }
 }

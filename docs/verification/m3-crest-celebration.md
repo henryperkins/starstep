@@ -141,6 +141,8 @@ With the fixes every one of these runs leaves 100% clear. So do Last Isle from t
 
 The narrower card was put through 14 campaign states at 11 landscape sizes from 640 × 360 to 1440 × 900, four of them with a notch. Nothing is cut off or off screen, and every action is at least 44 px. Everything fits without scrolling except the notice that the saved campaign no longer matches the session. It already scrolled at `2051f6c` on every landscape phone, usually with Retry save below the fold, and scrolls up to 20 px further at three of the sizes. Desktop sizes keep the card they had. At 1024 × 768 the card is 346 px wide instead of 394.
 
+The two small-phone rules for the notice were loosened after `bf89144`, to match it anywhere in the card, because the `enlarged-text` branch moves it into a wrapper. All 154 cards measure the same with them. A trial merge of that branch at `d7d0dc2` also keeps the gap at every size, with nothing cut off.
+
 ### Reduced motion hides the crest
 
 Pip does not turn under reduced motion, so on some headings the raised paw is behind the hat. The table gives the share of the crest clear of Pip at Lookout Lesson for each heading, `2051f6c` → `bf89144`. Heading 0 runs straight away from the camera and 90 runs to the right.
