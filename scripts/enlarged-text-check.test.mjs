@@ -52,3 +52,11 @@ test("larger text never moves the reward card further over Pip", () => {
 test("buttons stay big enough to tap", () => {
   assert.match(faults({ ...good, buttons: [{ ...button, height: 40 }] }, "held").join(), /continue is 200x40/);
 });
+
+test("a card must have its actions and fit horizontally, including at the largest text size", () => {
+  for (const rule of ["normal", "held", "reach", "opened"]) {
+    assert.match(faults({ ...good, buttons: [] }, rule).join(), /no buttons on the card/);
+    assert.match(faults({ ...good, horizontal: 37 }, rule).join(), /overflows horizontally by 37 px/);
+    assert.deepEqual(faults({ ...good, horizontal: 1 }, rule), []);
+  }
+});

@@ -55,7 +55,7 @@ function fit(card: HTMLElement) {
   for (const [list, top] of scrolled) list.scrollTop = top;
 }
 
-/** Is at least half of this button in sight? On a crowded card it can be scrolled away. */
+/** Is at least half of this button in sight? On a scrollable card it can be out of sight. */
 function inView(card: HTMLElement, button: Element) {
   const box = button.getBoundingClientRect();
   const { top, bottom } = (lists(card).find((list) => list.contains(button)) ?? card).getBoundingClientRect();
@@ -64,7 +64,7 @@ function inView(card: HTMLElement, button: Element) {
 
 /** Nobody should press a button they cannot see. The first press only brings it back, and returns true. */
 export function bringBack(card: HTMLElement, button: Element | null) {
-  if (!button || !card.dataset.crowded || inView(card, button)) return false;
+  if (!button || !(card.dataset.crowded || card.dataset.menuScroll === "then-move") || inView(card, button)) return false;
   button.scrollIntoView({ block: "nearest" });
   return true;
 }

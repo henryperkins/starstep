@@ -314,6 +314,29 @@ export const visits = [
   { name: "all sixteen", stars: allButOne, async *cards(page) {
     await completeAll(page);
     yield { card: "collection", state: "all sixteen" };
+    yield { card: "collection", state: "activation after scrolling past Continue", at: { size: [320, 568], px: 32 }, rule: "focus", async moment(p) {
+      const focused = () => p.evaluate(() => window.__card.focused());
+      const faults = [];
+      for (const [input, activate] of [
+        ["Enter", () => p.keyboard.press("Enter")],
+        ["controller", () => hold(p, null, 0, null)],
+      ]) {
+        await p.focus(button("collection-continue"));
+        await p.evaluate(() => window.__card.rewind());
+        const before = await focused();
+        if (before?.action !== "collection-continue" || before.shown >= 50) {
+          faults.push(`${input}: Continue is still in sight, so this proves nothing`);
+          continue;
+        }
+        await activate();
+        await frames(p);
+        if (!await p.locator(".ending-complete").count()) throw new Error(`${input} dismissed the collection screen while Continue was out of sight`);
+        const after = await focused();
+        if (after?.action !== "collection-continue" || after.shown < 95) faults.push(`${input} left Continue out of sight`);
+      }
+      await p.evaluate(() => { window.__pad = undefined; });
+      return faults;
+    } };
     await press(page, "collection-continue");
     await page.waitForSelector(".ending-view", { state: "detached" });
     await mode(page, "play");

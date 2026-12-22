@@ -109,7 +109,9 @@ export function installReader() {
       }
       // Pip stands in the middle and holds the crest up within 18% of the screen's height to either side.
       const side = card().getBoundingClientRect(), beside = Math.max(side.left - innerWidth / 2, innerWidth / 2 - side.right);
-      return { crowded: card().dataset.crowded ?? null, title, focused, overCrest: Math.max(0, Math.round(0.18 * innerHeight - beside)), spilled: unique(spilled.map((line) => line.text)), overlaps: unique(overlaps),
+      // Horizontal scrolling can lose artwork even if every line and button can be read.
+      const horizontal = card().scrollWidth - card().clientWidth;
+      return { crowded: card().dataset.crowded ?? null, title, focused, horizontal, overCrest: Math.max(0, Math.round(0.18 * innerHeight - beside)), spilled: unique(spilled.map((line) => line.text)), overlaps: unique(overlaps),
         lost: unique(text.filter((line) => !seen.has(line.id)).map((line) => line.text)),
         buttons: controls.map(({ action, shown, width, height }) => ({ action, shown, width, height })) };
     },

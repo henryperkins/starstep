@@ -35,6 +35,8 @@ export function faults(reading, rule) {
     ...reading.overlaps.map((pair) => `overlap: ${pair}`),
     ...reading.buttons.filter((b) => b.width < 43.5 || b.height < 43.5).map((b) => `${b.action} is ${b.width}x${b.height}, too small to tap`),
   ];
+  if (!reading.buttons.length) found.push("no buttons on the card");
+  if (reading.horizontal > 1) found.push(`card overflows horizontally by ${reading.horizontal} px`);
   if (reading.overPip > 1) found.push(`reaches ${reading.overPip} px further over Pip than at normal text`);
   if (rule === "normal" && reading.crowded) found.push(`compact at normal text (${reading.crowded})`);
   if (rule === "reach") return found;
@@ -50,7 +52,13 @@ async function visitOnceMore(run, next) {
     return await visit(run, next);
   } catch (error) {
     console.log(`${next.name}: ${error.message.split("\n")[0]} Starting this visit again.`);
-    return visit(run, next);
+    try {
+      return await visit(run, next);
+    } catch (retryError) {
+      const fault = `visit failed after retry: ${retryError.message}`;
+      console.log(`${next.name}: ${fault}`);
+      return [{ card: "page", state: next.name, faults: [fault] }];
+    }
   }
 }
 
@@ -90,7 +98,9 @@ async function walk(view, name) {
   await page.evaluate(() => {
     window.__card.rewind();
     const actions = [...document.querySelectorAll(".ending-view [data-pause-action], .game-menu-card [data-pause-action]")];
-    (actions.find((e) => e.hasAttribute("data-menu-default")) ?? actions[0]).focus({ preventScroll: true });
+    const first = actions.find((e) => e.hasAttribute("data-menu-default")) ?? actions[0];
+    if (!first) throw new Error("No action button to start the input walk");
+    first.focus({ preventScroll: true });
   });
   await frames(page);
   const seen = new Set(), used = new Set();
@@ -172,7 +182,11 @@ async function visit({ launch, origin, wanted, shots, sweep, dir }, { name, card
       if (reopen) {
         // Turn the phone with the card open and its last button chosen. It must end up like a card opened that way.
         await show(view, { size: [390, 844], px: 24 });
-        await page.evaluate(() => [...document.querySelectorAll(".ending-view [data-pause-action], .game-menu-card [data-pause-action]")].at(-1).focus());
+        await page.evaluate(() => {
+          const last = [...document.querySelectorAll(".ending-view [data-pause-action], .game-menu-card [data-pause-action]")].at(-1);
+          if (!last) throw new Error("No action button to focus before rotating the phone");
+          last.focus();
+        });
         await show(view, tight);
         await page.evaluate(() => window.__controlsTest.holdFrame?.(false));
         const turned = await read(view, card);

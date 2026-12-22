@@ -205,3 +205,19 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* A narrow collection card can no longer hold all sixteen seals in one row
+   when its text and spacing grow. Keep the seals inside the card. */
+@media (max-width: 539px) {
+  .ending-view.ending-complete[data-printed][data-homecoming] .ending-panel {
+    container: collection-panel / inline-size;
+  }
+  @container collection-panel (width < calc(16.42rem - 1px)) {
+    .ending-view.ending-complete[data-printed][data-homecoming] .ending-seals {
+      width: min(100%, 8.1rem);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    .ending-view.ending-complete[data-printed][data-homecoming] .ending-seals i { width: 100%; }
+    .ending-view.ending-complete[data-printed][data-homecoming] .ending-ribbon { white-space: normal; }
+  }
+}
