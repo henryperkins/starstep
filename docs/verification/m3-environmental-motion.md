@@ -133,6 +133,25 @@ The other courses keep their draw calls and shader programs, and the title gains
 | `npm run test:scripts` | 632 of 652 passed. The same 20 tests fail on an untouched checkout of `c27e2f9` on this machine |
 | `npm run build`, integrated and ordinary | Passed |
 
+## After merging main
+
+Main gained the crest celebration and the production scope while this branch was in review. It was merged here at `9f5eab7`, from `924e900`. Both branches had changed the lines that animate Pip. The merge keeps this branch's held gust and main's reward timing and crest catch. Everything above was measured before the merge. These checks ran on the merged version.
+
+| Check | Result |
+| --- | --- |
+| Typecheck, lint | Passed with no warnings |
+| `npm run test:game` | Passed. 816 of 816, which is main's 791 and this branch's 25 |
+| `npm run test:lib`, `npm run test:scripts` | 59 of 59, and 632 of 652 with the same 20 failures |
+| Before against main, 180 frames | Every pixel matches, after one stray run described below |
+| Ordinary game against main, 72 frames | Every pixel matches |
+| Integrated and ordinary builds | Both pass the smoke check and play at both sizes with no console errors |
+
+In the first Performance run, 12 Meadow frames from one browser session differed from main by 1 to 8 pixels. Two more runs of the same comparison matched in every pixel, and so did 16 further Meadow sessions, eight on each side. The cause was not found. The machine was heavily loaded at the time.
+
+[`crest-breeze.mjs`](evidence/m3-environmental-motion/crest-breeze.mjs) earns a crest in the middle of a gust. While the card is open, the crest keeps its distance from Pip's paw and no wind-driven pixel changes. After Continue, the wind goes on from where it stopped, or stays held if it is off ([results](evidence/m3-environmental-motion/crest-breeze.json)).
+
+Five sections of the crest record's own [`review.mjs`](evidence/m3-crest-celebration/review.mjs) ran as well: `still`, `switch`, `preference`, `facing` and `photos`. All 59 rows match the [recorded run](evidence/m3-crest-celebration/merge-fixed.json) except one position in the air, 0.006 units higher. Its two recorded runs already differ there by 0.003. The sections that measure the card's layout were not repeated, because this branch changes no styles.
+
 ## Pictures
 
 Six moments across one gust: [lawn and gate](evidence/m3-environmental-motion/lawn-and-gate-after.jpg), [star banner](evidence/m3-environmental-motion/star-banner-after.jpg) ([before](evidence/m3-environmental-motion/star-banner-before.jpg)), [gate banners](evidence/m3-environmental-motion/gate-banner-after.jpg), [Crown gate from the side](evidence/m3-environmental-motion/crown-gate-side-after.jpg), [tower flag](evidence/m3-environmental-motion/tower-flag-after.jpg) ([before](evidence/m3-environmental-motion/tower-flag-before.jpg)) and [title](evidence/m3-environmental-motion/title-after.jpg). Clouds at 0, 60 and 120 seconds [before](evidence/m3-environmental-motion/clouds-before.jpg) and [after](evidence/m3-environmental-motion/clouds-after.jpg), and the simple sky at the same moments [before](evidence/m3-environmental-motion/simple-sky-before.jpg) and [after](evidence/m3-environmental-motion/simple-sky-after.jpg). The [Ring's mist](evidence/m3-environmental-motion/ring-vapor-after.jpg) at 0, 4 and 8 seconds.
