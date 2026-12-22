@@ -12,7 +12,12 @@
   text-align: center;
   background: rgb(11 24 49 / 72%);
 }
+/* The victory words stand on a shade that fades out up the screen. --shade is
+   how far up they can still be read on it, as a share of the screen's height.
+   card-fit.ts darkens the castle behind words that need more. A new shade
+   needs its own. */
 .ending-court {
+  --shade: .35;
   align-items: end;
   background: linear-gradient(0deg, #0e1b37 0%, #122541f5 13%, #142c4ace 26%, transparent 49%);
 }
@@ -210,6 +215,7 @@
 /* Keep the wall of seals lit above the account of the journey. The same
    reveal camera and the same ending buttons stay in service throughout. */
 .ending-view.ending-court[data-ending="victory"][data-homecoming] {
+  --shade: .31;
   background: linear-gradient(0deg, #0b1b34 1%, #112e43fa 14%, #183b4be6 23%, transparent 38%);
 }
 [data-homecoming] .ending-result { padding-bottom: clamp(.6rem, 2.4dvh, 2.1rem); }
@@ -237,6 +243,7 @@
    approach. On a still return keep the hinged compass beside the text. */
 @media (min-width: 540px) and (orientation: landscape) {
   .ending-view.ending-court[data-homecoming][data-ending="victory"] {
+    --shade: .24;
     background: linear-gradient(0deg, #071b31 1%, #16374bee 12%, #143145b5 19%, transparent 31%);
   }
   .ending-court[data-homecoming] .ending-result {
@@ -298,6 +305,7 @@
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .ending-view.ending-court[data-homecoming][data-ending="victory"] {
+    --shade: .35;
     background: linear-gradient(0deg, #0b1b34, #16374bfa 17%, #132b46ca 26%, transparent 40%);
   }
   .ending-court[data-homecoming] .ending-result .ending-ribbon { font-size: .69rem; }
@@ -328,6 +336,7 @@
   [data-homecoming] .ending-seals { margin: .38rem 0; grid-template-columns: repeat(16, 1fr); justify-self: center; }
   [data-homecoming] .ending-seals i { width: .82rem; }
   .ending-view.ending-court[data-homecoming][data-ending="victory"] {
+    --shade: .35;
     background: linear-gradient(0deg, #0b1b34, #142f43ee 24%, #142f43ac 33%, transparent 46%);
   }
 }
