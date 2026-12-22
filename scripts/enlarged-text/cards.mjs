@@ -79,8 +79,8 @@ async function collect(page, outcome, course = "keep", pos = { x: -9.5, y: 0.6, 
 async function contrast(page, cdp, words) {
   const { color, ...clip } = await page.evaluate((what) => {
     const item = document.querySelector(what), { x, y, width, height } = item.getBoundingClientRect(), { color } = getComputedStyle(item);
-    item.style.visibility = "hidden";
     document.querySelector("canvas").style.visibility = "visible";
+    item.style.visibility = "hidden";
     return { x, y, width, height, color };
   }, words);
   await frames(page);
