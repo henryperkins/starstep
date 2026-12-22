@@ -158,7 +158,7 @@ export function orreries(ink: Ink, anchors: FloatingCrag[], rich: boolean, low =
 // shadow caster, additional transparency pass or geometry above the void.
 export function cirrus(level: Level, light: boolean) {
   const random = seedStream(18023);
-  const xyz: number[] = [], rgba: number[] = [], faces: number[] = [];
+  const xyz: number[] = [], rgba: number[] = [], faces: number[] = [], starts: number[] = [];
   const dusk = new T.Color(0x94abd5), foam = new T.Color(0xfffaeb), haze = new T.Color(0xd9eaff);
   const arcs = [
     [-9, 2, 9], [11, -6, 9], [-7, -12, 6], [7, -17, 6],
@@ -191,6 +191,10 @@ export function cirrus(level: Level, light: boolean) {
         xyz.push(...point(t, -1.9), a, b, c, a + .32 * frost, b + frost, c - .52 * frost);
         const alpha = Math.min(.963, arc * 1.34) * (j ? .61 : .954);
         rgba.push(...dusk.toArray(), 0, ...(j ? haze : foam).toArray(), alpha, ...haze.toArray(), 0);
+        // Where the stroke starts on its path downwind. None restarts in the
+        // first second, while the breeze is still rising.
+        const start = Math.round(229 * ((i * 0.618 + j * 0.27) % 1));
+        starts.push(start, start, start);
         if (m) {
           for (let k = base; k < base + 2; ++k) faces.push(k - 3, k, k + 1, k - 3, k + 1, k - 2);
         }
@@ -200,6 +204,7 @@ export function cirrus(level: Level, light: boolean) {
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
   g.setAttribute("color", new T.Uint8BufferAttribute(rgba.map(v => Math.round(255 * v)), 4, true));
+  g.setAttribute("stream", new T.Uint8BufferAttribute(starts, 1, true));
   g.setIndex(faces);
   return g;
 }

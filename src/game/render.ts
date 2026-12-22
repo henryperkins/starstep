@@ -1694,7 +1694,9 @@ export class World {
       m.side.position.set(m.baseSide.x + s.ox, m.baseSide.y + s.oy, m.baseSide.z + s.oz);
       m.top.position.set(m.baseTop.x + s.ox, m.baseTop.y + s.oy, m.baseTop.z + s.oz);
     }
-    this.courseArt?.sync(sim, this.breeze ?? time, this.windy || this.breeze !== undefined);
+    // Ring's low banks slide to and fro here. Alive, they roll where they lie.
+    this.courseArt?.sync(sim, this.breeze ?? time,
+      this.living === undefined && (this.windy || this.breeze !== undefined));
 
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
@@ -2149,7 +2151,8 @@ export class World {
         sim.level.id === "meadow" ? produced("orchardRows") :
         sim.level.id === "clouds" ? produced("observatory") :
         sim.level.id === "ember" ? produced("badlands") : produced("spireBanks")));
-      if (painted) this.panorama.drift(this.air(), produced("quality"), this.breeze !== undefined);
+      if (painted) this.panorama.drift(this.air(), produced("quality"), this.breeze !== undefined,
+        this.living !== undefined);
     }
     this.skyMat.uniforms.distant.value = painted;
     if (painted) this.skyMat.uniforms.mist.value.set(this.panorama!.mist);
@@ -2180,9 +2183,9 @@ export class World {
       }
       this.isleFinish?.show(produced("cloudstone"), produced("brass"), produced("shuttle"), produced("wisps"),
         this.air(),
-        produced("vaults"), produced("gondola"), produced("dial"), produced("vapor"));
+        produced("vaults"), produced("gondola"), produced("dial"), produced("vapor"), this.living);
       this.crownFinish?.(produced("royal"), produced("carriages"), produced("sunwing"), produced("pennants"),
-        sim.durableFound, this.breeze === 0 ? null : moving, painted, this.windy);
+        sim.durableFound, this.breeze === 0 ? null : moving, painted, this.windy, this.living);
       this.courtFinish?.(camera.position.z, this.presentation.time, sim.durableFound,
         produced("court"), produced("banners"), produced("restoration"),
         produced("fountain") && this.renderer.domElement.dataset.skykeep === "illustrated",

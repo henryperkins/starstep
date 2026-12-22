@@ -232,11 +232,11 @@ export function coronation(
   let heart: ReturnType<typeof solarHeart> | undefined;
   return function show(
     stone: boolean, rails: boolean, sunwing: boolean, wind: boolean,
-    durable: ReadonlySet<string>, time: number | null, horizon = true, live = true,
+    durable: ReadonlySet<string>, time: number | null, horizon = true, live = true, air?: number,
   ) {
     // The cloud sea still exists when distant scenery is off. Keep the
     // lighter mesh on Performance, without restoring the optional drift.
-    mists?.(produced("spireBanks"), horizon ? time : null);
+    mists?.(produced("spireBanks"), horizon ? time : null, horizon ? air : undefined);
     edges.visible = stone;
     const fitted = produced("bogies");
     for (const { support, trim, plain, full } of decks) {

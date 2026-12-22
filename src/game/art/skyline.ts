@@ -5,6 +5,7 @@ import { orreries, type FloatingCrag } from "@/game/art/observatory";
 import { vents } from "@/game/art/cinders";
 import { distantAbbeys } from "@/game/art/steeples";
 import { horizonBatch } from "@/game/art/horizon-batch";
+import { rolling, seas } from "@/game/art/cloud-roll";
 import { highAir } from "@/game/art/high-air";
 import { turnSails, type Mill } from "@/game/art/windmill";
 import type { CourseId } from "../levels";
@@ -58,12 +59,18 @@ function paper(name: string, order: number) {
   }
   let earlier = Infinity;
   const separate = () => { earlier = faces.length; };
+  // How far the breeze may carry each vertex of a cross section, from none
+  // to all of its reach. Anything never lifted is fixed.
+  const sway: number[] = [];
+  const lift = (first: number, ...weights: number[]) => weights.forEach((w, i) => { sway[first + i] = w; });
   function finish() {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
     geometry.setAttribute("color", new T.Uint8BufferAttribute(rgba.map(x => Math.round(x * 255)), 4, true));
     geometry.setIndex(faces);
     geometry.setDrawRange(0, earlier);
+    if (sway.length) geometry.setAttribute("heave", new T.Uint8BufferAttribute(
+      Array.from({ length: xyz.length / 3 }, (_, i) => Math.round(255 * (sway[i] ?? 0))), 1, true));
     const material = new T.MeshBasicMaterial({
       vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false, fog: false,
     });
@@ -73,7 +80,7 @@ function paper(name: string, order: number) {
     mesh.renderOrder = order;
     return mesh;
   }
-  return { point, tri, link, finish, separate };
+  return { point, tri, link, lift, finish, separate };
 }
 export type Ink = ReturnType<typeof paper>;
 
@@ -96,6 +103,8 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
       [-0.14 + 0.3 * random(), 0.34 + 0.13 * random(), 1],
       [0.37, 0.33, 0.36 + 0.34 * random()], [0.62, 0.38, 0.16 + 0.16 * random()],
     ];
+    // A small bank under a crag moves less than an open deck.
+    const reach = isles || crown ? Math.min(1, height * r / 8.4) : 0;
     for (let j = 0; j <= n; ++j) {
       const t = 2 * j / n - 1, b = a + t * width, fade = alpha * (1 - t ** 6);
       let cap = 0;
@@ -106,6 +115,7 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
       p.point(b, r, y + height * (0.34 * cap - 0.02), shade, fade * 0.9, sunlight, 0.36);
       p.point(b, r, y - height * (0.065 + 0.18 * (1 - t * t)), shade, fade * 0.87);
       p.point(b, r, y - height * 0.63, fog, 0);
+      if (reach) p.lift(k, reach * cap, 0.94 * reach * cap, 0.5 * reach * cap, 0.14 * reach * cap, 0);
       if (j) p.link(k, 5);
     }
   }
@@ -239,8 +249,8 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
   const group = new T.Group();
   group.name = course + "-illustrated-horizon";
   group.position.z = crown || isles ? -24 : ember ? -21 : 0;
-  let trim = false;
-  const add = (mesh: T.Mesh, mills: Mill[] = []) => {
+  let trim = false, alive = false;
+  const add = (mesh: T.Mesh, mills: Mill[] = [], stir?: (vertex: number) => number) => {
     // A rotating tip can travel up to twice its radius. Only the blocks
     // that contain a sail need the larger conservative clip volume.
     const sweeps = mills.map(m => ({ first: m.first, end: m.first + m.offsets.length, travel: .18 * m.radius }));
@@ -249,15 +259,19 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
     // lens or the restoration pullback. Read it only after matrix updates.
     mesh.onBeforeRender = (_renderer, _scene, camera) => {
       if (!trim && !active) return;
-      batch ??= horizonBatch(mesh, sweeps);
-      batch(camera, trim);
+      batch ??= horizonBatch(mesh, sweeps, stir);
+      batch(camera, trim, alive);
       active = trim;
     };
     group.add(mesh);
     return mesh;
   };
-  const clouds = add(sky.finish());
-  add(land.finish());
+  const [clouds, valley] = [sky, land].map(layer => {
+    const mesh = layer.finish(), { heave } = mesh.geometry.attributes;
+    const roll = heave && rolling(mesh.material, "painted");
+    add(mesh, [], heave && (i => heave.getX(i) * (seas.painted.lean + seas.painted.swell)));
+    return { mesh, roll };
+  });
   // Allocate the local horizon only when a player can see it. Changing the
   // comparison uses visibility, never a level reload or another sky pass.
   let setting: T.Mesh | undefined;
@@ -276,10 +290,12 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
     }
     if (setting) setting.visible = enabled;
   };
-  return { group, mist: fog, local, drift: (seconds: number, limit = false, downwind = false) => {
+  return { group, mist: fog, local, drift: (seconds: number, limit = false, downwind = false, living = false) => {
     trim = limit;
+    alive = living;
+    for (const { roll } of [clouds, valley]) roll?.(living ? seconds : undefined);
     // Plants and flags lean toward +x. Ahead of Pip, so does a cloud.
-    clouds.rotation.y = seconds * (downwind ? -0.004 : 0.004);
+    clouds.mesh.rotation.y = seconds * (downwind ? -0.004 : 0.004);
     if (setting?.visible) sails?.(seconds);
   } };
 }

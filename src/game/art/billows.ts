@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { Level } from "@/game/levels";
 import { seedStream } from "@/game/presentation";
+import { rolling } from "@/game/art/cloud-roll";
 
 const { PI, sin, cos, sqrt, max } = Math;
 
@@ -74,7 +75,7 @@ export function cloudWash(deck: T.Mesh, level: Level, low: boolean) {
     mist.geometry = active ? shape : geometry;
     mist.renderOrder = active ? -9 : renderOrder;
   };
-  return { show, dispose() {
+  return { show, roll: rolling(paint, "banks"), dispose() {
     show(false);
     paint.dispose();
     shape.dispose();

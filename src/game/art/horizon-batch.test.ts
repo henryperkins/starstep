@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
+import { seas, swell } from "./cloud-roll.ts";
 import { skyline } from "./skyline.ts";
 
 // Independent clip-plane rejection per triangle. A triangle omitted by
@@ -106,5 +107,46 @@ test("Only the three sail clusters move in the orchard batch. Rest and Performan
       assert.deepEqual(pos.array, turn);
     }
     assert.equal(art.group.children.length, 3);
+  }
+});
+
+test("No bank vanishes at the edge of the view while the painted sea rolls", () => {
+  const phase = new Function("x", "z", "air", "wave", "const { sin } = Math; return " + swell) as (x: number, z: number, air: number, wave: number) => number;
+  const { lean, swell: rise, wave } = seas.painted, sin = Math.sin;
+  const camera = new T.PerspectiveCamera(54, 1.6, .05, 280), view = new T.Matrix4(), point = new T.Vector4();
+  const downwind = new T.Vector3();
+  for (const area of ["clouds", "crown"] as const) for (const layer of [0, 1]) {
+    const art = skyline(area, false), mesh = art.group.children[layer] as T.Mesh;
+    const g = mesh.geometry, live = g.index!, source = live.array.slice(), { position: p, heave } = g.attributes;
+    let saved = 0;
+    for (let i = 0; i < 40; i++) {
+      const air = i * 3.7;
+      camera.position.set(2, 6, 4 - i); camera.rotation.set(.1, i * .37, 0, "YXZ");
+      camera.updateMatrixWorld();
+      art.drift(air, true, true, true);
+      art.group.updateMatrixWorld();
+      view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+      const distances = new Float32Array(p.count * 6);
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j), z = p.getZ(j), w = heave.getX(j), a = phase(x, z, air, wave), push = w * lean * (.5 + .5 * sin(a - .8));
+        downwind.set(.83 * push, 0, .42 * push).applyAxisAngle(mesh.up, -mesh.rotation.y);
+        const v = point.set(x + downwind.x, p.getY(j) + w * rise * sin(a), z + downwind.z, 1).applyMatrix4(view);
+        distances.set([v.w + v.x, v.w - v.x, v.w + v.y, v.w - v.y, v.w + v.z, v.w - v.z], j * 6);
+      }
+      Reflect.apply(mesh.onBeforeRender, mesh, [null, null, camera]);
+      const drawn = Math.min(g.drawRange.count, source.length);
+      let at = 0;
+      for (let j = 0; j < source.length; j += 3) {
+        const a = source[j], b = source[j + 1], c = source[j + 2];
+        if (at < drawn && live.array[at] === a && live.array[at + 1] === b && live.array[at + 2] === c) at += 3;
+        else assert(outside(distances, a, b, c), area + " bank missing at " + air);
+      }
+      const rolling = drawn;
+      art.drift(air, true, true);
+      Reflect.apply(mesh.onBeforeRender, mesh, [null, null, camera]);
+      saved += rolling - Math.min(g.drawRange.count, source.length);
+    }
+    // The earlier view keeps its own, tighter batches.
+    assert(saved > 0);
   }
 });
