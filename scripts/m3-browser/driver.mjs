@@ -3,9 +3,20 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+
+// A profile matters only while its run lasts. Evidence records the name, not the
+// files, so remove them on the way out, including after a failed run.
+const profiles = new Map();
+process.once("exit", () => {
+  for (const [profile, close] of profiles) {
+    try { close(); } catch { /* The run has already reported its own failure. */ }
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
+    catch (error) { console.error("Browser profile left behind:", profile, error.message); }
+  }
+});
 
 export function browser({ origin, out, cli = process.env.AGENT_BROWSER || "agent-browser",
   chrome = process.env.STARSTEP_CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -45,9 +56,12 @@ export function browser({ origin, out, cli = process.env.AGENT_BROWSER || "agent
   const click = action => run("click", '[data-pause-action="' + action + '"]:not(:disabled)');
   const screen = name => run("screenshot", join(shots, name + ".png"));
   const close = () => { if (opened) run("close"); opened = false; };
+  profiles.set(profile, close);
   function launch() {
+    // OptimizationHints makes Chrome put about 45 MB of models in every new profile.
+    // Only the last --disable-features counts, so repeat the CLI's own Translate.
     const flags = ["--executable-path", chrome, "--profile", profile, "--init-script", init,
-      "--args", "--enable-gpu,--use-angle=d3d11,--no-first-run,--no-default-browser-check"];
+      "--args", "--enable-gpu,--use-angle=d3d11,--no-first-run,--no-default-browser-check,--disable-features=Translate,OptimizationHints"];
     run(...flags, "open", "about:blank");
     opened = true;
     if (mobile) run("set", "device", "iPhone 14");
