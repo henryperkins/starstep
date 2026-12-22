@@ -172,7 +172,8 @@ export function GameMenu({ hud }: { hud: Hud }) {
   const surface = pending ? `confirm-${pending.token}` : panel ? `${hud.mode}-${panel}` : hud.mode;
   const back = pending ? requestCancelConfirm : panel ? close : crest ? requestPause : hud.mode === "pause" ? requestResume : undefined;
   const photo = useViewing(state => state.mode === "photo");
-  const menu = useDialogMenu(surface, hud.ready && !photo, back);
+  const fitted = !photo && (crest ? prize : pending ? panels : campaignJournal && book);
+  const menu = useDialogMenu(surface, hud.ready && !photo, back, fitted);
   const wasTakingPhoto = useRef(false);
   useLayoutEffect(() => {
     // A graphics interruption unmounts the menu, including its focus map.
@@ -219,9 +220,12 @@ export function GameMenu({ hud }: { hud: Hud }) {
               <MenuAction action="back" data-menu-default onClick={close}>Back</MenuAction>
               {(unconfirmed && campaignJournal || compareHere && panel !== "compare") && <PlaySwitch inline />}
             </div>
-            {pendingJournal && hud.saveWarning && <SaveNotice message={hud.saveWarning} pending={pendingJournal} />}
-            {campaignJournal ? <CampaignJournal hud={hud} /> :
-              panel === "compare" && reviewBuild ? <ComparePanel /> :
+            {campaignJournal ? (
+              <div className="journal-body" data-menu-scroll>
+                {pendingJournal && hud.saveWarning && <SaveNotice message={hud.saveWarning} pending={pendingJournal} />}
+                <CampaignJournal hud={hud} />
+              </div>
+            ) : panel === "compare" && reviewBuild ? <ComparePanel /> :
               panel === "settings" ? <SettingsPanel hud={hud} compare={reviewBuild ? () => open("compare") : undefined} /> :
               panel === "graphics" ? <GraphicsPanel scenery={() => open("scenery")} /> :
               panel === "scenery" ? <SceneryPanel reduced={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} /> : (

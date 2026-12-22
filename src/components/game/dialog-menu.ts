@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
-import { menuEdges, readPadMenu, sliderStep, stepMenu } from "@/game/menu";
+import { bringBack, useCardFit } from "@/components/game/card-fit";
+import { menuEdges, readPadMenu, scrollStep, sliderStep, stepMenu } from "@/game/menu";
 
 function actions(root: HTMLElement) {
   return [...root.querySelectorAll<HTMLElement>("[data-pause-action]:not(:disabled)")];
@@ -17,20 +18,26 @@ function focusAcrossRow(target: EventTarget | null, direction: -1 | 1) {
 }
 
 function scrollPanel(root: HTMLElement, dir: -1 | 1) {
-  const panel = root.querySelector<HTMLElement>("[data-menu-scroll]");
+  // A card that is short of room scrolls in a different place, and the endings scroll as a whole.
+  // Use the part that can move.
+  const panels = [root, ...root.querySelectorAll<HTMLElement>("*")].filter((item) => item.dataset.menuScroll !== undefined);
+  const panel = panels.find((item) => scrollStep(item, 1) || scrollStep(item, -1)) ?? panels[0];
   if (!panel) return false;
+  const step = scrollStep(panel, dir, parseFloat(getComputedStyle(panel).scrollPaddingBottom) || 0);
   // In the illustrated Journal, arrows can leave Back to reach the map.
   // Scroll the text while there is more to read in the chosen direction.
-  if (root.hasAttribute("data-menu-row") &&
-    (document.activeElement?.getAttribute("data-pause-action") === "back" ||
-      (dir < 0 ? panel.scrollTop <= 1 : panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1))) return false;
-  panel.scrollBy(0, dir * Math.ceil(panel.clientHeight * 0.8));
+  const journal = root.hasAttribute("data-menu-row");
+  if (journal && document.activeElement?.getAttribute("data-pause-action") === "back") return false;
+  if (!step && (journal || panel.dataset.menuScroll === "then-move")) return false;
+  panel.scrollBy(0, step);
   return true;
 }
 
-export function useDialogMenu(surface: string, enabled: boolean, back: (() => void) | undefined) {
+export function useDialogMenu(surface: string, enabled: boolean, back: (() => void) | undefined, fitted = false) {
   const ref = useRef<HTMLDivElement>(null);
   const focusBySurface = useRef(new Map<string, string>());
+  // Arrange the card first. Focus scrolls to its button, so it needs the final layout.
+  useCardFit(ref, fitted, surface);
 
   useLayoutEffect(() => {
     const root = ref.current;
@@ -93,7 +100,7 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
           } else {
             const focused = items[selected] ?? items[0];
             if (edge.use && focused instanceof HTMLButtonElement) {
-              focused.click();
+              if (!bringBack(root, focused)) focused.click();
             } else if ((edge.left || edge.right) && focused instanceof HTMLInputElement && focused.type === "range") {
               focused.valueAsNumber = sliderStep(focused.valueAsNumber, edge.left ? -1 : 1, {
                 min: Number(focused.min), max: Number(focused.max), step: Number(focused.step),
@@ -142,7 +149,8 @@ export function useDialogMenu(surface: string, enabled: boolean, back: (() => vo
         if (!event.repeat) back();
         return;
       }
-      if ((event.key === "Enter" || event.key === " ") && event.repeat) {
+      if ((event.key === "Enter" || event.key === " ") &&
+        (event.repeat || bringBack(event.currentTarget, document.activeElement))) {
         event.preventDefault();
         return;
       }

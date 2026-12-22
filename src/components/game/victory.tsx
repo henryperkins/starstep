@@ -57,13 +57,13 @@ function Credits({ paused, exit }: { paused: boolean; exit: () => void }) {
   const printed = useTreatment("credits");
   const places = useTreatment("journeyPages");
   const last = page === campaignCredits.length - 1;
-  const menu = useDialogMenu("credits-" + page, true, exit);
+  const menu = useDialogMenu("credits-" + page, true, exit, printed);
   return (
     <div {...menu} data-printed={printed || undefined} className="ending-view ending-credits game-safe-inline safe-top safe-bottom"
       role="dialog" aria-modal="true" aria-labelledby="credits-heading" data-menu-theme="dark">
       <div className="ending-panel">
         <div className="ending-wordmark"><Wordmark gilt={printed} /></div>
-        <div className="ending-sheet" key={page}>
+        <div className="ending-sheet" key={page} data-menu-scroll={printed ? "then-move" : undefined}>
           {places && <div className="ending-landmarks" aria-hidden>
             {(last ? ["ember", "crown", "keep"] as const : ["keep", "meadow", "clouds"] as const).map(course =>
               <KingdomToken course={course} className="ending-token" key={course} />)}
@@ -95,7 +95,8 @@ function Completion({ total, exit }: { total: number; exit: () => void }) {
   const menu = useDialogMenu("collection", true, exit);
   return (
     <div {...menu} data-printed={printed || undefined} role="dialog" aria-modal="true" aria-labelledby="collection-title" data-menu-theme="dark"
-      data-homecoming={epilogue || undefined} className="ending-view ending-complete game-safe-inline safe-top safe-bottom">
+      data-homecoming={epilogue || undefined} data-menu-scroll={printed ? "then-move" : undefined}
+      className="ending-view ending-complete game-safe-inline safe-top safe-bottom">
       <div className="ending-panel">
         <Medal />
         <p className="ending-ribbon">100% complete</p>
@@ -120,14 +121,14 @@ export function Victory({ hud, view }: { hud: Hud; view: EndingView }) {
   const summary = postgame(hud);
   const reveal = view === "reveal";
   const still = effectiveReducedMotion(hud.prefs, hud.systemReducedMotion);
-  const menu = useDialogMenu(view, !!controls && (reveal || view === "victory"), controls?.exit);
+  const menu = useDialogMenu(view, !!controls && (reveal || view === "victory"), controls?.exit, printed && view === "victory");
   if (!controls || !summary) return null;
   if (view === "credits") return <Credits paused={hud.mode === "pause"} exit={controls.exit} />;
   if (view === "complete") return <Completion total={summary.total} exit={controls.exit} />;
   const left = summary.remaining.length;
   return (
     <div {...menu} role="dialog" aria-modal="true" aria-labelledby="victory-title" data-menu-theme="dark"
-      data-printed={printed || undefined} data-ending={view} data-still={still || undefined}
+      data-printed={printed || undefined} data-ending={view} data-still={still || undefined} data-menu-scroll={printed ? "then-move" : undefined}
       data-homecoming={epilogue && !reveal || undefined} className="ending-view ending-court game-safe-inline safe-top safe-bottom">
       {reveal ? <>
         <h2 className="sr-only" id="victory-title">The beacon lights up over Skykeep.</h2>

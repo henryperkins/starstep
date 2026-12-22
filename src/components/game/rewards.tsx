@@ -33,16 +33,25 @@ export function CrestCard({ hud, engraved }: { hud: Hud; engraved?: boolean }) {
       {crest.opened.map((course) => <p key={course} className="mt-1 text-sm text-keep-gold">{course} {named ? "is open this session." : "is now open."}</p>)}
     </>
   );
+  const notice = hud.saveWarning && <SaveNotice message={hud.saveWarning} pending={named ?? undefined} />;
+  // The engraved card keeps every word in one place, so the words can scroll when
+  // the player's text outgrows the card. Its first choice still takes the focus.
+  const lead = !!notice && (!!named || engraved);
   return (
     <>
-      {engraved ? <header className="reward-plate">{summary}</header> : summary}
-      {named && hud.saveWarning && <SaveNotice message={hud.saveWarning} pending={named} />}
-      <div className="mt-4 grid gap-2" data-menu-row={!!named || undefined}>
-        {finale && <MenuAction action="return" tone="light" data-menu-default={!!named && finale || undefined} onClick={requestReturnFromCrest}>Return to Skykeep</MenuAction>}
-        <MenuAction action="continue" data-menu-default={!!named && !finale || undefined} tone="light" onClick={requestContinueFromCrest}>Continue exploring</MenuAction>
+      {engraved ? (
+        <div className="card-words" data-menu-scroll="then-move" data-below={(!!notice && !named) || undefined}>
+          <header className="reward-plate">{summary}</header>
+          {notice}
+        </div>
+      ) : summary}
+      {!engraved && named && notice}
+      <div className="mt-4 grid gap-2" data-menu-row={!!named || engraved || undefined}>
+        {finale && <MenuAction action="return" tone="light" data-menu-default={lead && finale || undefined} onClick={requestReturnFromCrest}>Return to Skykeep</MenuAction>}
+        <MenuAction action="continue" data-menu-default={lead && !finale || undefined} tone="light" onClick={requestContinueFromCrest}>Continue exploring</MenuAction>
         {!finale && <MenuAction action="return" tone="light" onClick={requestReturnFromCrest}>Return to Skykeep</MenuAction>}
       </div>
-      {!named && hud.saveWarning && <SaveNotice message={hud.saveWarning} />}
+      {!engraved && !named && notice}
     </>
   );
 }
@@ -55,7 +64,8 @@ export function ConfirmCard({ hud, pending }: { hud: Hud; pending: PendingConfir
   const title = saving ? saveTitle : restarting ? "Restart course?" : "Return to Skykeep?";
   const accept = saving ? "Return with warning" : restarting ? "Restart course" : "Return to Skykeep";
   const { losses } = runLossSummary(hud);
-  return (
+  const fitted = useTreatment("panels");
+  const words = (
     <>
       <h2 id="game-menu-heading" className="font-display text-4xl leading-none">{title}</h2>
       {hud.saveWarning && <p className="mt-2 text-sm">
@@ -64,7 +74,12 @@ export function ConfirmCard({ hud, pending }: { hud: Hud; pending: PendingConfir
       </p>}
       {losses.map((line) => <p key={line} className="mt-2 text-sm">{line}</p>)}
       <p className="mt-2 text-sm">You keep your saved crests.</p>
-      <div className="mt-4 grid gap-2">
+    </>
+  );
+  return (
+    <>
+      {fitted ? <div className="card-words" data-menu-scroll="then-move">{words}</div> : words}
+      <div className="mt-4 grid gap-2" data-menu-row={fitted || undefined}>
         <MenuAction action="stay" tone="primary" onClick={requestCancelConfirm}>Stay</MenuAction>
         {saving && <MenuAction action="retry-save" onClick={() => requestConfirm(pending.token, "retry-save")}>Retry save</MenuAction>}
         <MenuAction action="confirm" onClick={() => requestConfirm(pending.token)}>{accept}</MenuAction>

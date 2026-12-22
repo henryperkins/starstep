@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Check, CircleDashed, Compass, LockKeyhole, Star } from "lucide-react";
 import { CrestGlyph } from "./insignia";
 import { KingdomToken } from "./kingdom-token";
@@ -54,9 +54,20 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
     .filter(row => row.status === "not-earned").map(row => ({ course, row })));
   const [page, setPage] = useState<Page>(won && remaining.length ? "remaining" : hud.courseId);
   const map = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLDivElement>(null);
+  const [turns, setTurns] = useState(0);
+  const turnTo = (next: Page) => {
+    setPage(next);
+    setTurns(turns + 1);
+  };
+  // With enlarged text the map and the list can be one long page. Show that the
+  // choice did something, even when its page was open, but never before there is one.
+  useLayoutEffect(() => {
+    if (printed && turns) heading.current?.scrollIntoView({ block: "nearest" });
+  }, [turns, printed]);
   const showCourse = (course: CourseId) => {
     map.current?.querySelector<HTMLButtonElement>(`[data-pause-action="journal-${course}"]`)?.focus();
-    setPage(course);
+    turnTo(course);
   };
   const filtered = page === "remaining" && remaining.length > 0;
   const current = courses.find(c => c.courseId === page) ?? courses.find(c => c.active)!;
@@ -75,7 +86,7 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
         </span>
         {remaining.length > 0 ? (
           <button type="button" data-pause-action="journal-remaining" aria-pressed={filtered}
-            onClick={() => setPage(filtered ? hud.courseId : "remaining")}>
+            onClick={() => turnTo(filtered ? hud.courseId : "remaining")}>
             {filtered ? "Current course" : `Left to find · ${remaining.length}`}
           </button>
         ) : <strong>{complete ? "Collection complete" : "All earned"}</strong>}
@@ -87,7 +98,7 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
           return (
             <button key={course.courseId} type="button" data-pause-action={`journal-${course.courseId}`}
               aria-label={`${course.name}, ${count} earned${course.locked ? ", locked" : course.legacy ? ", previously unlocked" : ""}`}
-              aria-pressed={!filtered && current.courseId === course.courseId} onClick={() => setPage(course.courseId)}>
+              aria-pressed={!filtered && current.courseId === course.courseId} onClick={() => turnTo(course.courseId)}>
               {guide ? <KingdomToken course={course.courseId} className="journal-image" /> :
                 <span aria-hidden className="journal-image" style={{ backgroundImage: `url("${atlas}")`, backgroundPosition: `${i * 25}% center` }} />}
               <span>{labels[course.courseId]}</span>
@@ -104,7 +115,7 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
       )}
       <section key={filtered ? "remaining" : current.courseId} aria-labelledby="journal-page"
         data-menu-scroll className="journal-page">
-        <div className="journal-page-heading">
+        <div ref={heading} className="journal-page-heading">
           <h3 id="journal-page">{filtered ? `Left to find · ${remaining.length}` : current.name}</h3>
           <span role="status">{filtered ? won ? "Skykeep restored" : "All courses" : status}</span>
         </div>

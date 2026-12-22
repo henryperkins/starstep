@@ -1,0 +1,223 @@
+/* When a card's text outgrows its room. card-fit.ts measures the open card and
+   sets data-crowded only if something on it would be cut. With "art" the
+   pictures give way. With "words" the buttons stay put and the words scroll.
+   Sizes in rem grow with the player's text. Tap targets stay at 44px or more. */
+
+/* These wrappers have no box, and so no effect, until a card is crowded. */
+.card-words, .journal-body { display: contents; }
+
+/* A long warning sits under the buttons while there is room for it there. */
+.game-menu-card:is([data-crowded], :has(> .card-words[data-below])) { display: flex; flex-direction: column; }
+.game-menu-card > .card-words[data-below] > :last-child { order: 1; }
+
+/* Nothing gives way unless a rule below says so. */
+.game-menu-card:has(> .card-words) > *,
+.game-menu-card > .card-words > *,
+.game-menu-card > .card-words > .reward-plate > * { flex: none; }
+
+.game-menu-position[data-p5-surface] > [data-crowded="words"] > .card-words {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 3rem;
+  /* Leave room inside the edge for focus rings and shadows. */
+  margin: -6px;
+  padding: 6px;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+
+/* Choices share a row while each has room for its longest word. */
+.game-menu-position[data-p5-surface] > [data-crowded="words"] > .grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.game-menu-position[data-p5-surface] > [data-crowded="words"] > .grid button {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 6px;
+  line-height: 1.12;
+}
+
+/* Reward card: the crest shrinks, then leaves. */
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="art"] .reward-plate > .reward-wings { flex: 0 1 auto; min-height: 1rem; }
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] .reward-plate > .reward-wings { display: none; }
+/* The ornaments give up their room before the text between them wraps. */
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] .reward-plate > p:first-of-type::before,
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] .reward-plate > p:first-of-type::after { flex: 0 9999 2.65rem; }
+
+/* The save warning scrolls with the other words. Only its button stays, resting on them. */
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words { scroll-padding-bottom: calc(44px + .5rem); }
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words > :not(.reward-plate) { display: contents; font-size: .82rem; }
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words > :not(.reward-plate) > p {
+  flex: none;
+  margin-top: 8px;
+  padding: 5px 9px;
+  line-height: 1.25;
+  text-align: left;
+  color: #fffbea;
+  background: #421c2a;
+  border: 1px dashed #faca79;
+  border-radius: .75rem;
+}
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words [data-pause-action="retry-save"] {
+  position: sticky;
+  /* Flush with the edge, so no words show below it. */
+  bottom: -6px;
+  flex: none;
+  min-height: 44px;
+  margin-top: .5rem;
+  padding: 6px 10px;
+  font-size: .875rem;
+  line-height: 1.12;
+  /* Wide enough to cover the notches its round corners leave. */
+  box-shadow: 0 0 0 .45rem #1a3047;
+}
+.game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words [data-pause-action="retry-save"]:focus {
+  outline: 3px solid #16283f;
+  outline-offset: -6px;
+}
+/* At twice the text size on a small sideways phone the words need this button's
+   room too. An em here is the player's own text size. */
+@media (orientation: landscape) and (max-height: 12em) {
+  .game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words { scroll-padding-bottom: 6px; }
+  .game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words [data-pause-action="retry-save"] { position: static; }
+}
+@media (orientation: portrait) {
+  /* The plate keeps its place at the top and the warning stays near the buttons. */
+  .game-menu-position[data-p5-surface="reward"] > [data-crowded="words"] > .card-words { flex-grow: 1; }
+  .game-menu-position[data-p5-surface="reward"] > [data-crowded="art"] > .card-words > .reward-plate > .reward-wings { height: 1rem; }
+}
+
+/* Timber Trail's narrow card sets these in px, which ignores the player's text size. */
+@media (orientation: landscape) and (max-width: 760px) {
+  .game-menu-position[data-p5-surface="reward"] > [data-p4-touchdown] [data-pause-action="retry-save"] { font-size: .875rem; }
+}
+@media (orientation: landscape) and (max-width: 760px) and (min-height: 501px) {
+  .game-menu-position[data-p5-surface="reward"] > [data-p4-touchdown] [data-pending-crests] { font-size: .75rem; }
+}
+
+/* Prompts */
+.game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] { padding: 12px 16px; }
+.game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .card-words > h2 { font-size: clamp(1.15rem, 11vw, 1.65rem); }
+.game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .card-words > p { margin-top: 6px; line-height: 1.25; }
+.game-menu-position[data-p5-surface="panels"] > [data-crowded="words"] > .grid button { flex-basis: auto; padding-inline: 12px; }
+
+/* Journal: the title and Back stay, and everything below them is one page. */
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] { padding: 12px 16px; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] > :first-child { flex-wrap: wrap; row-gap: 6px; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] > :first-child h2 { flex: 1 1 min-content; font-size: 1.5rem; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] > .journal-body {
+  container: journal-body / inline-size;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 4px -6px -6px;
+  padding: 2px 6px 6px;
+  scroll-padding: 8px;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #52788563 transparent;
+}
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] button { min-height: 44px; line-height: 1.15; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .campaign-journal {
+  display: grid;
+  grid-template: none / minmax(0, 1fr);
+}
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-page {
+  grid-area: auto;
+  padding-right: 0;
+  overflow: visible;
+}
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-guide { display: flex; align-self: start; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-routes button { flex-wrap: wrap; }
+/* The save warning's button drops below its words when they get too narrow to read. */
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] [data-pending-crests] { flex-wrap: wrap; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] [data-pending-crests] > p { flex: 999 1 8rem; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] [data-pending-crests] > button { flex: 1 0 auto; }
+
+/* Five courses share a row when each has room for its name. Otherwise three and two. */
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands button { font-size: .72rem; }
+.game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-image { width: min(90%, 2.9rem, 12dvh); }
+@container journal-body (width < 15.5rem) or (22rem <= width < 34rem) {
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands button { grid-column: span 2; }
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands button:nth-child(4) { grid-column: 2 / span 2; }
+}
+@container journal-body (width < 9.5rem) {
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-islands button:nth-child(n) { grid-column: auto; }
+}
+/* The list sits beside the map when both have room. */
+@container journal-body (width >= 22rem) {
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .campaign-journal {
+    grid-template: auto auto 1fr / minmax(0, 46fr) minmax(0, 54fr);
+    column-gap: 1rem;
+  }
+  .game-menu-position[data-p5-surface="book"] > [data-crowded="words"] .journal-page { grid-area: 1 / 2 / -1 / auto; }
+}
+
+/* Credits: the logo and landmarks shrink, then leave, and then the names scroll. */
+.ending-view.ending-credits[data-printed][data-crowded] { grid-template-rows: minmax(0, 1fr); }
+.ending-view.ending-credits[data-printed][data-crowded] > .ending-panel { display: flex; flex-direction: column; max-height: 100%; }
+.ending-view.ending-credits[data-printed][data-crowded] > .ending-panel > * { flex: none; }
+.ending-view.ending-credits[data-printed][data-crowded="art"] > .ending-panel > .ending-wordmark { width: 6.25rem; }
+.ending-view.ending-credits[data-printed][data-crowded="art"] .ending-token { width: 1.6rem; }
+.ending-view.ending-credits[data-printed][data-crowded="words"] :is(.ending-wordmark, .ending-landmarks) { display: none; }
+.ending-view.ending-credits[data-printed][data-crowded="words"] > .ending-panel { padding-block: 14px; }
+.ending-view.ending-credits[data-printed][data-crowded="words"] > .ending-panel > .ending-sheet {
+  flex: 0 1 auto;
+  min-height: 3rem;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+.ending-view.ending-credits[data-printed][data-crowded="words"] .ending-sheet > * { grid-column: 1 / -1; }
+/* On a narrow screen, half is too little for a role beside its name. */
+@media (max-width: 18em) {
+  .ending-view.ending-credits[data-printed][data-crowded="words"] .ending-sheet dl div { display: block; }
+  .ending-view.ending-credits[data-printed][data-crowded="words"] .ending-sheet :is(dt, dd) { text-align: center; }
+}
+.ending-view.ending-credits[data-printed][data-crowded="words"] .ending-actions { gap: 8px; margin-top: 10px; }
+.ending-view.ending-credits[data-printed][data-crowded="words"] .ending-actions button { min-width: 0; min-height: 44px; padding: 6px 14px; line-height: 1.15; }
+
+/* The victory words wrap and the medal shrinks to fit an upright phone, instead of running off its side. */
+.ending-view.ending-court[data-printed][data-ending="victory"] { grid-template-columns: minmax(0, 1fr); }
+.ending-view.ending-court[data-printed][data-ending="victory"] > .ending-result { max-width: 100%; }
+/* Larger words reach past their usual shade, onto the castle's wall of seals. Then the shade follows them. */
+.ending-view.ending-court[data-printed][data-crowded] > .ending-result {
+  border-image: linear-gradient(0deg, #112f43f5, #142f43d9 calc(100% - 3rem), transparent) fill 0 / 0 / 3rem 100vw;
+}
+/* The medal gives way if they are still short of room. Screen readers keep its description. */
+.ending-view.ending-court[data-printed][data-crowded="words"] .ending-medal {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A narrow collection card can no longer hold all sixteen seals in one row
+   when its text and spacing grow. Keep the seals inside the card. */
+@media (max-width: 539px) {
+  .ending-view.ending-complete[data-printed][data-homecoming] .ending-panel {
+    container: collection-panel / inline-size;
+  }
+  @container collection-panel (width < calc(16.42rem - 1px)) {
+    .ending-view.ending-complete[data-printed][data-homecoming] .ending-seals {
+      width: min(100%, 8.1rem);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    .ending-view.ending-complete[data-printed][data-homecoming] .ending-seals i { width: 100%; }
+    .ending-view.ending-complete[data-printed][data-homecoming] .ending-ribbon { white-space: normal; }
+  }
+}
