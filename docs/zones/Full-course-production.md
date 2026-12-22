@@ -4,6 +4,8 @@
 
 The work continues from local merge b07941f with the tooling merged through 4189c24. Both sides keep all seven visibility and interaction repairs, the brush worker and its file fallback. The 16-crest route, Save V2 and both cameras stay in force. Qualification is paused. Owner review remains open.
 
+[Outstanding production work](Outstanding-production.md) · Merged source at scope review c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb.
+
 [Comparison evidence](World-views.md)
 
 Isolated local comparison 74a1c21f5f977ab9cefce68ba08135800f055dc0 · Integrated browser output f38bd5cb1859306f4fb17283fe80ee8223def1d3e59a92b54c9f43a423e43f7d.
@@ -147,3 +149,9 @@ The recorded comparison output is 74a1c21 / f38bd5cb. The current development br
 Enlarged text remains an open presentation finding. At 24 px root text on the emulated short display the pending journal and credits clipped content or actions, and the comparison assertions failed. Several reward labels and portrait journal tabs need review at enlarged text. The crest pickup flourish on the held award frame and supplemental cirrus and foliage motion views also remain open. These findings are included in the browser check record. Branch `crest-celebration` addresses the crest pickup flourish. The touched crest flies into Pip's raised paw and stays there until the crest card closes, and crest pickups no longer add the frozen sparkle. Its [verification record](../verification/m3-crest-celebration.md) covers the change. Enlarged text and the cirrus and foliage motion views remain open.
 
 This is a development checkpoint while qualification is paused. Retain the earlier performance, device, route, save recovery, 30-minute stability, independent-player and owner checks. No new qualification result or owner decision was recorded.
+
+## Post-merge production scope
+
+Main was fast-forwarded and the remote ref verified at c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb. The isolated comparison output and its evidence retain their recorded identities.
+
+[Outstanding production work](Outstanding-production.md) prioritizes enlarged-text presentation, the remaining coin-pickup work, representative environmental motion, corrected restoration and repeated-switch evidence, and focused zone finish review. The crest part of the pickup flourish was merged afterwards at [3da4fef](https://github.com/henryperkins/starstep/commit/3da4fefcb69c07f6721cf06513fc4b791f0f8da1), with its own [verification record](../verification/m3-crest-celebration.md). Provenance and measured production costs continue alongside the active packages. All 88 recommendation rows retain their implementation and acceptance states. The shared timber joint already fits both Crown carriages, so A08 now records only its remaining in-play review. Qualification stays paused.
