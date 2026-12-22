@@ -12,10 +12,11 @@
 | What happens after a crest or a miss? | [M2 route playtests, accessibility and save recovery](m2-gameplay-polish.md) |
 | How do I repeat a test or go back to an earlier build? | [Graybox test kit](m2-graybox-test-kit.md), [results matrix](m2-graybox-matrix.md) and [rollback procedure](m2-rollback-procedure.md) |
 | What did the camera and collision tests cover? | [Collision report](collision-report.md), [camera report](camera-report.md), [M2 HUD review](m2-camera-hud-review.md) and [Smart Follow](smart-follow.md) |
-| What changed in the Phase 1 graphics presets? | [Phase 1 graphics verification and preset contract](graphics-phase1.md) |
+| Where are the current M3 presets, palettes and effect rules? | [M3 graphics and effects](../STARSTEP-Graphics-Update.md); earlier measurements are in [Phase 1](graphics-phase1.md) and its [follow-up](graphics-followup.md) |
 | What did the Skykeep review cover? | [Visual verdict](skykeep-visual-review.md), [ART-02 evidence](art-02-reconciliation.md) and [phase ledger](../preproduction/stage7/phase-acceptance.json) |
 | What has been verified in the M3 course studies? | [D13 grayboxes](m3-d13-grayboxes.md), [D14 Ring & Ember inventory](../preproduction/m3/asset-inventory.json) and [D14 Ember illustration](m3-d14-ember-study.md) |
 | What happens to the cards at enlarged text? | [M3 enlarged text](m3-enlarged-text.md) |
+| What changed in the illustrated effects? | [Crest celebration](m3-crest-celebration.md), [One breeze](m3-environmental-motion.md) and [Living scenery](m3-living-scenery.md) |
 | How can I reproduce a run? | [Recording and inspection guide](replay-diagnostics.md), [tooling results](replay-tooling-status.md) and [original alpha trace](alpha-replay-trace.json) |
 
 The [early baseline](baseline.md), [frame sample](frame-sample.json), [steady sample](frame-sample-steady.json) and [production probe](production-probe.json) describe their original runs. For a later candidate, check its commit, environment and coverage in the corresponding record.

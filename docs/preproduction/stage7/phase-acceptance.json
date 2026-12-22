@@ -86,7 +86,9 @@
     "ownerApproval": null
   },
   "priorEvidence": {
+    "asOf": "2026-12-13",
     "appliesToGateVerdicts": false,
+    "note": "Historical review state. See priority5.materialDecision for the effective Toon A and D8 selection, and ART-02A waivers for the four detached P01 phone rows.",
     "signedStage6": "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961",
     "skykeep": {
       "date": "2026-12-13",
@@ -105,7 +107,7 @@
       "comparison": "art-02-review.md#december-13-comparison",
       "playableFile": "playtest-a897786-20261213-175112/STARSTEP-Skykeep.html",
       "playableSha256": "0213cda007c98b36cd4361fd91bd9d10795c5dc468bc92c6d7d3da77f3d76e3e",
-      "scope": "Local playtest with provisional toon A. The separate signed comparison includes emulated viewports. Both owner decisions and all four physical phone runs remain open."
+      "scope": "Local playtest with provisional toon A. The separate signed comparison includes emulated viewports. The material and opening decisions and four phone runs were outstanding at this review."
     },
     "desktopTrials": {
       "record": "../../verification/art-02-reconciliation.md#material-records",

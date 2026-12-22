@@ -1,5 +1,7 @@
 # **STARSTEP — M3: Campaign Content Complete**
 
+> **Original campaign proposal.** The [selected 16-crest scope](STARSTEP-GDD.md#65-scope-fallback) is implemented in the integrated development entry. The [M3 art guide](preproduction/Stage7-Art-Direction.md), [graphics reference](STARSTEP-Graphics-Update.md) and [production backlog](zones/Outstanding-production.md) describe current art and review status. The 24-crest option and original entry requirements below are retained for planning history.
+
 **M3 delivers the entire playable STARSTEP campaign, from a fresh save through the final restoration of Skykeep, credits and postgame exploration.** Every selected course, crest, progression gate, environment, animation and required gameplay interaction must be implemented and verified.
 
 Unlike M2, which establishes the production standard, M3 applies that standard consistently across the game.

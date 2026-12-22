@@ -1,6 +1,6 @@
 # STARSTEP · Zone production records
 
-[Project guide](../README.md) · [Priority 5 scope](../verification/priority-5-production.md) · [Alignment report](Priority-5-Alignment.md)
+[Project guide](../README.md) · [M3 art direction](../preproduction/Stage7-Art-Direction.md) · [Graphics and effects](../STARSTEP-Graphics-Update.md) · [Priority 5 scope](../verification/priority-5-production.md) · [Alignment report](Priority-5-Alignment.md)
 
 **Integrated M3 · 16 crests · 21 December 2026 UTC.** Start with a zone for its art direction, route requirements, decisions and open work. Each page separates implementation from verification and owner acceptance. Campaign qualification remains paused.
 
@@ -15,7 +15,7 @@
 ## Production and review
 
 - [Full-course production](Full-course-production.md) gives the current order, all 66 zone recommendations and the 22 shared families. [A tour of the illustrated kingdom](World-views.md) shows the matched frames and measurements.
-
+- [Outstanding production work](Outstanding-production.md) tracks the remaining pickups, restoration captures, finish and physical review after the crest, enlarged-text and motion updates.
 - [Shared assets](Shared-assets.md) and [inventory crosswalk](Inventory-crosswalk.md) trace the production inventory across all five zones.
 - [Visibility, camera and gestures](Refinements.md) pairs seven changes with [ten illustrated comparisons](Illustrated-comparisons.md).
 - [Course and presentation gallery](Comparisons.md) and [41 individual comparisons](Switches.md) show the [earlier treatments](Treatments.md).
@@ -25,7 +25,7 @@
 
 Use the [M3 setup instructions](../../README.md) for this branch. With Node 22 and npm 11, install the locked packages with `npm ci` and start M3 with `npm run dev:m3`.
 
-In **Settings → Compare changes → Production**, select **Illustrated kingdom** or one individual change. **Visibility, camera and gestures** keeps the seven earlier refinements available. Enable **Switch during play**. Use **B** or tap the switch to compare the same route. The galleries here are static. The archived playable shortcuts stay with the corresponding local builds.
+In **Settings → Compare changes → Production**, default **All production changes → After** shows the integrated finish. Choose **Illustrated kingdom** for the world-art group, or a specific change such as **One breeze**, **Living scenery** or **Crest celebration**. Enable **Switch during play** and use **B** or tap the switch to compare the same route. The archived playable shortcuts and galleries describe their original builds.
 
 ## Versions
 

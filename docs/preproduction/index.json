@@ -26,7 +26,7 @@
         "visualProvenance": "docs/preproduction/visual-bible-v0.3/data/visual-provenance.json"
       },
       "knownGaps": [
-        "MR-KF01 is staging only (pitch 0.22, non-canonical Pip). The signed rest-pitch 0.32 R2 reference has conditional D8 acceptance. See liveSupplement.meadowKeyframe."
+        "MR-KF01 is staging only (pitch 0.22, non-canonical Pip). The separate signed rest-pitch 0.32 R2 reference became effective for D8 on 2026-12-20. See liveSupplement.meadowKeyframe."
       ]
     },
     {
@@ -141,13 +141,16 @@
     ],
     "contract": "docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md",
     "artDirection": "docs/preproduction/Stage7-Art-Direction.md",
+    "graphicsReference": "docs/STARSTEP-Graphics-Update.md",
+    "zoneRecords": "docs/zones/README.md",
+    "productionMaterial": "docs/preproduction/stage7/production-material.json",
     "ownerDecisions": "docs/preproduction/stage7/owner-decisions.md",
     "decisionHandoff": "docs/preproduction/stage7/handoff.md",
     "sourceReviewPin": "089f8f74b38546278e6c8ee04c13915b29c0dc8f",
     "archivesUnchanged": true,
     "pip": {
       "authority": "docs/preproduction/pip-v0.3/data/pip-palette.json",
-      "heroOrderOverride": "Use Pip v0.3 rig, palette, proportions, clip and export schedules plus approved v0.4. Do not sample buildHero fallback. ART-01 approves the fox-like proportions and palette as direction. The archived 'Not yet approved: species/proportions' line is historical. The production sculpt, skin, clips, and in-engine palette check remain unapproved.",
+      "heroOrderOverride": "Use Pip v0.3 rig, palette, proportions, clip and export schedules plus approved v0.4. ART-01 approves the fox-like proportions and palette as direction. Integrated M3 After uses public/assets/hero/pip.glb with 18 authored clips. The December 19 M3 wall-climb and ledge-grab decision supersedes the archived action exclusions; production acceptance is separate.",
       "acceptedReference": {
         "acceptedOn": "2026-12-12",
         "decision": "docs/preproduction/specimens/pip-craft/README.md",
@@ -166,20 +169,22 @@
       "verticalFovDeg": 52,
       "intendedChaseDistance": 5.7,
       "canonicalCostume": false,
-      "d8Satisfied": false,
+      "d8Satisfied": true,
+      "d8EffectiveDate": "2026-12-20",
       "study": "docs/preproduction/specimens/meadow-pass/README.md",
       "mossAndFoliageStudy": "docs/preproduction/specimens/moss-study/README.md",
       "conditionalReference": "docs/preproduction/stage7/meadow-reference.json",
-      "required": "If the owner selects toon A after physical testing, verify the exact R2 filename and SHA-256 and record the effective date. A different treatment or file requires a new owner decision before final Meadow production."
+      "effectiveReference": "docs/preproduction/stage7/production-material.json",
+      "required": "Preserve the verified R2 filename and digest. A different treatment or reference file requires a separate owner decision."
     },
     "specimen": {
       "handoff": "docs/preproduction/specimens/art-02/README.md",
       "captureBase": "f0d9ede5d9617f40a60834ede5602d7a75ee2ea0",
       "art01ReviewModel": "accepted_reference_only",
       "treatment": "A_toon",
-      "treatmentStatus": "provisional",
+      "treatmentStatus": "provisional_at_specimen_review",
       "deviceTrial": "scripts/stage7-materials/README.md",
-      "art02HardwareTrial": "standalone_desktop_exports_verified_four_physical_phone_runs_pending",
+      "art02HardwareTrial": "standalone_desktop_exports_verified_four_detached_P01_phone_runs_waived_2026_12_20",
       "provisionalFramingOnly": "docs/preproduction/specimens/art-02/evidence/reviewed-f0d9ede/framing.json"
     },
     "shotNamespaces": {
@@ -352,19 +357,19 @@
       "freezeManifestSha256": "7e2a8e7300d42bd709ac1f6d880debfcf3a3b969608959cabf751ec378f61704"
     },
     "gates": {
-      "nextArtDeliverable": "ART-02A_four_physical_phone_runs_and_owner_material_decision",
+      "nextArtDeliverable": "docs/zones/Outstanding-production.md",
       "ART-02": "open",
       "ART-02A": "open",
       "ART-02B": "open",
       "specimenApproval": "pending",
       "visualAcceptance": "pending_ART-02B_on_selected_profile_with_accepted_camera_and_controls",
-      "productionAuthorization": "pending_general_release_skykeep_only_exception_2026_12_13",
+      "productionAuthorization": "priority_5_existing_integrated_M3_scope_2026_12_20",
       "productionCertification": "pending",
       "productionHeroFullRigAndClipsRequiredAt": "hero_import",
       "m1Acceptance": "accepted_with_waivers",
       "stage6Freeze": "signed_with_waivers",
-      "d8": "conditional",
-      "m3Scope": "undecided"
+      "d8": "effective_2026_12_20",
+      "m3Scope": "16_crest_integrated_development_formal_O07_pending"
     }
   }
 }

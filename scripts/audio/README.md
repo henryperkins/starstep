@@ -4,10 +4,10 @@ Open Settings from the title screen or Pause. Test sound plays two notes through
 
 ## Mix and lifecycle
 
-Master volume uses the existing v1 preferences. Mute uses the existing game save. Music and Sound effects default to 65% and 100% and use a separate versioned record at `PREFS_KEY + "-mix"`. A failed write, unknown version or malformed record leaves channel changes active for this session. Changing these two levels or testing audio has no effect on recorded simulation commands.
+M3 stores Master volume, mute, Music and Sound effects in [Save V2 settings](../../src/game/m3-persistence.ts). Music and Sound effects default to 65% and 100%. M2’s legacy values live in V1 preferences, the game save and the versioned mix record at `PREFS_KEY + "-mix"`. Changing the mix or testing audio leaves recorded simulation commands intact.
 
 - Title and Settings start no background track. A direct Start, Resume or Test sound can activate Web Audio. Gameplay events that occur while the browser has audio suspended are discarded.
-- Skykeep starts its score and the shared sound bank when the corresponding channels are audible. Meadow Rise loads its score on entry. Ring Isles and Ember Stair retain gameplay effects only.
+- Skykeep and Meadow Rise use their own scores. Ring Isles, Ember Stair and Crown of Skykeep have no score loop. **Nature sounds** in [Graphics → Scenery](../../docs/STARSTEP-Graphics-Update.md#how-effects-scale) enables ambient air, Ember’s crackle near the lava and spring contact splashes through Sound effects. The distance-based fountain loop and gameplay cues are separate from that switch.
 - Changing course keeps the previous music playing until the next loop is decoded. The two gain ramps overlap for 180 ms. Pause fades out and stores the position in the phrase. Earning a crest lowers the music during the reward. Hiding the game disconnects the old graph and suspends its clock. A deliberate resume rebuilds the graph.
 - The game uses one context with separate gains for the two channels feeding the master. The shared bank layers soft or firm contact sounds onto Pip's procedural movement. The fountain follows distance to the actual pool in Skykeep. A missing bank leaves procedural cues available. A missing score leaves the game playable and can retry after resuming.
 

@@ -4,6 +4,8 @@
 
 **20 December 2026 · Priority 5 production is active.** The owner lifted the production hold for the existing integrated 16-crest campaign. Priority 4 closed with outstanding validation carried forward. Prior decisions remain dated evidence. Independent visual acceptance and physical play remain open. Release and deployment are excluded. [Production scope](docs/verification/priority-5-production.md) · [Owner authorization](docs/preproduction/stage7/owner-decisions.md#priority-5-production)
 
+For the current illustrated game, use the [M3 direction guide](docs/preproduction/Stage7-Art-Direction.md), [graphics and effects reference](docs/STARSTEP-Graphics-Update.md) and [production backlog](docs/zones/Outstanding-production.md). Use the [integrated entry](README.md#local-playtesting) for matched playthroughs.
+
 ## Priority 4 · 20 December 2026
 
 [Continue with integrated M3](docs/verification/priority-4-m3.md) for all development, playable comparisons, gameplay tests, performance and acceptance. The [owner decision](docs/preproduction/stage7/owner-decisions.md#priority-4-and-subsequent-development) keeps M2 exclusively for historical regression. Preserve the full 16-crest campaign in both camera modes. The earlier handoffs below retain their original dates and scope.

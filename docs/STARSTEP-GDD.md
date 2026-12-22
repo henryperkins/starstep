@@ -4,7 +4,7 @@
 **Date:** 2026-12-10  
 **Source baseline:** [`6df91e7c8daa2c9c484f44ee5e376aae62a4aaab`](https://github.com/henryperkins/starstep/commit/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab), `main`  
 **Companion:** [STARSTEP-Roadmap.md](STARSTEP-Roadmap.md)  
-**Status.** This document proposes the game design. The approved [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) governs costume, restoration, course materials and shading. Use the [art guide](preproduction/Stage7-Art-Direction.md) and [dated owner decisions](preproduction/stage7/owner-decisions.md) for the current references, scope and review order.
+**Status.** This document proposes the game design. The selected [integrated M3 campaign](#65-scope-fallback) and its [art and audio direction](#8-art-and-audio-direction) reflect current play. The approved [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md), [v0.4.1 amendment](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) and [dated owner decisions](preproduction/stage7/owner-decisions.md) govern production and review.
 
 ## 1. Product definition
 
@@ -26,13 +26,13 @@ Starstep is a third-person, single-player, browser-native 3D collectathon platfo
 
 - A first-time participant starts moving within 30 seconds of reaching the title screen and discovers how to enter Meadow Rise without external instructions.
 - At least 80% of a small formative sample (minimum 5 new players per input modality; report counts and limitations) completes the first route crest without coaching within 15 minutes.
-- All 24 crests are reachable through recorded legal input sequences; every mandatory route can be completed by a human using each supported modality.
+- All 16 crests in the selected campaign are reachable through recorded legal input sequences; every mandatory route can be completed by a human using each supported modality.
 - Median checkpoint recovery after a fall is under 3 seconds on reference devices. No progress-losing save or softlock defects in release acceptance.
 - Campaign and completionist duration are measured, not inferred from level count. Performance budgets appear in §11.
 
 ## 2. Baseline and evidence
 
-The current game is an imperative Three.js world driven by a TypeScript simulation, React/TanStack Start shell, Zustand HUD and a fixed 60 Hz loop. It has Skykeep, Meadow Rise, Ring Isles and Ember Stair; 8 crests, 53 coins (24 red) and 8 enemies. The simulation implements running, variable-height jump, chained second/third jumps, long jump, backflip, wall jump, dive, slide, ground pound, damage, recovery, checkpoints and local progress. Current doors unlock at 0, 1 and 3 crests. The three external courses have no physical return doors; the pause menu returns to Skykeep. Current completion is a message rather than a dedicated finale.
+**Original December 10 baseline.** The game at the source baseline above is an imperative Three.js world driven by a TypeScript simulation, React/TanStack Start shell, Zustand HUD and a fixed 60 Hz loop. It had Skykeep, Meadow Rise, Ring Isles and Ember Stair; 8 crests, 53 coins (24 red) and 8 enemies. The doors unlocked at 0, 1 and 3 crests. The three external courses had no return portals, and the pause menu returned to Skykeep. Completion was a message. See [§6](#6-world-and-progression) for the current integrated campaign.
 
 | Area | Current implementation | Release delta |
 |---|---|---|
@@ -100,33 +100,29 @@ Third-person follow, player-relative target and explicit look control. Clip inte
 
 ### 6.1 Content scope and gate rules
 
-The alpha remains the current eight-crest game and current gates until legal completion is verified. Version 1.0 target: 3 hub crests, 5 courses × 4 crests, 1 finale crest = **24**. In each course: one route crest, one exploration crest, one red-coin crest, one optional movement mastery crest. Mastery challenges are skill routes, not mandatory speedruns. Timed medals may be post-launch. Main route requirements keep the skill sequence coherent; all thresholds are feasible without optional mastery in the current course.
+Integrated M3 uses the [selected 16-crest manifest](../src/game/content/campaign.ts): three hub crests, four crests in each of the three regular courses, and one finale crest. Each regular course has a route, exploration, red-coin and movement mastery crest. Mastery challenges are skill routes, not mandatory speedruns.
 
-| Destination | Unlock (proposed 1.0) | Skill / theme | Crests |
+| Destination | Unlock in integrated M3 | Skill / theme | Crests |
 |---|---|---|---:|
 | Skykeep | Start | Safe practice and restoration | 3 |
 | Meadow Rise | 0 | Fundamentals, chain jumps, secrets | 4 |
-| Ring Isles | 3 + Meadow route | Long jumps and moving platforms | 4 |
-| Ember Stair | 6 + Ring route | Wall jumps, precision and hazards | 4 |
-| Tideglass Harbor (new) | 10 + Ember route | Moving platforms, dive/slide and timing | 4 |
-| Moonwood Grove (new) | 14 + Tideglass route | Vertical exploration and combined techniques | 4 |
-| Crown of Skykeep (new finale) | 18 + all five course route crests | Capstone combining learned skills | 1 |
+| Ring Isles | 3, including Top of the Rise | Long jumps and moving platforms | 4 |
+| Ember Stair | 6, including Last Isle | Wall jumps, precision and hazards | 4 |
+| Crown of Skykeep | 12 pre-finale crests, including Top of the Rise, Last Isle and The Vault | Capstone combining learned skills | 1 |
 
-A player can finish with 19 crests (18 before finale plus finale crest); collecting all 24 is completionist progress, not required for credits. Every gate states both conditions. Each course route has a safe return portal after its objective; hub return is always available in pause. Legacy migration preserves access previously unlocked by valid v1 counts (Ring at 1; Ember at 3) but not finale eligibility; the campaign finale still requires all main-route crests. Gate counts require some optional exploration/collection/mastery work, but no individual red objective or mastery crest is mandatory. A player can skip every course mastery crest using route, exploration and red objectives plus the three hub crests; alternatively, all red objectives can be skipped using course mastery. The hub lookout is a safe training objective, not a course mastery objective. Verify both paths mechanically. Verify graph reachability mechanically.
+A player can win with 13 crests; all 16 are required for the separate collection award. Gate prompts show the count and required route crests. Route objectives reveal a safe return portal; Pause also offers Return to Skykeep away from home. Legacy V1 migration can preserve earlier Ring and Ember access; Crown still requires the M3 count and named route crests. A player can skip all course mastery objectives by using the red objectives, or skip all red objectives by using mastery. The hub Lookout Lesson is independent of course mastery.
 
 ### 6.2 Complete crest inventory (stable IDs)
 
-Names/IDs in **bold** are existing; all others are proposed; preserve existing identifiers in saves even if the geometry is refined. New IDs are canonical proposals for schema/QA, not files that already exist.
+Preserve these identifiers in saves even if geometry or presentation is refined.
 
 | Area | Route / hub | Exploration | Red objective | Mastery / hub lesson |
 |---|---|---|---|---|
-| Skykeep (3) | **Over the Gate** (`keep-roof`) | The Courtyard Trail (`keep-courtyard`) | — | Lookout Lesson (`keep-lookout`) |
-| Meadow (4) | **Top of the Rise** (`meadow-summit`) | **Behind the Hedge** (`meadow-secret`) | **Meadow Reds** (`meadow-reds`) | Timber Trail (`meadow-mastery`) |
-| Ring Isles (4) | **Last Isle** (`clouds-far`) | Hidden Nimbus (`clouds-secret`) | **Isle Reds** (`clouds-reds`) | Across the Wind (`clouds-mastery`) |
-| Ember (4) | **The Vault** (`ember-vault`) | Cinder Alcove (`ember-secret`) | **Ember Reds** (`ember-reds`) | The Twin Chimneys (`ember-mastery`) |
-| Tideglass (4) | Harbor Beacon (`tideglass-main`) | The Sunken Bell (`tideglass-secret`) | Harbor Reds (`tideglass-reds`) | Running the Tide (`tideglass-mastery`) |
-| Moonwood (4) | Crown of the Grove (`moonwood-main`) | Lantern Hollow (`moonwood-secret`) | Grove Reds (`moonwood-reds`) | Canopy Circuit (`moonwood-mastery`) |
-| Finale (1) | Skykeep Restored (`crown-finale`) | — | — | — |
+| Skykeep (3) | Over the Gate (`keep-roof`) | The Courtyard Trail (`keep-courtyard`) | — | Lookout Lesson (`keep-lookout`) |
+| Meadow Rise (4) | Top of the Rise (`meadow-summit`) | Behind the Hedge (`meadow-secret`) | Meadow Reds (`meadow-reds`) | Timber Trail (`meadow-mastery`) |
+| Ring Isles (4) | Last Isle (`clouds-far`) | Hidden Nimbus (`clouds-secret`) | Isle Reds (`clouds-reds`) | Across the Wind (`clouds-mastery`) |
+| Ember Stair (4) | The Vault (`ember-vault`) | Cinder Alcove (`ember-secret`) | Ember Reds (`ember-reds`) | The Twin Chimneys (`ember-mastery`) |
+| Crown of Skykeep (1) | Skykeep Restored (`crown-finale`) | — | — | — |
 
 ### 6.3 Course design briefs
 
@@ -138,11 +134,7 @@ Names/IDs in **bold** are existing; all others are proposed; preserve existing i
 
 **Ember Stair — vertical hazards.** Preserve brick/sand route, lava and the twin-wall vault. Add a safe low wall-jump lesson before vertical hazard corridor; give distinct wall normals/edges and clear checkpoint. Teach alternate-wall jumps without same-wall exploit. Route crest is actual vault arrival, not height threshold. Secret alcove is discoverable along a lateral safe route; optional mastery combines wall kicks and long jumps. Lava and safe stone must differ in texture and luminance as well as hue.
 
-**Tideglass Harbor — moving architecture.** New compact floating harbor with weathered timber, opaque painted sea-glass, and cranes. Water is a clearly marked fall/recovery hazard; no swimming. Main route crosses timed platforms and wide docks. Use dive/slide for optional momentum routes; do not require high-speed collision into props. Secret bell visible below safe side dock; red route uses safe loop; mastery combines moving-platform alignment and long jumps. Build only after existing vertical slice and production content tools pass.
-
-**Moonwood Grove — combined mastery.** New deep evergreen canopy with painted amber lantern accents, broad readable silhouettes and layered branches. Main route combines grounded jumps, wall kicks and moving-platform timing with safe breaks. No dark visibility traps, violet-gray gloom, a light per lantern, new enemy AI, or a new physics mechanic. Mandatory landings stay visible under the current mobile render profile. Secret hollow is reached from a branching path; red route loops through multiple elevations; canopy circuit gives experienced players a satisfying acrobatic sequence. This prepares all capstone skills.
-
-**Crown of Skykeep — finale.** A short unlocked tower route inside a separate bounded course or a hub subarea (choose implementation at content lock). Three stages: jump chain, precision/moving platform, alternating wall kicks. Checkpoint after each stage; no final boss. Collect finale crest, return via safe transition, reveal fully restored hub, credits, completion count, and optional continue. If the player has all 24, acknowledge complete collection separately; do not require replaying finale. Reopening a finished save offers continue, not forced credits.
+**Crown of Skykeep — finale.** A separate tower course with a rising step chain, moving carriages and alternating wall kicks. The saved finale crest restores Sunwing and the courtyard. Returning home offers a skippable reveal, victory, credits and continued exploration. The all-sixteen award can follow victory or appear later when the last optional crest is saved. Reopening a completed save offers Continue without replaying credits.
 
 ### 6.4 Content quality rules
 
@@ -150,7 +142,7 @@ Measure actual jump reach and height from the tuned simulation under each input 
 
 ### 6.5 Scope fallback
 
-At the vertical-slice gate, choose full 24-crest scope or a smaller complete 16-crest release (3 hub, 3 existing courses × 4, 1 finale). In the fallback, retain Ring/Ember gates, finale requires 12 + all three route crests; omit Tideglass/Moonwood entirely and update IDs/catalog/UI/tests coherently. Finish with 13+ crests and 100% at 16. Do not ship inaccessible placeholder gates. Freeze the selected manifest before beta. This is a contingency, not a second simultaneous campaign.
+The [original campaign proposal](<STARSTEP M3 Complete Campaign.md>) included a 24-crest option with Tideglass Harbor and Moonwood Grove. The selected M3 game omits both areas and their objectives.
 
 **Selected: the 16-crest scope (December 16, 2026).** Under the owner's [December 16 override of the O07 start-order gate](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#m3-development-o07-gate-overridden), M3 development (D11–D18) proceeds on the 16-crest campaign: Skykeep's 3 hub crests, 4 crests in each of Meadow Rise, Ring Isles and Ember Stair, and the Crown of Skykeep finale (`crown-finale`). Ring opens at 3 crests including `meadow-summit`, Ember at 6 including `clouds-far`, and Crown at 12 pre-finale crests including `meadow-summit`, `clouds-far` and `ember-vault`. A player wins with 13 and collects 100% at 16, and skipping every red objective or every course mastery still reaches Crown. Tideglass Harbor and Moonwood Grove are excluded entirely. The executable definition is `m3Campaign` in `src/game/content/campaign.ts`, checked by `src/game/tests/simulation/campaign.test.ts`. Formal O07 ratification of this selection remains open until M2 exit.
 
@@ -165,9 +157,9 @@ At the vertical-slice gate, choose full 24-crest scope or a smaller complete 16-
 | Prompt | Device-specific glyph/action, locked conditions, touch action accessible in reach; visible within playfield safe area |
 | Pause | Resume (initial focus), Course restart, Return to Skykeep, Controls/Settings, crest journal; focus trap and restoration, controller and touch navigation |
 | Course journal | Area name, locked/unlocked, route/secret/red/mastery found; unknown secret shows hint without revealing exact location by default |
-| Settings | Sound/music/SFX volumes, camera sensitivity/invert, reduced motion/shake, and save management in the vertical slice. Input bindings, dead zone, touch scale, handedness, and quality mode are later settings work, not an M2 art deliverable. Until that package exists, the lowest supported picture is the current mobile pixel-ratio cap and shadow-map size. |
-| Crest celebration | Short, skippable; gameplay paused; name, count, new unlock if any; route success choices; no auto-return |
-| Victory/postgame | Restoration sequence (skippable), completion count, Continue, credits, replay optional challenge; persist finale result |
+| Settings | Master, music and effects volume, mute, camera mode and sensitivity, reduced motion, and [Performance, Balanced and High with scenery options](STARSTEP-Graphics-Update.md#graphics-choices). |
+| Crest celebration | Play holds while Pip catches the crest and the card shows the reward and save status. Continue or Return immediately; no auto-return. |
+| Victory/postgame | Skippable restoration, victory and credits after the confirmed finale; optional objectives remain available for the separate 16-crest collection award. |
 
 Persistent desktop HUD target ≤20% of viewport outside touch controls, clear central/lower-middle region. Responsive safe-area and orientation tests on small portrait/landscape screens, tablets and desktop. Input contexts and ARIA labels/roles/live regions for meaningful state changes; no every-frame announcements. Focus visible, native button semantics, accessible contrast, readable text, visual equivalents for audio, color-independent hazards and collectibles; touch targets aim ≥44 CSS px. Scroll/zoom affordances remain usable in menus rather than globally disabling browser gestures. This is a platforming game with spatial/visual demands; do not claim full accessibility compliance without evaluation.
 
@@ -175,22 +167,23 @@ Persistent desktop HUD target ≤20% of viewport outside touch controls, clear c
 
 **Art direction.** Build a handcrafted storybook miniature with warm painted surfaces, recognizable silhouettes and distinct course palettes. Round the forms inside the signed support edges. At chase distance the player should read Pip and the next safe landing before the scenery.
 
-**Pip.** Follow the [accepted ART-01 model and sheets 1–2](preproduction/specimens/pip-craft/README.md#accepted-reference-files) and [canonical palette](preproduction/pip-v0.3/data/pip-palette.json). The fox-like courier wears a teal coat (`#477B70`), a terracotta cap (`#B74C3D`) with a small ochre pom, a short ochre scarf (`#D9A548`), one clasp and matching dark boots with pale cuffs. The tail runs teal, cream, teal, ochre from the pelvis. Keep the orange tail, mismatched boots, oversized pom and extra belt from the old turnaround out of the design. Preserve Pip’s original character. Production sculpt, rig and clips require separate approval.
+**Pip.** The [production GLB](../assets/source/hero/README.md) uses the [accepted ART-01 direction](preproduction/specimens/pip-craft/README.md#accepted-reference-files) and [canonical palette](preproduction/pip-v0.3/data/pip-palette.json). Keep the teal coat, terracotta cap with a small ochre pom, short ochre scarf, single clasp, matching dark boots with pale cuffs and teal/cream/teal/ochre tail. Review the skinned export in play; the original reference-model approval covers shape and costume.
 
 | Area | Palette / motifs | Readability requirement |
 |---|---|---|
 | Skykeep | Parchment stone, grass, warm brass, blue sky | Arches distinct by icon and name. They stay destination markers. Seal and beacon states read without a light per seal. |
 | Meadow | Leaf green, honey wood, soft cream | Platforms separate from background grass |
 | Ring Isles | Pale matte cloudstone, cool slate, restrained brass rims | Decorative wisps never read as safe landings. Airborne depth stays clear. |
-| Ember | Storybook forge masonry, warm painted lava, dark basalt | Hazard and safe tread differ in texture and luminance, not hue alone |
-| Tideglass | Opaque painted teal sea-glass, amber wood, ropes and flags | Moving surfaces and the water boundary stay legible. No transmission or swimming. |
-| Moonwood | Deep evergreen, cool lifted shadow, painted amber lanterns | No silhouette lost in dark scenery, and no violet-gray gloom |
+| Ember Stair | Storybook forge masonry, warm painted lava, dark basalt | Hazard and safe tread differ in texture and luminance, not hue alone. |
+| Crown of Skykeep | Carved blue slate, timber, cyan guides, stained glass and Sunwing against violet and warm cloud | Keep the true carriage rims, wall contacts and summit legible against the ceremonial sky. |
 
-**Character animation:** idle, walk, run, takeoff, airborne, land, second and third jump, long jump, backflip, wall kick, dive, slide, pound, bonk, hurt, recovery, and crest celebration. The production names are the 18 clips in the art contract. Blend locomotion on speed and dispatch transitions from simulation state. Animation does not change physics. Preserve pivot aligned to simulation feet/body; avoid visual pose extending into collision-critical surfaces. Landing dust, spark/coin feedback, shadow, motion streaks restrained; reduced motion disables nonessential shake/flash/particles. Optional music loops per course and a restoration theme; retain existing synthesized sounds until replacements are licensed and measured. Separate music/SFX volumes, unlock AudioContext from direct user gesture, suspend/mute on background. No unlicensed soundtrack.
+**Animation and feedback.** M3 uses the 18 contracted clips and adds wall-climb and ledge contact poses on the existing rig. Locomotion blends with speed; contacts, pickups and recovery follow simulation events. Keep body and foot anchors aligned, the landing cue independent of dust, and optional motion clear of the route. See the [effects table](STARSTEP-Graphics-Update.md#effects-in-play) for the implemented timings and still cues.
+
+**Audio.** The [original Skykeep and Meadow scores and shared sound bank](../scripts/audio/README.md) accompany procedural movement, reward and environmental sounds. Keep music and effects independently adjustable, unlock audio on a direct gesture and suspend it on backgrounding. Visual cues must work with sound off.
 
 **Asset pipeline.** Keep high-resolution sources in a documented art workspace or `assets/source/` under the agreed binary policy. Use [Blender 5.3](preproduction/art-toolchain.md) for new Blender work. Export game models as GLB/glTF with normalized transforms, Y-up coordinates, explicit origins and scale, collision metadata and stable clip names. The production target is `public/assets/` with stable manifest IDs. Record version, path, source, license, credit, size, collision policy, LOD and animation names. Validate exports, reuse geometry and atlases, and measure decode and transfer costs on actual devices before adopting compression. Keep a procedural fallback for loading failures.
 
-**Rendering and review.** Keep toon A provisional until paired device trials and owner selection. Compare materials with the same hemisphere fill, directional key, dynamic shadow and procedural sky. Use painted or vertex detail for ambient shading. Avoid per-object lights, transmission and required postprocessing. Under [approved v0.4.1](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md), ART-02A selects the profile before final textures. ART-02B requires the illustrated Skykeep opening in play on the selected profile and accepted camera and controls. Both gates remain open. Each remaining phase needs visual acceptance in the fully illustrated playable game. Check the integrated art in motion with the real HUD on desktop and in both phone orientations. A fallback, studio render or isolated comparison cannot satisfy that review.
+**Rendering and review.** [Toon A and the Meadow R2 reference](preproduction/stage7/production-material.json) are effective as of December 20. The [implemented M3 recipes](STARSTEP-Graphics-Update.md#phase-2-sky-distance-and-light) use one hemisphere fill, one directional key, painted or vertex shading and local effects. Both ART-02 gates remain open: material qualification and the illustrated Skykeep opening on the selected profile with accepted camera and controls. Review each remaining phase in the fully illustrated game with the real HUD, in motion on desktop and in both phone orientations. The [M3 art guide](preproduction/Stage7-Art-Direction.md) links the zone evidence and review criteria.
 
 ## 9. Technical architecture and contracts
 
@@ -262,7 +255,7 @@ Measure with browser performance timeline, Three.js renderer.info (draw calls/tr
 | Unreachable content or hidden gate dependencies | Catalog validation, route graph and legal all-crest replay |
 | Camera/collision mismatches | Profile camera and collision geometry, near-plane and corners, human traversal |
 | Art increases draw calls and download size | One vertical-slice style kit, measured GLB/texture budgets, defer unused courses |
-| Scope creep | Five-course cap; 16-crest fallback selected at vertical-slice gate; no new major mechanics (one approved exception: the December 19, 2026 wall climb and ledge grab, M3 only) |
+| Scope creep | Five-area, 16-crest scope for integrated M3 development; no new major mechanics beyond the December 19 wall climb and ledge grab exception. Formal O07 ratification remains separate. |
 | Fragile save migration | Retain V1, explicit validation and write failure, migration tests |
 | Browser/platform variance | Real Safari and Android test matrix; adaptive quality; pause on background |
 | Existing build scaffold | Verify actual dependencies before pruning, separate PR, build/preview regression checks |

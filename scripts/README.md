@@ -13,6 +13,7 @@ Run commands from the project root. The [npm scripts](../package.json) group dev
 | `npm run dev` or `npm run dev:m3` | Full illustrated M3 with Save V2 on port 8080. |
 | `npm run dev:m2` | Signed M2 with Save V1 on loopback port 8082. |
 | `npm run dev:ember` | Illustrated Ember study with Save V2 on loopback port 8083. |
+| `npm run build:study -- integrated` | Builds the full illustrated 16-crest entry for local QA in a clean, isolated checkout with no publishing remote or Vercel link. |
 | `npm run build:m3` | Builds a fresh copy in `.vercel/output` and verifies the game served by its home page. |
 | `npm run preview` | Serves the latest root build. Run `build:m3` first for Ember. |
 | `npm run deploy:m3 -- --dry-run` | Rebuilds, copies and checks the upload locally. No Vercel login or upload is involved. |
@@ -22,7 +23,7 @@ Before publishing, confirm the existing STARSTEP project and its live address. T
 
 The verifier follows the home page's game imports and checks the stage, art, illustration chunks, M3 campaign and Save V2. [Vercel source builds](https://vercel.com/docs/project-configuration/vercel-json#buildcommand) use `build:m3` through [vercel.json](../vercel.json). The build rejects a plain hosted build. Dashboard rollbacks and manual uploads of older files bypass these repository checks. Keep every [V2 player origin](../docs/verification/m2-rollback-procedure.md#m3-save-v2-addendum-december-16-2026) on a V2-aware release.
 
-An unflagged local `build` still selects M2 and writes to `.output`. The integrated entry is restricted to local development. Older [Ember study commands](../docs/verification/m3-d14-ember-study.md) with explicit flags keep their own output and preview under `artifacts/game-qa/ember-<art>/`. When advancing the player build, update the stage selection, verifier and release tests together.
+An unflagged local `build` selects M2 and writes to `.output`. The [integrated study builder](study-build.mjs) writes to `artifacts/game-qa/study-integrated/.output` for local verification. Older [Ember study commands](../docs/verification/m3-d14-ember-study.md) with explicit flags keep their own output and preview under `artifacts/game-qa/ember-<art>/`. When advancing the player build, update the stage selection, verifier and release tests together.
 
 ## Tests
 

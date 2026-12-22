@@ -1,5 +1,7 @@
 # Stage 7 · Decision handoff
 
+> This is the December 12–13 M2 handoff. The [December 20 decisions](owner-decisions.md#priority-5-production) opened integrated M3 production, settled Toon A and D8, and waived the four detached P01 phone runs. The instructions below preserve their original review scope.
+
 > **December 13 update to the December 12 handoff.** Two standalone [desktop exports](../../verification/art-02-reconciliation.md#material-records) were verified. Four phone runs remain. The [limited Skykeep exception and visual verdict](../../verification/art-02-reconciliation.md#decision-evidence) cover provisional-A authoring and integration for 24 hub requirements and the visuals of the identified build. General production, assignments and material selection remain pending.
 >
 > **[v0.4.1](../STARSTEP-Art-Production-Amendment-v0.4.1.md) approved December 13.** The [owner approved all five decisions](owner-decisions.md#art-02-amendment-approval). ART-02A and ART-02B remain open in the [phase ledger](phase-acceptance.json). Use the [material and playable checklists](art-02-review.md), [camera and controls review](camera-controls-review.md) and [candidate audit](playable-art-audit.md). The December 12 record below retains its original scope.

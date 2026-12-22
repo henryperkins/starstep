@@ -91,7 +91,7 @@ Introduce the west route without coaching, teach the fountain jump and its bypas
 
 Keep three things distinct at phone size. The inlay gives direction, the gate tells you where it leads, and the seals show which achievements will survive a reload. Reserve the restored skyline for confirmed victory.
 
-Base environment from the [M3 course data](../../docs/verification/m3-campaign-freeze.json) — upper sky `#6eb6ef` · horizon `#e5f4c4` · fog `#d3ebbc`. Use [Toon A](../../docs/preproduction/stage7/production-material.json) for the finish.
+Use the [M3 sky and lighting recipes](../STARSTEP-Graphics-Update.md#phase-2-sky-distance-and-light). The frozen course data gives the base sky and fog used with **Course colors** off. Balanced and High default to the warmer horizon and fog grade. [One breeze and Living scenery](../STARSTEP-Graphics-Update.md#environmental-motion) drive the lawn, flags, ivy and village details; [restoration](../STARSTEP-Graphics-Update.md#phase-5-skykeep-restoration) follows confirmed crests.
 
 ## 3. Current production screenshots
 

@@ -4,16 +4,18 @@
 
 The archived v0.3 packages preserve the proposals used for Stage 0 validation and Stage 1 design lock. The [v0.4 contract](STARSTEP-Art-Production-Contract-v0.4.md), its [approved v0.4.1 amendment](STARSTEP-Art-Production-Amendment-v0.4.1.md) and dated owner decisions govern Stage 7.
 
+**Current M3 reference.** Start with the [art direction](Stage7-Art-Direction.md), [graphics and effects](../STARSTEP-Graphics-Update.md) and [zone records](../zones/README.md). [Toon A and the exact Meadow R2 shot](stage7/production-material.json) became effective December 20. The [four detached P01 phone trials](stage7/owner-decisions.md#priority-4-and-subsequent-development) were waived; physical M3 gameplay and performance checks carry forward.
+
 Machine-readable index: [index.json](index.json).
 
 **December 13, 2026 · All five decisions approved.** The [owner record](stage7/owner-decisions.md#art-02-amendment-approval) establishes the review process. **ART-02 remains open.** Both [ART-02A material qualification](stage7/art-02-review.md#art-02a) and [ART-02B playable Skykeep qualification](stage7/art-02-review.md#art-02b) require their own evidence and approval. See the [phase ledger](stage7/phase-acceptance.json), [limited Skykeep verdict](../verification/art-02-reconciliation.md#decision-evidence) and [order crosswalk](stage7/playable-art-audit.md).
 
-## M2 Stage 7 · December 13, 2026
+## M2 Stage 7 · historical decisions and studies
 
-**Start with the [art direction guide](Stage7-Art-Direction.md)** for the intended look, then use the [owner decisions](stage7/owner-decisions.md) and [decision handoff](stage7/handoff.md) for what has been accepted and what is still open. The [art software guide](art-toolchain.md) covers Blender 5.3. The [Skykeep opening](skykeep-opening/README.md) documents the playable candidate and its separate [horizon comparison](skykeep-opening/README.md#horizon-study).
+The [owner decisions](stage7/owner-decisions.md) and December 13 [handoff](stage7/handoff.md) preserve the approval history. The [art software guide](art-toolchain.md) covers Blender 5.3. The [Skykeep opening](skykeep-opening/README.md) documents the earlier playable candidate and its separate [horizon comparison](skykeep-opening/README.md#horizon-study).
 
-- **Scope.** The [asset inventory](stage7/asset-inventory.json) records 57 approved M2 dispositions and five bindings. Of those orders, 50 are active, six deferred and one removed. The six M3 rows remain deferred separately. Assignments and production release are pending.
-- **Visual acceptance.** Complete the paired trial, record the material choice, resolve D8 and review the illustrated opening with accepted camera and controls. Obtain separate authorization for any work outside existing scope. Every subsequent art phase requires its own illustrated playable review.
+- **Scope.** The [asset inventory](stage7/asset-inventory.json) records 57 approved M2 dispositions and five bindings. Of those orders, 50 are active, six deferred and one removed. The six historical M3 orders remain identifiable in the [crosswalk](../zones/Inventory-crosswalk.md); current M3 implementations and remaining reviews are in the zone registers.
+- **Visual acceptance.** Both ART-02 qualifications are open. Review the illustrated opening on the selected treatment with accepted camera and controls. Every subsequent art phase requires its own illustrated playable review.
 
 The [Skykeep seal study](stage7/skykeep/README.md) compares four return states. The [review waiver](stage7/skykeep/followup/README.md) covers only the proposed portrait HUD and revised saved brass insert. The [M2 evidence map](stage7/skykeep/art-evidence.md) preserves the five questions as originally posed. Use the [approved bindings](stage7/README.md#five-approved-bindings-outside-the-57) for current decisions and outstanding proof.
 
@@ -25,9 +27,11 @@ The [signed Stage 6 handoff](https://github.com/henryperkins/starstep/blob/c65aa
 
 | Earlier guidance | What to use now |
 | --- | --- |
-| Visual Bible §07, generated turnarounds, procedural hero colors and the archived `hero.pip` order | Use the accepted Pip model and sheets 1–2 with the [v0.3 palette](pip-v0.3/data/pip-palette.json), proportions, rig and clip schedules. The species and proportions are settled. Production skin, clips and rendered colors still need verification. |
+| Visual Bible §07, generated turnarounds, procedural hero colors and the archived `hero.pip` order | Use the accepted Pip reference and [canonical palette](pip-v0.3/data/pip-palette.json) for design. Review the [skinned M3 export](../../assets/source/hero/README.md) and its 18 clips at play distance. The ART-01 verdict remains scoped to the accepted reference. |
+| Pip package prohibition on climbing and grabbing | The [December 19 M3 exception](../STARSTEP-GDD.md#4-player-mechanics-specification) allows wall climb and ledge grab. The original 18-clip export contract remains in force. |
 | Blueprint illustrations and unqualified shot IDs | Use the signed supports, camera and gameplay rules. Use the [shot crosswalk](#live-shot-id-crosswalk) to separate geometry checks from visual review. |
-| Early costume, sky, lighting and surface studies | Use them for craft and comparison. Keep concept pixels out of production textures. Match the signed lighting and geometry within each material pair. |
+| Early sky, fog, light and interface seeds | Use the [M3 graphics recipes](../STARSTEP-Graphics-Update.md#phase-2-sky-distance-and-light) and [live UI tokens](../../src/styles.css) for current values. Match signed lighting and geometry within each historical material pair. |
+| Craft-sheet particle counts, timings and proposed recipes | Use the [M3 effects reference](../STARSTEP-Graphics-Update.md#effects-in-play) and [shared register](../zones/Shared-assets.md) for actual bindings and behavior. Keep concept pixels out of production textures. |
 
 | Package | Revision | Archive SHA-256 | Bytes | Files | Pinned Source Revision | Unpacked Directory |
 |---|---:|---|---:|---:|---|---|
@@ -54,9 +58,9 @@ Review the true annex run-up, 2-unit gap, braking deck and catch apron under `GE
 
 ## ART-01 · Pip reference accepted December 12, 2026
 
-**The owner accepted the revised [Pip character reference](specimens/pip-craft/README.md#accepted-reference-files).** Use [pip-craft.glb](specimens/pip-craft/pip-craft.glb) and [review sheets 1–2](specimens/pip-craft/Pip.pdf) for ART-01. The previous ART-02 evidence and field study use the earlier model. Production sculpting, rigging, clips and import remain separate decisions.
+**The owner accepted the revised [Pip character reference](specimens/pip-craft/README.md#accepted-reference-files).** Use [pip-craft.glb](specimens/pip-craft/pip-craft.glb) and [review sheets 1–2](specimens/pip-craft/Pip.pdf) for ART-01. The previous ART-02 evidence and field study use the earlier model. The [M3 skinned export](../../assets/source/hero/README.md) and its clips have their own in-play review.
 
-**Keep treatment A (toon) provisional.** The [early specimen](specimens/art-02/README.md) records the decorative limits, launch stripe and five original frames accepted only for provisional framing. Use the [current trial](../../scripts/stage7-materials/README.md) for the paired reference desktop and phone tests. [D8 is conditional](stage7/owner-decisions.md#conditional-d8-acceptance) on selecting toon A after testing and matching the approved R2 image digest. Record the effective date. A different treatment or file requires a new owner decision.
+The [early ART-02 specimen](specimens/art-02/README.md) records the decorative limits, launch stripe and five frames accepted for provisional framing on that build. Use the [selected material record](stage7/production-material.json) for the adopted Toon A recipe and effective R2 reference. A different treatment or file requires a separate decision.
 
 ## Meadow Rise · Environment and framing review
 

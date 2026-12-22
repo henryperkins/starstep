@@ -12,19 +12,23 @@ The [game design document](STARSTEP-GDD.md) describes how STARSTEP plays. The [r
 >
 > The [selected campaign](STARSTEP-GDD.md#65-scope-fallback) has five areas and 16 crests. Open Crown of Skykeep with 12 crests including Top of the Rise, Last Isle and The Vault. Saving the summit crest wins the game and restores Skykeep. You can win with 13 and keep exploring for all 16.
 >
-> **December 20, 2026 UTC.** On [`main` at `1dc4c08`](https://github.com/henryperkins/starstep/commit/1dc4c08678d89ff18cd052a32bbf8e4ab35388ec), ordinary play is M2 (11 crests, Save V1). The [V2 studies](verification/m3-d14-ember-study.md) reach Ring or Ember, up to 15 crests.
->
-> **Local development.** Uncommitted D15–D17 changes based on [`handoff/m3-ember` at `7130959`](https://github.com/henryperkins/starstep/commit/7130959aff5cce6d3caff2212d0718426533bfb0) connect all 16 crests, restoration, credits and postgame in Save V2. On that branch the ordinary build still selects M2 and the named M3 build selects Ember. D18 still needs end-to-end evidence on an integrated revision.
+> **Integrated development and review.** The [five-area campaign](verification/m3-campaign-integration.md) opens by default in development. The [isolated study build](../scripts/README.md#building-and-publishing-m3) compiles the same entry for local comparisons. An ordinary local build selects M2; named packaging and publishing remain pinned to the 15-crest Ember study.
 >
 > The [Stage 6 signature](verification/m2-graybox-freeze.md) protects M2 gameplay. M2 production, [formal campaign ratification at M2 exit](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#o07--freeze-the-16-crest-campaign-at-m2-exit) and [final visual acceptance](preproduction/stage7/owner-decisions.md#final-visual-acceptance) remain open.
 >
-> **Next playable check** — Start fresh, reach Crown with 12 and deny the finale save. Switch tabs and back. Confirm that **Retry save** is available, save crest 13 and return to Skykeep. View credits, reload without forced credits, then earn an optional crest and reopen at 14. Follow the [active plan](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#how-to-use-this-plan) for D12 save recovery and D15–D18 verification. The four standalone phone material trials are waived. Keep physical M3 testing in [P02–P04](verification/priority-4-m3.md#physical-evidence).
+> **Current review work.** The [production backlog](zones/Outstanding-production.md) tracks the remaining pickup, restoration, visual and device evidence. The four standalone phone material trials are waived. Physical M3 testing and owner acceptance are still required when qualification resumes.
 
 | Milestone | Scope | Decision record |
 | --- | --- | --- |
 | M1 · Core alpha | Original eight crests | [Acceptance ledger](verification/roadmap-status.md) and [device results and waivers](verification/m1-device-matrix.md) |
 | M2 · Vertical slice | [Skykeep and Meadow Rise](<STARSTEP — M2 Vertical Slice.md>) | [Signed Stage 6 gameplay](verification/m2-graybox-freeze.md) and [Stage 7 art decisions](preproduction/stage7/owner-decisions.md) |
-| M3 · Campaign | [Original campaign proposal](<STARSTEP M3 Complete Campaign.md>) | [Formal scope ratification at M2 exit](STARSTEP-Roadmap.md#2-milestones-and-dependency-graph) |
+| M3 · Campaign | [Integrated 16-crest manifest](../src/game/content/campaign.ts) and [original campaign proposal](<STARSTEP M3 Complete Campaign.md>) | [Formal scope ratification at M2 exit](STARSTEP-Roadmap.md#2-milestones-and-dependency-graph) |
+
+## Working on M3 visuals
+
+- [Art direction](preproduction/Stage7-Art-Direction.md) covers Pip, the interface, each area and review criteria. [Graphics and effects](STARSTEP-Graphics-Update.md) gives the implemented light, fog, motion, presets and restoration rules.
+- [Zone records](zones/README.md) link the current asset registers and matched gallery. [Verification records](verification/README.md#finding-the-evidence) identify the builds and cases behind later motion, reward and enlarged-text changes.
+- The [art contract and production index](preproduction/README.md) identify the governing standards and earlier proposals. Use the [phase ledger](preproduction/stage7/phase-acceptance.json) for actual gate status.
 
 ## Final visual acceptance
 
@@ -42,13 +46,12 @@ The [game design document](STARSTEP-GDD.md) describes how STARSTEP plays. The [r
 
 The selected plan adds five crests to those eleven. The earlier 24-crest option would have added thirteen. Reaching the target count alone leaves the software and end-to-end play requirements unproven.
 
-## Working on M2
+## M2 regression references
 
-- **Graphics.** The “five remaining phases” described the December 15, 2026 plan after Phase 1. See the [graphics update scope](STARSTEP-Graphics-Update.md) for the three presets and the [follow-up checks](verification/graphics-followup.md) for what was tested.
+- **Graphics.** The [Phase 1](verification/graphics-phase1.md) and [follow-up](verification/graphics-followup.md) records preserve their original settings and measurements.
 - **Gameplay.** The [graybox freeze](verification/m2-graybox-freeze.md#what-is-frozen) describes the accepted movement, camera, geometry and routes. For a local experiment, follow the [playtesting workflow](../README.md#local-playtesting).
-- **Art.** Start with the [direction guide](preproduction/Stage7-Art-Direction.md) and [production index](preproduction/README.md). The [approved amendment](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) defines the reviews. Check the [phase ledger](preproduction/stage7/phase-acceptance.json) for each outcome.
 - **Skykeep.** Read the [opening study](preproduction/skykeep-opening/README.md), [playable review](verification/skykeep-visual-review.md) and [owner’s decision](preproduction/stage7/owner-decisions.md#playable-art-acceptance) together. The verdict applies to one courtyard build. Material and playable-art qualification remain open.
-- **Meadow Rise.** Use the [route studies](preproduction/stage7/meadow-routes.md) and [conditional reference](preproduction/stage7/owner-decisions.md#conditional-d8-acceptance). The [earlier keyframe](preproduction/meadow-rise-keyframe.svg) is a staging study.
+- **Meadow Rise.** The [route studies](preproduction/stage7/meadow-routes.md) and [staging keyframe](preproduction/meadow-rise-keyframe.svg) preserve their original poses and routes. The [exact R2 reference](preproduction/stage7/production-material.json) is effective from December 20.
 - **Camera and controls.** Compare the [Smart Follow results](verification/smart-follow.md) with the [separate camera and controls review](preproduction/stage7/camera-controls-review.md).
 
 ## Earlier work

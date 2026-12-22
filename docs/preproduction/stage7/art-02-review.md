@@ -14,7 +14,7 @@
 
 ### December 13 comparison
 
-**Keep toon A for the playable build.** The white trim, scarf and boots stay distinct against the grass lip and timber in the matched landing shots. Matte B gives the gate stronger edges. Both finishes pass desktop timing. The four phone observations were outstanding on December 13 and waived on December 20. The owner’s material choice is still open. D8 remains conditional.
+**December 13 recommendation: keep Toon A for the playable build.** The white trim, scarf and boots stay distinct against the grass lip and timber in the matched landing shots. Matte B gives the gate stronger edges. Both finishes passed the recorded desktop timing checks. On December 20 the four detached phone trials were waived and [O01 and D8 were resolved](production-material.json).
 
 Codex repeated the visual comparison on December 13, 2026 with the unchanged Device client. The 19 tool hashes matched its manifest. The [comparison runner](../../../scripts/stage7-materials/run.mjs) captured **36 signed pairs and nine fitted pairs** in Chromium 156.0.8078.4 with SwiftShader. Desktop was 1920 × 1080, emulated portrait 390 × 844 and emulated landscape 844 × 390. Local evidence is under `playtest-a897786-20261213-175112/materials/` in the screenshots directory. The SHA-256 of `manifest.json` is `b82444e9f57317947d9a6b1a08e9a6705d19f62b15fcbffe074ff763f449e5b0`.
 
@@ -78,7 +78,7 @@ The private collector contained only its autosave service check at review time. 
 
 The five grass and timber inputs alone transferred **1,082,738 B** per cold trial against **450,000 B** shared at startup, a **632,738 B excess** if all five ship there. The previous encoded body was 1,081,238 B. Compare smaller repeatable tiles, procedural color or reuse as new controlled variants before requesting more budget. Charge each shared asset once at first delivery. Do not retrofit smaller maps into the comparison archive.
 
-After the recorded material choice apply the [D8 condition](meadow-reference.json). The R2 bytes [matched in this audit](../../verification/art-02-reconciliation.md#material-records). Recheck that exact file at the decision, attach its digest and record effectiveness only for tested toon A. Matte B, a changed file, the earlier painted sky, HUD companion and tick 305 fall outside this decision. Obtain a new named reference decision when needed.
+The R2 bytes [matched in the December 13 audit](../../verification/art-02-reconciliation.md#material-records). The [December 20 decision](production-material.json) records the recheck and effective date for that exact file with Toon A. Matte B, a changed file, the earlier painted sky, the HUD companion and tick 305 fall outside this decision. Obtain a new named reference decision when needed.
 
 ## Selected-profile compatibility
 

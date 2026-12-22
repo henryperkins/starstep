@@ -85,7 +85,7 @@ Let the player judge distance before committing to a jump. Fixed slabs, a single
 
 The wide view should feel quieter than [Meadow Rise](Meadow-Rise.md). Use the circular plaza as a landmark for returning players. Reserve the strongest moving outline for the actual shuttle.
 
-Base environment from the [M3 course data](../../docs/verification/m3-campaign-freeze.json) — upper sky `#4e97dc` · horizon `#d7ecff` · fog `#b9d7f2`. Use [Toon A](../../docs/preproduction/stage7/production-material.json) for the finish.
+Use the [M3 sky and lighting recipes](../STARSTEP-Graphics-Update.md#phase-2-sky-distance-and-light). Balanced and High default to the cooler graded sky and fog; the frozen course data supplies the base values with **Course colors** off. [Living scenery](../verification/m3-living-scenery.md) rolls the cloud sea, drifts ice flecks and turns the far instruments. Cloud shade touches fixed stone while leaving the brass lip and moving shuttle clear.
 
 ## 3. Current production screenshots
 

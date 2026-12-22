@@ -87,7 +87,7 @@ Set the pace for a first safe jump. Gold leads up, red diamonds tempt the player
 
 Use the [accepted Meadow R2 reference](Evidence/captures.md#r-ac2bfed614a6d0) for the finish. Compare the weight of the turf, the shadow under the lip and the separation between Pip and the first critter. The current gameplay capture below shows the integrated M3 implementation.
 
-Base environment from the [M3 course data](../../docs/verification/m3-campaign-freeze.json) — upper sky `#67b4ee` · horizon `#d7f3b4` · fog `#c6e7a4`. Use [Toon A](../../docs/preproduction/stage7/production-material.json) for the finish.
+Use the [M3 sky and lighting recipes](../STARSTEP-Graphics-Update.md#phase-2-sky-distance-and-light). The frozen course data gives the base sky and fog used with **Course colors** off. Balanced and High default to the daylight grade. Keep the [exact Toon A R2 shot](../preproduction/stage7/production-material.json) as the signed rest reference and judge wind, contact and foliage on the live route.
 
 ## 3. Current production screenshots
 

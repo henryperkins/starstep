@@ -91,7 +91,7 @@ Bring together the chain, the crossing and the climb. Let players see their achi
 
 Keep the route closer in value and detail to the player than the skyline. The restored world should feel like a place the player already knows. Carry the summit motif back to the courtyard only once victory is confirmed.
 
-Base environment from the [M3 course data](../../docs/verification/m3-campaign-freeze.json) — upper sky `#69459c` · horizon `#ffda94` · fog `#fdd4bf`. Use [Toon A](../../docs/preproduction/stage7/production-material.json) for the finish.
+The [M3 sky and lighting recipes](../STARSTEP-Graphics-Update.md#phase-2-sky-distance-and-light) keep the violet upper sky, golden horizon and peach fog in both color settings; **Distant haze** changes the fog range. [Living scenery](../verification/m3-living-scenery.md) adds rolling cloud banks, pennants on the shared gust and shade across fixed stone. Keep contrast on the cyan marks, treads and carriages independent of those effects.
 
 ## 3. Current production screenshots
 

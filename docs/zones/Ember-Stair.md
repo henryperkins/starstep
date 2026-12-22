@@ -86,7 +86,7 @@ Teach the player to identify safe stone above a live hazard and choose the next 
 
 Put the hottest light below the player. Use a continuous painted lava field with a stable pattern, even with heat effects disabled. Keep the chevrons flush and the top edge quiet. Pip’s silhouette, paws and scarf must survive the warm background.
 
-Base environment from the [M3 course data](../../docs/verification/m3-campaign-freeze.json) — upper sky `#715272` · horizon `#f8b277` · fog `#e99065`. Use [Toon A](../../docs/preproduction/stage7/production-material.json) for the finish.
+Use the [M3 sky and lighting recipes](../STARSTEP-Graphics-Update.md#phase-2-sky-distance-and-light). Balanced and High default to the graded sky and fog; the frozen course data supplies the base values with **Course colors** off. [Living scenery](../verification/m3-living-scenery.md) animates furnace fires, smoke and embers on the shared wind clock. The lava flow is separate, and **Heat shimmer** requires active High and motion enabled.
 
 ## 3. Current production screenshots
 

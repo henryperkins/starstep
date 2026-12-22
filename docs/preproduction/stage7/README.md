@@ -1,12 +1,12 @@
 # Stage 7 · Asset decisions
 
-[Review register](asset-inventory.json) · [Import checks and fixtures](../../../scripts/stage7-assets/README.md) · [Blank hero receipt](hero-import.template.json) · [Conditional Meadow reference](meadow-reference.json) · [Capture checks](../../../scripts/stage7-review/README.md) · [Decision handoff](handoff.md)
+[Review register](asset-inventory.json) · [Import checks and fixtures](../../../scripts/stage7-assets/README.md) · [Blank hero receipt](hero-import.template.json) · [Selected Toon A and Meadow reference](production-material.json) · [Capture checks](../../../scripts/stage7-review/README.md) · [Historical handoff](handoff.md)
 
 **December 13 · v0.4.1 approved.** The [five decisions](owner-decisions.md#art-02-amendment-approval) put the [amendment](../STARSTEP-Art-Production-Amendment-v0.4.1.md) in force. Both [ART-02 qualifications](art-02-review.md) are open. The [camera and controls checklist](camera-controls-review.md) covers separate decisions. The [candidate crosswalk](playable-art-audit.md) remains a proposed mapping. Preserve the [Skykeep exception and limited verdict](../../verification/art-02-reconciliation.md#decision-evidence).
 
 The [phase ledger](phase-acceptance.json) separates amendment approval from technical results, visual review and owner acceptance of each gate. A pending gate is open. Use repository-relative or evidence-root paths with SHA-256, the exact candidate and configuration, and the actual cases captured. Enter the reviewer, date, scope and record for any approval or waiver. A changed build needs its own evidence. Production deliveries belong in the order register.
 
-This is the live review layer for M2-05. It keeps the original orders and craft sheets intact. On December 12, 2026 the [project owner approved all 57 dispositions and five gap bindings](owner-decisions.md). The first batch still needs a separate release. The six Ring Isles and Ember Stair orders stay deferred through the M3 scope decision. A recorded disposition describes how to fulfill an order. Commissioning, integration, import certification and M2 acceptance have separate gates.
+This register preserves the [57 M2 dispositions and five gap bindings](owner-decisions.md#asset-scope) approved December 12, 2026. The [zone registers](../../zones/README.md) track current integrated M3 implementations under Priority 5. Historical order dispositions, production verification and acceptance have separate records.
 
 ## Read the register
 
@@ -36,7 +36,7 @@ The 57 include four sound-effect families and two ambience loops. The [JSON regi
 - **Ground and contact.** All 15 Skykeep and 21 Meadow supports map to the signed boxes at `61adf95`. Preserve the M00 apron, M01 lip and M07 top. Keep the stripe at Z = 9.84 distinct from the launch edge at 9.90. Review both route directions. Omit the two trees at 1.50 and 1.30 units west of M05. The third trunk sits on the M03 edge. A matching center does not establish clearance. Keep the M03 trunk in place for the footing check. Use the 0.58 Meadow post and stamped gold.
 - **Six deferrals.** The Keep crenellation and window lack sockets. The shared rail could imply fall protection and the lantern competes with the beacon. Meadow flowers compete with pickups and the rock could suggest a foothold.
 - **One removal.** There is no bridge. Retire `prop.meadow.bridge.trim` as a separate order. Keep inset paint with the deck.
-- **Charging.** The [allocation table](../visual-bible-v0.3/data/transfer-budgets.proposed.json) budgets 3,000 decimal kB at startup and 4,000 per uncached course. Each row names a group. Never sum the same group allowance across rows. Check foliage and Skykeep ambience against the first actual load. Confirm font and icon licenses for the exact delivered files. Keep A toon as the working treatment until physical ART-02 evidence and the owner decision. The [conditional D8 decision](owner-decisions.md#conditional-d8-acceptance) requires toon A after testing and the exact R2 reference.
+- **Charging.** The [allocation table](../visual-bible-v0.3/data/transfer-budgets.proposed.json) budgets 3,000 decimal kB at startup and 4,000 per uncached course. Count shared costs once at their first actual load. Confirm font and icon licenses for the exact delivered files. Use [Toon A and the effective D8 R2 shot](production-material.json); the [M3 graphics reference](../../STARSTEP-Graphics-Update.md) records the current scenery and lighting.
 
 ### Five approved bindings outside the 57
 

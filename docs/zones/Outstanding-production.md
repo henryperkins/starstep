@@ -1,8 +1,8 @@
 # STARSTEP · Outstanding Priority 5.2 and 5.3 production
 
-**21 December 2026 UTC · Integrated M3 · Qualification paused**
+**22 December 2026 UTC · Integrated M3 · Qualification paused**
 
-The illustrated kingdom was merged into main at [c27e2f9](https://github.com/henryperkins/starstep/commit/c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb). Local main and the remote main ref were verified at the same commit. Production continues from this source.
+The illustrated kingdom merged at [c27e2f9](https://github.com/henryperkins/starstep/commit/c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb). Main now also includes the crest celebration, shared breeze, enlarged-text and Living scenery updates below. Use the [current graphics reference](../STARSTEP-Graphics-Update.md) for what the integrated entry draws.
 
 Use the [living production register](Full-course-production.md), the [alignment record](Priority-5-Alignment.md) and the six owning asset records alongside this scope. The [browser checks](Records/74a1c21-f38bd5cb/Browser-checks.json), [source and build inventory](Records/74a1c21-f38bd5cb/Source-tree.json), [editable sources](Records/74a1c21-f38bd5cb/Editable-sources.json) and [alternate approaches](Records/74a1c21-f38bd5cb/Approaches.json) identify the supporting evidence.
 
@@ -22,7 +22,7 @@ The 66 original zone recommendations comprise 14 retains, 39 refinements, three 
 
 The three supplemental rows A02b, A18b and A20b track ledge contacts, HUD cues and credit illustrations within their existing families. Implementation and retention describe source state. Visual review, physical verification and owner acceptance remain independent.
 
-The merged branch passed lint, typechecking and all 779 game tests. Its comparison archive contains 50 choices and 791 matched pairs across 203 scenes, with 24 playable rehearsal starting points. Each recording retains its source and browser identity. The latest integrated comparison was built at `74a1c21` / `f38bd5cb`. Main includes two subsequent lint-only source corrections. The current merged source requires its own output identity when the next production package is built.
+The original illustrated candidate passed lint, typechecking and all 779 game tests. Its `74a1c21` / `f38bd5cb` comparison archive contains 50 choices and 791 matched pairs across 203 scenes, with 24 playable rehearsal starting points. Those recordings and the later follow-ups retain their own source and browser identities. Build and identify the next candidate separately.
 
 An obsolete action in A08 is resolved in source. Meadow's recessed timber joint already fits both Crown carriages. `undercarriage` calls `joinDeck` in `src/game/art/crown-finish.ts`, the two fitted batches follow their existing supports, and `arcade.test.ts` checks both sets of pegs below the arrow clearance through full travel. M09 and C03 describe this implemented integration. Review peg visibility and both turnarounds during play.
 
@@ -32,7 +32,7 @@ An obsolete action in A08 is resolved in source. Meadow's recessed timber joint 
 | --- | --- | --- | --- |
 | 1 | Accessible presentation | Implemented in [PR #18](https://github.com/henryperkins/starstep/pull/18). Focused enlarged-text checks pass on the integrated built game ([verification record](../verification/m3-enlarged-text.md)) | Real phones, a real controller, Safari and Firefox, and the remaining matrix in later qualification |
 | 2 | Pickup and crest flourish | The crest part is merged at `3da4fef`. The effect of a coin taken just before a crest can still linger on the held award frame | Coin effect that finishes during the award, with the remaining pickup evidence |
-| 3 | Environmental motion | The shared breeze is merged at `f4666da`. Branch `living-scenery` moves the scenery that still stood still in play and records the sequences | The owner's look on a phone and a PC, above all at the cloud shade on Ring and Crown stone |
+| 3 | Environmental motion | [One breeze](../verification/m3-environmental-motion.md) and [Living scenery](../verification/m3-living-scenery.md) are merged, with representative motion and hold sequences | The owner's look on a phone and a PC, above all at the cloud shade on Ring and Crown stone |
 | 4 | Restoration and repeatable comparison evidence | Earlier seven-saved frame carried a sixteen-saved label and is excluded. Repeated Crown repaint needs a dedicated check | Correct confirmed-state views and stable repeated treatment changes on a pinned integrated output |
 | 5 | Zone finish review | Five distinct zone identities are visible in the current archive | Review each zone's remaining visual questions on its actual routes and refine specific assets where evidence identifies a problem |
 | Parallel | Provenance and cost accounting | A22 has recovered editable work but unresolved origin and usage rights. Performance observations are tied to historical outputs | Complete source recovery and record incremental production costs |
@@ -42,7 +42,7 @@ An obsolete action in A08 is resolved in source. Meadow's recessed timber joint 
 
 **Implemented in PR #18. Physical devices remain for later qualification.** [A18](Shared-assets.md#production-a18), [A18b](Shared-assets.md#production-a18b), [A19](Shared-assets.md#production-a19), [A20](Shared-assets.md#production-a20) and [A20b](Shared-assets.md#production-a20b).
 
-The journal, reward card, prompts, both credits pages, victory and collection now make room for larger text, and the [verification record](../verification/m3-enlarged-text.md) answers the evidence list below. The original findings and requirements follow.
+The journal, reward card, prompts, both credits pages, victory and collection now make room for larger text. The [verification record](../verification/m3-enlarged-text.md) lists completed software cases and the remaining matrix. The original findings and requirements follow.
 
 The exploratory text-scale pass completed five of seven cases. At 24 px root text on a 640 × 360 emulated landscape display, the pending-save journal and credits stopped at comparison visibility assertions. Screenshots show clipped journal content and credit actions. A long retry label overflows its box, reward actions may require vertical scrolling, and a portrait journal tab is constrained. Some diagnostics also report intentionally visually hidden screen-reader text. Review those elements separately from real visual clipping.
 
@@ -59,7 +59,7 @@ The exploratory text-scale pass completed five of seven cases. At 24 px root tex
 
 The crest part was merged into main on 22 December 2026 UTC at [3da4fef](https://github.com/henryperkins/starstep/commit/3da4fefcb69c07f6721cf06513fc4b791f0f8da1). The touched crest now flies into Pip's raised paw and stays there until the card closes, and it no longer leaves a sparkle on the held award frame. The change sits under the existing `salute` comparison, and its [verification record](../verification/m3-crest-celebration.md) has the captures and checks. Two limits remain. The card can still cover the crest on landscape views under about 640 px wide or with enlarged text. Pausing with the card open leaves the raised paw empty, which Photo mode shows.
 
-Coins and reds keep their original pickup effect, which is dated against the course presentation clock. `PresentationClock.step` advances that clock during play and title, and the crest award holds it. Consequently the effect of a coin taken just before a crest can still linger during the celebration and finish after Continue. The trail and mark last up to 0.31 s, and the particles shown with pickup glints off last 0.45 s. On the recorded 16-crest route the shortest gap from a coin to a crest is 0.33 s, at Behind the Hedge, so only the particles can linger on that route. The current ribbon and save indicator establish the earned or confirmed state independently.
+Coins and reds keep their pickup effects on the course presentation clock, which the crest award holds. Consequently a coin taken just before a crest can still linger during the celebration and finish after Continue. The glint trail lasts up to 0.26 s, the illustrated cut up to 0.24 s (the earlier brush mark up to 0.31 s), and the fallback burst with pickup glints off lasts 0.45 s. On the recorded 16-crest route the shortest gap from a coin to a crest is 0.33 s, at Behind the Hedge, so only the particles can linger on that route. The ribbon and save indicator report the earned or confirmed state independently.
 
 - Let a coin's effect finish while the award is held, clear of Pip's eyes, cap, landing mark and next foothold. Reuse the current bounded instance mesh and pickup event. Age the optional flourish independently within the presentation layer if needed.
 - Preserve the coin and red response, checkpoint signal, impact/recovery marks, celebration streamers and original save events. Respect reduced motion, optional pickup effects off, pending confirmation, pause and course transition. The static count, ribbon and confirmed/pending text carry essential information.
@@ -69,9 +69,9 @@ Coins and reds keep their original pickup effect, which is dated against the cou
 
 ## 3. Environmental motion and atmospheric depth
 
-**Breeze merged. Play-view motion built and recorded on a branch. The owner's look remains.** [A10](Shared-assets.md#production-a10), [A11](Shared-assets.md#production-a11), [A12](Shared-assets.md#production-a12) and [A21](Shared-assets.md#production-a21).
+**One breeze and Living scenery merged. The owner's look remains.** [A10](Shared-assets.md#production-a10), [A11](Shared-assets.md#production-a11), [A12](Shared-assets.md#production-a12) and [A21](Shared-assets.md#production-a21).
 
-The shared breeze was merged into main on 22 December 2026 UTC at [f4666da](https://github.com/henryperkins/starstep/commit/f4666da). Its [verification record](../verification/m3-environmental-motion.md) covers the foliage, cloth and cloud samples that were pending. A review of 339 play views then found Ring Isles and the Crown almost still. Branch `living-scenery` answers it with eight changes under the "Living scenery" comparison: Ember's fires and smoke, specks in the air, rolling cloud seas, the Crown's pennants, cloud shade on stone, Ring's turning instruments, Skykeep's ivy and village flags, and scenery that carries on behind the ending. Its [verification record](../verification/m3-living-scenery.md) has the measurements and the 24 recorded sequences, which cover every row below in Free and Smart Follow.
+The shared breeze merged at [f4666da](https://github.com/henryperkins/starstep/commit/f4666da). Its [verification record](../verification/m3-environmental-motion.md) covers the foliage, cloth and cloud samples that were pending. A survey of 339 play views then found Ring Isles and the Crown almost still. [PR #19](https://github.com/henryperkins/starstep/pull/19) merged Living scenery at `46e1a46`: Ember's fires and smoke, specks in the air, rolling cloud seas, Crown's pennants, cloud shade on stone, Ring's turning instruments, Skykeep's ivy and village flags, and scenery that carries on behind the ending. Its [verification record](../verification/m3-living-scenery.md) has the measurements and 24 recorded sequences from the branch. Review the merged behavior at play speed on a real phone and PC.
 
 The rest of this section is the original scope.
 
@@ -87,7 +87,7 @@ The recorded image tests establish visible motion in isolated regions of the fou
 
 Use representative Free and Smart Follow views that bring the feature comfortably inside the frame. Keep the approved camera behavior. Select interior regions that exclude the image border, switch control, player and gameplay-driven platform motion where those would confound an ambient-motion measurement. Use a motion sequence and a separate still/disabled sequence. Inspect the whole moving view for distracting movement, silhouettes and landing contrast as well as the isolated region.
 
-Reuse the existing wind, instanced foliage, sky, water, heat and restoration systems. Source owners include `wind.ts`, `fields.ts`, `fruitwood.ts`, `court-banner.ts`, `spring-fans.ts`, `high-air.ts`, `horizon-batch.ts`, `billows.ts`, `molten-rock.ts` and `crown-mist.ts` in `src/game/art`. Change a treatment where a representative sequence identifies a visual deficiency. Use the remaining cloud and foliage captures to establish what is already satisfied.
+Reuse the existing wind, instanced foliage, sky, water, heat and restoration systems. Source owners include `wind.ts`, `fields.ts`, `fruitwood.ts`, `court-banner.ts`, `spring-fans.ts`, `high-air.ts`, `horizon-batch.ts`, `billows.ts`, `molten-rock.ts` and `crown-mist.ts` in `src/game/art`. Use the recorded cloud and foliage captures as a software baseline; change a treatment where a representative review identifies a visual deficiency.
 
 ## 4. Restoration and repeatable comparison evidence
 
@@ -159,4 +159,4 @@ Collect separate owner decisions for O02 camera, O02 controls, O03 illustrated o
 
 Each active production package should leave a coherent playable M3 integrated appearance with the individual Before/After control, matching camera, pose, movement, save state, moving-platform phase, graphics, elapsed presentation time and framing. Exclude irrelevant border and control pixels from visual measurements. Document the actual source and browser output, retained previous evidence, implementation, editable source, provenance, runtime binding, comparison treatment, verification, measured cost, remaining action, dependency, dated history and owner status in the appropriate zone record and Shared-assets.md.
 
-The immediate production sequence is enlarged-text reflow, the remaining coin-pickup work, the owner's look at the living scenery, and corrected restoration/repeated-switch evidence. Follow with the focused zone review and finish any evidenced polish. Continue provenance recovery and incremental cost accounting alongside that work. The existing qualification hold governs when the complete integrated device and owner review resumes.
+Continue with the remaining coin-pickup work, the owner's look at Living scenery, and corrected restoration and repeated-switch evidence. Follow with the focused zone review and finish any evidenced polish. Continue provenance recovery and incremental cost accounting alongside that work. The existing qualification hold governs when the complete integrated device and owner review resumes.

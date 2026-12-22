@@ -24,7 +24,7 @@ Test every crest, the finale, restoration, postgame and reload in both Smart Fol
 
 **P01 only.** The owner waived the four standalone phone material trials for the signed and fitted geometry in portrait and landscape. The two desktop trials still apply. Physical gameplay and performance evidence remain required, including iPhone Safari and Android Chrome in both orientations. The [subsequent material decision](#priority-5-material-and-meadow-reference) resolves O01 and D8.
 
-The material, camera, controls and illustrated opening decisions are separate and remain open. The [Priority 5 direction](#priority-5-production) supersedes the earlier production hold. This direction does not authorize publication or deployment.
+The camera, controls and illustrated opening decisions remain open and separate from the material selection. The [Priority 5 direction](#priority-5-production) supersedes the earlier production hold. This direction does not authorize publication or deployment.
 
 ## Final visual acceptance
 
@@ -74,15 +74,15 @@ Record the build, where to encounter each piece, and the visual verdict separate
 
 ### ART-02 review order
 
-1. **Complete the technical prerequisite.** Compare toon A and matte B on Pip, M00/M01 grass and soil, the M07 timber deck and the G1 arch. Check fit, readability and performance in the matched reference desktop and phone trials. Record the owner’s material choice, profile and supporting evidence. Toon A remains provisional until that decision. The final texture library follows the material choice. [ART-02 contract](../STARSTEP-Art-Production-Contract-v0.4.md#3-specimen-and-rendering-decision-art-02) · [Device review](handoff.md#what-still-needs-a-decision)
-2. **Resolve D8 and seek production authorization.** Apply the D8 condition after the material choice and before final Meadow production. The technical result supplies the specimen evidence required for ART-05. Authoring and integration for the playable review build require separate owner authorization. [Conditional D8 decision](#conditional-d8-acceptance)
+1. **Qualify the selected material.** Preserve the paired evidence for Pip, M00/M01 grass and soil, the M07 timber deck and the G1 arch. The owner delegated material selection and Toon A was selected on December 20. Only the four detached P01 phone trials are waived. Record ART-02A qualification against its own criteria and evidence. [ART-02 packet](art-02-review.md#art-02a) · [Selected material](production-material.json)
+2. **Use the effective D8 reference and authorized scope.** The exact R2 image became effective December 20 after rechecking its bytes. [Priority 5](#priority-5-production) authorizes production and local integration for the existing 16-crest playable game. Work outside that scope and release still require separate authorization.
 3. **Review the fully illustrated playable game.** Open the game through its normal entry point and play the approved phase scope with the selected material and original artwork integrated. Review the work in motion with the real HUD at normal play distance on desktop and in both phone orientations. Record the owner’s visual verdict against the exact build, artwork versions and in-game locations. ART-02 stays open until the owner accepts that build visually.
 
 ### Skykeep production exception · December 13, 2026
 
 The project owner separately authorized **production authoring** and **production integration** of the Skykeep visual batch now with provisional toon A. The [Skykeep plan](../../superpowers/plans/2026-12-13-skykeep-visual-completion.md) lists the 24 active requirements with K or KP placements. Shared work here covers their Skykeep use. The scope leaves Meadow production, named assignments, D8, publication and release unchanged.
 
-The two standalone desktop exports were verified. The four physical phone trials, final ART-02 treatment and full phase verdict remain pending. Preserve the paired trial kit unchanged. Recheck affected finishes and evidence if the selection changes. This exception permits the work before those decisions and does not certify any asset.
+At the December 13 review, the two standalone desktop exports were verified. The four physical phone trials, final treatment and full phase verdict were pending on that date. Preserve the paired trial kit unchanged. The [December 20 decisions](#priority-5-production) supersede the earlier work restriction; the exception remains evidence of what was authorized for that build.
 
 ### Skykeep visual verdict · December 13, 2026
 
@@ -122,7 +122,7 @@ The owner answered **“Accept those art choices”** separately from D8 and har
 
 The owner reviewed [the exact reference record](meadow-reference.json) for the signed runtime at `61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961`. The December 12 decision was **“Accept ART-MR-V01-61adf95-rest-A-r2.png for D8 if toon A is selected after testing”**. Its SHA-256 is `8717400bec81439d276dbbc67c23d234c9fcdea1b8cd7c255c249f357d87432a`. The suffix distinguishes this reference from the earlier painted-sky control. Neither a HUD companion nor the legal replay at tick 305 can replace the reference.
 
-**December 12 condition, satisfied on [December 20](#priority-5-material-and-meadow-reference).** After physical trials, record the owner’s ART-02 decision, supporting evidence and exceptions. If the owner selects A, reproduce and check the same bytes, then record the effective date against that decision. A different treatment or file needs its own filename decision. Preserve this dated record.
+**December 12 condition, satisfied on [December 20](#priority-5-material-and-meadow-reference).** The [production material record](production-material.json) verifies the exact bytes and effective date. A different treatment or file needs its own reference decision.
 
 The owner also said **“Keep assignments and release pending”** for the proposed Pip export study and three surface samples. No person has been assigned and no work has been commissioned.
 
@@ -130,4 +130,4 @@ The owner also said **“Keep assignments and release pending”** for the propo
 
 Run `node scripts/stage7-assets/inventory.mjs --gate` for the 62 decisions. The approved rows have no production measurements, assignments or validation receipts at this review. A future amendment needs a new owner record. The CSV importer rejects attempts to overwrite accepted decisions.
 
-The paired device runs, material choice and illustrated playable review are pending. D8 awaits the condition above. Production release requires separate owner authorization. The Skykeep waiver applies only to the two [Skykeep studies](https://github.com/henryperkins/starstep/blob/3929f59126c3b0c18706800da63288d9d91348da/docs/preproduction/stage7/skykeep/README.md).
+The dispositions record the approved approach to each order. Toon A and D8 were settled later under [Priority 5](#priority-5-material-and-meadow-reference). The illustrated playable-art review and physical M3 evidence remain open. Release requires separate owner authorization. The December 12 Skykeep waiver applies only to the two [Skykeep studies](https://github.com/henryperkins/starstep/blob/3929f59126c3b0c18706800da63288d9d91348da/docs/preproduction/stage7/skykeep/README.md).
