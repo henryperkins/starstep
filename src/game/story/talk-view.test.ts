@@ -13,6 +13,7 @@ import { compose, TalkView } from "./talk-view.ts";
 
 const context = buildIntegratedContext(), pell = PLACES[0].at;
 const screens = { "1280x800": 1280 / 800, "844x390": 844 / 390, "390x844": 390 / 844, "360x640": 360 / 640 };
+const phones = { "390x844": 390 / 844, "412x915": 412 / 915, "360x800": 360 / 800 };
 const degree = Math.PI / 180, half = Math.tan(CAMERA_LENS.fov / 2 * degree);
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 type View = ReturnType<ChaseView["frame"]>;
@@ -66,8 +67,18 @@ function court(t: TestContext, from: number, { away = 1.6, aspect = 1.6, wall = 
   const spots = ({ shown, look }: View) => [sim.player.pos, { x: pell[0], z: pell[2] }].map(({ x, z }) => across(x - shown.x, z - shown.z, heading({ shown, look })));
   const clear = (view: View) => { const [pip, him] = spots(view); return beside(pip, him, aspect * half); };
   const pipSeen = ({ shown, look }: View) => pipInView(shown, look, sim.player.pos, boxes, lens);
+  /** Runs a frame at a time, and says how far the picture turned in the quickest of them. */
+  const quickest = (frames: number, each = (_: number) => {}) => {
+    let most = 0;
+    for (let i = 0; i < frames; i++) {
+      const before = heading(now.view);
+      each(i); run(1);
+      most = Math.max(most, Math.abs(wrap(heading(now.view) - before)));
+    }
+    return most;
+  };
   run(30);
-  return { sim, talk, now, run, clear, pipSeen };
+  return { sim, talk, now, run, quickest, clear, pipSeen };
 }
 const heading = ({ shown, look }: Pick<View, "shown" | "look">) => Math.atan2(shown.x - look.x, shown.z - look.z);
 const turned = ({ own, view }: { own: View; view: View }) => wrap(heading(view) - heading(own));
@@ -142,6 +153,51 @@ test("the player's own camera moves add to the turn, and after one it isn't work
   assert.ok(clear(now.view), "a new talk starts afresh");
 });
 
+test("on a phone the first touch of the view during a talk turns it by that touch alone", t => {
+  for (const [screen, aspect] of Object.entries(phones)) for (let from = 0; from < 360; from += 30) {
+    const { sim, talk, now, run } = court(t, from * degree, { aspect }), drag = 3 * degree;
+    talk.face(pell); run(60);
+    const settled = heading(now.view);
+    sim.camYaw += drag; sim.camManual = 1;
+    for (let i = 0; i < 40; i++) { run(1); assert.ok(Math.abs(wrap(heading(now.view) - settled - drag)) < degree, `${screen} from ${from}, frame ${i}`); }
+  }
+});
+
+test("a camera turn made between two bubbles counts as the player's own, and Smart Follow's doesn't", t => {
+  for (const camManual of [1, 0]) {
+    const { sim, talk, now, run, clear } = court(t, 0);
+    talk.face(pell); run(60);
+    sim.player.vel.x = 2; run(40);
+    sim.camYaw += 10 * degree; sim.camManual = camManual; run(5);
+    sim.player.vel.x = 0; run(60);
+    talk.face(pell); run(60);
+    if (camManual) assert.equal(now.view, now.own); else assert.ok(clear(now.view));
+  }
+});
+
+test("Reset camera goes straight behind Pip, and the rest of the talk leaves it there", t => {
+  const { talk, now, run, clear } = court(t, 0);
+  talk.reset(); talk.face(pell); run(60);
+  assert.ok(clear(now.view), "a reset before the talk doesn't count");
+  talk.reset(); run(1);
+  assert.equal(now.view, now.own);
+  talk.face(pell); run(60);
+  assert.equal(now.view, now.own, "nor does the next bubble turn it");
+  talk.face(null); talk.face(pell); run(60);
+  assert.ok(clear(now.view), "a new talk starts afresh");
+});
+
+test("on a tall phone, looking all the way up at the wall and back never makes the picture jump", t => {
+  for (const [screen, aspect] of Object.entries(phones)) for (let from = 0; from < 360; from += 30) {
+    const { sim, talk, run, quickest, pipSeen, now } = court(t, from * degree, { aspect }), swipe = CHASE_CAMERA.restPitch - CHASE_CAMERA.minPitch;
+    talk.face(pell); run(60);
+    const tilt = (by: number) => quickest(30, () => { sim.camPitch += by / 30; sim.camManual = 1; });
+    const most = Math.max(tilt(-swipe), quickest(20), tilt(swipe), quickest(20));
+    assert.ok(most < 2.5 * degree, `${screen} from ${from}: ${(most / degree).toFixed(1)} degrees in a frame`);
+    assert.ok(pipSeen(now.view));
+  }
+});
+
 test("Free camera keeps the heading the player chose, and still brings somebody at the side into a phone's picture", t => {
   const { sim, talk, now, run, clear } = court(t, 0, { aspect: screens["390x844"] });
   sim.setCameraMode("free"); sim.camYaw += 80 * degree; run(60);
@@ -202,4 +258,24 @@ test("with a wall where the picture would be taken from it turns less, and never
     assert.ok(shown.x > wall.maxX || shown.z < wall.minZ || shown.z > wall.maxZ, "outside the wall, frame " + i);
   }
   assert.ok(Math.abs(turned(now)) < Math.abs(turned(open.now)) - 5 * degree);
+  const again = court(t, 0, { wall: [wall] });
+  again.talk.face(pell);
+  const coming = again.quickest(60);
+  again.talk.face(null);
+  const most = Math.max(coming, again.quickest(60)) / degree;
+  assert.ok(most < 2.5, `no faster than usual, there or back: ${most.toFixed(1)} degrees in a frame`);
+});
+
+test("a post or a waist-high rail close to Pip on a phone never hides Pip", t => {
+  const aspect = screens["390x844"], open = court(t, 0, { aspect });
+  open.talk.face(pell); open.run(60);
+  const { shown } = open.now.view, { pos } = open.sim.player;
+  // A quarter of the way from Pip to where the picture would be taken from.
+  const [x, y, z] = [pos.x + 0.25 * (shown.x - pos.x), pos.y + 0.25 * (shown.y - pos.y), pos.z + 0.25 * (shown.z - pos.z)];
+  for (const [what, minY, maxY] of [["post", 0, 7], ["rail", y - 0.12, y + 0.12]] as const) {
+    const { talk, now, run, pipSeen } = court(t, 0, { aspect, wall: [{ minX: x - 0.12, maxX: x + 0.12, minY, maxY, minZ: z - 0.12, maxZ: z + 0.12 }] });
+    assert.ok(pipSeen(now.view), "before he talks");
+    talk.face(pell);
+    for (let i = 0; i < 90; i++) { run(1); assert.ok(pipSeen(now.view), `${what}, frame ${i}`); }
+  }
 });

@@ -1761,7 +1761,7 @@ export class World {
     this.courseArt?.sync(sim, this.breeze ?? time,
       this.living === undefined && (this.windy || this.breeze !== undefined));
 
-    this.people?.sync(produced("story"), sim.mode !== "title", time, sim.camYaw);
+    this.people?.sync(produced("story"), sim.mode !== "title", time, Math.atan2(this.camPos.x - this.lastLook.x, this.camPos.z - this.lastLook.z));
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
     this.meadow?.show(produced("terraces"), produced("timber"), produced("orchard"),
@@ -1891,6 +1891,11 @@ export class World {
   /** Shows Pip and somebody in the story side by side. Null goes back to the usual view. */
   face(at: Place["at"] | null) {
     this.talkView?.face(at);
+  }
+
+  /** The player has put the camera back behind Pip, so the picture goes there too. */
+  resetCamera() {
+    this.talkView?.reset();
   }
 
   get poolRadius() {

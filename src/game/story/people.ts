@@ -151,7 +151,7 @@ export function people(
       if (on) news.add(who);
       else news.delete(who);
     },
-    /** `time` is the scene's own clock. It stops for a pause and stays at 0 with reduced motion. Signs face `yaw`. */
+    /** `time` is the scene's own clock. It stops for a pause and stays at 0 with reduced motion. Signs face `yaw`, the way the picture was taken from. */
     sync(on: boolean, playing: boolean, time: number, yaw: number) {
       shown = on;
       if (on && playing && !asked) {

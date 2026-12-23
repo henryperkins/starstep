@@ -554,7 +554,11 @@ export class Game {
         const recorded = recorder?.active() ? captureTick(this.input, first, captured) : null;
         const tickStartedAt = trace ? performance.now() : 0;
         this.sim.step(STEP, first, this.input);
-        story?.tick(this.sim, first && this.input.sample().interactPressed);
+        if (story) {
+          const { interactPressed, camResetPressed } = this.input.sample();
+          story.tick(this.sim, first && interactPressed);
+          if (first && camResetPressed) this.world.resetCamera();
+        }
         campaign?.session.tick();
         markPlay();
         ticks++;

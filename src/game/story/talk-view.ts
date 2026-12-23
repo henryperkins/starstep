@@ -4,7 +4,7 @@ import type { Aabb, Sim } from "@/game/sim";
 import { cameraFrame, sightlineClear, type Vec3 } from "@/game/view-clip";
 
 type View = ReturnType<ChaseView["frame"]>;
-type Subject = Pick<Sim, "player" | "cameraMode" | "camYaw" | "camPitch" | "snapCam" | "legacyCamera" | "reducedMotion">;
+type Subject = Pick<Sim, "player" | "cameraMode" | "camYaw" | "camPitch" | "camManual" | "snapCam" | "legacyCamera" | "reducedMotion">;
 /** How far to swing round, and how far to move what it looks at: sideways, along the view, and back from it. */
 type Composition = { turn: number; side: number; along: number; pull: number };
 const rest: Composition = { turn: 0, side: 0, along: 0, pull: 0 };
@@ -49,13 +49,17 @@ export class TalkView {
   private person: readonly [number, number, number] | null = null;
   /** A bubble has opened, and the view hasn't been worked out for it yet. */
   private asked = false;
-  /** The player has turned the camera during this talk. */
+  /** The two have been framed in this talk. */
+  private framed = false;
+  /** The player has moved the camera since then, so it's theirs until the talk ends. */
   private taken = false;
   /** Set while the two are being framed. Its heading is the way to look, whatever the game's own view does. */
   private held: (Composition & { heading: number }) | null = null;
   private shown = rest;
+  /** Where the player's camera and the game's own view pointed a frame ago. */
   private yaw = 0;
   private pitch = 0;
+  private own = 0;
 
   /** Call as each bubble opens, and with null when the talk is over. */
   face(at: readonly [number, number, number] | null) {
@@ -63,7 +67,14 @@ export class TalkView {
     this.asked = !!at;
     if (at) return;
     this.held = null;
-    this.taken = false;
+    this.framed = this.taken = false;
+  }
+
+  /** The player has put the camera back behind Pip. It stays there for the rest of the talk. */
+  reset() {
+    this.held = null;
+    this.shown = rest;
+    this.taken = !!this.person;
   }
 
   /** `on` is off in the Before view, which must be today's picture straight away. */
@@ -72,10 +83,13 @@ export class TalkView {
     const yaw = Math.atan2(base.x - look.x, base.z - look.z);
     const pitch = Math.atan2(base.y - look.y, Math.hypot(base.x - look.x, base.z - look.z));
     const reach = distance(look, base);
-    // Follow the player's own camera. Nothing else turns it while Pip stands still.
     const drag = wrap(sim.camYaw - this.yaw), moved = drag !== 0 || sim.camPitch !== this.pitch;
+    // The game's own view can turn by itself too. On a phone it lets go of its
+    // framing near Pell as soon as the player touches the camera.
+    const settling = wrap(yaw - this.own - drag);
     this.yaw = sim.camYaw;
     this.pitch = sim.camPitch;
+    this.own = yaw;
     if (!on || sim.snapCam || sim.legacyCamera) {
       this.held = null;
       this.asked = false;
@@ -83,44 +97,55 @@ export class TalkView {
       return view;
     }
     if (dt > 0) {
+      this.taken ||= this.framed && moved && sim.camManual > 0;
       if (Math.hypot(vel.x, vel.z) > CHASE_CAMERA.movingSpeedThreshold) this.held = null;
       else if (this.held) {
         this.held.heading += drag;
-        this.taken ||= moved;
         this.asked = false;
       } else if (this.asked && this.person && !this.taken) {
         const aperture = lens.aspect * Math.tan(lens.fovDeg * Math.PI / 360);
         const want = compose(yaw, pitch, reach, aperture, this.person[0] - pos.x, this.person[2] - pos.z, sim.cameraMode === "free");
         this.held = { ...want, heading: yaw + want.turn };
         this.asked = false;
+        this.framed = true;
       }
       const goal = this.held ? { ...this.held, turn: wrap(this.held.heading - yaw) } : rest;
       // The game's other views ease and turn at these rates.
       const ease = 1 - Math.exp(-dt * (sim.reducedMotion ? 6 : 8)), limit = 1.9 * dt;
       const now = this.shown, toward = (from: number, to: number) => from + (to - from) * ease;
+      const turn = this.held ? wrap(now.turn - settling) : now.turn;
       this.shown = {
-        turn: now.turn + Math.max(-limit, Math.min(limit, (goal.turn - now.turn) * ease)),
+        turn: turn + Math.max(-limit, Math.min(limit, (goal.turn - turn) * ease)),
         side: toward(now.side, goal.side), along: toward(now.along, goal.along), pull: toward(now.pull, goal.pull),
       };
-      const { turn, side, along, pull } = this.shown;
-      if (!this.held && Math.abs(turn) + Math.abs(side) + Math.abs(along) + pull < 0.002) this.shown = rest;
+      const { side, along, pull } = this.shown;
+      if (!this.held && Math.abs(this.shown.turn) + Math.abs(side) + Math.abs(along) + pull < 0.002) this.shown = rest;
     }
     if (this.shown === rest) return view;
     const offset = { x: shown.x - base.x, y: shown.y - base.y, z: shown.z - base.z };
-    // Come part of the way if something is in the way.
-    for (const part of [1, 0.75, 0.5, 0.25]) {
-      const { turn, side, along, pull } = this.shown;
-      const heading = yaw + part * turn, sin = Math.sin(heading), cos = Math.cos(heading);
-      const aim = { x: look.x + part * (side * cos - along * sin), y: look.y, z: look.z - part * (side * sin + along * cos) };
-      const boom = reach + part * pull, flat = boom * Math.cos(pitch);
+    // With the camera low, looking up at the wall, stepping back would put it in the ground.
+    const low = smooth(-0.15, 0.1, pitch);
+    const come = (part: number): View | null => {
+      const heading = yaw + part * this.shown.turn, sin = Math.sin(heading), cos = Math.cos(heading);
+      const side = low * part * this.shown.side, along = low * part * this.shown.along;
+      const aim = { x: look.x + side * cos - along * sin, y: look.y, z: look.z - side * sin - along * cos };
+      const boom = reach + low * part * this.shown.pull, flat = boom * Math.cos(pitch);
       const eye = { x: aim.x + flat * sin, y: aim.y + boom * Math.sin(pitch), z: aim.z + flat * cos };
       const safe = cameraFrame(aim, eye, offset, boxes, lens);
       const clear = (from: Vec3) => pipInView(from, aim, pos, boxes, lens) &&
         sightlineClear(from, look, boxes) && sightlineClear(from, { ...pos, y: pos.y - 0.51 }, boxes);
-      if (distance(safe.base, eye) > 0.01 || !clear(safe.base)) continue;
+      if (distance(safe.base, eye) > 0.01 || !clear(safe.base)) return null;
       if (distance(safe.shown, safe.base) > distance(base, shown) + 0.01 || !clear(safe.shown)) safe.shown = safe.base;
       return { look: aim, ...safe, lens };
+    };
+    const all = come(1);
+    if (all) return all;
+    // Something is in the way. Come as far as there's room for, so the picture slides past it instead of jumping.
+    let best = view, open = 0, shut = 1;
+    for (let i = 0; i < 7; i++) {
+      const part = (open + shut) / 2, next = come(part);
+      if (next) { best = next; open = part; } else shut = part;
     }
-    return view;
+    return best;
   }
 }
