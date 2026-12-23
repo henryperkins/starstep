@@ -15,9 +15,13 @@ const PARTS: Record<Who, readonly Part[]> = {
 
 type Person = { root: T.Group; pose(time: number): void; dispose(): void };
 
-/** The course's own light bands, with the soft rim that the finished Pip has. */
+/**
+ * The course's own light bands, with the soft rim that the finished Pip has.
+ * Shadows stay on the usual side. The title has linked those shaders already,
+ * and any others would stop play for a moment when somebody first appears.
+ */
 function paint(map: T.Texture | null, ramp: T.Texture) {
-  const material = new T.MeshToonMaterial({ map, vertexColors: true, gradientMap: ramp, shadowSide: T.DoubleSide });
+  const material = new T.MeshToonMaterial({ map, vertexColors: true, gradientMap: ramp });
   material.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", /* glsl */ `
       vec3 sight = normalize(vViewPosition);
@@ -29,7 +33,6 @@ function paint(map: T.Texture | null, ramp: T.Texture) {
       outgoingLight += diffuseColor.rgb * (.037 + .078 * sunny);
       #include <opaque_fragment>`);
   };
-  material.customProgramCacheKey = () => "story-person";
   return material;
 }
 
@@ -52,9 +55,12 @@ async function build({ who, at, toward }: Place, ramp: T.Texture, read: (file: M
       const plain = mesh.material as T.MeshStandardMaterial;
       const finish = painted.get(plain) ?? paint(plain.map, ramp);
       painted.set(plain, finish);
-      for (const item of [mesh.geometry, plain, finish, plain.map, mesh instanceof T.SkinnedMesh ? mesh.skeleton : null]) {
+      for (const item of [mesh.geometry, finish, plain.map, mesh instanceof T.SkinnedMesh ? mesh.skeleton : null]) {
         if (item) owned.add(item);
       }
+      // The files number joints in bytes. Windows builds another shader to read those, on the first draw.
+      const joints = mesh.geometry.getAttribute("skinIndex");
+      if (joints) mesh.geometry.setAttribute("skinIndex", new T.Float32BufferAttribute(joints.array, 4));
       mesh.material = finish;
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.visible = !part.hide?.includes(mesh.name);

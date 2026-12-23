@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test, type TestContext } from "node:test";
-import { Group, Mesh, MeshToonMaterial, SkinnedMesh, Texture, Vector3 } from "three";
+import { Group, Mesh, MeshToonMaterial, ShaderLib, SkinnedMesh, Texture, Vector3, type WebGLRenderer } from "three";
 import { people } from "./people.ts";
 
 // The real models, through the real loader. Only the pictures' pixels are stand-ins.
@@ -13,13 +13,18 @@ Object.assign(globalThis, { self: globalThis, createImageBitmap: async () => {
 } });
 
 const model = async (file: string) => Uint8Array.from(await readFile(new URL(`./models/${file}.glb`, import.meta.url))).buffer;
-const settle = () => new Promise(done => setTimeout(done, 60));
+/** Loading takes as long as the machine needs, so wait for what it leads to. */
+const until = async (done: () => boolean) => { for (let i = 0; i < 1000 && !done(); i++) await new Promise(next => setTimeout(next, 5)); };
 
 function courtyard(t: TestContext, read: (file: string, signal: AbortSignal) => Promise<ArrayBuffer> = model, warm = async (_: unknown) => {}) {
   const root = new Group(), asked: string[] = [], warned = t.mock.method(console, "warn", () => {});
   const cast = people(root, "keep", new Texture(), warm, (file, signal) => { asked.push(file); return read(file, signal); })!;
   t.after(() => cast.dispose());
-  const enter = async (time = 0) => { cast.sync(true, true, time); await settle(); cast.sync(true, true, time); };
+  const enter = async (time = 0) => {
+    cast.sync(true, true, time);
+    await until(() => cast.standing("pell") || warned.mock.callCount() > 0);
+    cast.sync(true, true, time);
+  };
   return { root, cast, asked, warned, enter };
 }
 const named = (root: Group, name: string) => {
@@ -34,7 +39,6 @@ test("nothing loads on the title, in the Before view, or in a land with nobody i
   const { cast, asked, root } = courtyard(t);
   cast.sync(true, false, 0);
   cast.sync(false, true, 0);
-  await settle();
   assert.deepEqual(asked, []);
   assert.equal(root.children.length, 0);
   assert.equal(people(root, "clouds", new Texture(), async () => {}), undefined);
@@ -60,6 +64,26 @@ test("Pell stands at his desk by the path, looking toward the way in", async t =
     assert.ok(part.castShadow && part.receiveShadow);
     assert.ok(part.material instanceof MeshToonMaterial && part.material.map && part.material.gradientMap);
   }
+});
+
+test("his first frame needs no shader that isn't ready, so play doesn't catch as he appears", async t => {
+  let ready = 0;
+  const { root, enter } = courtyard(t, model, async () => { assert.equal(root.children.length, 0, "ready before he is drawn"); ready++; });
+  await enter();
+  assert.equal(ready, 1);
+  for (const name of ["Pell", "Desk"]) {
+    assert.equal((named(root, name).material as MeshToonMaterial).shadowSide, null, "the title links shadows for the usual side alone");
+  }
+  assert.ok(named(root, "Pell").geometry.attributes.skinIndex.array instanceof Float32Array);
+});
+
+test("his finish adds Pip's soft rim to three's own toon shader", async t => {
+  const { root, enter } = courtyard(t);
+  await enter();
+  const { material } = named(root, "Pell"), shader = { ...ShaderLib.toon };
+  assert.ok(material instanceof MeshToonMaterial);
+  material.onBeforeCompile(shader as Parameters<typeof material.onBeforeCompile>[0], {} as WebGLRenderer);
+  assert.match(shader.fragmentShader, /outgoingLight \+= rim[\s\S]*#include <opaque_fragment>/);
 });
 
 test("his idle follows the scene's clock, so the same time gives the same pose and stopped time holds him still", async t => {
@@ -102,12 +126,25 @@ test("the Before view hides him and nobody can be spoken to, without loading him
   assert.equal(asked.length, 2);
 });
 
-test("if either file fails he isn't there, and his other pictures are let go", async t => {
-  for (const missing of ["pell", "pell-desk"]) {
+test("switching to Before while he loads keeps him out of sight when he arrives", async t => {
+  const { cast, root } = courtyard(t);
+  cast.sync(true, true, 0);
+  cast.sync(false, true, 0);
+  await until(() => root.children.length > 0);
+  assert.equal(root.children[0].visible, false);
+});
+
+test("if either file fails or his idle is missing he isn't there, and his other pictures are let go", async t => {
+  const failures: Record<string, (file: string) => Promise<ArrayBuffer>> = {
+    "no model": file => file === "pell" ? Promise.reject(new Error("offline")) : model(file),
+    "no desk": file => file === "pell-desk" ? Promise.reject(new Error("offline")) : model(file),
+    "no idle": () => model("pell-desk"),
+  };
+  for (const [failure, read] of Object.entries(failures)) {
     const open = pictures.open;
-    const { cast, root, warned, enter } = courtyard(t, file => file === missing ? Promise.reject(new Error("offline")) : model(file));
+    const { cast, root, warned, enter } = courtyard(t, read);
     await enter();
-    assert.equal(cast.standing("pell"), false, missing);
+    assert.equal(cast.standing("pell"), false, failure);
     assert.equal(root.children.length, 0);
     assert.equal(warned.mock.callCount(), 1);
     assert.equal(pictures.open, open);
@@ -115,23 +152,40 @@ test("if either file fails he isn't there, and his other pictures are let go", a
   }
 });
 
+test("if his materials can't be made ready he still comes, and they are made when he is drawn", async t => {
+  const { cast, enter } = courtyard(t, model, () => Promise.reject(new Error("graphics lost")));
+  await enter();
+  assert.ok(cast.standing("pell"));
+});
+
 test("leaving while he loads puts nobody in the next land", async t => {
   for (const moment of ["fetch", "warm"]) {
     const open = pictures.open, made = pictures.made;
-    let release = () => {};
+    let release = () => {}, fetching = 0, warmed = 0;
     const gate = new Promise<void>(done => { release = done; });
-    const { cast, root, warned } = courtyard(t, async file => { if (moment === "fetch") await gate; return model(file); }, async () => { if (moment === "warm") await gate; });
+    const { cast, root, warned } = courtyard(t,
+      async file => { fetching++; if (moment === "fetch") await gate; return model(file); },
+      async () => { warmed++; await gate; });
     cast.sync(true, true, 0);
-    await settle();
+    await until(() => moment === "fetch" ? fetching === 2 : warmed === 1);
     cast.dispose();
     release();
-    await settle();
+    await until(() => pictures.made > made && pictures.open === open);
+    assert.equal(warmed, moment === "fetch" ? 0 : 1, "nobody is made ready for a land Pip has left");
     assert.equal(root.children.length, 0, moment);
     assert.equal(cast.standing("pell"), false);
     assert.ok(pictures.made > made && pictures.open === open, "his pictures are closed");
     assert.equal(warned.mock.callCount(), 0);
     warned.mock.restore();
   }
+});
+
+test("leaving cancels what he was still fetching, and that isn't reported as a fault", async t => {
+  const { cast, warned } = courtyard(t, (_, signal) => new Promise((_, refuse) => signal.addEventListener("abort", () => refuse(signal.reason))));
+  cast.sync(true, true, 0);
+  cast.dispose();
+  await new Promise(done => setImmediate(done));
+  assert.equal(warned.mock.callCount(), 0);
 });
 
 test("leaving the land gives back everything he used", async t => {
