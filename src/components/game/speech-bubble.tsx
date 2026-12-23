@@ -8,24 +8,29 @@ type Line = NonNullable<ReturnType<typeof useStory.getState>["line"]>;
 
 /** The smallest the words get, in pixels, when a small screen or larger text leaves too little room. */
 const smallest = 14;
+/** Standing still, Pip starts 39% of the way down the picture on every screen. */
+const cap = 0.385;
 
 /** Lay the words clear of Pip, the controls and the status cards, as large as the player's text size and the screen allow. */
 function fit(bubble: HTMLElement, touch: boolean) {
   const screen = bubble.offsetParent?.getBoundingClientRect(), { style } = bubble;
   if (!screen) return;
-  style.fontSize = "";
+  style.cssText = "";
   const usual = parseFloat(getComputedStyle(bubble).fontSize);
   const shrink = (fits: (size: number) => boolean, least = smallest) => {
     for (let size = usual; size >= least; size--) {
-      style.fontSize = size + "px";
+      // A share of the usual size. A phone that enlarges text would enlarge pixels a second time.
+      style.setProperty("--fit", String(size / usual));
       if (fits(size)) return true;
     }
     return false;
   };
-  // In the strip, stay under Pip's boots.
-  if (!touch) return void shrink(() => bubble.offsetTop >= screen.height * 0.7);
+  // In the strip, stay under Pip's boots, which end 68% of the way down.
+  if (!touch) return void shrink(() => bubble.offsetTop >= screen.height * 0.69);
 
-  // Thumbs and the button have the space under Pip, so the words go above.
+  // Thumbs and the button have the space under Pip, so the words go above. The stylesheet starts them clear of a notch.
+  const from = screen.left + bubble.offsetLeft;
+  const space = { left: from, right: from + bubble.offsetWidth, top: screen.top + bubble.offsetTop, bottom: screen.top + screen.height * cap };
   const lay = ({ left, right, top, bottom }: Box, size: number) => {
     const width = Math.min(right - left, size * 30);
     if (width < size * 12) return false;
@@ -36,11 +41,11 @@ function fit(bubble: HTMLElement, touch: boolean) {
   };
   const boxes = (surfaces: string) => [...document.querySelectorAll(surfaces)].filter(item => item !== bubble)
     .map(item => item.getBoundingClientRect());
-  const clear = clearings(screen, boxes("[data-hud-surface]"));
+  const clear = clearings(space, boxes("[data-hud-surface]"));
   if (shrink(size => clear.some(place => lay(place, size)), Math.max(smallest, usual * 0.8))) return;
   // Very large text on a small phone. Cover the cards for a moment, but never Pause or the button.
-  const [over] = clearings(screen, boxes('[data-keep-part="pause"], [data-talk]'));
-  shrink(size => lay(over, size));
+  const over = clearings(space, boxes('[data-keep-part="pause"], [data-talk]'));
+  if (!shrink(size => over.some(place => lay(place, size)))) lay(over[0], smallest);
 }
 
 export function SpeechBubble({ line, button, device, touch, still }: {

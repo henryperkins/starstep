@@ -8,23 +8,23 @@
   width: min(34em, 100% - 1.5rem);
   margin-inline: auto;
   padding-top: 0.75em;
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--fit, 1));
   pointer-events: none;
 }
 
 .speech[data-touch] {
-  right: auto;
-  bottom: auto;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto max(12px, env(safe-area-inset-left));
+  width: auto;
   margin: 0;
   padding-bottom: 0.5em;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--fit, 1));
 }
 
 /* The same cream and gold as the status cards. */
 .speech-words {
   position: relative;
   min-height: 4.2em;
-  padding: 0.95em 1em 0.65em;
+  padding: 0.95em 1em 0.85em;
   border-radius: 1.1em 0.65em;
   background:
     linear-gradient(116deg, #feebbe55 12%, #fff6dd00 45%),
