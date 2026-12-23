@@ -21,7 +21,7 @@ const required = { "meadow-summit": "Top of the Rise", "clouds-far": "Last Isle"
 
 // Synthetic save states for UI boundaries only. Observe actual Three scene
 // objects and paint commands. No browser navigation or legal route uses this.
-function mount(t, context, record) {
+function mount(t, context, record, world = { ramp: new T.Texture(), finishes: new Map() }) {
   t.mock.method(globalThis, "fetch", (_, { signal }) => new Promise((_, reject) => {
     signal.addEventListener("abort", () => reject(signal.reason), { once: true });
   }));
@@ -29,18 +29,19 @@ function mount(t, context, record) {
   globalThis.Path2D = class {};
   globalThis.Image = class { decode() { return new Promise(() => {}); } };
   document.createElement = () => {
-    const words = [];
+    const words = [], paper = { words, paints: 0 };
     const brush = new Proxy({ createLinearGradient: gradient, createRadialGradient: gradient,
-      fillText: (word, _x, y) => { if (y < 500) words.length = 0; words.push(word); } },
+      drawImage: from => { words.splice(0, words.length, ...from.words ?? []); paper.paints++; },
+      fillText: (word, _x, y) => { if (y < 500) words.length = 0; words.push(word); paper.paints++; } },
     { get: (object, key) => object[key] ?? (() => {}) });
-    return { words, getContext: () => brush };
+    return Object.assign(paper, { getContext: () => brush });
   };
   const sim = new Sim(context === m2Context ? memoryStorage() : memoryCampaign(record), "smart", context);
   sim.start();
-  const root = new T.Group(), ramp = new T.Texture();
+  const root = new T.Group(), { ramp, finishes } = world;
   const door = sim.level.doors.find(d => d.course === "crown");
   const crown = door && addCrownGate(root, sim, door, ramp);
-  const illustration = addSkykeep(root, sim, ramp, new Map(), 4, { dataset: {} }, () => {});
+  const illustration = addSkykeep(root, sim, ramp, finishes, 4, { dataset: {} }, () => {});
   const input = new Input();
   t.after(() => {
     input.dispose();
@@ -64,8 +65,9 @@ function mount(t, context, record) {
     Object.assign(sim.player.pos, { x, y: .65, z: z + 1.2 });
     for (let i = 0; i < 4; i++) advance();
   }
-  const words = gate => root.getObjectByName("gate-" + gate).material.map.image.words;
-  return { root, sim, advance, approach, words };
+  const sign = gate => root.getObjectByName("gate-" + gate).material.map;
+  const words = gate => sign(gate).image.words;
+  return { root, sim, advance, approach, words, sign };
 }
 
 function checkTiles({ root, sim }, layout) {
@@ -159,4 +161,36 @@ test("D18 legacy signs and journal grant Ring and Ember without unlocking Crown"
   board.approach("crown");
   checkDoor(board, "crown", false, "The Vault");
   checkTiles(board, [8, 8]);
+});
+
+test("a return leaves an unchanged sign as it was painted and repaints one whose gate has opened", t => {
+  const world = { ramp: new T.Texture(), finishes: new Map() };
+  const gates = ["meadow", "clouds", "ember", "crown"];
+  const paints = board => gates.map(gate => board.sign(gate).image.paints);
+  const first = mount(t, integrated, v2Record(["meadow-summit", "keep-courtyard"]), world);
+  first.advance();
+  assert.ok(first.words("clouds").includes("1 more"), first.words("clouds").join(" / "));
+  const before = paints(first), text = gates.map(gate => [...first.words(gate)]);
+  const again = mount(t, integrated, v2Record(["meadow-summit", "keep-courtyard"]), world);
+  again.advance();
+  assert.deepEqual(gates.map(gate => again.words(gate)), text);
+  assert.deepEqual(paints(again), before);
+  assert.notEqual(again.sign("crown"), first.sign("crown"), "Each visit owns its Crown texture");
+  const opened = mount(t, integrated, v2Record(["meadow-summit", "keep-courtyard", "keep-roof"]), world);
+  opened.advance();
+  assert.ok(opened.words("clouds").includes("Open"), opened.words("clouds").join(" / "));
+  assert.equal(opened.sign("meadow").image.paints, before[0], "Meadow's sign has not changed");
+});
+
+// The graphics card fixes a texture's size at its first upload.
+test("a picture still waiting to be painted already has its final size", t => {
+  const { sim } = mount(t, integrated, v2Record([]));
+  const root = new T.Group(), queue = [], maps = new Set();
+  addCrownGate(root, sim, sim.level.doors.find(d => d.course === "crown"), new T.Texture(), queue);
+  root.traverse(({ material }) => { if (material?.map) maps.add(material.map); });
+  const sizes = () => [...maps].map(({ image }) => [image.width, image.height]);
+  const waiting = sizes();
+  assert.ok(queue.length && maps.size);
+  for (const paint of queue) paint();
+  assert.deepEqual(waiting, sizes());
 });

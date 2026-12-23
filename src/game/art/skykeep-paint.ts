@@ -5,15 +5,65 @@ import type { SealProjection } from "@/game/course-rules";
 
 type Brush = CanvasRenderingContext2D;
 type Point = [number, number];
+export type Paint = (width: number, height: number, draw?: (brush: Brush) => void) => THREE.CanvasTexture;
 
-export function paint(width: number, height: number, draw: (brush: Brush) => void, brushes?: (() => void)[]) {
+export function paint(width: number, height: number, draw: (brush: Brush) => void) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  const apply = () => draw(canvas.getContext("2d")!);
-  if (brushes) brushes.push(apply);
-  else apply();
+  draw(canvas.getContext("2d")!);
   const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/** Paint a canvas from blank. Setting its width clears it and its brush. */
+export function repaint(canvas: HTMLCanvasElement, draw: (brush: Brush) => void) {
+  const { width } = canvas;
+  canvas.width = width;
+  draw(canvas.getContext("2d")!);
+}
+
+// Skykeep's pictures by name. Each ramp belongs to one world.
+const paintings = new WeakMap<THREE.Texture, Map<string, HTMLCanvasElement>>();
+
+/** Paint a picture on the first visit and reuse its canvas on every return. */
+export function painting(
+  world: THREE.Texture, name: string, width: number, height: number, draw?: (brush: Brush) => void,
+) {
+  let made = paintings.get(world);
+  if (!made) paintings.set(world, (made = new Map()));
+  let canvas = made.get(name);
+  if (!canvas) {
+    canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    if (draw) repaint(canvas, draw);
+    made.set(name, canvas);
+  }
+  return canvas;
+}
+
+/** Paint them all again on the next visit. */
+export function forgetPaintings(world: THREE.Texture) {
+  paintings.delete(world);
+}
+
+/** Each visit has its own texture, which it filters, uploads and disposes. */
+export function picture(
+  world: THREE.Texture, name: string, width: number, height: number, draw?: (brush: Brush) => void,
+  brushes?: (() => void)[],
+) {
+  const finish = () => painting(world, name, width, height, draw);
+  // Blank until its turn in the queue, at its final size.
+  const texture = new THREE.CanvasTexture(
+    brushes ? Object.assign(document.createElement("canvas"), { width, height }) : finish(),
+  );
+  brushes?.push(() => {
+    texture.image = finish();
+    texture.needsUpdate = true;
+  });
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
@@ -59,26 +109,15 @@ function scuff(
 
 // Field study limestone and G1 leaf tablet, with a single name and a live
 // threshold on each plaque. Gate glyphs must stay distinct without color.
-const stonePaintings = new WeakMap<THREE.Texture, HTMLCanvasElement>();
-
-export function limestone(brushes?: (() => void)[], world?: THREE.Texture) {
+export function limestone(brushes: (() => void)[] | undefined, world: THREE.Texture) {
   // Three surfaces use precisely the same artwork. Reuse its pixels while
   // leaving texture filtering, uploads and disposal to each material.
-  const canvas = world && stonePaintings.get(world);
-  const texture = canvas ? new THREE.CanvasTexture(canvas) : paint(512, 512, (c) => {
-    const ready = world && stonePaintings.get(world);
-    if (ready) {
-      c.drawImage(ready, 0, 0);
-      return;
-    }
+  const texture = picture(world, "limestone", 512, 512, (c) => {
     c.fillStyle = "#e8ddc1";
     c.fillRect(0, 0, 512, 512);
     scuff(c, 486, 165, 66, 29, "#fff7d040", "#ac9d8028");
     scuff(c, 487, 700, 7, 5, "#fff9dc55", "#98816844");
-    if (world) stonePaintings.set(world, c.canvas);
   }, brushes);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   return texture;
 }
@@ -419,7 +458,8 @@ export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType
 
 // Same cut lines and raised facets as stage7-skykeep/inlay and followup/brass.
 // The pending overlay is separate so the stone underneath stays unearned.
-export function inlay(state: SealProjection["state"], cut = false, live?: THREE.CanvasTexture) {
+export function inlay(state: SealProjection["state"], cut: boolean, target: Paint | THREE.CanvasTexture) {
+  const live = typeof target === "function" ? undefined : target;
   if (live && live.userData.cut === cut) return live;
   const stroke = (c: Brush) => {
     c.setTransform(2, 0, 0, 2, 128, 128);
@@ -549,12 +589,9 @@ export function inlay(state: SealProjection["state"], cut = false, live?: THREE.
       : ["#5d4c46", "#483f3c", "#554b47", "#a7957d", "#73665c", "#a7957d", "#5b5049", "#493f3b"];
     rose.forEach((p, i) => polygon(c, facets[i], [0, 0], p, rose[(i + 1) % 8]));
   };
-  const map = live ?? paint(256, 256, stroke);
+  const map = typeof target === "function" ? target(256, 256, stroke) : target;
   if (live) {
-    const c: Brush = live.image.getContext("2d")!;
-    c.save();
-    stroke(c);
-    c.restore();
+    repaint(live.image, stroke);
     live.needsUpdate = true;
   }
   map.userData.cut = cut;
