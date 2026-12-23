@@ -8,6 +8,7 @@ import type { Level } from "@/game/levels";
 import { createScore, type Track } from "@/game/music";
 import { DEFAULT_MIX, loadMix, saveMix, silenceReason, type SoundMix } from "@/game/sound-mix";
 import type { Hud } from "@/game/store";
+import { createVoice } from "@/game/story/voice";
 
 type Status = "idle" | "blocked" | "running" | "unavailable";
 /** Where channel levels persist: V1's mix record by default, or an M3 session's Save V2 settings. */
@@ -27,6 +28,7 @@ let backgroundSuspended = false;
 let track: Track | null = null;
 let area: Hud["courseId"] | null = null;
 let duck = false;
+let talking = false;
 let testUntil = 0;
 
 function connect(context: AudioContext) {
@@ -44,11 +46,12 @@ function connect(context: AudioContext) {
   const music = bus(mix.music);
   const score = createScore(context, music, () => useSound.setState({ musicFailed: true }));
   const foley = createFoley(context, effects);
-  return { master, effects, music, score, foley, ambient: soundscape(context, effects) };
+  return { master, effects, music, score, foley, ambient: soundscape(context, effects), voice: createVoice(context, effects, setTalking) };
 }
 
 function detach() {
   testUntil = 0;
+  graph?.voice.stop();
   graph?.master.disconnect();
   graph?.ambient.fade();
   void graph?.score.select(null);
@@ -66,13 +69,34 @@ export const sfx = createCues((channel) => {
   return { context: ctx, output: graph[channel] };
 }, (soft, weight) => graph?.foley.impact(soft, weight) ?? false);
 
+/** The music makes room for a crest card, and a little less for somebody talking. */
+function musicLevel() {
+  return useSound.getState().mix.music * (duck ? 0.24 : talking ? 0.5 : 1);
+}
+
+function setTalking(on: boolean) {
+  talking = on;
+  // Come back slowly, so the music doesn't pump between one line and the next.
+  if (ctx) graph?.music.gain.setTargetAtTime(musicLevel(), ctx.currentTime, on ? 0.12 : 0.4);
+}
+
+/** Say a recorded line in place of the last. It follows Effects, the master volume and Mute. */
+export function speak(clip: Promise<ArrayBuffer>) {
+  if (canPlay() && useSound.getState().mix.effects) void graph?.voice.say(clip);
+  else hush();
+}
+
+export function hush() {
+  graph?.voice.stop();
+}
+
 function syncOutput() {
   if (!ctx || !graph) return;
   const { mix } = useSound.getState();
   const now = ctx.currentTime;
   graph.master.gain.setTargetAtTime(muted ? 0 : volume, now, 0.006);
   graph.effects.gain.setTargetAtTime(mix.effects, now, 0.006);
-  graph.music.gain.setTargetAtTime(mix.music * (duck ? 0.24 : 1), now, 0.025);
+  graph.music.gain.setTargetAtTime(musicLevel(), now, 0.025);
   void graph.score.select(canPlay() && mix.music ? track : null);
   void graph.foley.select(canPlay() && mix.effects ? area : null);
   if (!area || !canPlay() || !mix.effects) graph.ambient.fade();

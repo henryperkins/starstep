@@ -11,6 +11,8 @@ import { timberLip } from "@/game/art/palm";
 import { produced } from "@/game/production";
 import { mint, sprigs } from "@/game/art/medallions";
 import { accents } from "@/game/art/accents";
+import { people } from "@/game/story/people";
+import type { Who } from "@/game/story/script";
 import { crestCatch } from "@/game/art/crest-catch";
 import { coronation } from "@/game/art/crown-finish";
 import { forgeFinish, molten } from "@/game/art/forge-finish";
@@ -552,6 +554,7 @@ export class World {
   private spring?: ReturnType<typeof springLight>;
   private tracks?: ReturnType<typeof terrainTracks>;
   private accents?: ReturnType<typeof accents>;
+  private people?: ReturnType<typeof people>;
   private catcher?: ReturnType<typeof crestCatch>;
   private glints?: ReturnType<typeof pickupGlints>;
   private shimmer?: ReturnType<typeof heat>;
@@ -1237,6 +1240,7 @@ export class World {
         this.townWorks = townWorks(this.levelRoot, level, (...parts) => this.cover.add(...parts));
       }
       this.accents = accents(this.levelRoot, this.plan.effective);
+      this.people = people(this.levelRoot, level.id, this.grad, person => this.link(person));
       this.medals = mint(this.coins, this.reds, this.starRings);
       this.foliage = sprigs(this.enemyRoots, this.grad);
       this.markers = waymarks(this.levelRoot, sim, this.returnPortal, mesh => this.cover.add(mesh));
@@ -1747,6 +1751,7 @@ export class World {
     this.courseArt?.sync(sim, this.breeze ?? time,
       this.living === undefined && (this.windy || this.breeze !== undefined));
 
+    this.people?.sync(produced("story"), sim.mode !== "title", time);
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
     this.meadow?.show(produced("terraces"), produced("timber"), produced("orchard"),
@@ -1861,6 +1866,11 @@ export class World {
   // still breathes, since reduced motion is not a request for silence.
   get sceneryTime() {
     return (this.windy ? this.breeze : undefined) ?? this.presentation.time;
+  }
+
+  /** Whether somebody from the story can be seen, and so spoken to. */
+  standing(who: Who) {
+    return this.people?.standing(who) ?? false;
   }
 
   get poolRadius() {
@@ -2093,6 +2103,13 @@ export class World {
       context.drawImage(scene, 0, 0);
     }
     return new Promise<Blob | null>(resolve => frame.toBlob(resolve, "image/png"));
+  }
+
+  // Link the shaders of somebody who arrives during play. The browser can do
+  // it in the background if it has the extension. Three warns when it hasn't.
+  private async link(person: THREE.Object3D) {
+    const background = this.renderer.extensions.has("KHR_parallel_shader_compile");
+    await this.renderer[background ? "compileAsync" : "compile"](person, this.camera, this.scene);
   }
 
   // A greeting can be interrupted on any frame. Link the actual courtyard
@@ -2355,6 +2372,8 @@ export class World {
     this.tracks = undefined;
     this.glints = undefined;
     this.accents = undefined;
+    this.people?.dispose();
+    this.people = undefined;
     this.catcher?.clear();
     this.catcher = undefined;
     this.shimmer = undefined;

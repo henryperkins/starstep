@@ -1,0 +1,138 @@
+/* What somebody says to Pip. It takes the place of the directions, and on
+   touch it moves above Pip, where thumbs can't cover it.
+   The name and the button hang over the words' edges. Their room is in line
+   heights, because a browser can enlarge letters and leave an em as it was. */
+.speech {
+  position: absolute;
+  z-index: 10;
+  inset-inline: 0;
+  bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 0.8em);
+  width: min(34em, 100% - 1.5rem);
+  margin-inline: auto;
+  padding-top: 0.5lh;
+  font-size: calc(1.125rem * var(--fit, 1));
+  pointer-events: none;
+}
+
+.speech[data-touch] {
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto max(12px, env(safe-area-inset-left));
+  width: auto;
+  margin: 0;
+  padding-bottom: 0.5em;
+  font-size: calc(1rem * var(--fit, 1));
+}
+
+/* The same cream and gold as the status cards. */
+.speech-words {
+  position: relative;
+  min-height: 4.2em;
+  padding: 0.7lh 1em 0.63lh;
+  border-radius: 1.1em 0.65em;
+  background:
+    linear-gradient(116deg, #feebbe55 12%, #fff6dd00 45%),
+    linear-gradient(#fffbec, #f9ecd0);
+  box-shadow: 0 0 0 1.5px #143049, 0 2px 0 1.5px #12243cb3, 0 3px 8px #0f263353,
+    inset 0 0 0 1.5px #fff9e2, inset 0 0 0 2.5px #c99449;
+  color: #102a40;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.speech[data-touch] .speech-words {
+  min-height: 0;
+  padding: 0.68lh 0.8em 0.45em;
+  line-height: 1.25;
+}
+
+/* The tail points at the people: up from the strip, or down from the top. */
+.speech-words::before,
+.speech-words::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 1.3em;
+  height: 0.6em;
+  translate: -50%;
+  background: #143049;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.speech-words::after {
+  bottom: calc(100% - 3.5px);
+  background: #fffbec;
+}
+
+.speech[data-touch] .speech-words::before,
+.speech[data-touch] .speech-words::after {
+  top: 100%;
+  bottom: auto;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.speech[data-touch] .speech-words::after {
+  top: calc(100% - 3.5px);
+  background: #f9ecd0;
+}
+
+.speech-name {
+  position: absolute;
+  top: 0;
+  left: 1.1em;
+  padding: 0.08em 0.75em 0.12em;
+  border-radius: 0.7em 0.35em;
+  background: linear-gradient(#196259, #0b4146);
+  box-shadow: 0 0 0 1.5px #143049, inset 0 0 0 1px #c99449;
+  color: #fff3ca;
+  font-family: var(--font-display);
+  font-size: 0.875em;
+  line-height: 1.45;
+}
+
+.speech-next {
+  position: absolute;
+  right: 1.1em;
+  bottom: -0.57lh;
+  padding: 0.2em 0.95em 0.25em;
+  border-radius: 1em;
+  background: linear-gradient(#203d52, #10243c);
+  box-shadow: 0 0 0 1px #0c1e34, inset 0 0 0 1px #f4c271, 0 2px 4px #0d2038a3;
+  color: #fff9e4;
+  font-size: 0.8125em;
+  font-weight: 600;
+}
+
+.speech-next span {
+  color: #ffdb79;
+}
+
+/* Keep the button the same size from "Talk to Pell" to "Done", so it stays under the thumb. */
+.touch-prompt [data-talk] {
+  min-width: 10.5rem;
+}
+
+.touch-prompt [data-talk] .touch-face {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .speech:not([data-still]) {
+    animation: speech-in 0.14s ease-out;
+  }
+}
+
+@keyframes speech-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@media (forced-colors: active) {
+  .speech-words,
+  .speech-name,
+  .speech-next {
+    border: 1px solid;
+  }
+}

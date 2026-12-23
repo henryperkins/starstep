@@ -2,10 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { GameMenu } from "@/components/game/game-menu";
 import { Announcer, CueLane, ErrorScreen, HudBar } from "@/components/game/hud";
 import { createRecoveryTapGuard } from "@/components/game/recovery-tap";
+import { SpeechAnnouncer, SpeechBubble } from "@/components/game/speech-bubble";
 import { TouchLayer } from "@/components/game/touch-layer";
 import { requestRetrySave } from "@/game/bridge";
 import { useSound } from "@/game/audio";
+import { effectiveReducedMotion } from "@/game/prefs";
 import { silenceReason } from "@/game/sound-mix";
+import { useStory } from "@/game/story/layer";
 import { useHud } from "@/game/store";
 import { useViewing } from "@/game/viewing";
 import { Introduction } from "@/components/game/camera-views";
@@ -87,6 +90,10 @@ export function GameOverlay() {
       {hud.error ? <ErrorScreen hud={hud} /> : <GameMenu key={hud.mode} hud={hud} />}
     </div>
   );
+  const { button, line } = useStory();
+  // Somebody to talk to borrows the button and its place in the strip. A gate comes first.
+  const talk = !hud.prompt && !!button;
+  const shown = talk ? { ...hud, prompt: button, promptLocked: false, gateDetail: null } : hud;
   if (hud.error) return menu;
   if (viewing === "intro") return <Introduction hud={hud} />;
   if (viewing && viewing !== "photo") return <Victory hud={hud} view={viewing} />;
@@ -94,12 +101,15 @@ export function GameOverlay() {
   return (
     <>
       <Announcer announcement={hud.announcement} />
+      {reviewBuild && <SpeechAnnouncer line={line} />}
       {playing && hud.health <= 2 && <div className="hurt-vignette pointer-events-none absolute inset-0" />}
       {hud.mode !== "title" && !viewing && <HudBar hud={hud} onRetrySave={retryDuringPlay} />}
       {playing ? (
         <>
-          {(!touch || !hud.prompt) && <CueLane hud={hud} needsGesture={needsGesture} />}
-          {touch && <TouchLayer key={hud.courseId} hud={hud} />}
+          {reviewBuild && line ? <SpeechBubble line={line} button={button} device={hud.promptDevice} touch={touch}
+            still={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} />
+            : (!touch || !shown.prompt) && <CueLane hud={shown} needsGesture={needsGesture} />}
+          {touch && <TouchLayer key={hud.courseId} hud={shown} talk={talk} />}
           {reviewBuild && <PlaySwitch />}
         </>
       ) : menu}
