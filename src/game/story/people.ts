@@ -1,7 +1,7 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { CourseId } from "@/game/levels";
-import { PLACES, type Place, type Who } from "@/game/story/script";
+import { NAMES, PLACES, type Place, type Who } from "@/game/story/script";
 import { readModel, type ModelFile } from "@/game/story/shelf";
 
 /** A person comes first, then what they keep beside them, placed from their feet. */
@@ -109,7 +109,7 @@ export function people(
       land.add(person.root);
       here.set(place.who, person);
     } catch (error) {
-      if (!signal.aborted) console.warn(`[STARSTEP] Nobody is standing in for ${place.who}.`, error);
+      if (!signal.aborted) console.warn(`[STARSTEP] ${NAMES[place.who].full} couldn't be loaded, so isn't here.`, error);
     }
   }
 
