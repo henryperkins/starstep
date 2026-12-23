@@ -53,12 +53,12 @@ function court(t: TestContext, from: number, { away = 1.6, aspect = 1.6, wall = 
   const lens = { fovDeg: CAMERA_LENS.fov, aspect, near: CAMERA_LENS.near, pad: CHASE_CAMERA.nearPlanePad };
   const boxes = [...visualSolidBoxes(sim.solids), ...wall], still = { x: 0, y: 0, z: 0 };
   const chase = new ChaseView(), framing = new CourseFraming(), route = new RouteView(), talk = new TalkView();
-  const now = {} as { own: View; view: View };
+  const now = { on: true } as { on: boolean; own: View; view: View };
   const run = (frames: number, dt = 1 / 60) => {
     for (let i = 0; i < frames; i++) {
       const framed = framing.frame(sim, chase.frame(sim, boxes, lens, still, dt), boxes, dt, () => true, true);
       now.own = route.frame(sim, framed, boxes, dt, () => true);
-      now.view = talk.frame(sim, now.own, boxes, dt);
+      now.view = talk.frame(sim, now.own, boxes, dt, now.on);
       sim.snapCam = false;
     }
     return now.view;
@@ -162,6 +162,18 @@ test("a cut goes straight back to the game's own view, and drawing the same mome
   assert.equal(heading(now.view), partway);
   sim.snapCam = true; run(1);
   assert.equal(now.view, now.own);
+});
+
+test("Before is the game's own view at once, paused or not, and coming back to After doesn't swing", t => {
+  for (const dt of [0, 1 / 60]) {
+    const { talk, now, run } = court(t, 0);
+    talk.face(pell); run(60);
+    assert.ok(Math.abs(turned(now)) > 30 * degree);
+    now.on = false; run(1, dt);
+    assert.equal(now.view, now.own);
+    now.on = true; run(5);
+    assert.equal(now.view, now.own);
+  }
 });
 
 test("reduced motion keeps the heading too, and moves a phone's picture over more gently", t => {

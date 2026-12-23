@@ -2040,7 +2040,7 @@ export class World {
     const original = this.chase.frame(sim, boxes, this.cameraFrustum(), offset, dt);
     const course = this.framing?.frame(sim, original, boxes, dt, changed, steady) ?? original;
     const routed = this.routeView?.frame(sim, course, boxes, dt, produced) ?? course;
-    const frame = this.talkView?.frame(sim, routed, boxes, dt) ?? routed;
+    const frame = this.talkView?.frame(sim, routed, boxes, dt, produced("story")) ?? routed;
     sim.snapCam = false;
     if (this.camera.fov !== frame.lens.fovDeg) {
       this.camera.fov = frame.lens.fovDeg;

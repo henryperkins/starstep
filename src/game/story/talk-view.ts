@@ -66,7 +66,8 @@ export class TalkView {
     this.taken = false;
   }
 
-  frame(sim: Subject, view: View, boxes: readonly Aabb[], dt: number): View {
+  /** `on` is off in the Before view, which must be today's picture straight away. */
+  frame(sim: Subject, view: View, boxes: readonly Aabb[], dt: number, on: boolean): View {
     const { look, shown, base, lens } = view, { pos, vel } = sim.player;
     const yaw = Math.atan2(base.x - look.x, base.z - look.z);
     const pitch = Math.atan2(base.y - look.y, Math.hypot(base.x - look.x, base.z - look.z));
@@ -75,7 +76,7 @@ export class TalkView {
     const drag = wrap(sim.camYaw - this.yaw), moved = drag !== 0 || sim.camPitch !== this.pitch;
     this.yaw = sim.camYaw;
     this.pitch = sim.camPitch;
-    if (sim.snapCam || sim.legacyCamera) {
+    if (!on || sim.snapCam || sim.legacyCamera) {
       this.held = null;
       this.asked = false;
       this.shown = rest;
