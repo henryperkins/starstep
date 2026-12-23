@@ -64,11 +64,8 @@ async function build({ who, at, toward }: Place, ramp: T.Texture, read: (file: M
       mesh.material = finish;
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.visible = !part.hide?.includes(mesh.name);
-      // Nobody moves far from the pose they were made in. A fixed bound saves measuring the skin.
-      if (mesh instanceof T.SkinnedMesh && mesh.geometry.boundingSphere) {
-        mesh.boundingSphere = mesh.geometry.boundingSphere.clone();
-        mesh.boundingSphere.radius *= 1.12;
-      }
+      // The file's own bound holds every movement. Using it saves measuring the skin.
+      if (mesh instanceof T.SkinnedMesh) mesh.boundingSphere = mesh.geometry.boundingSphere;
     });
     if (part.clip) {
       const clip = animations.find(({ name }) => name === part.clip), mixer = new T.AnimationMixer(scene);

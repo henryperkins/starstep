@@ -119,8 +119,9 @@ test("nothing pauses, so a jump on the spot goes on listening and can press on",
   const { sim, go, step, press } = visit(t);
   press();
   go(-10.6 + 2.9);
-  step(["Space"], 12);
-  assert.equal(sim.player.grounded, false);
+  const { y } = sim.player.pos;
+  step(["Space"], 20);
+  assert.ok(sim.player.pos.y - y > 1.5, "higher than anybody can stand and still be beside him");
   assert.equal(words(), start.lines[0].text);
   step(["Space", ...G]);
   assert.equal(words(), start.lines[1].text);

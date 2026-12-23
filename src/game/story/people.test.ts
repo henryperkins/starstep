@@ -60,6 +60,7 @@ test("Pell stands at his desk by the path, looking toward the way in", async t =
   near(desk.getWorldDirection(new Vector3()).toArray(), [Math.sin(turn - 0.38), 0, Math.cos(turn - 0.38)], "the desk's front");
   assert.equal(named(root, "PipPrint").visible, false, "nobody has stamped the ledger yet");
   assert.ok(named(root, "Ledger").visible && desk.visible);
+  assert.equal(named(root, "Ledger").material, desk.material, "parts that share a finish go on sharing it");
   for (const part of [pell, desk]) {
     assert.ok(part.castShadow && part.receiveShadow);
     assert.ok(part.material instanceof MeshToonMaterial && part.material.map && part.material.gradientMap);
@@ -74,7 +75,8 @@ test("his first frame needs no shader that isn't ready, so play doesn't catch as
   for (const name of ["Pell", "Desk"]) {
     assert.equal((named(root, name).material as MeshToonMaterial).shadowSide, null, "the title links shadows for the usual side alone");
   }
-  assert.ok(named(root, "Pell").geometry.attributes.skinIndex.array instanceof Float32Array);
+  const { skinIndex, position } = named(root, "Pell").geometry.attributes;
+  assert.ok(skinIndex.array instanceof Float32Array && skinIndex.count === position.count);
 });
 
 test("his finish adds Pip's soft rim to three's own toon shader", async t => {
@@ -112,7 +114,7 @@ test("his outline for culling holds every part of him through the whole idle", a
     }
   }
   assert.ok(far < radius, `${far} is outside ${radius}`);
-  assert.ok(radius < 1.2, "and no larger than it needs to be");
+  assert.ok(radius < 1, "and no larger than it needs to be");
 });
 
 test("the Before view hides him and nobody can be spoken to, without loading him twice", async t => {
@@ -181,10 +183,13 @@ test("leaving while he loads puts nobody in the next land", async t => {
 });
 
 test("leaving cancels what he was still fetching, and that isn't reported as a fault", async t => {
-  const { cast, warned } = courtyard(t, (_, signal) => new Promise((_, refuse) => signal.addEventListener("abort", () => refuse(signal.reason))));
+  let cancelled = 0;
+  const { cast, warned } = courtyard(t, (_, signal) => new Promise((_, refuse) =>
+    signal.addEventListener("abort", () => { cancelled++; refuse(signal.reason); })));
   cast.sync(true, true, 0);
   cast.dispose();
   await new Promise(done => setImmediate(done));
+  assert.equal(cancelled, 2);
   assert.equal(warned.mock.callCount(), 0);
 });
 
