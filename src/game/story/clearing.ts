@@ -22,8 +22,12 @@ export function clearings(space: Box, all: readonly Box[]): Box[] {
   /** As far down as the space goes, or the first card in the way. */
   const open = (left: number, right: number, top: number): Box => ({ left, right, top,
     bottom: Math.min(space.bottom, ...cards.filter(card => card.bottom > top && card.left < right && card.right > left).map(card => card.top - gap)) });
+  const places = [open(inner.left, inner.right, space.top), open(left, right, under)];
   const hanging = cards.filter(card => card.bottom > under);
-  const lower = Math.max(under, ...hanging.map(card => card.bottom + gap));
-  const beside = Math.min(right, ...hanging.filter(card => card.left > middle).map(card => card.left - gap));
-  return [open(inner.left, inner.right, space.top), open(left, right, under), open(left, right, lower), open(left, beside, under)];
+  if (hanging.length) {
+    const lower = Math.max(...hanging.map(card => card.bottom + gap));
+    const beside = Math.min(right, ...hanging.filter(card => card.left > middle).map(card => card.left - gap));
+    places.push(open(left, right, lower), open(left, beside, under));
+  }
+  return places;
 }

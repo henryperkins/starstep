@@ -1,5 +1,7 @@
 /* What somebody says to Pip. It takes the place of the directions, and on
-   touch it moves above Pip, where thumbs can't cover it. */
+   touch it moves above Pip, where thumbs can't cover it.
+   The name and the button hang over the words' edges. Their room is in line
+   heights, because a browser can enlarge letters and leave an em as it was. */
 .speech {
   position: absolute;
   z-index: 10;
@@ -7,7 +9,7 @@
   bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 0.8em);
   width: min(34em, 100% - 1.5rem);
   margin-inline: auto;
-  padding-top: 0.75em;
+  padding-top: 0.5lh;
   font-size: calc(1.125rem * var(--fit, 1));
   pointer-events: none;
 }
@@ -24,7 +26,7 @@
 .speech-words {
   position: relative;
   min-height: 4.2em;
-  padding: 0.95em 1em 0.85em;
+  padding: 0.7lh 1em 0.63lh;
   border-radius: 1.1em 0.65em;
   background:
     linear-gradient(116deg, #feebbe55 12%, #fff6dd00 45%),
@@ -39,7 +41,7 @@
 
 .speech[data-touch] .speech-words {
   min-height: 0;
-  padding: 0.85em 0.8em 0.45em;
+  padding: 0.68lh 0.8em 0.45em;
   line-height: 1.25;
 }
 
@@ -91,7 +93,7 @@
 .speech-next {
   position: absolute;
   right: 1.1em;
-  bottom: -0.85em;
+  bottom: -0.57lh;
   padding: 0.2em 0.95em 0.25em;
   border-radius: 1em;
   background: linear-gradient(#203d52, #10243c);

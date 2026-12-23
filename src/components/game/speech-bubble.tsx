@@ -18,7 +18,8 @@ function fit(bubble: HTMLElement, touch: boolean) {
   style.cssText = "";
   const usual = parseFloat(getComputedStyle(bubble).fontSize);
   const shrink = (fits: (size: number) => boolean, least = smallest) => {
-    for (let size = usual; size >= least; size--) {
+    // The player's own size always gets a try, however small it is.
+    for (let size = usual; size >= Math.min(least, usual); size--) {
       // A share of the usual size. A phone that enlarges text would enlarge pixels a second time.
       style.setProperty("--fit", String(size / usual));
       if (fits(size)) return true;

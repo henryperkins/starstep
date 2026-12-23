@@ -64,7 +64,7 @@ test("no clearing touches a card or reaches Pip's cap or a notch, on any screen 
       for (const place of real) {
         assert.ok(place.top >= space.top && place.bottom <= space.bottom, name);
         for (const card of shown) {
-          assert.ok(place.right <= card.left || place.left >= card.right || place.bottom <= card.top || place.top >= card.bottom, name);
+          assert.ok(place.right < card.left || place.left > card.right || place.bottom < card.top || place.top > card.bottom, name);
         }
       }
     }
@@ -79,6 +79,6 @@ test("with only Pause and the button to miss, the words can cover the other card
 });
 
 test("with no cards on screen there is still somewhere to go", () => {
-  const places = clearings(box(0, 0, 400, 300), []);
-  assert.ok(places.every(place => width(place) > 300 && height(place) > 200));
+  const all = box(0, 0, 400, 300);
+  assert.deepEqual(clearings(all, []), [all, all]);
 });
