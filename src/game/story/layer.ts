@@ -34,6 +34,8 @@ export type Stage = {
   hush(): void;
   /** Whether they have something new to say. */
   news(who: Who, on: boolean): void;
+  /** Whom the picture should show beside Pip, with each bubble. Null when the talk is over. */
+  face(at: Place["at"] | null): void;
 };
 
 export function createStory(stage: Stage, record = openRecord()) {
@@ -75,12 +77,14 @@ export function createStory(stage: Stage, record = openRecord()) {
     // Showing the last bubble is what counts. Leave before it and they start again.
     if (at === lines.length - 1) record.hear(id);
     stage.say(audio);
+    stage.face(place.at);
   }
 
   function close() {
     if (!talk) return;
     talk = null;
     stage.hush();
+    stage.face(null);
   }
 
   return {

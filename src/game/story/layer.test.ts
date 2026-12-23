@@ -17,11 +17,11 @@ const G = ["KeyG"];
 function visit(t: TestContext, { away = 2.1, crests = [] as string[], record = openRecord(memoryStorage()) } = {}) {
   const sim = new Sim(memoryCampaign(crests.length ? v2Record(crests) : null), "smart", buildIntegratedContext());
   const input = new Input(), said: string[] = [], asked: string[][] = [];
-  const pell = { standing: true, hushed: 0, news: false };
+  const pell = { standing: true, hushed: 0, news: false, faced: [] as unknown[] };
   const story = createStory({
     standing: () => pell.standing, prepare: clips => asked.push([...clips]),
     say: clip => said.push(clip), hush: () => { pell.hushed++; },
-    news: (_, on) => { pell.news = on; },
+    news: (_, on) => { pell.news = on; }, face: at => pell.faced.push(at),
   }, record);
   t.after(() => { story.interrupt(); input.dispose(); });
   const go = (x: number, z = 1.6, y = 0.58) => Object.assign(sim.player.pos, { x, y, z });
@@ -215,6 +215,17 @@ test("Pell has a sign exactly while he has something new to say, from anywhere i
   press();
   sim.found.add("keep-courtyard"); step();
   assert.equal(pell.news, true, "a crest gives him something new");
+});
+
+test("the picture is told where he is with every bubble, and told once when the talk is over", t => {
+  const { story, pell, go, step, press } = visit(t), at = [-10.6, 0, 1.6];
+  assert.deepEqual(pell.faced, []);
+  press(); press();
+  assert.deepEqual(pell.faced, [at, at]);
+  go(-10.6 + 5); step([], 5);
+  assert.deepEqual(pell.faced, [at, at, null]);
+  go(-10.6 + 2); step([], 2); press(); story.interrupt(); story.interrupt();
+  assert.deepEqual(pell.faced, [at, at, null, at, null]);
 });
 
 test("no sign floats over a menu, a card, the title or anything that takes the screen", t => {

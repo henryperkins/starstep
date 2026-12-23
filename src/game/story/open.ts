@@ -5,7 +5,7 @@ import { readClip } from "@/game/story/shelf";
 import { createClips } from "@/game/story/voice";
 
 /** The story as the game runs it: people from the scene, and voices through the game's own sound. */
-export function openStory(world: Pick<World, "standing" | "news">) {
+export function openStory(world: Pick<World, "standing" | "news" | "face">) {
   const clip = createClips(readClip);
   return createStory({
     standing: who => world.standing(who),
@@ -13,5 +13,6 @@ export function openStory(world: Pick<World, "standing" | "news">) {
     say: name => speak(clip(name)),
     hush,
     news: (who, on) => world.news(who, on),
+    face: at => world.face(at),
   });
 }
