@@ -32,6 +32,8 @@ export type Stage = {
   /** Also cuts off the line before it. */
   say(clip: string): void;
   hush(): void;
+  /** Whether they have something new to say. */
+  news(who: Who, on: boolean): void;
 };
 
 export function createStory(stage: Stage, record = openRecord()) {
@@ -51,6 +53,15 @@ export function createStory(stage: Stage, record = openRecord()) {
     for (const place of PLACES) {
       const next = beside(sim, place, within) && nextTalk(TALKS, place.who, place.land, sim.found, record.heard);
       if (next) return { place, ...next };
+    }
+  }
+
+  /** A sign goes over everybody in this land with something new to say, until they are saying it. */
+  function announce(sim: Sim) {
+    for (const place of PLACES) {
+      if (place.land !== sim.level.id) continue;
+      const next = nextTalk(TALKS, place.who, place.land, sim.found, record.heard);
+      stage.news(place.who, sim.mode === "play" && next?.again === false && talk?.place !== place);
     }
   }
 
@@ -87,6 +98,7 @@ export function createStory(stage: Stage, record = openRecord()) {
           say(0);
         }
       }
+      announce(sim);
       if (talk) {
         show(talk.at < talk.lines.length - 1 ? "Next" : "Done", talk.line);
         return;
@@ -103,6 +115,7 @@ export function createStory(stage: Stage, record = openRecord()) {
     interrupt() {
       close();
       show(null);
+      for (const { who } of PLACES) stage.news(who, false);
     },
   };
 }

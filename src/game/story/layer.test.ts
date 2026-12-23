@@ -17,10 +17,11 @@ const G = ["KeyG"];
 function visit(t: TestContext, { away = 2.1, crests = [] as string[], record = openRecord(memoryStorage()) } = {}) {
   const sim = new Sim(memoryCampaign(crests.length ? v2Record(crests) : null), "smart", buildIntegratedContext());
   const input = new Input(), said: string[] = [], asked: string[][] = [];
-  const pell = { standing: true, hushed: 0 };
+  const pell = { standing: true, hushed: 0, news: false };
   const story = createStory({
     standing: () => pell.standing, prepare: clips => asked.push([...clips]),
     say: clip => said.push(clip), hush: () => { pell.hushed++; },
+    news: (_, on) => { pell.news = on; },
   }, record);
   t.after(() => { story.interrupt(); input.dispose(); });
   const go = (x: number, z = 1.6, y = 0.58) => Object.assign(sim.player.pos, { x, y, z });
@@ -194,6 +195,40 @@ test("anything else that wants the button or the player ends the talk, and that 
     v.story.interrupt();
     assert.equal(v.pell.hushed, 1);
   });
+});
+
+test("Pell has a sign exactly while he has something new to say, from anywhere in the land", t => {
+  const { sim, pell, go, step, press } = visit(t, { away: 12 });
+  assert.equal(pell.news, true, "a new courier, across the court");
+  go(-10.6 + 2); step([], 2); press();
+  assert.equal(pell.news, false, "not while he is saying it");
+  go(-10.6 + 5); step([], 2);
+  assert.equal(pell.news, true, "left too soon");
+  go(-10.6 + 2); step([], 2);
+  for (const { text } of start.lines) { press(); assert.equal(words(), text); assert.equal(pell.news, false); }
+  press();
+  assert.equal(words(), undefined);
+  assert.equal(pell.news, false, "heard him out");
+  press();
+  assert.equal(words(), start.again.text);
+  assert.equal(pell.news, false, "saying it again isn't news");
+  press();
+  sim.found.add("keep-courtyard"); step();
+  assert.equal(pell.news, true, "a crest gives him something new");
+});
+
+test("no sign floats over a menu, a card, the title or anything that takes the screen", t => {
+  const { sim, story, pell, step } = visit(t, { away: 5 });
+  for (const mode of ["pause", "crest", "title"] as const) {
+    assert.equal(pell.news, true);
+    sim.mode = mode; story.tick(sim, false);
+    assert.equal(pell.news, false, mode);
+    sim.mode = "play"; story.tick(sim, false);
+  }
+  story.interrupt();
+  assert.equal(pell.news, false, "an introduction, an ending or a hidden page");
+  step();
+  assert.equal(pell.news, true);
 });
 
 test("somebody on a ledge overhead or below isn't beside Pip", t => {

@@ -1759,7 +1759,7 @@ export class World {
     this.courseArt?.sync(sim, this.breeze ?? time,
       this.living === undefined && (this.windy || this.breeze !== undefined));
 
-    this.people?.sync(produced("story"), sim.mode !== "title", time);
+    this.people?.sync(produced("story"), sim.mode !== "title", time, sim.camYaw);
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
     this.meadow?.show(produced("terraces"), produced("timber"), produced("orchard"),
@@ -1879,6 +1879,11 @@ export class World {
   /** Whether somebody from the story can be seen, and so spoken to. */
   standing(who: Who) {
     return this.people?.standing(who) ?? false;
+  }
+
+  /** Whether somebody from the story has something new to say. */
+  news(who: Who, on: boolean) {
+    this.people?.news(who, on);
   }
 
   get poolRadius() {

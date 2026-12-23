@@ -1,5 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { Inlay } from "@/game/art/inlay";
 import type { CourseId } from "@/game/levels";
 import { NAMES, PLACES, type Place, type Who } from "@/game/story/script";
 import { readModel, type ModelFile } from "@/game/story/shelf";
@@ -13,7 +14,30 @@ const PARTS: Record<Who, readonly Part[]> = {
   ],
 };
 
-type Person = { root: T.Group; pose(time: number): void; dispose(): void };
+type Person = { root: T.Group; sign: T.Mesh; pose(time: number): void; dispose(): void };
+
+/**
+ * The speech bubble from the Talk button, over somebody with something new to say.
+ * An envelope would suit Pell, but the crates behind him have those painted on.
+ */
+function newsSign() {
+  const b = new Inlay();
+  /** Half its width and height, the radius of its corners, and its tail's half width and tip. */
+  const bubble = (w: number, h: number, r: number, tail: number, tip: number, z: number, hex: number) => {
+    b.rect(0, 0, 2 * w, 2 * (h - r), z, hex);
+    b.rect(0, 0, 2 * (w - r), 2 * h, z, hex);
+    for (const [x, y, quarter] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) {
+      b.rim(x * (w - r), y * (h - r), 0, r, z, hex, 6, quarter * Math.PI / 2, Math.PI / 2);
+    }
+    b.tri([-tail, 0.03 - h, z], [0, tip, z], [tail, 0.03 - h, z], hex);
+  };
+  bubble(0.36, 0.25, 0.15, 0.13, -0.44, 0, 0x1f3342);
+  bubble(0.315, 0.205, 0.12, 0.085, -0.355, 0.006, 0xfff5cc);
+  for (const x of [-0.16, 0, 0.16]) b.rim(x, 0, 0, 0.055, 0.012, 0x197d76, 14);
+  const sign = b.mesh("news");
+  sign.visible = false;
+  return sign;
+}
 
 /**
  * The course's own light bands, with the soft rim that the finished Pip has.
@@ -87,7 +111,11 @@ async function build({ who, at, toward }: Place, ramp: T.Texture, read: (file: M
   root.name = who;
   root.position.set(x, y, z);
   root.rotation.y = Math.atan2(toward[0] - x, toward[1] - z);
-  return { root, pose: time => { for (const mixer of mixers) mixer.setTime(time); }, dispose };
+  const sign = newsSign();
+  owned.add(sign.geometry);
+  owned.add(sign.material as T.Material);
+  root.add(sign);
+  return { root, sign, pose: time => { for (const mixer of mixers) mixer.setTime(time); }, dispose };
 }
 
 /** Everybody who stands in this land, or undefined if nobody does. They aren't solid. */
@@ -100,7 +128,7 @@ export function people(
   const places = PLACES.filter(place => place.land === id);
   if (!places.length) return undefined;
   const leaving = new AbortController(), { signal } = leaving;
-  const here = new Map<Who, Person>();
+  const here = new Map<Who, Person>(), news = new Set<Who>();
   let shown = false, asked = false;
 
   async function stand(place: Place) {
@@ -118,15 +146,23 @@ export function people(
 
   return {
     standing: (who: Who) => shown && here.has(who),
-    /** `time` is the scene's own clock. It stops for a pause and stays at 0 with reduced motion. */
-    sync(on: boolean, playing: boolean, time: number) {
+    /** Whether they have something new to say, which puts a sign over them. */
+    news(who: Who, on: boolean) {
+      if (on) news.add(who);
+      else news.delete(who);
+    },
+    /** `time` is the scene's own clock. It stops for a pause and stays at 0 with reduced motion. Signs face `yaw`. */
+    sync(on: boolean, playing: boolean, time: number, yaw: number) {
       shown = on;
       if (on && playing && !asked) {
         asked = true;
         for (const place of places) void stand(place);
       }
-      for (const { root, pose } of here.values()) {
+      for (const [who, { root, sign, pose }] of here) {
         root.visible = on;
+        sign.visible = news.has(who);
+        sign.position.y = 1.6 + 0.05 * Math.sin(time * 1.8);
+        sign.rotation.y = yaw - root.rotation.y;
         if (on) pose(time);
       }
     },
