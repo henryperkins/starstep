@@ -12,6 +12,16 @@ const PARTS: Record<Who, readonly Part[]> = {
     { file: "pell", clip: "idle" },
     { file: "pell-desk", at: [0.4, 0.62], turn: -0.38, hide: ["PipPrint"] },
   ],
+  quince: [{ file: "quince", clip: "edge" }],
+  handsel: [
+    { file: "handsel-winter", clip: "idle" },
+    { file: "handsel-bag", at: [-0.56, 0.16], turn: 0.18, hide: ["Strap"] },
+  ],
+  gran: [
+    { file: "gran", clip: "peel" },
+    { file: "gran-orchard" },
+  ],
+  burr: [{ file: "burr", clip: "salute" }],
 };
 
 type Person = { root: T.Group; sign: T.Mesh; pose(time: number): void; dispose(): void };

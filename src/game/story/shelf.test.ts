@@ -16,6 +16,7 @@ async function published(entry: string) {
 }
 
 test("the models and recordings go into the local 16-crest game, and into no other build", async () => {
-  assert.equal((await published("integrated")).length, 12);
+  const files = await published("integrated"), of = (kind: string) => files.filter(name => name.endsWith(kind)).length;
+  assert.deepEqual([of(".glb"), of(".mp3")], [8, 44]);
   for (const entry of ["m2", "review"]) assert.deepEqual(await published(entry), [], entry);
 });

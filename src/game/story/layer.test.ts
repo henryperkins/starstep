@@ -8,20 +8,20 @@ import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
 import { createStory, useStory } from "./layer.ts";
 import { openRecord } from "./record.ts";
-import { TALKS } from "./script.ts";
+import { PLACES, TALKS, bubbles, type Who } from "./script.ts";
 
 const [start, ledger] = TALKS;
 const G = ["KeyG"];
 
-/** The real game with Pell in it. `away` is how far Pip stands from him. */
+/** The real game with everybody in it. Pip starts `away` from Pell. */
 function visit(t: TestContext, { away = 2.1, crests = [] as string[], record = openRecord(memoryStorage()) } = {}) {
   const sim = new Sim(memoryCampaign(crests.length ? v2Record(crests) : null), "smart", buildIntegratedContext());
-  const input = new Input(), said: string[] = [], asked: string[][] = [];
-  const pell = { standing: true, hushed: 0, news: false, faced: [] as unknown[] };
+  const input = new Input(), said: string[] = [], asked: string[][] = [], signs = new Set<Who>();
+  const pell = { standing: true, hushed: 0, get news() { return signs.has("pell"); }, faced: [] as unknown[] };
   const story = createStory({
     standing: () => pell.standing, prepare: clips => asked.push([...clips]),
     say: clip => said.push(clip), hush: () => { pell.hushed++; },
-    news: (_, on) => { pell.news = on; }, face: at => pell.faced.push(at),
+    news: (who, on) => { if (on) signs.add(who); else signs.delete(who); }, face: at => pell.faced.push(at),
   }, record);
   t.after(() => { story.interrupt(); input.dispose(); });
   const go = (x: number, z = 1.6, y = 0.58) => Object.assign(sim.player.pos, { x, y, z });
@@ -35,10 +35,16 @@ function visit(t: TestContext, { away = 2.1, crests = [] as string[], record = o
     }
   };
   const press = () => { step(G); step(); };
+  /** Beside somebody, `far` to the east of them, in whichever land they are. */
+  const beside = (who: Who, land: string = "keep", far = 1.5) => {
+    const { at: [x, y, z] } = PLACES.find(place => place.who === who && place.land === land)!;
+    if (sim.level.id !== land) sim.load(land as "keep", false);
+    go(x + far, z, y + 0.58); step([], 3);
+  };
   sim.start();
   go(-10.6 + away);
   step([], 3);
-  return { sim, story, pell, said, asked, record, go, step, press };
+  return { sim, story, pell, signs, said, asked, record, go, step, press, beside };
 }
 const button = () => useStory.getState().button;
 const words = () => useStory.getState().line?.text;
@@ -80,7 +86,7 @@ test("each press shows the next bubble and says its own recording, and the last 
   assert.equal(said.length, 5, "Done doesn't open the next talk");
 
   step(); press();
-  assert.equal(words(), start.again.text);
+  assert.equal(words(), start.again!.text);
   assert.equal(button(), "Done");
   press();
   assert.equal(words(), undefined);
@@ -117,7 +123,7 @@ test("once he has introduced himself, a first crest moves him on to the ledger",
   press(); press();
   assert.equal(words(), ledger.lines[2].text);
   press(); press();
-  assert.equal(words(), ledger.again.text);
+  assert.equal(words(), ledger.again!.text);
 });
 
 test("with every crest home he starts at the ledger, and two bubbles are the whole talk", t => {
@@ -210,11 +216,45 @@ test("Pell has a sign exactly while he has something new to say, from anywhere i
   assert.equal(words(), undefined);
   assert.equal(pell.news, false, "heard him out");
   press();
-  assert.equal(words(), start.again.text);
+  assert.equal(words(), start.again!.text);
   assert.equal(pell.news, false, "saying it again isn't news");
   press();
   sim.found.add("keep-courtyard"); step();
   assert.equal(pell.news, true, "a crest gives him something new");
+});
+
+test("everybody in the land has a sign of their own", t => {
+  const { sim, signs, step, press, beside } = visit(t, { away: 5 });
+  assert.deepEqual([...signs].sort(), ["handsel", "pell", "quince"]);
+  beside("quince"); press();
+  assert.deepEqual([...signs].sort(), ["handsel", "pell"], "Quince is saying it");
+  press(); press(); press();
+  assert.equal(words(), undefined);
+  assert.deepEqual([...signs].sort(), ["handsel", "pell"], "Quince has said it");
+  // The scene stands people up afresh in each land, with no signs yet.
+  sim.load("meadow", false); signs.clear(); step([], 2);
+  assert.deepEqual([...signs].sort(), ["burr", "gran", "handsel"]);
+});
+
+test("nobody stands so near somebody else that one button could mean both", () => {
+  for (const a of PLACES) for (const b of PLACES) {
+    if (a !== b && a.land === b.land) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) > 2 * 2.2 + 1, `${a.who} and ${b.who}`);
+  }
+});
+
+test("every recorded line can be reached by playing, and nothing else is ever said", t => {
+  const { sim, said, step, press, beside } = visit(t);
+  const listen = (who: Who, land: string) => {
+    beside(who, land);
+    // The longest talk is five bubbles. Going round three times also hears the short line.
+    for (let i = 0; i < 24; i++) press();
+    while (words()) press();
+  };
+  const round = () => { for (const { who, land } of PLACES) listen(who, land); };
+  round();
+  sim.found.add("keep-courtyard"); step(); round();
+  sim.found.add("meadow-summit"); step(); round();
+  assert.deepEqual([...new Set(said)].sort(), TALKS.flatMap(bubbles).map(line => line.audio).sort());
 });
 
 test("the picture is told where he is with every bubble, and told once when the talk is over", t => {
@@ -254,7 +294,7 @@ test("the recordings are asked for once, as Pip comes near", t => {
   const { asked, go, step, press } = visit(t, { away: 9 });
   assert.deepEqual(asked, []);
   go(-10.6 + 7.5); step([], 30);
-  assert.deepEqual(asked, [[...start.lines, start.again].map(line => line.audio)]);
+  assert.deepEqual(asked, [bubbles(start).map(line => line.audio)]);
   go(-10.6 + 2); step();
   for (let i = 0; i < 6; i++) press();
   step([], 30);

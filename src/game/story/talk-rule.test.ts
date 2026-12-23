@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
-import { TALKS, type Line, type Talk } from "./script.ts";
+import { TALKS, bubbles, type Line, type Talk } from "./script.ts";
 import { nextTalk } from "./talk-rule.ts";
 
 const ask = (crests: string[] = [], heard: string[] = [], talks = TALKS, land: Talk["land"] = "keep") => {
@@ -89,7 +89,7 @@ test("somebody whose last talk has ended isn't there, and nor is somebody from a
 });
 
 test("every line has its recording and fits in a bubble", () => {
-  for (const { text, audio } of TALKS.flatMap(talk => [...talk.lines, talk.again])) {
+  for (const { text, audio } of TALKS.flatMap(bubbles)) {
     assert.ok(existsSync(new URL("./voices/" + audio, import.meta.url)), audio);
     assert.ok(text.length <= 90, text);
   }

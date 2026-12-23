@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { TUNE, type Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
 import { openRecord } from "@/game/story/record";
-import { NAMES, PLACES, TALKS, type Line, type Place, type Who } from "@/game/story/script";
+import { NAMES, PLACES, TALKS, bubbles, type Line, type Place, type Who } from "@/game/story/script";
 import { nextTalk } from "@/game/story/talk-rule";
 
 // The story reads the game after each step and never writes to it. The same
@@ -112,7 +112,7 @@ export function createStory(stage: Stage, record = openRecord()) {
       const soon = sim.mode === "play" ? next ?? find(sim, reach.near) : undefined;
       if (soon && soon.talk.id !== prepared) {
         prepared = soon.talk.id;
-        stage.prepare([...soon.talk.lines, soon.talk.again].map(line => line.audio));
+        stage.prepare(bubbles(soon.talk).map(line => line.audio));
       }
     },
     /** For moments when no step runs: a hidden page, lost graphics, the end of the game. */
