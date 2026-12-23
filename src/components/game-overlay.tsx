@@ -106,7 +106,7 @@ export function GameOverlay() {
       {hud.mode !== "title" && !viewing && <HudBar hud={hud} onRetrySave={retryDuringPlay} />}
       {playing ? (
         <>
-          {line ? <SpeechBubble line={line} button={button} device={hud.promptDevice} touch={touch}
+          {reviewBuild && line ? <SpeechBubble line={line} button={button} device={hud.promptDevice} touch={touch}
             still={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} />
             : (!touch || !shown.prompt) && <CueLane hud={shown} needsGesture={needsGesture} />}
           {touch && <TouchLayer key={hud.courseId} hud={shown} talk={talk} />}
