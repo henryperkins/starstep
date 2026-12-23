@@ -1,8 +1,13 @@
 import type { CourseId } from "@/game/levels";
 
 export type Who = "pell";
-/** `audio` is the recording's place in `voices/`. */
-export type Line = { text: string; audio: string };
+export type Line = {
+  text: string;
+  /** The recording's place in `voices/`. */
+  audio: string;
+  /** Finding this crest makes it out of date, so it's left out. */
+  until?: string;
+};
 /** What has happened, oldest first. */
 export type Moment = "start" | "first-crest" | "summit";
 export type Talk = {
@@ -47,7 +52,7 @@ export const TALKS: readonly Talk[] = [
   {
     id: "pell/first-crest", who: "pell", land: "keep", when: "first-crest",
     lines: [
-      { text: "Look up at the wall. We’ve stamped something. First time in three hundred years.", audio: "pell/first-crest-1.mp3" },
+      { text: "Look up at the wall. We’ve stamped something. First time in three hundred years.", audio: "pell/first-crest-1.mp3", until: "crown-finale" },
       { text: "The ledger says seventeen parcels went out that night. Sixteen were crests.", audio: "pell/first-crest-2.mp3" },
       { text: "Line seventeen is a smudge. I don’t like a smudge.", audio: "pell/first-crest-3.mp3" },
     ],

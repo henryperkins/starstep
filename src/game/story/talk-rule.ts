@@ -20,13 +20,13 @@ const early = (crest: string) => /^(keep|meadow)-/.test(crest);
 export function nextTalk(
   talks: readonly Talk[], who: Who, land: CourseId, crests: ReadonlySet<string>, heard: ReadonlySet<string>,
 ): { talk: Talk; /** What to say now. */ lines: readonly Line[]; again: boolean } | null {
-  const live = talks.filter(t => t.who === who && t.land === land && reached[t.when](crests) &&
-    !(t.until && crests.has(t.until)));
+  const current = ({ until }: { until?: string }) => !(until && crests.has(until));
+  const live = talks.filter(t => t.who === who && t.land === land && reached[t.when](crests) && current(t));
   const newest = Math.max(...live.map(t => order.indexOf(t.when)));
   const now = live.filter(t => order.indexOf(t.when) === newest);
   const last = now.at(-1);
   if (!last) return null;
   const missed = [...crests].every(early) ? live.find(t => t.introduction && !heard.has(t.id)) : undefined;
   const fresh = missed ?? now.find(t => !heard.has(t.id));
-  return fresh ? { talk: fresh, lines: fresh.lines, again: false } : { talk: last, lines: [last.again], again: true };
+  return fresh ? { talk: fresh, lines: fresh.lines.filter(current), again: false } : { talk: last, lines: [last.again], again: true };
 }

@@ -54,6 +54,21 @@ const line: Line = { text: "A line.", audio: "none.mp3" };
 const said = (id: string, when: Talk["when"], more: Partial<Talk> = {}): Talk =>
   ({ id, who: "pell", land: "meadow", when, lines: [line], again: line, ...more });
 
+const all = m3Campaign.objectives.map(({ id }) => id);
+
+test("after the Crown, Pell leaves out the line about stamping something for the first time", () => {
+  const says = (crests: string[]) => nextTalk(TALKS, "pell", "keep", new Set(crests), new Set())?.lines.map(line => line.audio);
+  assert.deepEqual(says(all), ["pell/first-crest-2.mp3", "pell/first-crest-3.mp3"]);
+  assert.deepEqual(says(all.filter(id => id !== "crown-finale")), ["pell/first-crest-1.mp3", "pell/first-crest-2.mp3", "pell/first-crest-3.mp3"]);
+});
+
+test("whatever ends a talk or a line is a real crest, and a talk's last line never ends", () => {
+  for (const { id, until, lines } of TALKS) {
+    for (const crest of [until, ...lines.map(line => line.until)]) assert.ok(!crest || all.includes(crest), `${id}: ${crest}`);
+    assert.equal(lines.at(-1)?.until, undefined, id);
+  }
+});
+
 test("two talks for the same moment come in order, and the last one is repeated", () => {
   const talks = [said("old", "start"), said("one", "summit"), said("two", "summit")];
   const meadow = (heard: string[]) => ask(["meadow-summit"], heard, talks, "meadow");

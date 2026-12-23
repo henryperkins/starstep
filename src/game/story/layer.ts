@@ -82,8 +82,8 @@ export function createStory(stage: Stage, record = openRecord()) {
       } else if (pressed) {
         const next = offered(sim);
         if (next) {
-          const { place, talk: { id, lines, again }, again: repeat } = next;
-          talk = { id, place, lines: repeat ? [again] : lines, at: 0, epoch: sim.effectEpoch, line: null };
+          const { place, talk: { id }, lines } = next;
+          talk = { id, place, lines, at: 0, epoch: sim.effectEpoch, line: null };
           say(0);
         }
       }

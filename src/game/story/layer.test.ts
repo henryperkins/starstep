@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { buildIntegratedContext } from "@/game/content/review-context";
+import { m3Campaign } from "@/game/content/campaign";
 import { memoryCampaign, memoryStorage, v2Record } from "@/game/m2-test-fixture";
 import { Input } from "@/game/input";
 import { Sim } from "@/game/sim";
@@ -116,6 +117,19 @@ test("once he has introduced himself, a first crest moves him on to the ledger",
   assert.equal(words(), ledger.lines[2].text);
   press(); press();
   assert.equal(words(), ledger.again.text);
+});
+
+test("with every crest home he starts at the ledger, and two bubbles are the whole talk", t => {
+  const { said, record, press } = visit(t, { crests: m3Campaign.objectives.map(({ id }) => id) });
+  press();
+  assert.equal(words(), ledger.lines[1].text);
+  assert.equal(button(), "Next");
+  assert.equal(record.heard.size, 0);
+  press();
+  assert.equal(words(), ledger.lines[2].text);
+  assert.equal(button(), "Done");
+  assert.deepEqual([...record.heard], [ledger.id]);
+  assert.deepEqual(said, [ledger.lines[1].audio, ledger.lines[2].audio]);
 });
 
 test("walking away ends it and stops the voice, and coming back starts from the top", t => {
