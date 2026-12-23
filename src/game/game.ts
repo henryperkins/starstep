@@ -15,6 +15,7 @@ import { m2Context } from "@/game/content/m2-context";
 import { browserStorage } from "@/game/save";
 import { sceneryDefaults, useScenery } from "@/game/scenery";
 import { Sim } from "@/game/sim";
+import { createStepClock, STEP } from "@/game/step-clock";
 import { nextArtFallback } from "@/game/hud-model";
 import { useHud } from "@/game/store";
 
@@ -497,7 +498,7 @@ export class Game {
     ro?.observe(parent ?? canvas);
 
     let last = performance.now();
-    let acc = 0;
+    const clock = createStepClock();
     const loop = (now: number) => {
       if (this.dead) return;
       if (this.contextLost || qaFrameHeld || document.visibilityState === "hidden") {
@@ -512,21 +513,20 @@ export class Game {
           this.world.render(this.sim);
         }
         last = now;
-        acc = 0;
+        clock.reset();
         this.raf = requestAnimationFrame(loop);
         return;
       }
       if (resuming) {
         last = now;
-        acc = 0;
+        clock.reset();
         resuming = false;
       }
       const raw = Math.max(0, (now - last) / 1000);
       const cpuStart = trace ? performance.now() : 0;
-      const frame = Math.min(0.05, raw);
       last = now;
       if (views.active()) {
-        acc = 0;
+        clock.reset();
         views.render(raw);
         // Hear a gust behind an ending as it is seen. With the wind off the
         // sound keeps its slow swell, as it does in play.
@@ -536,12 +536,10 @@ export class Game {
         this.raf = requestAnimationFrame(loop);
         return;
       }
-      acc += frame;
+      const { elapsed, steps, discarded } = clock.frame(raw);
       this.input.beginFrame();
       let first = true;
-      let steps = 0;
-      const fixed = 1 / 60;
-      while (acc >= fixed && steps < 4) {
+      for (let step = 0; step < steps; step++) {
         // Save outcomes land only between ticks, in the order they arrived.
         campaign?.drain(this.sim);
         const before = this.sim.level.id;
@@ -551,7 +549,7 @@ export class Game {
         const captured = this.sim.uiCaptured && (mode === "title" || mode === "pause");
         const recorded = recorder?.active() ? captureTick(this.input, first, captured) : null;
         const tickStartedAt = trace ? performance.now() : 0;
-        this.sim.step(fixed, first, this.input);
+        this.sim.step(STEP, first, this.input);
         campaign?.session.tick();
         markPlay();
         ticks++;
@@ -563,24 +561,20 @@ export class Game {
         if (this.sim.context.campaign.finale) views.celebrate();
         first = false;
         this.input.clearEdges();
-        acc -= fixed;
-        steps++;
         // A gate can open an introduction inside the first substep. Do
         // not run extra ticks or consume lesson time before the first view.
         if (views.active()) {
-          acc = 0;
+          clock.reset();
           views.render(0);
           this.raf = requestAnimationFrame(loop);
           return;
         }
       }
-      let discarded = Math.max(0, raw - frame);
-      if (steps === 4) { discarded += acc; acc = 0; }
       frames?.push(raw);
       const renderStart = trace ? performance.now() : 0;
       // Read the same contacts as the renderer before it drains the queue.
       placeListener(this.sim.level, this.sim.player.pos, this.world.sceneryTime, this.sim.fx, this.world.poolRadius);
-      this.world.sync(this.sim, frame);
+      this.world.sync(this.sim, elapsed);
       this.world.render(this.sim);
       if (qaEnabled && this.sim.mode === "play" && playSubmittedAt === null) playSubmittedAt = performance.now();
       if (trace) {
