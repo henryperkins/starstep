@@ -590,6 +590,7 @@ export class Sim {
 
   continueFromCrest(): boolean {
     if (this.mode !== "crest" || this.pendingConfirm) return false;
+    resumeAudioFromBackground();
     this.prepareExploration();
     this.mode = "play";
     this.crestName = null;
