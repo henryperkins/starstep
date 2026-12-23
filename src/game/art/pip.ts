@@ -16,6 +16,7 @@ interface Actor {
   verified?: string;
   paw?: THREE.Object3D;
   step: (sim: Sim, dt: number, time: number, gust: number, below: boolean) => void;
+  shake?: () => void;
   dispose: () => void;
 }
 
@@ -85,11 +86,11 @@ async function loadPip(version: Version, ramp: THREE.Texture, signal: AbortSigna
       const act = perform(scene, animations, material);
       const paint = tailor(material);
       return {
-        model: scene, verified, dispose, paw: act.paw,
+        model: scene, verified, dispose, paw: act.paw, shake: act.shake,
         step: (sim, dt, _time, gust, below) => {
           paint(produced("courierDetail"));
           act(sim, dt, gust, produced("greeting"), below, produced("turn"),
-            produced("courierMotion"), produced("opening"), produced("palmRest"), produced("salute"));
+            produced("courierMotion"), produced("opening"), produced("palmRest"), produced("salute"), produced("story"));
         },
       };
     }
@@ -160,6 +161,10 @@ export function mountPip(
     },
     sync(sim: Sim, dt: number, time = sim.time, gust = 0, below = false) {
       for (const actor of actors.values()) actor.step(sim, dt, time, gust, below);
+    },
+    /** Pip says no to somebody in the story. Only the production courier can. */
+    shake() {
+      for (const actor of actors.values()) actor.shake?.();
     },
     dispose() {
       stop?.();

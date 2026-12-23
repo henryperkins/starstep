@@ -1888,6 +1888,11 @@ export class World {
     this.people?.news(who, on);
   }
 
+  /** Pip says no to somebody from the story. */
+  shakeHead() {
+    this.pip?.shake();
+  }
+
   /** Shows Pip and somebody in the story side by side. Null goes back to the usual view. */
   face(at: Place["at"] | null) {
     this.talkView?.face(at);

@@ -1,4 +1,4 @@
-import { Bone, Quaternion, MathUtils } from "three";
+import { Bone, Quaternion, MathUtils, Vector3 } from "three";
 import type { Sim } from "@/game/sim";
 import type { Pose } from "@/game/art/pip-motion";
 
@@ -23,6 +23,36 @@ export function follow(rate: number) {
       speed = (speed - rate * carry) * remain;
     }
     return position;
+  };
+}
+
+// One way, the other, a little back and to the front again, by .93 s.
+const SHAKE = .93, DRAG = .08, UP = new Vector3(0, 1, 0);
+const no = (t: number) => -.52 * smoothstep(t, 0, .18) + 1.04 * smoothstep(t, .18, .45)
+  - .82 * smoothstep(t, .45, .69) + .3 * smoothstep(t, .69, SHAKE);
+
+/** Pip's answer to somebody. It lies on top of whatever else he is doing, and moves only his head and ears. */
+export function headShake(head: Bone, ears: readonly Bone[]) {
+  const moving = [head, ...ears], under = moving.map(() => new Quaternion()), turn = new Quaternion();
+  let t = Infinity, applied = false;
+  return {
+    start() { if (t >= SHAKE) t = 0; },
+    /** Takes off the last frame's shake. Gives how much of a look around to leave in while he answers. */
+    prepare(dt: number, stop: boolean) {
+      if (applied) moving.forEach((bone, i) => bone.quaternion.copy(under[i]));
+      applied = false;
+      t = stop ? Infinity : t + dt;
+      return 1 - beat(t, 0, .18, .69, SHAKE);
+    },
+    finish(reduced: boolean) {
+      if (t >= SHAKE) return;
+      moving.forEach((bone, i) => under[i].copy(bone.quaternion));
+      applied = true;
+      const angle = reduced ? -.21 * beat(t, 0, .25, .55, SHAKE) : no(t);
+      head.quaternion.premultiply(turn.setFromAxisAngle(UP, angle));
+      // Both ears trail behind the head, and swing past it as it turns back.
+      if (!reduced) for (const ear of ears) ear.rotation.z += .6 * (angle - no(t - DRAG));
+    },
   };
 }
 
@@ -51,7 +81,7 @@ export function followThrough(head: Bone, spine: Bone, collar: Bone, tail: Bone[
     trail = tip(rise, dt, warp);
   }
 
-  function finish(p: Sim["player"], pose: Pose, t: number, phase: number, elapsed: number, mirror: boolean) {
+  function finish(p: Sim["player"], pose: Pose, t: number, phase: number, elapsed: number, mirror: boolean, glance: number) {
     for (let i = 0; i < moving.length; i++) originals[i].copy(moving[i].quaternion);
     for (let i = 0; i < face.length; ++i) expression[i] = face[i];
     applied = true;
@@ -94,10 +124,10 @@ export function followThrough(head: Bone, spine: Bone, collar: Bone, tail: Bone[
       const k = t % 8.96;
       face[0] = Math.max(beat(k, 1.81, 1.884, 1.901, 1.977), beat(k, 4.23, 4.295, 4.314, 4.387),
         .86 * beat(k, 4.53, 4.587, 4.614, 4.69), beat(k, 8.17, 8.235, 8.263, 8.34));
-      const look = beat(k, 1.48, 1.71, 2.421, 2.89);
+      const look = glance * beat(k, 1.48, 1.71, 2.421, 2.89);
       head.rotation.y -= .275 * look;
       head.rotation.x -= .069 * look;
-      sides[1].ear.rotation.z -= .286 * beat(k, 1.22, 1.35, 1.46, 1.78);
+      sides[1].ear.rotation.z -= .286 * glance * beat(k, 1.22, 1.35, 1.46, 1.78);
     } else if (grounded) {
       head.rotation.x += .086 * recoil;
       head.rotation.z += .102 * recoil;

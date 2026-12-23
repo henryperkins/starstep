@@ -453,3 +453,137 @@ test("Both skinned paw pads take the lip on a catch, rise and reverse lower, wit
   frame(0);
   assert.ok(before.equals(joint("hand.L").matrixWorld));
 });
+
+/** Two of the real Pip in the same moments. Only the first is asked to shake his head. */
+async function twins(t: TestContext, { motion = true, reduced = false } = {}) {
+  const both = [await setup(t), await setup(t)];
+  const facing = ({ joint }: (typeof both)[number]) => {
+    const ahead = new Vector3(0, 0, 1).applyQuaternion(joint("head").getWorldQuaternion(new Quaternion()));
+    return Math.atan2(ahead.x, ahead.z);
+  };
+  /** How far an ear leans to the side, beyond where the other Pip has it. */
+  const lean = (ear: string) => {
+    const [own, other] = both.map(({ joint }) => joint(ear).quaternion);
+    return 2 * other.clone().invert().premultiply(own).z;
+  };
+  for (const { sim } of both) sim.prefs = { ...sim.prefs, reducedMotion: reduced };
+  return {
+    pip: both[0], twin: both[1], lean,
+    both: (change: (pip: (typeof both)[number]) => void) => both.forEach(change),
+    /** One frame for each. `turned` is what the shake adds, and `facing` is where the head really points. */
+    frame(dt = 1 / 60, answers = true) {
+      for (const { sim, sync, scene } of both) {
+        sync(sim, dt, 0.7, true, false, false, motion, false, false, false, answers);
+        scene.updateMatrixWorld(true);
+      }
+      return { turned: facing(both[0]) - facing(both[1]), facing: facing(both[0]) };
+    },
+    same: () => assert.deepEqual(both[0].matrices(), both[1].matrices()),
+  };
+}
+const degrees = (angle: number) => angle * 180 / Math.PI;
+
+test("Pip says no: about 30 degrees each way, his ears swinging after it, nothing else moved, and the game untouched", async t => {
+  const { pip, twin, frame, lean, same } = await twins(t);
+  const step = 1 / 120;
+  for (let i = 0; i < 60; i++) frame(step);
+  same();
+  const before = pip.sim.replayState();
+  pip.sync.shake();
+  const turns: number[] = [], leans = { "ear.L": [] as number[], "ear.R": [] as number[] };
+  const below = pip.bones.map((bone, i) => [bone, twin.bones[i]]).filter(([bone]) => !/^(head|ear)/.test(bone.userData.name as string));
+  assert.equal(below.length, 24);
+  for (let i = 0; i < 119; i++) {
+    turns.push(degrees(frame(step).turned));
+    for (const ear of ["ear.L", "ear.R"] as const) leans[ear].push(degrees(lean(ear)));
+    for (const [bone, other] of below) assert.deepEqual(bone.matrixWorld.elements, other.matrixWorld.elements);
+  }
+  frame(step);
+  same();
+  assert.deepEqual(pip.sim.replayState(), before);
+  const left = Math.max(...turns), right = -Math.min(...turns);
+  assert.ok(left > 25 && left < 35 && right > 25 && right < 35, `${left} one way and ${right} the other`);
+  // Each time his head turns back, both ears follow it within a tenth of a second.
+  const back = turns.map((_, i) => i).filter(i => i > 0 && i < turns.length - 1 && Math.abs(turns[i]) > 10 &&
+    Math.sign(turns[i] - turns[i - 1]) !== Math.sign(turns[i + 1] - turns[i]) && turns[i] !== turns[i + 1]);
+  assert.equal(back.length, 3, "one way, the other, and back");
+  for (const [ear, all] of Object.entries(leans)) {
+    assert.ok(Math.max(...all.map(Math.abs)) > 8, `${ear} can be seen to swing`);
+    for (const at of back) {
+      const after = all.findIndex((value, i) => i > at && Math.sign(value) !== Math.sign(all[at])) - at;
+      assert.ok(after > 0 && after * step <= 0.1, `${ear} follows after ${after * step} s`);
+    }
+  }
+});
+
+test("a look around never adds to a shake of the head, whenever it starts", async t => {
+  const { pip, frame } = await twins(t);
+  let last = frame().facing, widest = 0, quickest = 0;
+  // Pip looks around on two clocks, of 7.8 and 8.96 seconds. These starts fall all over both.
+  for (let i = 0; i < 90 * 60; i++) {
+    if (i % 83 === 0) pip.sync.shake();
+    const { facing } = frame();
+    widest = Math.max(widest, Math.abs(facing));
+    quickest = Math.max(quickest, Math.abs(facing - last));
+    last = facing;
+  }
+  assert.ok(degrees(widest) < 35, `${degrees(widest)} degrees round`);
+  assert.ok(degrees(quickest) < 8, `${degrees(quickest)} degrees in a frame`);
+});
+
+test("with reduced motion no is one small turn, and his ears stay still", async t => {
+  const { pip, frame, lean, same } = await twins(t, { reduced: true });
+  frame();
+  pip.sync.shake();
+  const turns: number[] = [];
+  for (let i = 0; i < 60; i++) {
+    turns.push(degrees(frame().turned));
+    assert.ok(Math.abs(lean("ear.L")) < 1e-9 && Math.abs(lean("ear.R")) < 1e-9);
+  }
+  same();
+  const left = Math.max(...turns), right = -Math.min(...turns);
+  assert.ok(Math.min(left, right) < 1e-6, "one way only");
+  assert.ok(Math.max(left, right) > 8 && Math.max(left, right) < 15, `${Math.max(left, right)} degrees`);
+});
+
+test("a pause holds a shake of the head, asking again starts nothing, and a new land or the Before view ends it", async t => {
+  const shaken = async (change: (v: Awaited<ReturnType<typeof twins>>) => void, answers = true) => {
+    const v = await twins(t);
+    v.frame();
+    v.pip.sync.shake();
+    for (let i = 0; i < 15; i++) v.frame();
+    change(v);
+    return Array.from({ length: 45 }, () => v.frame(1 / 60, answers).turned);
+  };
+  const plain = await shaken(() => {});
+  assert.ok(plain.some(turned => Math.abs(degrees(turned)) > 25));
+  assert.deepEqual(await shaken(({ pip }) => pip.sync.shake()), plain, "asking again");
+  assert.deepEqual(await shaken(({ pip, both, frame }) => {
+    both(({ sim }) => { sim.mode = "pause"; });
+    const held = pip.matrices();
+    for (let i = 0; i < 30; i++) frame();
+    assert.deepEqual(pip.matrices(), held);
+    both(({ sim }) => { sim.mode = "play"; });
+  }), plain, "a pause");
+  assert.ok((await shaken(({ both }) => both(({ sim }) => sim.load("meadow", false)))).every(turned => turned === 0), "a new land");
+  assert.ok((await shaken(() => {}, false)).every(turned => turned === 0), "Before");
+});
+
+test("running off, jumping or being hurt in the middle of a shake neither doubles it nor leaves it behind", async t => {
+  const leaving: Record<string, (pip: Awaited<ReturnType<typeof setup>>) => void> = {
+    "running off": ({ p }) => { p.vel.z = 8; p.action = "run"; },
+    "jumping": ({ p }) => { p.vel.y = 8; p.grounded = false; p.action = "jump"; p.actionT = 0.14; },
+    "being hurt": ({ p }) => { p.action = "hurt"; p.stun = 0.3; },
+  };
+  for (const [name, leave] of Object.entries(leaving)) for (const motion of [true, false]) for (const reduced of [true, false]) {
+    const { pip, both, frame, same } = await twins(t, { motion, reduced });
+    for (let i = 0; i < 30; i++) frame();
+    pip.sync.shake();
+    for (let i = 0; i < 11; i++) frame();
+    both(leave);
+    let widest = 0;
+    for (let i = 0; i < 49; i++) widest = Math.max(widest, Math.abs(degrees(frame().turned)));
+    assert.ok(widest < 36, `${name}: ${widest} degrees`);
+    same();
+  }
+});
