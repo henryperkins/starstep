@@ -86,6 +86,26 @@ test("Alive, the ivy leans about twice as far, still rooted, and hands today's l
   }
 });
 
+// Skykeep's programs outlive a visit, so Meadow must never find one of them
+// under its own key and sway like the court.
+test("A plant that moves differently in another course has its own program key", () => {
+  const code = new Map<string, string>();
+  for (const id of ["keep", "meadow"] as const) {
+    const root = new T.Group(), wind = windField(root, LEVELS[id], "balanced");
+    for (const name of ["orchard-Tiered", "orchard-Shrub", "orchard-Hedge", "turf-fringe", "meadow-wildflowers"]) plant(name, root);
+    wind.show(on, 5, false, 5);
+    root.traverse((mesh) => {
+      if (!(mesh instanceof T.Mesh)) return;
+      const shader = { uniforms: {}, vertexShader: "#include <begin_vertex>", fragmentShader: "" };
+      mesh.material.onBeforeCompile(shader as never, undefined as never);
+      const key = mesh.material.customProgramCacheKey();
+      assert.equal(shader.vertexShader, code.get(key) ?? shader.vertexShader, mesh.name + " in " + id);
+      code.set(key, shader.vertexShader);
+    });
+  }
+  assert.ok(code.size >= 6);
+});
+
 test("No switch removes grass that is already on the ground", () => {
   const root = new T.Group(), wind = windField(root, level, "balanced");
   wind.show(on, 5, false, 5);

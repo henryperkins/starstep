@@ -4,7 +4,7 @@ import { projectRestoreSeals } from "@/game/course-rules";
 import type { DoorDef, Prop } from "@/game/levels";
 import type { Sim } from "@/game/sim";
 import { gateCopy, type GateState } from "@/game/progression";
-import { crownInlay, inlay, limestone, paint, pool, tablet } from "./skykeep-paint";
+import { crownInlay, inlay, limestone, picture, pool, repaint, tablet, type Paint } from "./skykeep-paint";
 import { addGateGarden, towerTiles } from "./skykeep-garden";
 import { finishFallback } from "./terrain";
 import { wallBadge } from "./terrain-paint";
@@ -23,7 +23,7 @@ type Arch = Extract<Prop, { k: "arch" }>;
 type Finishes = Map<string, THREE.Material>;
 type MaterialFactory = (
   key: string,
-  options: () => THREE.MeshToonMaterialParameters,
+  options: (paint: Paint) => THREE.MeshToonMaterialParameters,
 ) => THREE.Material;
 
 // The stone supports themselves belong to the terrain pass. These fittings
@@ -141,6 +141,9 @@ function tabletGeometry(floor = 0.51) {
   return geo;
 }
 
+// What each gate's canvas already shows, from this visit or an earlier one.
+const faces = new WeakMap<HTMLCanvasElement, string>();
+
 function bindGateFace(map: THREE.CanvasTexture, door: DoorDef, sim: Sim, brushes?: (() => void)[]) {
   let last: GateState | undefined;
   let lastFace = -1;
@@ -160,7 +163,10 @@ function bindGateFace(map: THREE.CanvasTexture, door: DoorDef, sim: Sim, brushes
     const draw = () => {
       // A later sync can replace the queued face before the first draw.
       if (gate !== last || face !== lastFace) return;
-      tablet(map.image.getContext("2d")!, door, copy.open, copy, face);
+      const shown = JSON.stringify([copy, face]);
+      if (faces.get(map.image) === shown) return;
+      repaint(map.image, (c) => tablet(c, door, copy.open, copy, face));
+      faces.set(map.image, shown);
       map.needsUpdate = true;
     };
     if (brushes) {
@@ -175,8 +181,8 @@ function bindGateFace(map: THREE.CanvasTexture, door: DoorDef, sim: Sim, brushes
 function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: MaterialFactory, sim: Sim, brushes?: (() => void)[]) {
   const geo = tabletGeometry();
   if (sim.context.stage === "integrated") {
-    const mat = finish("campaign-tablet-" + door.course, () => ({
-      map: paint(512, 640, () => {}), side: THREE.DoubleSide,
+    const mat = finish("campaign-tablet-" + door.course, (paint) => ({
+      map: paint(512, 640), side: THREE.DoubleSide,
     })) as THREE.MeshToonMaterial;
     const sign = new THREE.Mesh(geo, mat);
     sign.name = "gate-" + door.course;
@@ -185,7 +191,7 @@ function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: Materia
     return bindGateFace(mat.map as THREE.CanvasTexture, door, sim, brushes);
   }
   const material = (open: boolean) =>
-    finish("tablet-" + door.course + "-" + open, () => ({
+    finish("tablet-" + door.course + "-" + open, (paint) => ({
       map: paint(512, 640, (c) => tablet(c, door, open)),
       side: THREE.DoubleSide,
     }));
@@ -225,12 +231,12 @@ export function addCrownGate(root: THREE.Group, sim: Sim, door: DoorDef, ramp: T
     // Stay over the K02 coping and behind the tablet at the door center.
     part.geometry.translate(0, 0, -arch.z).scale(1, 1, 0.58).translate(0, 0, arch.z + 0.035);
   }
-  const map = paint(512, 640, () => {});
+  const map = picture(ramp, "crown-tablet", 512, 640);
   const sign = new THREE.Mesh(tabletGeometry(0.82), new THREE.MeshToonMaterial({ map, gradientMap: ramp }));
   sign.name = "gate-crown";
   sign.position.set(arch.x, arch.y, arch.z + 0.13);
   const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.38).rotateX(-Math.PI / 2),
-    new THREE.MeshToonMaterial({ map: paint(256, 256, crownInlay), gradientMap: ramp, alphaTest: 0.45 }));
+    new THREE.MeshToonMaterial({ map: picture(ramp, "crown-inlay", 256, 256, crownInlay), gradientMap: ramp, alphaTest: 0.45 }));
   badge.name = "keep-crown-marker";
   badge.position.set(marker.x, marker.y, marker.z);
   badge.receiveShadow = true;
@@ -249,9 +255,9 @@ function addRestoration(
   const tile = new THREE.BoxGeometry(...layout.tileSize, 0.055);
   const overlay = new THREE.PlaneGeometry(...layout.tileSize);
   let cut = produced("seals");
-  const stone = finish("tile", () => ({ map: inlay("inactive", cut) })) as THREE.MeshToonMaterial;
-  const gold = finish("brass", () => ({ map: inlay("lit", cut), emissive: "#442304" })) as THREE.MeshToonMaterial;
-  const trim = finish("corners", () => ({ map: inlay("pending", cut) })) as THREE.MeshToonMaterial;
+  const stone = finish("tile", (paint) => ({ map: inlay("inactive", cut, paint) })) as THREE.MeshToonMaterial;
+  const gold = finish("brass", (paint) => ({ map: inlay("lit", cut, paint), emissive: "#442304" })) as THREE.MeshToonMaterial;
+  const trim = finish("corners", (paint) => ({ map: inlay("pending", cut, paint) })) as THREE.MeshToonMaterial;
   const seals = projectRestoreSeals(collection.ids, sim.found, sim.durableFound, layout).seals.map(
     ({ id, x, y, z }) => {
       const face = new THREE.Mesh(tile, stone);
@@ -280,7 +286,7 @@ function addRestoration(
   // fill and does not add a light or affect the surrounding limestone.
   const dial = new THREE.Mesh(
     new THREE.CircleGeometry(0.485, 48),
-    finish("compass-dial", () => ({
+    finish("compass-dial", (paint) => ({
       map: paint(384, 384, (c) => {
         c.translate(192, 192);
         c.fillStyle = "#153b3b";
@@ -412,7 +418,7 @@ function addPracticeMarker(
     return addDirection(
       root,
       prop,
-      finish("direction", () => ({ map: directionEnamel(), alphaTest: 0.48 })),
+      finish("direction", (paint) => ({ map: directionEnamel(paint), alphaTest: 0.48 })),
     );
   }
   const stripe = prop.kind === "stripe";
@@ -423,7 +429,7 @@ function addPracticeMarker(
   // The second signed stripe origin sits 6 cm over the gap. Inset only its
   // artwork onto KP04. Keep the authored origin and the full gap unchanged.
   if (stripe && prop.z === 15.84) surface.translate(0, 0, 0.19);
-  const material = finish(prop.kind, () => ({
+  const material = finish(prop.kind, (paint) => ({
     alphaTest: 0.45,
     map: stripe
       ? paint(512, 56, (c) => {
@@ -472,7 +478,7 @@ function addRoofPost(
   // The socket stays flush when walking through the old post location.
   const socket = new THREE.Mesh(
     new THREE.CircleGeometry(0.243, 16).rotateX(-Math.PI / 2),
-    finish("roof-socket", () => ({
+    finish("roof-socket", (paint) => ({
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -509,7 +515,7 @@ function addRoofPost(
   raised.position.copy(socket.position);
   const timber = new THREE.Mesh(
     new THREE.CylinderGeometry(0.08, 0.1, 0.9, 10),
-    finish("timber", () => ({
+    finish("timber", (paint) => ({
       map: paint(128, 192, (c) => {
         c.fillStyle = "#9f6339";
         c.fillRect(0, 0, 128, 192);
@@ -572,7 +578,7 @@ function addPool(
 ) {
   // Keep every decoration inside the signed 3.4 square. The cut-stone border
   // and water read as an inset, leaving the whole top walkable at Y = 1.
-  const rim = () =>
+  const rim = (paint: Paint) =>
     paint(512, 512, (c) => {
       c.translate(256, 256);
       for (const [r, color] of [
@@ -598,14 +604,14 @@ function addPool(
     });
   const edge = new THREE.Mesh(
     new THREE.CircleGeometry(1.56, 32).rotateX(-Math.PI / 2),
-    finish("basin", () => ({ map: rim() })),
+    finish("basin", (paint) => ({ map: rim(paint) })),
   );
   edge.name = "fountain-inlay";
   edge.position.set(prop.x, prop.y + 0.003, prop.z);
   edge.receiveShadow = true;
   const disk = new THREE.Mesh(
     new THREE.CircleGeometry(1.09, 32).rotateX(-Math.PI / 2),
-    finish("water", () => ({ map: paint(512, 512, pool) })),
+    finish("water", (paint) => ({ map: paint(512, 512, pool) })),
   );
   disk.name = "fountain-ripples";
   disk.position.set(prop.x, prop.y + 0.007, prop.z);
@@ -655,7 +661,7 @@ function addTower(root: THREE.Group, prop: Extract<Prop, { k: "tower" }>, finish
   }
   const flag = new THREE.Mesh(
     cloth,
-    finish("pennant", () => ({
+    finish("pennant", (paint) => ({
       side: THREE.DoubleSide,
       map: paint(384, 192, (c) => {
         const fold = c.createLinearGradient(0, 0, 384, 45);
@@ -695,7 +701,7 @@ function addTower(root: THREE.Group, prop: Extract<Prop, { k: "tower" }>, finish
   const tiles = towerTiles(prop.r);
   const roof = new THREE.Mesh(
     tiles,
-    finish("turret", () => ({
+    finish("turret", (paint) => ({
       map: paint(1024, 512, (c) => {
         c.fillStyle = "#793c34";
         c.fillRect(0, 0, 1024, 512);
@@ -750,7 +756,9 @@ export function addSkykeep(
     const variant = "toon-A/" + key;
     const found = cache.get(variant);
     if (found) return found;
-    const mat = new THREE.MeshToonMaterial({ gradientMap: ramp, ...options() });
+    const mat = new THREE.MeshToonMaterial({
+      gradientMap: ramp, ...options((width, height, draw) => picture(ramp, key, width, height, draw)),
+    });
     // Unlocks create a new tablet after both the load and illustrated passes.
     filterSurface(mat, filtering);
     mat.name = "skykeep-" + key;

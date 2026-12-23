@@ -49,13 +49,15 @@ import {
   type NearRect,
   type Vec3,
 } from "@/game/view-clip";
+import { HeldPrograms } from "@/game/held-programs";
 import { disposeOwned, type Disposable } from "@/game/resources";
 import { projectRestoreSeals } from "@/game/course-rules";
 import { mountPip } from "./art/pip";
 import { addCrownGate, addSkykeep } from "./art/skykeep";
 import { simpleRegalia } from "./art/court-trim";
 import { takeBrushes } from "./art/brushes";
-import { approachSkykeep, meadowGrass } from "./art/skykeep-opening";
+import { approachAgain, approachSkykeep, meadowGrass } from "./art/skykeep-opening";
+import { forgetPaintings } from "./art/skykeep-paint";
 import { shadeLawn } from "./art/skykeep-paving";
 import { addTerrain, type FirstPaint } from "./art/terrain";
 import { addTimberGuide, onTimberCatch } from "./art/timber-guide";
@@ -504,6 +506,7 @@ export class World {
   private readonly artEnabled: boolean;
   private readonly pip?: ReturnType<typeof mountPip>;
   private readonly skykeepFinishes = new Map<string, THREE.Material>();
+  private readonly held = new HeldPrograms();
   private skykeep?: ReturnType<typeof addSkykeep>;
   private crownGate?: ReturnType<typeof addCrownGate>;
   private readonly artKits: WorldOptions["artKits"];
@@ -599,6 +602,7 @@ export class World {
     this.requested = options?.requested ?? "balanced";
     const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: smoothing(this.requested, mobile), alpha: false, powerPreference: "high-performance" });
+    canvas.addEventListener("webglcontextlost", this.forgetPictures);
     const gl = this.renderer.getContext();
     const maxBuffer = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
     const [maxWidth, maxHeight] = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
@@ -963,6 +967,10 @@ export class World {
     if (sim.level.id !== "keep") this.cancelApproach?.();
     this.disposeLevel();
     const level = sim.level;
+    if (level.id !== "keep") this.cancelApproach = approachAgain(this.grad);
+    // The card copies the kept finishes slowly. Start it now, while the court
+    // is built, or the first draw has to wait for it.
+    if (level.id === "keep") for (const map of this.finishMaps()) this.renderer.initTexture(map);
     const kit = this.artEnabled ? this.artKits?.[level.id] : undefined;
     const fallback = kit ? new THREE.Group() : null;
     const solidsRoot = fallback ?? this.levelRoot;
@@ -2298,8 +2306,24 @@ export class World {
     };
   }
 
+  // A graphics card that restarts wipes the canvases it holds.
+  private readonly forgetPictures = () => {
+    forgetPaintings(this.grad);
+    this.skykeepFinishes.clear();
+  };
+
+  private finishMaps() {
+    const maps = new Set<THREE.Texture>();
+    for (const finish of this.skykeepFinishes.values()) {
+      if ("map" in finish && finish.map instanceof THREE.Texture) maps.add(finish.map);
+    }
+    return maps;
+  }
+
   private sharedResources() {
-    const retained = new Set<Disposable>([this.grad, ...this.mats.values(), ...this.paintCache.values()]);
+    const retained = new Set<Disposable>([
+      this.grad, ...this.mats.values(), ...this.paintCache.values(), ...this.held.materials(),
+    ]);
     for (const mat of this.skykeepFinishes.values()) {
       retained.add(mat);
       if ("map" in mat && mat.map instanceof THREE.Texture) retained.add(mat.map);
@@ -2311,6 +2335,7 @@ export class World {
   // arrives. Release those uploads and camera materials at the handoff,
   // just as for the course art. Failed loads keep the full fallback.
   private retireOpening(layers: readonly THREE.Object3D[], ground: THREE.MeshToonMaterial) {
+    this.held.hold(this.renderer, this.levelRoot);
     // The new lawn shader reuses the same material ID to keep draw order.
     // Release an earlier fallback compile, leaving the new map intact.
     if (this.renderer.properties.has(ground)) ground.dispose();
@@ -2347,6 +2372,7 @@ export class World {
   }
 
   private disposeLevel() {
+    if (this.skykeep && !this.disposed) this.held.hold(this.renderer, this.levelRoot);
     this.daylight = undefined;
     this.wind = undefined;
     this.visitors = undefined;
@@ -2393,11 +2419,7 @@ export class World {
     if (this.skykeep && !this.disposed) {
       // Keep the painted canvases for a fast return but let the driver
       // reclaim the gate and garden textures during the course.
-      const maps = new Set<THREE.Texture>();
-      for (const finish of this.skykeepFinishes.values()) {
-        if ("map" in finish && finish.map instanceof THREE.Texture) maps.add(finish.map);
-      }
-      for (const map of maps) map.dispose();
+      for (const map of this.finishMaps()) map.dispose();
     }
     this.lavaMat = null;
     this.forgePaint = undefined;
@@ -2435,6 +2457,8 @@ export class World {
     this.parts = {};
     this.particles = [];
     this.scene.clear();
+    this.held.release(this.renderer);
+    this.renderer.domElement.removeEventListener("webglcontextlost", this.forgetPictures);
     // React can immediately mount a new renderer on the same canvas. Restore
     // pixel-store defaults before Three initializes its 3D placeholder textures.
     if (this.surface) this.renderer.domElement.style.transform = this.surface.transform;

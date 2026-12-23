@@ -11,6 +11,7 @@ import { gameImports } from "./test-imports.mjs";
 const hooks = gameImports();
 const { approachSkykeep, mountOpening } = await import("../../src/game/art/skykeep-opening.ts");
 const { CameraCover } = await import("../../src/game/camera-cover.ts");
+const { HeldPrograms } = await import("../../src/game/held-programs.ts");
 const { World } = await import("../../src/game/render.ts");
 hooks.deregister();
 
@@ -82,17 +83,21 @@ function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
     });
   }
   let paintingPool = false;
+  let washes = 0;
   const gradient = () => ({ addColorStop() {} });
   const ctx = new Proxy(
-    { createLinearGradient: gradient, createRadialGradient: gradient },
+    { createLinearGradient: gradient, createRadialGradient: () => (washes++, gradient()) },
     {
       get: (obj, key) => obj[key] ?? (() => {}),
     },
   );
   globalThis.Path2D = class {};
+  let brushes = 0;
   globalThis.document = {
     createElement: () => ({
-      getContext() {
+      getContext(_, options) {
+        brushes++;
+        this.options ??= options;
         if (this.width === 1152 && fault === "paving") return null;
         if (this.width === 768) {
           paintingPool = true;
@@ -181,7 +186,7 @@ function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
   }
   const fakeWorld = Object.assign(Object.create(World.prototype), {
     cover, skykeepFinishes: finishes, grad: ramp, mats: new Map(), paintCache: new Map(),
-    renderer: { properties: new WeakMap() },
+    held: new HeldPrograms(), levelRoot: root, renderer: { properties: new WeakMap(), info: { programs: [] } },
   });
   const enter = () => mountOpening(root, ramp, canvas, (parts) => cover.add(...parts),
     temporary.length ? (layers, ground) => {
@@ -249,6 +254,7 @@ function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
     parsed,
     resume,
     requests: () => [fetchSpy.mock.callCount(), decodes],
+    brushes: () => brushes, washes: () => washes, textures,
     original,
     count,
     warnings, temporary, finishes,
@@ -425,6 +431,26 @@ test("a return reuses only confirmed source data, with new GPU owners each visit
   await visit("new renderer", "", new T.Texture(), [1, 2]);
 });
 
+test("a return paints nothing again and lays the same paving", async (t) => {
+  const ramp = new T.Texture();
+  let laid;
+  const visit = (name, check) => t.test(name, async (sub) => {
+    const c = courtyard(sub, "", ramp);
+    await sub.waitFor(() => assert.equal(c.state(), "illustrated"));
+    const paving = ["meadow-paving", "west-leaves", "courtyard-plants"].map((part) =>
+      c.root.getObjectByName(part).geometry.toJSON().data);
+    assert.deepEqual(paving, laid ?? paving);
+    laid = paving;
+    check(c.brushes(), c.washes());
+    c.teardown();
+  });
+  await visit("first visit", (painted, washes) => {
+    assert.ok(painted > 0);
+    assert.ok(washes > 150, "the lawn lost the shade around its paving");
+  });
+  await visit("return", (painted) => assert.equal(painted, 0));
+});
+
 for (const [fault, installed] of [["retire placeholders", true], ["keep placeholders", false]]) {
   test("Skykeep opening · " + fault + (installed ? " on successful install" : " on failure"), async t => {
     const game = courtyard(t, fault);
@@ -478,11 +504,53 @@ test("a painted return releases only the already compiled fallback program on th
     ground.addEventListener("dispose", () => { properties.delete(ground); programs++; });
     ground.map.addEventListener("dispose", () => textures++);
     const world = Object.assign(Object.create(World.prototype), {
-      cover: new CameraCover(), renderer: { properties },
+      held: new HeldPrograms(), levelRoot: new T.Group(),
+      cover: new CameraCover(), renderer: { properties, info: { programs: [] } },
     });
     world.retireOpening([], ground);
     assert.equal(properties.has(ground), false);
     assert.equal(programs, Number(compiled));
     assert.equal(textures, 0);
   }
+});
+
+test("the painted court holds the temporary lawn's program before releasing it", () => {
+  const order = [];
+  const ground = new T.MeshToonMaterial();
+  ground.addEventListener("dispose", () => order.push("lawn released"));
+  const world = Object.assign(Object.create(World.prototype), {
+    held: { hold: () => order.push("held") }, levelRoot: new T.Group(),
+    cover: new CameraCover(), renderer: { properties: new WeakMap([[ground, {}]]) },
+  });
+  world.retireOpening([], ground);
+  assert.deepEqual(order, ["held", "lawn released"]);
+});
+
+test("leaving the court holds its programs before disposal, another course does not, and closing returns them", () => {
+  const order = [];
+  const glow = new T.ShaderMaterial(), paint = new T.MeshToonMaterial();
+  for (const [name, material] of Object.entries({ glow, paint })) material.addEventListener("dispose", () => order.push(name));
+  const held = {
+    hold(renderer, court) { order.push("hold " + court.children.length); assert.equal(renderer, world.renderer); },
+    materials: () => [glow],
+    release() { order.push("release"); },
+  };
+  const world = Object.assign(Object.create(World.prototype), {
+    held, disposed: false, levelRoot: new T.Group(), scene: new T.Scene(), cover: new CameraCover(),
+    skykeep: { dispose() {} }, skykeepFinishes: new Map(), grad: new T.Texture(), mats: new Map(), paintCache: new Map(),
+    hero: new T.Group(), initialPaint: { base: [], finish: [] }, furnace: {}, moltenPool: {},
+    releaseTitle() {},
+    renderer: { domElement: { dataset: {}, removeEventListener() {} }, resetState() { order.push("reset"); }, dispose() {} },
+  });
+  const visit = () => world.levelRoot.add(...[glow, paint].map(m => new T.Mesh(new T.PlaneGeometry(), m)));
+  visit();
+  world.disposeLevel();
+  assert.deepEqual(order.splice(0), ["hold 2", "paint"]);
+  visit(); // Another course. The court is gone and its shader stays.
+  world.disposeLevel();
+  assert.deepEqual(order.splice(0), ["paint"]);
+  world.skykeep = { dispose() {} };
+  visit();
+  world.dispose();
+  assert.deepEqual(order, ["paint", "glow", "release", "reset"]);
 });
