@@ -69,6 +69,7 @@ export const worldArt = {
   quality: ["Air and distance", "Switch the distant brushwork with the same graphics preset and camera. Enable Distant scenery on Performance."],
   breeze: ["One breeze", "Watch a gust cross the lawn, the banners and the tower flag, then settle. Turn the wind off and everything stays where it is."],
   living: ["Living scenery", "Look for flames, embers, ice flecks and petals, rolling cloud seas, and a courtyard that stays alive behind the ending."],
+  story: ["The story opens", "Follow the path left of the fountain to Postmaster Pell’s desk. Talk with the button that opens gates, and walk away whenever you like."],
 } as const;
 
 export const treatments = {
@@ -137,8 +138,8 @@ export function isWorldArt(focus: string) {
 export function selected(choice: Production, key: Treatment) {
   if (choice.previous) return false;
   if (isWorldArt(key)) {
-    // The air passes through every other artwork. Keep them on both sides.
-    if ((choice.focus === "breeze" || choice.focus === "living") && key !== choice.focus) return true;
+    // The air passes through every other artwork, and people stand in it. Keep the rest on both sides.
+    if ((choice.focus === "breeze" || choice.focus === "living" || choice.focus === "story") && key !== choice.focus) return true;
     return choice.after && (choice.focus === "all" || choice.focus === "kingdom" || choice.focus === key);
   }
   if (isWorldArt(choice.focus)) return true;

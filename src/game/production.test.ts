@@ -66,7 +66,7 @@ test("Clarity switches keep the full illustrated reference on both sides and sta
 
 test("The kingdom series keeps all 48 inherited treatments in both views, with only the selected art added", () => {
   assert.equal(names.filter(k => !isWorldArt(k)).length, 48);
-  for (const focus of ["kingdom", ...Object.keys(worldArt).filter(k => k !== "breeze" && k !== "living")]) {
+  for (const focus of ["kingdom", ...Object.keys(worldArt).filter(k => !["breeze", "living", "story"].includes(k))]) {
     const after = productionDefaults("?p5=" + focus + "&compare=quick");
     const before = { ...after, after: false };
     assert.equal(after.focus, focus);
@@ -103,4 +103,18 @@ test("Living scenery compares today's breeze with only its own additions missing
   }
   const study = productionDefaults("?p5=village");
   assert.ok(!selected(study, "living") && !selected({ ...study, after: false }, "living"));
+});
+
+test("The story leaves the finished world alone, so Before is that same world with nobody in it", () => {
+  const after = productionDefaults("?p5=story&compare=quick");
+  const before = productionDefaults("?p5=story&view=before&compare=quick");
+  assert.equal(after.focus, "story");
+  for (const k of names) {
+    assert.ok(selected(after, k), k);
+    assert.equal(selected(before, k), k !== "story", k);
+  }
+  // The air's own comparisons keep people on both sides. Another artwork's study has nobody in it.
+  assert.ok(selected(productionDefaults("?p5=breeze&view=before"), "story"));
+  const study = productionDefaults("?p5=village");
+  assert.ok(!selected(study, "story") && !selected({ ...study, after: false }, "story"));
 });
