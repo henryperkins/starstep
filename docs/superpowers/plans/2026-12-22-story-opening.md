@@ -75,7 +75,7 @@ These change items in "Calls made in this design", which is open to correction.
 
 ```ts
 type Who = "pell";
-type Line = { text: string; audio: string };           // audio: "pell/start-1"
+type Line = { text: string; audio: string };           // audio: "pell/start-1.mp3"
 type Moment = "start" | "first-crest" | "summit";
 type Talk = { id: string; who: Who; land: CourseId; when: Moment; until?: string; lines: readonly Line[]; again: Line };
 const NAMES: Record<Who, { full: string; short: string }>;
