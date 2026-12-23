@@ -1240,8 +1240,7 @@ export class World {
         this.townWorks = townWorks(this.levelRoot, level, (...parts) => this.cover.add(...parts));
       }
       this.accents = accents(this.levelRoot, this.plan.effective);
-      this.people = people(this.levelRoot, level.id, this.grad,
-        person => this.renderer.compileAsync(person, this.camera, this.scene));
+      this.people = people(this.levelRoot, level.id, this.grad, person => this.link(person));
       this.medals = mint(this.coins, this.reds, this.starRings);
       this.foliage = sprigs(this.enemyRoots, this.grad);
       this.markers = waymarks(this.levelRoot, sim, this.returnPortal, mesh => this.cover.add(mesh));
@@ -2104,6 +2103,13 @@ export class World {
       context.drawImage(scene, 0, 0);
     }
     return new Promise<Blob | null>(resolve => frame.toBlob(resolve, "image/png"));
+  }
+
+  // Link the shaders of somebody who arrives during play. The browser can do
+  // it in the background if it has the extension. Three warns when it hasn't.
+  private async link(person: THREE.Object3D) {
+    const background = this.renderer.extensions.has("KHR_parallel_shader_compile");
+    await this.renderer[background ? "compileAsync" : "compile"](person, this.camera, this.scene);
   }
 
   // A greeting can be interrupted on any frame. Link the actual courtyard
