@@ -48,7 +48,8 @@ export async function openCampaign(
   }, () => undefined, async () => (session ?? await started).reconcile());
 
   const loaded = await loadCampaignSave(storage, campaign);
-  session = createSaveSession({ storage, campaign, initial: loaded, generation, delivery });
+  // Only a recording delivers its own results, and only a recording reads the ticks back.
+  session = createSaveSession({ storage, campaign, initial: loaded, generation, delivery, logTicks: !!delivery });
   for (const signal of early.splice(0)) session.observe(signal);
   ready(session);
   void watch.start();

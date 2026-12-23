@@ -340,6 +340,28 @@ test("session events record the boot reconciliation, each request and its outcom
   open.dispose();
 });
 
+test("a recording keeps an entry for every tick", async (t) => {
+  const o = origin();
+  const open = await openCampaign(o.storage, campaign, o.host, 1, (_id, _kind, run) => run());
+  t.after(() => open.dispose());
+  for (let i = 0; i < 3; i++) open.session.tick();
+  assert.deepEqual(open.session.events().filter((e) => e.kind === "tick").map((e) => e.tick), [1, 2, 3]);
+});
+
+test("an ordinary session counts ticks without keeping an entry for each", async (t) => {
+  const o = origin();
+  const open = await openCampaign(o.storage, campaign, o.host);
+  t.after(() => open.dispose());
+  await open.watch.settled();
+  const before = open.session.events().length;
+  const minute = 60 * 60;
+  for (let i = 0; i < minute; i++) open.session.tick();
+  assert.equal(open.session.events().length, before);
+  open.session.command("pause");
+  const last = open.session.events().at(-1)!;
+  assert.deepEqual([last.kind, last.tick], ["command", minute]);
+});
+
 test("a Ring review keeps out-of-scope V1 crests durable without counting them toward its gates", async () => {
   const o = origin({ [SAVE_KEY]: v1(["ember-vault", "ember-reds"]) });
   const open = await openCampaign(o.storage, campaign, o.host);

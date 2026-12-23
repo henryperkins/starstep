@@ -22,7 +22,7 @@ const uncertain = (durable: SaveV2 | null, changes: SaveChanges): SaveResult =>
 function harness(initial: SaveResult = ok(save(1, ["keep-roof"])), generation = 1) {
   const calls: { kind: "commit" | "load"; changes?: SaveChanges; resolve: (result: SaveResult) => void }[] = [];
   const session = createSaveSession({
-    storage, campaign: M3, initial, generation,
+    storage, campaign: M3, initial, generation, logTicks: true,
     commit: (_s, _c, changes) => new Promise((resolve) => calls.push({ kind: "commit", changes, resolve })),
     load: () => new Promise((resolve) => calls.push({ kind: "load", resolve })),
     // This adapter supplies snapshots directly. The storage-backed integration

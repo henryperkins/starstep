@@ -29,18 +29,20 @@ const copy = ({ earned, settings }: SaveChanges): SaveChanges => ({
 const sameRecord = (a: SaveV2, b: SaveV2) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * One M3 session's save traffic as an ordered log. The game records ticks and menu
+ * One M3 session's save traffic as an ordered log. The game counts ticks and records menu
  * commands; save requests go to the adapter, whose promise callbacks only enqueue
  * results. `drain()` applies them in arrival order at an event boundary (between
  * ticks, including while paused), so a result never lands mid-tick or advances
  * physics. Each request gets exactly one outcome.
  */
 export function createSaveSession({
-  storage, campaign, initial, generation, commit, load = loadCampaignSave, confirm, delivery,
+  storage, campaign, initial, generation, commit, load = loadCampaignSave, confirm, delivery, logTicks = false,
 }: {
   storage: CampaignStorage; campaign: M3Definition; initial: SaveResult; generation: number; commit?: Commit; load?: Load;
   confirm?: ReturnType<typeof campaignWriter>["confirm"];
   delivery?: Delivery;
+  /** Give each tick its own entry, for a recording to read back. A game left open would add 60 a second. */
+  logTicks?: boolean;
 }) {
   const writer = campaignWriter(initial);
   const write = commit ?? writer.commit;
@@ -145,10 +147,10 @@ export function createSaveSession({
   }
 
   return {
-    /** Record one completed simulation tick. */
+    /** Count one completed simulation tick. Every later event carries the count. */
     tick() {
       tickCount++;
-      append({ kind: "tick" });
+      if (logTicks) append({ kind: "tick" });
     },
     /** Record a menu command at the current boundary. */
     command(command: string) {
