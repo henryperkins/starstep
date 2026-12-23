@@ -132,12 +132,12 @@ function createStory(stage: Stage, record?: ReturnType<typeof openRecord>): { ti
 
 ### Task 5: Pell in the courtyard
 
-**Files:** Create `people.ts`, `files.ts`, `shelf.ts`, `models/pell.glb`, `models/pell-desk.glb`. Modify `src/game/render.ts`. Test `people.test.ts`, with the real models.
+**Files:** Create `people.ts`, `files.ts`, `shelf.ts`, `models/pell.glb`, `models/pell-desk.glb`. Modify `src/game/render.ts`. Test `people.test.ts`, with the real models, and `shelf.test.ts`, which builds the story's files for each entry.
 
 **Consumes:** `PLACES`. **Produces:** `people(root: T.Group, land: CourseId, ramp: T.Texture, warm: (person: T.Object3D) => Promise<unknown>, read?: (file: string, signal: AbortSignal) => Promise<ArrayBuffer>)`, which gives `{ standing(who): boolean; sync(on: boolean, playing: boolean, time: number): void; dispose(): void } | undefined`; and `World.standing(who: Who): boolean`.
 
 - [x] Failing tests: nothing is read until `on` and `playing`. Pell stands at (−10.6, 0, 1.6) facing (−4, 12), with the desk at offset (0.40, 0.62), turned −0.38, and `PipPrint` hidden. The same `time` gives the same joints, and 0 is the first frame. Turning `on` off hides him and he isn't standing. A failed read of either file leaves nobody. Leaving mid-load adds nothing. `dispose()` releases every geometry, material, texture and skeleton. A land with nobody gives `undefined`.
-- [x] Implement with the material and rim from `npc-preview.ts`, but the usual shadow side. `warm` compiles him before he is added. Store his joint numbers as floats. Give the skin a fixed, slightly larger bound so he can be culled.
+- [x] Implement with the material and rim from `npc-preview.ts`, but the usual shadow side. `warm` compiles him before he is added. Store his joint numbers as floats. Cull him by the bound his file gives, which holds every movement.
 - [x] In `render.ts`: make it beside `accents(...)`, call `sync(produced("story"), sim.mode !== "title", time)` in `pose()`, and dispose it in `disposeLevel()` before the tree.
 - [x] Run the file and `npm run typecheck`. Commit.
 
@@ -160,19 +160,33 @@ function createStory(stage: Stage, record?: ReturnType<typeof openRecord>): { ti
 - [x] While there is a line, the bubble replaces `CueLane`. With only a button, both controls get the HUD with `prompt` set to it, so it looks like a gate's. A gate's own prompt always wins.
 - [x] The touch button's accessible name is its words, not "Enter". The visible words are hidden from screen readers, which hear them from a status region that is always present.
 - [x] Browser check at 390×844, 360×640, 320×568, 844×390, 667×375, 640×360 and 1280×800, for every one of Pell's lines: all words visible, nothing over Pip, the stick, the buttons, the status cards or the unsaved-crest card, and the button in the same place from "Talk to Pell" to "Done".
-- [x] The same at 20, 24 and 32 px text: every word on screen and the button in reach. The same below a notch, upright and sideways, and with text the phone enlarges itself.
+- [x] The same at 12, 20, 24 and 32 px text: every word on screen and the button in reach. The same below a notch, upright and sideways, and with text the phone enlarges itself.
+- [x] Known limit: with very large text on a small phone, or on an upright screen 555 px tall or less, no clear place is left above Pip. The words then cover the hearts and the score, but never Pause, Pip or a control.
 - [x] Commit.
 
 ### Task 8: Check it, then stop
 
-- [ ] Play in a real browser with keyboard, controller and touch: both conversations, walking away, pausing and going through a gate mid-line, hurt, a hidden tab, lost graphics, sound off, a missing model, a missing recording, reload.
-- [ ] A late save with 15 crests that has met nobody goes straight to the ledger and line seventeen.
-- [ ] Before against `f0860cd` in the same poses, pixel for pixel. Four round trips to Meadow Rise leave geometries, textures and programs unchanged. Firefox and WebKit open with a clean console.
-- [ ] `check:game`, `test:lib`, `test:scripts`, `course:check` for both campaigns, `asset:check`, `freeze:graybox`, `freeze-diff.mjs` and `check:text`, against the lists taken before the work.
-- [ ] A review by fresh reviewers. Fix what is real. Tell the owner how to play it, what was checked and what wasn't, and wait.
+- [x] Play in a real browser with keyboard, controller and touch: both conversations, walking away, pausing and going through a gate mid-line, hurt, a hidden tab, lost graphics, sound off, a missing model, a missing recording, reload.
+- [x] A late save with 15 crests that has met nobody goes straight to the ledger and line seventeen.
+- [x] Before against `f0860cd` in the same poses, pixel for pixel. Four round trips to Meadow Rise leave geometries, textures and programs unchanged. Firefox and WebKit open with a clean console.
+- [x] `check:game`, `test:lib`, `test:scripts`, `course:check` for both campaigns, `asset:check`, `freeze:graybox`, `freeze-diff.mjs` and `check:text`, against the lists taken before the work.
+- [x] A review by fresh reviewers. Fix what is real.
+- [ ] The owner plays Pell on a computer and a phone. Nothing else starts before that.
+
+**Results on 2026-12-23, at `c4ddf41`:**
+
+- 936 game tests, 59 library tests, both `course:check` runs and `freeze:graybox` pass. `check:text` has no faults in 956 checks.
+- `test:scripts` fails the same 20 tests as before, `asset:check` prints the same faults, and `freeze-diff.mjs` lists the same 8 lines.
+- M2 has 62 files and Ember 71, none from the story. The ordinary game's pictures match `f0860cd` exactly.
+- Before matches `f0860cd` in all five lands on Balanced. On every setting Skykeep has two versions of itself, depending on when its finer textures finish painting. They differ by one step of 255 in at most 28 of 100,000 pixels, and `f0860cd` draws both too.
+- Pell adds 6 draw calls and 12,370 triangles, 9 to 11% more triangles. His first frame is on time in Chromium. Firefox pauses for about 0.12 s, because it links shaders on the main thread.
+- Just after Start, `f0860cd` has two pauses of its own, about 0.3 s each on the test computer. They aren't his.
+- Not tested: a real phone, a physical controller, and sound in Firefox or WebKit.
 
 ## For the parts after this one
 
 - **Handsel's head shake** goes in `perform` in `src/game/art/courier.ts`, which poses the finished Pip. The line the design names, `pip-motion.ts:107`, only poses the earlier study of Pip.
 - **No project test notices if the story is unplugged** from `game.ts`, `render.ts` or the overlay. Only a browser can. Add a script that walks up to somebody and talks, along with `docs/verification/m3-story-opening.md`.
-- `script.test.ts` holds a fingerprint of each talk's words and recordings. Add one for each new talk, taken from the kit.
+- `script.test.ts` holds a fingerprint of each talk's words and recordings. Add one for each new talk, taken from the kit. That test and three in `people.test.ts` name Pell alone.
+- **Gran and Handsel both stand within 8 units of where Pip arrives in Meadow Rise,** and `layer.ts` gets only the first person's recordings ready. Get everybody's within reach, or Handsel's first line can be late on a slow connection.
+- **Nothing tells the scene that somebody has gone.** Once `until` removes Handsel's talks, `people.ts` has to hide him too, or he stands there and doesn't answer.
