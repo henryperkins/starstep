@@ -178,7 +178,7 @@ function createStory(stage: Stage, record?: ReturnType<typeof openRecord>): { ti
 - 936 game tests, 59 library tests, both `course:check` runs and `freeze:graybox` pass. `check:text` has no faults in 956 checks.
 - `test:scripts` fails the same 20 tests as before, `asset:check` prints the same faults, and `freeze-diff.mjs` lists the same 8 lines.
 - M2 has 62 files and Ember 71, none from the story. The ordinary game's pictures match `f0860cd` exactly.
-- Before matches `f0860cd` in all five lands on Balanced. On every setting Skykeep has two versions of itself, depending on when its finer textures finish painting. They differ by one step of 255 in at most 28 of 100,000 pixels, and `f0860cd` draws both too.
+- Before matches `f0860cd` in all five lands on Balanced, and in four on Performance. Skykeep comes out in one of two versions from load to load, depending on when its finer textures finish painting. `f0860cd` draws both too. On Performance and Balanced they differ by one step of 255 in at most 28 of 100,000 pixels. On High both versions turn up in the same proportion, but the difference wasn't measured.
 - Pell adds 6 draw calls and 12,370 triangles, 9 to 11% more triangles. His first frame is on time in Chromium. Firefox pauses for about 0.12 s, because it links shaders on the main thread.
 - Just after Start, `f0860cd` has two pauses of its own, about 0.3 s each on the test computer. They aren't his.
 - Not tested: a real phone, a physical controller, and sound in Firefox or WebKit.
