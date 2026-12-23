@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test, type TestContext } from "node:test";
-import { Group, Mesh, MeshToonMaterial, type Object3D, ShaderLib, SkinnedMesh, Texture, Vector3, type WebGLRenderer } from "three";
+import { AnimationMixer, Group, Mesh, MeshToonMaterial, type Object3D, type Quaternion, ShaderLib, SkinnedMesh, Texture, Vector3, type WebGLRenderer } from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { people } from "./people.ts";
 import type { Who } from "./script.ts";
 
@@ -30,18 +31,24 @@ const model = async (file: string) => Uint8Array.from(await readFile(new URL(`./
 /** Loading takes as long as the machine needs, so wait for what it leads to. */
 const until = async (done: () => boolean) => { for (let i = 0; i < 1000 && !done(); i++) await new Promise(next => setTimeout(next, 5)); };
 
-type Moment = { on?: boolean; playing?: boolean; time?: number; yaw?: number };
+type Moment = { on?: boolean; playing?: boolean; time?: number; yaw?: number; found?: string[]; reduced?: boolean; pip?: [number, number] };
 function visit(t: TestContext, land: Land, { read = model, warm = async () => {} }: {
   read?: (file: string, signal: AbortSignal) => Promise<ArrayBuffer>; warm?: (person: Object3D) => Promise<unknown>;
 } = {}) {
   const root = new Group(), asked: string[] = [], warned = t.mock.method(console, "warn", () => {});
   const cast = people(root, land, new Texture(), warm, (file, signal) => { asked.push(file); return read(file, signal); })!;
   t.after(() => cast.dispose());
-  const look = ({ on = true, playing = true, time = 0, yaw = 0 }: Moment = {}) => { cast.sync(on, playing, time, yaw); root.updateMatrixWorld(true); };
-  /** Waits until everybody has come, or couldn't. */
-  const enter = async (moment: Moment = {}) => {
-    look(moment);
-    await until(() => living(land).filter(({ who }) => cast.standing(who)).length + warned.mock.callCount() >= living(land).length);
+  /** One frame. Pip starts far from everybody. */
+  const look = ({ on = true, playing = true, time = 0, yaw = 0, found = [], reduced = false, pip: [x, z] = [0, 60] }: Moment = {}) => {
+    cast.sync(on, { mode: playing ? "play" : "title", found: new Set(found), reducedMotion: reduced, player: { pos: { x, y: 0.58, z } } }, time, yaw);
+    root.updateMatrixWorld(true);
+  };
+  /** Frames go by until this many have come, or couldn't. */
+  const enter = async (moment: Moment = {}, many = living(land).length) => {
+    await until(() => {
+      look(moment);
+      return living(land).filter(({ who }) => cast.standing(who)).length + warned.mock.callCount() >= many;
+    });
     look(moment);
   };
   const part = (who: Who, name: string) => {
@@ -116,6 +123,105 @@ test("what they keep beside them is placed from their feet", async t => {
       near(item.getWorldPosition(new Vector3()).toArray(), [at[0] + x * cos + z * sin, at[1], at[2] - x * sin + z * cos], name);
       near(item.getWorldDirection(new Vector3()).toArray(), [Math.sin(turn + turned), 0, Math.cos(turn + turned)], name + "'s front");
     }
+    warned.mock.restore();
+  }
+});
+
+test("Handsel has left both lands once the Vault's crest is found, with nothing of Handsel's loaded, and everybody else is there", async t => {
+  for (const land of lands) {
+    const { cast, asked, root, enter, warned } = visit(t, land), rest = living(land).filter(({ who }) => who !== "handsel");
+    await enter({ found: ["keep-roof", "ember-vault"] }, rest.length);
+    assert.deepEqual(root.children.map(({ name }) => name).sort(), rest.map(({ who }) => who).sort());
+    assert.deepEqual(asked.sort(), rest.flatMap(({ files }) => files).sort());
+    assert.equal(cast.standing("handsel"), false);
+    warned.mock.restore();
+  }
+});
+
+test("in Meadow Rise the bag gets its strap with the bubble that mentions it, and keeps it. In Skykeep it never has one", async t => {
+  const before = new Set(["handsel/skykeep"]), after = new Set([...before, "handsel/meadow-rise"]);
+  for (const land of lands) {
+    const { cast, look, enter, part, warned } = visit(t, land);
+    cast.heard(before);
+    await enter();
+    assert.equal(part("handsel", "Bag").visible, true);
+    assert.equal(part("handsel", "Strap").visible, false, land);
+    cast.heard(after); look();
+    assert.equal(part("handsel", "Strap").visible, land === "meadow", land);
+    warned.mock.restore();
+    // The next time Pip comes, it's there from the start.
+    const again = visit(t, land);
+    again.cast.heard(after);
+    await again.enter();
+    assert.equal(again.part("handsel", "Strap").visible, land === "meadow", land);
+    again.warned.mock.restore();
+  }
+});
+
+/** One of the file's own movements, played alone. */
+async function plain(file: string, movement: string) {
+  const { scene, animations } = await new GLTFLoader().parseAsync(await model(file), ""), mixer = new AnimationMixer(scene);
+  mixer.clipAction(animations.find(({ name }) => name === movement)!).play();
+  return (time: number, bone: string) => { mixer.setTime(time); return scene.getObjectByName(bone)!.quaternion.clone(); };
+}
+
+test("Gran peels until Pip is near, then looks up with her hands still at it, and goes back to it when he leaves", async t => {
+  const { look, enter, part } = visit(t, "meadow"), [peel, up] = [await plain("gran", "peel"), await plain("gran", "look_up")];
+  const hands = ["handL", "handR"], face = ["head", "earL", "earR"];
+  const far: [number, number] = [4.6, 15.2 + 5.2], close: [number, number] = [4.6, 15.2 + 4.8];
+  await enter({ pip: far });
+  const bone = (name: string) => (part("gran", "Gran_Russet") as SkinnedMesh).skeleton.bones.find(bone => bone.name === name)!.quaternion;
+  const like = (got: Quaternion, want: Quaternion, what: string) => assert.ok(got.angleTo(want) < 1e-3, `${what} is ${got.angleTo(want)} away`);
+  let time = 1.3;
+  look({ pip: far, time });
+  for (const name of [...hands, ...face]) like(bone(name), peel(time, name), name + " while she peels");
+  // Sixty frames a second, from the moment he comes near.
+  let last = bone("head").clone(), between = false;
+  for (let i = 0; i < 24; i++) {
+    look({ pip: close, time: time += 1 / 60 });
+    const down = bone("head").angleTo(peel(time, "head")), left = bone("head").angleTo(up(time, "head"));
+    between ||= down > 0.05 && left > 0.05;
+    assert.ok(bone("head").angleTo(last) < 0.035, "she doesn't snap");
+    last = bone("head").clone();
+  }
+  assert.ok(between, "she passes through the poses in between");
+  for (const name of face) like(bone(name), up(time, name), name + " when she looks up");
+  for (const name of hands) like(bone(name), peel(time, name), name + " when she looks up");
+  const held = bone("head").toArray();
+  look({ pip: far, time }); look({ pip: far, time });
+  assert.deepEqual(bone("head").toArray(), held, "stopped time holds her still");
+  for (let i = 0; i < 24; i++) look({ pip: far, time: time += 1 / 60 });
+  for (const name of [...hands, ...face]) like(bone(name), peel(time, name), name + " once he has gone");
+});
+
+test("with reduced motion Gran looks up at once, and if Pip is already near when she arrives she's looking up", async t => {
+  const up = await plain("gran", "look_up"), close: [number, number] = [4.6, 18];
+  const still = visit(t, "meadow");
+  await still.enter({ reduced: true });
+  still.look({ reduced: true, pip: close });
+  const head = (v: ReturnType<typeof visit>) => (v.part("gran", "Gran_Russet") as SkinnedMesh).skeleton.bones.find(({ name }) => name === "head")!.quaternion;
+  assert.ok(head(still).angleTo(up(0, "head")) < 1e-3);
+  still.warned.mock.restore();
+  const met = visit(t, "meadow");
+  await met.enter({ time: 2, pip: close });
+  assert.ok(head(met).angleTo(up(2, "head")) < 1e-3);
+});
+
+test("everybody's files are asked for together, and they're stood up one in a frame, without waiting for one who never comes", async t => {
+  for (const land of lands) for (const { who: lost, files } of living(land)) {
+    const { root, asked, look, warned } = visit(t, land, { read: file => files.includes(file) ? new Promise(() => {}) : model(file) });
+    look();
+    assert.equal(asked.length, living(land).flatMap(person => person.files).length, "all at once");
+    let there = 0;
+    await until(() => {
+      const more = root.children.length - there;
+      assert.ok(more <= 1, `${more} in one frame`);
+      there += more;
+      look();
+      return there === living(land).length - 1;
+    });
+    assert.deepEqual(root.children.map(({ name }) => name).sort(), living(land).map(({ who }) => who).filter(who => who !== lost).sort());
+    assert.equal(warned.mock.callCount(), 0);
     warned.mock.restore();
   }
 });
@@ -218,6 +324,20 @@ everybody("their sign faces the camera whichever way they face, and drifts with 
   assert.equal(height(0.8), later);
 });
 
+everybody("their sign clears the top of their head by as much as Pell's does, through their whole movement", ({ look, part }, { who, at, body, lasts }) => {
+  const mesh = part(who, body) as SkinnedMesh, sign = part(who, "news"), point = new Vector3();
+  const tail = Math.min(...Array.from({ length: sign.geometry.attributes.position.count }, (_, i) => sign.geometry.attributes.position.getY(i)));
+  for (let time = 0; time < lasts; time += 0.4) {
+    look({ time });
+    let top = -Infinity;
+    for (let i = 0; i < mesh.geometry.attributes.position.count; i++) top = Math.max(top, mesh.localToWorld(mesh.getVertexPosition(i, point)).y);
+    const gap = sign.getWorldPosition(point).y + tail - top;
+    assert.ok(gap > 0.08 && gap < 0.26, `${gap} over their head`);
+  }
+  look();
+  if (who === "pell") assert.ok(Math.abs(sign.getWorldPosition(point).y - at[1] - 1.6) < 0.005, "where Pell's has always been");
+});
+
 test("the Before view hides everybody and nobody can be spoken to, without loading them twice", async t => {
   for (const land of lands) {
     const { cast, root, asked, look, enter, warned } = visit(t, land), here = living(land);
@@ -234,8 +354,7 @@ test("the Before view hides everybody and nobody can be spoken to, without loadi
 test("switching to Before while they load keeps them out of sight when they arrive", async t => {
   const { root, look } = visit(t, "keep");
   look();
-  look({ on: false });
-  await until(() => root.children.length === 3);
+  await until(() => { look({ on: false }); return root.children.length === 3; });
   assert.deepEqual(root.children.map(({ visible }) => visible), [false, false, false]);
 });
 
@@ -280,11 +399,12 @@ test("leaving while they load puts nobody in the next land", async t => {
     const before = warmed;
     cast.dispose();
     release();
-    await until(() => pictures.made > made && pictures.open === open);
+    await new Promise(done => setTimeout(done, 60));
     assert.equal(warmed, before, "nobody is made ready for a land Pip has left");
     assert.equal(root.children.length, 0, moment);
     assert.equal(cast.standing("pell"), false);
-    assert.ok(pictures.made > made && pictures.open === open, "their pictures are closed");
+    assert.equal(pictures.made > made, moment === "warm");
+    assert.equal(pictures.open, open, "their pictures are closed");
     assert.equal(warned.mock.callCount(), 0);
     warned.mock.restore();
   }
