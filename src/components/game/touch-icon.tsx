@@ -53,6 +53,9 @@ const icons = {
     <path fillRule="evenodd" d="M17 26v-7a15 15 0 0 1 30 0v7h2a4 4 0 0 1 4 4v23a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4V30a4 4 0 0 1 4-4Zm6 0h18v-7a9 9 0 0 0-18 0Zm6 16-1 7h8l-1-7a5 5 0 1 0-6 0Z" />
   ),
   pause: <path d="M14 12h13v40H14zm23 0h13v40H37z" />,
+  talk: (
+    <path fillRule="evenodd" d="M15 9h34a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9H33L18 57V45h-3a9 9 0 0 1-9-9V18a9 9 0 0 1 9-9Zm1 10v5h32v-5Zm0 11v5h21v-5Z" />
+  ),
 };
 
 const glyphs = {

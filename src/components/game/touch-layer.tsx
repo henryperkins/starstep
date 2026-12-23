@@ -7,7 +7,8 @@ import { moveGlyph, TOUCH_HOLD_MS, TouchMoves, type MoveButton, type MoveFeedbac
 import { effectiveReducedMotion } from "@/game/prefs";
 import type { Hud } from "@/game/store";
 
-export function TouchLayer({ hud }: { hud: Hud }) {
+/** `talk` says the prompt is somebody to talk to, and not a gate. */
+export function TouchLayer({ hud, talk = false }: { hud: Hud; talk?: boolean }) {
   const [layout, setLayout] = useState(0);
   useEffect(() => {
     const reset = () => {
@@ -30,7 +31,7 @@ export function TouchLayer({ hud }: { hud: Hud }) {
       <Stick />
       {hud.prompt && (
         <div className="cue-lane touch-prompt absolute flex justify-center">
-          <InteractButton prompt={hud.prompt} detail={hud.gateDetail} locked={hud.promptLocked} />
+          <InteractButton prompt={hud.prompt} detail={hud.gateDetail} locked={hud.promptLocked} talk={talk} />
         </div>
       )}
       <MoveButtons action={hud.action} />
@@ -139,7 +140,7 @@ function MoveButtons({ action }: Pick<Hud, "action">) {
   );
 }
 
-function InteractButton({ prompt, locked, detail }: { prompt: string; locked: boolean; detail: string | null }) {
+function InteractButton({ prompt, locked, detail, talk }: { prompt: string; locked: boolean; detail: string | null; talk: boolean }) {
   const name = "interact";
   const label = bindingLabel(name, "touch");
   const owner = useRef<number | null>(null);
@@ -158,8 +159,9 @@ function InteractButton({ prompt, locked, detail }: { prompt: string; locked: bo
       data-action={name}
       data-held={held}
       data-locked={locked}
-      aria-label={label}
-      aria-description={detail ? `${prompt}. ${detail}` : prompt}
+      data-talk={talk || undefined}
+      aria-label={talk ? prompt : label}
+      aria-description={talk ? undefined : detail ? `${prompt}. ${detail}` : prompt}
       className="touch-button pointer-events-auto touch-none"
       onPointerDown={(event) => {
         event.preventDefault();
@@ -180,7 +182,7 @@ function InteractButton({ prompt, locked, detail }: { prompt: string; locked: bo
       }}
     >
       <span className="touch-face">
-        <TouchIcon name={locked ? "locked" : name} />
+        <TouchIcon name={talk ? "talk" : locked ? "locked" : name} />
         <span className="leading-tight">
           <span>{prompt}</span>
           {detail && <span data-gate-detail className="block text-xs text-keep-gold">{detail}</span>}
