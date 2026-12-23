@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { m3Campaign } from "@/game/content/campaign";
 import { TALKS, type Line, type Talk } from "./script.ts";
 import { nextTalk } from "./talk-rule.ts";
 
@@ -14,10 +15,34 @@ test("Pell greets a new courier once, then repeats himself", () => {
   assert.equal(ask([], ["pell/start"]), "again:pell/start");
 });
 
-test("any crest moves Pell on to the ledger, whether or not he has been met", () => {
-  assert.equal(ask(["keep-lookout"]), "pell/first-crest");
-  assert.equal(ask(["keep-lookout"], ["pell/start"]), "pell/first-crest");
-  assert.equal(ask(["keep-lookout"], ["pell/start", "pell/first-crest"]), "again:pell/first-crest");
+const opening = ["keep-roof", "keep-courtyard", "keep-lookout", "meadow-summit", "meadow-secret", "meadow-reds", "meadow-mastery"];
+
+test("Pell introduces himself before anything newer, to anybody still in the first two lands", () => {
+  for (const crests of [["keep-courtyard"], ["meadow-summit"], opening]) {
+    assert.equal(ask(crests), "pell/start");
+    assert.equal(ask(crests, ["pell/start"]), "pell/first-crest");
+    assert.equal(ask(crests, ["pell/start", "pell/first-crest"]), "again:pell/first-crest");
+  }
+});
+
+test("somebody who heard about the ledger first still gets the introduction, once", () => {
+  assert.equal(ask(["keep-courtyard"], ["pell/first-crest"]), "pell/start");
+  assert.equal(ask(["keep-courtyard"], ["pell/first-crest", "pell/start"]), "again:pell/first-crest");
+});
+
+test("a crest from further on means the introduction has had its day", () => {
+  for (const crests of [["clouds-far"], [...opening, "clouds-secret"], ["ember-vault"]]) assert.equal(ask(crests), "pell/first-crest");
+});
+
+test("a crest's name starts with its land, which is how the rule tells", () => {
+  for (const { id, course } of m3Campaign.objectives) assert.ok(id.startsWith(course + "-"), id);
+});
+
+test("what there is to say is the talk's own lines the first time, and one short line after that", () => {
+  const [{ lines, again }] = TALKS;
+  const now = (heard: string[]) => nextTalk(TALKS, "pell", "keep", new Set(), new Set(heard))?.lines;
+  assert.deepEqual(now([]), lines);
+  assert.deepEqual(now(["pell/start"]), [again]);
 });
 
 test("a late save that has met nobody hears only what is current", () => {

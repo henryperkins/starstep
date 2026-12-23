@@ -7,6 +7,8 @@ export type Line = { text: string; audio: string };
 export type Moment = "start" | "first-crest" | "summit";
 export type Talk = {
   id: string; who: Who; land: CourseId; when: Moment;
+  /** Comes before anything newer, for anybody who hasn't heard it and is still in the first two lands. */
+  introduction?: true;
   /** Finding this crest ends it. */
   until?: string;
   lines: readonly Line[];
@@ -32,7 +34,7 @@ export const PLACES: readonly Place[] = [
 // Every word matches its recording. Never change one without the other.
 export const TALKS: readonly Talk[] = [
   {
-    id: "pell/start", who: "pell", land: "keep", when: "start",
+    id: "pell/start", who: "pell", land: "keep", when: "start", introduction: true,
     lines: [
       { text: "Ah. The new courier. You’re early. I set out to meet you on Tuesday.", audio: "pell/start-1.mp3" },
       { text: "The lands are drifting. Wider gaps every year. I’ve eleven letters I can’t deliver.", audio: "pell/start-2.mp3" },

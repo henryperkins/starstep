@@ -90,8 +90,26 @@ test("a held button is one press", t => {
   assert.equal(words(), start.lines[0].text);
 });
 
-test("a first crest moves him on to the ledger, met or not", t => {
-  const { press } = visit(t, { crests: ["keep-lookout"] });
+test("a crest taken before he has finished doesn't cost his introduction, and the ledger comes after it", t => {
+  const { sim, go, step, press } = visit(t);
+  press(); press();
+  assert.equal(words(), start.lines[1].text);
+  go(-10.6 + 5); step([], 2);
+  assert.equal(words(), undefined);
+  sim.found.add("keep-courtyard");
+  go(-10.6 + 2); step([], 2);
+  for (const { text } of start.lines) { press(); assert.equal(words(), text); }
+  press();
+  assert.equal(words(), undefined);
+  assert.equal(button(), "Talk to Pell");
+  press();
+  assert.equal(words(), ledger.lines[0].text);
+});
+
+test("once he has introduced himself, a first crest moves him on to the ledger", t => {
+  const record = openRecord(memoryStorage());
+  record.hear("pell/start");
+  const { press } = visit(t, { crests: ["keep-lookout"], record });
   press();
   assert.equal(words(), ledger.lines[0].text);
   press(); press();
