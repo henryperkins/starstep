@@ -13,6 +13,8 @@ export function openStory(world: Pick<World, "standing" | "news" | "face">) {
     say: name => speak(clip(name)),
     hush,
     news: (who, on) => world.news(who, on),
+    heard: () => {},
+    shake: () => {},
     face: at => world.face(at),
   });
 }

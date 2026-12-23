@@ -93,11 +93,11 @@ export const TALKS: readonly Talk[] = [
     again: { text: "I’ll be here. I’m always here, I find.", audio: "handsel/skykeep-again.mp3" },
   },
   {
-    id: "gran/start", who: "gran", land: "meadow", when: "start",
+    id: "gran/start", who: "gran", land: "meadow", when: "start", introduction: true,
     lines: [
       { text: "There he is. Have you eaten? You haven’t eaten.", audio: "gran/start-1.mp3" },
       { text: "Here. An apple, for handsel. That’s a gift for luck, when you’re starting out.", audio: "gran/start-2.mp3" },
-      { text: "The crest’s at the top of the Rise. I’d go myself, but it’s up.", audio: "gran/start-3.mp3" },
+      { text: "The crest’s at the top of the Rise. I’d go myself, but it’s up.", audio: "gran/start-3.mp3", until: "meadow-summit" },
     ],
     again: { text: "Mind the moss. They mean it, bless them.", audio: "gran/start-again.mp3" },
   },
@@ -130,7 +130,7 @@ export const TALKS: readonly Talk[] = [
     again: { text: "What charming people. They’ve no idea, have they?", audio: "handsel/meadow-rise-again.mp3" },
   },
   {
-    id: "burr/start", who: "burr", land: "meadow", when: "start",
+    id: "burr/start", who: "burr", land: "meadow", when: "start", introduction: true,
     lines: [
       { text: "Halt. Moss Guard. We’re not enemies. We’re security.", audio: "burr/start-1.mp3" },
       { text: "Three hundred years ago a lady said nobody touches the crests. Nobody’s said stop.", audio: "burr/start-2.mp3" },

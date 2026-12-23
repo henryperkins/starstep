@@ -62,10 +62,11 @@ test("after the Crown, Pell leaves out the line about stamping something for the
   assert.deepEqual(says(all.filter(id => id !== "crown-finale")), ["pell/first-crest-1.mp3", "pell/first-crest-2.mp3", "pell/first-crest-3.mp3"]);
 });
 
-test("whatever ends a talk or a line is a real crest, and a talk's last line never ends", () => {
-  for (const { id, until, lines } of TALKS) {
+test("whatever ends a talk or a line is a real crest, and a talk always has something left to say, then and again", () => {
+  for (const { id, until, lines, again } of TALKS) {
     for (const crest of [until, ...lines.map(line => line.until)]) assert.ok(!crest || all.includes(crest), `${id}: ${crest}`);
-    assert.equal(lines.at(-1)?.until, undefined, id);
+    assert.ok(lines.some(line => !line.until), id);
+    assert.ok(!(again ?? lines.at(-1)!).until, id);
   }
 });
 
