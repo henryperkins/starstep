@@ -226,3 +226,12 @@ return { turn, side: narrow * right / 2, along: Math.min(0, ahead) / 2, pull: na
 - The seventeenth parcel stays unexplained until Pell's later talks are built. Until then he repeats his last line after every big moment.
 - Coming from the crates on an upright phone, the button covers his desk. His face is clear.
 - `gran/start` can be lost the same way as Pell's introduction. Give it the same mark when Gran is built.
+- The status card's Meadow Rise arrow follows the controls, not the picture, so it can point up to 50° off while he talks. It's right again as soon as Pip moves.
+- Turning a phone upright in the middle of a talk can leave Pell out of the picture until Pip moves.
+
+## Found in review, for the characters after Pell
+
+- **A question over play.** At a return portal the game asks before it takes Pip home, without leaving play. The sign stays up behind that question, so turn it off while `sim.pendingConfirm` is set. Skykeep has no return portal.
+- **Two people in one land.** Tried by hand, and each had their own sign. Add a test with the second character.
+- **Burr's planned spot, on an upright phone.** The picture can still jump, by up to 28.5° in 24 of 768 positions tried. In about 20 of them Burr ends up behind a wall, because the view checks only that Pip can be seen. Look at this when choosing where Burr stands.
+- **A line left out** still has its recording fetched. `layer.ts` could ask for `soon.lines` instead.
