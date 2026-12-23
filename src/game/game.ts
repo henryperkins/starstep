@@ -9,6 +9,7 @@ import { captureTick, contentFingerprint, createRecorder, type ReplayCommand } f
 import { createSessionDiagnostics } from "@/game/session-diagnostics";
 import { World, type RenderCounts } from "@/game/render";
 import { directViews } from "@/game/view-director";
+import { openStory } from "@/game/story/open";
 import { launchGraphics, reportGraphics } from "@/game/graphics-store";
 import type { CampaignBoot } from "@/game/m3-persistence";
 import { m2Context } from "@/game/content/m2-context";
@@ -249,6 +250,7 @@ export class Game {
       cancelContext();
       resuming = true;
     }, () => this.contextLost || this.dead || document.visibilityState === "hidden");
+    const story = reviewBuild ? openStory(this.world) : undefined;
     const onDown = (e: PointerEvent) => {
       if (this.sim.mode !== "play" || this.sim.pendingConfirm || this.contextLost || views.active()) return;
       if (!this.look.down(e, this.input)) return;
@@ -274,6 +276,7 @@ export class Game {
       event.preventDefault();
       this.contextLost = true;
       views.interrupt();
+      story?.interrupt();
       cancelContext();
       const was = this.sim.mode;
       this.sim.pause();
@@ -380,6 +383,7 @@ export class Game {
     const onHide = () => {
       if (document.visibilityState !== "hidden") { interrupt("visible"); return; }
       views.interrupt();
+      story?.interrupt();
       cancelContext();
       suspendAudioForBackground();
       const was = this.sim.mode;
@@ -550,6 +554,7 @@ export class Game {
         const recorded = recorder?.active() ? captureTick(this.input, first, captured) : null;
         const tickStartedAt = trace ? performance.now() : 0;
         this.sim.step(STEP, first, this.input);
+        story?.tick(this.sim, first && this.input.sample().interactPressed);
         campaign?.session.tick();
         markPlay();
         ticks++;
@@ -564,6 +569,7 @@ export class Game {
         // A gate can open an introduction inside the first substep. Do
         // not run extra ticks or consume lesson time before the first view.
         if (views.active()) {
+          story?.interrupt();
           clock.reset();
           views.render(0);
           this.raf = requestAnimationFrame(loop);
@@ -596,6 +602,7 @@ export class Game {
 
     this.disposeExtras = () => {
       views.dispose();
+      story?.interrupt();
       unsubscribeAudio();
       disposeAudio();
       motion.removeEventListener("change", syncMotion);
