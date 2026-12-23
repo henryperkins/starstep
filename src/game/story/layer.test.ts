@@ -45,9 +45,11 @@ test("Pell offers to talk only beside him, on the ground, and only while he is r
   const { sim, pell, go, step } = visit(t);
   assert.equal(button(), "Talk to Pell");
   assert.equal(words(), undefined);
-  go(-10.6 + 2.3); step([], 2);
+  go(-10.6 + 2.25); step([], 2);
   assert.equal(button(), null);
-  go(-10.6 + 2.1); step(["Space"], 6);
+  go(-10.6 + 2.15); step([], 2);
+  assert.equal(button(), "Talk to Pell");
+  step(["Space"], 6);
   assert.equal(sim.player.grounded, false);
   assert.equal(button(), null);
   step([], 90);
@@ -102,9 +104,9 @@ test("walking away ends it and stops the voice, and coming back starts from the 
   const { pell, record, go, step, press } = visit(t);
   press(); press(); press();
   assert.equal(words(), start.lines[2].text);
-  go(-10.6 + 2.9); step([], 2);
+  go(-10.6 + 2.95); step([], 2);
   assert.equal(words(), start.lines[2].text, "a step back is not leaving");
-  go(-10.6 + 3.1); step([], 2);
+  go(-10.6 + 3.05); step([], 2);
   assert.equal(words(), undefined);
   assert.equal(button(), null);
   assert.equal(pell.hushed, 1);
@@ -114,8 +116,9 @@ test("walking away ends it and stops the voice, and coming back starts from the 
 });
 
 test("nothing pauses, so a jump on the spot goes on listening and can press on", t => {
-  const { sim, step, press } = visit(t);
+  const { sim, go, step, press } = visit(t);
   press();
+  go(-10.6 + 2.9);
   step(["Space"], 12);
   assert.equal(sim.player.grounded, false);
   assert.equal(words(), start.lines[0].text);

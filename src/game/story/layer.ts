@@ -35,7 +35,7 @@ export type Stage = {
 };
 
 export function createStory(stage: Stage, record = openRecord()) {
-  let talk: { place: Place; lines: readonly Line[]; at: number; hear?: string; epoch: number; line: View["line"] } | null = null;
+  let talk: { id: string; place: Place; lines: readonly Line[]; at: number; epoch: number; line: View["line"] } | null = null;
   let prepared = "";
 
   /** A menu, a gate or a knock comes before a chat. */
@@ -58,11 +58,11 @@ export function createStory(stage: Stage, record = openRecord()) {
 
   function say(at: number) {
     if (!talk) return;
-    const { lines, place, hear } = talk, { text, audio } = lines[at];
+    const { id, lines, place } = talk, { text, audio } = lines[at];
     talk.at = at;
     talk.line = { id: audio, name: NAMES[place.who].full, text };
     // Showing the last bubble is what counts. Leave before it and they start again.
-    if (hear && at === lines.length - 1) record.hear(hear);
+    if (at === lines.length - 1) record.hear(id);
     stage.say(audio);
   }
 
@@ -83,7 +83,7 @@ export function createStory(stage: Stage, record = openRecord()) {
         const next = offered(sim);
         if (next) {
           const { place, talk: { id, lines, again }, again: repeat } = next;
-          talk = { place, lines: repeat ? [again] : lines, at: 0, hear: repeat ? undefined : id, epoch: sim.effectEpoch, line: null };
+          talk = { id, place, lines: repeat ? [again] : lines, at: 0, epoch: sim.effectEpoch, line: null };
           say(0);
         }
       }

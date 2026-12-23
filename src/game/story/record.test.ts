@@ -11,6 +11,7 @@ const holding = (raw: string) => {
 
 test("a visit starts with nobody heard, and the next one remembers who was", () => {
   const access = memoryStorage(), record = openRecord(access);
+  assert.equal(STORY_KEY, "starstep-story-v1", "a new name would forget everybody");
   assert.equal(record.heard.size, 0);
   assert.equal(access()!.getItem(STORY_KEY), null, "looking writes nothing");
   record.hear("pell/start");

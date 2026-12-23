@@ -12,7 +12,7 @@ class Device extends EventTarget {
   currentTime = 0;
   destination = {};
   gains: Gain[] = [];
-  lines: { started: boolean; stopped: boolean; onended: (() => void) | null; size: number }[] = [];
+  lines: { started: boolean; stopped: boolean; output: unknown; onended: (() => void) | null; size: number }[] = [];
   createGain() {
     const outputs: unknown[] = [], targets: number[] = [];
     const gain = { outputs, targets, connect: (to: unknown) => outputs.push(to), disconnect() {},
@@ -21,9 +21,9 @@ class Device extends EventTarget {
     return gain;
   }
   createBufferSource() {
-    const line = { started: false, stopped: false, onended: null as (() => void) | null, size: 0,
+    const line = { started: false, stopped: false, output: null as unknown, onended: null as (() => void) | null, size: 0,
       set buffer(clip: { size: number }) { this.size = clip.size; },
-      connect() {}, start() { this.started = true; }, stop() { this.stopped = true; } };
+      connect(to: unknown) { this.output = to; }, start() { this.started = true; }, stop() { this.stopped = true; } };
     this.lines.push(line);
     return line;
   }
@@ -58,6 +58,7 @@ test("a new line cuts the last one short, and the same recording can be said aga
   await voice.say(first);
   assert.deepEqual(device.lines.map(line => [line.size, line.started, line.stopped]), [[1, true, true], [2, true, true], [1, true, false]]);
   assert.deepEqual(talking, [true, false, true, false, true]);
+  assert.deepEqual(device.gains.map(gain => gain.targets), [[0], [0], []], "it fades, because a sudden stop clicks");
 });
 
 test("a line that was stopped or overtaken while it loaded never starts", async () => {
@@ -127,6 +128,7 @@ test("the voice runs through Effects, and the music dips for it by less than for
   speak(clip(1));
   await settle();
   assert.ok(device.lines[0].started);
+  assert.equal(device.lines[0].output, device.gains.at(-1));
   assert.equal(device.gains.at(-1)!.outputs[0], effects);
   assert.equal(music.targets.at(-1), 0.25);
   scene("crest");
