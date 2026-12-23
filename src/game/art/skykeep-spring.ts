@@ -1,10 +1,10 @@
 import * as T from "three";
-import { paint } from "./skykeep-paint";
+import { picture } from "./skykeep-paint";
 
 // The ring in the carving hides the outer 2 cm of this inset. The two
 // counter-moving layers only animate while the game's own clock runs.
 export function addSpring(root: T.Group, ramp: T.Texture) {
-  const pool = paint(768, 768, (c) => {
+  const pool = picture(ramp, "spring-water", 768, 768, (c) => {
     c.translate(384, 384);
     const body = c.createRadialGradient(-42, -68, 0, 0, 0, 386);
     for (const [r, color] of [
@@ -73,7 +73,7 @@ export function addSpring(root: T.Group, ramp: T.Texture) {
   surface.receiveShadow = true;
   // The detached scene owns the pool even if painting the reflection fails.
   root.add(surface);
-  const foam = paint(512, 512, (c) => {
+  const foam = picture(ramp, "spring-reflection", 512, 512, (c) => {
     c.translate(256, 256);
     c.lineCap = "round";
     for (const r of [66, 76, 168, 205]) {

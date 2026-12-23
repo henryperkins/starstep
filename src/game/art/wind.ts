@@ -106,7 +106,9 @@ export function windField(root: T.Group, level: Level, preset: Preset) {
     const shared = amount.includes("freshWind");
     const base = material.onBeforeCompile;
     const key = material.customProgramCacheKey();
-    material.customProgramCacheKey = () => key + "/breeze/" + amount;
+    // Skykeep's programs outlive a visit. Another course must not find one
+    // that sways differently.
+    material.customProgramCacheKey = () => key + (local ? "/layered" : "") + "/breeze/" + amount;
     material.onBeforeCompile = (shader, renderer) => {
       base.call(material, shader, renderer);
       shader.uniforms.breeze = gust;

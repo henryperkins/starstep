@@ -1,6 +1,6 @@
 import * as T from "three";
 import { LEVELS, type DoorDef } from "@/game/levels";
-import { paint } from "@/game/art/skykeep-paint";
+import { picture } from "@/game/art/skykeep-paint";
 import type { SealSurround } from "@/game/restoration";
 
 type Point = [number, number, number];
@@ -333,7 +333,7 @@ function fittings(stone: Relief, metal: Relief) {
 }
 
 // Soft color beneath the plants. All stamped shadows use the same tiny brush.
-function shadeBrush(root: T.Group) {
+function shadeBrush(root: T.Group, ramp: T.Texture) {
   const positions: number[] = [],
     uvs: number[] = [];
   function spot(x: number, y: number, z: number, w: number, h: number, ground = false) {
@@ -346,7 +346,7 @@ function shadeBrush(root: T.Group) {
     }
   }
   function draw() {
-    const map = paint(64, 64, (c) => {
+    const map = picture(ramp, "garden-patina", 64, 64, (c) => {
       const grad = c.createRadialGradient(32, 32, 0, 32, 32, 32);
       grad.addColorStop(0, "#33260b97");
       grad.addColorStop(0.48, "#4d491959");
@@ -683,7 +683,7 @@ export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurrou
     growth = new Relief();
   masonry(stone, metal, frame);
   fittings(stone, metal);
-  const shade = shadeBrush(root);
+  const shade = shadeBrush(root, ramp);
   const curtain = new Relief();
   ivy(stone, growth, curtain, shade, frame);
   shade.draw();

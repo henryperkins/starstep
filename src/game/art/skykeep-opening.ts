@@ -124,7 +124,7 @@ function prepareBasin({ controller, bytes, paint }: ReturnType<typeof fetchOpeni
 const approaching = new WeakMap<T.Texture, ReturnType<typeof prepareBasin>>();
 
 export function approachSkykeep(ramp: T.Texture) {
-  const next = prepareBasin(first ?? fetchOpening());
+  const next = prepareBasin(first ?? fetchOpening(openings.get(ramp)));
   first = undefined;
   approaching.set(ramp, next);
   return () => {
@@ -134,6 +134,12 @@ export function approachSkykeep(ramp: T.Texture) {
       next.discard();
     }
   };
+}
+
+// Once the court has been painted, prepare it for the way back. A portal
+// draws it in the same frame.
+export function approachAgain(ramp: T.Texture) {
+  return openings.has(ramp) ? approachSkykeep(ramp) : undefined;
 }
 
 function surface(root: T.Group, name: string): T.Mesh<T.BufferGeometry, T.MeshToonMaterial> {
@@ -154,7 +160,8 @@ function uploadSource(image: HTMLImageElement) {
   paper.width = image.naturalWidth;
   paper.height = image.naturalHeight;
   try {
-    const pen = paper.getContext("2d");
+    // Chrome uploads a canvas faster from ordinary memory than from the card.
+    const pen = paper.getContext("2d", { willReadFrequently: true });
     if (!pen) return image;
     pen.drawImage(image, 0, 0);
     if (pen.isContextLost?.()) return image;

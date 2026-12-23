@@ -1,13 +1,13 @@
 import * as T from "three";
 import { reviewBuild } from "@/game/comparison";
-import { paint } from "@/game/art/skykeep-paint";
+import { painting, picture, type Paint } from "@/game/art/skykeep-paint";
 import { LEVELS, type Prop } from "@/game/levels";
 
 const tau = Math.PI * 2;
 
 // The asymmetrical swallowtail runs from the signed pivot toward the west
 // stones. The brass point still reads on a narrow screen behind Pip.
-export function directionEnamel() {
+export function directionEnamel(paint: Paint) {
   return paint(768, 384, (c) => {
     const arrow = new Path2D(
       "M20 97 Q134 79 343 18 L276 100 Q470 104 683 308 Q429 218 263 215 L286 318 Q156 190 20 97Z",
@@ -134,20 +134,17 @@ export function addPaving(
 ) {
   // A second, unlit grayscale brush layer carries only contact and broad
   // dappled shade. The repeatable grass image retains its full blade detail.
-  const paper = document.createElement("canvas");
-  paper.width = 1152;
-  paper.height = 1008;
-  const ink = paper.getContext("2d")!;
-  ink.fillStyle = "white";
-  ink.fillRect(0, 0, paper.width, paper.height);
-  ink.scale(24, 24);
-  ink.translate(24, 19);
+  // Collect its strokes while the stones are laid and paint them last, on the
+  // first visit only. The stones come out the same whether or not they run.
+  const strokes: ((ink: CanvasRenderingContext2D) => void)[] = [];
   function shade(x: number, z: number, radius: number, opacity: number) {
-    const wash = ink.createRadialGradient(x, z, 0, x, z, radius);
-    wash.addColorStop(0, "rgba(0,0,0," + opacity + ")");
-    wash.addColorStop(1, "rgba(0,0,0,0)");
-    ink.fillStyle = wash;
-    ink.fillRect(x - radius, z - radius, radius * 2, radius * 2);
+    strokes.push((ink) => {
+      const wash = ink.createRadialGradient(x, z, 0, x, z, radius);
+      wash.addColorStop(0, "rgba(0,0,0," + opacity + ")");
+      wash.addColorStop(1, "rgba(0,0,0,0)");
+      ink.fillStyle = wash;
+      ink.fillRect(x - radius, z - radius, radius * 2, radius * 2);
+    });
   }
   for (const [x, z, r] of [
     [-7, 17, 5.5],
@@ -187,13 +184,15 @@ export function addPaving(
     if (Math.abs(min[1]) > 0.001) continue;
     const w = max[0] - min[0],
       d = max[2] - min[2];
-    for (let n = 1; n <= 6; n++) {
-      const r = n * 0.058;
-      ink.fillStyle = "rgba(0,0,0," + 0.17 / n + ")";
-      ink.beginPath();
-      ink.roundRect(min[0] - r, min[2] - r, w + 2 * r, d + 2 * r, r);
-      ink.fill();
-    }
+    strokes.push((ink) => {
+      for (let n = 1; n <= 6; n++) {
+        const r = n * 0.058;
+        ink.fillStyle = "rgba(0,0,0," + 0.17 / n + ")";
+        ink.beginPath();
+        ink.roundRect(min[0] - r, min[2] - r, w + 2 * r, d + 2 * r, r);
+        ink.fill();
+      }
+    });
   }
   const footprints: Array<(x: number, z: number) => boolean> = [];
   let seed = 83241;
@@ -244,17 +243,19 @@ export function addPaving(
     // The optional spur can disappear on a return or a live switch.
     // Keep its silhouette out of the permanent lawn contact texture.
     if (!spur) {
-      ink.save();
-      ink.shadowColor = "rgba(18,11,6,.75)";
-      ink.shadowBlur = 2.6;
-      ink.shadowOffsetX = -1.4;
-      ink.shadowOffsetY = 1.5;
-      ink.fillStyle = "#5a5a5a";
-      ink.beginPath();
-      for (const p of outside) ink.lineTo(p[0], p[2]);
-      ink.closePath();
-      ink.fill();
-      ink.restore();
+      strokes.push((ink) => {
+        ink.save();
+        ink.shadowColor = "rgba(18,11,6,.75)";
+        ink.shadowBlur = 2.6;
+        ink.shadowOffsetX = -1.4;
+        ink.shadowOffsetY = 1.5;
+        ink.fillStyle = "#5a5a5a";
+        ink.beginPath();
+        for (const p of outside) ink.lineTo(p[0], p[2]);
+        ink.closePath();
+        ink.fill();
+        ink.restore();
+      });
     }
     const center = point(0, 0, 0.014);
     const uvStart = slabs.uvs.length;
@@ -479,31 +480,40 @@ export function addPaving(
     flag(-5.06, 3.18, 0.94, 0.62, -1.62, false, true);
     // Multiplication by one preserves the red contact channel. Green
     // carries foot wear along the dry bend, clear of the wet basin ring.
-    const route = new Path2D("M0.29 17.3Q0 15.62 -2.61 13.39C-5.72 10.87 -8.8 9.2 -7.2 5S-6.9 0.1 -7.66 -2Q-8.12 -4 -8 -9");
-    ink.save();
-    ink.globalCompositeOperation = "multiply";
-    ink.lineCap = "round";
-    for (const [width, strength] of [[2.83, 0.063], [2.31, 0.105], [1.86, 0.151], [1.37, 0.258], [0.87, 0.245]]) {
-      ink.lineWidth = width;
-      ink.strokeStyle = "rgba(255,0,255," + strength + ")";
-      ink.stroke(route);
-    }
-    for (let j = 0; j < 81; j++) {
-      const p = west.getPointAt(j / 81);
-      const v = (j % 2 ? 1 : -1) * (0.51 + 0.36 * random());
-      ink.fillStyle = "rgba(255,0,255,0.13)";
-      ink.beginPath();
-      ink.ellipse(p.x + v, p.z + v * 0.24, 0.064 + random() * 0.139, 0.109 + random() * 0.184, j, 0, tau);
-      ink.fill();
-    }
-    ink.restore();
+    strokes.push((ink) => {
+      const route = new Path2D("M0.29 17.3Q0 15.62 -2.61 13.39C-5.72 10.87 -8.8 9.2 -7.2 5S-6.9 0.1 -7.66 -2Q-8.12 -4 -8 -9");
+      ink.save();
+      ink.globalCompositeOperation = "multiply";
+      ink.lineCap = "round";
+      for (const [width, strength] of [[2.83, 0.063], [2.31, 0.105], [1.86, 0.151], [1.37, 0.258], [0.87, 0.245]]) {
+        ink.lineWidth = width;
+        ink.strokeStyle = "rgba(255,0,255," + strength + ")";
+        ink.stroke(route);
+      }
+      for (let j = 0; j < 81; j++) {
+        const p = west.getPointAt(j / 81);
+        const v = (j % 2 ? 1 : -1) * (0.51 + 0.36 * random());
+        ink.fillStyle = "rgba(255,0,255,0.13)";
+        ink.beginPath();
+        ink.ellipse(p.x + v, p.z + v * 0.24, 0.064 + random() * 0.139, 0.109 + random() * 0.184, j, 0, tau);
+        ink.fill();
+      }
+      ink.restore();
+    });
   }
+  const contacts = painting(ramp, "contacts", 1152, 1008, (ink) => {
+    ink.fillStyle = "white";
+    ink.fillRect(0, 0, 1152, 1008);
+    ink.scale(24, 24);
+    ink.translate(24, 19);
+    for (const stroke of strokes) stroke(ink);
+  });
   const paving = slabs.add(
     root,
     "meadow-paving",
     new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, map: stone }),
   );
-  const sprig = paint(384, 256, (c) => {
+  const sprig = picture(ramp, "west-leaves", 384, 256, (c) => {
     const stem = new Path2D("M176 236Q183 153 254 102Q207 158 204 229Z");
     const right = new Path2D(
       "M191 170Q184 58 359 14Q355 178 216 168Q240 119 297 75Q215 107 191 170Z",
@@ -541,7 +551,7 @@ export function addPaving(
   paving.setDrawRange(0, stones);
   trail.setDrawRange(0, originals);
   return {
-    shade: new T.CanvasTexture(paper),
+    shade: new T.CanvasTexture(contacts),
     showLeaf(show: boolean, worn = false) {
       enamel.emissive.setRGB(worn ? 0.031 : 0, worn ? 0.047 : 0, worn ? 0.008 : 0);
       paving.setDrawRange(0, show ? paving.attributes.position.count : stones);
