@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test, type TestContext } from "node:test";
-import { Group, Mesh, MeshToonMaterial, ShaderLib, SkinnedMesh, Texture, Vector3, type WebGLRenderer } from "three";
+import { Group, Mesh, MeshToonMaterial, type Object3D, ShaderLib, SkinnedMesh, Texture, Vector3, type WebGLRenderer } from "three";
 import { people } from "./people.ts";
 
 // The real models, through the real loader. Only the pictures' pixels are stand-ins.
@@ -21,9 +21,9 @@ function courtyard(t: TestContext, read: (file: string, signal: AbortSignal) => 
   const cast = people(root, "keep", new Texture(), warm, (file, signal) => { asked.push(file); return read(file, signal); })!;
   t.after(() => cast.dispose());
   const enter = async (time = 0) => {
-    cast.sync(true, true, time);
+    cast.sync(true, true, time, 0);
     await until(() => cast.standing("pell") || warned.mock.callCount() > 0);
-    cast.sync(true, true, time);
+    cast.sync(true, true, time, 0);
   };
   return { root, cast, asked, warned, enter };
 }
@@ -37,8 +37,8 @@ const near = (got: number[], want: number[], what?: string) =>
 
 test("nothing loads on the title, in the Before view, or in a land with nobody in it", async t => {
   const { cast, asked, root } = courtyard(t);
-  cast.sync(true, false, 0);
-  cast.sync(false, true, 0);
+  cast.sync(true, false, 0, 0);
+  cast.sync(false, true, 0, 0);
   assert.deepEqual(asked, []);
   assert.equal(root.children.length, 0);
   assert.equal(people(root, "clouds", new Texture(), async () => {}), undefined);
@@ -69,7 +69,11 @@ test("Pell stands at his desk by the path, looking toward the way in", async t =
 
 test("his first frame needs no shader that isn't ready, so play doesn't catch as he appears", async t => {
   let ready = 0;
-  const { root, enter } = courtyard(t, model, async () => { assert.equal(root.children.length, 0, "ready before he is drawn"); ready++; });
+  const { root, enter } = courtyard(t, model, async person => {
+    assert.equal(root.children.length, 0, "ready before he is drawn");
+    assert.ok(person instanceof Group && person.getObjectByName("news"), "and his sign with him");
+    ready++;
+  });
   await enter();
   assert.equal(ready, 1);
   for (const name of ["Pell", "Desk"]) {
@@ -92,7 +96,7 @@ test("his idle follows the scene's clock, so the same time gives the same pose a
   const { cast, root, enter } = courtyard(t);
   await enter();
   const { skeleton } = named(root, "Pell") as SkinnedMesh;
-  const pose = (time: number) => { cast.sync(true, true, time); return skeleton.bones.map(bone => bone.quaternion.toArray()); };
+  const pose = (time: number) => { cast.sync(true, true, time, 0); return skeleton.bones.map(bone => bone.quaternion.toArray()); };
   const first = pose(0), later = pose(3.1);
   assert.notDeepEqual(first, later);
   assert.deepEqual(pose(0), first);
@@ -107,7 +111,7 @@ test("his outline for culling holds every part of him through the whole idle", a
   assert.ok(pell.frustumCulled);
   let far = 0;
   for (let time = 0; time < 7; time += 0.5) {
-    cast.sync(true, true, time);
+    cast.sync(true, true, time, 0);
     root.updateMatrixWorld(true);
     for (let i = 0; i < pell.geometry.attributes.position.count; i += 7) {
       far = Math.max(far, pell.getVertexPosition(i, point).distanceTo(center));
@@ -117,10 +121,52 @@ test("his outline for culling holds every part of him through the whole idle", a
   assert.ok(radius < 1, "and no larger than it needs to be");
 });
 
+test("a sign floats over him while he has news and can be seen", async t => {
+  const { cast, root, enter } = courtyard(t);
+  await enter();
+  const sign = named(root, "news");
+  const seen = () => { let part: Object3D | null = sign; while (part && part.visible) part = part.parent; return !part; };
+  assert.equal(seen(), false, "nobody has said so yet");
+  cast.news("pell", true); cast.sync(true, true, 0, 0);
+  assert.equal(seen(), true);
+  assert.equal(sign.castShadow, false);
+  cast.sync(false, true, 0, 0);
+  assert.equal(seen(), false, "in Before");
+  cast.sync(true, true, 0, 0);
+  assert.equal(seen(), true);
+  cast.news("pell", false); cast.sync(true, true, 0, 0);
+  assert.equal(seen(), false, "heard");
+});
+
+test("news that comes while he is still loading is over his head when he arrives", async t => {
+  const { cast, root } = courtyard(t);
+  cast.sync(true, true, 0, 0);
+  cast.news("pell", true);
+  await until(() => cast.standing("pell"));
+  cast.sync(true, true, 0, 0);
+  assert.equal(named(root, "news").visible, true);
+});
+
+test("his sign faces the camera whichever way he faces, and drifts with the scene's clock", async t => {
+  const { cast, root, enter } = courtyard(t);
+  await enter();
+  const sign = named(root, "news"), at = new Vector3();
+  const height = (time: number, yaw = 0) => { cast.sync(true, true, time, yaw); root.updateMatrixWorld(true); return sign.getWorldPosition(at).y; };
+  for (const yaw of [0, 0.6, -2.5]) {
+    height(0, yaw);
+    near(sign.getWorldDirection(new Vector3()).toArray(), [Math.sin(yaw), 0, Math.cos(yaw)], "his sign");
+  }
+  assert.ok(Math.abs(height(0) - 1.6) < 1e-6, "still, with reduced motion");
+  near(at.toArray(), [-10.6, 1.6, 1.6], "over his head");
+  const later = height(0.8);
+  assert.ok(later !== 1.6 && Math.abs(later - 1.6) <= 0.0501);
+  assert.equal(height(0.8), later);
+});
+
 test("the Before view hides him and nobody can be spoken to, without loading him twice", async t => {
   const { cast, root, asked, enter } = courtyard(t);
   await enter();
-  cast.sync(false, true, 1);
+  cast.sync(false, true, 1, 0);
   assert.equal(cast.standing("pell"), false);
   assert.equal(root.children[0].visible, false);
   await enter();
@@ -130,8 +176,8 @@ test("the Before view hides him and nobody can be spoken to, without loading him
 
 test("switching to Before while he loads keeps him out of sight when he arrives", async t => {
   const { cast, root } = courtyard(t);
-  cast.sync(true, true, 0);
-  cast.sync(false, true, 0);
+  cast.sync(true, true, 0, 0);
+  cast.sync(false, true, 0, 0);
   await until(() => root.children.length > 0);
   assert.equal(root.children[0].visible, false);
 });
@@ -168,7 +214,7 @@ test("leaving while he loads puts nobody in the next land", async t => {
     const { cast, root, warned } = courtyard(t,
       async file => { fetching++; if (moment === "fetch") await gate; return model(file); },
       async () => { warmed++; await gate; });
-    cast.sync(true, true, 0);
+    cast.sync(true, true, 0, 0);
     await until(() => moment === "fetch" ? fetching === 2 : warmed === 1);
     cast.dispose();
     release();
@@ -186,7 +232,7 @@ test("leaving cancels what he was still fetching, and that isn't reported as a f
   let cancelled = 0;
   const { cast, warned } = courtyard(t, (_, signal) => new Promise((_, refuse) =>
     signal.addEventListener("abort", () => { cancelled++; refuse(signal.reason); })));
-  cast.sync(true, true, 0);
+  cast.sync(true, true, 0, 0);
   cast.dispose();
   await new Promise(done => setImmediate(done));
   assert.equal(cancelled, 2);
@@ -202,10 +248,10 @@ test("leaving the land gives back everything he used", async t => {
     if (!(part instanceof Mesh)) return;
     watch(part.geometry);
     watch(part.material);
-    watch(part.material.map);
+    if (part.material.map) watch(part.material.map);
     if (part instanceof SkinnedMesh) { part.skeleton.computeBoneTexture(); watch(part.skeleton.boneTexture!); }
   });
-  assert.ok(left.size >= 9);
+  assert.ok(left.size >= 11, "his sign's too");
   cast.dispose();
   assert.equal(left.size, 0);
   assert.equal(pictures.open, open);

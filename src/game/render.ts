@@ -12,7 +12,8 @@ import { produced } from "@/game/production";
 import { mint, sprigs } from "@/game/art/medallions";
 import { accents } from "@/game/art/accents";
 import { people } from "@/game/story/people";
-import type { Who } from "@/game/story/script";
+import type { Place, Who } from "@/game/story/script";
+import { TalkView } from "@/game/story/talk-view";
 import { crestCatch } from "@/game/art/crest-catch";
 import { coronation } from "@/game/art/crown-finish";
 import { forgeFinish, molten } from "@/game/art/forge-finish";
@@ -583,6 +584,7 @@ export class World {
   private readonly chase = new ChaseView();
   private readonly framing = reviewBuild ? new CourseFraming() : null;
   private readonly routeView = reviewBuild ? new RouteView() : null;
+  private readonly talkView = reviewBuild ? new TalkView() : null;
   private readonly impact = new ImpactSample();
   private readonly cover = new CameraCover();
   private readonly lip = new THREE.Vector4();
@@ -1759,7 +1761,7 @@ export class World {
     this.courseArt?.sync(sim, this.breeze ?? time,
       this.living === undefined && (this.windy || this.breeze !== undefined));
 
-    this.people?.sync(produced("story"), sim.mode !== "title", time);
+    this.people?.sync(produced("story"), sim.mode !== "title", time, Math.atan2(this.camPos.x - this.lastLook.x, this.camPos.z - this.lastLook.z));
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
     this.meadow?.show(produced("terraces"), produced("timber"), produced("orchard"),
@@ -1879,6 +1881,21 @@ export class World {
   /** Whether somebody from the story can be seen, and so spoken to. */
   standing(who: Who) {
     return this.people?.standing(who) ?? false;
+  }
+
+  /** Whether somebody from the story has something new to say. */
+  news(who: Who, on: boolean) {
+    this.people?.news(who, on);
+  }
+
+  /** Shows Pip and somebody in the story side by side. Null goes back to the usual view. */
+  face(at: Place["at"] | null) {
+    this.talkView?.face(at);
+  }
+
+  /** The player has put the camera back behind Pip, so the picture goes there too. */
+  resetCamera() {
+    this.talkView?.reset();
   }
 
   get poolRadius() {
@@ -2027,7 +2044,8 @@ export class World {
     const boxes = visualSolidBoxes(sim.solids);
     const original = this.chase.frame(sim, boxes, this.cameraFrustum(), offset, dt);
     const course = this.framing?.frame(sim, original, boxes, dt, changed, steady) ?? original;
-    const frame = this.routeView?.frame(sim, course, boxes, dt, produced) ?? course;
+    const routed = this.routeView?.frame(sim, course, boxes, dt, produced) ?? course;
+    const frame = this.talkView?.frame(sim, routed, boxes, dt, produced("story")) ?? routed;
     sim.snapCam = false;
     if (this.camera.fov !== frame.lens.fovDeg) {
       this.camera.fov = frame.lens.fovDeg;

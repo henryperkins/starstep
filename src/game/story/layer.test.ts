@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { buildIntegratedContext } from "@/game/content/review-context";
+import { m3Campaign } from "@/game/content/campaign";
 import { memoryCampaign, memoryStorage, v2Record } from "@/game/m2-test-fixture";
 import { Input } from "@/game/input";
 import { Sim } from "@/game/sim";
@@ -16,10 +17,11 @@ const G = ["KeyG"];
 function visit(t: TestContext, { away = 2.1, crests = [] as string[], record = openRecord(memoryStorage()) } = {}) {
   const sim = new Sim(memoryCampaign(crests.length ? v2Record(crests) : null), "smart", buildIntegratedContext());
   const input = new Input(), said: string[] = [], asked: string[][] = [];
-  const pell = { standing: true, hushed: 0 };
+  const pell = { standing: true, hushed: 0, news: false, faced: [] as unknown[] };
   const story = createStory({
     standing: () => pell.standing, prepare: clips => asked.push([...clips]),
     say: clip => said.push(clip), hush: () => { pell.hushed++; },
+    news: (_, on) => { pell.news = on; }, face: at => pell.faced.push(at),
   }, record);
   t.after(() => { story.interrupt(); input.dispose(); });
   const go = (x: number, z = 1.6, y = 0.58) => Object.assign(sim.player.pos, { x, y, z });
@@ -90,14 +92,45 @@ test("a held button is one press", t => {
   assert.equal(words(), start.lines[0].text);
 });
 
-test("a first crest moves him on to the ledger, met or not", t => {
-  const { press } = visit(t, { crests: ["keep-lookout"] });
+test("a crest taken before he has finished doesn't cost his introduction, and the ledger comes after it", t => {
+  const { sim, go, step, press } = visit(t);
+  press(); press();
+  assert.equal(words(), start.lines[1].text);
+  go(-10.6 + 5); step([], 2);
+  assert.equal(words(), undefined);
+  sim.found.add("keep-courtyard");
+  go(-10.6 + 2); step([], 2);
+  for (const { text } of start.lines) { press(); assert.equal(words(), text); }
+  press();
+  assert.equal(words(), undefined);
+  assert.equal(button(), "Talk to Pell");
+  press();
+  assert.equal(words(), ledger.lines[0].text);
+});
+
+test("once he has introduced himself, a first crest moves him on to the ledger", t => {
+  const record = openRecord(memoryStorage());
+  record.hear("pell/start");
+  const { press } = visit(t, { crests: ["keep-lookout"], record });
   press();
   assert.equal(words(), ledger.lines[0].text);
   press(); press();
   assert.equal(words(), ledger.lines[2].text);
   press(); press();
   assert.equal(words(), ledger.again.text);
+});
+
+test("with every crest home he starts at the ledger, and two bubbles are the whole talk", t => {
+  const { said, record, press } = visit(t, { crests: m3Campaign.objectives.map(({ id }) => id) });
+  press();
+  assert.equal(words(), ledger.lines[1].text);
+  assert.equal(button(), "Next");
+  assert.equal(record.heard.size, 0);
+  press();
+  assert.equal(words(), ledger.lines[2].text);
+  assert.equal(button(), "Done");
+  assert.deepEqual([...record.heard], [ledger.id]);
+  assert.deepEqual(said, [ledger.lines[1].audio, ledger.lines[2].audio]);
 });
 
 test("walking away ends it and stops the voice, and coming back starts from the top", t => {
@@ -162,6 +195,51 @@ test("anything else that wants the button or the player ends the talk, and that 
     v.story.interrupt();
     assert.equal(v.pell.hushed, 1);
   });
+});
+
+test("Pell has a sign exactly while he has something new to say, from anywhere in the land", t => {
+  const { sim, pell, go, step, press } = visit(t, { away: 12 });
+  assert.equal(pell.news, true, "a new courier, across the court");
+  go(-10.6 + 2); step([], 2); press();
+  assert.equal(pell.news, false, "not while he is saying it");
+  go(-10.6 + 5); step([], 2);
+  assert.equal(pell.news, true, "left too soon");
+  go(-10.6 + 2); step([], 2);
+  for (const { text } of start.lines) { press(); assert.equal(words(), text); assert.equal(pell.news, false); }
+  press();
+  assert.equal(words(), undefined);
+  assert.equal(pell.news, false, "heard him out");
+  press();
+  assert.equal(words(), start.again.text);
+  assert.equal(pell.news, false, "saying it again isn't news");
+  press();
+  sim.found.add("keep-courtyard"); step();
+  assert.equal(pell.news, true, "a crest gives him something new");
+});
+
+test("the picture is told where he is with every bubble, and told once when the talk is over", t => {
+  const { story, pell, go, step, press } = visit(t), at = [-10.6, 0, 1.6];
+  assert.deepEqual(pell.faced, []);
+  press(); press();
+  assert.deepEqual(pell.faced, [at, at]);
+  go(-10.6 + 5); step([], 5);
+  assert.deepEqual(pell.faced, [at, at, null]);
+  go(-10.6 + 2); step([], 2); press(); story.interrupt(); story.interrupt();
+  assert.deepEqual(pell.faced, [at, at, null, at, null]);
+});
+
+test("no sign floats over a menu, a card, the title or anything that takes the screen", t => {
+  const { sim, story, pell, step } = visit(t, { away: 5 });
+  for (const mode of ["pause", "crest", "title"] as const) {
+    assert.equal(pell.news, true);
+    sim.mode = mode; story.tick(sim, false);
+    assert.equal(pell.news, false, mode);
+    sim.mode = "play"; story.tick(sim, false);
+  }
+  story.interrupt();
+  assert.equal(pell.news, false, "an introduction, an ending or a hidden page");
+  step();
+  assert.equal(pell.news, true);
 });
 
 test("somebody on a ledge overhead or below isn't beside Pip", t => {

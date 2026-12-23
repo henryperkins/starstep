@@ -1,12 +1,19 @@
 import type { CourseId } from "@/game/levels";
 
 export type Who = "pell";
-/** `audio` is the recording's place in `voices/`. */
-export type Line = { text: string; audio: string };
+export type Line = {
+  text: string;
+  /** The recording's place in `voices/`. */
+  audio: string;
+  /** Finding this crest makes it out of date, so it's left out. */
+  until?: string;
+};
 /** What has happened, oldest first. */
 export type Moment = "start" | "first-crest" | "summit";
 export type Talk = {
   id: string; who: Who; land: CourseId; when: Moment;
+  /** Comes before anything newer, for anybody who hasn't heard it and is still in the first two lands. */
+  introduction?: true;
   /** Finding this crest ends it. */
   until?: string;
   lines: readonly Line[];
@@ -32,7 +39,7 @@ export const PLACES: readonly Place[] = [
 // Every word matches its recording. Never change one without the other.
 export const TALKS: readonly Talk[] = [
   {
-    id: "pell/start", who: "pell", land: "keep", when: "start",
+    id: "pell/start", who: "pell", land: "keep", when: "start", introduction: true,
     lines: [
       { text: "Ah. The new courier. You’re early. I set out to meet you on Tuesday.", audio: "pell/start-1.mp3" },
       { text: "The lands are drifting. Wider gaps every year. I’ve eleven letters I can’t deliver.", audio: "pell/start-2.mp3" },
@@ -45,7 +52,7 @@ export const TALKS: readonly Talk[] = [
   {
     id: "pell/first-crest", who: "pell", land: "keep", when: "first-crest",
     lines: [
-      { text: "Look up at the wall. We’ve stamped something. First time in three hundred years.", audio: "pell/first-crest-1.mp3" },
+      { text: "Look up at the wall. We’ve stamped something. First time in three hundred years.", audio: "pell/first-crest-1.mp3", until: "crown-finale" },
       { text: "The ledger says seventeen parcels went out that night. Sixteen were crests.", audio: "pell/first-crest-2.mp3" },
       { text: "Line seventeen is a smudge. I don’t like a smudge.", audio: "pell/first-crest-3.mp3" },
     ],

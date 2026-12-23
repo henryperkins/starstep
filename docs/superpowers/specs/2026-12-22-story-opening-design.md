@@ -4,7 +4,7 @@
 
 **Goes with:** "STARSTEP opening kit.zip", which has the models, the voices, `script.json` and the `reference/` files named below.
 
-**Size:** One story layer beside the game, one speech bubble, eight models and 44 voice clips. No change to levels, collision, movement, control bindings, the camera, the save format or the campaign.
+**Size:** One story layer beside the game, one speech bubble, eight models and 44 voice clips. No change to levels, collision, movement, control bindings, the game's own camera, the save format or the campaign. While somebody talks, the picture alone turns a little. The owner approved that on 2026-12-23.
 
 ## Why
 
@@ -16,10 +16,10 @@ The owner plays it first, on a computer and on a phone. Whether anybody else get
 
 1. A new line under the logo on the title screen.
 2. Pell, Quince and Handsel in Skykeep. Gran Russet, Burr and Handsel again in Meadow Rise.
-3. "Talk to Pell" beside somebody, on the button that already opens gates. Each press shows the next bubble and plays its recording. Walking away ends it.
+3. "Talk to Pell" beside somebody, on the button that already opens gates. Each press shows the next bubble and plays its recording. If Pip is in the way, the view turns a little so the two stand side by side. Walking away ends it, and the view turns back.
 4. Handsel offers a bag. The button says "Shake head", and Pip does.
 5. A parcel note on six crest cards, and a letter that opens after the Top of the Rise card.
-6. People who remember. They have something new to say when something has happened, and a short line when it hasn't.
+6. People who remember. They have something new to say when something has happened, and a short line when it hasn't. A small speech bubble floats over them until you've heard the new thing.
 
 It ends at the first trip home after Top of the Rise.
 
@@ -50,8 +50,10 @@ It ends at the first trip home after Top of the Rise.
 | `ember-vault` found | Handsel has gone | Handsel has gone |
 
 - **Newest first.** Whatever just happened comes first, and older small talk drops out. When everything current has been heard, they repeat their `again` line.
+- **Except the introduction.** A talk marked `introduction` comes before anything newer until there's a crest from beyond Meadow Rise. The nearest crest is about two seconds from the start, and taking it first used to lose Pell's introduction for good.
+- **A line can go out of date.** Once the Crown is home, Pell leaves out "Look up at the wall…" and starts with the ledger.
 - **Older saves.** The Vault also counts as Top of the Rise, because an old save can reach it first.
-- `reference/talk-rule.mjs` is this rule as a small pure function, with tests that pass.
+- `reference/talk-rule.mjs` is the rule without those two exceptions, as a small pure function with tests that pass. `src/game/story/talk-rule.ts` has both.
 
 ## How talking works
 
@@ -79,6 +81,12 @@ The owner hasn't ruled on these. They're open to correction.
 - **Reduced motion.** Characters hold still, and the shake is one small turn of the head.
 - **Loading.** Models load when Pip is in their land and play has begun, never before the title. A conversation's clips load as Pip gets near. If a model fails, that person isn't there, and nothing else changes.
 - **Quince stays in Skykeep** for this stretch. In the full story he moves on when Ring Isles opens.
+
+Added after playing Pell through, and approved by the owner on 2026-12-23. The plan is `docs/superpowers/plans/2026-12-23-pell-playtest-fixes.md`.
+
+- **The sign** is the speech bubble from the Talk button. An envelope got lost against the crates near Pell, which have envelopes painted on them. It's hidden while they say the new thing, and over menus, cards and the title.
+- **The turn** changes the picture and nothing else. Pip still runs the way the game's own camera points, so the recorded runs still match. It waits until Pip stands still, lets go when Pip moves off, and gives way to the player's own camera moves. In Free camera, which reduced motion also uses, the heading never changes, and an upright phone's picture only slides over.
+- **Before** drops the sign and the turn at once.
 
 ## What the code says
 

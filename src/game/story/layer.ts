@@ -32,6 +32,10 @@ export type Stage = {
   /** Also cuts off the line before it. */
   say(clip: string): void;
   hush(): void;
+  /** Whether they have something new to say. */
+  news(who: Who, on: boolean): void;
+  /** Whom the picture should show beside Pip, with each bubble. Null when the talk is over. */
+  face(at: Place["at"] | null): void;
 };
 
 export function createStory(stage: Stage, record = openRecord()) {
@@ -54,6 +58,15 @@ export function createStory(stage: Stage, record = openRecord()) {
     }
   }
 
+  /** A sign goes over everybody in this land with something new to say, until they are saying it. */
+  function announce(sim: Sim) {
+    for (const place of PLACES) {
+      if (place.land !== sim.level.id) continue;
+      const next = nextTalk(TALKS, place.who, place.land, sim.found, record.heard);
+      stage.news(place.who, sim.mode === "play" && next?.again === false && talk?.place !== place);
+    }
+  }
+
   const offered = (sim: Sim) => free(sim) && sim.player.grounded ? find(sim, reach.talk) : undefined;
 
   function say(at: number) {
@@ -64,12 +77,14 @@ export function createStory(stage: Stage, record = openRecord()) {
     // Showing the last bubble is what counts. Leave before it and they start again.
     if (at === lines.length - 1) record.hear(id);
     stage.say(audio);
+    stage.face(place.at);
   }
 
   function close() {
     if (!talk) return;
     talk = null;
     stage.hush();
+    stage.face(null);
   }
 
   return {
@@ -82,11 +97,12 @@ export function createStory(stage: Stage, record = openRecord()) {
       } else if (pressed) {
         const next = offered(sim);
         if (next) {
-          const { place, talk: { id, lines, again }, again: repeat } = next;
-          talk = { id, place, lines: repeat ? [again] : lines, at: 0, epoch: sim.effectEpoch, line: null };
+          const { place, talk: { id }, lines } = next;
+          talk = { id, place, lines, at: 0, epoch: sim.effectEpoch, line: null };
           say(0);
         }
       }
+      announce(sim);
       if (talk) {
         show(talk.at < talk.lines.length - 1 ? "Next" : "Done", talk.line);
         return;
@@ -103,6 +119,7 @@ export function createStory(stage: Stage, record = openRecord()) {
     interrupt() {
       close();
       show(null);
+      for (const { who } of PLACES) stage.news(who, false);
     },
   };
 }
