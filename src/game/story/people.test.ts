@@ -14,6 +14,11 @@ Object.assign(globalThis, { self: globalThis, createImageBitmap: async () => {
   return { width: 4, height: 4, close: () => { pictures.open--; } };
 } });
 
+/** The browser's frames. They come when a test draws one. */
+const waiting: FrameRequestCallback[] = [];
+Object.assign(globalThis, { requestAnimationFrame: (next: FrameRequestCallback) => waiting.push(next) });
+const draw = () => { for (const next of waiting.splice(0)) next(0); };
+
 type Land = "keep" | "meadow";
 /** The design's table of who stands where. `body` is their name in the model, and `lasts` is how long their movement is. */
 const CAST: { who: Who; land: Land; at: number[]; toward: number[]; files: string[]; body: string; lasts: number }[] = [
@@ -42,6 +47,7 @@ function visit(t: TestContext, land: Land, { read = model, warm = async () => {}
   const look = ({ on = true, playing = true, time = 0, yaw = 0, found = [], reduced = false, pip: [x, z] = [0, 60] }: Moment = {}) => {
     cast.sync(on, { mode: playing ? "play" : "title", found: new Set(found), reducedMotion: reduced, player: { pos: { x, y: 0.58, z } } }, time, yaw);
     root.updateMatrixWorld(true);
+    draw();
   };
   /** Frames go by until this many have come, or couldn't. */
   const enter = async (moment: Moment = {}, many = living(land).length) => {
@@ -226,6 +232,14 @@ test("everybody's files are asked for together, and they're stood up one in a fr
   }
 });
 
+test("nobody else is begun until whoever came last has been drawn, however long that takes", async t => {
+  const { root, look } = visit(t, "keep");
+  look();
+  await until(() => root.children.length > 0);
+  await new Promise(next => setTimeout(next, 300));
+  assert.equal(root.children.length, 1);
+});
+
 test("a course introduction draws the scene without asking for anything new, and everybody still comes, posed and with their signs", async t => {
   const moment: Moment = { time: 1.3, yaw: 0.7, pip: [4.6, 18] }, held = visit(t, "meadow"), playing = visit(t, "meadow");
   for (const { cast } of [held, playing]) {
@@ -233,7 +247,7 @@ test("a course introduction draws the scene without asking for anything new, and
     cast.heard(new Set(["handsel/meadow-rise"]));
   }
   held.look(moment);
-  await until(() => held.root.children.length === 3);
+  await until(() => { draw(); return held.root.children.length === 3; });
   await playing.enter(moment);
   held.root.updateMatrixWorld(true);
   for (const { who } of living("meadow")) {

@@ -189,12 +189,12 @@ export function people(
   const places = PLACES.filter(place => place.land === id);
   if (!places.length) return undefined;
   const leaving = new AbortController(), { signal } = leaving;
-  const here = new Map<Who, Person>(), news = new Set<Who>(), frames: (() => void)[] = [];
+  const here = new Map<Who, Person>(), news = new Set<Who>();
   let shown = false, asked = false, heard: ReadonlySet<string> = new Set(), line = Promise.resolve();
   /** What the scene last asked for. Nobody is stood up before it has. */
   let now!: { sim: Subject; time: number; yaw: number };
-  /** The next frame, or a moment later while a course introduction draws the scene without asking for anything new. */
-  const frame = () => new Promise<void>(next => { frames.push(next); setTimeout(next, 100); });
+  /** The next frame on the screen. A course introduction draws them without asking for anything new here. */
+  const frame = () => new Promise<void>(next => { requestAnimationFrame(() => next()); });
   const settle = (who: Who, { root, sign, tall, later, pose }: Person) => {
     root.visible = shown;
     sign.visible = news.has(who);
@@ -247,11 +247,9 @@ export function people(
         for (const place of places) if (nextTalk(TALKS, place.who, id, sim.found, new Set())) void stand(place);
       }
       for (const [who, person] of here) settle(who, person);
-      for (const next of frames.splice(0)) next();
     },
     dispose() {
       leaving.abort();
-      for (const next of frames.splice(0)) next();
       for (const person of here.values()) person.dispose();
       here.clear();
     },
