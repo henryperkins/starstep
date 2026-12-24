@@ -69,7 +69,7 @@ export const worldArt = {
   quality: ["Air and distance", "Switch the distant brushwork with the same graphics preset and camera. Enable Distant scenery on Performance."],
   breeze: ["One breeze", "Watch a gust cross the lawn, the banners and the tower flag, then settle. Turn the wind off and everything stays where it is."],
   living: ["Living scenery", "Look for flames, embers, ice flecks and petals, rolling cloud seas, and a courtyard that stays alive behind the ending."],
-  story: ["The story opens", "Meet Pell, Quince and Handsel in Skykeep, then Gran Russet and Burr in Meadow Rise. Talk with the button that opens gates, and walk away whenever you like. Each parcel brings a note, and one brings a letter."],
+  story: ["The story opens", "Meet Pell, Quince and Handsel in Skykeep, then Gran Russet and Burr in Meadow Rise. Talk with the button that opens gates, and walk away whenever you like. Six parcels bring a note, and one brings a letter."],
 } as const;
 
 export const treatments = {
