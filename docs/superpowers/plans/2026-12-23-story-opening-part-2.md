@@ -139,7 +139,7 @@ On `a7a9686`, before any change: `test:scripts` fails 20 of 673 tests, the same 
 - [x] In a browser: the seven screens (390×844, 360×640, 320×568, 844×390, 667×375, 640×360, 1280×800), larger text, keyboard, controller and touch, reduced motion, sound off, a late save with 15 crests, a reload. Chromium, Firefox and WebKit, with a clean console.
 - [x] Before against `a7a9686` in the same poses, pixel for pixel, on each setting. Four round trips between the two lands leave geometries, textures and programs unchanged. Arriving in either land has no late frame that `a7a9686` doesn't have.
 - [x] `docs/verification/m3-story-opening.md`, the approval in `docs/preproduction/stage7/owner-decisions.md`, and the exception in the GDD's scope row.
-- [ ] A review by a fresh reviewer. Fix what is real.
+- [x] A review by a fresh reviewer. Fix what is real.
 - [ ] **Stop.** The owner plays it from a fresh save, on a computer and a phone. Nothing after Meadow Rise starts before that.
 
 ## For the owner to judge
@@ -157,6 +157,9 @@ A real phone's speed, the balance of voices and music, and whether the buttons a
 - **At 640×360, four of the notes make the crest card use its own smaller arrangement** when the crest also opens a gate. The card already does that for long warnings.
 - **The older save and Before are played on two of the seven screens,** 1280×800 and 390×844. The other two saves show the same bubbles on all seven.
 - **The browser check collects four of the six notes.** The other two have to be earned first.
+- **The letter takes no press in its first second,** or until whoever is tapping jump stops.
+- **On its way home the picture goes past a wall** instead of jumping to the nearest place with room.
+- **A phone gets a secure address to play on.** The plain one that `npm run dev:m3` gives it can't save, so it never shows a note.
 
 ## For the parts after this one
 
@@ -164,5 +167,6 @@ A real phone's speed, the balance of voices and music, and whether the buttons a
 - **Who is in a land is settled as it's first played,** from the crests alone. If a talk's `until` names a crest in the same land, its owner stands there with nothing to say until Pip comes back.
 - **Nobody may stand within reach of two people.** The layer offers the first one it finds, and a test holds them apart.
 - **Stand people away from walls.** The picture checks the way round before it turns, but it can't make room. The test in `talk-view.test.ts` walks round everybody in `PLACES`.
+- **A sign hangs from the top of the last model with a skeleton.** Somebody made of two would need their height worked out another way.
 - **A letter opens only from a crest card.** One that comes some other way needs its own way in, and older saves need somewhere to find the letters they missed.
 - **A note longer than the lookout's** has to take over the "longest note" visit in `scripts/enlarged-text/cards.mjs`.

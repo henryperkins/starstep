@@ -6,7 +6,7 @@ Five people stand in the first two lands and talk to Pip. The title has a new li
 
 The owner has played Pell. **The owner hasn't played the rest yet.** The [approval](../preproduction/stage7/owner-decisions.md#story-opening) covers the scope, for local play. It isn't approval of the finished work, or of a release.
 
-All of it belongs to the After path of the 16-crest game, under **The story opens** in Compare changes. Before shows the game without any of it. The 11-crest game and the Ember review ship none of its models or recordings.
+All of it belongs to the After path of the 16-crest game, under **The story opens** in Compare changes. Before shows the game without any of it. The 11-crest game and the Ember review ship none of its models or recordings. They do carry its written words and their styles, about 5 KB, and never show them.
 
 ![Pell, Quince, Handsel, Gran Russet, Handsel again and Burr, each beside Pip on a phone](evidence/m3-story-opening/people.jpg)
 
@@ -29,11 +29,22 @@ All of it belongs to the After path of the 16-crest game, under **The story open
 
 ## Checking it again
 
-`npm run check:story` walks up to everybody in a real browser and hears them out. It starts its own server and plays a new game, a save after Top of the Rise, an older save after the Vault, and Before. It checks who is there, their signs, every bubble and its recording, that Pip and whoever is talking can both be seen, Pip's answer, walking off, locking the phone, a reload, the title line, a note, the letter, and what a screen reader is told.
+`npm run check:story` walks up to everybody in a real browser and hears them out. It starts its own server and plays a new game, a save after Top of the Rise, an older save after the Vault, and Before. It checks who is there, their signs, every bubble and its recording, that Pip and whoever is talking can both be seen, Pip's answer, walking off, locking the phone, a reload, the title line, a note, that the letter stays open for somebody still tapping jump, and what a screen reader is told.
 
 Set `STARSTEP_QA_GPU=1` to draw with the graphics card. All seven screens then take under two minutes on the test computer. Without it, the check says when it's too slow to see Pip shake his head.
 
 No other test notices if the story comes unplugged from the game, the scene or the screen. To see that this one does, 29 joins were broken one at a time. It noticed 28. The other can't be seen from outside: a locked phone ends the talk directly, and the next step would end it anyway.
+
+## What the review changed
+
+A fresh reviewer read the whole branch and played it. Four things it found were put right:
+
+- **Whoever tapped jump through the crest card closed the letter unread,** in about a fifth of a second. Now it takes no press in its first second, or until the tapping stops.
+- **The picture could cut when Pip walked off or the player turned the camera during a talk,** if a wall, a block or a step was in the way. It jumped by up to 160° in one frame. Now it goes past, no faster than the game's own camera goes round things.
+- **With Course introductions on, somebody stood in Meadow Rise's opening shot without moving, and the others popped in as it ended.** That setting is off unless the player turns it on.
+- **Compare changes said that each parcel brings a note.** Six do.
+
+To measure the second one, 19,328 ways of walking off were played through the game's own steps, at everybody's place. No frame turned the picture more than 4.6° faster than the game's own view. In 66 of them something thin hid Pip on the way past, for 0.15 s at most. In the browser, 195 talks were left in ordinary ways. One turned more than 10° in a frame, because the game sent Pip back to the start.
 
 ## Results
 
@@ -42,7 +53,7 @@ The test computer has an i7-8700K and a GTX 1070, with Windows 11 and Node 24.16
 | Check | Result |
 | --- | --- |
 | Typecheck, lint, `npm run test:lib` | Passed. 59 of 59 |
-| `npm run test:game` | Passed. 1,046 of 1,046, up from 971 |
+| `npm run test:game` | Passed. 1,052 of 1,052, up from 971 |
 | `npm run test:scripts` | Failed as before. The same 20 of 673 tests fail on an untouched `a7a9686` |
 | `npm run asset:check`, `npm run freeze:m3` | Failed as before, with the same findings |
 | `npm run course:check`, also with `--campaign m3`, and `npm run freeze:graybox` | Passed |
@@ -50,7 +61,7 @@ The test computer has an i7-8700K and a GTX 1070, with Windows 11 and Node 24.16
 | `npm run check:story` | All seven screens passed: 390×844, 360×640, 320×568, 844×390, 667×375, 640×360 and 1280×800 |
 | `npm run check:text` | All 16 visits passed, 1,042 checks. One found a fault first, now fixed: once a retried save worked, the note left the card scrolled past its own title, at 640×360 and 150% text |
 | Files in each build | 11 crests: 62. Ember: 71. Both as before, with none of the story's. 16 crests: 125, up from 85 |
-| Before, against `a7a9686` | The title and ten places in five lands, on three quality settings and two screens. On Performance every picture is identical, and on Balanced so is every phone picture. The others differ by no more than `a7a9686` does from itself between two loads |
+| Before, against `a7a9686` | The title and ten places in five lands, on three quality settings and two screens. On Performance every picture is identical, and on Balanced so is every phone picture. The others differ in at most 0.1% of their pixels, by up to 11 steps of 255. Two loads of `a7a9686` differ from each other by about as much |
 | Four round trips between Skykeep and Meadow Rise | Geometries, textures and programs stop growing after the first trip, as before |
 | Firefox | A whole new game passed with sound off. All 44 recordings decode |
 | WebKit | A whole new game passed, apart from sound |
@@ -70,8 +81,9 @@ An 844×390 window, where Pip arrives in each land. Triangles, then draw calls. 
 | | High | 120,619 · 77 | 164,529 · 92 |
 
 - Everybody keeps their shadows and their detail on every setting.
-- On the test computer nobody's arrival makes a frame late in Chromium. People are stood up one at a time, so a slow processor doesn't get several late frames in a row. Slowed six times, the frames around an arrival take 65 to 120 ms, about what Pell alone costs.
+- On the test computer nobody's arrival makes a frame late in Chromium. People are stood up one at a time, so a slow processor doesn't get several late frames in a row. Slowed six times, the frames around an arrival take 65 to 135 ms, about what Pell alone costs.
 - Firefox pauses for about 0.2 s as the first person in Skykeep arrives. `a7a9686` does the same with Pell. Nobody after that adds a pause.
+- As a talk starts, working out which way to turn the picture takes about 1 ms, and a little over 3 ms at worst.
 - The models are 1.65 MB and the recordings 1.2 MB, Pell's included. They load as Pip needs them.
 
 ## What this doesn't show
@@ -85,5 +97,9 @@ An 844×390 window, where Pip arrives in each land. Triangles, then draw calls. 
 ## Known limits
 
 - A crest that was found before the story came can't be picked up again, so an older save never gets the letter. Gran still tells the crate story.
-- Reloading while the crest card is open loses the letter too.
+- Reloading before the letter is read loses it too, from the crest card or with the letter open.
+- A phone needs a secure address, or nothing is saved. `npm run dev:m3` gives a phone on the same Wi-Fi a plain one. There every crest card shows a save warning where its note would be. The live site is secure.
+- The picture can swing up to 120° to find a clear side, where something solid blocks the short way round. That's mostly beside Burr, and beside Handsel in Skykeep.
+- The game's own camera still cuts by more than 10° in a frame now and then, usually as Pip backs away near a wall. It did in 182 of the 19,328 walks. It does that with nobody talking too, and this branch leaves it as it is on `a7a9686`.
+- With the browser's text at 200% on a sideways phone, the longer title line pushes the bottom of Start off the screen. The card scrolls.
 - With reduced motion or the Free camera the picture doesn't turn during a talk. If somebody is straight ahead, Pip can hide them until the player moves the camera.
