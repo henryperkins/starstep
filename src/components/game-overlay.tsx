@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GameMenu } from "@/components/game/game-menu";
 import { Announcer, CueLane, ErrorScreen, HudBar } from "@/components/game/hud";
 import { createRecoveryTapGuard } from "@/components/game/recovery-tap";
@@ -9,12 +9,15 @@ import { useSound } from "@/game/audio";
 import { effectiveReducedMotion } from "@/game/prefs";
 import { silenceReason } from "@/game/sound-mix";
 import { useStory } from "@/game/story/layer";
-import { useHud } from "@/game/store";
+import { nextPost, noPost, openLetter } from "@/game/story/letter";
+import { useHud, type Hud } from "@/game/store";
 import { useViewing } from "@/game/viewing";
 import { Introduction } from "@/components/game/camera-views";
 import { PlaySwitch } from "@/components/game/compare-panel";
 import { reviewBuild } from "@/game/comparison";
+import { useTreatment } from "@/game/production";
 import { Victory } from "@/components/game/victory";
+import { LetterPage } from "@/components/game/letter";
 
 const coarsePointer = globalThis.matchMedia?.("(pointer: coarse)");
 
@@ -37,6 +40,29 @@ function retryDuringPlay() {
   focusPlayfield();
 }
 
+/** Keeps hold of a crest's letter while its card, a question or Pause comes and goes. */
+function useLetter(hud: Hud) {
+  const on = useTreatment("story");
+  const [kept, setKept] = useState(noPost);
+  const [pressed, setPressed] = useState<(() => void) | null>(null);
+  const post = nextPost(kept, hud);
+  if (post !== kept) setKept(post);
+  return {
+    letter: openLetter(on, post, hud.mode, !!pressed),
+    leave: (go: () => void) => {
+      const first = openLetter(on, post, hud.mode, true);
+      setPressed(first ? () => go : null);
+      if (!first) go();
+    },
+    close: useCallback(() => {
+      setKept(now => ({ ...now, read: true }));
+      setPressed(null);
+      // The game ignores this if the card has gone since.
+      pressed?.();
+    }, [pressed]),
+  };
+}
+
 export function GameOverlay() {
   const hud = useHud();
   const [taps] = useState(createRecoveryTapGuard);
@@ -51,6 +77,7 @@ export function GameOverlay() {
       requestAnimationFrame(() => requestAnimationFrame(() => ready(performance.now())));
     });
   }, [hud.errorKind, taps]);
+  const { letter, leave, close } = useLetter(hud);
   const viewing = useViewing(state => state.mode);
   const pausedCredits = useRef(false);
   useLayoutEffect(() => {
@@ -87,7 +114,9 @@ export function GameOverlay() {
         event.stopPropagation();
         event.currentTarget.querySelector<HTMLElement>('[data-pause-action="stay"]')?.focus();
       }}>
-      {hud.error ? <ErrorScreen hud={hud} /> : <GameMenu key={hud.mode} hud={hud} />}
+      {hud.error ? <ErrorScreen hud={hud} /> :
+        letter ? <LetterPage letter={letter} paused={hud.mode === "pause"} close={close} /> :
+        <GameMenu key={hud.mode} hud={hud} leave={leave} />}
     </div>
   );
   const { button, line } = useStory();

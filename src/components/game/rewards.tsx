@@ -6,9 +6,13 @@ import type { PendingConfirm } from "@/game/course-rules";
 import { useChange } from "@/game/comparison";
 import { UNCONFIRMED_SAVE, pendingCrests, crestCard, runLossSummary } from "@/game/hud-model";
 import type { Hud } from "@/game/store";
+import { parcel } from "@/game/story/letter";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
+import "./story-cards.css";
 
-export function CrestCard({ hud, engraved }: { hud: Hud; engraved?: boolean }) {
+/** `leave` does what a button says, after the crest's letter if it has one. */
+export function CrestCard({ hud, engraved, leave }: { hud: Hud; engraved?: boolean; leave: (go: () => void) => void }) {
+  const { note } = parcel(useTreatment("story"), hud.crestId);
   const ribbon = useTreatment("prizes");
   const named = useChange("save") && hud.saveWarning ? pendingCrests(hud) : null;
   const crest = crestCard(hud);
@@ -28,6 +32,7 @@ export function CrestCard({ hud, engraved }: { hud: Hud; engraved?: boolean }) {
           : ribbon && hud.saveWarning ? <TriangleAlert size={17} strokeWidth={2.6} aria-hidden /> : <Clock3 size={17} aria-hidden />)}
         {named ? `${hud.stars} earned · ${named.saved} saved · ${named.count} pending` : tally}
       </p>
+      {note && !hud.saveWarning && <p className="parcel-slip">{note}</p>}
       {finale && crest.saved && <p className="mt-2 text-keep-paper">Return to see the beacon shine.</p>}
       {finale && hud.saveWarning && !crest.saved && <p className="mt-2">Save the crest to restore the beacon.</p>}
       {crest.opened.map((course) => <p key={course} className="mt-1 text-sm text-keep-gold">{course} {named ? "is open this session." : "is now open."}</p>)}
@@ -47,9 +52,9 @@ export function CrestCard({ hud, engraved }: { hud: Hud; engraved?: boolean }) {
       ) : summary}
       {!engraved && named && notice}
       <div className="mt-4 grid gap-2" data-menu-row={!!named || engraved || undefined}>
-        {finale && <MenuAction action="return" tone="light" data-menu-default={lead && finale || undefined} onClick={requestReturnFromCrest}>Return to Skykeep</MenuAction>}
-        <MenuAction action="continue" data-menu-default={lead && !finale || undefined} tone="light" onClick={requestContinueFromCrest}>Continue exploring</MenuAction>
-        {!finale && <MenuAction action="return" tone="light" onClick={requestReturnFromCrest}>Return to Skykeep</MenuAction>}
+        {finale && <MenuAction action="return" tone="light" data-menu-default={lead && finale || undefined} onClick={() => leave(requestReturnFromCrest)}>Return to Skykeep</MenuAction>}
+        <MenuAction action="continue" data-menu-default={lead && !finale || undefined} tone="light" onClick={() => leave(requestContinueFromCrest)}>Continue exploring</MenuAction>
+        {!finale && <MenuAction action="return" tone="light" onClick={() => leave(requestReturnFromCrest)}>Return to Skykeep</MenuAction>}
       </div>
       {!engraved && !named && notice}
     </>
