@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
-import { TALKS, type Line, type Talk } from "./script.ts";
+import { TALKS, bubbles, type Line, type Talk } from "./script.ts";
 import { nextTalk } from "./talk-rule.ts";
 
 const ask = (crests: string[] = [], heard: string[] = [], talks = TALKS, land: Talk["land"] = "keep") => {
@@ -62,10 +62,11 @@ test("after the Crown, Pell leaves out the line about stamping something for the
   assert.deepEqual(says(all.filter(id => id !== "crown-finale")), ["pell/first-crest-1.mp3", "pell/first-crest-2.mp3", "pell/first-crest-3.mp3"]);
 });
 
-test("whatever ends a talk or a line is a real crest, and a talk's last line never ends", () => {
-  for (const { id, until, lines } of TALKS) {
+test("whatever ends a talk or a line is a real crest, and a talk always has something left to say, then and again", () => {
+  for (const { id, until, lines, again } of TALKS) {
     for (const crest of [until, ...lines.map(line => line.until)]) assert.ok(!crest || all.includes(crest), `${id}: ${crest}`);
-    assert.equal(lines.at(-1)?.until, undefined, id);
+    assert.ok(lines.some(line => !line.until), id);
+    assert.ok(!(again ?? lines.at(-1)!).until, id);
   }
 });
 
@@ -89,7 +90,7 @@ test("somebody whose last talk has ended isn't there, and nor is somebody from a
 });
 
 test("every line has its recording and fits in a bubble", () => {
-  for (const { text, audio } of TALKS.flatMap(talk => [...talk.lines, talk.again])) {
+  for (const { text, audio } of TALKS.flatMap(bubbles)) {
     assert.ok(existsSync(new URL("./voices/" + audio, import.meta.url)), audio);
     assert.ok(text.length <= 90, text);
   }

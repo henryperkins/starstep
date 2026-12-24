@@ -216,6 +216,15 @@ export const visits = [
     await collect(page, done);
     yield { card: "reward", state: "saved" };
   } },
+  { name: "longest note", placed: true, async *cards(page) {
+    await collect(page, done, "keep", { x: 14, y: 3.55, z: 10.6 });
+    yield { card: "reward", state: "with the longest note" };
+  } },
+  { name: "letter", placed: true, async *cards(page) {
+    await collect(page, done, "meadow", { x: 0, y: 5.1, z: -17.2 });
+    await press(page, "continue");
+    yield { card: "letter", state: "from the top of the Rise" };
+  } },
   { name: "final crest", stars: late, trouble: "refuse", placed: true, async *cards(page) {
     await collect(page, failed, "crown", { x: 0, y: 16.4, z: -54 });
     yield { card: "reward", state: "final crest, failed save", reopen: reopenReward };

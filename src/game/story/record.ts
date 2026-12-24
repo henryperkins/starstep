@@ -1,32 +1,50 @@
 import { browserStorage, type StorageAccess } from "@/game/save";
 
-// Who has said what. It sits beside the save, which rejects any field it does
-// not know. Losing it only means somebody says hello again.
+// Who has said what, and the letters nobody has read yet. It sits beside the
+// save, which rejects any field it does not know. Losing it only means somebody
+// says hello again, or an unread letter doesn't come back.
 export const STORY_KEY = "starstep-story-v1";
 
-function read(storage: StorageAccess): string[] {
+/** Talks Pip has heard, and crests whose letter is still unread. */
+type Kept = { heard: string[]; unread: string[] };
+const names = (list: unknown) => Array.isArray(list) ? list.filter(id => typeof id === "string") : [];
+
+function read(storage: StorageAccess): Kept {
   try {
     const found: unknown = JSON.parse(storage()?.getItem(STORY_KEY) ?? "null");
-    const { v, heard } = (found ?? {}) as { v?: unknown; heard?: unknown };
-    return v === 1 && Array.isArray(heard) ? heard.filter(id => typeof id === "string") : [];
+    const { v, heard, unread } = (found ?? {}) as { v?: unknown; heard?: unknown; unread?: unknown };
+    if (v === 1) return { heard: names(heard), unread: names(unread) };
   } catch {
-    return [];
+    // Damaged or blocked.
+  }
+  return { heard: [], unread: [] };
+}
+
+function write(storage: StorageAccess, { heard, unread }: Kept) {
+  try {
+    storage()?.setItem(STORY_KEY, JSON.stringify({ v: 1, heard, unread: unread.length ? unread : undefined }));
+  } catch {
+    // Blocked or full. This visit still remembers.
   }
 }
 
 export function openRecord(storage: StorageAccess = browserStorage) {
-  const heard = new Set(read(storage));
+  const heard = new Set(read(storage).heard);
   return {
     heard: heard as ReadonlySet<string>,
     hear(id: string) {
       heard.add(id);
-      try {
-        // Another tab may have heard somebody since this one opened.
-        const all = new Set([...read(storage), ...heard]);
-        storage()?.setItem(STORY_KEY, JSON.stringify({ v: 1, heard: [...all] }));
-      } catch {
-        // Blocked or full. This visit still remembers.
-      }
+      // Another tab may have heard somebody, or read a letter, since this one opened.
+      const now = read(storage);
+      write(storage, { ...now, heard: [...new Set([...now.heard, ...heard])] });
     },
   };
 }
+
+/** Keeps a crest's letter for the next visit, in case the page closes before it has been read. */
+export function keepLetter(crest: string, unread: boolean, storage: StorageAccess = browserStorage) {
+  const now = read(storage), others = now.unread.filter(id => id !== crest);
+  write(storage, { ...now, unread: unread ? [...others, crest] : others });
+}
+
+export const unreadLetters = (storage: StorageAccess = browserStorage) => read(storage).unread;

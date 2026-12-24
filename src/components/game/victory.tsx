@@ -46,7 +46,7 @@ function Medal({ before = false }: { before?: boolean }) {
   );
 }
 
-function CompareEnding() {
+export function CompareEnding() {
   const quick = useProduction(p => reviewBuild && !p.previous && p.quick);
   if (!quick) return null;
   return <div className="compare-ending"><PlaySwitch inline /></div>;

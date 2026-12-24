@@ -18,6 +18,7 @@ import type { Hud } from "@/game/store";
 import { ComparePanel, PlaySwitch } from "./compare-panel";
 import { useProduction, useTreatment } from "@/game/production";
 import { GildedCrest, PlayGem } from "./insignia";
+import { storyTitle } from "@/game/content/story-words";
 import "./production.css";
 
 type Panel = "compare" | "journal" | "settings" | "graphics" | "scenery" | "controls";
@@ -57,21 +58,24 @@ export function Wordmark({ gilt = false }: { gilt?: boolean } = {}) {
   );
 }
 
-function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
+type Leave = (go: () => void) => void;
+
+function TitleScreen({ hud, open, leave }: { hud: Hud; open: (panel: Panel) => void; leave: Leave }) {
   const primary = titleAction(hud);
   const gilt = useTreatment("front");
+  const story = useTreatment("story");
   // One Start/Continue request per transition; GameMenu remounts when the mode changes.
   const [requested, setRequested] = useState(false);
   const start = () => {
     if (requested) return;
     setRequested(true);
-    requestStart();
+    leave(requestStart);
   };
   return (
     <>
       {gilt && <GildedCrest className="title-flight" />}
       <Wordmark gilt={gilt} />
-      <p className="mt-2 text-base text-keep-muted">{hud.review?.context.stage === "integrated"
+      <p className="mt-2 text-base text-keep-muted">{story ? storyTitle : hud.review?.context.stage === "integrated"
         ? "Guide Pip across five sky islands. Bring the crests home and light the Sunwing beacon."
         : "Guide Pip through Skykeep. Chain your jumps, then bring the crests home."}</p>
       <MenuAction action="start" tone="primary" className="mt-5 min-h-14 w-full text-lg"
@@ -132,7 +136,8 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
   );
 }
 
-export function GameMenu({ hud }: { hud: Hud }) {
+/** `leave` does what a button says, after a letter if there is one to read first. */
+export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const pending = hud.pendingConfirm;
   const compareHere = useProduction(p => reviewBuild && !p.previous && p.quick);
@@ -234,8 +239,8 @@ export function GameMenu({ hud }: { hud: Hud }) {
               </div>
             )}
           </>
-        ) : title ? <TitleScreen hud={hud} open={open} />
-          : crest ? <CrestCard hud={hud} engraved={prize} />
+        ) : title ? <TitleScreen hud={hud} open={open} leave={leave} />
+          : crest ? <CrestCard hud={hud} engraved={prize} leave={leave} />
           : <PauseMenu hud={hud} open={open} />}
         {!panelOpen && !title && !pending && (timber || unconfirmed || compareHere) && (
           <PlaySwitch inline={!!unconfirmed || compareHere} landing={timber} />

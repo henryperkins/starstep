@@ -1,0 +1,56 @@
+/* The story's paper: a note on the crest card, and a letter on a page of its own. */
+.parcel-slip {
+  margin: .6rem auto 0;
+  padding: .5rem .75rem .55rem;
+  color: #2b2a33;
+  background: #fdf0cf;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #0f203866;
+  font-size: .875rem;
+  line-height: 1.32;
+  text-align: left;
+  text-wrap: pretty;
+}
+@media (max-height: 400px) {
+  .parcel-slip { margin-top: .35rem; padding-block: .3rem .35rem; }
+}
+
+.ending-view.story-letter { grid-template-columns: minmax(0, 1fr); }
+/* The comparison switch has the top corner. */
+.ending-view.story-letter:has(.compare-ending) { padding-top: calc(max(13px, env(safe-area-inset-top)) + max(52px, 2.6rem)); }
+.ending-panel.story-paper {
+  color: #2b2a33;
+  background: #fdf0cf;
+  border-color: #c99b4d;
+  box-shadow: 0 12px 34px #0a172c77;
+}
+.story-words { font-size: 1.125rem; line-height: 1.42; text-align: left; text-wrap: pretty; }
+.story-pencil {
+  margin-top: .9rem;
+  padding-top: .7rem;
+  color: #40566e;
+  border-top: 1px dashed #b89a63;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+/* The usual cream ring can't be seen on cream paper. */
+.ending-view .story-paper [data-pause-action]:focus { outline-color: #1b3753; }
+
+/* A letter that's too long for the screen scrolls, and its button stays in sight. */
+.ending-view.story-letter[data-crowded="words"] { grid-template-rows: minmax(0, 1fr); }
+.ending-view.story-letter[data-crowded="words"] > .story-paper {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  padding-block: 14px;
+}
+.ending-view.story-letter[data-crowded="words"] .story-words {
+  flex: 0 1 auto;
+  min-height: 3rem;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+.ending-view.story-letter[data-crowded="words"] .ending-actions { flex: none; margin-top: 10px; }
+.ending-view.story-letter[data-crowded="words"] .ending-actions button { min-width: 0; min-height: 44px; padding: 6px 14px; line-height: 1.15; }

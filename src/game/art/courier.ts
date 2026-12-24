@@ -2,7 +2,7 @@ import { Bone, Group, MathUtils, MeshToonMaterial, Quaternion, SkinnedMesh, Sphe
 import { CLIMB_TUNE } from "@/game/climb";
 import { MOVEMENT_RULES, TUNE, type Sim } from "@/game/sim";
 import { selectPose, type Pose } from "@/game/art/pip-motion";
-import { followThrough } from "@/game/art/courier-follow";
+import { followThrough, headShake } from "@/game/art/courier-follow";
 import { crestStill } from "@/game/art/crest-catch";
 
 const { min, max, cos, sin, PI } = Math;
@@ -233,6 +233,7 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
   const tail = [bone("tail.01"), bone("tail.02"), bone("tail.03")];
   const collar = bone("scarf.front.01"), pin = bone("scarf.front.02");
   const follow = followThrough(head, spine, collar, tail, limbs, weights);
+  const answer = headShake(head, limbs.map(limb => limb.ear));
   for (const mesh of [body, expression]) {
     mesh.material = material;
     mesh.castShadow = mesh.receiveShadow = true;
@@ -256,11 +257,12 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
   ];
   function reflect(q: Quaternion) { q.y *= -1; q.z *= -1; }
   const play = (sim: Input, dt: number, gust: number, greeting: boolean, below = false, turn = false,
-    motion = false, opening = false, contactHands = false, hold = false) => {
+    motion = false, opening = false, contactHands = false, hold = false, answers = false) => {
     if (sim.mode === "pause" && prior) return;
     const p = sim.player, title = sim.mode === "title", reduce = sim.reducedMotion;
     const distanceSq = (p.pos.x - old.x) ** 2 + (p.pos.y - old.y) ** 2 + (p.pos.z - old.z) ** 2;
     const warp = epoch !== sim.effectEpoch || previousCourse !== sim.level.id || title !== lastTitle || distanceSq > 6.25;
+    const glance = answer.prepare(dt, warp || !answers);
     follow.prepare(p, dt, warp || reduce);
     if (warp) {
       recovery = !title && prior ? 8 / 60 : 0;
@@ -358,8 +360,8 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
       if (title && greeting) greet(limbs, head, spine, weights, clock, below, opening);
       else if (pose === "idle" && !p.crouch) {
         const t = clock % 7.8;
-        head.rotation.y += 0.33 * pulse(t, 3.2, 3.66, 4.4, 5);
-        limbs[0].ear.rotation.z += 0.28 * pulse(t, 3.65, 3.77, 3.81, 4.01);
+        head.rotation.y += 0.33 * glance * pulse(t, 3.2, 3.66, 4.4, 5);
+        limbs[0].ear.rotation.z += 0.28 * glance * pulse(t, 3.65, 3.77, 3.81, 4.01);
       }
       const pace = min(1, speed / TUNE.run);
       const air = !grounded && !title && !hanging;
@@ -391,7 +393,8 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
       head.rotation.z += .072;
       weights[3] = .135;
     }
-    if (motion && !title && !reduce) follow.finish(p, pose, clock, ratio(phase), elapsed, mirror);
+    if (motion && !title && !reduce) follow.finish(p, pose, clock, ratio(phase), elapsed, mirror, glance);
+    answer.finish(reduce);
     if (grounded || title) {
       // A cancelled flip cannot leak pitch or forward drift into contact.
       pelvis.quaternion.identity();
@@ -402,5 +405,5 @@ export function perform(model: Group, clips: AnimationClip[], material: MeshToon
     model.userData.phase = ratio(phase);
   };
   // A caught crest rides the left paw. Read it, never pose it.
-  return Object.assign(play, { paw: limbs[0].paw });
+  return Object.assign(play, { paw: limbs[0].paw, shake: answer.start });
 }

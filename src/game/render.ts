@@ -1761,7 +1761,7 @@ export class World {
     this.courseArt?.sync(sim, this.breeze ?? time,
       this.living === undefined && (this.windy || this.breeze !== undefined));
 
-    this.people?.sync(produced("story"), sim.mode !== "title", time, Math.atan2(this.camPos.x - this.lastLook.x, this.camPos.z - this.lastLook.z));
+    this.people?.sync(produced("story"), sim, time, Math.atan2(this.camPos.x - this.lastLook.x, this.camPos.z - this.lastLook.z));
     const stamped = !!this.medals && produced("rewards");
     this.medals?.show(stamped, produced("minting"));
     this.meadow?.show(produced("terraces"), produced("timber"), produced("orchard"),
@@ -1886,6 +1886,16 @@ export class World {
   /** Whether somebody from the story has something new to say. */
   news(who: Who, on: boolean) {
     this.people?.news(who, on);
+  }
+
+  /** Every talk Pip has heard to the end. Some change what can be seen. */
+  heard(talks: ReadonlySet<string>) {
+    this.people?.heard(talks);
+  }
+
+  /** Pip says no to somebody from the story. */
+  shakeHead() {
+    this.pip?.shake();
   }
 
   /** Shows Pip and somebody in the story side by side. Null goes back to the usual view. */

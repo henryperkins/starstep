@@ -2,19 +2,50 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Inlay } from "@/game/art/inlay";
 import type { CourseId } from "@/game/levels";
-import { NAMES, PLACES, type Place, type Who } from "@/game/story/script";
+import type { Sim } from "@/game/sim";
+import { NAMES, PLACES, TALKS, type Place, type Who } from "@/game/story/script";
 import { readModel, type ModelFile } from "@/game/story/shelf";
+import { nextTalk } from "@/game/story/talk-rule";
 
 /** A person comes first, then what they keep beside them, placed from their feet. */
-type Part = { file: ModelFile; clip?: string; at?: readonly [number, number]; turn?: number; hide?: readonly string[] };
+type Part = {
+  file: ModelFile; at?: readonly [number, number]; turn?: number;
+  /** How they move, and how they move with Pip near. */
+  clip?: string; near?: string;
+  /** Parts nobody sees, or nobody sees until they've heard this talk, in the land where it's had. */
+  hide?: Readonly<Record<string, string | null>>;
+};
 const PARTS: Record<Who, readonly Part[]> = {
   pell: [
     { file: "pell", clip: "idle" },
-    { file: "pell-desk", at: [0.4, 0.62], turn: -0.38, hide: ["PipPrint"] },
+    { file: "pell-desk", at: [0.4, 0.62], turn: -0.38, hide: { PipPrint: null } },
   ],
+  quince: [{ file: "quince", clip: "edge" }],
+  handsel: [
+    { file: "handsel-winter", clip: "idle" },
+    { file: "handsel-bag", at: [-0.56, 0.16], turn: 0.18, hide: { Strap: "handsel/meadow-rise" } },
+  ],
+  gran: [
+    { file: "gran", clip: "peel", near: "look_up" },
+    { file: "gran-orchard" },
+  ],
+  burr: [{ file: "burr", clip: "salute" }],
 };
 
-type Person = { root: T.Group; sign: T.Mesh; pose(time: number): void; dispose(): void };
+/** Units along the ground, and the seconds it takes to change from one movement to the other. */
+const near = { within: 5, fade: 0.35 };
+/** From the top of somebody's head to the middle of their sign. */
+const float = 0.629;
+
+/** What the scene needs to know about the game. */
+type Subject = Pick<Sim, "mode" | "found" | "reducedMotion"> & { player: Pick<Sim["player"], "pos"> };
+type Person = {
+  root: T.Group; sign: T.Mesh; tall: number;
+  /** Parts that come into sight, each with the talk that brings it. */
+  later: (readonly [T.Object3D, string])[];
+  pose(time: number, sim: Subject): void;
+  dispose(): void;
+};
 
 /**
  * The speech bubble from the Talk button, over somebody with something new to say.
@@ -60,8 +91,24 @@ function paint(map: T.Texture | null, ramp: T.Texture) {
   return material;
 }
 
-async function build({ who, at, toward }: Place, ramp: T.Texture, read: (file: ModelFile) => Promise<ArrayBuffer>): Promise<Person> {
-  const owned = new Set<{ dispose(): void }>(), root = new T.Group(), mixers: T.AnimationMixer[] = [];
+/** Plays `clip`, or as much of `other` as it's told. Joints that `other` leaves alone go on with `clip`. */
+function movement(scene: T.Object3D, clip: T.AnimationClip, other?: T.AnimationClip) {
+  const mixer = new T.AnimationMixer(scene), taken = new Set(other?.tracks.map(({ name }) => name));
+  const [own, shared] = [false, true].map(share => mixer.clipAction(
+    new T.AnimationClip(clip.name, clip.duration, clip.tracks.filter(({ name }) => taken.has(name) === share))).play());
+  const over = other && mixer.clipAction(other).play();
+  own.setEffectiveWeight(1);
+  return (time: number, amount: number) => {
+    shared.setEffectiveWeight(1 - amount);
+    over?.setEffectiveWeight(amount);
+    mixer.setTime(time);
+  };
+}
+
+async function build({ who, land, at, toward }: Place, ramp: T.Texture, files: readonly ArrayBuffer[]): Promise<Person> {
+  const owned = new Set<{ dispose(): void }>(), root = new T.Group(), moves: ReturnType<typeof movement>[] = [];
+  const later: Person["later"] = [];
+  let tall = 0;
   const dispose = () => {
     root.removeFromParent();
     for (const item of owned) {
@@ -71,8 +118,8 @@ async function build({ who, at, toward }: Place, ramp: T.Texture, read: (file: M
     owned.clear();
   };
   // Wait for every part, so one that fails can't leave another behind.
-  const parts = await Promise.allSettled(PARTS[who].map(async part => {
-    const { scene, animations } = await new GLTFLoader().parseAsync(await read(part.file), "");
+  const parts = await Promise.allSettled(PARTS[who].map(async (part, i) => {
+    const { scene, animations } = await new GLTFLoader().parseAsync(files[i], "");
     const painted = new Map<T.Material, T.Material>();
     scene.traverse(mesh => {
       if (!(mesh instanceof T.Mesh)) return;
@@ -87,16 +134,21 @@ async function build({ who, at, toward }: Place, ramp: T.Texture, read: (file: M
       if (joints) mesh.geometry.setAttribute("skinIndex", new T.Float32BufferAttribute(joints.array, 4));
       mesh.material = finish;
       mesh.castShadow = mesh.receiveShadow = true;
-      mesh.visible = !part.hide?.includes(mesh.name);
-      // The file's own bound holds every movement. Using it saves measuring the skin.
-      if (mesh instanceof T.SkinnedMesh) mesh.boundingSphere = mesh.geometry.boundingSphere;
+      const until = part.hide?.[mesh.name];
+      mesh.visible = until === undefined;
+      if (until && TALKS.some(talk => talk.id === until && talk.land === land)) later.push([mesh, until]);
+      // The file's own bounds hold every movement. Using them saves measuring the skin.
+      if (mesh instanceof T.SkinnedMesh) {
+        mesh.boundingSphere = mesh.geometry.boundingSphere;
+        tall = mesh.geometry.boundingBox?.max.y ?? 1;
+      }
     });
-    if (part.clip) {
-      const clip = animations.find(({ name }) => name === part.clip), mixer = new T.AnimationMixer(scene);
-      if (!clip) throw new Error(`${part.file} has no ${part.clip}`);
-      mixer.clipAction(clip).play();
-      mixers.push(mixer);
-    }
+    const find = (name: string) => {
+      const clip = animations.find(clip => clip.name === name);
+      if (!clip) throw new Error(`${part.file} has no ${name}`);
+      return clip;
+    };
+    if (part.clip) moves.push(movement(scene, find(part.clip), part.near ? find(part.near) : undefined));
     const [x, z] = part.at ?? [0, 0];
     scene.position.set(x, 0, z);
     scene.rotation.y = part.turn ?? 0;
@@ -115,7 +167,16 @@ async function build({ who, at, toward }: Place, ramp: T.Texture, read: (file: M
   owned.add(sign.geometry);
   owned.add(sign.material as T.Material);
   root.add(sign);
-  return { root, sign, pose: time => { for (const mixer of mixers) mixer.setTime(time); }, dispose };
+  let close = 0, last: number | undefined;
+  const pose: Person["pose"] = (time, { reducedMotion, player: { pos } }) => {
+    // With no time passing there's nothing to fade, so with reduced motion they change at once.
+    const passed = last === undefined || reducedMotion ? Infinity : Math.max(0, time - last);
+    last = time;
+    const here = Math.hypot(pos.x - x, pos.z - z) < near.within;
+    close = T.MathUtils.clamp(close + (here ? passed : -passed) / near.fade, 0, 1);
+    for (const move of moves) move(time, T.MathUtils.smoothstep(close, 0, 1));
+  };
+  return { root, sign, tall, later, pose, dispose };
 }
 
 /** Everybody who stands in this land, or undefined if nobody does. They aren't solid. */
@@ -129,18 +190,41 @@ export function people(
   if (!places.length) return undefined;
   const leaving = new AbortController(), { signal } = leaving;
   const here = new Map<Who, Person>(), news = new Set<Who>();
-  let shown = false, asked = false;
+  let shown = false, asked = false, heard: ReadonlySet<string> = new Set(), line = Promise.resolve();
+  /** What the scene last asked for. Nobody is stood up before it has. */
+  let now!: { sim: Subject; time: number; yaw: number };
+  /** The next frame on the screen. A course introduction draws them without asking for anything new here. */
+  const frame = () => new Promise<void>(next => { requestAnimationFrame(() => next()); });
+  const settle = (who: Who, { root, sign, tall, later, pose }: Person) => {
+    root.visible = shown;
+    sign.visible = news.has(who);
+    sign.position.y = tall + float + 0.05 * Math.sin(now.time * 1.8);
+    sign.rotation.y = now.yaw - root.rotation.y;
+    for (const [part, talk] of later) part.visible = heard.has(talk);
+    if (shown) pose(now.time, now.sim);
+  };
 
   async function stand(place: Place) {
+    let done = () => {};
     try {
-      const person = await build(place, ramp, file => read(file, signal));
+      const files = await Promise.all(PARTS[place.who].map(part => read(part.file, signal)));
+      // Whoever's files come first is put together first, and drawn, before the next is begun.
+      // Three at once would hold up a slow phone for several frames in a row.
+      const turn = line;
+      line = new Promise(next => { done = next; });
+      await turn;
+      if (signal.aborted) return;
+      const person = await build(place, ramp, files);
       if (!signal.aborted) await warm(person.root).catch(() => { /* They compile when first drawn. */ });
       if (signal.aborted) return person.dispose();
-      person.root.visible = shown;
+      settle(place.who, person);
       land.add(person.root);
       here.set(place.who, person);
+      await frame(); await frame();
     } catch (error) {
       if (!signal.aborted) console.warn(`[STARSTEP] ${NAMES[place.who].full} couldn't be loaded, so isn't here.`, error);
+    } finally {
+      done();
     }
   }
 
@@ -151,20 +235,18 @@ export function people(
       if (on) news.add(who);
       else news.delete(who);
     },
+    /** Every talk Pip has heard to the end. */
+    heard(talks: ReadonlySet<string>) { heard = talks; },
     /** `time` is the scene's own clock. It stops for a pause and stays at 0 with reduced motion. Signs face `yaw`, the way the picture was taken from. */
-    sync(on: boolean, playing: boolean, time: number, yaw: number) {
+    sync(on: boolean, sim: Subject, time: number, yaw: number) {
       shown = on;
-      if (on && playing && !asked) {
+      now = { sim, time, yaw };
+      if (on && sim.mode !== "title" && !asked) {
         asked = true;
-        for (const place of places) void stand(place);
+        // Somebody who would have nothing to say here has gone, with everything they carry.
+        for (const place of places) if (nextTalk(TALKS, place.who, id, sim.found, new Set())) void stand(place);
       }
-      for (const [who, { root, sign, pose }] of here) {
-        root.visible = on;
-        sign.visible = news.has(who);
-        sign.position.y = 1.6 + 0.05 * Math.sin(time * 1.8);
-        sign.rotation.y = yaw - root.rotation.y;
-        if (on) pose(time);
-      }
+      for (const [who, person] of here) settle(who, person);
     },
     dispose() {
       leaving.abort();

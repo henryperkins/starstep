@@ -28,5 +28,6 @@ export function nextTalk(
   if (!last) return null;
   const missed = [...crests].every(early) ? live.find(t => t.introduction && !heard.has(t.id)) : undefined;
   const fresh = missed ?? now.find(t => !heard.has(t.id));
-  return fresh ? { talk: fresh, lines: fresh.lines.filter(current), again: false } : { talk: last, lines: [last.again], again: true };
+  if (fresh) return { talk: fresh, lines: fresh.lines.filter(current), again: false };
+  return { talk: last, lines: [last.again ?? last.lines[last.lines.length - 1]], again: true };
 }
