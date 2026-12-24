@@ -23,21 +23,32 @@ const apart = 0.176;
  * and on a narrow screen step back just enough to fit both. The Free camera, which
  * reduced motion also uses, never turns by itself, so there it can only move over.
  * `aperture` is half the picture's width at a distance of one. `dx` and `dz` go from Pip to the other.
+ * It turns the shorter way round, or the `longer` one if that's asked for.
  */
 export function compose(
-  yaw: number, pitch: number, reach: number, aperture: number, dx: number, dz: number, free: boolean,
+  yaw: number, pitch: number, reach: number, aperture: number, dx: number, dz: number, free: boolean, longer = false,
 ): Composition {
   const gap = Math.max(0.8, Math.hypot(dx, dz)), flat = reach * Math.cos(pitch);
   const at = Math.atan2(dx * Math.cos(yaw) - dz * Math.sin(yaw), -(dx * Math.sin(yaw) + dz * Math.cos(yaw)));
   const need = Math.min(1.05, Math.asin(Math.min(1, apart * flat / gap / Math.hypot(1, apart))) + Math.atan(apart));
-  // Dead ahead, put him on Pip's left. Here that turns the view toward the wall.
-  const turn = free || Math.abs(at) >= need ? 0 : (at > 0.12 ? need : -need) - at;
+  // Somebody dead ahead goes on Pip's left.
+  const turn = free || Math.abs(at) >= need ? 0 : (at > 0.12 === longer ? -need : need) - at;
   const narrow = 1 - smooth(0.23, 0.69, aperture);
   const right = gap * Math.sin(at + turn), ahead = gap * Math.cos(at + turn);
   const room = (Math.abs(right) / 2 + 0.62) / (0.9 * aperture) + Math.abs(ahead) / 2 * Math.cos(pitch);
   return {
     turn, side: narrow * right / 2, along: Math.min(0, ahead) / 2,
     pull: narrow * Math.max(0, Math.min(9.5, room) - reach),
+  };
+}
+
+/** `dt` seconds on the way from one composition to another. The game's other views ease and turn at these rates. */
+function ease(from: Composition, to: Composition, dt: number, reduced: boolean): Composition {
+  const part = 1 - Math.exp(-dt * (reduced ? 6 : 8)), limit = 1.9 * dt;
+  const toward = (key: keyof Composition) => from[key] + (to[key] - from[key]) * part;
+  return {
+    turn: from.turn + Math.max(-limit, Math.min(limit, (to.turn - from.turn) * part)),
+    side: toward("side"), along: toward("along"), pull: toward("pull"),
   };
 }
 
@@ -96,40 +107,15 @@ export class TalkView {
       this.shown = rest;
       return view;
     }
-    if (dt > 0) {
-      this.taken ||= this.framed && moved && sim.camManual > 0;
-      if (Math.hypot(vel.x, vel.z) > CHASE_CAMERA.movingSpeedThreshold) this.held = null;
-      else if (this.held) {
-        this.held.heading += drag;
-        this.asked = false;
-      } else if (this.asked && this.person && !this.taken) {
-        const aperture = lens.aspect * Math.tan(lens.fovDeg * Math.PI / 360);
-        const want = compose(yaw, pitch, reach, aperture, this.person[0] - pos.x, this.person[2] - pos.z, sim.cameraMode === "free");
-        this.held = { ...want, heading: yaw + want.turn };
-        this.asked = false;
-        this.framed = true;
-      }
-      const goal = this.held ? { ...this.held, turn: wrap(this.held.heading - yaw) } : rest;
-      // The game's other views ease and turn at these rates.
-      const ease = 1 - Math.exp(-dt * (sim.reducedMotion ? 6 : 8)), limit = 1.9 * dt;
-      const now = this.shown, toward = (from: number, to: number) => from + (to - from) * ease;
-      const turn = this.held ? wrap(now.turn - settling) : now.turn;
-      this.shown = {
-        turn: turn + Math.max(-limit, Math.min(limit, (goal.turn - turn) * ease)),
-        side: toward(now.side, goal.side), along: toward(now.along, goal.along), pull: toward(now.pull, goal.pull),
-      };
-      const { side, along, pull } = this.shown;
-      if (!this.held && Math.abs(this.shown.turn) + Math.abs(side) + Math.abs(along) + pull < 0.002) this.shown = rest;
-    }
-    if (this.shown === rest) return view;
     const offset = { x: shown.x - base.x, y: shown.y - base.y, z: shown.z - base.z };
     // With the camera low, looking up at the wall, stepping back would put it in the ground.
     const low = smooth(-0.15, 0.1, pitch);
-    const come = (part: number): View | null => {
-      const heading = yaw + part * this.shown.turn, sin = Math.sin(heading), cos = Math.cos(heading);
-      const side = low * part * this.shown.side, along = low * part * this.shown.along;
+    /** The picture with `part` of a composition, or null if something solid is in the way. */
+    const come = (to: Composition, part = 1): View | null => {
+      const heading = yaw + part * to.turn, sin = Math.sin(heading), cos = Math.cos(heading);
+      const side = low * part * to.side, along = low * part * to.along;
       const aim = { x: look.x + side * cos - along * sin, y: look.y, z: look.z - side * sin - along * cos };
-      const boom = reach + low * part * this.shown.pull, flat = boom * Math.cos(pitch);
+      const boom = reach + low * part * to.pull, flat = boom * Math.cos(pitch);
       const eye = { x: aim.x + flat * sin, y: aim.y + boom * Math.sin(pitch), z: aim.z + flat * cos };
       const safe = cameraFrame(aim, eye, offset, boxes, lens);
       const clear = (from: Vec3) => pipInView(from, aim, pos, boxes, lens) &&
@@ -138,12 +124,57 @@ export class TalkView {
       if (distance(safe.shown, safe.base) > distance(base, shown) + 0.01 || !clear(safe.shown)) safe.shown = safe.base;
       return { look: aim, ...safe, lens };
     };
-    const all = come(1);
+    /**
+     * Follows both ways round before setting off, the shorter one first. Takes one that's
+     * clear to the end and shows them. Failing that, it stops where the better one does.
+     */
+    const choose = ([x, y, z]: readonly [number, number, number]) => {
+      const aperture = lens.aspect * Math.tan(lens.fovDeg * Math.PI / 360), steps = 40;
+      let best = -1, choice = rest;
+      for (const longer of [false, true]) {
+        const goal = compose(yaw, pitch, reach, aperture, x - pos.x, z - pos.z, sim.cameraMode === "free", longer);
+        let on = this.shown, from = view, step = 0;
+        for (; step < steps; step++) {
+          const next = ease(on, goal, 1 / 30, sim.reducedMotion), there = come(next);
+          if (!there) break;
+          on = next;
+          from = there;
+        }
+        const sees = [0.35, 0.75].every(up => sightlineClear(from.shown, { x, y: y + up, z }, boxes));
+        const score = step + (sees ? steps : 0);
+        if (score > best) {
+          best = score;
+          choice = step < steps ? on : goal;
+        }
+        if (best === 2 * steps) break;
+      }
+      return choice;
+    };
+    if (dt > 0) {
+      this.taken ||= this.framed && moved && sim.camManual > 0;
+      if (Math.hypot(vel.x, vel.z) > CHASE_CAMERA.movingSpeedThreshold) this.held = null;
+      else if (this.held) {
+        this.held.heading += drag;
+        this.asked = false;
+      } else if (this.asked && this.person && !this.taken) {
+        const want = choose(this.person);
+        this.held = { ...want, heading: yaw + want.turn };
+        this.asked = false;
+        this.framed = true;
+      }
+      const goal = this.held ? { ...this.held, turn: wrap(this.held.heading - yaw) } : rest;
+      const turn = this.held ? wrap(this.shown.turn - settling) : this.shown.turn;
+      this.shown = ease({ ...this.shown, turn }, goal, dt, sim.reducedMotion);
+      const { side, along, pull } = this.shown;
+      if (!this.held && Math.abs(this.shown.turn) + Math.abs(side) + Math.abs(along) + pull < 0.002) this.shown = rest;
+    }
+    if (this.shown === rest) return view;
+    const all = come(this.shown);
     if (all) return all;
     // Something is in the way. Come as far as there's room for, so the picture slides past it instead of jumping.
     let best = view, open = 0, shut = 1;
     for (let i = 0; i < 7; i++) {
-      const part = (open + shut) / 2, next = come(part);
+      const part = (open + shut) / 2, next = come(this.shown, part);
       if (next) { best = next; open = part; } else shut = part;
     }
     return best;

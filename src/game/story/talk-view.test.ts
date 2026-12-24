@@ -7,7 +7,7 @@ import { CourseFraming } from "@/game/course-framing";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { RouteView } from "@/game/route-view";
 import type { Aabb } from "@/game/sim";
-import { visualSolidBoxes } from "@/game/view-clip";
+import { sightlineClear, visualSolidBoxes } from "@/game/view-clip";
 import { PLACES } from "./script.ts";
 import { compose, TalkView } from "./talk-view.ts";
 
@@ -45,9 +45,10 @@ test("anywhere Pip can stand to talk, the two end up side by side on every scree
   }
 });
 
-/** The game's own cameras in Skykeep. Pip stands `away` from Pell, and the view looks from behind Pip straight at him. */
-function court(t: TestContext, from: number, { away = 1.6, aspect = 1.6, wall = [] as Aabb[] } = {}) {
-  const { sim, input, tick } = courseFixture("keep", { x: pell[0] + away * Math.sin(from), y: 0.58, z: pell[2] + away * Math.cos(from) }, context);
+/** The game's own cameras. Pip stands `away` from somebody, Pell unless it says, and the view looks from behind Pip straight at them. */
+function court(t: TestContext, from: number, { away = 1.6, aspect = 1.6, wall = [] as Aabb[], place = PLACES[0] } = {}) {
+  const [px, py, pz] = place.at;
+  const { sim, input, tick } = courseFixture(place.land as "keep", { x: px + away * Math.sin(from), y: py + 0.58, z: pz + away * Math.cos(from) }, context);
   t.after(() => input.dispose());
   tick([], 3);
   sim.camYaw = sim.moveYaw = from;
@@ -64,7 +65,7 @@ function court(t: TestContext, from: number, { away = 1.6, aspect = 1.6, wall = 
     }
     return now.view;
   };
-  const spots = ({ shown, look }: View) => [sim.player.pos, { x: pell[0], z: pell[2] }].map(({ x, z }) => across(x - shown.x, z - shown.z, heading({ shown, look })));
+  const spots = ({ shown, look }: View) => [sim.player.pos, { x: px, z: pz }].map(({ x, z }) => across(x - shown.x, z - shown.z, heading({ shown, look })));
   const clear = (view: View) => { const [pip, him] = spots(view); return beside(pip, him, aspect * half); };
   const pipSeen = ({ shown, look }: View) => pipInView(shown, look, sim.player.pos, boxes, lens);
   /** Runs a frame at a time, and says how far the picture turned in the quickest of them. */
@@ -77,8 +78,10 @@ function court(t: TestContext, from: number, { away = 1.6, aspect = 1.6, wall = 
     }
     return most;
   };
+  /** Whether anything solid is between the picture and them, at the waist or at the eyes. */
+  const theySeen = ({ shown }: View) => [0.35, 0.75].every(up => sightlineClear(shown, { x: px, y: py + up, z: pz }, boxes));
   run(30);
-  return { sim, talk, now, run, quickest, clear, pipSeen };
+  return { sim, talk, now, run, quickest, clear, pipSeen, theySeen };
 }
 const heading = ({ shown, look }: Pick<View, "shown" | "look">) => Math.atan2(shown.x - look.x, shown.z - look.z);
 const turned = ({ own, view }: { own: View; view: View }) => wrap(heading(view) - heading(own));
@@ -247,23 +250,71 @@ test("reduced motion keeps the heading too, and moves a phone's picture over mor
   assert.ok(gently > 0.1 && gently < part(false) - 0.05);
 });
 
-test("with a wall where the picture would be taken from it turns less, and never loses Pip", t => {
-  const open = court(t, 0), wall = { minX: pell[0] - 7, maxX: pell[0] - 2.4, minY: 0, maxY: 7, minZ: 4.5, maxZ: 9 };
+test("with a wall where the picture would be taken from it goes round the other way, and with one on each side it turns less", t => {
+  const open = court(t, 0), left = { minX: pell[0] - 7, maxX: pell[0] - 2.4, minY: 0, maxY: 7, minZ: 4.5, maxZ: 9 };
+  const right = { ...left, minX: pell[0] + 2.4, maxX: pell[0] + 7 };
   open.talk.face(pell); open.run(60);
-  const { talk, now, run, pipSeen } = court(t, 0, { wall: [wall] });
-  talk.face(pell);
-  for (let i = 0; i < 90; i++) {
-    const { shown } = run(1);
-    assert.ok(pipSeen(now.view), "frame " + i);
-    assert.ok(shown.x > wall.maxX || shown.z < wall.minZ || shown.z > wall.maxZ, "outside the wall, frame " + i);
+  for (const walls of [[left], [left, right]]) {
+    const { talk, now, run, quickest, clear, pipSeen } = court(t, 0, { wall: walls });
+    talk.face(pell);
+    let most = 0;
+    for (let i = 0; i < 90; i++) {
+      most = Math.max(most, quickest(1));
+      const { shown } = now.view;
+      assert.ok(pipSeen(now.view), "frame " + i);
+      for (const wall of walls) assert.ok(shown.x > wall.maxX || shown.x < wall.minX || shown.z < wall.minZ || shown.z > wall.maxZ, "outside the wall, frame " + i);
+    }
+    if (walls.length === 1) {
+      assert.ok(clear(now.view), "side by side, seen from the other side");
+      assert.ok(turned(now) * turned(open.now) < 0);
+    } else assert.ok(Math.abs(turned(now)) < Math.abs(turned(open.now)) - 5 * degree);
+    talk.face(null);
+    most = Math.max(most, quickest(60));
+    assert.ok(most < 2.5 * degree, `no faster than usual, there or back: ${(most / degree).toFixed(1)} degrees in a frame`);
+    run(60);
+    assert.equal(now.view, now.own);
   }
-  assert.ok(Math.abs(turned(now)) < Math.abs(turned(open.now)) - 5 * degree);
-  const again = court(t, 0, { wall: [wall] });
-  again.talk.face(pell);
-  const coming = again.quickest(60);
-  again.talk.face(null);
-  const most = Math.max(coming, again.quickest(60)) / degree;
-  assert.ok(most < 2.5, `no faster than usual, there or back: ${most.toFixed(1)} degrees in a frame`);
+});
+
+test("part way round the longer way, the player's camera, a step away and Before all still win, and nothing jumps", t => {
+  const wall = { minX: pell[0] - 7, maxX: pell[0] - 2.4, minY: 0, maxY: 7, minZ: 4.5, maxZ: 9 };
+  const part = () => {
+    const v = court(t, 0, { wall: [wall] });
+    v.talk.face(pell); v.run(14);
+    assert.ok(turned(v.now) > 8 * degree && turned(v.now) < 40 * degree, `still on the way: ${turned(v.now) / degree}`);
+    return v;
+  };
+  const drag = part(), before = heading(drag.now.view);
+  drag.sim.camYaw -= 25 * degree; drag.sim.camManual = 1; drag.run(1);
+  assert.ok(Math.abs(wrap(heading(drag.now.view) - before + 25 * degree)) < 2.5 * degree, "as quick as any other drag");
+  assert.ok(drag.quickest(60) < 2.5 * degree);
+  const step = part();
+  step.sim.player.vel.x = 2;
+  assert.ok(step.quickest(100) < 2.5 * degree);
+  assert.equal(step.now.view, step.now.own);
+  const today = part();
+  today.now.on = false; today.run(1);
+  assert.equal(today.now.view, today.now.own);
+});
+
+test("beside anybody in the opening, however Pip stands, the picture never jumps, and a wall never comes between it and them", t => {
+  // From one spot behind Burr the game's own view can't see Pip either.
+  let lost = 0;
+  for (const place of PLACES) for (const aspect of [screens["390x844"], screens["1280x800"]]) for (const away of [1.2, 2.1]) for (let from = 15; from < 360; from += 30) {
+    const { sim, talk, now, quickest, pipSeen, theySeen } = court(t, from * degree, { place, aspect, away });
+    const where = `${place.who} in ${place.land}, ${away} away at ${from}, ${aspect > 1 ? "wide" : "tall"}`;
+    // Some of these spots are off the edge of the step that Burr stands on.
+    if (!sim.player.grounded || Math.abs(sim.player.pos.y - 0.58 - place.at[1]) > 0.1) continue;
+    const before = { pip: pipSeen(now.own), they: theySeen(now.own) };
+    talk.face(place.at);
+    const coming = quickest(60);
+    if (before.pip) assert.ok(pipSeen(now.view), where + ": Pip can't be seen"); else lost++;
+    if (before.they) assert.ok(theySeen(now.view), where + ": they can't be seen any more");
+    talk.face(null);
+    const most = Math.max(coming, quickest(45)) / degree;
+    assert.ok(most < 2.7, `${where}: ${most.toFixed(1)} degrees in a frame`);
+  }
+  assert.ok(lost <= 2, `${lost} spots`);
 });
 
 test("a post or a waist-high rail close to Pip on a phone never hides Pip", t => {
