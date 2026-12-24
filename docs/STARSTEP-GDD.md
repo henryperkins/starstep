@@ -262,12 +262,12 @@ Measure with browser performance timeline, Three.js renderer.info (draw calls/tr
 | Unreachable content or hidden gate dependencies | Catalog validation, route graph and legal all-crest replay |
 | Camera/collision mismatches | Profile camera and collision geometry, near-plane and corners, human traversal |
 | Art increases draw calls and download size | One vertical-slice style kit, measured GLB/texture budgets, defer unused courses |
-| Scope creep | Five-course cap; 16-crest fallback selected at vertical-slice gate; no new major mechanics (one approved exception: the December 19, 2026 wall climb and ledge grab, M3 only) |
+| Scope creep | Five-course cap; 16-crest fallback selected at vertical-slice gate; no new major mechanics (two approved exceptions: the December 19, 2026 wall climb and ledge grab, M3 only, and the December 22, 2026 [story opening](preproduction/stage7/owner-decisions.md#story-opening), M3 only and for local play) |
 | Fragile save migration | Retain V1, explicit validation and write failure, migration tests |
 | Browser/platform variance | Real Safari and Android test matrix; adaptive quality; pause on background |
 | Existing build scaffold | Verify actual dependencies before pruning, separate PR, build/preview regression checks |
 
-ART-01–ART-06 are approved art direction. Story framing, target playtime, course names and counts, the 16-versus-24 scope, quality budgets, and the later settings scope in this document remain proposals until their own gates. The sentence that once listed art direction among the unapproved proposals described the original drafting pass. No runtime screenshots or device performance were verified for this alignment. See the companion roadmap for priorities, tasks, and exit criteria.
+ART-01–ART-06 are approved art direction. Story framing, target playtime, course names and counts, the 16-versus-24 scope, quality budgets, and the later settings scope in this document remain proposals until their own gates. One part of the story may be built now: on December 22, 2026 the owner approved the scope of the opening, up to Gran's crate story in Meadow Rise, for local play. The finished opening still needs its own acceptance. The sentence that once listed art direction among the unapproved proposals described the original drafting pass. No runtime screenshots or device performance were verified for this alignment. See the companion roadmap for priorities, tasks, and exit criteria.
 
 ## Primary source index
 

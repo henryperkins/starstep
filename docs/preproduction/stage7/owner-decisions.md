@@ -1,5 +1,17 @@
 # Stage 7 owner decisions
 
+## Story opening
+
+**22 December 2026 · Project owner · Scope approved for local play**
+
+The owner approved [the first design](../../superpowers/specs/2026-12-22-story-opening-design.md) for the opening of STARSTEP's story: a layer beside the game, five people who talk, a title line, parcel notes and a letter. Postmaster Pell came first, so the owner could play him before the rest was built.
+
+**23 December 2026.** After playing Pell the owner approved [four fixes](../../superpowers/plans/2026-12-23-pell-playtest-fixes.md), including turning the picture a little while somebody talks. The same day the owner approved the scope of [the rest](../../superpowers/specs/2026-12-23-story-opening-part-2-design.md): Cousin Quince, Handsel, Gran Russet and Burr, refusing Handsel, the title line, six parcel notes and one letter.
+
+This is an exception to the design document's limit on new major mechanics, and to the redesign exclusion in [Priority 5](#priority-5-production). It covers that scope only. Movement, levels, collision, control bindings, the game's own camera, the save format, the campaign and the recorded runs stay as they are. Nothing pauses while somebody talks, and people aren't solid. All of it stays behind the `story` choice, with the game without it as Before.
+
+It isn't approval of the finished work, or of a release. The owner plays the opening before anything past Meadow Rise is started. [What was checked](../../verification/m3-story-opening.md).
+
 ## Priority 5 production
 
 **20 December 2026 · Project owner**
