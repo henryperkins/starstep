@@ -3,7 +3,7 @@ import { test, type TestContext } from "node:test";
 import { buildIntegratedContext } from "@/game/content/review-context";
 import { letters, parcelSlips } from "@/game/content/story-words";
 import { courseFixture } from "@/game/m2-test-fixture";
-import { nextPost, noPost, openLetter, parcel } from "./letter.ts";
+import { letterTaps, nextPost, noPost, openLetter, parcel } from "./letter.ts";
 
 const context = buildIntegratedContext(), summit = "meadow-summit", letter = letters[summit];
 
@@ -75,4 +75,20 @@ test("a crest with a note has no letter to open", t => {
   sim.pause();
   follow();
   assert.equal(open(), undefined);
+});
+
+test("somebody still tapping jump can't close the letter, however long they go on, and their first press after a pause does", () => {
+  for (const every of [100, 160, 260, 390]) {
+    const opened = 5000, counts = letterTaps(opened);
+    let now = opened;
+    for (; now < opened + 4000; now += every) assert.equal(counts(now), false, `tapping every ${every}, after ${now - opened}`);
+    assert.equal(counts(now - every + 400), true, `after tapping every ${every}`);
+  }
+});
+
+test("a press in the letter's first second is a leftover from the crest, and anybody who has read it needs only one", () => {
+  const early = letterTaps(0);
+  assert.equal(early(700), false, "a second jump, 0.7 seconds after the first");
+  assert.equal(early(1400), true);
+  assert.equal(letterTaps(0)(1000), true);
 });

@@ -24,3 +24,16 @@ export function nextPost(post: Post, { mode, crestId }: Pick<Hud, "mode" | "cres
 export function openLetter(on: boolean, post: Post, mode: Hud["mode"], pressed: boolean): Letter | undefined {
   return post.read || !(pressed || mode === "pause") ? undefined : parcel(on, post.crest).letter;
 }
+
+/**
+ * Whoever was tapping jump at the crest would close the letter before seeing it, and it only comes once.
+ * A press counts when the letter has been open for a second and the tapping has stopped.
+ */
+export function letterTaps(opened: number) {
+  let ready = opened + 1000;
+  return (now: number) => {
+    const counts = now >= ready;
+    ready = Math.max(ready, now + 400);
+    return counts;
+  };
+}

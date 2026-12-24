@@ -295,14 +295,18 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
       const slip = await page.evaluate(() => document.querySelector(".parcel-slip")?.textContent ?? "");
       if (slip !== (before ? "" : parcelSlips[crest] ?? "")) fault(`the card's note is "${slip}"`);
       if (dir) await page.screenshot({ path: join(dir, `${screen} ${name}, ${crest}.png`) });
-      // The letter comes however its card closes.
+      const { note: words, pencil, signed } = letters[crest] ?? {}, posted = words && !before;
+      // The letter comes however its card closes. Somebody still tapping jump closes the card, and not the letter.
       const locks = touch && crest === summit;
-      if (locks) await lock(); else await page.click(button("continue"));
-      const { note: words, pencil, signed } = letters[crest] ?? {};
-      if (words && !before) {
+      if (locks) await lock();
+      else if (posted) for (let tap = 0; tap < 8; tap++) { await page.keyboard.press("Space"); await page.waitForTimeout(150); }
+      else await page.click(button("continue"));
+      if (posted) {
         const letter = await page.waitForSelector('[data-story="letter"]', { timeout: 8000 }).then(page => page.textContent(), () => "");
         if (![words, pencil, signed].every(part => letter.includes(part))) fault(`the letter is "${letter}"`);
         if (dir) await page.screenshot({ path: join(dir, `${screen} ${name}, the letter.png`) });
+        // A press counts once the letter has been up for a second and the tapping has stopped.
+        await page.waitForTimeout(1100);
         if (letter) await page.click(button("letter-done"));
       }
       if (locks) await page.click(button("resume"));

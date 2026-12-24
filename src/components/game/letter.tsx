@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { requestUiCapture } from "@/game/bridge";
 import type { Letter } from "@/game/content/story-words";
+import { letterTaps } from "@/game/story/letter";
 import { useDialogMenu } from "./dialog-menu";
 import { MenuAction } from "./menu-action";
 import { CompareEnding } from "./victory";
@@ -8,7 +9,9 @@ import "./story-cards.css";
 
 /** A parcel's letter, on a page of its own after the crest card. */
 export function LetterPage({ letter, paused, close }: { letter: Letter; paused: boolean; close: () => void }) {
-  const menu = useDialogMenu("letter", true, close, true);
+  const [counts] = useState(() => letterTaps(performance.now()));
+  const done = useCallback(() => { if (counts(performance.now())) close(); }, [counts, close]);
+  const menu = useDialogMenu("letter", true, done, true);
   useEffect(() => {
     if (!paused) return;
     // Otherwise the pause button would start the game again behind the letter.
@@ -24,7 +27,7 @@ export function LetterPage({ letter, paused, close }: { letter: Letter; paused: 
           <p>{letter.note}</p>
           <p className="story-pencil">{letter.pencil} <b>{letter.signed}</b></p>
         </div>
-        <div className="ending-actions"><MenuAction action="letter-done" tone="light" onClick={close}>Continue</MenuAction></div>
+        <div className="ending-actions"><MenuAction action="letter-done" tone="light" onClick={done}>Continue</MenuAction></div>
       </div>
       <CompareEnding />
     </div>
