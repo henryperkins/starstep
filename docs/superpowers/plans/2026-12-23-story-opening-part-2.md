@@ -158,6 +158,7 @@ A real phone's speed, the balance of voices and music, and whether the buttons a
 - **The older save and Before are played on two of the seven screens,** 1280×800 and 390×844. The other two saves show the same bubbles on all seven.
 - **The browser check collects four of the six notes.** The other two have to be earned first.
 - **The letter takes no press in its first second,** or until whoever is tapping jump stops.
+- **A letter outlasts the page until it has been read.** Task 6 forgets it on the title. The playtest of December 24 asked for it to be kept, so Start opens it first on the next visit.
 - **On its way home the picture goes past a wall** instead of jumping to the nearest place with room.
 - **A phone gets a secure address to play on.** The plain one that `npm run dev:m3` gives it can't save, so it never shows a note.
 
@@ -169,7 +170,8 @@ They're all open to correction. The last column says what it costs if one is wro
 
 | Decision | Why | If it's wrong |
 |---|---|---|
-| Reloading before the letter is read loses it | The design opens it from the crest card alone. Keeping it means remembering one more thing | Whoever reloads in those seconds never reads it |
+| A letter left unread opens with Start on the next visit, before the game begins | Nothing has to pause for it, and the crest card can't open twice. It's the way the card's own buttons open it | One more page after Start, once |
+| Back and Escape count as having read the letter | They close it, as its button does, and only once it has been open for a second | Whoever closes it without reading never sees it again |
 | A save that already has Top of the Rise never gets the letter | The design's own call | An older save misses it. Gran still tells the crate story |
 | Tapping through a crest card still closes it | Those are the card's own keys, as today | A note can be missed. Nothing depends on one |
 | The letter comes even when a save warning replaces the notes | It's a page of its own, so it hides no warning | Nothing |
@@ -189,7 +191,6 @@ They're all open to correction. The last column says what it costs if one is wro
 | Before on Balanced and High, on a computer, is judged by how far `a7a9686` differs from itself | Its finer textures finish at different times in each load | A difference smaller than that goes unseen |
 | Under ten frames a second, the check says it's too slow to see Pip shake his head | Without a graphics card the test computer draws two or three | A missing shake is only noticed with one |
 | Signs, the strap and who can be seen are read through three.js's own inspection hook | The game has no way in for a test, and shouldn't get one for this | The check breaks if three.js drops the hook |
-| There's no test for forgetting a letter on the title | Nothing leads back there without a reload | Nothing |
 
 ### Small things left as they are
 
@@ -206,5 +207,6 @@ They're all open to correction. The last column says what it costs if one is wro
 - **Nobody may stand within reach of two people.** The layer offers the first one it finds, and a test holds them apart.
 - **Stand people away from walls.** The picture checks the way round before it turns, but it can't make room. The test in `talk-view.test.ts` walks round everybody in `PLACES`.
 - **A sign hangs from the top of the last model with a skeleton.** Somebody made of two would need their height worked out another way.
-- **A letter opens only from a crest card.** One that comes some other way needs its own way in, and older saves need somewhere to find the letters they missed.
+- **A letter opens from its crest card,** or with Start if it was left unread. One that comes some other way needs its own way in, and older saves need somewhere to find the letters they missed.
+- **Start brings back one letter for each visit.** With a second letter in the game, somebody could have two waiting.
 - **A note longer than the lookout's** has to take over the "longest note" visit in `scripts/enlarged-text/cards.mjs`.

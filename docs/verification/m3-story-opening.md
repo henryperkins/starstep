@@ -25,11 +25,12 @@ All of it belongs to the After path of the 16-crest game, under **The story open
 - The spoken words are in `src/game/story/script.ts`. They match their recordings, and `script.test.ts` holds a fingerprint of each talk. The written ones are in `src/game/content/story-words.ts`.
 - Nothing pauses while somebody talks. Walking away ends it. People aren't solid.
 - The story reads the game after each step and never writes to it. A test plays the same input with the story on and off, and compares every tick.
-- What Pip has heard is kept under its own key, `starstep-story-v1`. The save format hasn't changed.
+- What Pip has heard is kept under its own key, `starstep-story-v1`, and so is a letter nobody has read yet. The save format hasn't changed.
+- A letter counts as read only when its own button, or Back, closes it. If the page closes before that, the letter opens with Start on the next visit, and then the game begins.
 
 ## Checking it again
 
-`npm run check:story` walks up to everybody in a real browser and hears them out. It starts its own server and plays a new game, a save after Top of the Rise, an older save after the Vault, and Before. It checks who is there, their signs, every bubble and its recording, that Pip and whoever is talking can both be seen, Pip's answer, walking off, locking the phone, a reload, the title line, a note, that the letter stays open for somebody still tapping jump, and what a screen reader is told.
+`npm run check:story` walks up to everybody in a real browser and hears them out. It starts its own server and plays a new game, a save after Top of the Rise, an older save after the Vault, and Before. It checks who is there, their signs, every bubble and its recording, that Pip and whoever is talking can both be seen, Pip's answer, walking off, locking the phone, a reload, the title line, a note, that the letter stays open for somebody still tapping jump, that it comes back after a reload until it has been read, and what a screen reader is told.
 
 Set `STARSTEP_QA_GPU=1` to draw with the graphics card. All seven screens then take under two minutes on the test computer. Without it, the check says when it's too slow to see Pip shake his head.
 
@@ -46,6 +47,14 @@ A fresh reviewer read the whole branch and played it. Four things it found were 
 
 To measure the second one, 19,328 ways of walking off were played through the game's own steps, at everybody's place. No frame turned the picture more than 4.6° faster than the game's own view. In 66 of them something thin hid Pip on the way past, for 0.15 s at most. In the browser, 195 talks were left in ordinary ways. One turned more than 10° in a frame, because the game sent Pip back to the start.
 
+## What the playtest changed
+
+An independent playtest on December 24 covered `6c4619a` in a browser, at phone sizes and from fresh saves. It accepted the opening's flow provisionally, and asked for one fix before a merge:
+
+- **Reloading before the letter was read lost it,** on the crest card or with the letter open. The crest was kept, so the letter could never come again. Now it's kept until it has been read, and opens with Start on the next visit. An older save still gets none, and Before neither shows it nor forgets it.
+
+It also measured the picture beside Burr and Handsel, and advised leaving the camera as it is. Nothing there was changed.
+
 ## Results
 
 The test computer has an i7-8700K and a GTX 1070, with Windows 11 and Node 24.16.
@@ -53,7 +62,7 @@ The test computer has an i7-8700K and a GTX 1070, with Windows 11 and Node 24.16
 | Check | Result |
 | --- | --- |
 | Typecheck, lint, `npm run test:lib` | Passed. 59 of 59 |
-| `npm run test:game` | Passed. 1,052 of 1,052, up from 971 |
+| `npm run test:game` | Passed. 1,057 of 1,057, up from 971 |
 | `npm run test:scripts` | Failed as before. The same 20 of 673 tests fail on an untouched `a7a9686` |
 | `npm run asset:check`, `npm run freeze:m3` | Failed as before, with the same findings |
 | `npm run course:check`, also with `--campaign m3`, and `npm run freeze:graybox` | Passed |
@@ -97,7 +106,6 @@ An 844×390 window, where Pip arrives in each land. Triangles, then draw calls. 
 ## Known limits
 
 - A crest that was found before the story came can't be picked up again, so an older save never gets the letter. Gran still tells the crate story.
-- Reloading before the letter is read loses it too, from the crest card or with the letter open.
 - A phone needs a secure address, or nothing is saved. `npm run dev:m3` gives a phone on the same Wi-Fi a plain one. There every crest card shows a save warning where its note would be. The live site is secure.
 - The picture can swing up to 120° to find a clear side, where something solid blocks the short way round. That's mostly beside Burr, and beside Handsel in Skykeep.
 - The game's own camera still cuts by more than 10° in a frame now and then, usually as Pip backs away near a wall. It did in 182 of the 19,328 walks. It does that with nobody talking too, and this branch leaves it as it is on `a7a9686`.
