@@ -188,7 +188,8 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
 
     /** Past the title screen. */
     async function start() {
-      await page.waitForSelector(`${button("start")}:enabled`, { timeout: 240000 });
+      // The button is on the page before the game is there to answer it.
+      await page.waitForFunction(start => window.__controlsTest && document.querySelector(start), `${button("start")}:enabled`, { timeout: 240000 });
       if (await page.evaluate(title => document.body.textContent.includes(title), storyTitle) === !!before) {
         fault(before ? "the story's line is on the title screen" : "the story's line isn't on the title screen");
       }
