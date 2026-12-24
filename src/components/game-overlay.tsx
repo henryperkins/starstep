@@ -9,7 +9,8 @@ import { useSound } from "@/game/audio";
 import { effectiveReducedMotion } from "@/game/prefs";
 import { silenceReason } from "@/game/sound-mix";
 import { useStory } from "@/game/story/layer";
-import { nextPost, noPost, openLetter } from "@/game/story/letter";
+import { fromLastVisit, nextPost, noPost, openLetter } from "@/game/story/letter";
+import { keepLetter, unreadLetters } from "@/game/story/record";
 import { useHud, type Hud } from "@/game/store";
 import { useViewing } from "@/game/viewing";
 import { Introduction } from "@/components/game/camera-views";
@@ -40,26 +41,34 @@ function retryDuringPlay() {
   focusPlayfield();
 }
 
-/** Keeps hold of a crest's letter while its card, a question or Pause comes and goes. */
+/** Keeps hold of a crest's letter while its card, a question or Pause comes and goes, and for the next visit until it's read. */
 function useLetter(hud: Hud) {
   const on = useTreatment("story");
   const [kept, setKept] = useState(noPost);
   const [pressed, setPressed] = useState<(() => void) | null>(null);
   const post = nextPost(kept, hud);
   if (post !== kept) setKept(post);
+  const { crest } = post, unread = !!openLetter(on, post, hud.mode, true);
+  useEffect(() => {
+    if (crest && unread) keepLetter(crest, true);
+  }, [crest, unread]);
   return {
     letter: openLetter(on, post, hud.mode, !!pressed),
     leave: (go: () => void) => {
-      const first = openLetter(on, post, hud.mode, true);
+      // Start brings back what the last visit left unread.
+      const here = hud.mode === "title" ? fromLastVisit(unreadLetters(), hud.durableFound) : post;
+      setKept(here);
+      const first = openLetter(on, here, hud.mode, true);
       setPressed(first ? () => go : null);
       if (!first) go();
     },
     close: useCallback(() => {
+      if (crest) keepLetter(crest, false);
       setKept(now => ({ ...now, read: true }));
       setPressed(null);
       // The game ignores this if the card has gone since.
       pressed?.();
-    }, [pressed]),
+    }, [crest, pressed]),
   };
 }
 

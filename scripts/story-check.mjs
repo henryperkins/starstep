@@ -24,7 +24,8 @@ const vault = ["keep-roof", "keep-courtyard", "keep-lookout", "meadow-summit", "
   "meadow-mastery", "clouds-far", "clouds-reds", "clouds-secret", "clouds-mastery", "ember-vault"];
 const stages = [
   { name: "a new game", crests: [], heard: [] },
-  { name: "after Top of the Rise", crests: ["meadow-summit"], heard: TALKS.filter(talk => talk.when === "start").map(talk => talk.id) },
+  // The page was closed before anybody read the letter from it.
+  { name: "after Top of the Rise", crests: ["meadow-summit"], heard: TALKS.filter(talk => talk.when === "start").map(talk => talk.id), unread: true },
   // Who is there doesn't depend on the screen, so one of each kind will do.
   { name: "an older save after the Vault", crests: vault, heard: [], few: true },
   { name: "Before", crests: [], heard: [], before: true, few: true },
@@ -110,7 +111,7 @@ function read(touch) {
     name: bubble.querySelector(".speech-name")?.textContent, aloud: document.querySelector("[data-speech-announcement]")?.textContent };
 }
 
-async function visit(browser, origin, dir, [width, height], { name, crests, heard: met, before }, note) {
+async function visit(browser, origin, dir, [width, height], { name, crests, heard: met, unread, before }, note) {
   const touch = width < 1000, screen = `${width}x${height}`, heard = new Set(met), found = new Set(crests);
   const asked = new Set(), faults = [], began = Date.now();
   let where = "the title", bubbles = 0, unseen = false;
@@ -118,7 +119,7 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
   try {
     await context.addInitScript(`window.__qa = { print: ${print}, look: ${look}, read: ${read} };`);
-    await context.addInitScript(watch, { "starstep-save-v2": save(crests), "starstep-story-v1": JSON.stringify({ v: 1, heard: met }) });
+    await context.addInitScript(watch, { "starstep-save-v2": save(crests), "starstep-story-v1": JSON.stringify({ v: 1, heard: met, unread: unread && [summit] }) });
     const page = await context.newPage();
     page.on("pageerror", error => fault(`page error: ${error.message}`));
     page.on("console", message => { if (message.text().includes("[STARSTEP]")) fault(message.text()); });
@@ -187,15 +188,28 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
       if (turns.length < 11) unseen = true; else if (swing < 0.75) fault(`Pip didn't shake his head: it swung ${swing.toFixed(2)}`);
     }
 
-    /** Past the title screen. */
-    async function start() {
+    /** The letter from Top of the Rise. Nobody has read it until its button is pressed. */
+    async function letter(when, read = true) {
+      const { note, pencil, signed } = letters[summit];
+      const words = await page.waitForSelector('[data-story="letter"]', { timeout: 8000 }).then(page => page.textContent(), () => "");
+      if (![note, pencil, signed].every(part => words.includes(part))) fault(`the letter ${when} is "${words}"`);
+      if (dir) await page.screenshot({ path: join(dir, `${screen} ${name}, the letter ${when}.png`) });
+      // A press counts once the letter has been up for a second and the tapping has stopped.
+      await page.waitForTimeout(1100);
+      if (words && read) await page.click(button("letter-done"));
+    }
+
+    /** Past the title screen, and past a letter that was left unread. */
+    async function start(unread) {
       // The button is on the page before the game is there to answer it.
       await page.waitForFunction(start => window.__controlsTest && document.querySelector(start), `${button("start")}:enabled`, { timeout: 240000 });
       if (await page.evaluate(title => document.body.textContent.includes(title), storyTitle) === !!before) {
         fault(before ? "the story's line is on the title screen" : "the story's line isn't on the title screen");
       }
       await page.click(button("start"));
-      await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "play", undefined, { timeout: 90000 });
+      if (unread) await letter("with Start");
+      await page.waitForFunction(() => window.__controlsTest?.snapshot().mode === "play" || document.querySelector('[data-story="letter"]'), undefined, { timeout: 90000 });
+      if (await page.evaluate(() => window.__controlsTest.snapshot().mode !== "play")) throw new Error("a letter came that nobody was waiting for");
     }
 
     /** The phone locks and wakes, which pauses the game. */
@@ -207,7 +221,7 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
     });
 
     await page.goto(`${origin}/?diag=1${before ? "&p5=story&view=before" : ""}`, { waitUntil: "domcontentloaded" });
-    await start();
+    await start(unread);
     assert.ok(await page.evaluate(() => !!window.__controlsTest.pose), "Only a development server can put Pip beside people.");
 
     let land = "", left = false, reloaded = false;
@@ -295,28 +309,35 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
       const slip = await page.evaluate(() => document.querySelector(".parcel-slip")?.textContent ?? "");
       if (slip !== (before ? "" : parcelSlips[crest] ?? "")) fault(`the card's note is "${slip}"`);
       if (dir) await page.screenshot({ path: join(dir, `${screen} ${name}, ${crest}.png`) });
-      const { note: words, pencil, signed } = letters[crest] ?? {}, posted = words && !before;
-      // The letter comes however its card closes. Somebody still tapping jump closes the card, and not the letter.
-      const locks = touch && crest === summit;
-      if (locks) await lock();
-      else if (posted) for (let tap = 0; tap < 8; tap++) { await page.keyboard.press("Space"); await page.waitForTimeout(150); }
-      else await page.click(button("continue"));
-      if (posted) {
-        const letter = await page.waitForSelector('[data-story="letter"]', { timeout: 8000 }).then(page => page.textContent(), () => "");
-        if (![words, pencil, signed].every(part => letter.includes(part))) fault(`the letter is "${letter}"`);
-        if (dir) await page.screenshot({ path: join(dir, `${screen} ${name}, the letter.png`) });
-        // A press counts once the letter has been up for a second and the tapping has stopped.
-        await page.waitForTimeout(1100);
-        if (letter) await page.click(button("letter-done"));
+      // The letter comes however its card closes.
+      const posted = letters[crest] && !before;
+      if (crest === summit && touch && height > width) {
+        await lock();
+        if (posted) await letter("in Pause");
+        await page.click(button("resume"));
+      } else if (!posted) await page.click(button("continue"));
+      else {
+        // Somebody still tapping jump closes the card, and not the letter.
+        if (!touch) {
+          for (let tap = 0; tap < 8; tap++) { await page.keyboard.press("Space"); await page.waitForTimeout(150); }
+          await letter("from its card", false);
+        }
+        // Then the page closes, on the card or with the letter open. The letter comes back until it has been read.
+        if (!await until(crest => localStorage.getItem("starstep-save-v2").includes(crest), crest)) fault("the crest wasn't saved");
+        for (const unread of [true, false]) {
+          await page.reload({ waitUntil: "domcontentloaded" });
+          await start(unread);
+        }
       }
-      if (locks) await page.click(button("resume"));
       if (!await until(() => window.__controlsTest.snapshot().mode === "play" && !document.querySelector(".ending-view"))) fault("play didn't go on");
       found.add(crest);
     }
 
     where = "at the end";
-    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("starstep-story-v1") ?? "null")?.heard ?? []);
-    if ([...kept].sort().join() !== [...heard].sort().join()) fault(`remembers ${kept}, not ${[...heard]}`);
+    const [kept, { stars }] = await page.evaluate(() => ["starstep-story-v1", "starstep-save-v2"].map(key => JSON.parse(localStorage.getItem(key))));
+    if ([...kept.heard].sort().join() !== [...heard].sort().join()) fault(`remembers ${kept.heard}, not ${[...heard]}`);
+    if (kept.unread) fault("the letter is still waiting to be read");
+    if ([...stars].sort().join() !== [...found].sort().join()) fault(`saved ${stars}, not ${[...found]}`);
     const files = [...asked].filter(file => before || (found.has("ember-vault") && file.includes("handsel")));
     if (files.length) fault(`fetched ${files}`);
   } catch (error) {

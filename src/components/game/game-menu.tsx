@@ -58,7 +58,9 @@ export function Wordmark({ gilt = false }: { gilt?: boolean } = {}) {
   );
 }
 
-function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
+type Leave = (go: () => void) => void;
+
+function TitleScreen({ hud, open, leave }: { hud: Hud; open: (panel: Panel) => void; leave: Leave }) {
   const primary = titleAction(hud);
   const gilt = useTreatment("front");
   const story = useTreatment("story");
@@ -67,7 +69,7 @@ function TitleScreen({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) 
   const start = () => {
     if (requested) return;
     setRequested(true);
-    requestStart();
+    leave(requestStart);
   };
   return (
     <>
@@ -134,7 +136,8 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
   );
 }
 
-export function GameMenu({ hud, leave }: { hud: Hud; leave: (go: () => void) => void }) {
+/** `leave` does what a button says, after a letter if there is one to read first. */
+export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const pending = hud.pendingConfirm;
   const compareHere = useProduction(p => reviewBuild && !p.previous && p.quick);
@@ -236,7 +239,7 @@ export function GameMenu({ hud, leave }: { hud: Hud; leave: (go: () => void) => 
               </div>
             )}
           </>
-        ) : title ? <TitleScreen hud={hud} open={open} />
+        ) : title ? <TitleScreen hud={hud} open={open} leave={leave} />
           : crest ? <CrestCard hud={hud} engraved={prize} leave={leave} />
           : <PauseMenu hud={hud} open={open} />}
         {!panelOpen && !title && !pending && (timber || unconfirmed || compareHere) && (

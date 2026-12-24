@@ -3,7 +3,7 @@ import { test, type TestContext } from "node:test";
 import { buildIntegratedContext } from "@/game/content/review-context";
 import { letters, parcelSlips } from "@/game/content/story-words";
 import { courseFixture } from "@/game/m2-test-fixture";
-import { letterTaps, nextPost, noPost, openLetter, parcel } from "./letter.ts";
+import { fromLastVisit, letterTaps, nextPost, noPost, openLetter, parcel } from "./letter.ts";
 
 const context = buildIntegratedContext(), summit = "meadow-summit", letter = letters[summit];
 
@@ -75,6 +75,23 @@ test("a crest with a note has no letter to open", t => {
   sim.pause();
   follow();
   assert.equal(open(), undefined);
+});
+
+test("a letter nobody has read opens with Start on the next visit, and only then", () => {
+  const title = { mode: "title", crestId: null } as const, post = fromLastVisit([summit], ["keep-roof", summit]);
+  assert.equal(openLetter(true, post, "title", false), undefined, "the title comes first");
+  assert.equal(openLetter(true, post, "title", true), letter);
+  assert.equal(openLetter(false, post, "title", true), undefined, "Before has no letter");
+  assert.equal(nextPost(post, title), post, "it stays open");
+  assert.equal(openLetter(true, { ...post, read: true }, "title", true), undefined);
+  assert.equal(nextPost(post, { ...title, mode: "play" }), noPost);
+});
+
+test("nothing opens with Start if the crest wasn't saved, or if the letter was read or never kept", () => {
+  assert.equal(fromLastVisit([summit], ["keep-roof"]), noPost);
+  assert.equal(fromLastVisit([], ["keep-roof", summit]), noPost);
+  assert.equal(fromLastVisit(["keep-roof", "nothing"], ["keep-roof", "nothing"]), noPost, "they have no letter");
+  assert.equal(fromLastVisit(["keep-roof", summit], ["keep-roof", summit]).crest, summit);
 });
 
 test("somebody still tapping jump can't close the letter, however long they go on, and their first press after a pause does", () => {

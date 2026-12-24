@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { memoryStorage } from "@/game/m2-test-fixture";
-import { openRecord, STORY_KEY } from "./record.ts";
+import { keepLetter, openRecord, STORY_KEY, unreadLetters } from "./record.ts";
 
 const holding = (raw: string) => {
   const access = memoryStorage();
@@ -30,13 +30,45 @@ test("a damaged record starts empty, and is replaced the next time somebody is h
   assert.deepEqual([...openRecord(holding('{"v":1,"heard":["pell/start",7,null]}')).heard], ["pell/start"]);
 });
 
+test("a letter waits for the next visit until it has been read, whoever is heard meanwhile", () => {
+  const access = memoryStorage(), record = openRecord(access);
+  assert.deepEqual(unreadLetters(access), []);
+  for (let i = 0; i < 2; i++) keepLetter("meadow-summit", true, access);
+  assert.deepEqual(unreadLetters(access), ["meadow-summit"], "once, however often it's kept");
+  record.hear("pell/start");
+  assert.deepEqual(unreadLetters(access), ["meadow-summit"]);
+  assert.deepEqual([...openRecord(access).heard], ["pell/start"]);
+  keepLetter("meadow-summit", false, access);
+  assert.deepEqual(unreadLetters(access), []);
+  assert.deepEqual(JSON.parse(access()!.getItem(STORY_KEY)!), { v: 1, heard: ["pell/start"] }, "nothing is left of it");
+});
+
+test("a record from before letters were kept has none waiting, and a damaged list of them loses nobody who was heard", () => {
+  for (const [raw, waiting] of [['{"v":1,"heard":["pell/start"]}', []], ['{"v":1,"heard":["pell/start"],"unread":"x"}', []],
+    ['{"v":1,"heard":["pell/start"],"unread":[7,"meadow-summit",null]}', ["meadow-summit"]]] as const) {
+    assert.deepEqual(unreadLetters(holding(raw)), waiting, raw);
+    assert.deepEqual([...openRecord(holding(raw)).heard], ["pell/start"], raw);
+  }
+});
+
 test("storage that is missing, unreadable or full never stops play, and this visit still remembers", () => {
   const refuse = () => { throw new DOMException("refused", "SecurityError"); };
   for (const access of [() => undefined, refuse, () => ({ getItem: refuse, setItem: refuse }), () => ({ getItem: () => null, setItem: refuse })]) {
     const record = openRecord(access);
     record.hear("pell/start");
     assert.ok(record.heard.has("pell/start"));
+    keepLetter("meadow-summit", true, access);
+    assert.deepEqual(unreadLetters(access), []);
   }
+});
+
+test("a letter read in one tab doesn't come back because another tab heard somebody", () => {
+  const access = memoryStorage();
+  keepLetter("meadow-summit", true, access);
+  const other = openRecord(access);
+  keepLetter("meadow-summit", false, access);
+  other.hear("pell/start");
+  assert.deepEqual(unreadLetters(access), []);
 });
 
 test("two open tabs keep what was heard in either", () => {
