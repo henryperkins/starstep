@@ -226,6 +226,26 @@ test("everybody's files are asked for together, and they're stood up one in a fr
   }
 });
 
+test("a course introduction draws the scene without asking for anything new, and everybody still comes, posed and with their signs", async t => {
+  const moment: Moment = { time: 1.3, yaw: 0.7, pip: [4.6, 18] }, held = visit(t, "meadow"), playing = visit(t, "meadow");
+  for (const { cast } of [held, playing]) {
+    cast.news("gran", true);
+    cast.heard(new Set(["handsel/meadow-rise"]));
+  }
+  held.look(moment);
+  await until(() => held.root.children.length === 3);
+  await playing.enter(moment);
+  held.root.updateMatrixWorld(true);
+  for (const { who } of living("meadow")) {
+    const [got, want] = [held, playing].map(({ root }) => {
+      const parts: unknown[] = [];
+      root.getObjectByName(who)?.traverse(({ name, visible, matrixWorld }) => parts.push([name, visible, ...matrixWorld.elements]));
+      return parts;
+    });
+    assert.deepEqual(got, want, who);
+  }
+});
+
 test("nobody has stamped Pell's ledger yet, and parts that share a finish go on sharing it", async t => {
   const { part, enter } = visit(t, "keep");
   await enter();

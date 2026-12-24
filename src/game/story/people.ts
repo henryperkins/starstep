@@ -191,7 +191,18 @@ export function people(
   const leaving = new AbortController(), { signal } = leaving;
   const here = new Map<Who, Person>(), news = new Set<Who>(), frames: (() => void)[] = [];
   let shown = false, asked = false, heard: ReadonlySet<string> = new Set(), line = Promise.resolve();
-  const frame = () => new Promise<void>(next => { frames.push(next); });
+  /** What the scene last asked for. Nobody is stood up before it has. */
+  let now!: { sim: Subject; time: number; yaw: number };
+  /** The next frame, or a moment later while a course introduction draws the scene without asking for anything new. */
+  const frame = () => new Promise<void>(next => { frames.push(next); setTimeout(next, 100); });
+  const settle = (who: Who, { root, sign, tall, later, pose }: Person) => {
+    root.visible = shown;
+    sign.visible = news.has(who);
+    sign.position.y = tall + float + 0.05 * Math.sin(now.time * 1.8);
+    sign.rotation.y = now.yaw - root.rotation.y;
+    for (const [part, talk] of later) part.visible = heard.has(talk);
+    if (shown) pose(now.time, now.sim);
+  };
 
   async function stand(place: Place) {
     let done = () => {};
@@ -206,7 +217,7 @@ export function people(
       const person = await build(place, ramp, files);
       if (!signal.aborted) await warm(person.root).catch(() => { /* They compile when first drawn. */ });
       if (signal.aborted) return person.dispose();
-      person.root.visible = shown;
+      settle(place.who, person);
       land.add(person.root);
       here.set(place.who, person);
       await frame(); await frame();
@@ -229,19 +240,13 @@ export function people(
     /** `time` is the scene's own clock. It stops for a pause and stays at 0 with reduced motion. Signs face `yaw`, the way the picture was taken from. */
     sync(on: boolean, sim: Subject, time: number, yaw: number) {
       shown = on;
+      now = { sim, time, yaw };
       if (on && sim.mode !== "title" && !asked) {
         asked = true;
         // Somebody who would have nothing to say here has gone, with everything they carry.
         for (const place of places) if (nextTalk(TALKS, place.who, id, sim.found, new Set())) void stand(place);
       }
-      for (const [who, { root, sign, tall, later, pose }] of here) {
-        root.visible = on;
-        sign.visible = news.has(who);
-        sign.position.y = tall + float + 0.05 * Math.sin(time * 1.8);
-        sign.rotation.y = yaw - root.rotation.y;
-        for (const [part, talk] of later) part.visible = heard.has(talk);
-        if (on) pose(time, sim);
-      }
+      for (const [who, person] of here) settle(who, person);
       for (const next of frames.splice(0)) next();
     },
     dispose() {
