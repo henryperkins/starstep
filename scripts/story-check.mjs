@@ -7,7 +7,7 @@
 //   npm run check:story -- [--url http://127.0.0.1:8080] [--screens 1280x800,390x844] [--shots]
 //
 // It puts Pip where it needs him, which only a development server allows. Without --url it starts one.
-// STARSTEP_QA_GPU=1 draws with the graphics card, which is much faster.
+// STARSTEP_QA_GPU=1 draws with the graphics card. It's much faster, and most computers are too slow without it to show Pip's answer.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdirSync, openSync, readFileSync } from "node:fs";
@@ -113,7 +113,7 @@ function read(touch) {
 async function visit(browser, origin, dir, [width, height], { name, crests, heard: met, before }, note) {
   const touch = width < 1000, screen = `${width}x${height}`, heard = new Set(met), found = new Set(crests);
   const asked = new Set(), faults = [], began = Date.now();
-  let where = "the title", bubbles = 0;
+  let where = "the title", bubbles = 0, unseen = false;
   const fault = message => { faults.push(message); console.log(`  WRONG  ${screen}, ${name}, ${where}: ${message}`); };
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
   try {
@@ -176,14 +176,15 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
 
     /** Pip turns his head one way and then the other. Glancing about by himself, he never goes so far so fast. */
     async function shakes() {
-      const [least, most] = await page.evaluate(() => new Promise(done => {
+      const turns = await page.evaluate(() => new Promise(done => {
         const head = window.__seen.scene.getObjectByName("Pip").skeleton.getBoneByName("head"), turns = [], from = performance.now();
         (function next() {
           turns.push(head.rotation.y);
-          if (performance.now() - from > 1100) done([Math.min(...turns), Math.max(...turns)]); else requestAnimationFrame(next);
+          if (performance.now() - from > 1100) done(turns); else requestAnimationFrame(next);
         })();
-      }));
-      if (most - least < 0.75) fault(`Pip didn't shake his head: ${least.toFixed(2)} to ${most.toFixed(2)}`);
+      })), swing = Math.max(...turns) - Math.min(...turns);
+      // Below ten frames a second, most of it can fall between two of them.
+      if (turns.length < 11) unseen = true; else if (swing < 0.75) fault(`Pip didn't shake his head: it swung ${swing.toFixed(2)}`);
     }
 
     /** Past the title screen. */
@@ -319,7 +320,7 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
   } finally {
     await context.close();
   }
-  console.log(`${screen}, ${name}: ${bubbles} bubbles, ${faults.length ? `${faults.length} wrong` : "all well"} (${Math.round((Date.now() - began) / 1000)} s)`);
+  console.log(`${screen}, ${name}: ${bubbles} bubbles, ${faults.length ? `${faults.length} wrong` : "all well"}${unseen ? ", but too slow to see Pip's answer" : ""} (${Math.round((Date.now() - began) / 1000)} s)`);
   return faults;
 }
 
