@@ -161,6 +161,44 @@ A real phone's speed, the balance of voices and music, and whether the buttons a
 - **On its way home the picture goes past a wall** instead of jumping to the nearest place with room.
 - **A phone gets a secure address to play on.** The plain one that `npm run dev:m3` gives it can't save, so it never shows a note.
 
+## Decisions made while building
+
+They're all open to correction. The last column says what it costs if one is wrong.
+
+### What a player could notice
+
+| Decision | Why | If it's wrong |
+|---|---|---|
+| Reloading before the letter is read loses it | The design opens it from the crest card alone. Keeping it means remembering one more thing | Whoever reloads in those seconds never reads it |
+| A save that already has Top of the Rise never gets the letter | The design's own call | An older save misses it. Gran still tells the crate story |
+| Tapping through a crest card still closes it | Those are the card's own keys, as today | A note can be missed. Nothing depends on one |
+| The letter comes even when a save warning replaces the notes | It's a page of its own, so it hides no warning | Nothing |
+| Where the short way round is blocked, the picture goes the long way, up to 120° | Otherwise it stops short, or loses the person | A big swing at Burr from 57 of 560 spots, at Handsel in Skykeep from 44 of 960, and in Meadow Rise from 2. With the camera behind Pip it's 4 of 228 at Burr, and none at Handsel |
+| With reduced motion or the Free camera the picture doesn't turn | The first design says so, and the owner approved it for Pell | Pip can hide somebody straight ahead until the player moves the camera |
+| Walking off in the middle of a turn, the stick goes by the game's own camera | That camera is off limits, and it's the same with Pell | Pip can set off up to 60° from where the picture points, for part of a second |
+| Pressing again right after the last bubble starts the short line | It's the same with Pell | A surprise at most |
+| A phone locked while the letter is up, after "Return to Skykeep", comes back to Pause in Meadow Rise | Pause is where every locked game ends | One more press to go home |
+| Pip can stand inside people, and a moss guard passes 3.2 units from Handsel in Meadow Rise | People aren't solid, and levels are off limits | A guard can end that talk |
+
+### What the checks don't see
+
+| Decision | Why | If it's wrong |
+|---|---|---|
+| The browser check doesn't collect the notes for Meadow Reds and Timber Trail | They have to be earned first. A unit test holds which crest has which note, and all six were looked at on nine screens | A fault in only those two goes unseen |
+| The older save and Before are played on two screens | The other two saves show the same bubbles on all seven | A layout fault that only those two would show, on another screen, goes unseen |
+| Before on Balanced and High, on a computer, is judged by how far `a7a9686` differs from itself | Its finer textures finish at different times in each load | A difference smaller than that goes unseen |
+| Under ten frames a second, the check says it's too slow to see Pip shake his head | Without a graphics card the test computer draws two or three | A missing shake is only noticed with one |
+| Signs, the strap and who can be seen are read through three.js's own inspection hook | The game has no way in for a test, and shouldn't get one for this | The check breaks if three.js drops the hook |
+| There's no test for forgetting a letter on the title | Nothing leads back there without a reload | Nothing |
+
+### Small things left as they are
+
+- On a tall phone with the camera turned 60 to 105° aside, 8 of 560 spots leave Burr half behind the step, though the game's own view shows all of Burr.
+- While Pip shakes his head, it's up to 15° off as a jump starts, and 10° in a crouch. The game's own poses play over it.
+- The review address `?p4-art=graybox` shows the title line, the notes and the letter, with nobody to talk to.
+- A sign floats up to 0.26 over Gran's head, not 0.25, because she bows it while she peels. The tests for a sign's height don't try her looking up.
+- `World`'s method is called `shakeHead`, because `shake` there means the camera's.
+
 ## For the parts after this one
 
 - **A new person needs four things:** a place in `PLACES`, talks in `TALKS` with their fingerprints in `script.test.ts`, parts in `PARTS` in `people.ts`, and files in `files.ts`. Most of the tests and `npm run check:story` read the first two, so they cover somebody new without being told. The script only visits Skykeep and Meadow Rise so far.
