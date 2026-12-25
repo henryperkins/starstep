@@ -61,39 +61,47 @@ export function addDirection(
   return mark;
 }
 
+// Broad washes and the blades' scale, by position in the court. The castle's
+// extra grass uses the same ones, so its joins with K00 don't show.
+export function lawnPaint(x: number, z: number, castle = false) {
+  const angle = 0.29;
+  const soft = (d: number, width: number) => Math.exp((-d * d) / (width * width));
+  const patch =
+    Math.sin(x * 0.9 + Math.cos(z)) * Math.cos(z * 1.2) * 0.085 +
+    Math.sin(0.32 * x - 0.6 * z) * 0.12;
+  const wall = soft(z + 12, 2.8) * Math.min(1, Math.max(0, 14 - Math.abs(x)));
+  const base = soft(Math.max(0, Math.abs(x) - 1.52, Math.abs(z - 10) - 1.52), 0.39);
+  // The castle's ground meets every edge of K00 but the last metre at the
+  // north end of the west side. Only that one still falls away.
+  const drop = castle ? Math.hypot(x + 24, Math.max(0, z + 18)) : Math.min(24 - Math.abs(x), 21 - Math.abs(z - 2));
+  const shadow = 1 - 0.62 * wall - 0.5 * base - 0.32 * soft(drop, 3.2);
+  const band = soft(Math.hypot(x, z - 10) - 3, 0.96);
+  const sun = 0.91 + patch + 0.06 * band;
+  return {
+    uv: [(x * Math.cos(angle) + z * Math.sin(angle)) / 6.6, (x * Math.sin(angle) - z * Math.cos(angle)) / 6.6],
+    color: [(sun + 0.03) * shadow, (sun - 0.045) * shadow, (sun + 0.44) * shadow],
+  };
+}
+
 // Keep the original K00 silhouette. A low frequency color layer follows the
 // world and the painted blades repeat at a separate, much finer scale.
-export function lawnGeometry() {
+export function lawnGeometry(castle = false) {
   // Only the contact shadow at the basin needs a half-metre grid. Keep
   // those extra rows local and interpolate the broad lawn washes elsewhere.
   const geo = new T.PlaneGeometry(48, 42, 54, 48);
   geo.rotateX(-Math.PI / 2);
   const { position, uv } = geo.attributes;
-  const colors = [];
+  const colors: number[] = [];
   const stride = geo.parameters.widthSegments + 1;
   const distance = (i: number) => i - Math.max(-3, Math.min(3, i / 2));
-  const angle = 0.29;
-  const soft = (d: number, width: number) => Math.exp((-d * d) / (width * width));
   for (let i = 0; i < position.count; i++) {
     // The spring sits 24m from the left edge and 29m from the back.
     const x = distance(i % stride - (24 + 3));
     const z = 10 + distance(Math.floor(i / stride) - (29 + 3));
     position.setXYZ(i, x, 0, z);
-    uv.setXY(
-      i,
-      (x * Math.cos(angle) + z * Math.sin(angle)) / 6.6,
-      (x * Math.sin(angle) - z * Math.cos(angle)) / 6.6,
-    );
-    const patch =
-      Math.sin(x * 0.9 + Math.cos(z)) * Math.cos(z * 1.2) * 0.085 +
-      Math.sin(0.32 * x - 0.6 * z) * 0.12;
-    const wall = soft(z + 12, 2.8) * Math.min(1, Math.max(0, 14 - Math.abs(x)));
-    const base = soft(Math.max(0, Math.abs(x) - 1.52, Math.abs(z - 10) - 1.52), 0.39);
-    const edge = soft(Math.min(24 - Math.abs(x), 21 - Math.abs(z - 2)), 3.2);
-    const shadow = 1 - 0.62 * wall - 0.5 * base - 0.32 * edge;
-    const band = soft(Math.hypot(x, z - 10) - 3, 0.96);
-    const sun = 0.91 + patch + 0.06 * band;
-    colors.push((sun + 0.03) * shadow, (sun - 0.045) * shadow, (sun + 0.44) * shadow);
+    const paint = lawnPaint(x, z, castle);
+    uv.setXY(i, paint.uv[0], paint.uv[1]);
+    colors.push(...paint.color);
   }
   geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   return geo;
@@ -560,7 +568,26 @@ export function addPaving(
   };
 }
 
-export function shadeLawn(ground: T.MeshToonMaterial, contacts: T.Texture) {
+const bladeGrade = `
+      vec3 blade=diffuseColor.rgb;
+      float light=dot(blade,vec3(.23,.66,.11));`;
+
+// The castle's extra grass has K00's blades and grade, without its contact map.
+export function shadeTurf(ground: T.MeshToonMaterial) {
+  ground.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `
+      #include <map_fragment>${bladeGrade}
+      diffuseColor.rgb = mix(blade,vec3(light),.185)*vec3(.90,.97,.77);
+    `,
+    );
+  };
+  ground.customProgramCacheKey = () => "skykeep-turf";
+  ground.needsUpdate = true;
+}
+
+export function shadeLawn(ground: T.MeshToonMaterial, contacts: T.Texture, castle = false) {
   ground.onBeforeCompile = (shader) => {
     shader.uniforms.contactMap = { value: contacts };
     shader.vertexShader =
@@ -574,16 +601,16 @@ export function shadeLawn(ground: T.MeshToonMaterial, contacts: T.Texture) {
       shader.fragmentShader.replace(
         "#include <map_fragment>",
         `
-      #include <map_fragment>
-      vec3 blade=diffuseColor.rgb;
-      float light=dot(blade,vec3(.23,.66,.11));
-      float shade=texture2D(contactMap,courtUv).r;
+      #include <map_fragment>${bladeGrade}
+      float shade=texture2D(contactMap,courtUv).r;${castle ? `
+      // One broad dapple runs off the south edge. Let it fade out where the grass goes on.
+      shade=mix(1.,shade,smoothstep(0.,.036,courtUv.y));` : ""}
       vec3 turf = mix(blade,vec3(light),.185)*vec3(.90,.97,.77);
       diffuseColor.rgb = turf * mix(vec3(.085,.17,.34),vec3(1.),shade);
     `,
       );
   };
-  ground.customProgramCacheKey = () => "skykeep-grass";
+  ground.customProgramCacheKey = () => castle ? "skykeep-grass/castle" : "skykeep-grass";
   // The fallback may already have compiled while the textures were in flight.
   ground.needsUpdate = true;
 }
