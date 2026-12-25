@@ -92,6 +92,7 @@ export function GameOverlay() {
   const story = useTreatment("story");
   const [again, setAgain] = useState<string | null>(null);
   const reread = again && story ? letters[again] : undefined;
+  const returnToLetter = useRef(false);
   const viewing = useViewing(state => state.mode);
   const pausedCredits = useRef(false);
   useLayoutEffect(() => {
@@ -108,6 +109,11 @@ export function GameOverlay() {
   useEffect(() => {
     if (playing) focusPlayfield();
   }, [playing]);
+  useLayoutEffect(() => {
+    if (!returnToLetter.current || again || hud.mode !== "pause") return;
+    returnToLetter.current = false;
+    document.querySelector<HTMLButtonElement>('[data-pause-action="letter-again"]')?.focus();
+  }, [again, hud.mode]);
 
   const menu = playing ? null : (
     <div className="contents"
@@ -130,7 +136,7 @@ export function GameOverlay() {
       }}>
       {hud.error ? <ErrorScreen hud={hud} /> :
         letter ? <LetterPage letter={letter} crest={crest} paused={hud.mode === "pause"} close={close} /> :
-        reread ? <LetterPage letter={reread} crest={again} paused close={() => setAgain(null)} again /> :
+        reread ? <LetterPage letter={reread} crest={again} paused close={() => { returnToLetter.current = true; setAgain(null); }} again /> :
         <GameMenu key={hud.mode} hud={hud} leave={leave} reread={crest => setAgain(crest)} />}
     </div>
   );

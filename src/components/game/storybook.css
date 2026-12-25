@@ -105,7 +105,7 @@
 
 /* Pictures give way first. If the words still need the room, the painting steps aside. */
 .storybook[data-crowded="art"] .storybook-stage { max-height: 28%; }
-.storybook[data-crowded="words"] .storybook-page { grid-template-rows: minmax(0, 1fr); }
+.storybook[data-crowded="words"] .storybook-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .storybook[data-crowded="words"] .storybook-stage { display: none; }
 .storybook[data-crowded] .storybook-caption { max-height: none; }
 .storybook[data-crowded] .storybook-tools button,

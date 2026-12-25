@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { paintAmbience, paintingFrame } from "@/game/story/ambience";
 import { paintings, type Page, type Scene } from "@/game/story/book";
 import { paintingUrl } from "@/game/story/shelf";
@@ -40,8 +40,12 @@ function Painting({ page, still }: { page: Page; still: boolean }) {
       node.style.right = "auto";
       node.style.bottom = "auto";
       const ratio = Math.min(2, window.devicePixelRatio || 1);
-      node.width = Math.max(1, Math.round(width * ratio));
-      node.height = Math.max(1, Math.round(height * ratio));
+      const pixelWidth = Math.max(1, Math.round(width * ratio)), pixelHeight = Math.max(1, Math.round(height * ratio));
+      // Changing the backing size clears the canvas. Leave it alone when the painting is already that size.
+      if (node.width !== pixelWidth || node.height !== pixelHeight) {
+        node.width = pixelWidth;
+        node.height = pixelHeight;
+      }
       draw.setTransform(node.width / paintingFrame.width, 0, 0, node.height / paintingFrame.height, 0, 0);
     };
     const tick = (now: number) => {
@@ -86,7 +90,10 @@ export function Storybook({ scene, page, still, large, motion, counts, turn, clo
   setMotion: (motion: boolean) => void;
 }) {
   const current = scene.pages[page], last = page === scene.pages.length - 1;
+  const words = useRef<HTMLParagraphElement>(null);
   const act = (go: () => void) => { if (counts(performance.now())) go(); };
+  // The same paragraph stays on screen from page to page, so a scrolled page must not carry over.
+  useLayoutEffect(() => { if (words.current) words.current.scrollTop = 0; }, [page]);
   return (
     <div className="storybook-page" data-page={page + 1}>
       <Painting page={current} still={still || !motion} />
@@ -102,7 +109,7 @@ export function Storybook({ scene, page, still, large, motion, counts, turn, clo
             <MenuAction action="letter-skip" onClick={() => act(close)}>Skip</MenuAction>
           </div>
         </div>
-        <p className="storybook-words" id="letter-words" data-pencil={current.part === "pencil" || undefined} data-menu-scroll="then-move">
+        <p ref={words} className="storybook-words" id="letter-words" aria-live="polite" aria-atomic="true" data-pencil={current.part === "pencil" || undefined} data-menu-scroll="then-move">
           {/* The letter keeps the rain-damaged name on one line. A narrow page may wrap it rather than lose the end. */}
           {current.text.replaceAll("\u00a0", " ")}{current.signed && <> <b className="storybook-sign">{current.signed}</b></>}
         </p>

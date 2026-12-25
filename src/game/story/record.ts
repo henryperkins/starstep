@@ -4,6 +4,8 @@ import { browserStorage, type StorageAccess } from "@/game/save";
 // save, which rejects any field it does not know. Losing it only means somebody
 // says hello again, or an unread letter doesn't come back.
 export const STORY_KEY = "starstep-story-v1";
+/** Read letters also live here, so an older tab that rewrites the story record cannot hide them. */
+export const STORY_READ_KEY = "starstep-story-read-v1";
 
 /** Talks Pip has heard, crests whose letter is still unread, and letters that have been read. */
 type Kept = { heard: string[]; unread: string[]; read: string[] };
@@ -30,6 +32,26 @@ function write(storage: StorageAccess, { heard, unread, read: seen }: Kept) {
   }
 }
 
+function storedRead(storage: StorageAccess) {
+  try {
+    const found: unknown = JSON.parse(storage()?.getItem(STORY_READ_KEY) ?? "null");
+    return names(found);
+  } catch {
+    return [];
+  }
+}
+
+function writeRead(storage: StorageAccess, seen: string[]) {
+  try {
+    storage()?.setItem(STORY_READ_KEY, JSON.stringify(seen));
+  } catch {
+    // Blocked or full. This visit still remembers.
+  }
+}
+
+/** Letters closed during this visit, kept even when storage refuses the write. */
+const sessionRead = new Set<string>();
+
 export function openRecord(storage: StorageAccess = browserStorage) {
   const heard = new Set(read(storage).heard);
   return {
@@ -46,10 +68,19 @@ export function openRecord(storage: StorageAccess = browserStorage) {
 /** Keeps a crest's letter for the next visit, in case the page closes before it has been read. */
 export function keepLetter(crest: string, unread: boolean, storage: StorageAccess = browserStorage) {
   const now = read(storage), others = now.unread.filter(id => id !== crest);
-  const seen = unread ? now.read.filter(id => id !== crest) : [...new Set([...now.read, crest])];
+  const kept = [...new Set([...now.read, ...storedRead(storage)])];
+  const seen = unread ? kept.filter(id => id !== crest) : [...new Set([...kept, crest])];
+  if (storage === browserStorage) {
+    if (unread) sessionRead.delete(crest);
+    else sessionRead.add(crest);
+  }
   write(storage, { ...now, unread: unread ? [...others, crest] : others, read: seen });
+  writeRead(storage, seen);
 }
 
 export const unreadLetters = (storage: StorageAccess = browserStorage) => read(storage).unread;
 /** Letters that have been closed, so they can be opened again. */
-export const readLetters = (storage: StorageAccess = browserStorage) => read(storage).read;
+export function readLetters(storage: StorageAccess = browserStorage) {
+  const stored = [...new Set([...read(storage).read, ...storedRead(storage)])];
+  return storage === browserStorage ? [...new Set([...stored, ...sessionRead])] : stored;
+}
