@@ -1,3 +1,4 @@
+import { withCastle } from "@/game/content/castle";
 import { m2Context } from "@/game/content/m2-context";
 import { CLIMB_TUNE, exposedHeight, FACES, type Face } from "@/game/climb";
 import { plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
@@ -95,7 +96,8 @@ export function validateCrown(level: Level) {
 
 /** Static checks over the levels a context binds, in its bound order. */
 /** Check the four approaches and the precise additions allowed to the signed
- * courtyard. All original props, triggers, positions and solids must survive. */
+ * courtyard. All original props, triggers, positions and solids must survive,
+ * with the castle's pieces after them. */
 function validateCourtyard(keep: Level, add: (location: string, message: string) => void) {
   const base = levelFor(m2Context, "keep");
   const expected = structuredClone(base);
@@ -105,7 +107,7 @@ function validateCourtyard(keep: Level, add: (location: string, message: string)
   expected.doors.push({ course: "crown", x: 16.2, y: 1, z: -5.4, need: 12, label: "Crown of Skykeep" });
   expected.props.push({ k: "arch", x: 16.2, y: 0, z: -5.4, tint: "#564189", label: "Crown" },
     { k: "marker", kind: "crown", x: 16.2, y: .015, z: -4.2 });
-  if (JSON.stringify(expected) !== JSON.stringify(keep)) add("keep", "outside the allowed practice, threshold and east tower changes");
+  if (JSON.stringify(withCastle(expected)) !== JSON.stringify(keep)) add("keep", "outside the allowed practice, threshold, east tower and castle changes");
   const tower = keep.doors.find(d => d.course === "crown");
   if (!tower || !close(keep.solids[2].max[2], tower.z)) return add("keep/crown", "gate must be flush with K02");
   for (const door of keep.doors) {

@@ -1,4 +1,5 @@
 import { m3Campaign } from "@/game/content/campaign";
+import { withCastle } from "@/game/content/castle";
 import { buildM3Keep } from "@/game/content/keep-m3";
 import { buildRing } from "@/game/content/ring";
 import { buildEmber } from "@/game/content/ember";
@@ -165,7 +166,9 @@ function bindCampaign(
       throw new Error(`${id} crests [${actual.join(", ")}] do not match the campaign's [${expected.join(", ")}]`);
     }
     validateAttempts(binding, campaign);
-    levels[id] = stage === "integrated" ? binding.level : withoutUnbuilt(binding.level, bound);
+    // The castle belongs to normal play. Reviews keep the shared courtyard.
+    levels[id] = stage !== "integrated" ? withoutUnbuilt(binding.level, bound)
+      : id === "keep" ? withCastle(binding.level) : binding.level;
     const files = [...binding.assets];
     if (stage === "integrated") {
       const required = id === "keep" ? [...KEEP_OPENING, KEEP_MUSIC]

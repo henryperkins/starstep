@@ -3,7 +3,11 @@ import { test } from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
 import { castlePieces, castleSupport, withCastle, type CastlePiece } from "@/game/content/castle";
 import { buildM3Keep } from "@/game/content/keep-m3";
-import { LEVELS, type Solid } from "@/game/levels";
+import { m2Context } from "@/game/content/m2-context";
+import { buildIntegratedContext, buildReviewContext } from "@/game/content/review-context";
+import { validateCatalog } from "@/game/course-validation";
+import { LEVELS, type Level, type Solid } from "@/game/levels";
+import { levelFor } from "@/game/progression";
 import { replayDigest } from "@/game/replay-recording";
 
 const overlap = (a: Solid, b: Solid) =>
@@ -67,4 +71,68 @@ test("withCastle leaves the level it was given alone", () => {
   assert.deepEqual(integrated.solids.slice(0, 17), keep.solids);
   assert.equal(keep.castle, undefined);
   assert.equal(keep.solids.length, 17);
+});
+
+test("the integrated Skykeep is the shared one with the castle added, and passes the layout check", () => {
+  const context = buildIntegratedContext();
+  const keep = levelFor(context, "keep"), shared = buildM3Keep(LEVELS.keep, m3Campaign);
+  assert.equal(keep.castle, true);
+  assert.equal(keep.solids.length, 79);
+  assert.deepEqual(keep.solids.slice(17), castlePieces());
+  assert.deepEqual({ ...keep, solids: keep.solids.slice(0, 17), castle: undefined }, { ...shared, castle: undefined });
+  assert.deepEqual(validateCatalog(context).findings, []);
+});
+
+test("the layout check rejects any change to the castle", () => {
+  const context = buildIntegratedContext();
+  const changes: Record<string, (keep: Level) => void> = {
+    "a missing piece": (keep) => { keep.solids.splice(castleSupport(92), 1); },
+    "a missing door": (keep) => { keep.solids.splice(castleSupport("great-door"), 1); },
+    "an extra piece": (keep) => { keep.solids.push({ min: [100, 0, 100], max: [101, 1, 101], mat: "stone" }); },
+    "two pieces swapped": (keep) => {
+      const a = castleSupport(90), b = castleSupport(91);
+      [keep.solids[a], keep.solids[b]] = [keep.solids[b], keep.solids[a]];
+    },
+    "a piece shifted by a centimetre": (keep) => { keep.solids[castleSupport(33)].min[1] += 0.01; },
+    "another material": (keep) => { keep.solids[castleSupport(24)].mat = "stone"; },
+    "a piece that moves": (keep) => { keep.solids[castleSupport(39)].move = { axis: "y", amp: 1, period: 4 }; },
+    "no flag": (keep) => { delete keep.castle; },
+    "no castle": (keep) => { keep.solids.length = 17; delete keep.castle; },
+  };
+  for (const [name, change] of Object.entries(changes)) {
+    const copy = structuredClone(context);
+    change(levelFor(copy, "keep"));
+    const found = validateCatalog(copy).findings
+      .filter((f) => f.location === "keep" && f.message.includes("outside the allowed"));
+    assert.equal(found.length, 1, name);
+  }
+});
+
+test("only the integrated Skykeep gets the castle, even after an integrated game was built", () => {
+  const signed = structuredClone(LEVELS.keep);
+  const integrated = buildIntegratedContext();
+  for (const id of integrated.boundOrder) {
+    assert.equal(levelFor(integrated, id).castle, id === "keep" ? true : undefined, id);
+  }
+  const shared = buildM3Keep(LEVELS.keep, m3Campaign).solids;
+  for (const stage of ["ring", "ember", "crown"] as const) {
+    for (const treatment of ["graybox", "illustrated"] as const) {
+      const keep = levelFor(buildReviewContext(stage, treatment), "keep");
+      assert.ok(!("castle" in keep), `${stage} ${treatment}`);
+      assert.deepEqual(keep.solids, shared, `${stage} ${treatment}`);
+    }
+  }
+  assert.deepEqual(LEVELS.keep, signed);
+  assert.deepEqual(levelFor(m2Context, "keep"), signed);
+});
+
+test("two integrated games share no geometry", () => {
+  const first = levelFor(buildIntegratedContext(), "keep"), second = levelFor(buildIntegratedContext(), "keep");
+  const pristine = structuredClone(second.solids);
+  for (const solid of first.solids) {
+    solid.min[0] -= 1;
+    solid.max[1] += 1;
+  }
+  assert.deepEqual(second.solids, pristine);
+  assert.deepEqual(levelFor(buildIntegratedContext(), "keep").solids, pristine);
 });
