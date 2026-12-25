@@ -2,6 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildM3Keep } from "@/game/content/keep-m3";
+import { m3Campaign } from "@/game/content/campaign";
+import { LEVELS } from "@/game/levels";
+import { withCastle } from "@/game/content/castle";
 import { courtFinish, keepCraft } from "@/game/art/skykeep-finish";
 import { archSilk, featherLedger } from "@/game/art/court-banner";
 import { springFans } from "@/game/art/spring-fans";
@@ -190,3 +194,20 @@ function compareSpring(dressed: boolean) {
   f.show(false, true, 12);
   assert.ok(!f.jet.visible && !f.spray.visible);
 }
+
+test("The castle's pieces never get the practice trim", () => {
+  const plain = buildM3Keep(LEVELS.keep, m3Campaign);
+  assert.equal(plain.solids.length, 17);
+  const castle = withCastle(plain);
+  assert.equal(castle.solids.length, 79);
+  const before = keepCraft(plain, ramp).geometry;
+  const after = keepCraft(castle, ramp).geometry;
+  assert.deepEqual(Object.keys(before.attributes), Object.keys(after.attributes));
+  for (const name of Object.keys(before.attributes)) {
+    assert.deepEqual(before.attributes[name].array, after.attributes[name].array);
+  }
+  const index = before.index, other = after.index;
+  assert.ok(index && other);
+  assert.ok(index.count > 0);
+  assert.deepEqual(index.array, other.array);
+});

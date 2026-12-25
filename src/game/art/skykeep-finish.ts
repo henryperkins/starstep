@@ -45,7 +45,8 @@ export function keepCraft(level: Level, ramp: T.Texture) {
   });
   // Recessed trim on K07, the three practice risers, the jump pads,
   // wall-kick pair, practice catch and trellis. Never cover action paint.
-  for (let i = 7; i < level.solids.length; i++) {
+  // The castle's pieces come after 16 and have their own finish.
+  for (let i = 7; i <= 16; i++) {
     const crate = level.solids[i].mat === "wood", roof = i === 7;
     const first = i >= 8 && i <= 10;
     edges(b, level.solids[i], (face, w, h, side) => {
