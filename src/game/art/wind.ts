@@ -1,5 +1,6 @@
 import * as T from "three";
-import type { Level } from "@/game/levels";
+import type { Level, Solid } from "@/game/levels";
+import { castleSupport } from "@/game/content/castle";
 import type { Preset } from "@/game/graphics";
 import type { Scenery } from "@/game/scenery";
 import { breath, seedStream } from "@/game/presentation";
@@ -27,35 +28,43 @@ export function meadowTufts(level: Level, preset: Preset) {
   g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   const max = { performance: 180, balanced: 380, high: 620 }[preset];
-  const tuft = new T.InstancedMesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), max);
+  // As thick on the castle's extra grass as on the lawn.
+  const extra = level.castle ? { performance: 32, balanced: 74, high: 122 }[preset] : 0;
+  const tuft = new T.InstancedMesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), max + extra);
   tuft.name = "wind-grass";
-  const bases = level.solids.filter(s => s.mat === "grass");
-  const cumulative: number[] = [];
-  let area = 0;
-  for (const s of bases) {
-    area += (s.max[0] - s.min[0]) * (s.max[2] - s.min[2]);
-    cumulative.push(area);
-  }
   const pose = new T.Object3D();
   let n = 0;
-  for (let i = 0; area && i < max * 4 && n < max; i++) {
-    const t = rng() * area;
-    const base = bases[cumulative.findIndex(a => a > t)];
-    const x = base.min[0] + 0.36 + rng() * (base.max[0] - base.min[0] - 0.72);
-    const z = base.min[2] + 0.36 + rng() * (base.max[2] - base.min[2] - 0.72);
-    if (level.id === "keep" && (
-      Math.hypot(x, z - 10) < 5 || (Math.abs(x) < 10 && z < 4) ||
-      (z < 13.4 && Math.abs(x + 7.5 - Math.max(0, z - 8) * 0.79) < 1.75) ||
-      (Math.abs(x) < 3 && z > 10) || z < -11.4)) continue;
-    if (level.id === "meadow" && (x > 12 || (Math.abs(x) < 1.6 && z > 3))) continue;
-    if (level.solids.some(s => s.max[1] > base.max[1] && s.min[0] - 0.3 < x &&
-        s.max[0] + 0.3 > x && s.min[2] - 0.3 < z && s.max[2] + 0.3 > z)) continue;
-    pose.position.set(x, base.max[1] + 0.004, z);
-    pose.rotation.y = rng() * Math.PI;
-    pose.scale.setScalar(0.54 + rng() * 0.65);
-    pose.updateMatrix();
-    tuft.setMatrixAt(n++, pose.matrix);
+  function sow(ground: Solid[], solids: Solid[], room: number, rng: () => number) {
+    const bases = ground.filter(s => s.mat === "grass"), full = n + room;
+    const cumulative: number[] = [];
+    let area = 0;
+    for (const s of bases) {
+      area += (s.max[0] - s.min[0]) * (s.max[2] - s.min[2]);
+      cumulative.push(area);
+    }
+    for (let i = 0; area && i < room * 4 && n < full; i++) {
+      const t = rng() * area;
+      const base = bases[cumulative.findIndex(a => a > t)];
+      const x = base.min[0] + 0.36 + rng() * (base.max[0] - base.min[0] - 0.72);
+      const z = base.min[2] + 0.36 + rng() * (base.max[2] - base.min[2] - 0.72);
+      if (level.id === "keep" && (
+        Math.hypot(x, z - 10) < 5 || (Math.abs(x) < 10 && z < 4) ||
+        (z < 13.4 && Math.abs(x + 7.5 - Math.max(0, z - 8) * 0.79) < 1.75) ||
+        (Math.abs(x) < 3 && z > 10) || z < -11.4)) continue;
+      if (level.id === "meadow" && (x > 12 || (Math.abs(x) < 1.6 && z > 3))) continue;
+      if (solids.some(s => s.max[1] > base.max[1] && s.min[0] - 0.3 < x &&
+          s.max[0] + 0.3 > x && s.min[2] - 0.3 < z && s.max[2] + 0.3 > z)) continue;
+      pose.position.set(x, base.max[1] + 0.004, z);
+      pose.rotation.y = rng() * Math.PI;
+      pose.scale.setScalar(0.54 + rng() * 0.65);
+      pose.updateMatrix();
+      tuft.setMatrixAt(n++, pose.matrix);
+    }
   }
+  // Skykeep's own tufts keep their places, whatever the castle stands on them.
+  const own = level.castle ? level.solids.slice(0, castleSupport(17)) : level.solids;
+  sow(own, own, max, rng);
+  if (extra) sow(level.solids.slice(own.length), level.solids, extra, seedStream(2503));
   tuft.count = n;
   tuft.instanceMatrix.needsUpdate = true;
   return tuft;

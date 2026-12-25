@@ -9,9 +9,11 @@ import { meadowTufts } from "@/game/art/wind";
 import { wildlife } from "@/game/art/wildlife";
 import { SPRING, surfaceContact, type Contact } from "@/game/contact";
 import { buildEmber } from "@/game/content/ember";
+import { buildIntegratedContext } from "@/game/content/review-context";
 import { LEVELS } from "@/game/levels";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { density, seedStream } from "@/game/presentation";
+import { levelFor } from "@/game/progression";
 import { ambience } from "@/game/soundscape";
 
 const presets = ["performance", "balanced", "high"] as const;
@@ -207,6 +209,32 @@ test("wind stays inset on grass and all heat sources avoid the Ember treads", ()
   const m3Air = m3Group.children[0] as T.InstancedMesh;
   assert.equal((air.material as T.ShaderMaterial).uniforms.centerZ.value, 0);
   assert.equal((m3Air.material as T.ShaderMaterial).uniforms.centerZ.value, -22);
+});
+
+test("the castle leaves every tuft on the lawn where it was, and plants its own grass as thickly", () => {
+  const castle = levelFor(buildIntegratedContext(), "keep");
+  const keep = { ...castle, solids: castle.solids.slice(0, 17), castle: undefined };
+  const strips = castle.solids.slice(17).filter(s => s.mat === "grass");
+  for (const preset of presets) {
+    const before = meadowTufts(keep, preset), after = meadowTufts(castle, preset);
+    assert.deepEqual(after.instanceMatrix.array.slice(0, before.count * 16), before.instanceMatrix.array.slice(0, before.count * 16));
+    const thickness = (from: number, to: number) => {
+      let n = 0;
+      for (let i = 0; i < after.count; i++) {
+        const { x, z } = at(after, i);
+        if (Math.abs(x) < 23 && z > from && z < to) n++;
+      }
+      return n / (to - from);
+    };
+    const match = thickness(23.4, 26.4) / thickness(15.6, 22.6);
+    assert.ok(match > 0.7 && match < 1.4, `${preset}: ${match.toFixed(2)} times as thick as the lawn beside it`);
+    for (let i = before.count; i < after.count; i++) {
+      const { x, y, z } = at(after, i);
+      assert.ok(strips.some(s => x > s.min[0] && x < s.max[0] && z > s.min[2] && z < s.max[2]) && Math.abs(y - 0.004) < 1e-6);
+      assert.ok(!castle.solids.some(s => s.max[1] > 0 && x > s.min[0] - 0.29 && x < s.max[0] + 0.29 && z > s.min[2] - 0.29 && z < s.max[2] + 0.29));
+      assert.ok(Math.abs(x) > 3, "the way in through the gatehouse stays clear");
+    }
+  }
 });
 
 test("visitors require open flower beds and repeated gusts reuse both pools", () => {
