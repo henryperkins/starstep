@@ -12,6 +12,8 @@ npm ci --prefix scripts/stage7-assets --ignore-scripts
 node scripts/stage7-assets/suite.mjs --out ../stage7-fixtures
 ```
 
+`npm test` includes these tests. When a reviewed file has changed, or `src/game/art` holds an unreviewed one, the tests that need a clean inventory are skipped as `art review pending`. `asset:check`, `inventory.mjs --gate` and `verify:m2:candidate` still fail until the art is reviewed and re-pinned, and `verify:m3` rejects the skips. Re-pinning is manual: update `integrated-art.json`, and add any newly pinned file outside `src/game/art` to the lists in `catalog.test.mjs`.
+
 The isolated lockfile supplies the Khronos glTF validator and JPEG decoder. The core PNG checks and ordinary tests work without this install. A measured file reports `standards.status`. If the external validator is unavailable, only a preparation run can continue. JPEG input always needs its decoder. The fixture suite and browser probe require the isolated dependencies. A fixture run writes deterministic diagnostics and `results.json`, refuses to overwrite different evidence and never writes to `public/`.
 
 | Command | Scope |

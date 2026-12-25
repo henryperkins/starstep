@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadInventoryInputs, reconcile } from "./inventory.mjs";
+import { artReviewPending } from "./catalog.mjs";
 
-test("December owner decisions keep the approved holds distinct and all five gaps bound", () => {
+const skip = artReviewPending();
+
+test("December owner decisions keep the approved holds distinct and all five gaps bound", { skip }, () => {
   const data = loadInventoryInputs();
   const { m2, gaps } = data.review;
   const gate = reconcile(data, { gate: true });

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { loadInventoryInputs } from "./catalog.mjs";
+import { artReviewPending, loadInventoryInputs } from "./catalog.mjs";
 import { reviewCandidate } from "./review-csv.mjs";
 
 const labels = {
@@ -14,6 +14,7 @@ const labels = {
   procedural: "Procedural",
   defer_or_remove: "Defer / remove",
 };
+const skip = artReviewPending();
 const inputs = loadInventoryInputs();
 const csv = (rows) =>
   "\ufeff" +
@@ -47,7 +48,7 @@ function sample() {
   return { x, a, b, assets, gaps, run };
 }
 
-test("accepts Excel CSV by ID with reordered rows, quoted notes, M3 footer and no automatic disposition", () => {
+test("accepts Excel CSV by ID with reordered rows, quoted notes, M3 footer and no automatic disposition", { skip }, () => {
   const { x, a, b, run } = sample();
   a[0].splice(2, 4, "Author", "Test only", "2026-12-12", 'Keep clasp, "bands"\nReview boots');
   a[1].splice(2, 4, "Revise", "", "", "Check edge");
@@ -100,7 +101,7 @@ for (const [why, edit] of [
     assert.throws(context.run);
   });
 
-test("CLI dry run is read only. An explicit new candidate cannot overwrite existing files", (t) => {
+test("CLI dry run is read only. An explicit new candidate cannot overwrite existing files", { skip }, (t) => {
   const dir = mkdtempSync(join(tmpdir(), "review-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const s = sample(),

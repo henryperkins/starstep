@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseCsv } from "./csv.mjs";
@@ -73,7 +73,7 @@ const integratedArt = {
   ...JSON.parse(readFileSync(new URL("integrated-art.json", import.meta.url))),
 };
 
-function inventoryLock(root, path, signedSha256) {
+export function inventoryLock(root, path, signedSha256) {
   const bytes = readFileSync(repositoryFile(root, path));
   const original = inspectBytes(path, bytes, signedSha256);
   let file = original;
@@ -92,6 +92,32 @@ function inventoryLock(root, path, signedSha256) {
         : "unrecognized",
     lucide: entry ? { version: entry.version, entrySha256: digest(JSON.stringify(entry)) } : null,
   };
+}
+
+function artFiles(root) {
+  const list = (dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)) : []);
+  return [
+    ...list("src/game/art")
+      .filter((name) => name.endsWith(".ts") && !/\.(test|d)\.ts$/.test(name))
+      .map((name) => "src/game/art/" + name),
+    ...list("src/game/art/assets").map((name) => "src/game/art/assets/" + name),
+  ];
+}
+
+// Tests that need a clean inventory skip while the checkout is ahead of the last art
+// review. `asset:check` and `verify:m2:candidate` still fail until it is re-pinned.
+export function artReviewPending(root = repo, reviewed = { ...pins.gameFiles, ...integratedArt }) {
+  const changed = Object.entries(reviewed)
+    .filter(([path, hash]) =>
+      path === "package-lock.json"
+        ? !inventoryLock(root, path, hash).verified
+        : !inspectFile(root, path, hash, true).verified,
+    )
+    .map(([path]) => path)
+    .concat(artFiles(root).filter((path) => !Object.hasOwn(reviewed, path)));
+  return changed.length
+    ? `art review pending: ${changed.length} changed or new file(s), e.g. ${changed[0]}`
+    : false;
 }
 
 function catalog(root, sourcesPath, checkArchives) {
