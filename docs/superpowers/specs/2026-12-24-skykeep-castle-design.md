@@ -35,37 +35,37 @@ These six AI-generated mockups show how Skykeep could look at different points i
 
 ### Courtyard arrival
 
-![Pip faces the fountain, five towers and four gates. A lantern marks the open hall entrance to the left of Meadow Rise.](2026-12-24-skykeep-castle/01-courtyard.png)
+![Pip faces the fountain, five towers and four gates. A lantern marks the open hall entrance to the left of Meadow Rise.](2026-12-24-skykeep-castle/01-courtyard.webp)
 
 The lantern above the wooden door on the far left marks the way into the hall. The three front gates sit beneath the castle, with the purple Crown gate on its own tower to the right.
 
 ### Phone arrival
 
-![The five spires and three front gates fit above Pip, with the joystick, Dive and Jump below.](2026-12-24-skykeep-castle/05-portrait.png)
+![The five spires and three front gates fit above Pip, with the joystick, Dive and Jump below.](2026-12-24-skykeep-castle/05-portrait.webp)
 
 The portrait view keeps all three front gates and the tallest spire in sight. Pip stands clear of the touch controls.
 
 ### Courier School
 
-![Pip runs past the nine-slot stamp board toward the jump pads, climbing lattice, wax seal, ledge and bell.](2026-12-24-skykeep-castle/02-courier-school.png)
+![Pip runs past the nine-slot stamp board toward the jump pads, climbing lattice, wax seal, ledge and bell.](2026-12-24-skykeep-castle/02-courier-school.webp)
 
 The three white marks lead to the triple-jump ledge. The shaft to its right gives Pip room to kick between the walls on the way up to the bell.
 
 ### Mail ferry
 
-![Pip jumps from the east wall onto the timber ferry. A path under the arch leads back to the lawn.](2026-12-24-skykeep-castle/03-mail-ferry.png)
+![Pip jumps from the east wall onto the timber ferry. A path under the arch leads back to the lawn.](2026-12-24-skykeep-castle/03-mail-ferry.webp)
 
 The ferry carries Pip west toward the roof above the gates. A missed transfer leaves a way back on foot under the arch.
 
 ### Great hall
 
-![Sixteen filled pigeonholes and one empty one face a sorting table. Seven timber platforms rise to an open arch.](2026-12-24-skykeep-castle/04-sorting-hall.png)
+![Sixteen filled pigeonholes and one empty one face a sorting table. Seven timber platforms rise to an open arch.](2026-12-24-skykeep-castle/04-sorting-hall.webp)
 
 The shelves climb to the roof door. The mockup shows seven. The [layout](#appendix-proposed-layout) has six (59–64). With all sixteen crests saved, the seventeenth pigeonhole stays empty.
 
 ### Skykeep restored
 
-![Two wings of eight stars frame the castle above the gold diadem and fourteen lit seals.](2026-12-24-skykeep-castle/06-restored.png)
+![Two wings of eight stars frame the castle above the gold diadem and fourteen lit seals.](2026-12-24-skykeep-castle/06-restored.webp)
 
 This ending shows fourteen crests saved. The mockup spreads the stars into open sky. The [ending design](#the-endings-stars) places the inner pairs against the great tower.
 
