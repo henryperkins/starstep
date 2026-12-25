@@ -5,8 +5,11 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { buildIntegratedContext } from "@/game/content/review-context";
+import { restoredCourt } from "@/game/restoration";
 import { frameRestoration, revealSeconds, constellationProgress } from "@/game/victory";
-import { constellationFit, diademCuts, starThread } from "./home-sky.ts";
+import { sightlineClear, visualSolidBoxes } from "@/game/view-clip";
+import { courtTrim, simpleRegalia } from "./court-trim.ts";
+import { constellationFit, diademCuts, hangStars, starThread } from "./home-sky.ts";
 
 test("Both ends of the restored sky stay in the presentation lens, even at narrow widths", () => {
   const { facade } = buildIntegratedContext().campaign;
@@ -48,4 +51,78 @@ test("Confirmed diadem carries an outward light with reversible still and origin
   assert.deepEqual(start, get());
   run(1);
   assert.deepEqual(end, get());
+});
+
+const lenses = [0.42, 0.45, 390 / 844, 0.5, 320 / 568, 0.68, 0.92, 1.2, 1.6, 844 / 390, 2.5];
+
+test("Over the castle all three drawings of the stars stay in the lens and clear of the walls", async () => {
+  const { campaign: { facade }, levels } = buildIntegratedContext();
+  const walls = visualSolidBoxes(levels.keep!.solids.map(s => ({ ...s, ox: 0, oy: 0, oz: 0 })));
+  const file = readFileSync("src/game/art/assets/restored-sky.glb");
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(new Uint8Array(file).buffer, "");
+  const { sky, outline } = simpleRegalia(new T.Group(), new T.Group(), facade);
+  const art = scene.getObjectByName("SunwingStars") as T.Mesh, thread = starThread();
+  art.position.z -= 32;
+  // Each point in the sky's own space, with the distance the reveal must reach to show it.
+  const points: [name: string, at: T.Vector3, x: number][] = [];
+  const add = (name: string, mesh: T.Mesh, place: T.Matrix4, x?: number) => {
+    const { position } = mesh.geometry.attributes, seen = new Set<string>();
+    for (let i = 0; i < position.count; i++) {
+      const at = new T.Vector3().fromBufferAttribute(position, i).applyMatrix4(place), key = at.toArray().join();
+      if (!seen.has(key)) points.push([name, at, x ?? Math.abs(at.x)]);
+      seen.add(key);
+    }
+  };
+  for (const mesh of [art, thread]) {
+    mesh.updateMatrix();
+    add(mesh.name, mesh, mesh.matrix);
+  }
+  assert.equal(outline.count, 16);
+  for (let i = 0; i < outline.count; i++) {
+    const place = new T.Matrix4();
+    outline.getMatrixAt(i, place);
+    add(outline.name, outline, place, Math.abs(place.elements[12]));
+  }
+  const v = new T.Vector3();
+  for (const aspect of lenses) {
+    const camera = new T.PerspectiveCamera(48, aspect, 0.12, 210);
+    hangStars(sky, constellationFit(aspect), true);
+    sky.updateMatrix();
+    for (let t = 0; t <= 64; t++) {
+      frameRestoration(camera, facade, revealSeconds * t / 64);
+      camera.updateMatrixWorld(true);
+      const reach = 18 * constellationProgress(camera);
+      if (t === 64) assert.equal(reach, 18);
+      for (const [name, local, x] of points) {
+        if (x > reach) continue;
+        const at = local.clone().applyMatrix4(sky.matrix);
+        assert(sightlineClear(at, camera.position, walls), [name, "is hidden", aspect, t, at.toArray()].join(" "));
+        v.copy(at).project(camera);
+        assert(Math.abs(v.x) < 0.985 && Math.abs(v.y) < 0.996, [name, "is cropped", aspect, t, v.x, v.y].join(" "));
+      }
+    }
+  }
+});
+
+test("Both art modes hang the castle's stars alike for each lens, and a plain court keeps its own", () => {
+  const { campaign } = buildIntegratedContext(), ids = campaign.objectives.map(o => o.id);
+  const root = new T.Group(), regalia = courtTrim(root, new T.Group(), campaign.facade);
+  regalia(restoredCourt(new Set(ids), { ids, finale: campaign.finale }), 0, true);
+  const sky = root.getObjectByName("finale-constellations")!, plain = new T.Group();
+  const read = (o: T.Object3D) => [...o.scale.toArray(), ...o.position.toArray()];
+  for (const aspect of [...lenses, 1.6]) {
+    const camera = new T.PerspectiveCamera(48, aspect), fit = constellationFit(aspect), s = 0.8 * fit;
+    regalia.frame(camera, true, false, true);
+    hangStars(plain, fit, true);
+    assert.deepEqual(read(sky), [s, s, 1, 0, 13.3 * (1 - s) + 2.2, 0]);
+    assert.deepEqual(read(plain), read(sky));
+    // The pivot stays 2.2 above its old height at any size.
+    assert(Math.abs(sky.position.y + s * 13.3 - 15.5) < 1e-9);
+    regalia.frame(camera, false, false, true);
+    assert(Math.abs(sky.scale.x - 0.8) < 1e-12 && Math.abs(sky.position.y - 4.86) < 1e-9);
+    regalia.frame(camera, true, false);
+    assert.deepEqual(read(sky), [fit, fit, 1, 0, 13.3 * (1 - fit), 0]);
+    regalia.frame(camera, false, false);
+    assert.deepEqual(read(sky), [1, 1, 1, 0, 0, 0]);
+  }
 });

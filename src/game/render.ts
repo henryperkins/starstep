@@ -58,6 +58,7 @@ import { projectRestoreSeals } from "@/game/course-rules";
 import { mountPip } from "./art/pip";
 import { addCrownGate, addSkykeep } from "./art/skykeep";
 import { simpleRegalia } from "./art/court-trim";
+import { constellationFit, hangStars } from "./art/home-sky";
 import { takeBrushes } from "./art/brushes";
 import { approachAgain, approachSkykeep, meadowGrass } from "./art/skykeep-opening";
 import { forgetPaintings } from "./art/skykeep-paint";
@@ -2244,6 +2245,8 @@ export class World {
         do { queue.shift()!(); } while (queue.length && (!produced("garden") || performance.now() < until));
       }
       this.skykeep?.faceCamera(camera.position.z, camera);
+      const stars = sim.level.castle && this.restoration?.victory?.sky;
+      if (stars) hangStars(stars, constellationFit(camera.aspect), true);
       // The earlier view tells moving air from a rest pose by null. Held air
       // keeps its reading, except at zero, where the Crown flags hang flat.
       const moving = this.breeze ?? (this.windy ? this.presentation.time : null);

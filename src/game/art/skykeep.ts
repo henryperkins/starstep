@@ -397,7 +397,7 @@ function addRestoration(
   }
   const initial = court;
   function finishSky(camera: THREE.PerspectiveCamera) {
-    if (court.finale) regalia?.frame(camera, produced("returnSky"), produced("beacon"));
+    if (court.finale) regalia?.frame(camera, produced("returnSky"), produced("beacon"), sim.level.castle);
     const on = produced("homeLight");
     if (on && frame && court.glow && !ornament) {
       ornament = homeLight(layout, frame);

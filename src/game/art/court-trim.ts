@@ -2,7 +2,7 @@ import * as T from "three";
 import { RESTORE_FACADE, type FacadeLayout } from "@/game/catalog";
 import type { RestoredCourt, SealSurround } from "@/game/restoration";
 import { constellationProgress } from "@/game/victory";
-import { constellationFit, knots, outlineWings, starThread } from "@/game/art/home-sky";
+import { constellationFit, hangStars, knots, outlineWings, starThread } from "@/game/art/home-sky";
 
 type Point = [number, number];
 function embroidery() {
@@ -147,10 +147,8 @@ function restoredSky(root: T.Group, facade: T.Group, layout: FacadeLayout, regis
       if (!abort.signal.aborted) console.warn("Using the simple Skykeep crown", error);
     });
   }
-  function frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean) {
-    const fit = stars ? constellationFit(camera.aspect) : 1;
-    sky.scale.set(fit, fit, 1);
-    sky.position.y = 13.3 * (1 - fit);
+  function frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean, castle?: boolean) {
+    hangStars(sky, stars ? constellationFit(camera.aspect) : 1, castle);
     if (stars && !thread) {
       thread = starThread();
       sky.add(thread);
@@ -232,8 +230,8 @@ export function courtTrim(
     if (cloth && flat) cloth.geometry = bends ? bent ??= banded(flat, 0.245) : flat;
   };
   return Object.assign(show, {
-    frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean) {
-      if (victory?.crest.visible) victory.frame(camera, stars, echo);
+    frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean, castle?: boolean) {
+      if (victory?.crest.visible) victory.frame(camera, stars, echo, castle);
     },
     dispose() {
       victory?.dispose();

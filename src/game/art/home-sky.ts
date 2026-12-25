@@ -15,6 +15,13 @@ export function constellationFit(aspect: number) {
   return Math.min(1, (Math.max(6.2, 7.2 * aspect) + 8.65 * aspect) / 18.3);
 }
 
+/** Hang the finale's stars for one lens. Over a castle they shrink a little and rise clear of its hall. */
+export function hangStars(sky: T.Object3D, fit: number, castle = false) {
+  const s = castle ? 0.8 * fit : fit;
+  sky.scale.set(s, s, 1);
+  sky.position.y = 13.3 * (1 - s) + (castle ? 2.2 : 0);
+}
+
 export function starThread() {
   const b = new Inlay();
   b.at("front", 0, 0, -32.15);
