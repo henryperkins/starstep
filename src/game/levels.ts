@@ -95,6 +95,8 @@ export type Level = {
   cues?: Cue[];
   returnPortal?: ReturnPortalDef;
   props: Prop[];
+  /** Set only on the integrated Skykeep. Reviews and the 11-crest game never have the castle. */
+  castle?: true;
 };
 
 export function plat(
