@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { CameraCover } from "@/game/camera-cover";
+import { CameraCover, type CoverParts } from "@/game/camera-cover";
 import { buildIntegratedContext, buildReviewContext } from "@/game/content/review-context";
 import { LEVELS } from "@/game/levels";
 import { courseFixture } from "@/game/m2-test-fixture";
@@ -49,6 +49,37 @@ test("gate cover only fades a tablet or backing between the eye and Pip", () => 
   cover.clear();
   for (const resource of [locked, open, backing.material, panel.geometry, backing.geometry])
     resource.dispose();
+});
+
+test("a batched mesh can fade its numbered parts whole, and every other cover compiles as before", () => {
+  const cover = new CameraCover(), camera = new T.PerspectiveCamera(52, 1.6);
+  const box = (x: number) => new T.Box3(new T.Vector3(x - 1.5, 2, -1.5), new T.Vector3(x + 1.5, 4, 1.5));
+  const parts: CoverParts = { boxes: [box(0), box(10)], shown: { value: [1, 1] } };
+  const batch = new T.Mesh(new T.BoxGeometry(), new T.MeshToonMaterial()), plain = new T.Mesh(batch.geometry, new T.MeshToonMaterial());
+  batch.userData.coverParts = parts;
+  cover.add(batch, plain);
+  const { material } = batch;
+  camera.position.set(0, 4.5, 8);
+  camera.lookAt(0, 2.6, 0);
+  cover.update(camera, { x: 0, y: 2.6, z: 0 });
+  assert.deepEqual(parts.shown.value, [0, 1]);
+  const [own, other] = [batch, plain].map(mesh => {
+    const shader = { uniforms: {} as Record<string, T.IUniform>, vertexShader: "#include <project_vertex>", fragmentShader: "#include <clipping_planes_fragment>" };
+    mesh.material.onBeforeCompile(shader as never, undefined as never);
+    return { ...shader, key: mesh.material.customProgramCacheKey() };
+  });
+  assert.equal(own.uniforms.partShown, parts.shown);
+  assert.match(own.vertexShader, /attribute float coverPart; uniform float partShown\[2\]/);
+  assert.match(own.fragmentShader, /visibility = min\(visibility, objectVisibility\)/);
+  assert.doesNotMatch(other.vertexShader + other.fragmentShader, /partShown|objectVisibility/);
+  assert.deepEqual([own.key, other.key], ["pip-parts", "pip-detail"]);
+  cover.restore();
+  // The title and the ending have no Pip to clear.
+  cover.update(camera, null);
+  assert.deepEqual(parts.shown.value, [1, 1]);
+  cover.clear();
+  assert.equal(batch.material, material);
+  for (const resource of [batch.geometry, batch.material, plain.material]) resource.dispose();
 });
 
 for (const level of [LEVELS.keep, LEVELS.meadow]) {

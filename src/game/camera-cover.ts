@@ -75,17 +75,31 @@ const revealCatch = /* glsl */ `
   }
 `;
 
+// Each roof of the castle shares one draw with the rest of its trim.
+const partObject = /* glsl */ `
+  coverPosition = mvPosition.xyz;
+  objectVisibility = coverPart > 0.5 ? partShown[int(coverPart) - 1] : 1.0;
+`;
+
 const feather = /* glsl */ `
   if (visibility < 1.0 && visibility <= fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))))) discard;
 `;
 
 type Surface = THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
 
+/** Parts of a batched mesh that each fade as a whole, from `userData.coverParts`. The mesh's
+ *  `coverPart` attribute numbers them from 1, with 0 for everything else. */
+export type CoverParts = { boxes: THREE.Box3[]; shown: { value: number[] } };
+const partsOf = (mesh: THREE.Object3D) => mesh.userData.coverParts as CoverParts | undefined;
+const { smoothstep } = THREE.MathUtils;
+
 export class CameraCover {
   private readonly head = new THREE.Vector3();
   private readonly boots = new THREE.Vector3();
   private readonly catchPoint = new THREE.Vector3();
   private readonly bearing = new THREE.Vector4(0, 0, 0, 0);
+  private readonly mid = new THREE.Vector3();
+  private readonly half = new THREE.Vector3();
   private readonly variants = new Map<string, THREE.Material>();
   private readonly surfaces: {
     mesh: Surface;
@@ -100,18 +114,19 @@ export class CameraCover {
       mesh.parent?.name === "crest-restoration" || mesh.parent?.name === "restoration-beacon";
     const timber = mesh.name === "terrain-timber" || mesh.name === "terrain-grain" ||
       mesh.name === "practice-marker-stripe" || mesh.name === "timber-bindings";
-    const key = whole ? source.uuid + mesh.geometry.uuid + (gate ? "/emblem" : "") :
+    const parts = partsOf(mesh);
+    const key = whole || parts ? source.uuid + mesh.geometry.uuid + (gate ? "/emblem" : "") :
       source.uuid + (timber ? "/timber" : mesh.geometry.hasAttribute("ivyFlex") ? "/ivy" : "");
     const cached = this.variants.get(key);
     if (cached) return cached;
     // The orchard shares its atlas with enemies, and graybox materials also
     // appear on solid floors. Keep those materials and the shadow pass intact.
     const material = source.clone();
-    material.customProgramCacheKey = () => gate ? "pip-emblem" : whole ? "pip-object" : timber ? "pip-timber" : "pip-detail";
+    material.customProgramCacheKey = () => gate ? "pip-emblem" : whole ? "pip-object" : timber ? "pip-timber" : parts ? "pip-parts" : "pip-detail";
     material.onBeforeCompile = (shader) => {
       shader.uniforms.pipHead = { value: this.head };
       shader.uniforms.pipBoots = { value: this.boots };
-      const vary = whole ? "varying float objectVisibility;\n" : "varying vec3 coverPosition;\n";
+      const vary = (whole ? "" : "varying vec3 coverPosition;\n") + (whole || parts ? "varying float objectVisibility;\n" : "");
       const header = gate ? "varying vec3 gatePoint; varying float gateHeight;\n" : "";
       if (timber) {
         shader.uniforms.catchPoint = { value: this.catchPoint };
@@ -124,14 +139,16 @@ export class CameraCover {
         shader.uniforms.coverCenter = { value: bounds.getCenter(new THREE.Vector3()) };
         shader.uniforms.coverExtent = { value: bounds.getSize(new THREE.Vector3()).multiplyScalar(0.5) };
       }
-      shader.vertexShader = vary + header + (whole ? rays + "uniform vec3 coverCenter, coverExtent;\n" : "") +
+      if (parts) shader.uniforms.partShown = parts.shown;
+      shader.vertexShader = vary + header + (parts ? `attribute float coverPart; uniform float partShown[${parts.boxes.length}];\n` : "") +
+        (whole ? rays + "uniform vec3 coverCenter, coverExtent;\n" : "") +
         shader.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n" +
-          (whole ? wholeObject : "coverPosition = mvPosition.xyz;") +
+          (whole ? wholeObject : parts ? partObject : "coverPosition = mvPosition.xyz;") +
           (gate ? "gatePoint = mvPosition.xyz; gateHeight = (modelMatrix * vec4(transformed, 1.0)).y;" : ""));
       shader.fragmentShader = vary + header + (whole && !gate ? "" : rays) +
         shader.fragmentShader.replace("#include <clipping_planes_fragment>",
           "#include <clipping_planes_fragment>\n" + (whole ? "float visibility = objectVisibility;\n" : detail) +
-          (gate ? gateHeader : "") + (timber ? revealCatch : "") + feather);
+          (gate ? gateHeader : "") + (timber ? revealCatch : "") + (parts ? "visibility = min(visibility, objectVisibility);" : "") + feather);
     };
     this.variants.set(key, material);
     return material;
@@ -147,6 +164,21 @@ export class CameraCover {
       const gate = mesh.name.startsWith("gate-") ? new THREE.Box3().setFromObject(mesh) : undefined;
       this.surfaces.push({ mesh, source, variant, gate });
     }
+  }
+
+  // Pip can climb on to the castle's towers, and the lens can follow him into
+  // their roofs. Fade the whole roof then, so the landing and the way on show.
+  private partShown(box: THREE.Box3, camera: THREE.Camera) {
+    const eye = camera.matrixWorldInverse.elements, { head, boots } = this;
+    const mid = box.getCenter(this.mid).applyMatrix4(camera.matrixWorldInverse);
+    const half = box.getSize(this.half).multiplyScalar(0.5);
+    const span = (axis: number) => Math.abs(eye[axis]) * half.x + Math.abs(eye[axis + 4]) * half.y + Math.abs(eye[axis + 8]) * half.z;
+    const d = Math.min(-0.001, mid.z), scale = THREE.MathUtils.clamp(d / head.z, 0.1, 1);
+    const gap = Math.max(Math.abs(mid.x - head.x * d / head.z) - span(0),
+      Math.max(mid.y - head.y * d / head.z, boots.y * d / boots.z - mid.y) - span(1));
+    const beside = smoothstep(gap, 0.3 * scale, 0.9 * scale);
+    const beyond = 1 - smoothstep(mid.z + span(2) - Math.min(head.z, boots.z), 0, 0.6);
+    return Math.min(Math.max(beside, beyond), smoothstep(box.distanceToPoint(camera.position), 0.3, 1.5));
   }
 
   update(camera: THREE.Camera, body: Vec3 | null, landing?: THREE.Vector3, keepEmblem = false, lip?: THREE.Vector4) {
@@ -182,7 +214,10 @@ export class CameraCover {
       }
       // The illustrated walls replace a temporary map and tint in place
       // after loading. Share the new painting without taking ownership.
-      const { source, mesh } = surface;
+      const { source, mesh } = surface, parts = partsOf(mesh);
+      parts?.boxes.forEach((box, i) => {
+        parts.shown.value[i] = this.head.z < 0 ? this.partShown(box, camera) : 1;
+      });
       const variant = keepEmblem && gate && !mesh.name.startsWith("gate-frame-")
         ? (surface.emblem ??= this.variant(mesh, source, true))
         : surface.variant;
