@@ -26,7 +26,7 @@ function Painting({ page, still }: { page: Page; still: boolean }) {
     if (!node || !picture || still || failed || !src) return;
     const draw = node.getContext("2d");
     if (!draw) return;
-    let frame = 0;
+    let frame = 0, stopped = false;
     const start = performance.now();
     const fit = () => {
       const stage = node.parentElement?.getBoundingClientRect();
@@ -45,19 +45,25 @@ function Painting({ page, still }: { page: Page; still: boolean }) {
       draw.setTransform(node.width / paintingFrame.width, 0, 0, node.height / paintingFrame.height, 0, 0);
     };
     const tick = (now: number) => {
-      if (!document.hidden) {
-        fit();
-        draw.clearRect(0, 0, paintingFrame.width, paintingFrame.height);
-        paintAmbience(draw, page.art, (now - start) / 1000);
-      }
+      frame = 0;
+      if (stopped || document.hidden) return;
+      fit();
+      draw.clearRect(0, 0, paintingFrame.width, paintingFrame.height);
+      paintAmbience(draw, page.art, (now - start) / 1000);
       frame = requestAnimationFrame(tick);
     };
+    const resume = () => {
+      if (!stopped && !document.hidden && !frame) frame = requestAnimationFrame(tick);
+    };
     fit();
-    frame = requestAnimationFrame(tick);
+    resume();
     window.addEventListener("resize", fit);
+    document.addEventListener("visibilitychange", resume);
     return () => {
-      cancelAnimationFrame(frame);
+      stopped = true;
+      if (frame) cancelAnimationFrame(frame);
       window.removeEventListener("resize", fit);
+      document.removeEventListener("visibilitychange", resume);
     };
   }, [page.art, still, failed, src, shown]);
 
