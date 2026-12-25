@@ -1,5 +1,7 @@
 # STARSTEP · Stage 7 art direction at the chase camera
 
+> **20 December 2026 · Toon A selected and D8 in effect.** This replaces the provisional and conditional statements below. The four standalone phone material trials are waived and [production is active](../verification/priority-5-production.md). External commissions, release and deployment are not authorized, and both ART-02 gates remain open. [Owner record](stage7/owner-decisions.md#priority-5-material-and-meadow-reference)
+
 **Working guide · 13 December 2026.** Read the [current art index](README.md) and [owner decisions](stage7/owner-decisions.md) alongside the [v0.4 art contract](STARSTEP-Art-Production-Contract-v0.4.md). The contract sets the visual standards. The [Pip acceptance][accepted] and later decisions update the review status in the [original plan][plan] and contract. Reproduce signed comparisons on [`61adf95`](../verification/m2-graybox-freeze.md) with its camera, play space, state and timing.
 
 **First impression.** A small woodland courier should see the way up through a hand-painted miniature kingdom. Read Pip and the next safe landing first, then edges and hazards, the route, rewards and finally atmosphere. Use warm carved surfaces, cool distant air and restrained movement in cloth and leaves. Reserve the four-point compass for a few meaningful marks. Keep fine seams, joints and paint strokes for close views.

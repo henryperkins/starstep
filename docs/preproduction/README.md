@@ -2,6 +2,8 @@
 
 **20 December 2026 · Priority 5 production is active.** The owner lifted the production hold for the existing integrated 16-crest campaign. Priority 4 closed with outstanding validation carried forward. Prior decisions remain dated evidence. Independent visual acceptance and physical play remain open. Release and deployment are excluded. [Scope and sequencing](../verification/priority-5-production.md)
 
+**20 December 2026 · Toon A selected and D8 in effect.** The four standalone phone material trials are waived. This replaces the provisional and conditional statements below. Both ART-02 gates remain open. [Owner record](stage7/owner-decisions.md#priority-5-material-and-meadow-reference)
+
 The archived v0.3 packages preserve the proposals used for Stage 0 validation and Stage 1 design lock. The [v0.4 contract](STARSTEP-Art-Production-Contract-v0.4.md), its [approved v0.4.1 amendment](STARSTEP-Art-Production-Amendment-v0.4.1.md) and dated owner decisions govern Stage 7.
 
 Machine-readable index: [index.json](index.json).

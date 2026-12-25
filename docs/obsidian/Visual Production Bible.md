@@ -34,7 +34,7 @@ Improvements over v0.2
 
 What remains outstanding
 
-The Skykeep keyframe shows light, scale and craft. Keep the square spring walkable and gate faces sealed. The [panoramas](../preproduction/skykeep-opening/README.md#horizon-study) are optional Skykeep comparisons. For Meadow, treat the waterfall crop and MR-KF01 as studies. The [conditional D8 reference](../preproduction/stage7/owner-decisions.md#conditional-d8-acceptance) uses the signed procedural sky, accepted Pip and 0.32 rad rest pitch. It depends on the owner choosing toon A after testing, matching the exact R2 file and recording the effective date.
+The Skykeep keyframe shows light, scale and craft. Keep the square spring walkable and gate faces sealed. The [panoramas](../preproduction/skykeep-opening/README.md#horizon-study) are optional Skykeep comparisons. For Meadow, treat the waterfall crop and MR-KF01 as studies. The [Meadow reference](../preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference) uses the signed procedural sky, accepted Pip and 0.32 rad rest pitch. On December 20, 2026, Toon A was selected, the exact R2 reference took effect and the [four standalone phone trials were waived](../preproduction/stage7/owner-decisions.md#priority-4-and-subsequent-development).
 
 All concept imagery remains distinct from actual runtime rendering. The proposed lighting profiles and asset budgets require hardware validation.
 

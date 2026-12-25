@@ -141,7 +141,7 @@ Use the surface under Pip and the strength of the contact to choose each respons
 
 ## Phase 5. Skykeep restoration
 
-The [restoration model](../src/game/restoration.ts) selects the eleven M2 crests. All eleven light the collection frame. The finale crown and constellations have a separate manifest condition for future campaign work. M2 has no finale and saving its last crest cannot trigger an M3 victory. Keep the finale sequence and its skip check open for the playable M3 campaign.
+The [restoration model](../src/game/restoration.ts) selects the eleven M2 crests by default, and all eleven light the collection frame. M2 has no finale and saving its last crest cannot trigger an M3 victory. The integrated M3 campaign selects all 16 crests. Its saved finale lights the finale crown and constellations, and all 16 light the collection frame. Check the finale sequence and its skip in the playable M3 campaign.
 
 **Make the courtyard respond to a confirmed crest.** Start with one small change near the west path, readable against the existing [seals and beacon](../src/game/art/skykeep.ts) across the courtyard. A crest can be earned right here. The [three local crests](../src/game/levels.ts) are The Courtyard Trail, Lookout Lesson and Over the Gate. Show the change in place as soon as the save succeeds. For a crest earned elsewhere, show it on the next visit. Keep the player in control.
 
@@ -179,10 +179,11 @@ Derive persistent scenery from the set of confirmed IDs (`durableFound`) in the 
 
 | World | Signature look and movement | Where to check it |
 | --- | --- | --- |
-| **Skykeep** | Golden sunlight on carved stone, animated fountains, climbing ivy and ceremonial changes as the courtyard is restored. | Start at the spring, take the west path, read the three gates and return after earning a crest. |
+| **Skykeep** | Golden sunlight on carved stone, animated fountains, climbing ivy and ceremonial changes as the courtyard is restored. | Start at the spring, take the west path, read the four gates and return after earning a crest. |
 | **Meadow Rise** | Rolling grass, butterflies, drifting seeds and dappled sunlight across warm timber and green terraces. | Watch the first grass lip, the hedge route and the Timber Trail landing as the light and wind change. |
 | **Ring Isles** | Layered clouds, visible wind currents, vapor trails and distant floating islands. Pale solid tops and brass rims distinguish safe ground from drifting wisps. | Follow the moving rim through both extremes and check the longest required jump against the clouds. |
 | **Ember Stair** | Volcanic ash, molten cracks, localized heat shimmer and glowing embers against cool, pale safe treads. | Check the lava approach and alternating wall kicks in color and grayscale. Keep molten cracks on hazardous surfaces. |
+| **Crown of Skykeep** | Blue vaulted arcades, stained glass, belfry pennants and rolling cloud seas around the winged Sunwing clock. Cyan lips and arrows mark the moving decks. | Chain the first steps, ride both moving decks, kick up the shaft and reach the Sunwing at the summit. |
 
 ## How effects scale
 
@@ -191,7 +192,7 @@ The [active preset](../src/game/scenery.ts) sets the scenery on launch. Course i
 | Choice | Atmosphere and motion | Water, light and feedback |
 | --- | --- | --- |
 | **Performance** | Procedural sky with nature sounds. | Crest glow, spring ripples and pickup glints. |
-| **Balanced** | Adds layered landscapes in all four courses, course colors, haze, moving cloud shadows, wind and wildlife. | Adds spring reflections, footprints and surface reactions. |
+| **Balanced** | Adds layered landscapes in all five areas, course colors, haze, moving cloud shadows, wind and wildlife. | Adds spring reflections, footprints and surface reactions. |
 | **High** | Adds denser scenery, ivy motion and sunbeams. In the 16-crest campaign, ivy moves on every preset while the wind is on. | Adds localized heat shimmer above lava and more particles. |
 
 All presets retain the same gameplay, progress, photo controls, skip options, hazard markings and landing information. With **reduced motion**, keep stable lighting, still foliage, clear surface colors, static restoration changes and visible pickup confirmation. Suppress moving shafts, cloud shadows, heat shimmer, decorative swarms, trails and camera sweeps. A player can still deliberately frame a photo. Keep sound and motion settings independent.
@@ -203,7 +204,7 @@ Play the current build at normal speed. Judge each route from the player’s cam
 | Play through | Pass condition |
 | --- | --- |
 | [Skykeep arrival](verification/skykeep-visual-review.md) on desktop and phone | Pip stands out immediately. The west route and paving remain legible while running, turning and looking back. The spring’s walkable edge stays clear. |
-| Meadow gate and return | Read the leaf, destination and unlock requirement on approach. All three gates remain distinct. Pending and saved seals stay distinguishable in grayscale. |
+| Meadow gate and return | Read the leaf, destination and unlock requirement on approach. All four gates remain distinct. Pending and saved seals stay distinguishable in grayscale. |
 | [Meadow first terrace and Meadow Reds](preproduction/stage7/meadow-routes.md) | Keep the grass lip, soil face and critter silhouette distinct. Red and ordinary coins should be recognizable by shape while moving. |
 | [Timber Trail success](preproduction/stage7/meadow-routes.md#2-timber-trail) | Follow MP03 through the long jump, MP04 contact at tick 604 and braking to 629. The original marker had zero visible pixels outside the HUD at 591–600 (10 ticks, about 167 ms). Check the boots, stripe, remaining deck and marker separately. |
 | [Timber Trail miss](preproduction/stage7/meadow-routes.md#2-timber-trail) | Use the same first 585 inputs, then tap a normal jump. The original zero-pixel interval was 596–612 (17 ticks, about 283 ms). Check when the marker returns, whether the boots and grass stay in view through 609–614 and safe MP00 contact at 614. |
@@ -232,6 +233,6 @@ Repeat both branches for each proposed visual change on desktop, portrait and la
 
 **Milestones.** Develop the visual language around Skykeep and Meadow Rise for [M2](<STARSTEP — M2 Vertical Slice.md>). Carry the Ring Isles, Ember Stair and finale treatments into the [M3 campaign plan](<STARSTEP M3 Complete Campaign.md>) under the [art contract](preproduction/STARSTEP-Art-Production-Contract-v0.4.md). Check future effects against the approved asset scope, camera and control decisions before production.
 
-Keep the signed toon-versus-matte trial unchanged. Under the [owner record](preproduction/stage7/owner-decisions.md), ART-02A still requires four physical phone exports and the material decision. Toon A remains provisional and D8 conditional. ART-02B requires the selected profile, accepted camera and controls, technical evidence, in-play review and explicit owner approval. High qualifies neither gate by itself. The earlier Skykeep verdict covers its identified build. New Meadow production, changes beyond the Skykeep exception, final M1–M3 visual acceptance and release remain separate decisions.
+Keep the signed toon-versus-matte trial unchanged. Under the [owner record](preproduction/stage7/owner-decisions.md), on December 20, 2026 Toon A was selected, D8 took effect and the four phone exports were waived. ART-02A and ART-02B remain open. ART-02B requires the selected profile, accepted camera and controls, technical evidence, in-play review and explicit owner approval. High qualifies neither gate by itself. The earlier Skykeep verdict covers its identified build. [Priority 5 production](verification/priority-5-production.md) covers the integrated 16-crest campaign. Final M1–M3 visual acceptance and release remain separate decisions.
 
 **Implementation reference.** Phase 1 uses [Three.js 0.187.0](../package-lock.json). See the [Phase 1 verification record](verification/graphics-phase1.md), [art toolchain](preproduction/art-toolchain.md), [M2 gameplay notes](verification/m2-gameplay-polish.md) and [camera and HUD review](verification/m2-camera-hud-review.md).
