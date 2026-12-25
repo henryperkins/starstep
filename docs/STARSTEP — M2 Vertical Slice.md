@@ -275,9 +275,9 @@ Three.js
 
 Validate
 
-Follow the [ART-02 review order](preproduction/stage7/owner-decisions.md#art-02-amendment-approval). Compare toon A and matte B on the same four subjects on the reference desktop and phone in both orientations. Toon A stays provisional until the owner selects a treatment. The final texture library follows that choice. At hero import, verify the fixed unweighted root, 26 deform targets, skin weights and all 18 usable clips without root motion.
+Follow the [ART-02 review order](preproduction/stage7/owner-decisions.md#art-02-amendment-approval). Compare toon A and matte B on the same four subjects on the reference desktop and phone in both orientations. Toon A was [selected on December 20, 2026](preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference), and the [four standalone phone trials were waived](preproduction/stage7/owner-decisions.md#priority-4-and-subsequent-development). At hero import, verify the fixed unweighted root, 26 deform targets, skin weights and all 18 usable clips without root motion.
 
-[Meadow D8](preproduction/stage7/owner-decisions.md#conditional-d8-acceptance) depends on selecting toon A after testing, matching the exact R2 filename and digest and recording the effective date. A different file or treatment needs a new owner decision. MR-KF01 is staging only.
+[Meadow D8](preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference) took effect on December 20, 2026 with the exact R2 reference. A different file or treatment needs a new owner decision. MR-KF01 is staging only.
 
 Required production capabilities include stable asset IDs, normalized transforms, collision proxy metadata, animation clip conventions, manifest validation, license tracking, measured compression and runtime resource disposal.
 

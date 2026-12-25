@@ -1,5 +1,8 @@
 # STARSTEP — M2 Vertical Slice
 
+> [!note] Later decisions
+> This note keeps the original proposal. The maintained version is [STARSTEP — M2 Vertical Slice](../STARSTEP%20%E2%80%94%20M2%20Vertical%20Slice.md). On December 20, 2026, Toon A was [selected and D8 took effect](../preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference), and the four standalone phone material trials were [waived](../preproduction/stage7/owner-decisions.md#priority-4-and-subsequent-development).
+
 **M2 should deliver a production-quality first chapter: Skykeep and Meadow Rise.** A first-time player should be able to find Meadow Rise, complete a route, earn a crest, and return to a visibly restored Skykeep without a manual or coaching. Experienced players should find optional routes that reward mastery of the existing movement system.
 
 The milestone expands B1–B3 of the roadmap and the corresponding sections of the [Game Design Document (GDD)](https://github.com/henryperkins/starstep/blob/f402edb/docs/STARSTEP-GDD.md). Its purpose is to establish the course design, art, audio, interface, asset pipeline, and performance standards that later courses will reuse.
@@ -111,7 +114,7 @@ Preserve the **0 / 1 / 3 gate thresholds** and test how each new crest contribut
 
 **Art standard.** Follow the [v0.4 contract](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md) and [current art direction](../preproduction/Stage7-Art-Direction.md). Use the [accepted Pip model and sheets 1–2](../preproduction/specimens/pip-craft/README.md#accepted-reference-files) for silhouette, costume and expression. The [palette](../preproduction/pip-v0.3/data/pip-palette.json), proportions, rig targets and [18-clip schedule](../preproduction/pip-v0.3/data/pip-animation-contract.csv) govern production. The static reference and the procedural fallback cannot certify the production hero.
 
-**Approved ART-02 sequence · Both gates open.** The [v0.4.1 amendment](../preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires both a paired material decision (ART-02A) and owner acceptance of the illustrated Skykeep opening in play (ART-02B). Keep the [December 13 Skykeep verdict](../verification/art-02-reconciliation.md#decision-evidence) specific to its build. Qualify camera and controls separately, then repeat affected views on the accepted configuration. Keep ART-05 authorization, M2-06 hero certification, the playable verdict for each of M2-06 through M2-09, Stage 8 and final M2 acceptance separate. [Phase ledger](../preproduction/stage7/phase-acceptance.json)
+**Approved ART-02 sequence · Both gates open.** The [v0.4.1 amendment](../preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires both material qualification (ART-02A) and owner acceptance of the illustrated Skykeep opening in play (ART-02B). Toon A was [selected on December 20, 2026](../preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference), and the four standalone phone material trials were waived. Keep the [December 13 Skykeep verdict](../verification/art-02-reconciliation.md#decision-evidence) specific to its build. Qualify camera and controls separately, then repeat affected views on the accepted configuration. Keep ART-05 authorization, M2-06 hero certification, the playable verdict for each of M2-06 through M2-09, Stage 8 and final M2 acceptance separate. [Phase ledger](../preproduction/stage7/phase-acceptance.json)
 
 ### Art direction
 
@@ -174,9 +177,9 @@ Set model counts, material allocations, and texture resolutions **after integrat
 
 **Production path.** Concept → [Blender 5.3](../preproduction/art-toolchain.md) → GLB → profiling → Three.js integration → validation.
 
-Follow the [ART-02 review order](../preproduction/stage7/owner-decisions.md#art-02-amendment-approval). Compare toon A and matte B on the same four subjects on the reference desktop and phone in both orientations. Toon A stays provisional until the owner selects a treatment. The final texture library follows that choice. At hero import, verify the fixed unweighted root, 26 deform targets, skin weights and all 18 usable clips without root motion.
+Follow the [ART-02 review order](../preproduction/stage7/owner-decisions.md#art-02-amendment-approval). Compare toon A and matte B on the same four subjects on the reference desktop and phone in both orientations. Toon A was [selected on December 20, 2026](../preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference), and the [four standalone phone trials were waived](../preproduction/stage7/owner-decisions.md#priority-4-and-subsequent-development). At hero import, verify the fixed unweighted root, 26 deform targets, skin weights and all 18 usable clips without root motion.
 
-[Meadow D8](../preproduction/stage7/owner-decisions.md#conditional-d8-acceptance) depends on selecting toon A after testing, matching the exact R2 filename and digest and recording the effective date. A different file or treatment needs a new owner decision. MR-KF01 is staging only.
+[Meadow D8](../preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference) took effect on December 20, 2026 with the exact R2 reference. A different file or treatment needs a new owner decision. MR-KF01 is staging only.
 
 | Pipeline concern | Required capability |
 | --- | --- |

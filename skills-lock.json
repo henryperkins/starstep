@@ -7,6 +7,48 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
+    "blender-animation": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "b4abe8673bd91db113ffc9830a0031654ab3969e4eabe32e64416b04da1d0b4c",
+      "skillPath": "skills/blender-animation/SKILL.md",
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-asset-qa": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "857a2a0414eea62bead830617d58fd2ca281e40a029d88ea43d98c9cca9a2c95",
+      "skillPath": "skills/blender-asset-qa/SKILL.md",
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-character-rigging": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "e17e21d885ab951ce34830969d59ec458d9eb1c30be5aeedd3101b50ad40a1c0",
+      "skillPath": "skills/blender-character-rigging/SKILL.md",
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-core": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "969852ea15b4f66da0bea177c5a8690e14729694fb06290c2c8a44f776f1953a",
+      "skillPath": "skills/blender-core/SKILL.md",
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-environment-kits": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "310f9a316ecc6ab43bd3bafc103c666b35319ed969a02f3075173054d6590c91",
+      "skillPath": "skills/blender-environment-kits/SKILL.md",
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-export-pipelines": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "5f63d802c97195f92fa07c3d98097de0e85dc0071677e9f1fed52c5ed3ec860f",
+      "skillPath": "skills/blender-export-pipelines/SKILL.md",
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github"
+    },
     "camera-systems": {
       "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
       "computedHash": "8e251db4188a58d83ac25712bd1ef84193563835c7728096f8d91b8dd00f2817",
@@ -63,17 +105,17 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
-    "subagent-driven-development": {
-      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "computedHash": "da0ad5e635b6ff70c2b6dbf25e51ae6ca1cad6beebfc61a791195675468c492e",
-      "skillPath": "skills/subagent-driven-development/SKILL.md",
-      "source": "obra/superpowers",
-      "sourceType": "github"
-    },
     "threejs-aaa-graphics-builder": {
       "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
       "computedHash": "471efa220149fa2719a3507bfcad23c34e701cda81b68976385b818dd8cf42ad",
       "skillPath": "skills/threejs-aaa-graphics-builder/SKILL.md",
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-aaa-vfx-builder": {
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "computedHash": "89afcf01af98a7803155cede4fe3117aa9549f37b820e5f304f7436910fb6bd7",
+      "skillPath": "skills/threejs-aaa-vfx-builder/SKILL.md",
       "source": "majidmanzarpour/threejs-game-skills",
       "sourceType": "github"
     },
@@ -98,11 +140,25 @@
       "source": "majidmanzarpour/threejs-game-skills",
       "sourceType": "github"
     },
+    "threejs-performance": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "801d83f1a11d831bdb5fe5085a0a53f4fb6682b0f3e3f811bf0f774ce4a9ca1c",
+      "skillPath": "skills/threejs-performance/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
     "threejs-qa-release": {
       "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
       "computedHash": "1bb58c2292f2ae4e5a3f0551296fd08f1c032aa6c5089a8a5167c7b51ceb414c",
       "skillPath": "skills/threejs-qa-release/SKILL.md",
       "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github"
+    },
+    "threejs-shaders": {
+      "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "computedHash": "8d658b87650699a6620d49696ba5a79bcdd9265f1a9495669e91a12534c51397",
+      "skillPath": "skills/threejs-shaders/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
       "sourceType": "github"
     },
     "web-game-playtest": {

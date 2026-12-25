@@ -412,7 +412,10 @@ test("browser-smoke file I/O only touches guarded paths", () => {
     `unexpected writeFileSync target: ${writes}`,
   );
   const reads = [...src.matchAll(/readFileSync\(\s*([A-Za-z_$][\w$.]*)/g)].map((m) => m[1]);
-  assert.deepEqual(reads, ["baselinePath"]);
+  assert.deepEqual(reads, ["baselinePath", "join"]);
+  // The integrated QA build also hashes one of two fixed model files.
+  assert.match(src, /const path = before \? "[\w./-]+\.glb" : "[\w./-]+\.glb";/);
+  assert.match(src, /readFileSync\(join\(workspaceRoot, path\)\)/);
   const stats = [...src.matchAll(/statSync\(\s*([A-Za-z_$][\w$.]*)/g)].map((m) => m[1]);
   assert.deepEqual(stats, ["baselinePath"]);
 });
