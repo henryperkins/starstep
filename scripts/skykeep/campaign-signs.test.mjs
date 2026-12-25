@@ -5,7 +5,7 @@ import { gameImports } from "./test-imports.mjs";
 
 const hooks = gameImports();
 const { addCrownGate, addSkykeep } = await import("../../src/game/art/skykeep.ts");
-const { buildIntegratedContext } = await import("../../src/game/content/review-context.ts");
+const { buildIntegratedContext, buildReviewContext } = await import("../../src/game/content/review-context.ts");
 const { m2Context } = await import("../../src/game/content/m2-context.ts");
 const { Sim } = await import("../../src/game/sim.ts");
 const { memoryCampaign, memoryStorage, v2Record } = await import("../../src/game/m2-test-fixture.ts");
@@ -41,7 +41,7 @@ function mount(t, context, record, world = { ramp: new T.Texture(), finishes: ne
   const root = new T.Group(), { ramp, finishes } = world;
   const door = sim.level.doors.find(d => d.course === "crown");
   const crown = door && addCrownGate(root, sim, door, ramp);
-  const illustration = addSkykeep(root, sim, ramp, finishes, 4, { dataset: {} }, () => {});
+  const covered = [], illustration = addSkykeep(root, sim, ramp, finishes, 4, { dataset: {} }, parts => covered.push(...parts));
   const input = new Input();
   t.after(() => {
     input.dispose();
@@ -67,7 +67,7 @@ function mount(t, context, record, world = { ramp: new T.Texture(), finishes: ne
   }
   const sign = gate => root.getObjectByName("gate-" + gate).material.map;
   const words = gate => sign(gate).image.words;
-  return { root, sim, advance, approach, words, sign };
+  return { root, sim, covered, advance, approach, words, sign };
 }
 
 function checkTiles({ root, sim }, layout) {
@@ -180,6 +180,15 @@ test("a return leaves an unchanged sign as it was painted and repaints one whose
   opened.advance();
   assert.ok(opened.words("clouds").includes("Open"), opened.words("clouds").join(" / "));
   assert.equal(opened.sign("meadow").image.paints, before[0], "Meadow's sign has not changed");
+});
+
+test("Only the integrated Skykeep is dressed as a castle, and its trim joins the camera's cover", t => {
+  const reviews = ["ring", "ember", "crown"].map(stage => buildReviewContext(stage, "illustrated"));
+  for (const context of [integrated, m2Context, ...reviews, integrated]) {
+    const { root, covered } = mount(t, context, v2Record([])), castle = root.getObjectByName("skykeep-castle");
+    assert.equal(!!castle, context === integrated);
+    assert.equal(covered.filter(part => part.name === "skykeep-castle").length, castle ? 1 : 0);
+  }
 });
 
 // The graphics card fixes a texture's size at its first upload.

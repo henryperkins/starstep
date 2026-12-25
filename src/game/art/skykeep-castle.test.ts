@@ -1,0 +1,205 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { CameraCover, type CoverParts } from "@/game/camera-cover";
+import { castleSupport, type CastlePiece } from "@/game/content/castle";
+import { buildIntegratedContext } from "@/game/content/review-context";
+import { constellationProgress, frameRestoration, revealSeconds } from "@/game/victory";
+import { constellationFit, hangStars, knots } from "./home-sky.ts";
+import { castleArt } from "./skykeep-castle.ts";
+
+const { levels, campaign: { facade } } = buildIntegratedContext();
+const level = levels.keep!, solids = JSON.stringify(level.solids);
+const castle = castleArt(level, new T.Texture()), { geometry } = castle;
+const { position, color, coverPart } = geometry.attributes, index = geometry.index!.array;
+const { shown } = castle.userData.coverParts as CoverParts;
+// In the order castleArt numbers its roofs, with the title's colours.
+const towers: [CastlePiece, "teal" | "red"][] = [[56, "teal"], [57, "red"], [58, "teal"], [40, "red"], [35, "red"], [36, "red"]];
+const solid = (piece: CastlePiece) => level.solids[castleSupport(piece)];
+const point = (i: number) => new T.Vector3().fromBufferAttribute(position, i);
+const faces = Array.from({ length: index.length / 3 }, (_, i) => [index[3 * i], index[3 * i + 1], index[3 * i + 2]]);
+
+function shadowRange() {
+  (castle.onBeforeShadow as () => void)();
+  const { start, count } = geometry.drawRange;
+  (castle.onAfterShadow as () => void)();
+  return { start, count };
+}
+
+/** The first face that a ray meets, among some of them. */
+function meet(ray: T.Ray, among: number[][]) {
+  const at = new T.Vector3();
+  let best: { face: number[]; at: T.Vector3; d: number } | undefined;
+  for (const face of among) {
+    if (!ray.intersectTriangle(point(face[0]), point(face[1]), point(face[2]), false, at)) continue;
+    const d = at.distanceTo(ray.origin);
+    if (!best || d < best.d) best = { face, at: at.clone(), d };
+  }
+  return best;
+}
+
+test("The castle is drawn once for every visit, adds nothing solid, and only its roofs and battlements throw a shadow", () => {
+  const ramp = new T.Texture(), again = castleArt(level, ramp);
+  assert.equal(again.geometry, geometry);
+  assert.equal(again.material.gradientMap, ramp);
+  assert.notEqual(castle.material.gradientMap, ramp);
+  assert.notEqual(again.userData.coverParts.shown, shown);
+  assert.equal(JSON.stringify(level.solids), solids);
+  assert(faces.length < 10_000, `${faces.length} triangles`);
+  const { start, count } = shadowRange();
+  assert.equal(start, 0);
+  assert(count > 0 && count / 3 < 700, `${count / 3} triangles in the shadow pass`);
+  assert.equal(geometry.drawRange.count, Infinity);
+});
+
+test("Every tower wears its colour from the title, with a roof that hides its flat top", () => {
+  for (const [i, [piece, glaze]] of towers.entries()) {
+    const own = faces.filter(([a]) => coverPart.getX(a) === i + 1), { min, max } = solid(piece);
+    let warmth = 0, top = 0, front = -Infinity;
+    for (const v of new Set(own.flat())) {
+      warmth += color.getX(v) - color.getZ(v);
+      top = Math.max(top, position.getY(v));
+      front = Math.max(front, position.getZ(v));
+    }
+    assert.equal(warmth > 0 ? "red" : "teal", glaze, `tower ${piece}`);
+    for (const x of [min[0], (min[0] + max[0]) / 2, max[0]]) for (const z of [min[2], (min[2] + max[2]) / 2, max[2]]) {
+      const hit = meet(new T.Ray(new T.Vector3(x, 40, z), new T.Vector3(0, -1, 0)), own);
+      assert(hit && hit.at.y > max[1], `the top of ${piece} shows at ${x}, ${z}`);
+    }
+    // The tallest flag fits the first view, and the ending's stars hang in front of the roof below it.
+    if (piece === 56) assert(top <= 22.3 && front < -32.15, `${top}, ${front}`);
+    else assert(top < 22);
+  }
+});
+
+const lenses = [0.42, 0.45, 390 / 844, 0.5, 320 / 568, 0.68, 0.92, 1.2, 1.6, 844 / 390, 2.5];
+
+test("Nothing on the castle crosses the ending's stars, and the inner ones shine on plain teal", () => {
+  const sky = new T.Group(), v = new T.Vector3();
+  const depth = (face: number[]) => Math.max(...face.map(i => position.getZ(i)));
+  const behind = faces.filter(face => depth(face) <= -32.15);
+  // Every star stands higher than this over anything nearer the lens.
+  const ahead = faces.filter(face => depth(face) > -32.15 && Math.max(...face.map(i => position.getY(i))) > 7);
+  const near = [...new Set(ahead.flat())];
+  const flat = new Map<number, [x: number, y: number]>();
+  for (const aspect of lenses) {
+    const camera = new T.PerspectiveCamera(48, aspect, 0.12, 210);
+    hangStars(sky, constellationFit(aspect), true);
+    sky.updateMatrix();
+    for (let t = 0; t <= 64; t++) {
+      frameRestoration(camera, facade, revealSeconds * t / 64);
+      camera.updateMatrixWorld(true);
+      const reach = 18 * constellationProgress(camera);
+      flat.clear();
+      for (const i of near) {
+        v.fromBufferAttribute(position, i).applyMatrix4(camera.matrixWorldInverse);
+        if (v.z > -0.2) continue;
+        v.applyMatrix4(camera.projectionMatrix);
+        flat.set(i, [v.x, v.y]);
+      }
+      for (const [x, y, radius] of knots) for (const side of [-1, 1]) {
+        if (x > reach) continue;
+        const r = radius * 1.13 + 0.124;
+        const on = (dx: number, dy: number) => v.set(x * side + dx, y + dy, -32.15).applyMatrix4(sky.matrix).project(camera);
+        const left = on(-r, 0).x, right = on(r, 0).x, foot = on(0, -r).y;
+        for (const face of ahead) {
+          const [a, b, c] = face.map(i => flat.get(i));
+          if (!a || !b || !c || Math.max(a[0], b[0], c[0]) < left || Math.min(a[0], b[0], c[0]) > right) continue;
+          assert(Math.max(a[1], b[1], c[1]) < foot, `a star at ${x * side} is crossed, lens ${aspect}, step ${t}`);
+        }
+      }
+    }
+    // The last picture, which stays up. Look past each star to what it hangs against.
+    for (const [x, y, radius] of knots) for (const side of [-1, 1]) for (let k = 0; k < 33; k++) {
+      const r = (radius * 1.13 + 0.124) * (k === 0 ? 0 : k > 16 ? 0.5 : 1), a = k * Math.PI / 8;
+      const at = new T.Vector3(x * side + Math.cos(a) * r, y + Math.sin(a) * r, -32.15).applyMatrix4(sky.matrix);
+      const hit = meet(new T.Ray(at, at.clone().sub(camera.position).normalize()), behind);
+      if (hit) for (const i of hit.face) {
+        assert(coverPart.getX(i) === 1 && color.getX(i) < color.getZ(i), `trim behind the star at ${x * side}, lens ${aspect}`);
+      }
+    }
+  }
+});
+
+test("Battlements stay low, stand on outer edges alone, and leave room to drop between them", () => {
+  const { count } = shadowRange(), standing = [...new Set(index.slice(0, count))].filter(i => coverPart.getX(i) === 0).sort((a, b) => a - b);
+  assert(standing.length >= 40 * 20 && standing.length % 20 === 0);
+  const blocks = Array.from({ length: standing.length / 20 }, (_, i) =>
+    new T.Box3().setFromPoints(standing.slice(20 * i, 20 * i + 20).map(point)));
+  const tops = (x: number, z: number, y: number) => level.solids.some(({ min, max }) =>
+    max[1] > y - 0.01 && min[1] < y + 0.5 && min[0] < x && max[0] > x && min[2] < z && max[2] > z);
+  const clear = new Set([31, 33, 34].map(piece => solid(piece)));
+  for (const { min, max } of blocks) {
+    const y = min.y, where = [min.x, y, min.z].map(n => n.toFixed(2)).join();
+    assert(max.y - y <= 0.4, `${where} is too tall`);
+    const floor = level.solids.find(s => Math.abs(s.max[1] - y) < 1e-5 &&
+      s.min[0] - 1e-5 <= min.x && s.max[0] + 1e-5 >= max.x && s.min[2] - 1e-5 <= min.z && s.max[2] + 1e-5 >= max.z);
+    assert(floor, `${where} has nothing under it`);
+    assert(!clear.has(floor), `${where} is in the way of the walk or the yard`);
+    const along = max.x - min.x > max.z - min.z, x = (min.x + max.x) / 2, z = (min.z + max.z) / 2;
+    for (const u of [-0.7, 0, 0.7]) {
+      const sides = [-0.5, 0.5].map(d => along ? tops(x + u, z + d, y) : tops(x + d, z + u, y));
+      assert.deepEqual(sides.sort(), [false, true], `${where} isn't on an edge`);
+    }
+    for (const other of blocks) {
+      if (other.min.x === min.x && other.min.z === min.z) continue;
+      const gap = Math.hypot(Math.max(0, other.min.x - max.x, min.x - other.max.x), Math.max(0, other.min.z - max.z, min.z - other.max.z));
+      if (Math.abs(other.min.y - y) < 0.1) assert(gap > 1.2, `${where} crowds its neighbour`);
+    }
+  }
+});
+
+test("The hall's door is plain wood in pale stone, and could never pass for a gate", () => {
+  const near = Array.from({ length: position.count }, (_, i) => i).filter(i => {
+    const { x, y, z } = point(i);
+    return Math.abs(x + 19.6) < 2.28 && y < 5.3 && z > -13.05 && z < -12.8;
+  });
+  assert(near.length > 300);
+  for (const i of near) {
+    const r = color.getX(i), g = color.getY(i);
+    assert(g - r < 0.07, `green or teal at ${point(i).toArray().map(n => n.toFixed(2))}`);
+  }
+  assert(castle.material instanceof T.MeshToonMaterial);
+  assert.equal(castle.material.emissive.getHex(), 0);
+});
+
+test("A roof fades whole while it hides Pip or holds the lens, and no other time", () => {
+  const cover = new CameraCover(), camera = new T.PerspectiveCamera(52, 1.6, 0.12, 210);
+  cover.add(castle);
+  type Spot = [x: number, y: number, z: number];
+  const see = (eye: Spot, body: Spot | null) => {
+    camera.position.set(...eye);
+    if (body) camera.lookAt(body[0], body[1] + 0.3, body[2]);
+    cover.update(camera, body && { x: body[0], y: body[1], z: body[2] });
+    cover.restore();
+    return shown.value.map(n => Math.round(n * 100) / 100);
+  };
+  const all = towers.map(() => 1), but = (i: number) => all.map((n, j) => i === j ? 0 : n);
+  for (const [i, [piece]] of towers.entries()) {
+    const { min, max } = solid(piece), x = (min[0] + max[0]) / 2, y = max[1] + 0.58, z = (min[2] + max[2]) / 2;
+    for (const [dx, dz] of [[0, 8], [5.5, 5.5]]) assert.deepEqual(see([x + dx, y + 3, z + dz], [x, y, z]), but(i), `on ${piece}`);
+    // Out to every corner, seen from any side.
+    for (const px of [min[0] + 0.33, max[0] - 0.33]) for (const pz of [min[2] + 0.33, max[2] - 0.33]) {
+      for (const [dx, dz] of [[0, 8], [8, 0], [0, -8], [-8, 0], [5.5, 5.5]]) {
+        assert.equal(see([px + dx, y + 3, pz + dz], [px, y, pz])[i], 0, `on the edge of ${piece} at ${px}, ${pz}`);
+      }
+    }
+  }
+  // From the start, and on the walk below a tower.
+  assert.deepEqual(see([0, 5, 26], [0, 0.58, 16]), all);
+  assert.deepEqual(see([-26.5, 9.6, -1], [-26.5, 6.98, -9]), all);
+  // The lens sinks into the corner turret's roof as Pip leaves it behind, or brushes past with Pip in plain view.
+  assert.deepEqual(see([-27, 7.5, 28.9], [-20.5, 3.78, 28.9]), but(4));
+  assert.deepEqual(see([-24.3, 7.5, 31], [-24.3, 3.78, 23]), but(4));
+  // The title and the ending have no Pip to clear.
+  assert.deepEqual(see([-27, 7.5, 28.9], null), all);
+  // Stepping off the walk and up into the west tower's roof, it goes over several frames.
+  let last = 1;
+  for (let z = -10; z >= -15.4; z -= 0.12) {
+    const now = see([-27.4, 14.8, z + 8], [-27.4, 11.58, z])[3];
+    assert(now <= last && last - now < 0.35, `${last} to ${now} at ${z}`);
+    last = now;
+  }
+  assert.equal(last, 0);
+  cover.clear();
+});
