@@ -58,14 +58,14 @@ const rows: readonly Row[] = [
   [80, "stone", 41.6, 46.4, 8, 11.4, -13.2, -12.6], // belfry back
   [81, "stone", 45.8, 46.4, 8, 11.4, -12.6, -8.4], // belfry side
   [82, "stone", 41.2, 46.8, 11.4, 11.9, -13.6, -8], // belfry roof
-  [87, "stone", 24, 62.4, -0.6, 0, -30.4, -13.2], // north return walk
-  [88, "stone", 49.4, 62.4, -0.6, 0, -13.2, 30.4], // east return walk
-  [89, "stone", 14, 24, -0.6, 0, -30.4, -19], // ferry landing ground
+  [87, "stone", 24, 76, -0.6, 0, -42.8, -13.2], // north return walk
+  [88, "stone", 49.4, 76, -0.6, 0, -13.2, 30.4], // east return walk
+  [89, "stone", 14, 24, -0.6, 0, -42.8, -19], // ferry landing ground
   [90, "stone", 49.1, 49.4, 3.2, 3.95, -8.4, 26.4], // east parapet
   [91, "stone", 23.4, 41.6, 6.4, 7.15, -11.4, -11.1], // north parapet
-  [92, "stone", 14, 62.4, 0, 1, -30.4, -30.1], // north outer wall
-  [93, "stone", 62.1, 62.4, 0, 1, -30.1, 30.4], // east outer wall
-  [94, "stone", 50, 62.1, 0, 1, 30.1, 30.4], // south end of return walk
+  [92, "stone", 14, 76, 0, 1, -42.8, -42.5], // north outer wall
+  [93, "stone", 75.7, 76, 0, 1, -42.5, 30.4], // east outer wall
+  [94, "stone", 50, 75.7, 0, 1, 30.1, 30.4], // south end of return walk
   ["great-door", "wood", -21.4, -17.8, 0, 4.6, -14, -13], // temporary great door
   ["roof-door", "wood", 7, 10, 8, 10.4, -20.8, -20], // temporary roof door
 ];

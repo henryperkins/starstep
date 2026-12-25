@@ -167,6 +167,8 @@ The percentages come from scripted attempts on the original layout with varied p
 - A jump can clear a parapet. Lay a stone walk at lawn height along the east (88), around the belfry (87) and behind the ferry (89). Give it low outer walls (92–94) to stop a slide. From 88 go north onto 87, west across x 24 to 89, then south near x 21 onto the original lawn (K00) and under 33. Keep these joins flush, lit and free of props. Show the way back with the paving and the arch. Leave the other island edges open.
 - Count a miss from a station, wall, shaft, belfry or ferry approach through the end of the coast or slide, even when Pip briefly touches a safe surface. Short, long and sideways misses must allow a retry or a walk back without a lost heart, respawn, special move or menu. Keep testing through both ferry stops and both directions of travel. Choosing to jump off the outside of the return walk is an island exit.
 
+**December 25, 2026.** A late dive after a long or triple jump from the belfry roof (82) could carry Pip beyond the walk and cost two hearts. Henry approved enlarging the walk as needed. For Build 1 we chose outer edges at x 76 and z −42.8, giving 29.2 units of clearance east and north of the roof, including the low walls.
+
 ### The roof crest
 
 The castle opens two more ways to Over the Gate. The crates are still the quickest, and still what the hint suggests.
@@ -297,7 +299,7 @@ The original 87-piece study used the old bounds for 59 and ended at 86. Its resu
 
 ### What changed after review
 
-These checks used the appendix bounds in memory on the game code at `15ca0d6`. The Free Camera routes start at spawn unless a starting support is given. A tick is 1/60 s. None of the proposed art, camera logic, lessons or stamps is implemented.
+These historical checks used the earlier return walk bounds (x 62.4, z −30.4) in memory on the game code at `15ca0d6`. The Free Camera routes start at spawn unless a starting support is given. A tick is 1/60 s. None of the proposed art, camera logic, lessons or stamps was implemented in that study.
 
 | Test | Result |
 |---|---|
@@ -480,11 +482,11 @@ Numbers follow today's 0 to 16. The revision extends shelf 59 and adds 87–94. 
 | 84 | lane pad 2 | 27 to 30.2 | 0 to 0.75 | 13 to 18 | |
 | 85 | lane pad 3 | 27 to 30.2 | 0 to 0.75 | 3.2 to 6.6 | |
 | 86 | mail ferry | 17 to 19.8 | 6.7 to 7.2 | −15.3 to −12.5 | slides 3.2 either way in x, 9 s there and back |
-| 87 | north return walk | 24 to 62.4 | −0.6 to 0 | −30.4 to −13.2 | joins 21, 88 and 89 |
-| 88 | east return walk | 49.4 to 62.4 | −0.6 to 0 | −13.2 to 30.4 | leads north around the belfry |
-| 89 | ferry landing ground | 14 to 24 | −0.6 to 0 | −30.4 to −19 | walk south onto K00 under 33 |
+| 87 | north return walk | 24 to 76 | −0.6 to 0 | −42.8 to −13.2 | joins 21, 88 and 89 |
+| 88 | east return walk | 49.4 to 76 | −0.6 to 0 | −13.2 to 30.4 | leads north around the belfry |
+| 89 | ferry landing ground | 14 to 24 | −0.6 to 0 | −42.8 to −19 | walk south onto K00 under 33 |
 | 90 | east parapet | 49.1 to 49.4 | 3.2 to 3.95 | −8.4 to 26.4 | on 31 |
 | 91 | north parapet | 23.4 to 41.6 | 6.4 to 7.15 | −11.4 to −11.1 | on 34, clear of 33 |
-| 92 | north outer wall | 14 to 62.4 | 0 to 1 | −30.4 to −30.1 | |
-| 93 | east outer wall | 62.1 to 62.4 | 0 to 1 | −30.1 to 30.4 | |
-| 94 | south end of return walk | 50 to 62.1 | 0 to 1 | 30.1 to 30.4 | meets turret 36 |
+| 92 | north outer wall | 14 to 76 | 0 to 1 | −42.8 to −42.5 | |
+| 93 | east outer wall | 75.7 to 76 | 0 to 1 | −42.5 to 30.4 | |
+| 94 | south end of return walk | 50 to 75.7 | 0 to 1 | 30.1 to 30.4 | meets turret 36 |

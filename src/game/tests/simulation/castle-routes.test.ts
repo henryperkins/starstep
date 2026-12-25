@@ -94,8 +94,10 @@ const standing: [CastlePiece, ...Spot[]][] = [
   [69, [2.2, -12.4], [0, -14], ...fromWall], [70, [6.6, -12.4], [4, -14], ...fromWall], [71, [11, -12.4], [9, -14], ...fromWall],
   [79, [43.6, -10.4], [40, -5], ...fromYard], [82, [44, -10.8], [39, -5], ...fromYard],
   [87, [40, -24], ...fromPath.slice(1)], [88, [56, 20], ...fromPath], [89, [18, -25], ...underArch],
+  // The former outer walls now lie on the walk itself.
+  [87, [40, -30.25], ...fromPath.slice(1)], [88, [62.25, 8], ...fromPath],
   [90, [49.25, 8], [44, 8], ...fromYard], [91, [32, -11.25], [32, -5], ...fromYard],
-  [92, [40, -30.25], [40, -24], ...fromPath.slice(1)], [93, [62.25, 8], [58, 6], ...fromPath], [94, [56, 30.25], [56, 26], ...fromPath],
+  [92, [40, -42.65], [40, -24], ...fromPath.slice(1)], [93, [75.85, 8], [58, 6], ...fromPath], [94, [56, 30.25], [56, 26], ...fromPath],
 ];
 
 /** The way home on foot from wherever he stops. */
@@ -197,6 +199,16 @@ test("Pip can walk home from every wall, roof and path with every heart, on dire
   for (const mode of modes) for (const yaw of [0, Math.PI]) for (const [piece, spot] of standing) {
     const pip = pilot(mode, spot, piece, yaw);
     pip.on(piece);
+    pip.home();
+  }
+});
+
+test("Pip can walk home from behind turret 58 by turning east before heading south", () => {
+  for (const mode of modes) for (const yaw of [0, Math.PI]) {
+    const pip = pilot(mode, [15, -41], 89, yaw);
+    pip.on(89);
+    pip.walk([18, -41], [21.1, -21.5]);
+    pip.on(89);
     pip.home();
   }
 });
@@ -312,3 +324,41 @@ test("however Pip leaves the school's walls or the belfry, he stops with every h
     }
   }
 });
+
+for (const mode of modes) for (const [direction, yaw, walk, nearEdge] of [
+  ["north", 0, 87, [44, -12.75316667]],
+  ["east", -Math.PI / 2, 88, [45.95316667, -10.8]],
+] as const) for (const launch of ["long", "triple"] as const) {
+  test(`a late dive from a ${launch} jump off the belfry lands on the ${direction} walk (${mode})`, () => {
+    const long = launch === "long";
+    const pip = pilot(mode, long ? [44, -10.8] : nearEdge, 82, yaw), { player, tick } = pip;
+    pip.on(82);
+    if (long) {
+      tick([W], 27);
+      tick([W, crouch, jump]);
+    } else {
+      // Two standing hops, then dive at the lip and jump while the third jump is still available.
+      for (let hop = 0; hop < 2; hop++) {
+        tick([jump]);
+        for (let i = 0; i < 130 && !player.grounded; i++) tick([]);
+        tick([]);
+        pip.on(82);
+      }
+      tick([W], 12);
+      tick([dive]);
+      tick([], 5);
+      tick([jump]);
+    }
+    assert.equal(player.action, launch, pip.at());
+    const held = long ? W : jump;
+    tick([held], long ? 39 : 74);
+    tick([held, dive]);
+    assert.equal(player.action, "dive", pip.at());
+    for (let i = 0; i < 180 && !player.grounded && player.health === 8; i++) tick([held]);
+    tick([], 180);
+    assert.equal(player.health, 8, pip.at());
+    assert.ok(player.grounded && Math.hypot(player.vel.x, player.vel.z) < 0.01, pip.at());
+    pip.on(walk);
+    pip.home();
+  });
+}

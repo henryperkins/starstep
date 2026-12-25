@@ -16,7 +16,7 @@ const overlap = (a: Solid, b: Solid) =>
 test("Build 1 adds the approved pieces in the design's order, then two shut doors", () => {
   const pieces = castlePieces();
   assert.equal(pieces.length, 62);
-  assert.equal(replayDigest(pieces), "b9ac8138");
+  assert.equal(replayDigest(pieces), "7c67a999");
   for (const [i, piece] of pieces.entries()) {
     for (const axis of [0, 1, 2] as const) {
       assert.ok(piece.min[axis] < piece.max[axis], `piece ${i} is a real box on axis ${axis}`);
@@ -27,6 +27,25 @@ test("Build 1 adds the approved pieces in the design's order, then two shut door
     ["great-door", 77], ["roof-door", 78],
   ] as const) assert.equal(castleSupport(piece), at, `piece ${piece}`);
   for (const piece of [59, 72, 86]) assert.throws(() => castleSupport(piece), `piece ${piece} is not in this build`);
+});
+
+test("only the six return walk pieces changed from the original Build 1 layout", () => {
+  const stone = (min: Solid["min"], max: Solid["max"]): Solid => ({ min, max, mat: "stone" });
+  const changes: [piece: number, before: Solid, after: Solid][] = [
+    [87, stone([24, -0.6, -30.4], [62.4, 0, -13.2]), stone([24, -0.6, -42.8], [76, 0, -13.2])],
+    [88, stone([49.4, -0.6, -13.2], [62.4, 0, 30.4]), stone([49.4, -0.6, -13.2], [76, 0, 30.4])],
+    [89, stone([14, -0.6, -30.4], [24, 0, -19]), stone([14, -0.6, -42.8], [24, 0, -19])],
+    [92, stone([14, 0, -30.4], [62.4, 1, -30.1]), stone([14, 0, -42.8], [76, 1, -42.5])],
+    [93, stone([62.1, 0, -30.1], [62.4, 1, 30.4]), stone([75.7, 0, -42.5], [76, 1, 30.4])],
+    [94, stone([50, 0, 30.1], [62.1, 1, 30.4]), stone([50, 0, 30.1], [75.7, 1, 30.4])],
+  ];
+  const pieces = castlePieces(), original = pieces.slice();
+  for (const [piece, before, after] of changes) {
+    const i = castleSupport(piece) - 17;
+    assert.deepEqual(pieces[i], after, `piece ${piece}`);
+    original[i] = before;
+  }
+  assert.equal(replayDigest(original), "b9ac8138");
 });
 
 test("each call returns its own solids", () => {
