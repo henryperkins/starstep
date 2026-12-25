@@ -246,6 +246,51 @@ test("the gatehouse roof is three jumps from the south wall, on either side", ()
   }
 });
 
+for (const mode of modes) for (const [wall, x, toward] of [[29, -7, D], [30, 7, A]] as const) {
+  test(`turning into the court beside the gatehouse never sends Pip across wall ${wall} (${mode})`, (t) => {
+    const { sim, input, tick } = courseFixture("keep", { x, y: 3.781, z: 28 }, context);
+    t.after(() => input.dispose());
+    const { player } = sim;
+    sim.setCameraMode(mode);
+    sim.camYaw = sim.moveYaw = 0;
+    tick([], 3);
+    assert.ok(player.grounded);
+    assert.equal(player.support, castleSupport(wall));
+
+    const run = 12, turn = 45, coast = 60;
+    for (let frame = 1; frame <= run + turn + coast; frame++) {
+      const { x, z } = player.pos;
+      tick(frame <= run ? [toward] : frame <= run + turn ? [toward, W] : []);
+      const distance = Math.hypot(player.pos.x - x, player.pos.z - z);
+      // At a full run Pip travels 6.5 / 60 units per tick, plus contact separation.
+      assert.ok(distance < 0.12, `moved ${distance} units on tick ${frame}`);
+    }
+    assert.ok(player.grounded && Math.abs(player.pos.x) < 6 && player.pos.z < 26.8);
+    assert.equal(player.support, castleSupport(20));
+    assert.equal(player.health, 8);
+  });
+}
+
+test("walking off the original crate landing toward the porch drops Pip onto the lawn beside it", (t) => {
+  const { sim, input, tick } = courseFixture("keep", { x: -13.75, y: 4.731, z: -12.38 }, context);
+  t.after(() => input.dispose());
+  const { player } = sim;
+  sim.setCameraMode("free");
+  sim.camYaw = sim.moveYaw = 0;
+  tick([], 3);
+  assert.ok(player.grounded);
+  assert.equal(player.support, 7);
+  for (let frame = 1; frame <= 72; frame++) {
+    const { x, z } = player.pos;
+    tick(frame <= 12 ? [W] : []);
+    const distance = Math.hypot(player.pos.x - x, player.pos.z - z);
+    assert.ok(distance < 0.12, `moved ${distance} units on tick ${frame}`);
+  }
+  assert.ok(player.grounded && player.pos.z >= -12.68 && player.pos.z < -12.5);
+  assert.equal(player.support, 0);
+  assert.equal(player.health, 8);
+});
+
 test("a parapet stops a run off the outside of either school wall", () => {
   for (const mode of modes) for (const [wall, out, ...spots] of [
     [34, 0, [31, -9.6], [39, -9.6]], [31, 270, [47.6, 0], [47.6, 18]],

@@ -1849,7 +1849,7 @@ export class Sim {
       const feet = p.pos.y - TUNE.halfY;
       if (this.wallHit(feet) < 0) return;
       if (this.tryLedge()) return;
-      const hit = this.wallHit(feet);
+      const hit = this.wallHit(feet, axis, delta);
       if (hit < 0) return;
       const a = this.colliders[hit];
       if (axis === "x") {
@@ -1879,14 +1879,26 @@ export class Sim {
   }
 
   /** Solids that rise above the feet. Floors you are standing in do not count. */
-  private wallHit(feet: number) {
+  private wallHit(feet: number, axis?: "x" | "z", delta = 0) {
     const b = this.body();
+    let first = -1;
     for (let i = 0; i < this.colliders.length; i++) {
       const a = this.colliders[i];
       if (a.maxY <= feet + CONTACT_TUNE.wallMinRise) continue;
-      if (overlap(b, a)) return i;
+      if (!overlap(b, a)) continue;
+      if (!axis || !this.level.castle) return i;
+
+      // Stepping off a wall can leave the feet inside its lip. Only a castle
+      // face crossed this step can take priority over that earlier overlap.
+      if (first < 0) first = i;
+      const depth = axis === "x"
+        ? (delta > 0 ? b.maxX - a.minX : a.maxX - b.minX)
+        : (delta > 0 ? b.maxZ - a.minZ : a.maxZ - b.minZ);
+      if (depth <= Math.abs(delta) + CONTACT_TUNE.separation) {
+        return i < 17 ? first : i; // Keep the original courtyard's contact order.
+      }
     }
-    return -1;
+    return first;
   }
 
   /** Pop onto a lip the feet can clear, instead of treating it as a wall. */
