@@ -7,7 +7,7 @@ export const formats = {
   masonry: [512, 512], wallContact: [640, 352], roofTile: [768, 512],
   courtyard: [384, 336], crate: [512, 512], crateTop: [512, 512],
   pad: [512, 512], padEnd: [512, 128], lookout: [512, 512],
-  sand: [512, 512],
+  sand: [512, 512], turf: [16, 16],
 } as const;
 
 type Role = keyof typeof formats;

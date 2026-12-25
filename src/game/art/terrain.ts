@@ -4,6 +4,7 @@ import type { Sim } from "@/game/sim";
 import { models } from "../../../docs/preproduction/specimens/moss-study/carvings.mjs?terrain";
 import type { BrushSources } from "./brush-queue";
 import { paints } from "@/game/art/terrain-paint";
+import { lawnPaint } from "@/game/art/skykeep-paving";
 
 type Role = keyof typeof paints;
 type Batch = {
@@ -73,9 +74,11 @@ function replaceWash(mat: T.MeshToonMaterial, wash: T.CanvasTexture, image: HTML
 }
 
 export function finishFallback(root: T.Group, ramp: T.Texture) {
-  const lawn = root.getObjectByName("terrain-courtyard");
-  if (lawn instanceof T.Mesh && lawn.material.map instanceof T.CanvasTexture) {
-    replaceWash(lawn.material, lawn.material.map, source("fullCourtyard", ramp));
+  for (const [name, role] of [["terrain-courtyard", "fullCourtyard"], ["terrain-turf", "meadow"]] as const) {
+    const lawn = root.getObjectByName(name);
+    if (lawn instanceof T.Mesh && lawn.material.map instanceof T.CanvasTexture) {
+      replaceWash(lawn.material, lawn.material.map, source(role, ramp));
+    }
   }
 }
 
@@ -136,6 +139,8 @@ function paintFor(
 ): Role {
   if (keep) {
     if (mat === "crate") return face === 2 ? "crateTop" : face === 3 ? "timber" : "crate";
+    // The castle's boards come after the original 17 pieces. Pad paint would make them look like a jump.
+    if (mat === "wood" && support > 16) return "timber";
     if (mat === "wood") return face === 2 ? "pad" : face < 2 ? "padEnd" : "timber";
     if (cap && face === 2) {
       if (support === 7) return "roofTile";
@@ -148,7 +153,7 @@ function paintFor(
   if (mat === "grass") {
     if (!cap) return "bank";
     if (face !== 2) return "sod";
-    return keep ? "courtyard" : "meadow";
+    return !keep ? "meadow" : support ? "turf" : "courtyard";
   }
   if (mat === "wood") return face < 2 ? "grain" : "timber";
   if (mat === "crate" || mat === "sand") return mat;
@@ -189,6 +194,27 @@ function chart(
   }
 }
 
+// The castle's extra grass follows the painted lawn's own grid: every metre, and
+// every half metre level with the spring. Their corners then meet along each join.
+function layTurf(batch: Batch, [x0, , z0]: Solid["min"], [x1, y, z1]: Solid["max"]) {
+  const lines = (from: number, to: number, spring: number) => {
+    const at = [from];
+    for (let v = Math.floor(from) + 1; v < to; v += v >= spring - 3 && v < spring + 3 ? 0.5 : 1) at.push(v);
+    return [...at, to];
+  };
+  const xs = lines(x0, x1, 0), first = batch.position.length / 3;
+  lines(z0, z1, 10).forEach((z, row) => xs.forEach((x, column) => {
+    const { uv, color } = lawnPaint(x, z, true);
+    batch.position.push(x, y, z);
+    batch.normal.push(0, 1, 0);
+    batch.uv.push(...uv);
+    batch.color.push(...color);
+    if (!row || !column) return;
+    const at = first + row * xs.length + column, back = at - xs.length;
+    batch.index.push(back - 1, at - 1, back, at - 1, at, back);
+  }));
+}
+
 export function terrainGeometry(course: Level["id"], solids: readonly Solid[], omitBasin = false, fitted = false) {
   const batches = new Map<Role, Batch>();
   const geometry = new Map<Role, T.BufferGeometry>();
@@ -222,6 +248,10 @@ export function terrainGeometry(course: Level["id"], solids: readonly Solid[], o
         if (!batch) {
           batch = { position: [], normal: [], uv: [], color: [], index: [] };
           batches.set(role, batch);
+        }
+        if (role === "turf") {
+          layTurf(batch, min, max);
+          continue;
         }
         const offset = batch.position.length / 3;
         const across = face < 2 ? d : w,
@@ -373,7 +403,9 @@ export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture, pending?: F
       : material(role, ramp, pending);
     const mesh = new T.Mesh(geometry, surface);
     mesh.name = "terrain-" + role;
-    mesh.castShadow = mesh.receiveShadow = true;
+    // The castle's new ground lies flat, with nothing beneath it to shade.
+    mesh.castShadow = !keep || (role !== "turf" && role !== "sand");
+    mesh.receiveShadow = true;
     root.add(mesh);
   }
   if (keep) {

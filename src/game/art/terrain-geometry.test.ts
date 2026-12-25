@@ -2,11 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { CameraCover } from "@/game/camera-cover";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext, buildReviewContext } from "@/game/content/review-context";
 import { LEVELS } from "@/game/levels";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { paints } from "@/game/art/terrain-paint";
 import { towerTiles } from "@/game/art/skykeep-garden";
+import { lawnGeometry } from "@/game/art/skykeep-paving";
 import { addTerrain, orchardAnchors, terrainGeometry } from "@/game/art/terrain";
 
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-5;
@@ -135,6 +136,44 @@ test("practice finishes only coat their signed walking and wall contact faces", 
     }
   }
   for (const geo of batches.values()) geo.dispose();
+});
+
+test("The castle's extra grass meets the painted lawn corner for corner, and none of its boards look like a jump", () => {
+  const before = terrainGeometry("keep", buildReviewContext("crown", "illustrated").levels.keep!.solids);
+  const castle = terrainGeometry("keep", buildIntegratedContext().levels.keep!.solids);
+  // The painted lawn replaces this batch, so the original ground has to stay alone in it.
+  for (const role of ["courtyard", "pad", "padEnd", "lookout"] as const) {
+    assert.equal(castle.get(role)!.index!.count, before.get(role)!.index!.count, role);
+  }
+  assert.ok(!before.has("turf"));
+  const turf = castle.get("turf")!, lawn = lawnGeometry(true), old = lawnGeometry();
+  const corner = (geo: T.BufferGeometry, i: number) => ["position", "uv", "color"].flatMap(name => {
+    const data = geo.attributes[name];
+    return Array.from({ length: data.itemSize }, (_, k) => data.getComponent(i, k));
+  });
+  const grass = Array.from({ length: turf.attributes.position.count }, (_, i) => corner(turf, i));
+  let joins = 0;
+  for (let i = 0; i < lawn.attributes.position.count; i++) {
+    const here = corner(lawn, i), [x, , z] = here;
+    if (z !== 23 && (x !== -24 || z < -18)) continue;
+    joins++;
+    assert.ok(grass.some(there => there.every((n, k) => near(n, here[k]))), `a gap at ${x}, ${z}`);
+    // Nothing falls away here any more, so the old cliff shadow has to go.
+    if (z > -12) assert.ok(lawn.attributes.color.getX(i) > old.attributes.color.getX(i) + 0.1, `a stripe at ${x}, ${z}`);
+  }
+  assert.equal(joins, 55 + 47);
+  // The one corner with no new ground keeps its shadow.
+  assert.deepEqual(corner(lawn, 0), corner(old, 0));
+  const { index } = turf, { position } = turf.attributes, at = [0, 1, 2].map(() => new T.Vector3());
+  let area = 0;
+  for (let i = 0; i < index!.count; i += 3) {
+    at.forEach((p, k) => p.fromBufferAttribute(position, index!.getX(i + k)));
+    const face = at[1].sub(at[0]).cross(at[2].sub(at[0]));
+    assert.ok(face.y > 0 && at[0].y === 0);
+    area += face.y / 2;
+  }
+  assert.ok(Math.abs(area - (6 * 5.2 + 4 * 2.8 + 4 * 40.4 + 73.4 * 7.4)) < 1e-3, "doubled or missing grass");
+  for (const geo of [...before.values(), ...castle.values(), lawn, old]) geo.dispose();
 });
 
 test("The orchard holds both unsupported M05 trees and retains the M03 edge and M04 hedge", () => {

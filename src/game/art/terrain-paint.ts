@@ -472,9 +472,19 @@ function sand() {
   return g.canvas;
 }
 
+// The castle's extra grass before the painted lawn arrives. Its own vertex
+// washes bring this near the color of K00's first sheet.
+function turf() {
+  const g = sheet(16);
+  g.fillStyle = "#91b841";
+  g.fillRect(0, 0, 16, 16);
+  return g.canvas;
+}
+
 export const paints = {
   courtyard: () => courtyard(),
   fullCourtyard: (source: Layer) => courtyard(source),
+  turf,
   masonry,
   sand,
   crate: (source: Layer) => crateFace(false, source),
