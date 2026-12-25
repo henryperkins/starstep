@@ -79,7 +79,7 @@ function meadowContacts(geometry: T.BufferGeometry, level: Level) {
 const shaded = new WeakSet<T.BufferGeometry>();
 const carved = new Set([
   "BasinStone", "BasinMetal", "skykeep-arches", "meadow-paving", "courtyard-plants", "orchard-Shrub",
-  "terrain-courtyard", "terrain-bank", "terrain-sod", "terrain-grain", "terrain-timber",
+  "terrain-courtyard", "terrain-turf", "terrain-bank", "terrain-sod", "terrain-grain", "terrain-timber",
 ]);
 
 function relief(name: string, geometry: T.BufferGeometry) {
@@ -100,7 +100,7 @@ function relief(name: string, geometry: T.BufferGeometry) {
       occlusion = y < 0.006 ? 0.43 : ny < 0.96 ? 0.1 : 0;
     } else if (name === "courtyard-plants" || name === "orchard-Shrub") {
       occlusion = 0.32 * Math.max(0, 1 - y * 3);
-    } else if (name === "terrain-courtyard") {
+    } else if (name === "terrain-courtyard" || name === "terrain-turf") {
       // The lawn already has painted shadows. Deepen those washes only.
       occlusion = Math.max(0, 0.87 - color.getY(i)) * 0.42;
     } else if (name === "terrain-bank" || name === "terrain-sod" || name === "terrain-grain" || name === "terrain-timber") {

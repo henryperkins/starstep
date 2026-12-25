@@ -8,7 +8,7 @@ import { limestone } from "./skykeep-paint";
 import { prepareScene } from "./prepare-scene";
 import { produced } from "../production";
 import type { Disposable } from "../resources";
-import { addPaving, lawnGeometry, shadeLawn } from "./skykeep-paving";
+import { addPaving, lawnGeometry, shadeLawn, shadeTurf } from "./skykeep-paving";
 import { grassWash } from "@/game/art/grass-wash";
 import { reviewBuild } from "@/game/comparison";
 import { addSpring } from "./skykeep-spring";
@@ -209,6 +209,16 @@ function discard(scene: T.Group, staged: Disposable[] = []) {
   release(staged);
 }
 
+// The lawn's finished shaders. The title links the same ones early, while the
+// images are in flight. The castle's extra grass is a second, plainer one.
+export function finishLawn(contacts: T.Texture, lawn: T.MeshToonMaterial, turf?: T.MeshToonMaterial) {
+  shadeLawn(lawn, contacts, !!turf);
+  if (turf) shadeTurf(turf);
+  if (!reviewBuild) return;
+  const washes = [grassWash(lawn, true), ...(turf ? [grassWash(turf, false)] : [])];
+  return (worn: boolean) => { for (const wash of washes) wash(worn); };
+}
+
 // A course switch reuses the same levelRoot. Abort the previous owner before
 // any asynchronous result can mutate the new course or its readiness marker.
 export function mountOpening(
@@ -216,8 +226,9 @@ export function mountOpening(
   ramp: T.Texture,
   canvas: HTMLCanvasElement,
   registerCover?: (parts: T.Object3D[]) => void,
-  onIllustrated?: (retired: T.Object3D[], ground: T.MeshToonMaterial) => void,
+  onIllustrated?: (retired: T.Object3D[], ...grounds: T.MeshToonMaterial[]) => void,
   onFallback?: () => void,
+  castle = false,
 ) {
   const cached = openings.get(ramp);
   const next = approaching.get(ramp) ?? prepareBasin(fetchOpening(cached));
@@ -229,7 +240,7 @@ export function mountOpening(
   let pending: T.Group | undefined;
   const staged: Disposable[] = [];
   let showLeaf: ((show: boolean, worn: boolean) => void) | undefined;
-  let shadeWalk: ReturnType<typeof grassWash> | undefined;
+  let shadeWalk: ReturnType<typeof finishLawn>;
   let contacts: T.Texture | undefined;
   let spring: ReturnType<typeof addSpring> | undefined;
 
@@ -252,12 +263,13 @@ export function mountOpening(
     if (signal.aborted) return discard(scene);
     pending = scene;
     const lawn = surface(root, "terrain-courtyard");
+    const turf = castle ? surface(root, "terrain-turf") : undefined;
     const wall = surface(root, "terrain-masonry");
     finishBasin(scene, ramp);
     const grassMap = stage(paintingMap(grass));
     const stoneMap = stage(paintingMap(stone));
     const tint = new T.Color(0xf3f5fa);
-    const geometry = stage(lawnGeometry());
+    const geometry = stage(lawnGeometry(castle));
     const paving = addPaving(scene, ramp, stoneMap);
     const shade = stage(paving.shade);
     const animate = addSpring(scene, ramp);
@@ -280,8 +292,11 @@ export function mountOpening(
     lawn.material.map = grassMap;
     wall.material.map = stoneMap;
     wall.material.color.copy(tint);
-    shadeLawn(lawn.material, shade);
-    if (reviewBuild) shadeWalk = grassWash(lawn.material, true);
+    if (turf) {
+      replaced.push(turf.material.map);
+      turf.material.map = grassMap;
+    }
+    shadeWalk = finishLawn(shade, lawn.material, turf?.material);
     lawn.geometry = geometry;
     lawn.castShadow = false;
     for (const layer of fallback) {
@@ -295,7 +310,7 @@ export function mountOpening(
     canvas.dataset.skykeep = "illustrated";
     if (!cached) openings.set(ramp, { grass, stone, bytes: data });
     release(replaced);
-    if (!signal.aborted) onIllustrated?.(fallback.filter(layer => layer !== undefined), lawn.material);
+    if (!signal.aborted) onIllustrated?.(fallback.filter(layer => layer !== undefined), lawn.material, ...(turf ? [turf.material] : []));
   }, (err: unknown) => {
     if (signal.aborted) return;
     abandon();

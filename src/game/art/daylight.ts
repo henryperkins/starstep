@@ -19,7 +19,7 @@ const mist = { keep: [25, 64], meadow: [24, 60], clouds: [32, 72], ember: [26, 6
   Record<CourseId, [number, number]>;
 /** The castle's towers stand past every other haze. Its lighter setting is for Distant haze off. */
 export const castleHaze = (on: boolean): [near: number, far: number] => on ? [32, 120] : [48, 160];
-const floorNames = new Set(["terrain-courtyard", "terrain-meadow", "terrain-timber",
+const floorNames = new Set(["terrain-courtyard", "terrain-turf", "terrain-meadow", "terrain-timber",
   "terrain-pad", "terrain-lookout", "terrain-sand"]);
 // The fixed floors in a course's painted art. Rims, walls and moving decks
 // keep their light. Ring paints its brass lip and its shuttle with the floor's
@@ -156,7 +156,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
     material.needsUpdate = true;
   }
 
-  return (options: Scenery, time: number, still: boolean, camera: T.Camera, stars: T.Mesh[], arrivingLawn?: T.Material,
+  return (options: Scenery, time: number, still: boolean, camera: T.Camera, stars: T.Mesh[], arrivingLawns: T.Material[] = [],
     quiet = false, air?: number, stone = false) => {
     const grade = options.palette ? "tinted" : "standard";
     if (grade !== currentGrade) {
@@ -173,7 +173,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
     // The shade belongs to the clouds, so it travels and holds with them.
     const drift = air ?? (still ? 0 : time);
     sunlight.value.set(preset === "performance" ? 0 : drift, dapple ? 1 : 0);
-    if (arrivingLawn && dapple) ground(arrivingLawn);
+    if (dapple) for (const lawn of arrivingLawns) ground(lawn);
     if (paved) {
       // The painted stone arrives after the course, or not at all.
       slabs ??= root.getObjectByName(paved.art)?.children

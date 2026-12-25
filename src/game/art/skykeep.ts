@@ -747,7 +747,7 @@ export function addSkykeep(
   filtering: number,
   canvas: HTMLCanvasElement,
   registerCover: (parts: THREE.Object3D[]) => void,
-  onIllustrated?: (retired: THREE.Object3D[], ground: THREE.MeshToonMaterial) => void,
+  onIllustrated?: (retired: THREE.Object3D[], ...grounds: THREE.MeshToonMaterial[]) => void,
   brushes?: (() => void)[],
 ) {
   const finish: MaterialFactory = (key, options) => {
@@ -808,10 +808,10 @@ export function addSkykeep(
   const { facade: layout, finale } = sim.context.campaign;
   const frame = finale ? sealSurround(sim.manifest.length, layout) : undefined;
   const wallIvy = addGateGarden(root, ramp, frame);
-  const opening = mountOpening(root, ramp, canvas, registerCover, (retired, ground) => {
+  const opening = mountOpening(root, ramp, canvas, registerCover, (retired, ...grounds) => {
     water = undefined;
-    onIllustrated?.(retired, ground);
-  }, () => finishFallback(root, ramp));
+    onIllustrated?.(retired, ...grounds);
+  }, () => finishFallback(root, ramp), sim.level.castle);
   const { facade, ornaments, refresh, present, finishSky, restored, dispose } = addRestoration(root, sim, finish, frame, registerCover);
   // Directly behind an arch the signed boom looks down along K01, inside
   // its shallow relief. Cull only the front dressing when behind its lip.

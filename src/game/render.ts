@@ -60,9 +60,8 @@ import { addCrownGate, addSkykeep } from "./art/skykeep";
 import { simpleRegalia } from "./art/court-trim";
 import { constellationFit, hangStars } from "./art/home-sky";
 import { takeBrushes } from "./art/brushes";
-import { approachAgain, approachSkykeep, meadowGrass } from "./art/skykeep-opening";
+import { approachAgain, approachSkykeep, finishLawn, meadowGrass } from "./art/skykeep-opening";
 import { forgetPaintings } from "./art/skykeep-paint";
-import { shadeLawn } from "./art/skykeep-paving";
 import { addTerrain, type FirstPaint } from "./art/terrain";
 import { addTimberGuide, onTimberCatch } from "./art/timber-guide";
 import { shadeSurfaces } from "./art/surface-shading";
@@ -451,7 +450,7 @@ function linkTitleShadows(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
 // geometry here only choose shader variants. No dummy mesh is rendered.
 function linkIllustration(
   renderer: THREE.WebGLRenderer, camera: THREE.Camera, scene: THREE.Scene,
-  lawn: THREE.MeshToonMaterial, gradientMap: THREE.Texture,
+  lawns: THREE.MeshToonMaterial[], gradientMap: THREE.Texture,
 ) {
   const group = new THREE.Group();
   const face = new THREE.PlaneGeometry();
@@ -471,7 +470,7 @@ function linkIllustration(
   try {
     cover.add(basin, reflection);
     cover.update(camera, null);
-    group.add(basin, new THREE.Mesh(face, lawn), new THREE.Mesh(face, paving),
+    group.add(basin, ...lawns.map(lawn => new THREE.Mesh(face, lawn)), new THREE.Mesh(face, paving),
       reflection, new THREE.SkinnedMesh(face, skin), new THREE.Mesh(face, gate));
     if (produced("courier")) group.add(new THREE.SkinnedMesh(smile, skin));
     renderer.compile(group, camera, scene);
@@ -487,7 +486,7 @@ function linkIllustration(
 
 export class World {
   private releaseShadows?: () => void;
-  private titleGrass?: THREE.MeshToonMaterial;
+  private titleGrass?: THREE.MeshToonMaterial[];
   private releaseIllustration?: () => void;
   private readonly earlyTitle: boolean;
   private garden?: ReturnType<typeof titleGarden>;
@@ -994,8 +993,10 @@ export class World {
     if (this.earlyTitle && arriving && level.id === "keep") {
       // Compile the illustrated lawn while its images are in flight. A
       // placeholder texture selects the right flags and never gets drawn.
-      this.titleGrass = new THREE.MeshToonMaterial({ map: this.grad, gradientMap: this.grad, vertexColors: true });
-      shadeLawn(this.titleGrass, this.grad);
+      const grass = () => new THREE.MeshToonMaterial({ map: this.grad, gradientMap: this.grad, vertexColors: true });
+      const lawn = grass(), turf = level.castle ? grass() : undefined;
+      finishLawn(this.grad, lawn, turf);
+      this.titleGrass = turf ? [lawn, turf] : [lawn];
     }
     if (this.artEnabled) this.daylight = daylight(this.levelRoot, level, this.skyMat, this.scene.fog, this.plan.effective);
     if (this.artEnabled && (level.id === "keep" || level.id === "meadow")) {
@@ -1136,9 +1137,9 @@ export class World {
         this.skykeep = addSkykeep(
           this.levelRoot, sim, this.grad, this.skykeepFinishes, this.plan.filtering, this.renderer.domElement,
           (parts) => this.cover.add(...parts),
-          (retired, ground) => {
+          (retired, ...grounds) => {
             shadeSurfaces(this.levelRoot, level, this.plan);
-            this.retireOpening(retired, ground);
+            this.retireOpening(retired, ...grounds);
           },
           brushes,
         );
@@ -1159,7 +1160,8 @@ export class World {
       this.cover.add(...this.levelRoot.children.filter(({ name }) =>
         name.startsWith("orchard-") || name === "skykeep-arches" || name.startsWith("gate-") ||
         name.startsWith("garden-ivy") || name === "garden-inlay" || name === "garden-coping" ||
-        name.startsWith("fountain-") || (name.startsWith("terrain-") && name !== "terrain-courtyard"),
+        name.startsWith("fountain-") ||
+        (name.startsWith("terrain-") && name !== "terrain-courtyard" && name !== "terrain-turf"),
       ));
     }
     if (this.artEnabled || sim.context.treatment) {
@@ -2274,11 +2276,11 @@ export class World {
         catchPoint, produced("gateView"), this.timberGuide && produced("palmRest") ?
           timberLip(this.lip, sim.player, camera.position) : undefined);
       this.fields?.(produced("banks"), produced("fruit"), produced("hedge"));
-      const lawn = this.firstFrame ? this.titleGrass : undefined;
-      this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawn, produced("sward"),
+      const lawns = this.firstFrame ? this.titleGrass : undefined;
+      this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawns, produced("sward"),
         this.breeze, this.living !== undefined);
-      if (lawn && this.renderer.domElement.dataset.skykeep !== "illustrated") {
-        this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawn, this.grad);
+      if (lawns && this.renderer.domElement.dataset.skykeep !== "illustrated") {
+        this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawns, this.grad);
       }
       const { time } = this.presentation;
       this.wind?.show(options, time, sim.reducedMotion, this.breeze, this.living !== undefined);
@@ -2316,7 +2318,7 @@ export class World {
         // Resolve each program's uniform and attribute locations together,
         // before any texture uploads or shadow draws. Resolving one between
         // draws forces the driver to wait for unrelated work in the queue.
-        if (this.earlyTitle && sim.level.id === "keep" && (sim.mode === "title" || lawn)) {
+        if (this.earlyTitle && sim.level.id === "keep" && (sim.mode === "title" || lawns)) {
           for (const program of this.renderer.info.programs ?? []) program.getUniforms();
         }
         this.firstFrame = false;
@@ -2338,7 +2340,7 @@ export class World {
   }
 
   private releaseTitle() {
-    this.titleGrass?.dispose();
+    for (const lawn of this.titleGrass ?? []) lawn.dispose();
     this.titleGrass = undefined;
     this.releaseIllustration?.();
     this.releaseIllustration = undefined;
@@ -2386,11 +2388,11 @@ export class World {
   // A ring return may render the temporary basin before its replacement
   // arrives. Release those uploads and camera materials at the handoff,
   // just as for the course art. Failed loads keep the full fallback.
-  private retireOpening(layers: readonly THREE.Object3D[], ground: THREE.MeshToonMaterial) {
+  private retireOpening(layers: readonly THREE.Object3D[], ...grounds: THREE.MeshToonMaterial[]) {
     this.held.hold(this.renderer, this.levelRoot);
     // The new lawn shader reuses the same material ID to keep draw order.
     // Release an earlier fallback compile, leaving the new map intact.
-    if (this.renderer.properties.has(ground)) ground.dispose();
+    for (const ground of grounds) if (this.renderer.properties.has(ground)) ground.dispose();
     this.cover.remove(layers);
     for (const layer of layers) {
       layer.removeFromParent();

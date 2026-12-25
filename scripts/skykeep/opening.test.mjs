@@ -28,6 +28,7 @@ function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
   };
   const lawn = surface("terrain-courtyard");
   const wall = surface(fault === "missing wall" ? "missing" : "terrain-masonry");
+  const turf = fault === "castle" ? surface("terrain-turf") : undefined;
   const fallback = ["basin-fallback", "fountain-inlay", "fountain-ripples"].map((name) => {
     const item = new T.Group();
     item.name = name;
@@ -192,7 +193,7 @@ function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
     temporary.length ? (layers, ground) => {
       assert.equal(ground, lawn.material);
       fakeWorld.retireOpening(layers, ground);
-    } : undefined);
+    } : undefined, undefined, !!turf);
   const leaveTitle = prepare ? approachSkykeep(ramp) : null;
   let handle = prepare ? undefined : enter();
   assert.equal(canvas.dataset.skykeep, prepare ? undefined : "loading");
@@ -241,6 +242,7 @@ function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
     root,
     lawn,
     wall,
+    turf,
     fallback,
     canvas,
     state,
@@ -361,6 +363,24 @@ test("an old texture's disposal listener cannot invalidate a committed illustrat
   assert.deepEqual(c.original.map(c.count), [1, 1, 1]);
   assert.ok(c.root.getObjectByName("skykeep-spring"));
   assert.equal(c.warnings.mock.callCount(), 1);
+  c.teardown();
+});
+
+test("the castle's extra grass takes the lawn's painting, without its shape or the shadow round the spring", async (t) => {
+  const c = courtyard(t, "castle");
+  const { geometry, material } = c.turf, wash = material.map;
+  await t.waitFor(() => assert.equal(c.state(), "illustrated"));
+  assert.equal(c.warnings.mock.callCount(), 0);
+  assert.ok(material.map === c.lawn.material.map && c.turf.geometry === geometry);
+  assert.deepEqual([wash, material.map].map(c.count), [1, 0]);
+  const [lawn, turf] = [c.lawn.material, material].map(({ onBeforeCompile }) => {
+    const shader = { uniforms: {}, vertexShader: "", fragmentShader: "#include <map_fragment>" };
+    onBeforeCompile(shader);
+    return shader;
+  });
+  assert.ok(lawn.uniforms.contactMap && !turf.uniforms.contactMap);
+  assert.ok(turf.fragmentShader.includes("diffuseColor.rgb = mix(blade"));
+  assert.notEqual(c.lawn.material.customProgramCacheKey(), material.customProgramCacheKey());
   c.teardown();
 });
 

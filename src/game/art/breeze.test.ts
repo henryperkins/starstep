@@ -162,15 +162,22 @@ test("The ordinary build leaves the lawn, the star banners and low-preset ivy as
 
 test("Cloud shadows cross the lawn with the clouds, and hold where they are with them", () => {
   const root = new T.Group();
-  const lawn = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
-  lawn.name = "terrain-courtyard";
-  root.add(lawn);
+  const [lawn, turf] = ["terrain-courtyard", "terrain-turf"].map(name => {
+    const mesh = new T.Mesh(new T.PlaneGeometry(), new T.MeshToonMaterial());
+    mesh.name = name;
+    root.add(mesh);
+    return mesh;
+  });
+  const arriving = [new T.MeshToonMaterial(), new T.MeshToonMaterial()];
   const sky = new T.ShaderMaterial({ uniforms: { top: { value: new T.Color() }, bottom: { value: new T.Color() } } });
   const update = daylight(root, level, sky, new T.Fog(0xffffff, 1, 2), "balanced");
   const camera = new T.PerspectiveCamera();
   const shade = (options: typeof on, time: number, still: boolean, air?: number) => {
-    update(options, time, still, camera, [], undefined, false, air);
-    return uniforms(lawn.material).patchSun.value.toArray();
+    update(options, time, still, camera, [], arriving, false, air);
+    const { patchSun } = uniforms(lawn.material);
+    // The castle's extra grass and a lawn that's still on its way share the same shade.
+    for (const material of [turf.material, ...arriving]) assert.equal(uniforms(material).patchSun, patchSun);
+    return patchSun.value.toArray();
   };
   assert.deepEqual(shade(on, 5, false, 5), [5, 1]);
   assert.deepEqual(shade(off, 30, false, 5), [5, 1]);
