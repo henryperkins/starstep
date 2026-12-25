@@ -17,6 +17,8 @@ const palettes = {
 // Distances exceed the longest traversable gaps. No extra render passes.
 const mist = { keep: [25, 64], meadow: [24, 60], clouds: [32, 72], ember: [26, 66], crown: [19, 63] } satisfies
   Record<CourseId, [number, number]>;
+/** The castle's towers stand past every other haze. Its lighter setting is for Distant haze off. */
+export const castleHaze = (on: boolean): [near: number, far: number] => on ? [32, 120] : [48, 160];
 const floorNames = new Set(["terrain-courtyard", "terrain-meadow", "terrain-timber",
   "terrain-pad", "terrain-lookout", "terrain-sand"]);
 // The fixed floors in a course's painted art. Rims, walls and moving decks
@@ -164,8 +166,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
       fog.color.set(options.palette ? color : level.fog);
       currentGrade = grade;
     }
-    fog.near = options.haze ? mist[level.id][0] : 28;
-    fog.far = options.haze ? mist[level.id][1] : 78;
+    [fog.near, fog.far] = level.castle ? castleHaze(options.haze) : options.haze ? mist[level.id] : [28, 78];
     const lawns = level.id === "keep" || level.id === "meadow";
     const paved = stone && options.shadows ? paving[level.id] : undefined;
     const dapple = options.shadows && lawns || !!paved;

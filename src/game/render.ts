@@ -27,7 +27,7 @@ import { titleGarden } from "@/game/art/title-garden";
 import { skyline, wisps, wispTime } from "@/game/art/skyline";
 import { bands, courseLight } from "@/game/art/course-light";
 import { landscape } from "@/game/art/horizon";
-import { daylight } from "@/game/art/daylight";
+import { castleHaze, daylight } from "@/game/art/daylight";
 import { windField } from "@/game/art/wind";
 import { wildlife } from "@/game/art/wildlife";
 import { springLight, springRadius } from "@/game/art/spring-light";
@@ -985,7 +985,8 @@ export class World {
     this.effectEpoch = -1;
     (this.skyMat.uniforms.top.value as THREE.Color).set(level.skyTop);
     (this.skyMat.uniforms.bottom.value as THREE.Color).set(level.skyBottom);
-    this.scene.fog = new THREE.Fog(level.fog, 28, 78);
+    const [near, far] = level.castle ? castleHaze(useScenery.getState().haze) : [28, 78];
+    this.scene.fog = new THREE.Fog(level.fog, near, far);
     // A tap during the greeting can enter play before the first brush.
     // Give that path the same overlap of shader work and CPU painting.
     const arriving = this.firstFrame && (sim.mode === "title" || !!this.garden);
@@ -2173,6 +2174,9 @@ export class World {
     const painted = showHills && produced("distance");
     this.grade(sim.level.id, this.artEnabled && produced("lighting"), produced("grounding"));
     const title = this.earlyTitle && sim.mode === "title" && produced("garden");
+    // The graybox has no daylight to follow the setting. The title keeps its own haze.
+    const { fog } = this.scene;
+    if (sim.level.castle && fog instanceof THREE.Fog) [fog.near, fog.far] = title ? [28, 78] : castleHaze(options.haze);
     if (title && !this.garden) {
       this.garden = titleGarden(this.grad, this.plan.effective === "performance");
       this.scene.add(this.garden.root);
