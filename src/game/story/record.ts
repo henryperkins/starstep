@@ -5,24 +5,26 @@ import { browserStorage, type StorageAccess } from "@/game/save";
 // says hello again, or an unread letter doesn't come back.
 export const STORY_KEY = "starstep-story-v1";
 
-/** Talks Pip has heard, and crests whose letter is still unread. */
-type Kept = { heard: string[]; unread: string[] };
+/** Talks Pip has heard, crests whose letter is still unread, and letters that have been read. */
+type Kept = { heard: string[]; unread: string[]; read: string[] };
 const names = (list: unknown) => Array.isArray(list) ? list.filter(id => typeof id === "string") : [];
 
 function read(storage: StorageAccess): Kept {
   try {
     const found: unknown = JSON.parse(storage()?.getItem(STORY_KEY) ?? "null");
-    const { v, heard, unread } = (found ?? {}) as { v?: unknown; heard?: unknown; unread?: unknown };
-    if (v === 1) return { heard: names(heard), unread: names(unread) };
+    const { v, heard, unread, read: seen } = (found ?? {}) as { v?: unknown; heard?: unknown; unread?: unknown; read?: unknown };
+    if (v === 1) return { heard: names(heard), unread: names(unread), read: names(seen) };
   } catch {
     // Damaged or blocked.
   }
-  return { heard: [], unread: [] };
+  return { heard: [], unread: [], read: [] };
 }
 
-function write(storage: StorageAccess, { heard, unread }: Kept) {
+function write(storage: StorageAccess, { heard, unread, read: seen }: Kept) {
   try {
-    storage()?.setItem(STORY_KEY, JSON.stringify({ v: 1, heard, unread: unread.length ? unread : undefined }));
+    storage()?.setItem(STORY_KEY, JSON.stringify({
+      v: 1, heard, unread: unread.length ? unread : undefined, read: seen.length ? seen : undefined,
+    }));
   } catch {
     // Blocked or full. This visit still remembers.
   }
@@ -44,7 +46,10 @@ export function openRecord(storage: StorageAccess = browserStorage) {
 /** Keeps a crest's letter for the next visit, in case the page closes before it has been read. */
 export function keepLetter(crest: string, unread: boolean, storage: StorageAccess = browserStorage) {
   const now = read(storage), others = now.unread.filter(id => id !== crest);
-  write(storage, { ...now, unread: unread ? [...others, crest] : others });
+  const seen = unread ? now.read.filter(id => id !== crest) : [...new Set([...now.read, crest])];
+  write(storage, { ...now, unread: unread ? [...others, crest] : others, read: seen });
 }
 
 export const unreadLetters = (storage: StorageAccess = browserStorage) => read(storage).unread;
+/** Letters that have been closed, so they can be opened again. */
+export const readLetters = (storage: StorageAccess = browserStorage) => read(storage).read;

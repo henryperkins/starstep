@@ -126,7 +126,7 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
     page.on("request", request => {
       const { pathname, search } = new URL(request.url());
       // The development server also asks for each file's address, with a query. That isn't the file.
-      if (!search && /\/story\/.+\.(glb|mp3)$/.test(pathname)) asked.add(pathname.split("/story/").at(-1));
+      if (!search && /\/story\/.+\.(glb|mp3|webp)$/.test(pathname)) asked.add(pathname.split("/story/").at(-1));
     });
     const until = (test, value, timeout = 30000) => page.waitForFunction(test, value, { timeout }).then(() => true, () => false);
     const settle = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -188,15 +188,30 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
       if (turns.length < 11) unseen = true; else if (swing < 0.75) fault(`Pip didn't shake his head: it swung ${swing.toFixed(2)}`);
     }
 
-    /** The letter from Top of the Rise. Nobody has read it until its button is pressed. */
+    /** The letter from Top of the Rise. Nobody has read it until its last page is closed. */
     async function letter(when, read = true) {
       const { note, pencil, signed } = letters[summit];
-      const words = await page.waitForSelector('[data-story="letter"]', { timeout: 8000 }).then(page => page.textContent(), () => "");
-      if (![note, pencil, signed].every(part => words.includes(part))) fault(`the letter ${when} is "${words}"`);
-      if (dir) await page.screenshot({ path: join(dir, `${screen} ${name}, the letter ${when}.png`) });
+      const open = await page.waitForSelector('[data-story="letter"]', { timeout: 8000 }).then(() => true, () => false);
       // A press counts once the letter has been up for a second and the tapping has stopped.
       await page.waitForTimeout(1100);
-      if (words && read) await page.click(button("letter-done"));
+      const seen = [];
+      for (let turn = 0; open && turn < 8; turn++) {
+        seen.push(await page.locator("#letter-words").innerText().catch(() => ""));
+        if (dir && turn === 0) await page.screenshot({ path: join(dir, `${screen} ${name}, the letter ${when}.png`) });
+        if (await page.$(button("letter-done"))) break;
+        if (!await page.$(button("letter-next"))) break;
+        // A second press inside 400 ms is taken for the jump that opened the letter.
+        await page.waitForTimeout(500);
+        await page.click(button("letter-next"));
+      }
+      const plain = (text) => text.replace(/\s+/g, " ");
+      const words = plain(seen.join(" "));
+      if (!open || ![note, pencil, signed].every(part => words.includes(plain(part)))) fault(`the letter ${when} is "${words}"`);
+      // The press that turned the last page still holds the next one for a moment.
+      if (open && read) {
+        await page.waitForTimeout(500);
+        await page.click(button("letter-done"));
+      }
     }
 
     /** Past the title screen, and past a letter that was left unread. */

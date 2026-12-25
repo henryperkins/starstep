@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { memoryStorage } from "@/game/m2-test-fixture";
-import { keepLetter, openRecord, STORY_KEY, unreadLetters } from "./record.ts";
+import { keepLetter, openRecord, readLetters, STORY_KEY, unreadLetters } from "./record.ts";
 
 const holding = (raw: string) => {
   const access = memoryStorage();
@@ -40,7 +40,18 @@ test("a letter waits for the next visit until it has been read, whoever is heard
   assert.deepEqual([...openRecord(access).heard], ["pell/start"]);
   keepLetter("meadow-summit", false, access);
   assert.deepEqual(unreadLetters(access), []);
-  assert.deepEqual(JSON.parse(access()!.getItem(STORY_KEY)!), { v: 1, heard: ["pell/start"] }, "nothing is left of it");
+  assert.deepEqual(readLetters(access), ["meadow-summit"]);
+  assert.deepEqual(JSON.parse(access()!.getItem(STORY_KEY)!), { v: 1, heard: ["pell/start"], read: ["meadow-summit"] }, "the letter can be opened again");
+});
+
+test("a letter that has been read stays available to open again, and a record from before that has none", () => {
+  const access = memoryStorage();
+  keepLetter("meadow-summit", true, access);
+  assert.deepEqual(readLetters(access), []);
+  keepLetter("meadow-summit", false, access);
+  openRecord(access).hear("pell/start");
+  assert.deepEqual(readLetters(access), ["meadow-summit"]);
+  assert.deepEqual(readLetters(holding('{"v":1,"heard":["pell/start"]}')), []);
 });
 
 test("a record from before letters were kept has none waiting, and a damaged list of them loses nobody who was heard", () => {

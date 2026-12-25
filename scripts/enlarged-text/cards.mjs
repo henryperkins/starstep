@@ -223,7 +223,13 @@ export const visits = [
   { name: "letter", placed: true, async *cards(page) {
     await collect(page, done, "meadow", { x: 0, y: 5.1, z: -17.2 });
     await press(page, "continue");
-    yield { card: "letter", state: "from the top of the Rise" };
+    await page.waitForTimeout(1100);
+    for (let turn = 1; turn <= 8; turn++) {
+      yield { card: "letter", state: `from the top of the Rise, page ${turn}` };
+      if (await page.$(button("letter-done"))) break;
+      await page.waitForTimeout(500);
+      await press(page, "letter-next");
+    }
   } },
   { name: "final crest", stars: late, trouble: "refuse", placed: true, async *cards(page) {
     await collect(page, failed, "crown", { x: 0, y: 16.4, z: -54 });

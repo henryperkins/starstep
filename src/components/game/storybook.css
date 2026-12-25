@@ -1,0 +1,119 @@
+/* An illustrated letter, read a page at a time. The painting stays whole. */
+.ending-view.storybook {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: stretch;
+  overflow: hidden;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: #120e0c;
+  color: #f6efe2;
+}
+.ending-view.storybook:has(.compare-ending) { padding-top: calc(max(10px, env(safe-area-inset-top)) + max(52px, 2.6rem)); }
+
+.storybook-page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, auto);
+  gap: 10px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  align-items: stretch;
+}
+.storybook-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #1b1410;
+  box-shadow: inset 0 0 0 1px #6d5436;
+}
+.storybook-stage img, .storybook-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.storybook-stage canvas { pointer-events: none; }
+.storybook-stage[data-missing] { background: #fdf0cf; }
+
+.storybook-caption {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-self: stretch;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 10px 12px 12px;
+  color: #2b2a33;
+  background: #f6ecd4;
+  border: 1px solid #c4a46a;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px #0006;
+}
+.storybook-tools, .storybook-actions { flex: none; }
+.storybook-words {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: "Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.38;
+  text-align: left;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.storybook[data-large] .storybook-words { font-size: 1.4rem; }
+.storybook-words[data-pencil] { color: #40566e; }
+.storybook-sign { font-weight: 700; }
+.storybook-tools, .storybook-turn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.storybook-tools { flex: none; }
+.storybook-actions { flex: none; position: relative; z-index: 1; background: #f6ecd4; }
+.storybook-tools { justify-content: space-between; }
+.storybook-turn { justify-content: flex-end; }
+.storybook-count { margin: 0; color: #5c4a32; font-size: .85rem; }
+.storybook-tools button, .storybook-turn button { min-width: 44px; min-height: 44px; }
+.storybook-tools button { padding: 4px 10px; }
+.storybook .storybook-caption [data-pause-action]:focus { outline-color: #1b3753; }
+
+@media (orientation: landscape) and (min-width: 640px) {
+  .storybook-page {
+    grid-template-columns: minmax(0, 1.45fr) minmax(16rem, .8fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .storybook-caption { min-height: 0; max-height: none; }
+}
+
+@media (orientation: portrait) {
+  .storybook-page { grid-template-rows: minmax(5.5rem, 32%) minmax(0, 1fr); }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  .storybook-page { grid-template-rows: minmax(4.5rem, 22%) minmax(0, 1fr); }
+  .storybook-stage { min-height: 0; }
+  .storybook-caption { max-height: 100%; overflow: hidden; }
+}
+
+/* Pictures give way first. If the words still need the room, the painting steps aside. */
+.storybook[data-crowded="art"] .storybook-stage { max-height: 28%; }
+.storybook[data-crowded="words"] .storybook-page { grid-template-rows: minmax(0, 1fr); }
+.storybook[data-crowded="words"] .storybook-stage { display: none; }
+.storybook[data-crowded] .storybook-caption { max-height: none; }
+.storybook[data-crowded] .storybook-tools button,
+.storybook[data-crowded] .storybook-actions button { min-height: 44px; padding-block: 6px; }
+
+@media (max-height: 400px) {
+  .storybook-page { gap: 6px; }
+  .storybook-caption { padding: 8px 10px; }
+  .storybook-words { font-size: 1rem; }
+  .storybook[data-large] .storybook-words { font-size: 1.2rem; }
+}
