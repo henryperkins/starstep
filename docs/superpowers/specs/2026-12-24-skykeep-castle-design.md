@@ -4,9 +4,9 @@
 
 **Merges:** the proposal given in chat on December 24, and "STARSTEP-Skykeep-Citadel-Redesign-v0.4.zip", called the Citadel plan here.
 
-**Evidence:** Scratch scripts ran both layouts through the game's own simulation, layout rules and camera on `main` at `15ca0d6`. A follow-up checked the proposed pieces with the live terrain, movement and reveal code, and ran 25 baseline tests. These are not passes on the revised build checks.
+**Evidence.** Scratch runs used the game at `15ca0d6`. The [checks](#checks) distinguish the original 87-piece study from the revised 95-piece proposal below. The latter has simulation evidence for specific routes and misses. It still needs the builds, rendered checks and owner playtests.
 
-**Size:** Skykeep in the 16-crest game only. The tested layout adds 70 pieces beside today's 17, in three builds. The level, the first camera view, Skykeep's haze, the place of the ending's stars and three standing rules change. Movement, control bindings, the save format, the campaign, the recorded words, the 11-crest game and the review builds don't.
+**Scope.** Change only integrated Skykeep in the 16-crest game. Keep the first 17 pieces and add 78 over three builds. Change the opening view, haze, ending stars, practice text and the three rules below. Keep movement, bindings, campaign progress, save format, recorded words, the 11-crest game and all review builds unchanged.
 
 ## Why
 
@@ -43,17 +43,17 @@ None of it is required or timed, and stamps don't count toward the campaign. The
 |---|---|---|
 | Nothing that's there now moves | First proposal | |
 | Hall with sixteen pigeonholes and an empty seventeenth | First proposal | Shelves lowered from 1.6 to 1.35 a step |
-| Walls to walk on, gatehouse, lattice as a way up | First proposal | Ground trimmed so no corner traps Pip |
+| Walkable walls, gatehouse and lattice | First proposal | Add parapets and a walk back under the ferry for missed moves |
 | A stamp for each move | First proposal | The stamp checks the move, because a gap or height can't |
 | Match the title screen's five towers | Citadel | Colours matched too |
 | Show all three gates on an upright phone | Citadel | Done with the camera. The gates stay where they are |
 | "Courier School" | Citadel | |
-| Backflip up, then pound a wax seal below | Citadel | Balcony raised to 3.9, out of reach of one plain jump |
+| Backflip up, then pound a wax seal below | Citadel | A plain jump fell short of the raised balcony at 3.9 |
 | Wall kicks up a shaft to a belfry | Citadel | A bell at the top, not a crest |
-| Three marks on the ground for three jumps | Citadel | Ledge raised to 5.0. Two jumps can reach its 3.65 |
+| Three marks on the ground for three jumps | Citadel | Raise the ledge from 3.65 to 5.0. Two jumps reached the lower one |
 | A longer long-jump gap | Citadel | 3.8 wide, not 4.6 |
-| Mail ferry back to the castle roof | Citadel | Runs over the lawn behind the tower, with a way out underneath |
-| Low, widely spaced battlements | Citadel | Lower still, so Pip steps over them |
+| Mail ferry back to the castle roof | Citadel | Extend the landing ground beyond the lawn and leave the arch open below |
+| Low, widely spaced battlements | Citadel | Keep decorative teeth low. Give the two exposed school walls solid outer parapets |
 | Camera looks only at nearby pieces, old version kept to compare, small art budget | Citadel | Nearby check matched on the tested routes |
 
 ### What was left out of the Citadel plan
@@ -74,15 +74,15 @@ Its wall-kick shaft, backflip balcony, lattice and crate climb all work as it sa
 
 ## Layout
 
-Units are the game's own. North is −z, east is +x. Pip is 0.64 wide and 1.16 tall. The full list is in the [appendix](#appendix-the-tested-layout). It's a tested starting point: pieces can move if the [checks](#checks) still pass.
+Units are the game's own. North is −z, east is +x. Pip is 0.64 wide and 1.16 tall. The [appendix](#appendix-proposed-layout) gives the starting dimensions. A change needs fresh [checks](#checks) for every affected build.
 
 ### Courtyard
 
 - Low walls, 3.2 high, on the south, the east and the south-west. High walls, 6.4, beside the castle and along the school's north side.
-- A gatehouse faces the start, with a landing outside it over the sky.
+- A gatehouse faces the start, with a landing outside it over the sky. Keep its walkable roof (37 to 39) flat with low battlements, like the porch and hall roofs.
 - The lattice's top joins the west wall by a short bridge.
-- Edges away from practice and its return routes can stay open, as on today's lawn. An off-island fall still costs two hearts. A missed practice move isn't an island exit.
-- Keep the original lawn (0, K00) in its own illustrated batch. The opening replaces that batch with a lawn cut to K00's bounds, so the new grass tops (17 to 20) must be in a separate batch that survives the swap. Reuse the grass paint, not K00's fountain contact map. Soften the old cliff shadow only where grass or sand now joins K00; keep it on exposed edges. Don't fill the whole outer rectangle with grass.
+- Leave deliberate island exits beyond the practice routes. An off-island fall still costs two hearts. Protect every station and its return path from the first build that exposes it.
+- Keep the original lawn (0, K00) in its own illustrated batch. The opening replaces that batch with a lawn cut to K00's bounds, so the new grass tops (17 to 20) must be in a separate batch that survives the swap. Reuse the grass paint, not K00's fountain contact map. Soften the old cliff shadow only where new ground meets K00. Keep it on exposed edges. Don't fill the whole outer rectangle with grass.
 
 ### Castle
 
@@ -92,8 +92,8 @@ Units are the game's own. North is −z, east is +x. Pip is 0.64 wide and 1.16 t
 - The hall is 26 by 17 inside and 10.4 to the eaves. The gate wall is its south wall. The great tower's face, on Pip's left coming in, carries the pigeonholes.
 - A pigeonhole fills when its crest is saved, by the same rule as the seals outside.
 - The shelves are on the east side. The door at the top opens on to the gate wall's roof at 8.0.
-- Shelf 59 leaves a 0.6-wide seam behind it next to the northeast turret (58), narrower than Pip's body. It's not a demonstrated trap. Close the visible gap in the art, or extend shelf 59 north to z −35.5 if the graybox still passes the hall route and recovery checks.
-- Pip can walk on the porch roof and the hall roof, so draw both flat, with low battlements, as the title castle's are. A pitched roof there would swallow Pip, and would hide the ending's stars.
+- Build 3 must close the seam between shelf 59 and turret 58. Extend the shelf north from z −34.9 to −35.5 so the two faces meet. If that blocks the route, try the original bounds with non-colliding trim over the 0.6 gap. The chosen option must pass the visibility, traversal and recovery checks before acceptance.
+- Keep the porch (46–47), hall (55) and belfry (82) roofs flat and walkable like the gatehouse. Give the hall a clear sightline to the ending stars. Pip can also reach the great tower (56), so its spire needs the same camera treatment as the other pitched roofs.
 - Pell stays in the court. The player meets Pell on the way from the great door to the start, which suits "I set out to meet you on Tuesday."
 
 ### Courier School
@@ -104,24 +104,28 @@ Units are the game's own. North is −z, east is +x. Pip is 0.64 wide and 1.16 t
 | Pads, today | Long jump, 1.8 gap | 11, 12 | Unchanged | |
 | Low walls, today | Wall kick | 13, 14 | Unchanged | |
 | Lane, first gap | Longer long jump, 3.8 | 83 to 84 | 65% | A running jump, 53% |
-| Lane, second gap | Dive, 6.4 | 84 to 85 | 47% | None: no running or long jump crosses it |
-| Runway | Three jumps in a row, 5.0 up | 76 | 100% from the first mark | None: one or two jumps never reach it |
-| Balcony | Backflip, 3.9 up | 74 | 95% | Two jumps in a row, 8%. One never does |
+| Lane, second gap | Run, jump, then dive in midair, 6.4 | 84 to 85 | See [timing trials](#what-changed-after-review) | A dive from the ground fell short |
+| Runway | Three jumps in a row, 5.0 up | 76 | 100% in the original sample | One and two jumps fell short from the runway |
+| Balcony | Backflip, 3.9 up | 74 | 95% | Two jumps in a row, 8%. One fell short |
 | Wax seal | Pound | 75 | 86% | |
 | Ledge block | Hang and pull up, 3.2 | 72 | 35% | |
 | Lattice | Climb, and climb down | 73 | Up in 2.1 s | |
 | Shaft | Wall kicks one after another, 8.0 up | 77, 78 | 81% | Up the lattice and along the wall |
 | Mail ferry | Riding something that moves | 86 | Ride of 3.8 s | |
 
-"Tried" is the share of scripted attempts that worked, over a spread of positions and timings. It compares stations with each other. It doesn't predict how players will do.
+The percentages come from scripted attempts on the original layout with varied positions and timings. They describe those samples only. Across twelve stations there are nine stamps. The original pads (11–12) and first lane gap (83–84) share Long jump. Both wall pairs share Wall kick. The ferry is a ride without a stamp.
 
-- The three marks are at x 38.6, z 7.7, 3.4 and −2.0. Each is where Pip should jump.
+- Paint three takeoff marks on the yard floor (21), in northbound order with `(x, z)` at `(38.6, 7.7)`, `(38.6, 3.4)` and `(38.6, −2.0)`. They line up with the centre of ledge 76 (x 36.8 to 40.4). The last is 2.8 short of its south face at z −4.8. The marks guide timing. Allow a grab and pull-up from the third jump.
 - Two footprints on the wax seal show where to stand for the backflip: back to the balcony, 1.5 to 3 from its face.
-- Each station for one of the nine moves shows the lesson line the game already has for it. The ferry has none, and doesn't need one.
+- Use the existing lessons except on 84. Show “Run, jump, then dive in midair” with the current controls (Space then F on the default keyboard, A then B on a standard pad). On touch show “Run, tap Jump, then tap Dive in the air.” Holding Dive in midair triggers a pound. Sliding from Dive to Jump belongs to the first gap. Keep the instruction readable while Pip stands on 84 and bring it back on each retry. Leave the general dive lesson unchanged.
 - Keep the shaft a wall-kick lesson. A descending jump can grab an inner rim, but a wall kick cannot turn into a ledge hang. A higher contact can attempt the ordinary step-up instead. Neither getting onto a rim nor entering the belfry substitutes for the two alternating kicks the stamp requires.
 - Start with the ferry deck at 7.2. At the west stop the gap to the roof is 0.8 and the rise is 0.8. Three aligned run-offs at and within 0.25 seconds of that stop reached the roof without Jump, both at 7.2 and at the suggested 7.55. Don't raise it just to fix a supposed mandatory hop: the higher deck also raises boarding from the east wall from 0.8 to 1.15. Test both transfers with real inputs before changing the height.
-- Missed attempts must land somewhere Pip can retry or walk back to the court without losing hearts or respawning. This includes jumps that fall short, overshoot or go sideways from the station approaches, falls from the shaft or school wall along the lap, and missed ferry boarding or exits in either direction. An arch under the ferry stop leads back into the school.
-- The tested east wall (31) and yard floor (21) both end at x 49.4. The outer drop has no catch. Before opening that wall to walkers in Build 1, add a guard or catch ledge on the outer side and prove that a slip there is safe. Keep any intentionally open island edge distinct from the practice and recovery routes. Recheck reachability and replay parity after adjusting the blockout.
+
+### A walk back from a miss
+
+- Open the recovery route in Build 1, before the lessons. On 31 and 34, solid outer parapets 90 and 91 rise 0.75. The grounded step limit is 0.63 (0.55 plus 0.08 slack). Pip walked over 0.60 in the trial. Keep the clear walk along the tops, the descent into the yard and the approach to the ferry over arch 33.
+- A jump can clear a parapet. Lay a stone walk at lawn height along the east (88), around the belfry (87) and behind the ferry (89). Give it low outer walls (92–94) to stop a slide. From 88 go north onto 87, west across x 24 to 89, then south near x 21 onto the original lawn (K00) and under 33. Keep these joins flush, lit and free of props. Show the way back with the paving and the arch. Leave the other island edges open.
+- Count a miss from a station, wall, shaft, belfry or ferry approach through the end of the coast or slide, even when Pip briefly touches a safe surface. Short, long and sideways misses must allow a retry or a walk back without a lost heart, respawn, special move or menu. Keep testing through both ferry stops and both directions of travel. Choosing to jump off the outside of the return walk is an island exit.
 
 ### The roof crest
 
@@ -135,7 +139,7 @@ The castle opens two more ways to Over the Gate. The crates are still the quicke
 
 ## The stamp board
 
-Nine stamps, one for each move. A stamp needs both the move and the right station. Getting to the same place another way doesn't count.
+The original steps award High jump, the original pads award Long jump and the original low walls award Wall kick. Each move fills one slot, whichever qualifying station Pip completes first. A ferry ride or simply reaching a destination adds nothing.
 
 | Stamp | Lands when Pip |
 |---|---|
@@ -145,13 +149,13 @@ Nine stamps, one for each move. A stamp needs both the move and the right statio
 | Three jumps | takes off from the marked runway on the third jump and lands on ledge 76 or pulls up after grabbing that ledge on the same attempt |
 | Backflip | gets on to balcony 74 from a backflip, by landing or by pulling up after grabbing it on that attempt |
 | Pound | hits wax seal 75 with a pound, even if the pound starts and lands in the same tick |
-| Dive | leaves pad 84 and lands on pad 85 with a dive, started on pad 84 or in the air from it, without touching down elsewhere |
+| Dive | jumps from 84, starts a dive while airborne on that jump and lands on 85 still diving. A ground dive, interruption, grab or other touchdown ends the attempt |
 | Ledge | pulls up on to ledge block 72 or the catch block by the courtyard lattice (15), after a ledge grab |
 | Climb | climbs lattice 16 or 73 and gets on top from that climb; climbing down is taught but isn't needed for the stamp |
 
-- Capture movement events where the sim resolves them, not by polling the final `player.action`: takeoff or departure support, held jump, the wall actually kicked, any change of move or recovery, landing support and action before `onLand`, and the start and finish of a grab or climb. Preserve the originating move through a pull-up only for the same grab and target.
-- The board reads those facts after each fixed step in integrated Skykeep. It doesn't write gameplay state, change input, or add fields to the replay or campaign save. A scratch reader matched the scripted successes and rejected the alternate routes it tried; the final event reader still needs the checks below.
-- When a stamp lands, give one visible notice and one screen-reader announcement. If the same move also fires the matching practice cue on that tick, reuse that text and the existing visible cue rather than adding a second notice. Skykeep's `showPractice` doesn't publish to the live region, so announce the reused text once if it wasn't already announced. A cue left over from an earlier tick or a different move must not suppress a new stamp notice.
+- Capture takeoff support and move, jump hold, actual wall kicked, interruptions, grabs, climbs and the landing support and action before `onLand`. Carry a qualifying move through a pull-up only for the same grab and target. Track the two kicks separately from the old practice counter. Clear the first on landing, an intervening move, another pair, damage, reset or leaving Skykeep. A repeat on the same wall cannot complete the pair.
+- Read those facts after each fixed step in integrated Skykeep. Keep stamp state out of gameplay, inputs, replays and the campaign save. An earlier scratch reader separated some scripted successes from shortcuts. Verify the final rules below against the actual events.
+- Queue one small completion toast for the next rendered HUD update, clear of Pip and the controls. It must show during a wall kick while `CueLane` is hidden. If the same step raises the matching practice cue, reuse its text in the toast and consume just that cue instance for its whole lifetime, including after landing. Send one announcement through the existing live region. Earlier and unrelated cues keep their normal behaviour and cannot suppress a stamp. A repeat earns no toast or announcement from the board.
 - It's kept in its own small record, apart from the save, as the story's is. Lost or damaged, it starts blank and never blocks play.
 - The ninth stamp rings the bell and raises the belfry's pennants. They stay up after a reload without ringing the bell again. Pip can ring the bell at any time by jumping into it.
 - No crest, coin or unlock comes of it, and the game's own suggestions never send a player here.
@@ -163,7 +167,7 @@ Nine stamps, one for each move. A stamp needs both the move and the right statio
 | Wide, and phones held sideways | 52° lens, looking about 17° down | 60° lens, looking 12° down |
 | Upright phones | 52° lens, looking about 17° down. The outer gates are 41% visible at 390×844 | 68° lens, looking 16° down. All three gates are fully visible |
 
-The opening pullback stays where it is now, 8.55 from Pip, or 10 on an upright phone. Only the lens and the aim change. The cost is a smaller Pip in that first moment: 86 pixels tall instead of 98 at 1280×800, and 65 instead of 90 at 390×844.
+Use the current opening blend and portrait weight. At intermediate aspects the lens and look angle fall between the table values. Preserve Free Camera and manual control.
 
 It keeps the three rules that the game's own test already sets for this view. The nearest coin sits below the Ring gate's sign, the restored crown has room above it, and Pip's feet stay out of the bottom quarter of the screen, or the bottom third on an upright phone.
 
@@ -181,9 +185,9 @@ The gates come out a little clearer too: haze takes 17% of their wall's colour n
 
 The finale leaves sixteen stars in the sky over the gates, and the castle goes up right where they hang. Left alone, four of them would be fully hidden in the ending's last picture on a computer screen, and two on an upright phone.
 
-In integrated Skykeep, shrink the whole star group to 80% of its existing aspect-fitted size around y = 13.3, then lift it by 2.2. With today's `fit`, use `s = 0.8 * fit`, `sky.scale.set(s, s, 1)` and `sky.position.y = 13.3 * (1 - s) + 2.2`. Using `1 - fit` with the smaller scale drops the inner stars behind the hall roof on wide screens.
+In integrated Skykeep, take `fit = constellationFit(camera.aspect)` and `s = 0.8 * fit`. Set `sky.scale.set(s, s, 1)` and `sky.position.y = 13.3 * (1 - s) + 2.2`. That gives `y′ = 15.5 + s * (y - 13.3)`. The pivot at 13.3 always lands at 15.5. Fit is 1 at 844×390 and 1280×800, about 0.557 at 390×844. Substituting `1 - fit` for `1 - s` loses part of the lift and hides inner stars behind the hall.
 
-The illustrated `SunwingStars`, fallback outlines and connecting thread share this parent transform. Leave their local coordinates and reveal timing alone, and leave `SunwingDiadem` on the gate. The middle pairs shine in front of the great tower, not open sky. In the first build, check that windows and bright trim don't compete with those stars.
+Apply that transform to each path's sky parent, including the illustrated `SunwingStars`, its outlines during loading or failure, the connecting thread and the separate graybox outlines. Use the camera drawing that frame, including the finale camera, and set absolute values again after resize or a camera change. Preserve local coordinates, reveal timing and the gate-mounted `SunwingDiadem`. The middle pairs shine against the great tower. Keep bright windows and trim clear of them.
 
 ## Rules this changes
 
@@ -203,28 +207,28 @@ The start, the fountain, the paths, the four gates, the seals, the three crests,
 
 - **Frame time:** p95 at or below 20 ms on a computer and 40 ms on the owner's phone. Repeat matched foreground runs on the existing courtyard path, and measure the new routes separately as they open. The candidate must not show a repeatable slowdown on the phone on the matched path.
 - **Coming home:** the pause stays under 150 ms. Time both routes from the last displayed frame before the return to the first rendered, playable Skykeep frame, not just the world-load call. Measure the pause-menu return and the slower portal return separately; record the first return and warmed repeats. The old portal result of 109 to 137 ms was before the story went in, so measure the baseline again.
-- **Build under test:** use the isolated **integrated** production QA build, via `scripts/study-build.mjs`, for both the pinned `main` baseline (`15ca0d6`) and each candidate. Before timing, check the served revision, all 16 objective IDs, and the active Skykeep layout (17 pieces on the baseline, the expected pieces and any temporary closures on the candidate). The ordinary production build is the 11-crest game and doesn't test the castle.
+- **Build under test:** use the isolated **integrated** production QA build, via `scripts/study-build.mjs`, for both the pinned `main` baseline (`15ca0d6`) and each candidate. Before timing, check the served revision, all 16 objective IDs, and the active Skykeep layout (17 pieces on the baseline, the expected pieces, castle flag and temporary closures on the candidate). The ordinary production build is the 11-crest game and doesn't test the castle.
 - **Art:** no new downloads. Aim for 4 more draw calls and 18,000 more triangles than today, the Citadel plan's budget. That's a target. Finished castle art hasn't been measured.
 - Skykeep is already the heaviest land to draw. Measure before and after each build on the same computer and phone. Keep the browser, viewport, graphics settings and starting save the same across each pair: Chrome on Balanced on the idle computer, and the same phone browser and preset for both phone runs. Note the effective quality if a preset falls back.
 - If a build misses a limit, stop and tell the owner before going on.
 
-The extra pieces cost little by themselves. With all 87, the camera's work rises from about 0.02 to 0.10 ms a frame on this computer. Looking only at pieces within 16 units of Pip brings it back to 0.03, with an identical camera on all 2,720 recorded Skykeep frames and on 5,961 more through the hall, along the walls and on the ferry. It first goes wrong between 6 and 4 units. Stay well above that, because the first view puts the camera 10 units away on an upright phone.
+In the original 87-piece study, the live camera's work rose from about 0.02 to 0.10 ms a frame on this computer. Filtering to 16 units from Pip gave 0.03 ms and identical views on 2,720 recorded Skykeep frames plus 5,961 through the hall, walls and ferry. Differences appeared between 6 and 4 units. Repeat the comparison with the return walk and each build's closures. Keep the full check if filtering changes the result.
 
 ## Builds
 
-Each ends with the owner playing it on a computer and a phone. The scratch pass checked the stages in isolation for sampled return paths, unchanged recorded routes and room for the first view. Each implemented build must pass the checks for what's available in it.
+Each build ends with the owner playing it on a computer and a phone. The counts include today's 17 and any temporary closures. Run the checks on the actual pieces present in that build.
 
-1. **Castle front and walls.** Pieces 17 to 58, 66 to 71 and 79 to 82: all the ground, walls, gatehouse, towers, the hall's outside and the belfry, which closes the corner of the wall. Two temporary pieces shut the great door (x −21.4 to −17.8, y 0 to 4.6, z −14 to −13) and the roof door (x 7 to 10, y 8 to 10.4, z −20.8 to −20). The first view, the haze, the ending's stars, the nearby camera check, the layout rules and their tests. Resolve the east-wall recovery edge in this build. The yard has no new stations yet.
-2. **Courier School.** Pieces 72 to 78 and 83 to 86: the stations and the ferry. The bell and the stamp board. Keep both hall doors shut.
-3. **The great hall.** Pieces 59 to 65: the shelves and the sorting table. The pigeonholes. The two temporary pieces come out, and both doors stand open.
+1. **Castle front and walls, 79 pieces.** Add 17–58, 66–71, 79–82 and 87–94. Include the belfry, both parapets and the whole return walk. Temporarily close the great door (x −21.4 to −17.8, y 0 to 4.6, z −14 to −13) and roof door (x 7 to 10, y 8 to 10.4, z −20.8 to −20) with two solids. Include the first view, haze, stars, camera checks and layout rules. No new stations yet.
+2. **Courier School, 90 pieces.** Add 72–78 and 83–86, the lessons, bell and stamp board. Keep both doors shut and repeat the recovery checks with the ferry moving.
+3. **The great hall, 95 pieces.** Add 59–65 and the pigeonholes, close the shelf seam and remove both temporary doors. Check the full lap.
 
-Today's 0 to 16 keep their numbers throughout. Use the appendix numbers to identify new pieces in the design; the stage order doesn't have to match. Bind the new station rules to the actual support indices for the build, and pin the final order before making the new record.
+Keep 0–16 in order throughout. The other numbers identify pieces in this design. Map them to the actual support indices in each build, including the moving ferry. Use appendix order in the final build and pin it before recording.
 
 Work on one branch. Make the baseline and candidate QA builds from separate, clean isolated checkouts. The game doesn't need a switch between the two. Merge only after the owner approves the third build and the freeze decision and checks below are resolved.
 
 ## Checks
 
-Already run in scratch on the tested layout:
+The original 87-piece study used the old bounds for 59 and ended at 86. Its results below describe sampled routes. The correction tests that follow supersede its recovery and roof conclusions.
 
 | Check | Result |
 |---|---|
@@ -232,33 +236,63 @@ Already run in scratch on the tested layout:
 | Other recorded inputs: three campaign sections, four journeys (up to the first finale), the practice corner and the wall kicks | Same gameplay routes in the scratch comparison |
 | New pieces overlapping today's 17 | None, including the ferry's full x sweep. The static gate approaches and Crown semicircle pass the live validator |
 | School lattice (73) | The south face is 1.2 deep and 6.4 exposed above the yard. Both lattices' bars merge into one geometry; the second adds 180 triangles, not a separate lattice mesh |
-| Places Pip can reach with no way back | None in 17,738. The Citadel plan has 1,301 in 13,808. The count leaves out climbs that need three jumps in a row. Those add the tops of the west tower and the gatehouse, and Pip can walk back down from both |
+| Return search | The 17,738 sampled positions excluded triple jumps and failed to expose the losses on the north wall and ferry. Test through a full stop |
 | Court, great door, hall, shelves, roof, walls, lattice, court | Works, 32 s |
 | School lattice, bell, wall, ferry, castle roof | Works, 16 s |
 | Camera on both of those, wide and upright | Pip is never hidden, indoors or out. Never closer than 3.8 |
 | First view, in a scratch copy of the game's framing code | Passes the game's own opening test in both camera modes on eleven screen shapes, with all three gates in full and the tallest spire on screen. The one exception is its rule that the lens never changes. The story's 20 tests for turning the picture toward somebody pass too |
 | The game's own layout rules | One finding, the expected one: Skykeep no longer matches its fixed layout |
 | The ending's stars, moved as above | The decoded `SunwingStars`, fallback outlines and thread showed no blocked or cropped sampled vertices against the blockout at 65 reveal samples per aspect, on the game's nine test aspects plus three others. This is a ray and projection check, not an illustrated playtest |
-| Roofs Pip can reach | All but the great tower's and the belfry's. The west tower and the gatehouse take three jumps in a row |
+| Graybox finale outlines | Without the shared transform, the hall roof blocked points in both landscape sizes checked, and the outer stars cropped at 390×844 and 320×568. The shared transform cleared the sampled points at all four sizes |
+| Roof access | The study reached the west tower and gatehouse with three jumps. Later routes also reached the great tower and belfry |
 
-Follow-up baseline: 25 focused terrain, lattice, finale, camera and practice tests passed on `15ca0d6`. No candidate build, type check, lint, rendered-art check or timing with finished art has been run.
+### What changed after review
+
+These checks used the appendix bounds in memory on the game code at `15ca0d6`. The Free Camera routes start at spawn unless a starting support is given. A tick is 1/60 s. None of the proposed art, camera logic, lessons or stamps is implemented.
+
+| Test | Result |
+|---|---|
+| Climb 73, run north on 34 and release at speed near z −11.01 in the original | Pip coasted past the 1.8 strip behind the wall and respawned with six hearts. With the same inputs, 91 stopped Pip on 34 at z −10.78. Pip walked back over 33 with eight hearts |
+| Jump north from 33 onto 86 near the east stop, then release while aboard or jump again | Both original runs lost two hearts. One touched K00 before sliding off. On the revision Pip stopped on 89 near (21, −19.4) and (21, −19.9), then walked south across K00 and under 33 with eight hearts |
+| From 31 at (47, 0), run east 12 ticks, hold Jump and east 20 ticks, dive and release | Stopped on 88 at x 60.92. Walked north, west and south via 87, 89 and 33 to the court with eight hearts |
+| Wall and shaft departures | In 360 fixed starts on 31, 33, 34, 77, 78 and 82 with different run-ups, jumps and dive timings, Pip finished grounded with eight hearts. This checks the stop only |
+| Great tower and belfry | A triple jump into a dive from 57 reached 56. A standing jump on 77 and a northbound second jump reached 82. Both worked in the original and revised layouts. On the revision Pip returned via 55 → 1 → K00 and 77 → 21 → K00 respectively, with eight hearts, including with the hall shut |
+| Shelf 59 extended to z −35.5 | Entered from the court, jumped onto 59, dropped behind it by 58, jumped back, climbed 60–64 and returned through the roof door to K00 with eight hearts. The visible join still needs inspection |
+| Runway on 21 at x 38.6 | Three northbound launches near the marks reached 76 via a grab and pull-up. Short holds also produced misses |
+| Running north on 84 at x 28.57 | At z 13.08 a ground dive landed on 21. Holding Jump and adding Dive after 20 ticks landed on 85 near z 6.30. From z 13.08, 13.30 and 13.52 every delay tested from 4 to 39 ticks gave a diving landing. From z 13.95 the successful delays were 17–39 ticks. These keyboard samples guide playtesting |
+| Revised geometry against the unchanged campaign | The 14,868-tick first clear and four complete journeys matched at every event after omitting only the extra solid rows. Each journey included two reloads and ended with identical save bytes and 16 crests. Strict playback rejected the old mixed recording and accepted all four newly recorded journeys |
+| Opening calculation | Across all three stage layouts, both camera modes and five screen sizes, the existing eye with the proposed aim and lens cleared Pip, the boot ray, coin, tablet and crown checks. The projected heights were 85.52 px at 1280×800 and 65.11 px at 390×844 |
+| Revised star placement | At the five sizes below, 65 samples per size found no cropped or obstructed revealed vertices in the decoded stars, outline and thread against the solid boxes. Rendered contrast, art swaps and live graybox framing still need checking |
+
+In all three stages, the revised pieces cleared the original 17 including the ferry sweep where present. The only layout finding was the expected rejection of the changed Keep by the current fixed-layout check. All 60 focused tests passed on unchanged game code. The proposed game changes still need a build, typecheck, lint, browser checks and finished-art timing on hardware.
 
 ### Replay parity and freeze
 
-- **Prove gameplay parity in every build.** Drive the pinned baseline and the candidate with the same legal input and command sequences, initial saves, and save deliveries. Include the full 14,868-step run and the section, journey and practice fixtures above. Compare the gameplay state at each step: Pip's position, velocity, action, health and controls, contact with the original supports and walls, course and gate transitions, crest awards at the same steps, and pending and confirmed save outcomes, including the final save readback. Report the first mismatch. Added solids stay live for the candidate's collision and movement; omit only their extra rows when comparing the solid state arrays. Do not omit a changed player support or wall contact.
-- **Keep strict recording validation.** A changed layout is a new recording identity. The M3 replay loader rejects the old fingerprint before playback, and the per-step replay hash includes a state row for every solid. The parity check drives the recorded inputs independently in each revision; it doesn't rewrite the old hashes or bypass the loader. The unchanged 11-crest and review contexts must still pass their normal checks.
-- **Track freeze failures separately.** Run the usual gates at both revisions. Record the existing baseline `freeze:m3` drift and any specific candidate failures caused by comparing the new layout to the old proposed record. While approval is pending those documented mismatches may be expected; don't skip the checks or excuse gameplay differences or other failures. Use the independent parity check and the integrated QA artifact for the interim evidence.
-- **Refresh once, after Build 3.** Prepare a fresh proposal outside the checked-in record for owner review. Don't replace `docs/verification/m3-campaign-freeze.json` without the owner's O09 decision. Once approved, rerun strict replay and the affected freeze-dependent gates against the approved record before merging.
+- **Compare each build to `15ca0d6`.** Drive both revisions independently with the same legal inputs, commands, starting bytes and save deliveries. Cover all 14,868 first-clear ticks, the three sections, practice and wall-kick fixtures and all four journeys (`mixed`, `no-reds`, `no-mastery`, `completionist`). Continue past the first finale through both reloads per journey, postgame, any optional crests and the Crown revisit. Require the same victory points and the same final 16/16 readback.
+- Compare each event and step, including position, velocity, action, health, controls, supports and wall contacts, course and gate transitions, award times, pending and confirmed saves, reload outcomes and final bytes. Keep candidate collisions live. Compare the original 17 solid rows in Skykeep and omit only the appended rows from that comparison. Any changed contact, even with a new piece, counts. Report the first difference.
+- **Keep strict replay validation.** The loader must still reject an old layout fingerprint. Per-step hashes also include every solid. Use each revision's own recorder and validate its own recordings. Never edit stored hashes or weaken the loader to make a cross-revision comparison pass. Keep the M2 and review checks intact.
+- **Report blocked checks accurately.** Run the regular checks and identify where they stop. The existing `freeze:m3` comparison already fails at line 3295 of the proposal (`src/game/sim.ts` byte count) on the baseline code. Separate that drift from changed layout, source and recording identities in the candidate. A stale proposal leaves the affected checks failed or blocked. Independent input comparison and integrated QA can inform iteration, but neither clears D18.
+
+Follow [D18 and O09 in the campaign plan](../plans/2026-12-15-m2-and-16-crest-m3.md) in this order.
+
+1. After Build 3, generate a proposal from the candidate with `node --experimental-strip-types --import ./scripts/game-test-register.mjs scripts/campaign-proposal.mjs <fresh-directory>`. Choose a new directory outside the checkout. Review the complete diff, including existing drift, layout, source and asset digests, starts, routes and outcomes. Investigate any unexpected change.
+2. **Before O09**, obtain permission to include the reviewed proposal in the isolated verification candidate. Commit it there at `docs/verification/m3-campaign-freeze.json` as `proposed`, `O09 pending`, `study-pip`. Record the clean candidate SHA and proposal digest. The read-only comparison and integrated soak read that exact path. Leave the signed M2 record untouched.
+3. On that exact candidate, validate fresh strict replays and run `npm run freeze:m3`, `npm run verify:m3 -- --m2 <isolated-pre-M3-checkout> --profile study` and the integrated soak and remaining gates. Use `818a15d` for the study runner's pre-M3 checkout. Preserve the separate signed M2 compatibility checks. Record results, skipped production work and open physical checks separately.
+4. **O09 belongs to the owner.** Present D11–D18, all O08 entries, P04 and P06 on the integrated build, including the 13-crest victories, 16/16, migration, rollback, credits and postgame. Resolve performance findings and retest every P0/P1 fix. Only the owner's decision can lock the reviewed baseline. If inputs change, repeat proposal review and affected verification on the new identity. Keep this design approval, candidate verification and permission to merge separate.
 
 ### Acceptance by build
 
-- **All builds:** Run replay parity, the layout checks and the performance comparison. Check that no new piece intrudes on the original 17. From each reachable standing area, including the roofs that need three chained jumps and the landing side of a one-way drop, prove a route back to the court without damage or a reset. Check only the routes and stations that are open in the build.
-- **Build 1 onward, illustrated ground:** Check all four new grass tops before and after the illustrated lawn takes over, including when art is ready at Start and on return to Skykeep. Check the west and south grass joins and the east grass-to-sand join for holes or a false cliff stripe. The new jetty and bridge should read as timber, not jump targets. Keep the original outline and art in the 11-crest and review contexts.
-- **Build 1 onward, first view:** At 1280×800, 844×390, 390×844, 360×800 and 320×568, check both camera modes with no look input. With the new framing active, the three front gates and the tallest spire must be fully in view; keep the coin/tablet and crown margins, and Pip clear of touch controls. With reduced motion on, compare the opening lens, position and aim to the baseline and verify there's no new zoom; don't require the wider gate or spire coverage. Check that manual looks still take over and that the new geometry doesn't clip or hide Pip.
-- **Build 1 onward, ending:** On those same screen sizes check that all sixteen stars are visible and unoccluded in the last picture, including the reduced-motion ending. Check both illustrated and fallback versions, the moving reveal for clipping, and the middle stars' contrast against the finished tower. Check the opening and ending in Firefox and WebKit as well.
-- **Build 2 onward, stations and stamps:** Complete every station with its taught move. Verify that a tap hop or backflip to step 10, the alternate routes to the balcony and first lane pad, repeated kicks against the same wall, grabbing a shaft rim without two kicks, and a plain landing on the wax seal don't earn stamps. Verify that alternating kicks can reach the belfry without an involuntary ledge hang. Prove that one or two jumps cannot reach the runway ledge, a running or long jump cannot cross the second gap, and a plain jump cannot reach the balcony. A same-tick pound must count; a cancelled or repeated attempt must not award a stamp again. Verify that the old 11-to-12 landing produces one visible cue and one announcement, and that a stale cue doesn't hide a different stamp. The ninth stamp must ring the bell once; reload must keep all nine stamps and the pennants without ringing again.
-- **Build 2 onward, safe misses and ferry:** Miss each station on purpose. Ride the ferry and test the boarding and dismount window at both stops, then miss transfers at both stops and while it moves both ways. Pip must land without damage or a reset and be able to retry or return. Count the ferry meshes in the art comparison and check for duplicates after a return.
-- **Build 3, hall and lap:** Walk the complete lap through the hall and back to the court. Check both doorways, the northeast shelf seam, the two new routes to Over the Gate and the still-quicker crates. Check that the indoor wood has no jump-pad paint or drifting outdoor shadows. Check that only saved crests fill pigeonholes, including after reload, and the seventeenth hole stays empty.
+- **All builds.** Run the layout, replay, camera and performance comparisons. Check the first 17 pieces and their order, the gates, Crown approach, full mover sweep and every temporary closure. Reject overlaps with the original 17. Compare the filtered and unfiltered live camera frame by frame on recorded and new routes. From each reachable standing area and the landing side of each one-way drop, demonstrate a route back to the court without damage or reset. Include chained jumps, grabs and midair dives. Record inputs and the first failure. Test each route as soon as its pieces exist.
+- **Build 1 onward, illustrated ground.** Check all four new grass tops before and after the illustrated lawn takes over, including when art is ready at Start and on return to Skykeep. Check the west and south grass joins, the east grass-to-sand join and the north stone-to-lawn join for holes or a false cliff stripe. The new jetty and bridge should read as timber, not jump targets. Keep the original outline and art in the 11-crest and review contexts.
+- **Build 1 onward, walls and roofs.** Walk and run into 90 and 91, around their ends and across 33. Release at speed before the lip. Test airborne departures separately, including jumps and dives from both walls and the belfry. Come back from 87–89 on foot via 33. Reach 37–39, 40 and 57 → 56 with the hall shut, repeat with it open, and check 77 → 82 from Build 2. Include both camera modes and reduced motion. Verify cover fading, flat roofs, visible landings and recovery down to the court.
+- **Build 1 onward, scope.** Check both art treatments. Only the integrated Keep gets the castle. Compare M2 and Ring, Ember and Crown reviews against their own baselines, including the original supports, camera, lessons, lawn, haze and restoration. Create a review after an integrated run to catch shared mutations.
+- **Build 1 onward, first view.** At 1280×800, 844×390, 390×844, 360×800 and 320×568, check both camera modes with no look input. With the new framing active, the three front gates and the tallest spire must be fully in view. Keep the coin/tablet and crown margins, and Pip clear of touch controls. With reduced motion on, compare the opening lens, position and aim to the baseline and verify there's no new zoom. Exempt that view from the wider gate and spire coverage requirement. Check that manual looks still take over and that the new geometry doesn't clip or hide Pip.
+- **Build 1 onward, ending.** At the same five sizes, sample 65 points including both ends of the reveal. Check projection and obstruction of visible stars and thread, then all sixteen stars in the last picture, including reduced motion. Run illustrated, loading or failed GLB and integrated graybox (`?p4-art=graybox`) separately. Rotate during the reveal, switch cameras and return to the court. Check the rendered middle stars' contrast, thread timing and unchanged diadem. Include Firefox and WebKit for opening and ending.
+- **Build 2 onward, lessons.** Complete every station with its taught move. From 84, follow only the local prompt with keys, a controller and touch, including a retry and several takeoff positions and dive timings. Require a usable window on each. Check a ground dive, a touch hold, a cancelled dive and a touchdown on 21 before 85. None earns Dive. From the marked approaches, test one and two jumps at 76, a plain jump at 74, and running and long jumps across the second gap. Record any shortcut and verify the correct move is still required to stamp.
+- **Build 2 onward, stamps.** Start blank. Earn the three original stamps at 9 → 10, 11 → 12 and 13/14. Test each shared stamp in both orders, including 15/72 and 16/73. Reject a tap or backflip to 10, a running jump to 84, a non-backflip route to 74, a plain landing on 75, two kicks on one wall, a landing between kicks, a mixed pair or a rim grab alone. Verify the two alternating kicks up the shaft without a forced grab, the triple jump with pull-up, and the same-tick pound. The ferry adds nothing. Ring once on stamp nine. Reload with all nine and the pennants up, in silence.
+- **Build 2 onward, feedback.** Record the HUD and live-region updates for 11 → 12 and the second qualifying kick on both pairs. Require one visible notice and one announcement, even while airborne, with no repeat on landing. Test a stale cue, an unrelated simultaneous cue and repeated practice after stamping. Ordinary practice feedback must still work without a stamp.
+- **Build 2 onward, misses and ferry.** Repeat the north-wall release after climbing 73. Miss short, long and sideways at each station. Ride both ways and board, leave and miss at and around both stops and in motion. Include running off 86 after touching it, jumping past it and sliding past K00. Follow through to rest, then walk back or retry with the same hearts and no respawn. Count ferry meshes and check for duplicates after a return.
+- **Build 3, hall and lap.** Approach the 59/58 join from both sides, jump and drop against it, traverse the shelves both ways and finish the lap through both doors. Require no visible slit, clipping, snag or trapped landing and a free return to the court. If both seam options fail, revise and retest before acceptance. Check the two new routes to Over the Gate and the still-quicker crates. Keep indoor timber free of pad paint and drifting shadows. Check that only saved crests fill pigeonholes after reload and the seventeenth stays empty.
 
 ## Calls made in this design
 
@@ -267,7 +301,7 @@ The owner hasn't ruled on these. They're open to correction.
 - **Pip can go inside,** and the great door stands open from the third build on.
 - **The two extra ways to the roof crest stay open.** Neither is quicker than the crates.
 - **Stamps, not rewards.** Practice earns a bell, not a crest.
-- **New written words:** a sign that says "Courier School", and a short notice as each stamp lands. Nothing recorded.
+- **Written additions.** The “Courier School” sign, the pad 84 jump-and-dive instruction and a short notice for each stamp. No new recording.
 - **Nobody new indoors.** The hall is empty of people for now. The card in the corner still says "The courtyard", and the music doesn't change.
 - **Reduced motion keeps today's first view.** Those players see less of the castle on arrival.
 - **The ending's stars move up and shrink a little,** so the castle doesn't hide them. The other way is a lower hall and no great tower.
@@ -279,7 +313,7 @@ The owner hasn't ruled on these. They're open to correction.
 - How the stone, roofs, windows, furniture, pennants and pigeonholes look, within the title castle's shapes and colours.
 - Where the stamp board stands, clear of every recorded path.
 - How battlements along the walls are drawn. They mustn't hide Pip or stop an intended drop to safety.
-- How the art is batched, and which roofs fade if they ever cover Pip. A pitched roof must, wherever Pip can get up to it: the west tower, the hall's two corner towers, and the two at the ends of the south wall.
+- How the art is batched. Register pitched covers on the great tower (56), west tower (40), hall turrets (57–58) and south turrets (35–36) with `CameraCover`. Keep the gatehouse (37–39), porch (46–47), hall (55) and belfry (82) flat. Ensure no trim hides Pip on approach, on top or on descent.
 - How the hall is lit. With its roof on, the bare hall is dim and blue inside. Paint the warm light on where possible, because real lamps cost frame time.
 - The bell's and ferry's sounds, made with the game's own sound code.
 - Whether the hall's corner towers, which overhang the island, sit on brackets or on rock.
@@ -292,35 +326,35 @@ New crests, coins, enemies, people or recorded lines. Reading a crest's note aga
 
 Line numbers are for `15ca0d6`.
 
-- **The level.** `buildM3Keep` (`src/game/content/keep-m3.ts:31`) copies the 11-crest level and appends to it. The review builds use it too. So add the castle where the full game is put together: `bindCampaign`, at the stage called "integrated" (`src/game/content/review-context.ts:148`). Append, never insert into the original 17: pieces are known by number. `LEVELS.keep` stays untouched.
-- **Only where the castle stands.** Set one explicit castle-presence signal in the integrated Keep binding. Use it for the camera, terrain and lawn handoff, haze, regalia and wildlife. Don't infer it from the solid count, a level called `keep`, or sixteen crests. The 11-crest game and reviews keep today's look.
-- **The fixed layout.** `validateCourtyard` (`src/game/course-validation.ts:99`) compares Skykeep with an exact copy. Give it the new list for the full game, and keep its gate and Crown checks. They pass in scratch.
-- **Tests that name today's layout.** `keep-practice.test.ts` and the 17-solid check in `review-context.test.ts:32` use the base M3 builder or review contexts. Keep them unchanged as regression guards. Update the integrated-only lattice assertion in `campaign-shortcuts.test.ts:42` without weakening its gate check. In `route-view.test.ts:51`, keep the old framing assertion for reduced motion and the unchanged contexts, and add assertions for the integrated castle's new view.
+- **The level.** `buildM3Keep` (`src/game/content/keep-m3.ts:31`) is shared by reviews and integrated play. Keep it unchanged, along with `LEVELS.keep`. Append to the fresh bound level in `bindCampaign` (`src/game/content/review-context.ts:148`) after the factory returns.
+- **Castle presence.** Set an explicit flag alongside the append only when `stage === "integrated" && id === "keep"`. Leave `keepArea` and `m3AreaBindings.keep` alone. Carry the same decision to validation, lessons, stamps, camera, ground and lawn handoff, haze, regalia, trim and wildlife. Never infer it from piece count, art mode or crest count. The Crown review also has sixteen crests.
+- **The fixed layout.** `validateCourtyard` (`src/game/course-validation.ts:99`) compares Skykeep with an exact copy. Check the complete ordered castle layout for each stage including closures, preserve the old expectation elsewhere and retain the gate and Crown tests.
+- **Regression tests.** Preserve `keep-practice.test.ts` and `review-context.test.ts:32` for the shared builder. Update only the integrated lattice expectation in `campaign-shortcuts.test.ts:42` and retain the gate check. `route-view.test.ts:51` currently checks lens identity on the integrated context. Assert the blended lens and separate aim there for the castle. Add new tests for reduced motion and non-castle contexts, including `after.lens === original.lens`, baseline eyes, aim, pullback, tilt and easing. Cover manual takeover, a partially blocked view and fallback to the original frame.
 - **The fingerprint.** `contentFingerprint` (`src/game/replay-recording.ts:71`) covers every piece. The M3 recorder also hashes the levels and includes `Sim.replayState()` in its per-step hash (`src/game/m3-replay.ts:95,207,253`; `src/game/sim.ts:700`). The proposed record is checked by `npm run freeze:m3` and the integrated soak binding (`scripts/desktop-soak/checks.mjs:77`), among other QA gates. The freeze also checks source hashes that already drifted on `main`, including `sim.ts`. Confirm which tests fail on each revision; don't treat a fixed count of failures as a pass.
 - **The production QA entry.** `scripts/game-entry.mjs:7–42` selects integrated for normal local dev, but M2 for ordinary production. The `integrated` profile in `scripts/study-build.mjs:36–68` builds and serves the full campaign locally without changing the publishing entry.
-- **The first view.** `RouteView` (`src/game/route-view.ts:86`) already handles it. Two things change for Skykeep: the lens it returns, and a look point 0.73 higher, or 0.15 on an upright phone. Both follow its own `amount`, so they ease in and out with the rest. It gives up if the camera would touch a wall, and the gatehouse is clear of it. The renderer already takes the lens from each frame (`src/game/render.ts:2060`).
+- **The first view.** In `RouteView.frame` (`src/game/route-view.ts:81–100`), keep the `0.79` pivot lift, tilt and boom calculation. Compute the eye first. For each candidate let `a = this.amount * fraction` and `p` be the existing portrait weight. With normal motion, add `a * lerp(0.73, 0.15, p)` to a separate copy of the pivot's y for the aim, and blend from the original 52° to `lerp(60, 68, p)` by `a` on a copy of the lens. Use that aim and lens in `cameraFrame` and `pipInView`, keep the sightline and boot checks, and return the pair only for an accepted frame. With reduced motion omit both additions. The renderer takes the lens from each frame (`src/game/render.ts:2060`).
 - **The nearby check.** `src/game/render.ts:2054` passes every piece to the live camera; `viewBounds` at `:2110` serves the separate photo and introduction cameras. Keep their full bounds and compare the filtered live view against the unfiltered live view.
 - **The haze.** `src/game/art/daylight.ts:18` has the pair for each land, and `:167` has the Performance pair.
-- **The stars.** Apply the shared pivot transform at `src/game/art/court-trim.ts:151`. `src/game/art/home-sky.test.ts` reconstructs the old transform; keep that coverage for non-castle Skykeep and add the castle variant. `src/game/art/restored-sky.ts:16–28` uses the parent's x scale for the illustrated reveal cutoff, while `starThread` uses local x. Scaling the parent keeps them in step.
+- **The stars.** `restoredSky.frame` (`src/game/art/court-trim.ts:150`) handles illustrated art. `World.syncRestoration` (`src/game/render.ts:1478–1483`) uses `simpleRegalia` directly for graybox and skips that frame hook. Retain the graybox sky and give both paths the same transform helper before drawing with the active camera in `World.render`. Apply it once per parent, without compounding. Add castle cases alongside the original `home-sky.test.ts` coverage. The GLB reveal cutoff follows parent x scale (`src/game/art/restored-sky.ts:16–28`) and `starThread` uses local x. Keep them in step.
 - **Lawn handoff.** `terrainGeometry` (`src/game/art/terrain.ts:192`) currently combines the K00 and extension grass tops in `terrain-courtyard`. `mountOpening` (`src/game/art/skykeep-opening.ts:254–285`) replaces it with the 48 × 42 `lawnGeometry()`. Split the grass caps by role before the handoff and keep `shadeLawn`'s contact UVs on K00; clamping them wouldn't make those edge samples neutral.
 - **Wood and light.** `paintFor` (`src/game/art/terrain.ts:130`) currently treats every static Keep wood top as a pad. Keep the original 0–16 paint, and use pad paint on new jump pads 83–85 only. Use plain timber or end grain on the new jetty, bridge and lattice. Give the hall shelves and table their own warm vertex-lit batch and material outside `daylight.ts`'s outdoor floor list. A different mesh name isn't enough if it shares the patched outdoor material.
 - **Ferry art.** The static terrain pass skips movers. The generic ferry would use a separate top and body mesh (`src/game/render.ts:1028–1038`) with cached plank and bark maps. Budget two base draws when both meshes are visible, plus any shadow pass; two new texture allocations aren't guaranteed. If finished art replaces them, retire both fallback meshes, keep the replacement in sync with support 86, and check returns for resource growth.
 - **Fading roofs.** `CameraCover` (`src/game/camera-cover.ts`), through `registerCover` in `src/game/art/skykeep.ts`.
 - **The title castle.** `belfries()` (`src/game/art/title-garden.ts:77`).
-- **Lesson lines.** `src/game/lessons.ts:87` has one for each of the nine moves, worded for keys, controllers and touch. A level shows them through its `cues` (`src/game/levels.ts:170`). The content fingerprint leaves cues out, but the M3 recorder hashes the full level.
-- **Reading the moves.** The sim already resolves launches and kicks with support indices (`src/game/sim.ts:1667,1713`). Take landing facts at `:1234`, before `onLand` (`:1726`) turns a pound into idle or a dive into a slide. A pull-up changes the action too; pair the grab or climb with its completed landing, not just with the last airborne action. The board can consume these facts at the same fixed-step boundary as the story (`src/game/game.ts:556`).
+- **Lesson lines.** `src/game/lessons.ts:103–105` teaches a running dive. A one-shot cue goes into `shownCues` (`src/game/sim.ts:2176–2185`). For integrated pad 84, use a repeatable support check like the timber lesson in `playTip` (`:2269`). Use `bindingLabel("jump", device)` then `bindingLabel("attack", device)` for keys and pad. Touch needs a tap released before `TOUCH_HOLD_MS` (170 ms). Keep other cues intact. The M3 recorder hashes the full level, including cues.
+- **Reading the moves.** Capture launches and kicks (`src/game/sim.ts:1667,1713`) and landing facts at `:1234` before `onLand` turns a pound into idle or a dive into a slide. Pair a grab or climb with its completed landing. Read events after the fixed step (`src/game/game.ts:556`). The old `recordWallKick` can retain a kick across a landing. Keep its drill separate from stamp eligibility. `showPractice` sets cue text without an announcement. `cueVisible` (`src/game/hud-model.ts:106`) normally hides it in midair, so the toast must render independently of `CueLane` (`src/components/game/hud.tsx:123`).
 - **A record beside the save.** `src/game/story/record.ts` is the pattern. The save itself rejects fields it doesn't know.
 - **Shaft rims.** Actual contacts on 77 and 78 at 7.1 feet-height entered `ledge` from `jump` but not from `wall`: `CATCHES` at `src/game/sim.ts:137` excludes `wall`, and `tryAttach` checks it before `grabPose`. The separate `tryLedge` step-up can run at higher contacts and isn't affected by the grab filter. Keep `wallPracticeSupports` at `[13, 14]`; `recordWallKick` also uses that pair, and widening it would change the existing drill. If the real kick route needs a rim change, adjust the shaft blockout and rerun the station checks.
 - **Gaps reach further than they look.** A far edge catches Pip from about 0.9 below. A long jump covers 3.9 on flat ground but clears a gap of 6.25, and a running jump clears 5.5.
 - **Scenery that reads the 11-crest level directly:** `skykeep-garden.ts` and `skykeep-paving.ts`. Nothing on its list of props stands in the school's yard. The nearest is a tree at x 22.5, z 8.
-- **Trim.** `src/game/art/skykeep-finish.ts:48` puts the practice corner's brass trim on every piece from 7 up. Stop it at 16, or all 70 new ones get it.
+- **Trim.** `src/game/art/skykeep-finish.ts:48` puts the practice corner's brass trim on every piece from 7 up. Stop it at 16, or all 78 new ones get it.
 - **Birds.** From the third stage of the restoration they circle at x ±31, 11.6 to 14 high, between z −33 and −21 (`src/game/art/wildlife.ts:123`). That's just over the hall roof and up to the great tower's face. Move the circle clear.
 
-## Appendix: the tested layout
+## Appendix: proposed layout
 
-Numbers follow today's 0 to 16. Ground pieces are listed first. Some towers and walls overlap each other, as today's roof ledge overlaps its wall. Pieces 17 to 20 are grass and 21 is sand. 24, 28, 59 to 65, 73 and 83 to 86 are wood. The rest are stone. Materials don't change how Pip moves.
+Numbers follow today's 0 to 16. The revision extends shelf 59 and adds 87–94. Some towers and walls intentionally meet or overlap, as today's roof ledge overlaps its wall. Pieces 17–20 are grass and 21 is sand. Pieces 24, 28, 59–65, 73 and 83–86 are wood. The rest are stone. Materials don't change movement.
 
-| # | Piece | x | y | z | |
+| # | Piece | x | y | z | Notes |
 |---|---|---|---|---|---|
 | 17 | west tower ground | −30 to −24 | −4 to 0 | −18 to −12.8 | |
 | 18 | west ground | −28 to −24 | −4 to 0 | −12.8 to −10 | |
@@ -364,7 +398,7 @@ Numbers follow today's 0 to 16. Ground pieces are listed first. Some towers and 
 | 56 | great tower | −4.5 to 4.5 | 0 to 16.5 | −39 to −33 | |
 | 57 | hall turret, left | −16 to −12 | 0 to 14 | −39.5 to −35.5 | |
 | 58 | hall turret, right | 12 to 16 | 0 to 14 | −39.5 to −35.5 | |
-| 59 | shelf 1 | 10 to 13 | 0 to 1.35 | −34.9 to −32.55 | |
+| 59 | shelf 1 | 10 to 13 | 0 to 1.35 | −35.5 to −32.55 | flush with 58, subject to Build 3 checks |
 | 60 | shelf 2 | 10 to 13 | 0 to 2.7 | −32.55 to −30.2 | |
 | 61 | shelf 3 | 10 to 13 | 0 to 4.05 | −30.2 to −27.85 | |
 | 62 | shelf 4 | 10 to 13 | 0 to 5.4 | −27.85 to −25.5 | |
@@ -392,3 +426,11 @@ Numbers follow today's 0 to 16. Ground pieces are listed first. Some towers and 
 | 84 | lane pad 2 | 27 to 30.2 | 0 to 0.75 | 13 to 18 | |
 | 85 | lane pad 3 | 27 to 30.2 | 0 to 0.75 | 3.2 to 6.6 | |
 | 86 | mail ferry | 17 to 19.8 | 6.7 to 7.2 | −15.3 to −12.5 | slides 3.2 either way in x, 9 s there and back |
+| 87 | north return walk | 24 to 62.4 | −0.6 to 0 | −30.4 to −13.2 | joins 21, 88 and 89 |
+| 88 | east return walk | 49.4 to 62.4 | −0.6 to 0 | −13.2 to 30.4 | leads north around the belfry |
+| 89 | ferry landing ground | 14 to 24 | −0.6 to 0 | −30.4 to −19 | walk south onto K00 under 33 |
+| 90 | east parapet | 49.1 to 49.4 | 3.2 to 3.95 | −8.4 to 26.4 | on 31 |
+| 91 | north parapet | 23.4 to 41.6 | 6.4 to 7.15 | −11.4 to −11.1 | on 34, clear of 33 |
+| 92 | north outer wall | 14 to 62.4 | 0 to 1 | −30.4 to −30.1 | |
+| 93 | east outer wall | 62.1 to 62.4 | 0 to 1 | −30.1 to 30.4 | |
+| 94 | south end of return walk | 50 to 62.1 | 0 to 1 | 30.1 to 30.4 | meets turret 36 |
