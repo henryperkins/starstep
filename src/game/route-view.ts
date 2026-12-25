@@ -10,6 +10,7 @@ function smooth(a: number, b: number, x: number) {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 }
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const distance = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 // A new draw of the same simulation step must not roll another impact.
@@ -63,6 +64,7 @@ export class RouteView {
     const reach = distance(look, base);
     const portrait = 1 - smooth(0.5, 1.05, lens.aspect);
     const court = level === "keep";
+    const castle = court && sim.level.castle && !sim.reducedMotion;
     let weight = 0;
     // Put the near coin below the tablet and leave headroom for the gold
     // crown. Release well before the existing west turn on the far bank.
@@ -95,12 +97,15 @@ export class RouteView {
       const pivot = { ...look, y: look.y + amount * lift };
       const h = Math.cos(angle) * radius;
       const eye = { x: pivot.x + h * Math.sin(yaw), y: pivot.y + radius * Math.sin(angle), z: pivot.z + h * Math.cos(yaw) };
-      const safe = cameraFrame(pivot, eye, offset, boxes, lens);
-      const clear = (from: Vec3) => pipInView(from, pivot, sim.player.pos, boxes, lens) &&
+      // The castle needs a wider picture and a higher aim. The eye stays where it was.
+      const aim = castle ? { ...pivot, y: pivot.y + amount * mix(0.73, 0.15, portrait) } : pivot;
+      const wide = castle ? { ...lens, fovDeg: mix(lens.fovDeg, mix(60, 68, portrait), amount) } : lens;
+      const safe = cameraFrame(aim, eye, offset, boxes, wide);
+      const clear = (from: Vec3) => pipInView(from, aim, sim.player.pos, boxes, wide) &&
         sightlineClear(from, look, boxes) && sightlineClear(from, { x, y: y - 0.51, z }, boxes);
       if (distance(safe.base, eye) > 0.01 || !clear(safe.base)) continue;
       if (distance(safe.shown, safe.base) > distance(base, shown) + 0.01 || !clear(safe.shown)) safe.shown = safe.base;
-      return { ...safe, look: pivot, lens };
+      return { ...safe, look: aim, lens: wide };
     }
     return view;
   }

@@ -4,18 +4,21 @@ import * as THREE from "three";
 import { CameraCover } from "@/game/camera-cover";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { ChaseView, pipInView } from "@/game/camera-visibility";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext, buildReviewContext } from "@/game/content/review-context";
 import { M3_FACADE } from "@/game/content/keep-m3";
 import { courseFixture } from "@/game/m2-test-fixture";
 import { ImpactSample, RouteView } from "@/game/route-view";
 import { visualSolidBoxes } from "@/game/view-clip";
 
 const context = buildIntegratedContext();
+const review = buildReviewContext("crown", "illustrated");
 const still = { x: 0, y: 0, z: 0 };
 const lensFor = (aspect: number) => ({
   fovDeg: CAMERA_LENS.fov, aspect, near: CAMERA_LENS.near, pad: CHASE_CAMERA.nearPlanePad,
 });
 type View = ReturnType<ChaseView["frame"]>;
+const { lerp, smoothstep } = THREE.MathUtils;
+const castleLens = (aspect: number) => lerp(60, 68, 1 - smoothstep(aspect, 0.5, 1.05));
 
 function project({ shown, look, lens }: View, x: number, y: number, z: number) {
   const cam = new THREE.PerspectiveCamera(lens.fovDeg, lens.aspect, lens.near, CAMERA_LENS.far);
@@ -48,7 +51,8 @@ test("M3 arrival separates the peak coin from the tablet and keeps the restored 
     assert.ok(separation(after) > 0.015);
     assert.ok(project(after, x, y + 1.36, z).y > 0.04);
     assert.ok(project(after, 0, 0, 16).y < (aspect < 1 ? 0.68 : 0.75));
-    assert.equal(after.lens, original.lens);
+    assert.ok(Math.abs(after.lens.fovDeg - castleLens(aspect)) < 1e-9);
+    assert.deepEqual({ ...after.lens, fovDeg: original.lens.fovDeg }, original.lens);
     assert.ok(pipInView(after.shown, after.look, sim.player.pos, boxes, after.lens));
     assert.deepEqual(sim.snapshot(), state);
     assert.deepEqual(route.frame(sim, original, boxes, 0, () => true), after);
@@ -136,4 +140,101 @@ test("The gate header is a reversible cover variant and never replaces a shared 
   tree.dispose();
   geometry.dispose();
   source.dispose();
+});
+
+const screens = [[1280, 800], [844, 390], [390, 844], [360, 800], [320, 568]] as const;
+
+/** The arrival at one screen size, with the castle and in the Crown review, which keeps the plain court. */
+function arrivals(t: test.TestContext, calm = false) {
+  const views = [context, review].map(from => {
+    const { sim, input, tick } = courseFixture("keep", undefined, from);
+    t.after(() => input.dispose());
+    if (calm) sim.updatePrefs({ reducedMotion: true });
+    tick([], 95);
+    const boxes = visualSolidBoxes(sim.solids);
+    return (mode: "smart" | "free", aspect: number) => {
+      sim.setCameraMode(mode);
+      const original = new ChaseView().frame(sim, boxes, lensFor(aspect), still, 0);
+      return { original, view: new RouteView().frame(sim, original, boxes, 0, () => true) };
+    };
+  });
+  return (mode: "smart" | "free", aspect: number) => ({ castle: views[0](mode, aspect), plain: views[1](mode, aspect) });
+}
+
+test("The castle keeps the arrival's eye and widens the lens until every front gate and the tallest spire fit", t => {
+  const arrive = arrivals(t);
+  const gates = context.levels.keep!.doors.filter(d => d.course !== "crown");
+  assert.equal(gates.length, 3);
+  for (const mode of ["smart", "free"] as const) for (const [w, h] of screens) {
+    const size = mode + " " + w + "x" + h, { castle, plain } = arrive(mode, w / h);
+    assert.deepEqual(castle.view.base, plain.view.base, size);
+    assert.deepEqual(castle.view.shown, plain.view.shown, size);
+    assert.equal(plain.view.lens, plain.original.lens, size);
+    const portrait = 1 - smoothstep(w / h, 0.5, 1.05);
+    assert.ok(Math.abs(castle.view.look.y - plain.view.look.y - lerp(0.73, 0.15, portrait)) < 1e-9, size);
+    assert.deepEqual([castle.view.look.x, castle.view.look.z], [plain.view.look.x, plain.view.look.z], size);
+    assert.ok(Math.abs(castle.view.lens.fovDeg - castleLens(w / h)) < 1e-9, size);
+    const seen = (x: number, y: number, z: number) => {
+      const at = project(castle.view, x, y, z);
+      assert.ok(at.x > 0.02 && at.x < 0.98 && at.y > 0.02 && at.y < 0.98, size + " " + [x, y, z]);
+    };
+    for (const { x, z } of gates) for (const side of [-1.33, 1.33]) for (const y of [0, 3.3]) seen(x + side, y, z);
+    // The great tower stands 16.5 high at z -36. Its spire may reach 22.3.
+    seen(0, 22.3, -36);
+  }
+});
+
+test("Reduced motion keeps the arrival it had before the castle", t => {
+  const arrive = arrivals(t, true);
+  for (const [w, h] of screens) {
+    const { castle, plain } = arrive("free", w / h);
+    assert.notEqual(castle.view, castle.original);
+    assert.deepEqual(castle.view, plain.view);
+    assert.equal(castle.view.lens, castle.original.lens);
+  }
+});
+
+test("The castle's lens closes on the way to the fountain and lets go for a manual look", t => {
+  const { sim, input, tick } = courseFixture("keep", undefined, context);
+  t.after(() => input.dispose());
+  tick([], 95);
+  const boxes = visualSolidBoxes(sim.solids);
+  const from = () => new ChaseView().frame(sim, boxes, lensFor(1.6), still, 0);
+  sim.player.pos.x = 2.4;
+  const lenses = [16, 14.5, 13, 11.5, 10].map(z => {
+    sim.player.pos.z = z;
+    return new RouteView().frame(sim, from(), boxes, 0, () => true).lens.fovDeg;
+  });
+  for (let i = 1; i < lenses.length; i++) assert.ok(lenses[i] < lenses[i - 1], lenses.join());
+  assert.ok(lenses[0] > 59 && lenses[4] > CAMERA_LENS.fov && lenses[4] < 53, lenses.join());
+  sim.player.pos.z = 8.7;
+  const beyond = from();
+  assert.equal(new RouteView().frame(sim, beyond, boxes, 0, () => true), beyond);
+
+  Object.assign(sim.player.pos, { x: 0, z: 16 });
+  const original = from(), route = new RouteView();
+  let { fovDeg } = route.frame(sim, original, boxes, 0, () => true).lens;
+  assert.ok(Math.abs(fovDeg - 60) < 1e-9);
+  sim.camManual = 0.8;
+  for (let i = 0; i < 60; i++) {
+    const next = route.frame(sim, original, boxes, 1 / 60, () => true).lens.fovDeg;
+    assert.ok(next <= fovDeg);
+    fovDeg = next;
+  }
+  assert.equal(route.frame(sim, original, boxes, 1 / 60, () => true), original);
+});
+
+test("A wall behind the arrival shortens the castle's lens and aim with the boom", t => {
+  const { sim, input, tick } = courseFixture("keep", undefined, context);
+  t.after(() => input.dispose());
+  tick([], 95);
+  const boxes = visualSolidBoxes(sim.solids);
+  const original = new ChaseView().frame(sim, boxes, lensFor(1.6), still, 0);
+  const full = new RouteView().frame(sim, original, boxes, 0, () => true);
+  const z = lerp(original.base.z, full.base.z, 0.65);
+  const wall = { ...boxes[0], minX: -6, maxX: 6, minZ: z, maxZ: z + 1, maxY: 12 };
+  const near = new RouteView().frame(sim, original, [...boxes, wall], 0, () => true);
+  assert.ok(near.base.z < z);
+  assert.ok(Math.abs(near.lens.fovDeg - 56) < 1e-9, String(near.lens.fovDeg));
+  assert.ok(Math.abs(near.look.y - original.look.y - (0.79 + 0.73) / 2) < 1e-9);
 });
