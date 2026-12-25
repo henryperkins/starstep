@@ -1,6 +1,6 @@
 # Skykeep: a castle, a courtyard and a training ground
 
-**Status:** Proposed on December 24, 2026. Revised on December 25. Henry's explicit approval is pending for Build 1. Construction has yet to begin.
+**Status:** Proposed on December 24, 2026. Revised on December 25. Henry authorized Build 1 with “Begin build 1.” Work is in progress. Acceptance awaits Henry’s playtests on a computer and a phone.
 
 **Merges:** the proposal given in chat on December 24, and "STARSTEP-Skykeep-Citadel-Redesign-v0.4.zip", called the Citadel plan here.
 
