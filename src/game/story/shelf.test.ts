@@ -12,11 +12,11 @@ async function published(entry: string) {
     define: { "import.meta.env.VITE_STARSTEP_ENTRY": JSON.stringify(entry) },
     build: { write: false, rolldownOptions: { input: path("./shelf.ts"), preserveEntrySignatures: "strict" } },
   }) as Rollup.RollupOutput;
-  return output.map(file => file.fileName).filter(name => /\.(glb|mp3)$/.test(name));
+  return output.map(file => file.fileName).filter(name => /\.(glb|mp3|webp)$/.test(name));
 }
 
-test("the models and recordings go into the local 16-crest game, and into no other build", async () => {
+test("the models, recordings and paintings go into the local 16-crest game, and into no other build", async () => {
   const files = await published("integrated"), of = (kind: string) => files.filter(name => name.endsWith(kind)).length;
-  assert.deepEqual([of(".glb"), of(".mp3")], [8, 44]);
+  assert.deepEqual([of(".glb"), of(".mp3"), of(".webp")], [8, 44, 3]);
   for (const entry of ["m2", "review"]) assert.deepEqual(await published(entry), [], entry);
 });

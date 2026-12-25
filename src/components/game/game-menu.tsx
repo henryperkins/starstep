@@ -19,6 +19,8 @@ import { ComparePanel, PlaySwitch } from "./compare-panel";
 import { useProduction, useTreatment } from "@/game/production";
 import { GildedCrest, PlayGem } from "./insignia";
 import { storyTitle } from "@/game/content/story-words";
+import { sceneFor } from "@/game/story/book";
+import { readLetters } from "@/game/story/record";
 import "./production.css";
 
 type Panel = "compare" | "journal" | "settings" | "graphics" | "scenery" | "controls";
@@ -94,7 +96,7 @@ function TitleScreen({ hud, open, leave }: { hud: Hud; open: (panel: Panel) => v
   );
 }
 
-function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
+function PauseMenu({ hud, open, reread }: { hud: Hud; open: (panel: Panel) => void; reread?: (crest: string) => void }) {
   const gilt = useTreatment("panels");
   const waiting = useChange("save") ? pendingCrests(hud) : null;
   const ending = postgame(hud);
@@ -118,6 +120,8 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
       <div className="pause-actions mt-4 grid gap-2">
         <MenuAction action="resume" tone="primary" data-menu-default={!!waiting || undefined} onClick={requestResume}>Resume</MenuAction>
         <MenuAction action="journal" onClick={() => open("journal")}>Course Journal</MenuAction>
+        {reread && readLetters().filter(crest => sceneFor(crest)).map(crest =>
+          <MenuAction key={crest} action="letter-again" onClick={() => reread(crest)}>The letter</MenuAction>)}
         {ending && <MenuAction action="credits" onClick={() => useViewing.getState().controls?.credits()}>Credits</MenuAction>}
         <MenuAction action="settings" onClick={() => open("settings")}>{gilt && <Settings size={18} aria-hidden />}Settings</MenuAction>
         <MenuAction action="controls" onClick={() => open("controls")}>{gilt && <Gamepad2 size={20} aria-hidden />}Controls</MenuAction>
@@ -137,7 +141,7 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
 }
 
 /** `leave` does what a button says, after a letter if there is one to read first. */
-export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
+export function GameMenu({ hud, leave, reread }: { hud: Hud; leave: Leave; reread?: (crest: string) => void }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const pending = hud.pendingConfirm;
   const compareHere = useProduction(p => reviewBuild && !p.previous && p.quick);
@@ -146,6 +150,7 @@ export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
   const receipt = useTreatment("prizes");
   const book = useTreatment("book");
   const panels = useTreatment("panels");
+  const story = useTreatment("story");
   const title = !pending && hud.mode === "title" && panel === null;
   const crest = !pending && hud.mode === "crest";
   const panelOpen = !pending && panel !== null;
@@ -241,7 +246,7 @@ export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
           </>
         ) : title ? <TitleScreen hud={hud} open={open} leave={leave} />
           : crest ? <CrestCard hud={hud} engraved={prize} leave={leave} />
-          : <PauseMenu hud={hud} open={open} />}
+          : <PauseMenu hud={hud} open={open} reread={story ? reread : undefined} />}
         {!panelOpen && !title && !pending && (timber || unconfirmed || compareHere) && (
           <PlaySwitch inline={!!unconfirmed || compareHere} landing={timber} />
         )}

@@ -11,6 +11,7 @@ import { silenceReason } from "@/game/sound-mix";
 import { useStory } from "@/game/story/layer";
 import { fromLastVisit, nextPost, noPost, openLetter } from "@/game/story/letter";
 import { keepLetter, unreadLetters } from "@/game/story/record";
+import { letters } from "@/game/content/story-words";
 import { useHud, type Hud } from "@/game/store";
 import { useViewing } from "@/game/viewing";
 import { Introduction } from "@/components/game/camera-views";
@@ -53,6 +54,7 @@ function useLetter(hud: Hud) {
     if (crest && unread) keepLetter(crest, true);
   }, [crest, unread]);
   return {
+    crest: post.crest,
     letter: openLetter(on, post, hud.mode, !!pressed),
     leave: (go: () => void) => {
       // Start brings back what the last visit left unread.
@@ -86,7 +88,11 @@ export function GameOverlay() {
       requestAnimationFrame(() => requestAnimationFrame(() => ready(performance.now())));
     });
   }, [hud.errorKind, taps]);
-  const { letter, leave, close } = useLetter(hud);
+  const { letter, leave, close, crest } = useLetter(hud);
+  const story = useTreatment("story");
+  const [again, setAgain] = useState<string | null>(null);
+  const reread = again && story ? letters[again] : undefined;
+  const returnToLetter = useRef(false);
   const viewing = useViewing(state => state.mode);
   const pausedCredits = useRef(false);
   useLayoutEffect(() => {
@@ -103,6 +109,11 @@ export function GameOverlay() {
   useEffect(() => {
     if (playing) focusPlayfield();
   }, [playing]);
+  useLayoutEffect(() => {
+    if (!returnToLetter.current || again || hud.mode !== "pause") return;
+    returnToLetter.current = false;
+    document.querySelector<HTMLButtonElement>('[data-pause-action="letter-again"]')?.focus();
+  }, [again, hud.mode]);
 
   const menu = playing ? null : (
     <div className="contents"
@@ -124,8 +135,9 @@ export function GameOverlay() {
         event.currentTarget.querySelector<HTMLElement>('[data-pause-action="stay"]')?.focus();
       }}>
       {hud.error ? <ErrorScreen hud={hud} /> :
-        letter ? <LetterPage letter={letter} paused={hud.mode === "pause"} close={close} /> :
-        <GameMenu key={hud.mode} hud={hud} leave={leave} />}
+        letter ? <LetterPage letter={letter} crest={crest} paused={hud.mode === "pause"} close={close} /> :
+        reread ? <LetterPage letter={reread} crest={again} paused close={() => { returnToLetter.current = true; setAgain(null); }} again /> :
+        <GameMenu key={hud.mode} hud={hud} leave={leave} reread={crest => setAgain(crest)} />}
     </div>
   );
   const { button, line } = useStory();

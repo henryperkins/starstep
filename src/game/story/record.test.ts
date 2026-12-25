@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { memoryStorage } from "@/game/m2-test-fixture";
-import { keepLetter, openRecord, STORY_KEY, unreadLetters } from "./record.ts";
+import { keepLetter, openRecord, readLetters, STORY_KEY, STORY_READ_KEY, unreadLetters } from "./record.ts";
 
 const holding = (raw: string) => {
   const access = memoryStorage();
@@ -40,7 +40,26 @@ test("a letter waits for the next visit until it has been read, whoever is heard
   assert.deepEqual([...openRecord(access).heard], ["pell/start"]);
   keepLetter("meadow-summit", false, access);
   assert.deepEqual(unreadLetters(access), []);
-  assert.deepEqual(JSON.parse(access()!.getItem(STORY_KEY)!), { v: 1, heard: ["pell/start"] }, "nothing is left of it");
+  assert.deepEqual(readLetters(access), ["meadow-summit"]);
+  assert.deepEqual(JSON.parse(access()!.getItem(STORY_KEY)!), { v: 1, heard: ["pell/start"], read: ["meadow-summit"] }, "the letter can be opened again");
+});
+
+test("an older tab that rewrites the story record cannot hide a letter that has been read", () => {
+  const access = memoryStorage();
+  keepLetter("meadow-summit", false, access);
+  access()!.setItem(STORY_KEY, JSON.stringify({ v: 1, heard: ["pell/start"] }));
+  assert.deepEqual(readLetters(access), ["meadow-summit"]);
+  assert.deepEqual(JSON.parse(access()!.getItem(STORY_READ_KEY)!), ["meadow-summit"]);
+});
+
+test("a letter that has been read stays available to open again, and a record from before that has none", () => {
+  const access = memoryStorage();
+  keepLetter("meadow-summit", true, access);
+  assert.deepEqual(readLetters(access), []);
+  keepLetter("meadow-summit", false, access);
+  openRecord(access).hear("pell/start");
+  assert.deepEqual(readLetters(access), ["meadow-summit"]);
+  assert.deepEqual(readLetters(holding('{"v":1,"heard":["pell/start"]}')), []);
 });
 
 test("a record from before letters were kept has none waiting, and a damaged list of them loses nobody who was heard", () => {
@@ -48,6 +67,20 @@ test("a record from before letters were kept has none waiting, and a damaged lis
     ['{"v":1,"heard":["pell/start"],"unread":[7,"meadow-summit",null]}', ["meadow-summit"]]] as const) {
     assert.deepEqual(unreadLetters(holding(raw)), waiting, raw);
     assert.deepEqual([...openRecord(holding(raw)).heard], ["pell/start"], raw);
+  }
+});
+
+test("a letter closed while storage refuses the write can still be opened again during this visit", () => {
+  const refuse = () => { throw new DOMException("refused", "SecurityError"); };
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: refuse, setItem: refuse, removeItem: refuse } });
+  try {
+    keepLetter("meadow-summit", false);
+    assert.deepEqual(readLetters(), ["meadow-summit"]);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+    else delete (globalThis as { localStorage?: unknown }).localStorage;
+    keepLetter("meadow-summit", true);
   }
 });
 

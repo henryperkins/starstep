@@ -96,8 +96,16 @@ export function useCardFit(ref: RefObject<HTMLElement | null>, active: boolean, 
       if (seen) chosen()?.scrollIntoView({ block: "nearest" });
     });
     room.observe(card.closest(".game-menu-position, .ending-view") ?? card);
+    // A card can keep its own size when only the text grows. The buttons follow that text.
+    const watchButtons = () => {
+      for (const button of card.querySelectorAll("[data-pause-action]")) room.observe(button);
+    };
+    watchButtons();
     // A save can finish and take its warning with it, or the journal can turn a page.
-    const words = new MutationObserver(() => fit(card));
+    const words = new MutationObserver(() => {
+      watchButtons();
+      fit(card);
+    });
     words.observe(card, { childList: true, characterData: true, subtree: true });
     card.addEventListener("scroll", scrolled, true);
     card.addEventListener("focusin", focused);

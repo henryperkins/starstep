@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { GildedCrest } from "./insignia";
 import { Check, Clock3, Star, TriangleAlert } from "lucide-react";
 import { useTreatment } from "@/game/production";
@@ -8,12 +8,24 @@ import { useChange } from "@/game/comparison";
 import { UNCONFIRMED_SAVE, pendingCrests, crestCard, runLossSummary } from "@/game/hud-model";
 import type { Hud } from "@/game/store";
 import { parcel } from "@/game/story/letter";
+import { paintings, sceneFor } from "@/game/story/book";
+import { paintingUrl } from "@/game/story/shelf";
 import { MenuAction, SaveNotice } from "@/components/game/menu-action";
 import "./story-cards.css";
 
 /** `leave` does what a button says, after the crest's letter if it has one. */
 export function CrestCard({ hud, engraved, leave }: { hud: Hud; engraved?: boolean; leave: (go: () => void) => void }) {
-  const { note } = parcel(useTreatment("story"), hud.crestId);
+  const story = useTreatment("story");
+  const { note } = parcel(story, hud.crestId);
+  // The letter's paintings can arrive while the crest card is still open.
+  useEffect(() => {
+    const scene = story ? sceneFor(hud.crestId) : undefined;
+    if (!scene) return;
+    for (const page of scene.pages) void paintingUrl(paintings[page.art].file).then(url => {
+      const image = new Image();
+      image.src = url;
+    }, () => {});
+  }, [story, hud.crestId]);
   const words = useRef<HTMLDivElement>(null), noted = !!note && !hud.saveWarning;
   // After a retry that works the note takes the warning's place, so the card is read from the top again.
   useLayoutEffect(() => { if (noted && words.current) words.current.scrollTop = 0; }, [noted]);
