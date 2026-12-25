@@ -101,6 +101,9 @@ export function wildlife(root: T.Group, level: Level, preset: Preset) {
   const sites = flowerSites(root, level);
   const pose = new T.Object3D(), ink = new T.Color();
   const { visitors, motes } = density[preset];
+  // The castle fills the old circle, so there the birds fly behind it, higher than its flags
+  // and past the lens's reach. They're drawn larger to look the same from further off.
+  const [high, far, grown] = level.castle ? [24, -50, 1.65] : [12.8, -27, 1];
   let flock: ReturnType<typeof swarm> | undefined;
   let drift: ReturnType<typeof driftingLeaves> | undefined;
   return (time: number, active: boolean, wind: boolean, stage: number, pip: Vec3, eye: T.Vector3, air = time) => {
@@ -125,9 +128,9 @@ export function wildlife(root: T.Group, level: Level, preset: Preset) {
       const a = i * 2.53 + time * (bee ? 2.16 : 1.06);
       if (bird) {
         const flight = time * 0.19 + i * 0.08;
-        pose.position.set(31 * Math.sin(flight), 12.8 + 1.2 * Math.sin(a), -27 + 6 * Math.cos(flight));
+        pose.position.set(31 * Math.sin(flight), high + 1.2 * Math.sin(a), far + 6 * Math.cos(flight));
         pose.rotation.set(0.28, Math.cos(flight) > 0 ? 1.55 : -1.55, 0.2 * Math.cos(a));
-        pose.scale.set(0.69, 0.42, 0.35);
+        pose.scale.set(0.69, 0.42, 0.35).multiplyScalar(grown);
         ink.setHex(0x485c77);
       } else {
         const site = (i * 5) % open;

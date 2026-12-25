@@ -6,6 +6,7 @@ import { heat } from "@/game/art/heat";
 import { animateBurst, burst, retireCrests, type Particle } from "@/game/art/surface-bursts";
 import { debris, imprintScale, terrainTracks } from "@/game/art/tracks";
 import { meadowTufts } from "@/game/art/wind";
+import { castleArt } from "@/game/art/skykeep-castle";
 import { wildlife } from "@/game/art/wildlife";
 import { SPRING, surfaceContact, type Contact } from "@/game/contact";
 import { buildEmber } from "@/game/content/ember";
@@ -270,6 +271,30 @@ test("seeds ride the shared air while birds and bees keep their own time", () =>
   assert.deepEqual(seeds, poses(5)[0]);
   assert.notDeepEqual(seeds, poses(9)[0]);
   assert.deepEqual(visitors, poses(9)[1]);
+});
+
+test("over the castle the birds fly clear of its towers, its flags and any lens there, and elsewhere as before", () => {
+  const eye = new T.Vector3(0, 2, 14), castle = buildIntegratedContext().levels.keep!;
+  const [before, after] = [LEVELS.keep, castle].map(level => {
+    const root = new T.Group(), show = wildlife(root, level, "balanced"), path = new T.Box3();
+    // Once round and a little more.
+    for (let time = 0; time < 40; time += 0.1) {
+      show(time, true, false, 6, zero, eye);
+      const mesh = root.getObjectByName("garden-visitors") as T.InstancedMesh;
+      for (const bird of [2, 5]) path.expandByPoint(at(mesh, bird));
+    }
+    return path;
+  });
+  assert.deepEqual([before.min, before.max].map(p => p.toArray().map(n => Math.round(n * 10) / 10)), [[-31, 11.6, -33], [31, 14, -21]]);
+  assert.ok(after.max.x - after.min.x > 61, "the birds still circle");
+  const flags = castleArt(castle, new T.Texture()).geometry;
+  flags.computeBoundingBox();
+  assert.ok(after.min.y > flags.boundingBox!.max.y + 0.3);
+  // The camera trails Pip by six at most, wherever he stands.
+  for (const { min, max } of castle.solids) {
+    const [x, y, z] = after.min.toArray().map((low, k) => Math.max(0, min[k] - after.max.getComponent(k), low - max[k]));
+    assert.ok(Math.hypot(x, y, z) > 7, `${min} to ${max}`);
+  }
 });
 
 test("environment levels follow height above the lava, passing clouds and the local breeze", () => {
