@@ -207,6 +207,37 @@ test("The castle's extra grass meets the painted lawn corner for corner, and non
   for (const geo of [...before.values(), ...castle.values(), lawn, old]) geo.dispose();
 });
 
+test("The lean court lawn covers K00 once, preserving every edge and the spring's fine grid", () => {
+  const lawn = lawnGeometry(true), index = lawn.index!, p = lawn.attributes.position;
+  assert(index.count / 3 <= 3300, "too many lawn triangles");
+  const touched = new Set<number>();
+  let area = 0;
+  for (let i = 0; i < index.count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => {
+      const j = index.getX(i + k);
+      touched.add(j);
+      return new T.Vector3().fromBufferAttribute(p, j);
+    });
+    const twice = b.sub(a).cross(c.sub(a)).y;
+    assert(twice > 0, "degenerate or inverted face");
+    area += twice / 2;
+  }
+  assert.equal(area, 48 * 42);
+  const color = lawn.attributes.color;
+  for (let i = 0; i < p.count; i++) {
+    if (touched.has(i)) continue;
+    const x = p.getX(i), z = p.getZ(i);
+    assert(Math.abs(x) < 24 && z > -19 && z < 23);
+    assert(Math.abs(x) > 3 || Math.abs(z - 10) > 3);
+    assert(touched.has(i - 1) && touched.has(i + 1));
+    for (let j = 0; j < 3; j++) {
+      const value = (k: number) => color.getComponent(k, j);
+      assert(Math.abs(value(i) - (value(i - 1) + value(i + 1)) / 2) <= 0.05);
+    }
+  }
+  lawn.dispose();
+});
+
 test("The orchard holds both unsupported M05 trees and retains the M03 edge and M04 hedge", () => {
   const placements = orchardAnchors(LEVELS.meadow);
   assert.equal(placements.length, 8);

@@ -87,6 +87,45 @@ export function lawnPaint(x: number, z: number, castle = false) {
   };
 }
 
+// Keep the exact grid at every join and under the basin. Elsewhere omit
+// alternating samples when the neighbouring colours already describe them.
+// UVs are affine in world space, so the blade texture is unaffected.
+function lawnFaces(geo: T.PlaneGeometry, stride: number) {
+  const p = geo.attributes.position, color = geo.attributes.color.array;
+  const rows = geo.parameters.heightSegments;
+  const faces = geo.index!.array;
+  let previous: number[] = [], count = 0;
+  for (let row = 0; row <= rows; row++) {
+    const current: number[] = [];
+    for (let col = 0; col < stride; col++) {
+      const i = row * stride + col;
+      if (row > 0 && row < rows && col % 2 && col < stride - 1 &&
+          (Math.abs(p.getX(i)) > 3 || Math.abs(p.getZ(i) - 10) > 3)) {
+        let error = 0;
+        for (let k = i * 3; k < i * 3 + 3; k++) {
+          error = Math.max(error, Math.abs(color[k] - (color[k - 3] + color[k + 3]) / 2));
+        }
+        if (error <= 0.05) continue;
+      }
+      current.push(i);
+    }
+    // Advance along whichever row has the next corner, keeping the
+    // original diagonal on ties. Both strips share the exact same seam.
+    if (row) {
+      let a = 0, b = 0;
+      while (a + 1 < previous.length || b + 1 < current.length) {
+        faces[count++] = previous[a];
+        faces[count++] = current[b];
+        const back = b + 1 === current.length ||
+          (a + 1 < previous.length && previous[a + 1] + stride <= current[b + 1]);
+        faces[count++] = back ? previous[++a] : current[++b];
+      }
+    }
+    previous = current;
+  }
+  geo.setIndex(new T.BufferAttribute(faces.subarray(0, count), 1));
+}
+
 // Keep the original K00 silhouette. A low frequency color layer follows the
 // world and the painted blades repeat at a separate, much finer scale.
 export function lawnGeometry(castle = false) {
@@ -108,6 +147,7 @@ export function lawnGeometry(castle = false) {
     colors.push(...paint.color);
   }
   geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  if (castle) lawnFaces(geo, stride);
   return geo;
 }
 
