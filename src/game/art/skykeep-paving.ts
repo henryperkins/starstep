@@ -140,56 +140,75 @@ class Batch {
 function borders(plants: Batch, shade: (x: number, z: number, radius: number, opacity: number) => void) {
   let seed = 12013;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const greens = [0x598f24, 0xa6c939, 0x28734a, 0x408f28, 0x79ac1d];
-  const petals = [0xfffbe5, 0xffdc7c, 0xfffbea, 0xff836b, 0xfffdf0];
+  const greens = [0x679929, 0x9cc535, 0x437d35, 0x508c2e, 0x83ac22];
+  const petals = [0xfff5cf, 0xffd476, 0xfff8df, 0xff907c, 0xfffbe3];
 
   function rose(x: number, z: number, height: number, r: number, angle: number, ink: number) {
-    const sx = Math.sin(angle), cz = Math.cos(angle);
+    const turn = Math.sin(angle) * 0.96, tilt = 0.7 + 0.33 * Math.sin(angle * 2.3);
+    const sx = Math.sin(turn), cz = Math.cos(turn), up = Math.cos(tilt), out = Math.sin(tilt);
     const p = (a: number, scale: number, lift: number): Point => {
       const u = Math.cos(a) * r * scale, v = Math.sin(a) * r * scale;
-      return [x + cz * u + sx * (lift - v * 0.68), height + v * 0.73 + lift, z - sx * u + cz * (lift - v * 0.68)];
+      const forward = out * lift - up * v;
+      return [x + cz * u + sx * forward, height + v * out + lift * up, z - sx * u + cz * forward];
     };
-    const center: Point = [x, height, z], disk = p(0, 0, r * 0.31);
-    plants.triangle([x - 0.025, 0, z], [x + 0.025, 0, z + 0.03], center, 0x427226);
+    // Two tapered ribbons meet beneath the cup, visible even from the wall.
+    const base: Point = [x - Math.sin(angle) * height * 0.25, 0.01, z - Math.cos(angle) * height * 0.25];
+    const disk = p(0, 0, r * 0.36);
+    const bend = (dx: number, dz: number): Point => [x - sx * r + dx, height * 0.62, z - cz * r + dz];
+    for (const [dx, dz] of [[r * 0.09, 0], [0, r * 0.09]]) {
+      const l = bend(-dx, -dz), h = bend(dx, dz);
+      plants.triangle(base, l, h, 0x3c702a);
+      plants.triangle(l, h, disk, 0x649627);
+    }
     const n = 5, spread = tau / n;
     for (let j = 0; j < n; j++) {
       const a = j * spread + angle;
-      const l = p(a - spread * 0.49, 0.35, r * 0.12), q = p(a + spread * 0.49, 0.35, r * 0.12);
-      const t = p(a - 0.41, 0.77, r * 0.22), h = p(a + 0.41, 0.77, r * 0.22);
-      const tip = p(a - 0.19, 1.048, r * 0.24), rim = p(a + 0.19, 1.048, r * 0.24);
+      const curl = r * (0.22 + 0.1 * Math.sin(3 * a));
+      const l = p(a - spread / 2, 0.35, r * 0.1), q = p(a + spread / 2, 0.35, r * 0.1);
+      const t = p(a - 0.51, 0.75, curl), h = p(a + 0.51, 0.75, curl);
+      const left = p(a - 0.3, 0.98, curl), tip = p(a, 1.07, curl - r * 0.08), right = p(a + 0.3, 0.98, curl);
       plants.triangle(l, q, disk, j < 3 ? 0xffbe23 : 0xe58018, 1.15);
-      plants.triangle(l, t, q, ink, 1.05);
-      plants.triangle(q, t, h, ink, 1.26);
-      plants.triangle(t, tip, h, ink, 1.17);
-      plants.triangle(h, tip, rim, ink, 1.18);
+      plants.triangle(l, t, q, ink, 0.83);
+      plants.triangle(q, t, h, ink, 1.04);
+      plants.triangle(t, left, tip, ink, 1.18);
+      plants.triangle(t, tip, h, ink, 1.12);
+      plants.triangle(h, tip, right, ink, 1.03);
     }
   }
 
   function bed(x: number, z: number, size: number, flowers: number) {
     shade(x, z, size * 1.63, 0.71);
     const foot: Point = [x, 0.01, z];
-    for (let i = 0; i < 13; i++) {
-      const a = 2.4 * i + random() * 0.35;
-      const reach = size * (0.49 + random() * 0.54);
-      const height = size * (1.31 - reach / size * 0.87 + random() * 0.15);
+    // Keep 52 seed samples before the roses so each bed retains its
+    // sequence of cream, gold and coral flowers.
+    const phase = random() * tau, arch = random();
+    for (let i = 0; i < 10; i++) {
+      const a = phase + 2.4 * i + random() * 0.35;
+      const reach = size * (0.54 + random() * 0.48);
+      const height = size * (1.24 - reach / size * 0.83 + random() * 0.19);
+      const width = 0.22 + random() * 0.1;
       const p = (l: number, w: number, h: number): Point => [
         x + Math.sin(a) * reach * l + Math.cos(a) * size * w,
         height * h,
         z + Math.cos(a) * reach * l - Math.sin(a) * size * w,
       ];
-      const mid = p(0.57, 0, 0.96), tip = p(1, 0, 0.81);
+      const mid = p(0.51, 0, 1), tip = p(1, Math.sin(a * 3) * 0.08, 0.65 + 0.29 * arch);
       const ink = greens[Math.floor(random() * greens.length)];
       for (const s of [-1, 1]) {
-        const edge = p(0.49, s * 0.206, 0.74), rim = p(0.82, s * 0.158, 0.84);
+        const edge = p(0.45, s * width, 0.73), rim = p(0.8, s * width * 0.69, 0.87);
         plants.triangle(foot, edge, mid, ink, s < 0 ? 0.76 : 0.49);
+        if (i % 5 === 4) {
+          plants.triangle(mid, edge, tip, ink, s < 0 ? 1.32 : 0.94);
+          continue;
+        }
         plants.triangle(mid, edge, rim, ink, s < 0 ? 1.23 : 0.82);
         plants.triangle(mid, rim, tip, ink, s < 0 ? 1.48 : 1.04);
       }
     }
     for (let i = 0; i < flowers; i++) {
-      const a = i * 2.4 + 0.6, r = size * (0.24 + 0.29 * random());
+      const a = i * 2.4 + phase, r = size * (0.32 + 0.28 * random());
       rose(x + Math.sin(a) * r, z + Math.cos(a) * r,
-        size * (0.83 + random() * 0.43), size * (0.18 + random() * 0.096), Math.sin(a) * 0.82,
+        size * ((i ? 0.82 : 1.06) + random() * 0.28), size * ((i ? 0.16 : 0.19) + random() * 0.09), a,
         petals[Math.floor(random() * petals.length)]);
     }
   }

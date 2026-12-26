@@ -407,6 +407,29 @@ test("flowering borders frame the gate paths and approach without covering the l
   }
   assert.ok(banks.every(n => n > 60), "the flowering banks should reach both sides of Ring Isles");
   assert.ok(pos.count / 3 < 13000, "crowded the planting batch");
+
+  // Each dog rose has five gold facets meeting at the pollen tip. Measure
+  // its direction from their rim to catch beds that all face the same way.
+  const { color } = mesh.geometry.attributes;
+  const heads = new Map();
+  const point = i => new T.Vector3().fromBufferAttribute(pos, i);
+  for (let i = 0; i < pos.count; i += 3) {
+    if (color.getX(i) <= 0.8 || color.getY(i) >= 0.7 || color.getZ(i) >= 0.05) continue;
+    const tip = point(i + 2), key = tip.toArray().join(",");
+    if (!heads.has(key)) heads.set(key, { tip, rim: [] });
+    heads.get(key).rim.push(point(i), point(i + 1));
+  }
+  assert.equal(heads.size, 99);
+  const tilt = new Set(), facing = new Set();
+  for (const { tip, rim } of heads.values()) {
+    assert.equal(rim.length, 10);
+    const centre = rim.reduce((sum, p) => sum.add(p), new T.Vector3()).divideScalar(rim.length);
+    const axis = tip.clone().sub(centre).normalize();
+    tilt.add(Math.round(axis.y * 10));
+    facing.add(Math.round(Math.atan2(axis.x, axis.z) * 10));
+    for (const coin of LEVELS.keep.coins) assert.ok(Math.hypot(coin.x - tip.x, coin.z - tip.z) > 1);
+  }
+  assert.ok(tilt.size >= 4 && facing.size >= 10, "flowers should look up and out at different angles");
 });
 
 test("a complete opening replaces both surfaces, animates and releases shared resources once", async (t) => {
