@@ -22,7 +22,10 @@ const retained = () => {
 test("Build 2 adds eleven school pieces in appendix order and retains both shut doors", () => {
   const pieces = castlePieces();
   assert.equal(pieces.length, 73);
-  assert.equal(replayDigest(retained()), "e54d5e45");
+  const build1 = retained();
+  // Undo just the approved extra stopping distance for the accepted Build 1 pin.
+  build1[castleSupport(30) - 17].max[2] = 34.4;
+  assert.equal(replayDigest(build1), "e54d5e45");
   for (const [i, piece] of pieces.entries()) {
     for (const axis of [0, 1, 2] as const) {
       assert.ok(piece.min[axis] < piece.max[axis], `piece ${i} is a real box on axis ${axis}`);
@@ -67,7 +70,7 @@ test("only wall 30 and the six return walk pieces changed from the original Buil
   ];
   const pieces = castlePieces(), original = retained();
   const wall = castleSupport(30) - 17;
-  assert.deepEqual(pieces[wall], stone([5.4, 0, 27.4], [46, 3.2, 34.4]));
+  assert.deepEqual(pieces[wall], stone([5.4, 0, 27.4], [46, 3.2, 40.4]));
   original[wall] = stone([5.4, 0, 27.4], [46, 3.2, 30.4]);
   assert.equal(replayDigest(original), "7c67a999");
   for (const [piece, before, after] of changes) {

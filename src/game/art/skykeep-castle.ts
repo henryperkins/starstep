@@ -209,10 +209,11 @@ function block(b: Inlay, x: number, y: number, z: number, w: number, h: number, 
 // Low teeth along the walls' edges. Nothing solid, so a planned drop to the court
 // still works, and at ankle height they never hide Pip. `back` points at the walk.
 type Edge = readonly [y: number, from: readonly [number, number], to: readonly [number, number], back: -1 | 1];
-const battlements: readonly Edge[] = [
+const wallEdges = (south: Solid): readonly Edge[] => [
   [6.4, [-25, -10.2], [-25, 2.4], -1], [6.4, [-28, -10.4], [-28, 5], 1], [6.4, [-24.8, -10.4], [-21.8, -10.4], -1],
   [6.4, [-17.6, -13], [-13.2, -13], -1], [3.2, [-28, 5], [-28, 26.4], 1],
-  [3.2, [-25, 30.4], [-5.4, 30.4], -1], [3.2, [5.4, 34.4], [46, 34.4], -1],
+  [3.2, [-25, 30.4], [-5.4, 30.4], -1],
+  [south.max[1], [south.min[0], south.max[2]], [south.max[0], south.max[2]], -1],
   [7.4, [-5.4, 26.8], [-2, 26.8], 1], [7.4, [-2, 27.2], [2, 27.2], 1], [7.4, [2, 26.8], [5.4, 26.8], 1],
   [7.4, [-5.4, 30.4], [-2, 30.4], -1], [7.4, [-2, 30], [2, 30], -1], [7.4, [2, 30.4], [5.4, 30.4], -1],
   [11, [-14, -20], [14, -20], -1], [11, [14, -36], [14, -20], -1], [11, [-14, -36], [-14, -20], 1],
@@ -606,6 +607,7 @@ function draw(level: Level) {
   const b = new CastleBrush(), rand = seedStream(1604), lean: Lean = [], ends: number[] = [];
   const at = (piece: CastlePiece) => level.solids[castleSupport(piece)];
   for (const [piece, roof] of roofs) { underlay(b, at(piece), roof); ends.push(b.vertexCount); }
+  const battlements = wallEdges(at(30));
   for (const edge of battlements) teeth(b, edge);
   const standing = b.indexCount;
   ends.push(b.vertexCount);

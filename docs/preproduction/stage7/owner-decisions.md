@@ -20,6 +20,12 @@ Henry answered the explicit question “Do you approve the complete Garden Post 
 
 Henry retains final Build 2 acceptance after computer and phone playtests. Technical observations, hardware qualification, Build 3, release and publication remain separate.
 
+**26 December 2026 · Henry · South wall recovery**
+
+> Approved. Extend wall 30 south by 6 units to z 40.4, retest the recovery routes, and fix the initial descent hitch.
+
+Only the south edge of wall 30 moves. The other dimensions, return walk, movement, camera and closed hall stay as approved.
+
 ## Story opening
 
 **22 December 2026 · Project owner · Scope approved for local play**

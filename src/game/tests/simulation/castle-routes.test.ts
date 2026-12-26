@@ -306,6 +306,40 @@ test("Pip keeps every heart and can walk home after sampled departures from the 
   }
 });
 
+for (const mode of modes) {
+  test(`a southbound triple jump and late dive from 83 stop on wall 30 with a walk home (${mode})`, () => {
+    const pip = pilot(mode, [28.6, 23.4], 83, Math.PI), { player, tick } = pip;
+    for (let hop = 0; hop < 2; hop++) {
+      tick([jump]);
+      for (let i = 0; i < 100 && !player.grounded; i++) tick();
+      tick();
+      pip.on(83);
+    }
+    tick([W], 12);
+    tick([W, jump], 38);
+    assert.equal(player.action, "triple", pip.at());
+    tick([W, dive]);
+    assert.equal(player.action, "dive", pip.at());
+    for (let i = 0; i < 120 && !player.grounded; i++) tick([W]);
+    pip.on(30);
+    assert.equal(player.action, "slide", pip.at());
+    pip.stop();
+    pip.on(30);
+    assert.ok(player.pos.z > 34.4 && player.pos.z < solids[castleSupport(30)].max[2], pip.at());
+    pip.home();
+  });
+
+  test(`both new southern corners lead back to the court on foot (${mode})`, () => {
+    for (const x of [5.9, 45.5]) {
+      const pip = pilot(mode, [x, 39.9], 30);
+      pip.on(30);
+      pip.walk([20, 31]);
+      pip.on(30);
+      pip.home();
+    }
+  });
+}
+
 for (const mode of modes) for (const [z, heading, run, diveAt] of [
   [18, 157.5, 15, 28], [25.6, 135, 3, 36],
 ] as const) {

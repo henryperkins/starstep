@@ -179,6 +179,8 @@ The percentages come from scripted attempts on the original layout with varied p
 
 **December 25, 2026.** A late dive after a long or triple jump from the belfry roof (82) could carry Pip beyond the walk and cost two hearts. Henry approved enlarging the walk as needed. For Build 1 we chose outer edges at x 76 and z −42.8, giving 29.2 units of clearance east and north of the roof, including the low walls. Henry also approved deepening only wall 30 east of the gatehouse by 4 units so Pip can slide to a stop after diving from wall 31.
 
+**December 26, 2026.** Henry [approved](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school) another six units on wall 30 for Build 2. The south edge and low trim follow z 40.4. A triple jump from the first training pad (83) followed by a late dive must leave room to coast to a stop and walk home.
+
 ### The roof crest
 
 The castle opens two more ways to Over the Gate. The crates are still the quickest, and still what the hint suggests.
@@ -426,7 +428,7 @@ Numbers follow today's 0 to 16. The revision extends shelf 59 and adds 87–94. 
 | 27 | west wall, high | −28 to −25 | 0 to 6.4 | −10.4 to 5 | |
 | 28 | lattice bridge | −25 to −22.5 | 5.9 to 6.4 | 2.9 to 4.7 | |
 | 29 | south wall, west | −25 to −5.4 | 0 to 3.2 | 27.4 to 30.4 | |
-| 30 | south wall, east | 5.4 to 46 | 0 to 3.2 | 27.4 to 34.4 | |
+| 30 | south wall, east | 5.4 to 46 | 0 to 3.2 | 27.4 to 40.4 | |
 | 31 | east wall | 46.4 to 49.4 | 0 to 3.2 | −8.4 to 26.4 | |
 | 32 | postern, left | 18.8 to 19.6 | 0 to 6.4 | −11.4 to −8.4 | |
 | 33 | postern arch | 19.6 to 22.6 | 4 to 6.4 | −11.4 to −8.4 | |

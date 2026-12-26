@@ -18,7 +18,7 @@ Initial checks exposed the missing pieces and a walk-back script that aimed thro
 
 - Fixed-step input tests start at each station, then use ordinary controls. All twelve taught moves worked. At 83, running Jump also crossed the first gap. At 84, running Jump, Long jump and a ground Dive landed below 85. At 76, the marked approach and two off-centre starts led to a third-jump catch and pull-up. One or two jumps fell short from the sampled marks. A plain jump from the seal missed 74. The shaft took four alternating kicks to either rim, with a further chain to roof 82.
 - Ferry tests covered boarding a quarter second early, on time and a quarter second late each way, riding hands-off for over 5.6 units and jumping off to 1 or 33. Separate tests followed 84 departures from fixed stations and 28 around the moving ferry and its approach to rest, then walked home. Climbing 73 and continuing north stopped at 91, with a return via 33. Checks include both camera modes, reduced motion, health, the respawn counter and menus.
-- A further southbound triple jump and late dive from 83 crossed the outer edge of wall 30. At z 34.4, 180 of 672 variant runs lost two hearts. A separate trial of z 40.4 had zero losses in that sample and a farthest stop at z 36.73. The game retains the approved dimensions pending a decision on this issue.
+- A further southbound triple jump and late dive from 83 crossed the outer edge of wall 30. At z 34.4, 180 of 672 variant runs lost two hearts. A separate trial of z 40.4 had zero losses in that sample and a farthest stop at z 36.73. The first implementation retained the approved dimensions pending a decision.
 - At 84 the second-gap instruction follows current action labels. All three inputs restored the hint after missing and jumping back. Seventeen of eighteen sampled keyboard timings worked, with one early shortfall. Nine controller timings and nine touch taps crossed. Holding the touch button pounded and cancelling left the jump intact. These are simulated inputs and touch timers. A physical phone trial remains separate. Elsewhere the original lessons supply the text.
 - Quick passed 192 targeted tests, lint and type checking on the traversal and lessons changes over `b9209af`. The additional wall trial above is outside those 192.
 
@@ -88,7 +88,7 @@ At 60 Hz the production camera code in simulation followed 525 trips (200,505 fr
 
 A second 432-case portrait sweep under the bell roof added 30,240 frames. In the tightest case the eye was 1.601 units from Pip's centre. The largest cut there was 2.444. No near-plane or sightline test failed. Actual portrait images show how closely the camera frames Pip. Preserve the collision tests and review comfort with Henry. Shared camera behaviour has not changed.
 
-In Chrome, with eight hearts, a southbound third jump from 83 and a Dive 38 ticks later landed sliding at z 32.64 on 30. With no further keys held, Pip slid past the edge and respawned at the entrance with six hearts. This corroborates the earlier wider sweep. It is a failed recovery case. Keep the extra six units as a proposal until Henry authorizes a change in dimensions.
+In Chrome, with eight hearts, a southbound third jump from 83 and a Dive 38 ticks later landed sliding at z 32.64 on 30. With no further keys held, Pip slid past the edge and respawned at the entrance with six hearts. This corroborates the earlier wider sweep. It is a failed recovery case. The extra six units remained a proposal during this pass.
 
 ## Integrated checks and play copy
 
@@ -144,7 +144,7 @@ An instrumented Continue still showed gaps of 333.3, 149.9 and 233.2 ms on first
 
 In clean Chrome contexts at 390 × 844, 360 × 800, 320 × 568 with reduced motion, and 844 × 390, ordinary keyboard movement reached 83. Emulated touch then ran along the lane, slid from Dive to Jump, landed on 84, jumped, tapped Dive in the air and landed diving on 85. All four journeys earned Long jump and Dive with eight hearts. The stamps showed the final gold treatment. The portraits put the hint above both sets of controls. The first automated landscape check incorrectly required the same vertical stack. Inspection and a corrected two-sided check verified that the instruction fits between the left stick and right buttons, with clearance on both sides.
 
-No USB phone or XInput controller was present in the inventory. The 40 ms phone limit, physical control feel and owner playtests remain unverified. The south edge still needs a decision. Henry has not accepted Build 2. No Build 3 work, push, merge or deployment was performed.
+No USB phone or XInput controller was present in the inventory. The 40 ms phone limit, physical control feel and owner playtests remain unverified. At that point the south edge still needed a decision. Henry has not accepted Build 2. No Build 3 work, push, merge or deployment was performed.
 
 ## Playable handoff
 
