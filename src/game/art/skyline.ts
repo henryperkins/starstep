@@ -139,6 +139,33 @@ function courtCloud(p: Ink, a: number, r: number, y: number, width: number, heig
   puff(a + (x - 0.2) * width, y + 0.12 * height, width * 0.39, height * 0.28, 0.78);
 }
 
+// Spend the ridge's four strips on two overlapping ranges. The near saddles
+// sit off the far summits so the cool folds show through the tower gaps.
+function courtRange({ point, link }: Ink, steps: number, phase: number) {
+  const [snow, rock, , , fog] = colors.keep;
+  for (const near of [false, true]) {
+    const ridge = (a: number) => {
+      const wave = near ? 7 * a + 0.87 * sin(4 * a) + 1.38 : 8 * a + 1.19 * sin(3 * a) + phase;
+      const crest = 0.5 + 0.5 * cos(2 * wave);
+      const shelf = near ? 0.018 * sin(5 * a + 0.6) + 0.011 * cos(13 * a)
+        : 0.026 * sin(4 * a + phase) + 0.015 * cos(12 * a - phase);
+      const shoulder = 0.008 * cos(27 * a + (near ? 0.52 : 0.2)) + 0.003 * sin(41 * a + 0.79);
+      return (near ? 0.065 : 0.091) + shelf + (near ? 0.077 : 0.115) * crest * (0.78 + 0.22 * crest) + shoulder;
+    };
+    for (let i = 0; i <= steps; i++) {
+      const a = i / steps * tau, h = ridge(a);
+      const sun = T.MathUtils.clamp(0.23 + 4 * (ridge(a - 0.018) - ridge(a + 0.018)), 0, 0.48);
+      // A broad wash follows the lit shoulder, with snow only on the far range.
+      const ice = T.MathUtils.smoothstep(h, 0.145, 0.25);
+      const k = near ? point(a, 128, h, 0x6596c6, 0.92, 0x9cc1df, 0.08 + sun)
+        : point(a, 128, h, rock, 0.96, snow, 0.06 + 0.37 * ice + 0.4 * sun);
+      point(a, 128, h - 0.055 - 0.012 * cos(19 * a), near ? 0x709fc3 : rock, 0.96, snow, 0.04 + 0.26 * sun);
+      point(a, 128, near ? -0.15 : -0.38, fog, near ? 0 : 0.45);
+      if (i) link(k, 3);
+    }
+  }
+}
+
 export function skyline(course: CourseId, rich: boolean, low = false, castle = false) {
   const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
   // Each course owns its sky. The larger walk only changes the distance
@@ -198,13 +225,13 @@ export function skyline(course: CourseId, rich: boolean, low = false, castle = f
     const bite = sin(37 * a + phase) * 0.012 + sin(85 * a) * 0.006;
     const height = 0.046 + shelf + (ember ? 0.114 : 0.154) * crest + bite;
     // The Sunwing dial is hollow. Keep the opening clear against the sunrise.
-    if (courtyard) return height + 0.046;
     if (crown) return -0.034 + height * T.MathUtils.smoothstep(1 - cos(a), 0.015, 0.19);
     return isles ? height * 0.61 - 0.083 : height;
   };
   const fold = (a: number) => 0.019 + sin(7 * a + phase) * 0.034 + 0.013 * sin(16 * a) + 0.004 * cos(46 * a);
   const edge = (a: number) => -0.048 + 0.023 * sin(6 * a + phase) + 0.014 * cos(13 * a) + 0.006 * sin(31 * a);
-  for (let i = 0; i <= steps; i++) {
+  if (courtyard) courtRange(land, steps, phase);
+  else for (let i = 0; i <= steps; i++) {
     const a = i / steps * tau, h = ridge(a), d = ridge(a + 0.017) - h;
     const golden = T.MathUtils.clamp(0.16 - d * 11, 0, 0.53);
     const ice = ember || isles ? 0 : T.MathUtils.smoothstep(h, 0.095, 0.186);

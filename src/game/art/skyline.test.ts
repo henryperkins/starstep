@@ -98,6 +98,36 @@ test("The two painted skyline batches remain beyond the route, with only cloud i
   }
 });
 
+test("The Keep's alpine skyline rounds its summits and blends the snow into each shoulder", () => {
+  const { group } = skyline("keep", false, false, true);
+  const valley = group.children[1] as T.Mesh;
+  const { position, color } = valley.geometry.attributes;
+  const steps = 288, arc = 2 * Math.PI / steps, peaks = Array<number>(steps).fill(-Infinity);
+  let snowEdge = 0;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), z = position.getZ(i);
+    if (Math.abs(Math.hypot(x, z) - 128) > 0.01) continue;
+    const column = (Math.round(Math.atan2(x, -z) / arc) + steps) % steps;
+    const h = position.getY(i) / 128;
+    peaks[column] = Math.max(peaks[column], h);
+    // Look for a high-contrast stripe less than a degree deep on the slope.
+    if (i && h > 0.08 && x === position.getX(i - 1) && z === position.getZ(i - 1) &&
+        Math.abs(h - position.getY(i - 1) / 128) < Math.PI / 180) {
+      snowEdge = Math.max(snowEdge, Math.abs(color.getX(i) - color.getX(i - 1)));
+    }
+  }
+  assert.ok(peaks.every(Number.isFinite) && Math.max(...peaks) > 0.2 && Math.min(...peaks) < 0.14);
+  for (let i = 0; i < steps; i++) {
+    const turn = 2 * peaks[i] - peaks[(i + steps - 1) % steps] - peaks[(i + 1) % steps];
+    assert.ok(turn < 1.25 * arc, "needle peak at column " + i);
+  }
+  assert.ok(snowEdge < 0.15, "hard snow line " + snowEdge);
+  for (const mesh of group.children as T.Mesh<T.BufferGeometry, T.Material>[]) {
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+});
+
 test("The Keep's high cloud banks have feathered edges, pale undersides and closed tips", () => {
   const { group } = skyline("keep", false, false, true);
   const clouds = group.children[0] as T.Mesh;
