@@ -20,11 +20,19 @@ const views = [
   { name: "arch", pos: { x: 34.8, y: 0.58, z: 12.8 }, camYaw: 0.49, camPitch: 0.265 },
   { name: "lawn", pos: { x: 27, y: 0.58, z: 16 }, camYaw: 0.38, camPitch: 0.38 },
 ];
+// Three counts every uploaded texture, even after it goes off screen.
+// Show the same people and their props before comparing the two angles.
+const warmup = [
+  [-10.6, 5.6],
+  [5.8, 12.4],
+  [12, 0.8],
+];
 const records = {
   sha,
   dirty: !!git(root, "status", "--porcelain"),
   expected,
   views,
+  warmup,
   frames,
   errors,
 };
@@ -56,9 +64,8 @@ async function capture(browser, origin, variant, screen, width, height) {
       window.__THREE_DEVTOOLS__.addEventListener("observe", ({ detail }) => {
         if (detail.isScene) scenes.push(detail);
       });
-      window.yardMap = () =>
-        scenes.find((s) => s.getObjectByName("terrain-sand"))?.getObjectByName("terrain-sand")
-          .material.map;
+      window.court = () => scenes.find((s) => s.getObjectByName("terrain-sand"));
+      window.yardMap = () => window.court()?.getObjectByName("terrain-sand").material.map;
     });
     const suffix = variant === "today" ? "" : "&yard=" + variant;
     await page.goto(origin + "/?diag=1" + suffix, { waitUntil: "domcontentloaded" });
@@ -76,11 +83,25 @@ async function capture(browser, origin, variant, screen, width, height) {
       },
       variant === "today" ? "" : "yard-" + variant,
     );
-    await page.evaluate(async () => {
+    await page.waitForFunction(() =>
+      ["Pell", "Desk", "Quince", "Handsel", "Bag"].every((name) =>
+        window.court().getObjectByName(name),
+      ),
+    );
+    await page.evaluate(async (stops) => {
       await document.fonts.ready;
       for (let i = 0; i < 16; i++) await new Promise(requestAnimationFrame);
       window.__controlsTest.holdFrame(true);
-    });
+      for (const [x, z] of stops) {
+        window.__controlsTest.pose({
+          course: "keep",
+          support: 0,
+          pos: { x, y: 0.58, z },
+          camYaw: 0,
+          camPitch: 0.2,
+        });
+      }
+    }, warmup);
 
     for (const { name, ...pose } of views) {
       const key = [screen, name, variant].join("-");

@@ -18,8 +18,8 @@ The [new WebP](../../../src/game/art/assets/packed-earth.webp) uses 8,212 of the
 
 ## Repeat the comparison
 
-- Run `node scripts/skykeep/yard-review.mjs` with Playwright Chromium installed. It starts and stops a private development server, checks the integrated campaign, Pip and Save V2, then prints the new folder under `screenshots/`. Inspect both angles at 1280 × 800, 844 × 390 and 390 × 844. Phone views use simulated touch. Poses are for matching art and cannot establish a playable route.
-- Compare the arch and the grass edge under the same preset. Check the tile images in a 3 × 3 repeat and walk across the yard. Look for mortar marks, stripes, orange glare and seams. Compare the calls, triangles, textures and requests in `frames.json`.
+- Close this worktree’s dev server before running `node scripts/skykeep/yard-review.mjs` with Playwright Chromium installed. It starts and stops a private development server, checks the integrated campaign, Pip and Save V2, then prints the new folder under `screenshots/`. Inspect both angles at 1280 × 800, 844 × 390 and 390 × 844. Phone views use simulated touch. Poses are for matching art and cannot establish a playable route.
+- The runner visits Pell, Quince and Handsel first so the same textures are in memory. Compare the arch and the grass edge under the same preset. Check the tile images in a 3 × 3 repeat and walk across the yard. Look for mortar marks, stripes, orange glare and seams. Compare the calls, triangles, textures and requests in `frames.json`.
 - Run `node scripts/skykeep/yard-texture.mjs` to check the WebP against the [lossless source](packed-earth.png) with the project's Chromium encoder. It also counts the optional file against the 500,000 byte cap. Use `--create` only when the output is absent. Keep the original and [production notes and prompt](prompts.json) together.
 
 Use the [art skill](../../../.agents/skills/starstep-art/SKILL.md) for the decision and second opinion. No asset approval or release record is part of this study.
