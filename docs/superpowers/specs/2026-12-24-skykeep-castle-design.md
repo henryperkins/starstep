@@ -1,6 +1,6 @@
 # Skykeep: a castle, a courtyard and a training ground
 
-**Status** — Henry authorized Build 1 with “Begin build 1.” Work paused at the [return-time limit](../plans/2026-12-25-skykeep-castle-build-1.md#return-time-limit). Acceptance awaits his playtests on a computer and a phone.
+**Status** — Henry authorized Build 1, the visual pass and the illustrated opening adjustment. See the [latest evidence](../plans/2026-12-26-skykeep-visual-pass.md). Acceptance awaits his playtests on a computer and a phone.
 
 **Merges:** the proposal given in chat on December 24, and "STARSTEP-Skykeep-Citadel-Redesign-v0.4.zip", called the Citadel plan here.
 
@@ -204,18 +204,16 @@ The original steps award High jump, the original pads award Long jump and the or
 
 ## The first view
 
-| Screen | Now | New |
-|---|---|---|
-| Wide, and phones held sideways | 52° lens, looking about 17° down | 60° lens, looking 12° down |
-| Upright phones | 52° lens, looking about 17° down. The outer gates are 41% visible at 390×844 | 68° lens, looking 16° down. All three gates are fully visible |
+Henry approved the illustrated opening adjustment during the December 26 visual pass. Keep the original margins for the near coin below the Ring sign, the crown above the seals and Pip’s feet above the bottom quarter of the screen (bottom third in portrait). The first study kept the eye fixed and widened the lens from 52° to 60° on desktop and 68° in portrait. The revised view also moves the eye to bring the west roof clear of the desktop HUD and leave space for the short phone’s two-line hint.
 
-Use the current opening blend and portrait weight. At intermediate aspects the lens and look angle fall between the table values. Preserve Free Camera and manual control.
+| Normal motion at rest | Vertical field of view | Look down | Eye height | Eye z |
+| --- | ---: | ---: | ---: | ---: |
+| 1280 × 800 | 63.8° | 6.82° | 4.59 | 26.35 |
+| 844 × 390 | 59° | 8.71° | 4.55 | 26.16 |
+| 390 × 844 and 360 × 800 | 71° | 10.26° | 4.625 | 26.2 |
+| 320 × 568 | 74.5° | 11.92° | 4.625 | 26.2 |
 
-It keeps the three rules that the game's own test already sets for this view. The nearest coin sits below the Ring gate's sign, the restored crown has room above it, and Pip's feet stay out of the bottom quarter of the screen, or the bottom third on an upright phone.
-
-It applies where today's start framing does, and eases back to the usual camera in the same way. In between, it blends by the measure the game already uses for upright screens. Free camera and the player's own camera moves are treated as they are now.
-
-The picture closes in a little as Pip walks from the start to the fountain, because the lens is returning to 52°. Judge that by playing it, on a phone most of all. With reduced motion on, skip only the castle's extra field of view and look-point lift. Keep today's pullback, tilt, lift and reduced-motion easing. The new castle is still there, but full gate or spire visibility isn't required in that view.
+Interpolate between screen shapes. The castle view applies at the same approach to the fountain. Let it ease back toward the ordinary 52° lens as Pip leaves the start. Release the longer boom as Pip backs toward the gatehouse. Keep the HUD, Smart Follow, Free Camera, manual takeover and complete collision checks. With reduced motion keep the original pullback, tilt, lift, easing, aim and lens. Full coverage of the gates and spires is optional in that view.
 
 ### The haze
 
@@ -226,7 +224,7 @@ The gates come out a little clearer too. Haze takes 17% of their wall's colour n
 - **Haze on:** start at 32 and finish at 120.
 - **Haze off:** start at 48 and finish at 160. This lighter setting gives the towers more of their own colour. At a sample depth of 56 units the fog curve gives about 1.5% fog with Haze off and 18.3% with it on. Check the difference in the rendered arrival.
 
-Keep the title skyline, the sky and the mountains as they are.
+Keep the title’s illustrated castle. The authorized visual pass adds a clearer blue Skykeep sky, moves the cloud banks away from the central flag and raises the distant ridge for depth. Keep the other four course skies unchanged.
 
 ### The ending's stars
 
@@ -241,7 +239,7 @@ Apply that transform to each path's sky parent, including the illustrated `Sunwi
 These are the proposed exceptions to earlier decisions. Each takes effect only in its approved build.
 
 1. **"Levels stay as they are"**, settled during the story work. Lifted for Skykeep in the 16-crest game.
-2. **"The camera stays as it is."** The first view gets a wider lens and a higher aim. Keep full collision checks by default.
+2. **"The camera stays as it is."** The illustrated Skykeep opening gets a wider lens, a higher aim and an adjusted eye in normal motion. Keep full collision checks.
 3. **"Nothing new may be reachable from either top except the ground"**, from the wall-climb design of December 19. The lattice now leads to the wall, and from there to the roof crest.
 
 The design authorizes no campaign freeze. Formal approvals, including O09, belong to [release certification](../../verification/README.md#release-only). They do not gate development, testing or measurement.
@@ -378,7 +376,7 @@ The following entry points describe the single integrated game. Line numbers in 
 - **Regression tests** cover the unextended practice geometry, installed castle, wall and roof routes and all four gates. The live Crown journey and practice climb check contacts on every Keep tick. Framing tests cover lens identity in reduced motion, the castle lens and aim, eye position, pullback, tilt, easing, manual takeover, partial obstruction and fallback.
 - **Recording identity** includes the ordered solids in the content fingerprint and live step hashes. Use current legal inputs, durable Save V2 readback and strict stale-record rejection. Historical implementation hashes belong to the dated evidence.
 - **Game entry** uses `npm run dev` or the verified ordinary production output. Keep production Pip, all five courses, 16 objectives and Save V2 active for every diagnostic.
-- **The first view.** In `RouteView.frame` (`src/game/route-view.ts`), keep the `0.79` pivot lift, tilt and boom calculation. Compute the eye first. For each candidate let `a = this.amount * fraction` and `p` be the existing portrait weight. With normal motion, add `a * lerp(0.73, 0.15, p)` to a separate copy of the pivot's y for the aim, and blend from the original 52° to `lerp(60, 68, p)` by `a` on a copy of the lens. Use that aim and lens in `cameraFrame` and `pipInView`, keep the sightline and boot checks, and return the pair only for an accepted frame. With reduced motion omit both additions. The renderer takes the lens from each frame (`src/game/render.ts`).
+- **The first view.** In `RouteView.frame` (`src/game/route-view.ts`), use `castleOpening` only for the active Skykeep castle in normal motion. Use the [calibrated angles](#the-first-view) with the original heading, tilt and takeover timing. Blend the boom by `amount * (1.5 - 0.5 * amount)`, limit the extension and framing as z moves from 16 to 20.4 and test the full view, then three quarters, half and one quarter. Shorten the aim and lens with the eye. Check both the base and shown eye, including the near plane, sightlines and boots. Fall back to the chase view when blocked. Other courses and reduced motion retain their own calculation.
 - **Camera collision.** `src/game/render.ts` passes every piece to the live camera. For a measured optimization, keep a solid when the distance from `sim.player.pos` to the nearest point on its current axis-aligned box is at most 16 units. Clamp each coordinate to the box bounds and compare squared distance with 256. Include long pieces even when their centres are far away. Keep full bounds in `viewBounds` for photo and introduction cameras.
 - **Haze** uses `castleHaze` in `World.load` and `daylight` on each illustrated frame. Performance defaults to off and Balanced and High to on. Honour live changes and keep the early title garden at 28–78.
 - **Ending stars** use `restoredSky.frame` in `src/game/art/court-trim.ts` with the active camera. The model, temporary or fallback outlines and local thread share one absolute transform. Keep the reveal cutoff in sync with the parent scale and the diadem on its gate.

@@ -11,13 +11,17 @@ Use [project instructions](../../../AGENTS.project.md) and the [command guide](.
 - Use only the integrated illustrated game, production Pip and Save V2. Keep one verified, isolated candidate for measurements. Use disposable profiles and synthetic progress. Retain hardware, diagnostic and owner observations separately.
 - Only an explicit certification request authorizes `npm run verify:release`. Leave campaign freeze, O09, historical implementation hashes and formal artwork approvals to the [release process](../../verification/README.md#release-only). Preserve the records. Merging into main, pushing and deploying require separate authorization.
 
+## Build 1 visual pass
+
+Henry subsequently authorized the [visual refinement and performance work](2026-12-26-skykeep-visual-pass.md) and the illustrated opening adjustment. The current record covers the candidate, measurements and open decisions. The checkpoints below preserve earlier results.
+
 ## Integrated checkpoint · 2026-12-26 UTC
 
 Tested local merge `df1873c1eb55b6c9ff475ba72d00a2ee9c2b8b0a`. The recovery branch `checkpoint/skykeep-before-m3-dac8587` points to its first parent. The second parent is main at `f6fea39`. Only the Keep binding adds the castle. Its 79 pieces include the original 17 in order and two closures. The approved walk, deeper wall 30, wall 94 barrier and three layout checks below remain intact.
 
 ### Return-time limit
 
-**Stopped and notified Henry.** All four displayed returns exceeded the [under-150 ms limit](../specs/2026-12-24-skykeep-castle-design.md#limits). Await his decision before continuing development.
+**Stopped and notified Henry.** All four displayed returns exceeded the [under-150 ms limit](../specs/2026-12-24-skykeep-castle-design.md#limits). This was the stopping point before the visual pass.
 
 | Meadow to Skykeep | Between render submissions | Gap between displayed frames, at least |
 | --- | ---: | ---: |
@@ -39,7 +43,7 @@ Native Chrome `Display::FrameDisplayed` events around the first rendered `keep:p
 - **Illustration.** Seven matching ground views covered delayed art, handoff and return. The finished lawn and turf shared a map. All six roofs faded separately. Standard preserved the original tuft transforms. A Balanced south view drew turf in one call with 1,752 triangles, castle decoration in one with 9,892 plus a 582-triangle shadow pass, and 454 grass instances in one with 3,632. These component counts leave the historical draw-budget concern open. All three presets passed haze switching and returns with both motion settings.
 - **Ending.** The development position hook placed Pip on the summit with 14 synthetic crests. The game awarded and saved the finale. Chrome, Firefox and WebKit covered normal play, rotation, reduced motion and a deliberately failed model request across the cases. The decoded and fallback meshes plus thread cleared the solid boxes and viewport in all 650 reveal samples (65 × five sizes × two paths). The last picture showed all 16 stars. After continuing in reduced-motion portrait, the unchanged 52° gameplay lens cropped the sky above the screen. A scratch assertion expecting 60° in ordinary portrait was corrected against the recorded 68° view without rerunning the capture.
 
-### Remaining Build 1 decisions
+### Decisions at integration
 
 1. Obtain Henry’s direction on the return-time miss. Separate work before submission from the following display delay. Retain the same timing boundaries and test each affected return after a fix.
 2. Keep the approved geometry, movement and camera checks. Review south-edge safety, camera cuts, HUD and star visibility with Henry before changing behavior or layout.
