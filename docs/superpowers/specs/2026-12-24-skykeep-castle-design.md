@@ -35,7 +35,7 @@ None of it is required or timed, and stamps don't count toward the campaign. The
 
 ## Visual references
 
-These six AI-generated mockups show how Skykeep could look at different points in play. The gate plaques use shorter labels and the school stations sit closer together for the view. Use the [layout](#layout) for distances and the [first view](#the-first-view) for camera framing.
+The six original AI-generated mockups show how Skykeep could look at different points in play. The gate plaques use shorter labels and the school stations sit closer together for the view. Use the [layout](#layout) for distances and the [first view](#the-first-view) for camera framing.
 
 ### Courtyard arrival
 
@@ -72,6 +72,12 @@ The shelves climb to the roof door. The mockup shows seven. The [layout](#append
 ![Two wings of eight stars frame the castle above the gold diadem and fourteen lit seals.](2026-12-24-skykeep-castle/06-restored.webp)
 
 This ending shows fourteen crests saved. The [approved placement](#the-endings-stars) keeps the two wings of eight stars in open sky around the taller tower. Earned crests still control which sockets shine.
+
+### Courier School · Build 2A
+
+![Pip looks along the three teal decks past a walnut board with nine dark stamp wells. The bell hangs above the far wall.](2026-12-24-skykeep-castle/07-courier-school-entrance.webp)
+
+The [Courier School review](../plans/2026-12-26-skykeep-courier-school-preproduction.md) extends the collection with scenes 07–12, emblem sheet 13, alternatives and a fitted ferry study. It compares the illustrations with the accepted castle. Henry’s nine decisions are pending. Keep the design dimensions and both hall closures in force.
 
 ## Approaches
 
