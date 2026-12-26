@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { CameraCover, type CoverParts } from "@/game/camera-cover";
+import { castleSupport } from "@/game/content/castle";
 import { buildIntegratedContext } from "@/game/content/integrated";
 import { LEVELS } from "@/game/levels";
 import { courseFixture } from "@/game/test-fixture";
@@ -83,7 +84,7 @@ test("a batched mesh can fade its numbered parts whole, and every other cover co
 });
 
 for (const level of [LEVELS.keep, LEVELS.meadow]) {
-  test(level.name + " batches preserve every walking surface and its signed silhouette", () => {
+  test(level.name + " batches preserve every static walking surface and leave the moving deck to its own mesh", () => {
     const batches = terrainGeometry(level.id, level.solids);
     const corners: T.Vector3[] = [];
     for (const geo of batches.values()) {
@@ -96,13 +97,17 @@ for (const level of [LEVELS.keep, LEVELS.meadow]) {
       geo.dispose();
     }
     const scale = level.id === "meadow" ? 1.012 : 1;
-    for (const [i, { min, max }] of level.solids.entries()) {
+    const ferry = level.id === "keep" ? castleSupport(86) : -1;
+    for (const [i, { min, max, move }] of level.solids.entries()) {
+      assert.equal(!!move, i === ferry, "unexpected motion on platform " + i);
       for (const x of [min[0], max[0]])
         for (const z of [min[2], max[2]]) {
           const dx = (x - (min[0] + max[0]) / 2) * (scale - 1);
           const dz = (z - (min[2] + max[2]) / 2) * (scale - 1);
-          assert.ok(
+          // A baked copy of the ferry would leave a phantom platform at mid-span.
+          assert.equal(
             corners.some((p) => near(p.y, max[1]) && near(p.x, x + dx) && near(p.z, z + dz)),
+            i !== ferry,
             "platform " + i,
           );
         }

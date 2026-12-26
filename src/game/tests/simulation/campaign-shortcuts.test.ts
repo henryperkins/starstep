@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { castleSupport } from "@/game/content/castle";
 import { buildIntegratedContext } from "@/game/content/integrated";
 import { recorder } from "@/game/m3-replay";
 import {
@@ -35,11 +36,11 @@ function denied(run: Run, id: string, support: number, count: number) {
   assert.ok(!trace.events.some(e => e.award === id));
 }
 
-test("integrated climbing is confined to the practice lattice and cannot open a gate", async t => {
+test("integrated climbing is confined to both practice lattices and cannot open a gate", async t => {
   const context = buildIntegratedContext();
   const faces = context.boundOrder.flatMap(course => context.levels[course]!.solids.flatMap((s, i) =>
     (s.climb ?? []).map(face => [course, i, face])));
-  assert.deepEqual(faces, [["keep", 16, "+z"]]);
+  assert.deepEqual(faces, [["keep", 16, "+z"], ["keep", castleSupport(73), "+z"]]);
   const run = await recorder();
   t.after(run.dispose);
   const actions = new Set<string>();

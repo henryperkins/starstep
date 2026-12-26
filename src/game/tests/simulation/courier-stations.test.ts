@@ -108,6 +108,8 @@ test("both ledges require an actual hang and both ladders support an ascent and 
     q.until(() => q.p.grounded, [S]);
     q.on(from);
     assert.deepEqual(q.awards, ["climb"]);
+    assert.equal(q.sim.found.size, 0);
+    for (const id of ["clouds", "ember", "crown"] as const) assert.equal(q.sim.gateFor(id).open, false);
   }
 });
 
