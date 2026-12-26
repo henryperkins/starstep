@@ -54,7 +54,7 @@ class Relief {
     }
   }
 
-  draw(root: T.Group, name: string, material: T.Material) {
+  draw(root: T.Group, name: string, material: T.Material, shadowStart?: number) {
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.Float32BufferAttribute(this.positions, 3));
     geo.setAttribute("color", new T.Float32BufferAttribute(this.colors, 3));
@@ -62,7 +62,13 @@ class Relief {
     if (this.flex.some(Boolean)) geo.setAttribute("ivyFlex", new T.Float32BufferAttribute(this.flex, 1));
     geo.computeVertexNormals();
     const mesh = new T.Mesh(geo, material);
-    mesh.castShadow = mesh.receiveShadow = true;
+    // The wall, arches and tower cast their own shadows under the carved relief.
+    mesh.receiveShadow = true;
+    mesh.castShadow = shadowStart !== undefined;
+    if (shadowStart) {
+      mesh.onBeforeShadow = () => geo.setDrawRange(shadowStart, Infinity);
+      mesh.onAfterShadow = () => geo.setDrawRange(0, Infinity);
+    }
     mesh.name = name;
     root.add(mesh);
     return mesh;
@@ -662,6 +668,9 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
     moss(x, 0.17, wall + 0.119, 1.41);
     if (random() < 0.45) moss(x + 0.23, 0.68, wall + 0.157, 0.64);
   }
+  // The low tufts have contact stamps and the moss hugs the stone. Keep
+  // the sun shadows of the palms and the runners on the gate and tower.
+  const shadowStart = garden.positions.length / 3;
   const { x, z } = LEVELS.keep.doors.find((d) => d.course === "meadow")!;
   for (const side of [-1, 1]) {
     const scale = side < 0 ? 1.12 : 0.77;
@@ -675,6 +684,7 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
   runner(x + 1.19, 2.45, z + 0.231, 0.64, 0.209, 0.08);
 
   towerCoping(stone, growth, runner);
+  return shadowStart;
 }
 
 export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurround) {
@@ -685,7 +695,7 @@ export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurrou
   fittings(stone, metal);
   const shade = shadeBrush(root, ramp);
   const curtain = new Relief();
-  ivy(stone, growth, curtain, shade, frame);
+  const shadowStart = ivy(stone, growth, curtain, shade, frame);
   shade.draw();
   const arches = root.getObjectByName("skykeep-arches");
   const finish = arches instanceof T.Mesh ? arches.material : undefined;
@@ -696,6 +706,6 @@ export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurrou
     side: T.DoubleSide,
   });
   metal.draw(root, "garden-inlay", trim);
-  growth.draw(root, "garden-ivy", trim);
-  return curtain.draw(root, "garden-ivy-wall", trim);
+  growth.draw(root, "garden-ivy", trim, shadowStart);
+  return curtain.draw(root, "garden-ivy-wall", trim, 0);
 }
