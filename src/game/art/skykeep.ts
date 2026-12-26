@@ -256,18 +256,17 @@ function addRestoration(
   const stone = finish("tile", (paint) => ({ map: inlay("inactive", cut, paint) })) as THREE.MeshToonMaterial;
   const gold = finish("brass", (paint) => ({ map: inlay("lit", cut, paint), emissive: "#442304" })) as THREE.MeshToonMaterial;
   const trim = finish("corners", (paint) => ({ map: inlay("pending", cut, paint) })) as THREE.MeshToonMaterial;
-  const seals = projectRestoreSeals(collection.ids, sim.found, sim.durableFound, layout).seals.map(
-    ({ id, x, y, z }) => {
-      const face = new THREE.Mesh(tile, stone);
-      face.name = id;
-      face.position.set(x, y, z);
-      const pending = new THREE.Mesh(overlay, trim);
-      pending.name = "pending-" + id;
-      pending.position.set(x, y, z + 0.032);
-      facade.add(face, pending);
-      return { face, pending };
-    },
-  );
+  function batch(name: string, geometry: THREE.BufferGeometry, material: THREE.Material) {
+    const mesh = new THREE.InstancedMesh(geometry, material, collection.ids.length);
+    mesh.name = name;
+    facade.add(mesh);
+    return mesh;
+  }
+  const inactive = batch("seals-stone", tile, stone);
+  const lit = batch("seals-lit", tile, gold);
+  const pending = batch("seals-pending", overlay, trim);
+  const seals = [inactive, lit, pending];
+  const pose = new THREE.Matrix4();
   // Stage 7 compass socket. The warm outline alone can never light the center.
   const shade = finish("recess", () => ({ color: "#352d2a" }));
   const ash = finish("inactive-rose", () => ({ color: "#89725c" }));
@@ -371,10 +370,18 @@ function addRestoration(
     previous = key;
     court = restoredCourt(state.durableFound, collection);
     const progress = projectRestoreSeals(collection.ids, state.found, state.durableFound, layout);
-    progress.seals.forEach(({ state }, i) => {
-      seals[i].face.material = state === "lit" ? gold : stone;
-      seals[i].pending.visible = state === "pending";
-    });
+    for (const mesh of seals) mesh.count = 0;
+    for (const { state, x, y, z } of progress.seals) {
+      const face = state === "lit" ? lit : inactive;
+      face.setMatrixAt(face.count++, pose.makeTranslation(x, y, z));
+      if (state === "pending") pending.setMatrixAt(pending.count++, pose.makeTranslation(x, y, z + 0.032));
+    }
+    for (const mesh of seals) {
+      mesh.visible = mesh.count > 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      // A different seal can move the whole batch across the facade.
+      mesh.computeBoundingSphere();
+    }
     star.material = progress.beacon === "lit" ? brass : progress.beacon === "pending" ? honey : ash;
     inset.material =
       progress.beacon === "lit" ? light : progress.beacon === "pending" ? ash : shade;

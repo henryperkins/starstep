@@ -5,7 +5,9 @@ import { gameImports } from "./test-imports.mjs";
 
 const hooks = gameImports();
 const { addCrownGate, addSkykeep } = await import("../../src/game/art/skykeep.ts");
+const { CameraCover } = await import("../../src/game/camera-cover.ts");
 const { buildIntegratedContext } = await import("../../src/game/content/integrated.ts");
+const { projectRestoreSeals } = await import("../../src/game/course-rules.ts");
 const { Sim } = await import("../../src/game/sim.ts");
 const { memoryCampaign, v2Record } = await import("../../src/game/test-fixture.ts");
 const { useHud } = await import("../../src/game/store.ts");
@@ -71,17 +73,77 @@ function mount(t, context, record, world = { ramp: new T.Texture(), finishes: ne
 
 function checkTiles({ root, sim }, layout) {
   const facade = root.getObjectByName("crest-restoration");
+  const { seals } = projectRestoreSeals(sim.manifest, sim.found, sim.durableFound, sim.context.campaign.facade);
+  const batches = facade.children.filter(part => part.name !== "restoration-beacon");
+  assert.equal(batches.length, 3);
   const byRow = new Map();
-  for (const id of sim.manifest) {
-    const tile = facade.getObjectByName(id);
-    const xs = byRow.get(tile.position.y) ?? new Set();
-    xs.add(tile.position.x);
-    byRow.set(tile.position.y, xs);
-    assert.equal(tile.material.name, sim.durableFound.has(id) ? "skykeep-brass" : "skykeep-tile", id);
-    assert.equal(facade.getObjectByName("pending-" + id).visible, sim.found.has(id) && !sim.durableFound.has(id), id);
+  for (const [name, material, expected] of [
+    ["seals-stone", "skykeep-tile", seals.filter(({ id }) => !sim.durableFound.has(id))],
+    ["seals-lit", "skykeep-brass", seals.filter(({ id }) => sim.durableFound.has(id))],
+    ["seals-pending", "skykeep-corners", seals.filter(({ id }) => sim.found.has(id) && !sim.durableFound.has(id))],
+  ]) {
+    const mesh = batches.find(part => part.name === name);
+    assert.ok(mesh instanceof T.InstancedMesh, name);
+    assert.equal(mesh.material.name, material);
+    assert.equal(mesh.count, expected.length, name);
+    assert.equal(mesh.visible, expected.length > 0, name);
+    for (const [i, { id, x, y, z }] of expected.entries()) {
+      const matrix = new T.Matrix4();
+      mesh.getMatrixAt(i, matrix);
+      const overlay = name === "seals-pending";
+      const pose = new T.Matrix4().makeTranslation(x, y, z + (overlay ? 0.032 : 0));
+      assert.deepEqual(matrix.elements, pose.elements.map(Math.fround), name + " " + id);
+      const point = new T.Vector3().setFromMatrixPosition(matrix);
+      assert.ok(mesh.boundingSphere.containsPoint(point), id);
+      if (overlay) continue;
+      const xs = byRow.get(point.y) ?? new Set();
+      xs.add(point.x);
+      byRow.set(point.y, xs);
+    }
   }
   assert.deepEqual([...byRow.values()].map(xs => xs.size), layout);
 }
+
+test("crest batches move the lit tile and pending outline independently on an equal-count swap", t => {
+  const board = mount(t, integrated, v2Record([]));
+  const { root, sim, advance } = board;
+  checkTiles(board, [8, 8]);
+  const a = sim.manifest[0], b = sim.manifest[14];
+  sim.found.add(a).add(b);
+  advance();
+  checkTiles(board, [8, 8]);
+  sim.durableFound.add(a);
+  advance();
+  checkTiles(board, [8, 8]);
+
+  const facade = root.getObjectByName("crest-restoration");
+  const batches = facade.children.filter(part => part.isInstancedMesh);
+  const cover = new CameraCover();
+  facade.traverse(part => cover.add(part));
+  cover.update(new T.PerspectiveCamera(), sim.player.pos);
+  for (const mesh of batches) {
+    const shader = { ...T.ShaderLib.toon, uniforms: {} };
+    mesh.material.onBeforeCompile(shader);
+    assert.match(shader.vertexShader, /toEye \*= instanceMatrix/);
+    assert.deepEqual(shader.uniforms.coverCenter.value.toArray(), [0, 0, 0]);
+  }
+  cover.clear();
+
+  const versions = batches.map(mesh => mesh.instanceMatrix.version);
+  advance();
+  assert.deepEqual(batches.map(mesh => mesh.instanceMatrix.version), versions, "unchanged frames keep the instance buffers");
+  sim.durableFound.delete(a);
+  sim.durableFound.add(b);
+  advance();
+  checkTiles(board, [8, 8]);
+  batches.forEach((mesh, i) => assert.ok(mesh.instanceMatrix.version > versions[i], mesh.name));
+  for (const id of sim.manifest) {
+    sim.found.add(id);
+    sim.durableFound.add(id);
+  }
+  advance();
+  checkTiles(board, [8, 8]);
+});
 
 function checkDoor({ sim, words }, gate, open, detail) {
   const text = words(gate);
