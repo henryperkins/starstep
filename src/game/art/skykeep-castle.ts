@@ -17,7 +17,7 @@ type Glaze = readonly [shade: number, tile: number, light: number];
 type Lean = [vertex: number, amount: number][];
 const sides: readonly Side[] = ["front", "right", "back", "left"];
 const teal: Glaze = [0x073253, 0x0098a8, 0x1ce4e3], red: Glaze = [0x892535, 0xd23c24, 0xff8241];
-const royal: Glaze = [0x043254, 0x007c98, 0x05c7d1];
+const royal: Glaze = [0x063269, 0x006ea6, 0x0acbe6];
 const gold = 0xf6b54a, cream = 0xffefc4, copper = 0xc08051, umber = 0x6b4230;
 const dusk = 0x6f8fa6, chalk = 0xfff0d2, sand = 0xdcbf93, bed = 0x9b7152;
 const oak = 0x9d5939, bark = 0x5c3327, iron = 0x34474f, navy = 0x1d4650, silk = 0x2a7f80;
@@ -33,9 +33,9 @@ type Roof = {
   drum?: boolean;
   great?: boolean;
 };
-// The inner stars lie against the great tower. Keep its lower courses plain teal.
+// The royal tower and twin turrets carry a glazed storey above the eaves.
 const roofs: readonly (readonly [CastlePiece, Roof])[] = [
-  [56, { glaze: royal, eave: 15.15, tip: 24.74, pole: 26, reach: [0.8, 0.5], facets: 24, great: true }],
+  [56, { glaze: royal, eave: 15.15, tip: 24.74, pole: 26, reach: [0.8, 0.5], facets: 24, drum: true, great: true }],
   [57, { glaze: red, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
   [58, { glaze: teal, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
   [40, { glaze: red, eave: 10.55, tip: 14.78, pole: 15.58, reach: [0.55, 0.55], facets: 16 }],
@@ -94,7 +94,7 @@ function slit(b: CastleBrush, p: (u: number, v: number) => Point, w: number, low
 function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lean: Lean) {
   const { x, z, top, w, d, rx, rz } = crown(tower, roof);
   const { glaze: [shade, tile, light], eave, tip, facets: n, drum, great } = roof;
-  const shoulder = drum ? top + 1.46 : top + 0.24;
+  const shoulder = top + (great ? 2.06 : drum ? 1.46 : 0.24);
   b.at("front", x, 0, z);
   // The base fits the square landing, then the tile courses turn round.
   // An ellipse on the wider great tower keeps the eave behind the stars.
@@ -108,39 +108,53 @@ function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lea
     for (let i = 0; i < n; i++) {
       const k = shingle ? rand() : 0.5;
       b.quad(lo(i), lo(i + 1), hi(i + 1), hi(i), k < 0.19 ? tile : low, k > 0.85 ? tile : high);
-      if (shingle) b.wash(8 + i % 2 * 112, 8, 112, great ? 48 : 24);
+      if (shingle) b.wash(8 + i % 2 * 112, 8, 112, 24);
     }
   };
   const hip = great ? 0.59 : 0.71;
   const skirt = ring(eave, rx, rz, hip);
-  course(ring(eave, w - 0.08, d - 0.08, 1), skirt, 0x54414a, 0x967964);
+  course(ring(eave, w - 0.08, d - 0.08, 1), skirt, great ? shade : 0x54414a, great ? tile : 0x967964);
   const corners = ring(top + 0.04, w + 0.08, d + 0.08, 1);
   const line = ring(eave + 0.18, rx - 0.014, rz - 0.014, hip);
   course(skirt, line, 0xe98825, 0xfff0a0);
   if (great) {
-    const fold = ring(eave + 0.77, rx - 0.29, rz - 0.18, 0.76);
-    course(line, fold, light, tile, true);
-    course(fold, corners, light, tile, true);
+    const ledge = ring(top - 0.21, w + 0.19, d + 0.14, 0.92);
+    for (let j = 0; j < n; j++) {
+      b.quad(line(j), line(j + 1), ledge(j + 1), ledge(j), 0xf4f4ec, 0xffffff);
+      // Each adjoining pair shares a whole lozenge across its seam.
+      b.wash(8 + j % 2 * 112, 128, 112, 56);
+    }
+    course(ledge, corners, shade, tile);
   } else {
     course(line, corners, tile, shade, true);
   }
 
   if (drum) {
-    const base = ring(top + 0.19, w, d);
+    const innerX = great ? w - 0.16 : w, innerZ = great ? d - 0.1 : d;
+    // Centre a full window on the axis of the gate, even on an ellipse.
+    const wall = (height: number) => {
+      const hoop = ring(height, innerX, innerZ);
+      return (j: number) => hoop(j - 0.5);
+    };
+    const base = wall(top + 0.19);
     course(corners, base, shade, light);
-    const lintel = ring(shoulder, w, d);
+    const lintel = wall(shoulder - 0.16);
     for (let j = 0; j < n; j++) {
-      b.quad(base(j), base(j + 1), lintel(j + 1), lintel(j), 0xffefcf, 0xeac19a);
+      b.quad(base(j), base(j + 1), lintel(j + 1), lintel(j), 0xffefd6, 0xf4d3b4);
       b.wash(388 + j % 2 * 32, 142, 32, 52);
     }
     // These small lancets turn with the arcade on the round upper storey.
-    for (let j = 0; j < n; j += 2) {
-      const a = (j + 0.5) * 2 * PI / n, h = w * cos(PI / n) + 0.015;
-      const p = (u: number, v: number): Point => [h * sin(a) + u * cos(a), top + v, h * cos(a) - u * sin(a)];
-      slit(b, p, 0.298, 0.29, 0.96);
+    for (let j = 0; j < n; j += great ? 3 : 2) {
+      const [x, , z] = base(j), [endX, , endZ] = base(j + 1);
+      const length = Math.hypot(endX - x, endZ - z);
+      const ux = (endX - x) / length, uz = (endZ - z) / length;
+      const p = (u: number, v: number): Point => [
+        (x + endX) * 0.5 + u * ux - 0.015 * uz, top + v, (z + endZ) * 0.5 + u * uz + 0.015 * ux,
+      ];
+      slit(b, p, great ? Math.min(0.421, length * 0.45) : 0.298, 0.29, great ? 1.34 : 0.96);
     }
-    const rim = ring(shoulder - 0.095, rx, rz);
-    course(ring(shoulder - 0.16, w, d), rim, 0x4b5e6a, 0x97afb4);
+    const rim = ring(shoulder - 0.135, rx, rz);
+    course(lintel, rim, great ? shade : 0x4b5e6a, great ? tile : 0x97afb4);
     course(rim, ring(shoulder, rx, rz), light, tile);
   } else {
     course(corners, ring(shoulder, rx, rz), shade, light);
@@ -149,10 +163,10 @@ function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lea
   // Slightly flared lower edge, then a long tapered crown. Paint the
   // smaller courses in the same draw as the silhouette. An extra hoop is
   // only needed where it changes that silhouette.
-  const radius = (u: number) => 0.031 + 0.969 * (1 - u) ** (great ? 1.26 : 1.33);
+  const radius = (u: number) => 0.031 + 0.969 * (1 - u) ** (great ? 1.07 : 1.33);
   const at = (u: number, lip = 0) =>
     ring(shoulder + (tip - shoulder) * u, rx * radius(u) + lip, rz * radius(u) + lip);
-  const count = great ? 6 : drum ? 5 : 3;
+  const count = drum ? 5 : 3;
   for (let i = 0; i < count; i++) {
     const u = i / count, next = (i + 1) / count;
     const l = at(u), h = at(next);
@@ -162,21 +176,20 @@ function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lea
       const span = i >= count - 2 ? 28 : 56;
       b.wash(8 + j * span % 224, 8 + (i % 2) * 48, span, 48);
     }
-    if (great ? i === 2 || i === 4 : (!drum && i === 0) || i === 2) {
-      const lip = great ? 0.128 : 0.07, band = great ? 0.204 : 0.127;
-      course(at(u, lip), at(u + band / (tip - shoulder), lip * 0.83), 0xf19b20, 0xfff294);
+    if (great ? i === 1 || i === 3 : (!drum && i === 0) || i === 2) {
+      const lip = great ? 0.084 : 0.055, band = great ? 0.204 : 0.127;
+      course(at(u, lip), at(u + band / (tip - shoulder), 0.003), 0xf19b20, 0xfff294);
     }
   }
   if (great) {
-    // The gilded seams follow the taper all the way to the cap. Keep the
-    // lower courses teal behind the inner pair of restoration stars.
+    // The gilded seams follow the taper from the first hoop to the cap.
     for (let j = 0; j < n; j += 3) {
       const a = j * 2 * PI / n, left = cos(a) * 0.056, depth = -sin(a) * 0.056;
       const edge = (i: number, side: number): Point => {
         const [x, y, z] = at(i / count, 0.025)(j);
         return [x + left * side, y, z + depth * side];
       };
-      for (let i = 2; i < count; i++) {
+      for (let i = 1; i < count; i++) {
         b.quad(edge(i, -1), edge(i, 1), edge(i + 1, 1), edge(i + 1, -1), 0xe49b49, 0xfffbd8);
       }
     }

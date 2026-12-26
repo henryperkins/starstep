@@ -141,6 +141,29 @@ test("Every tower wears its colour from the title, with a roof that hides its fl
   }
 });
 
+test("The upper arcade windows sit on their own stone facets and disappear with their roofs", () => {
+  const uv = geometry.attributes.uv;
+  const pane = (i: number) => uv.getX(i) * 512 > 250 && uv.getX(i) * 512 < 375;
+  for (const [part, [piece]] of towers.slice(0, 3).entries()) {
+    const { min, max } = solid(piece);
+    const x = (min[0] + max[0]) / 2, z = (min[2] + max[2]) / 2;
+    const own = faces.filter(([a]) => coverPart.getX(a) === part + 1);
+    const stone = own.filter(([a]) => !pane(a));
+    const panes = own.filter(([a]) => pane(a));
+    assert.equal(panes.length, 8 * 6, "eight arched windows on " + piece);
+    const sectors = new Set<number>();
+    for (const i of new Set(panes.flat())) {
+      const p = point(i);
+      assert(p.y > max[1] && coverPart.getX(i) === part + 1);
+      const inward = new T.Vector3(x - p.x, 0, z - p.z).normalize();
+      const hit = meet(new T.Ray(p, inward), stone);
+      assert(hit && hit.d > 0 && hit.d < 0.021, "detached pane at " + p.toArray());
+      sectors.add(Math.round(Math.atan2(p.x - x, p.z - z) * 4 / Math.PI) & 7);
+    }
+    assert.equal(sectors.size, 8);
+  }
+});
+
 test("All six ribbons fly downwind with the Crown pennant and stay on the same cover part as their staff", () => {
   for (const [i, [piece]] of towers.entries()) {
     const { min, max } = solid(piece);
@@ -154,18 +177,19 @@ test("All six ribbons fly downwind with the Crown pennant and stay on the same c
 
 test("The carved portal wedges, upper drums and both wooden closures use the same sheet", () => {
   const { uv } = geometry.attributes;
-  let boards = 0, drum = 0, wedges = 0;
+  let boards = 0, wedges = 0;
+  const drums = towers.map(() => 0);
   for (let i = 0; i < uv.count; i++) {
     const u = uv.getX(i) * 512, v = (1 - uv.getY(i)) * 256;
     if (v < 138) continue;
     if (u > 458 && v < 216) boards++;
     if (u > 385 && u < 455) {
-      if (coverPart.getX(i)) drum++;
+      if (coverPart.getX(i)) drums[coverPart.getX(i) - 1]++;
       else if (Math.abs(position.getX(i)) < 2.53 && position.getZ(i) > 27) wedges++;
     }
   }
   assert.equal(boards, (8 + 7) * 4);
-  assert.equal(drum, 2 * 16 * 4);
+  assert.deepEqual(drums, [24 * 4, 16 * 4, 16 * 4, 0, 0, 0]);
   assert(wedges >= 11 * 2 * 4);
 });
 
