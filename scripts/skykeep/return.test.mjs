@@ -177,18 +177,75 @@ test("a return shows the painted court from its first frame", async (t) => {
   }
 });
 
-// The card is slow to copy these. The first draw waits for it if they go late.
-test("a return sends the kept pictures to the card before it builds the court", async (t) => {
+test("a return initializes cold finishes before building the court and keeps warm finishes resident", async (t) => {
   const { world, gl, visit } = open();
   t.after(() => world.dispose());
+  const live = new Set(), deleted = [], sent = new Map(), starts = new Map();
+  let bound;
+  gl.bindTexture = (target, texture) => { if (target === gl.TEXTURE_2D) bound = texture; };
+  gl.texStorage2D = target => { if (target === gl.TEXTURE_2D) live.add(bound); };
+  gl.texSubImage2D = (...upload) => sent.set(bound, { image: upload.at(-1), children: world.levelRoot.children.length });
+  gl.deleteTexture = texture => { live.delete(texture); deleted.push(texture); };
+  const { renderer } = world, init = renderer.initTexture;
+  t.mock.method(renderer, "initTexture", map => {
+    starts.set(map, world.levelRoot.children.length);
+    init(map);
+  });
   await visit("keep");
   await visit("clouds");
-  const sent = new Map();
-  gl.texSubImage2D = (...upload) => { sent.set(upload.at(-1), world.levelRoot.children.length); };
-  world.load(courseFixture("keep", undefined, context).sim);
-  const kept = [...world.skykeepFinishes.values()].flatMap(({ map }) => map?.image ?? []);
+  const finishes = () => [...world.skykeepFinishes.values()].map(finish => finish.map).filter(Boolean);
+  const kept = finishes();
   assert.ok(kept.length > 10);
-  assert.deepEqual(kept.map((picture) => sent.get(picture)), kept.map(() => 0));
+  const handle = map => renderer.properties.get(map).__webglTexture;
+  // The fake driver advertises no active samplers. Early initialization on
+  // this first return must allocate and upload the still-cold textures.
+  async function returnHome() {
+    starts.clear();
+    sent.clear();
+    await visit("keep");
+    const current = finishes();
+    assert.equal(current.length, kept.length);
+    for (const map of kept) {
+      assert.ok(current.includes(map));
+      assert.equal(starts.get(map), 0);
+      assert.ok(handle(map) && live.has(handle(map)), "missing finish texture storage");
+      assert.equal(renderer.properties.get(map).__version, map.version);
+    }
+  }
+  await returnHome();
+  const storage = kept.map(handle), disposals = [];
+  assert.equal(new Set(storage).size, kept.length);
+  for (const map of kept) {
+    const upload = sent.get(handle(map));
+    assert.equal(upload?.children, 0, "a cold upload missed the start of the return");
+    assert.equal(upload.image, map.image);
+    map.addEventListener("dispose", () => disposals.push(map));
+  }
+  const sprig = world.levelRoot.getObjectByName("west-leaves").material.map;
+  init(sprig);
+  const temporary = handle(sprig);
+  assert.ok(live.has(temporary));
+  await visit("clouds");
+  assert.ok(!live.has(temporary), "the visit held on to its paving texture");
+  assert.ok(storage.every(texture => live.has(texture)), "leaving the Keep released its finishes");
+  await returnHome();
+  assert.ok(kept.every((map, i) => handle(map) === storage[i] && !sent.has(storage[i])));
+  assert.equal(disposals.length, 0);
+  // Progress repaints the gate in place. Its new pixels still reach the card.
+  const gate = world.levelRoot.getObjectByName("gate-clouds").material.map;
+  const sign = handle(gate);
+  assert.ok(storage.includes(sign));
+  const { sim } = courseFixture("keep", undefined, context);
+  for (const id of ["meadow-summit", "keep-courtyard", "keep-roof"]) sim.found.add(id);
+  world.sync(sim, 1 / 60);
+  renderer.initTexture(gate);
+  assert.equal(sent.get(sign)?.image, gate.image);
+  world.dispose();
+  for (const [i, map] of kept.entries()) {
+    assert.equal(disposals.filter(item => item === map).length, 1);
+    assert.equal(deleted.filter(item => item === storage[i]).length, 1);
+    assert.ok(!live.has(storage[i]));
+  }
 });
 
 test("every picture is painted on a return, even after the graphics card restarts", async (t) => {
@@ -198,9 +255,14 @@ test("every picture is painted on a return, even after the graphics card restart
   await visit("clouds");
   await visit("keep");
   assert.deepEqual(blanks(), [], "on a return");
+  const prior = world.finishMaps();
+  assert.ok(prior.size > 10);
   await visit("clouds");
   canvas.reset();
+  assert.equal(world.skykeepFinishes.size, 0);
   await visit("keep");
+  assert.equal(world.finishMaps().size, prior.size);
+  for (const map of world.finishMaps()) assert.ok(!prior.has(map));
   assert.deepEqual(blanks(), [], "after the graphics card restarts");
 });
 

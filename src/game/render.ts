@@ -931,8 +931,8 @@ export class World {
     this.disposeLevel();
     const level = sim.level;
     if (level.id !== "keep") this.cancelApproach = approachAgain(this.grad);
-    // The card copies the kept finishes slowly. Start it now, while the court
-    // is built, or the first draw has to wait for it.
+    // World-owned finishes stay resident between visits. Upload any cold
+    // or changed maps before building the court, ahead of its first draw.
     if (level.id === "keep") for (const map of this.finishMaps()) this.renderer.initTexture(map);
     const kit = this.artKits?.[level.id];
     const fallback = kit ? new THREE.Group() : null;
@@ -2356,11 +2356,6 @@ export class World {
     delete this.renderer.domElement.dataset.emberArt;
     delete this.renderer.domElement.dataset.crownArt;
     this.disposeTree(this.levelRoot);
-    if (this.skykeep && !this.disposed) {
-      // Keep the painted canvases for a fast return but let the driver
-      // reclaim the gate and garden textures during the course.
-      for (const map of this.finishMaps()) map.dispose();
-    }
     this.lavaMat = null;
     this.forgePaint = undefined;
     this.lavaCenterZ = 0;
