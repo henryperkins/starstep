@@ -1,4 +1,4 @@
-import { castlePieces, withCastle } from "@/game/content/castle";
+import { castlePieces, castleSupport, withCastle } from "@/game/content/castle";
 import { CLIMB_TUNE, exposedHeight, FACES, type Face } from "@/game/climb";
 import { courtyard, integratedContext, meadow, plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
 import { gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext } from "@/game/progression";
@@ -14,6 +14,17 @@ const same = (a: readonly number[], b: readonly number[]) => a.length === b.leng
 const point = (p: Point) => [p.x, p.y, p.z];
 function depth(a: Pick<Solid, "min" | "max">, b: Pick<Solid, "min" | "max">) {
   return Math.min(...a.min.map((n, i) => Math.min(a.max[i], b.max[i]) - Math.max(n, b.min[i])));
+}
+
+/** Envelope of a full oscillation, including both stops. */
+function sweep(solid: Solid) {
+  const { min, max, move } = solid;
+  if (!move) return solid;
+  const axis = move.axis === "x" ? 0 : move.axis === "y" ? 1 : 2;
+  const bounds: Pick<Solid, "min" | "max"> = { min: [...min], max: [...max] };
+  bounds.min[axis] -= Math.abs(move.amp);
+  bounds.max[axis] += Math.abs(move.amp);
+  return bounds;
 }
 
 // Sideways climbing stays on the gripped solid, even across a flush joint.
@@ -107,6 +118,14 @@ function validateCourtyard(keep: Level, add: (location: string, message: string)
   expected.props.push({ k: "arch", x: 16.2, y: 0, z: -5.4, tint: "#564189", label: "Crown" },
     { k: "marker", kind: "crown", x: 16.2, y: .015, z: -4.2 });
   if (JSON.stringify(withCastle(expected)) !== JSON.stringify(keep)) add("keep", "outside the allowed practice, threshold, east tower and castle changes");
+  const deck = castleSupport(86);
+  for (let i = 17; i < keep.solids.length; i++) {
+    const path = sweep(keep.solids[i]);
+    for (let j = 0; j < (i === deck ? keep.solids.length : 17); j++) {
+      if (i === j || depth(path, sweep(keep.solids[j])) <= 1e-8) continue;
+      add("keep/solid/" + i, i === deck ? "ferry sweep intersects solid " + j : "overlap with courtyard solid " + j);
+    }
+  }
   const tower = keep.doors.find(d => d.course === "crown");
   if (!tower || !close(keep.solids[2].max[2], tower.z)) return add("keep/crown", "gate must be flush with K02");
   for (const door of keep.doors) {
@@ -286,13 +305,17 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown, con
     const piece = castle[index - 17];
     return piece && JSON.stringify(piece) === JSON.stringify(level.solids[index]) ? piece : undefined;
   };
-  if (level.solids.some((s) => s.move)) throw new Error("static blueprint cannot replace moving-platform metadata");
+  // A drawing can restate the ferry's neutral footprint. Only the unchanged
+  // authored slot supplies the motion, regardless of what the drawing says.
+  if (level.solids.some((s, i) => s.move && !authored(i)?.move))
+    throw new Error("static blueprint cannot replace moving-platform metadata");
   if (data.solids.length < level.solids.length || data.solids.length > 1000) throw new Error("invalid solid count");
   const ids = new Set<string>();
   const solids: Solid[] = [];
   const findings: string[] = [];
   for (const [index, item] of data.solids.entries()) {
     const s = record(item);
+    if ("move" in s) throw new Error("static blueprint cannot replace moving-platform metadata");
     if (typeof s.id !== "string" || !s.id || ids.has(s.id)) throw new Error("duplicate or missing drawing solid id");
     ids.add(s.id);
     const { x, top, z, sx, sz, sy, mat } = s;
@@ -307,8 +330,9 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown, con
       if (s.status !== "existing" || s.sourceSolidIndex !== index) throw new Error("invalid baseline solid: " + s.id);
     } else {
       if (s.status !== "proposed" || s.sourceSolidIndex !== null) throw new Error("non-append-only solid: " + s.id);
+      const path = sweep(prior ?? computed);
       for (const [i, previous] of solids.entries()) {
-        if (depth(computed, previous) <= 1e-8) continue;
+        if (depth(path, sweep(previous)) <= 1e-8) continue;
         // Preserve a castle joint only when both solids still match their authored slots.
         const a = authored(index), b = authored(i);
         if (a && b && depth(a, b) > 1e-8) continue;

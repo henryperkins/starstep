@@ -198,7 +198,7 @@ test("The castle's pieces never get the practice trim", () => {
   const plain = buildM3Keep(courtyard, m3Campaign);
   assert.equal(plain.solids.length, 17);
   const castle = context.levels.keep!;
-  assert.equal(castle.solids.length, 79);
+  assert.equal(castle.solids.length, 90);
   const before = keepCraft(plain, ramp).geometry;
   const after = keepCraft(castle, ramp).geometry;
   assert.deepEqual(Object.keys(before.attributes), Object.keys(after.attributes));

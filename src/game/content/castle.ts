@@ -54,10 +54,21 @@ const rows: readonly Row[] = [
   [69, "stone", 1.4, 3, 8, 8.5, -12.8, -12], // battlement 2.2
   [70, "stone", 5.8, 7.4, 8, 8.5, -12.8, -12], // battlement 6.6
   [71, "stone", 10.2, 11.8, 8, 8.5, -12.8, -12], // battlement 11
+  [72, "stone", 24.6, 27, 0, 3.2, -8.4, -6], // ledge grab
+  [73, "wood", 28, 31, 0, 6.4, -8.4, -7.2], // school lattice
+  [74, "stone", 32, 35.2, 0, 3.9, -8.4, -5.6], // backflip balcony
+  [75, "stone", 32.2, 35, 0, 0.25, -5.2, -2.4], // wax seal
+  [76, "stone", 36.8, 40.4, 0, 5, -8.4, -4.8], // triple-jump landing
+  [77, "stone", 41.6, 42.4, 0, 8.5, -8.4, -4.4], // kick shaft, west
+  [78, "stone", 45.6, 46.4, 0, 8.5, -8.4, -4.4], // kick shaft, east
   [79, "stone", 41.6, 46.4, 0, 8, -13.2, -8.4], // belfry
   [80, "stone", 41.6, 46.4, 8, 11.4, -13.2, -12.6], // belfry back
   [81, "stone", 45.8, 46.4, 8, 11.4, -12.6, -8.4], // belfry side
   [82, "stone", 41.2, 46.8, 11.4, 11.9, -13.6, -8], // belfry roof
+  [83, "wood", 27, 30.2, 0, 0.75, 21.8, 25], // long jump
+  [84, "wood", 27, 30.2, 0, 0.75, 13, 18], // jump then dive
+  [85, "wood", 27, 30.2, 0, 0.75, 3.2, 6.6], // dive landing
+  [86, "wood", 17, 19.8, 6.7, 7.2, -15.3, -12.5], // mail ferry at mid-crossing
   [87, "stone", 24, 76, -0.6, 0, -42.8, -13.2], // north return walk
   [88, "stone", 49.4, 76, -0.6, 0, -13.2, 30.4], // east return walk
   [89, "stone", 14, 24, -0.6, 0, -42.8, -19], // ferry landing ground
@@ -72,7 +83,12 @@ const rows: readonly Row[] = [
 
 /** Fresh solids on every call, so no two levels share geometry. */
 export function castlePieces(): Solid[] {
-  return rows.map(([, mat, x0, x1, y0, y1, z0, z1]) => ({ min: [x0, y0, z0], max: [x1, y1, z1], mat }));
+  return rows.map(([piece, mat, x0, x1, y0, y1, z0, z1]) => {
+    const solid: Solid = { min: [x0, y0, z0], max: [x1, y1, z1], mat };
+    if (piece === 73) solid.climb = ["+z"];
+    if (piece === 86) solid.move = { axis: "x", amp: 3.2, period: 9 };
+    return solid;
+  });
 }
 
 /** Where a piece sits in the integrated Skykeep's solids. They follow the original 17. */

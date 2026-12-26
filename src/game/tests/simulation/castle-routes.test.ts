@@ -13,7 +13,7 @@ const modes: CameraMode[] = ["smart", "free"];
 type Spot = readonly [x: number, z: number];
 
 const start: Spot = [0, 16];
-const fromWest: Spot[] = [[-17, -1], [-17, 7], [-7, 7], [-5, 13], start], fromYard: Spot[] = [[27, 21.4], [6, 21], start];
+const fromWest: Spot[] = [[-17, -1], [-17, 7], [-7, 7], [-5, 13], start], fromYard: Spot[] = [[34, 19.9], [25, 19.9], [24, 22], [15, 22], [6, 21], start];
 const fromWall: Spot[] = [[-6, -9], [-6, 0], [-5, 13], start], fromSouth: Spot[] = [[-12, 23.5], start];
 const underArch: Spot[] = [[21.1, -14], [21.1, -5.6], [19.6, -3], [8, -2], [5, 13], start];
 const fromPath: Spot[] = [[56, -20], [30, -21.5], [21.1, -21.5], ...underArch], pastSteps: Spot[] = [[19.6, 6.5], [5, 6.5], start];
@@ -23,7 +23,7 @@ const standing: [CastlePiece, ...Spot[]][] = [
   [25, [-26.5, 16], [-23.5, 15.4], ...fromWest.slice(1)], [26, [-23, -11.8], [-21, -8], ...fromWest],
   [27, [-26.5, -4], [-23, -4], ...fromWest], [28, [-23.6, 3.8], [-23.8, 7], ...fromWest.slice(1)],
   [29, [-15, 28.9], [-15, 24], ...fromSouth], [30, [20, 28.9], [20, 24], [6, 22], start], [31, [47.6, 8], [44, 8], ...fromYard],
-  [32, [19.2, -9.9], [19.7, -5], ...underArch.slice(2)], [33, [21.1, -9.9], ...underArch.slice(1)], [34, [32, -9.9], [32, -5], ...fromYard],
+  [32, [19.2, -9.9], [19.7, -5], ...underArch.slice(2)], [33, [21.1, -9.9], ...underArch.slice(1)], [34, [32, -9.9], [33.6, -9.75], [33.6, -1], ...fromYard],
   [35, [-27, 28.4], [-22.5, 24], ...fromSouth], [36, [48, 28.4], [42, 24], ...fromYard],
   [37, [-3.7, 28.6], [-3.7, 24], start], [38, [3.7, 28.6], [3.7, 24], start], [39, [0, 28.6], [0, 24], start],
   [40, [-27.4, -15.4], [-26.6, -11.8], [-22, -8], ...fromWest], [41, [-23, -13.5], [-22, -9], ...fromWest],
@@ -34,11 +34,20 @@ const standing: [CastlePiece, ...Spot[]][] = [
   [57, [-14, -37.5], [-9, -30], [-6, -16], ...fromWall], [58, [14, -37.5], [9, -30], [-3, -16], ...fromWall],
   [66, [-11, -12.4], [-9, -14], ...fromWall], [67, [-6.6, -12.4], ...fromWall], [68, [-2.2, -12.4], [-3, -14], ...fromWall],
   [69, [2.2, -12.4], [0, -14], ...fromWall], [70, [6.6, -12.4], [4, -14], ...fromWall], [71, [11, -12.4], [9, -14], ...fromWall],
-  [79, [43.6, -10.4], [40, -5], ...fromYard], [82, [44, -10.8], [39, -5], ...fromYard],
+  [72, [25.8, -7.1], [25, -3], [25, 20], ...fromYard.slice(2)],
+  [73, [29.5, -7.8], [29.5, -2], [25, 0], [25, 20], ...fromYard.slice(2)],
+  [74, [33.6, -7], [33.6, -2], ...fromYard], [75, [33.6, -3.8], ...fromYard],
+  [76, [38.6, -6.6], [38.6, 0], ...fromYard],
+  [77, [42, -6], [42, 0], ...fromYard], [78, [46, -6], [44, 0], ...fromYard],
+  [79, [43.6, -10.4], [44, -3], ...fromYard], [82, [44, -10.8], [44, -3], ...fromYard],
+  [83, [28.6, 23.4], [25, 22], ...fromYard.slice(2)],
+  [84, [28.6, 15.5], [25, 16], [25, 20], ...fromYard.slice(2)],
+  [85, [28.6, 5], [25, 5], [25, 20], ...fromYard.slice(2)],
+  [86, [18.4, -13.9], [21.1, -13.9], ...underArch.slice(1)],
   [87, [40, -24], ...fromPath.slice(1)], [88, [56, 20], ...fromPath], [89, [18, -25], ...underArch],
   // The former outer walls now lie on the walk itself.
   [87, [40, -30.25], ...fromPath.slice(1)], [88, [62.25, 8], ...fromPath],
-  [90, [49.25, 8], [44, 8], ...fromYard], [91, [32, -11.25], [32, -5], ...fromYard],
+  [90, [49.25, 8], [44, 8], ...fromYard], [91, [32, -11.25], [33.6, -9.75], [33.6, -1], ...fromYard],
   [92, [40, -42.65], [40, -24], ...fromPath.slice(1)], [93, [75.85, 8], [58, 6], ...fromPath], [94, [56, 30.25], [56, 26], ...fromPath],
 ];
 
@@ -50,6 +59,12 @@ function wayHome(support: number | null, { x, z }: { x: number; z: number }): re
   // The yard's floor runs on under its walls, out to the path.
   if (support === castleSupport(21) && x > 46.4) return fromPath;
   if (support === castleSupport(21) && z < -11) return fromPath.slice(1);
+  if (support === castleSupport(21)) {
+    if (x < 26.8) return [[25, 20], ...fromYard.slice(2)];
+    if (z > 25 && x < 31) return [[25, 26], [25, 20], ...fromYard.slice(2)];
+    if (x < 30.6 && z < 13) return [[25, z], [25, 20], ...fromYard.slice(2)];
+    if (x > 42.4 && z < -4) return [[44, -2], ...fromYard];
+  }
   const found = standing.find(([piece]) => castleSupport(piece) === support);
   assert.ok(found, `no way home listed from ${support}`);
   const [, , ...way] = found;

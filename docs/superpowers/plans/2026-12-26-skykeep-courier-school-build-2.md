@@ -7,3 +7,9 @@ Henry [approved](../../preproduction/stage7/owner-decisions.md#skykeep-castle-an
 ## Boundaries
 
 Use the approved dimensions, original physics, camera and controls. Preserve both closures and the exterior return. Any change to the dimensions or shared movement or camera behavior needs Henry’s decision. Keep stamps optional and independent of the campaign. A missed formal performance limit requires a stop and report. Final acceptance follows Henry’s computer and phone playtests. Build 3, release, merging, pushing and deployment are outside this work.
+
+## 2B · Physical construction
+
+The integrated level has 90 solids, keeping 0–16 in order. The prior 62 castle solids still match their Build 1 digest when the eleven school rows are omitted. Design pieces 72–78 use supports 65–71, 83–86 use 76–79 and the closures use 88–89. The lattice exposes its south face. The 2.8-square ferry travels 3.2 either side of x 18.4 at height 7.2 over nine seconds. Validation preserves its motion on an unchanged blueprint and checks the whole sweep.
+
+Initial checks exposed the missing pieces and a walk-back script that aimed through deck 84 and the balcony. In the new layout the return crosses between 83 and 84 at z 19.9 and passes the existing lawn pads on their south side. Both camera modes reached home with eight hearts using direction keys. The first Quick pass completed 137 tests, lint and type checking. The layout, movement and camera studies below extend that coverage.

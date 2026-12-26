@@ -21,7 +21,7 @@ for (const [course, drawing, pinned, appended] of [
 ] as const) {
   test(`${course} matches the blueprint in order without introducing intersections`, () => {
     const { solids } = LEVELS[course];
-    assert.equal(solids.length, pinned + appended + (course === "keep" ? 2 + 62 : 0));
+    assert.equal(solids.length, pinned + appended + (course === "keep" ? 2 + 73 : 0));
     const file = new URL(`../../docs/preproduction/blueprints-v0.3/data/${drawing}-blueprint.json`, import.meta.url);
     const blueprint: { solids: (Box & { id: string; mat: string; candidateSolidIndex: number })[] } =
       JSON.parse(readFileSync(file, "utf8"));

@@ -39,8 +39,8 @@ test("v0.3 blueprint requires unchanged baseline and rejects new positive-volume
   const value = blueprintFor("keep");
   const valid = validateBlueprint("keep", value);
   assert.equal(valid.ok, true, JSON.stringify(valid.findings));
-  assert.equal(valid.added, 9 + 62);
-  assert.equal(LEVELS.keep.solids.length, 79, "validator mutated runtime catalog");
+  assert.equal(valid.added, 9 + 73);
+  assert.equal(LEVELS.keep.solids.length, 90, "validator mutated runtime catalog");
   const changed = structuredClone(value);
   changed.solids[0].mat = "wood";
   assert.throws(() => validateBlueprint("keep", changed), /existing collision solid changed/);
@@ -52,6 +52,31 @@ test("v0.3 blueprint requires unchanged baseline and rejects new positive-volume
   const rejected = validateBlueprint("keep", duplicate);
   assert.equal(rejected.ok, false);
   assert.deepEqual(rejected.findings, [`KC-new intersects candidate solid ${castleSupport("roof-door")}`]);
+});
+
+test("static drawings retain the authored ferry and reject obstructions even at the extremes", () => {
+  const drawing = blueprintFor("keep");
+  const deck = castleSupport(86);
+  const report = validateBlueprint("keep", drawing);
+  assert.deepEqual(report.solids[deck].move, { axis: "x", amp: 3.2, period: 9 });
+  assert.deepEqual(report.solids[castleSupport(73)].climb, ["+z"]);
+  for (const x of [13.86, 22.94]) {
+    const probe = plat(x, 7, -14, 0.1, 0.1, 0.1, "wood");
+    const extra = structuredClone(drawing);
+    extra.solids.push({
+      id: "obstacle", x, z: -14, sx: 0.1, sy: 0.1, sz: 0.1, top: 7, mat: "wood",
+      candidateSolidIndex: extra.solids.length, sourceSolidIndex: null, status: "proposed", min: probe.min, max: probe.max,
+    });
+    const hit = validateBlueprint("keep", extra);
+    assert.deepEqual(hit.findings, [`obstacle intersects candidate solid ${deck}`]);
+    assert.ok(hit.staticChecks.findings.some(f => f.message.includes("ferry sweep")));
+  }
+  const changed = buildIntegratedContext();
+  changed.levels.keep!.solids[deck].move!.amp = 3.1;
+  assert.throws(() => validateBlueprint("keep", drawing, changed), /moving-platform metadata/);
+  const fake = structuredClone(drawing);
+  Object.assign(fake.solids[deck], { move: { axis: "y", amp: 5, period: 1 } });
+  assert.throws(() => validateBlueprint("keep", fake), /moving-platform metadata/);
 });
 
 test("a changed tower loses its authored joints even if the supplied context matches the change", () => {
@@ -76,12 +101,12 @@ test("combined v0.3 overlays validate keep and meadow together without mutating 
   assert.equal(combined.ok, true, JSON.stringify(combined.findings));
   assert.equal(combined.overlays.length, 2);
   assert.equal(combined.overlays[0].course, "keep");
-  assert.equal(combined.overlays[0].added, 9 + 62);
+  assert.equal(combined.overlays[0].added, 9 + 73);
   assert.equal(combined.overlays[1].course, "meadow");
   assert.equal(combined.overlays[1].added, 6);
-  assert.equal(combined.solidsByCourse.keep?.length, 79);
+  assert.equal(combined.solidsByCourse.keep?.length, 90);
   assert.equal(combined.solidsByCourse.meadow?.length, 21);
-  assert.equal(LEVELS.keep.solids.length, 79);
+  assert.equal(LEVELS.keep.solids.length, 90);
   assert.equal(LEVELS.meadow.solids.length, 21);
   assert.throws(
     () => validateBlueprintOverlays([{ course: "keep", value: keepBp }, { course: "keep", value: keepBp }]),

@@ -12,20 +12,47 @@ import { replayDigest } from "@/game/replay-recording";
 const overlap = (a: Solid, b: Solid) =>
   Math.min(...([0, 1, 2] as const).map((i) => Math.min(a.max[i], b.max[i]) - Math.max(a.min[i], b.min[i])));
 
-test("Build 1 adds the approved pieces in the design's order, then two shut doors", () => {
+// Keep the original Build 1 order and pins meaningful when new rows are inserted.
+const school = [72, 73, 74, 75, 76, 77, 78, 83, 84, 85, 86];
+const retained = () => {
+  const added = new Set(school.map(castleSupport));
+  return castlePieces().filter((_, i) => !added.has(i + 17));
+};
+
+test("Build 2 adds eleven school pieces in appendix order and retains both shut doors", () => {
   const pieces = castlePieces();
-  assert.equal(pieces.length, 62);
-  assert.equal(replayDigest(pieces), "e54d5e45");
+  assert.equal(pieces.length, 73);
+  assert.equal(replayDigest(retained()), "e54d5e45");
   for (const [i, piece] of pieces.entries()) {
     for (const axis of [0, 1, 2] as const) {
       assert.ok(piece.min[axis] < piece.max[axis], `piece ${i} is a real box on axis ${axis}`);
     }
   }
   for (const [piece, at] of [
-    [17, 17], [58, 58], [66, 59], [71, 64], [79, 65], [82, 68], [87, 69], [94, 76],
-    ["great-door", 77], ["roof-door", 78],
+    [17, 17], [58, 58], [66, 59], [71, 64], [72, 65], [78, 71], [79, 72], [82, 75], [83, 76],
+    [86, 79], [87, 80], [94, 87], ["great-door", 88], ["roof-door", 89],
   ] as const) assert.equal(castleSupport(piece), at, `piece ${piece}`);
-  for (const piece of [59, 72, 86]) assert.throws(() => castleSupport(piece), `piece ${piece} is not in this build`);
+  for (let n = 59; n <= 65; n++) assert.throws(() => castleSupport(n));
+});
+
+test("school footprints, deck gaps, lattice exposure and full ferry travel match the drawing", () => {
+  const pieces = school.map(id => LEVELS.keep.solids[castleSupport(id)]);
+  assert.deepEqual(pieces.map(p => [...p.min, ...p.max]), [
+    [24.6, 0, -8.4, 27, 3.2, -6], [28, 0, -8.4, 31, 6.4, -7.2], [32, 0, -8.4, 35.2, 3.9, -5.6],
+    [32.2, 0, -5.2, 35, 0.25, -2.4], [36.8, 0, -8.4, 40.4, 5, -4.8], [41.6, 0, -8.4, 42.4, 8.5, -4.4],
+    [45.6, 0, -8.4, 46.4, 8.5, -4.4], [27, 0, 21.8, 30.2, 0.75, 25], [27, 0, 13, 30.2, 0.75, 18],
+    [27, 0, 3.2, 30.2, 0.75, 6.6], [17, 6.7, -15.3, 19.8, 7.2, -12.5],
+  ]);
+  const all = LEVELS.keep.solids;
+  assert.deepEqual(all.filter(s => s.climb), [all[16], pieces[1]]);
+  assert.deepEqual(pieces[1].climb, ["+z"]);
+  assert.deepEqual(all.filter(s => s.move), [pieces[10]]);
+  const deck = pieces[10];
+  assert.deepEqual(deck.move, { axis: "x", amp: 3.2, period: 9 });
+  const swept = structuredClone(deck);
+  swept.min[0] -= 3.2;
+  swept.max[0] += 3.2;
+  for (const [i, s] of all.entries()) if (s !== deck) assert.ok(overlap(swept, s) <= 1e-8, "sweep hits " + i);
 });
 
 test("only wall 30 and the six return walk pieces changed from the original Build 1 layout", () => {
@@ -38,7 +65,7 @@ test("only wall 30 and the six return walk pieces changed from the original Buil
     [93, stone([62.1, 0, -30.1], [62.4, 1, 30.4]), stone([75.7, 0, -42.5], [76, 1, 30.4])],
     [94, stone([50, 0, 30.1], [62.1, 1, 30.4]), stone([50, 0, 30.1], [75.7, 1, 30.4])],
   ];
-  const pieces = castlePieces(), original = pieces.slice();
+  const pieces = castlePieces(), original = retained();
   const wall = castleSupport(30) - 17;
   assert.deepEqual(pieces[wall], stone([5.4, 0, 27.4], [46, 3.2, 34.4]));
   original[wall] = stone([5.4, 0, 27.4], [46, 3.2, 30.4]);
@@ -46,7 +73,7 @@ test("only wall 30 and the six return walk pieces changed from the original Buil
   for (const [piece, before, after] of changes) {
     const i = castleSupport(piece) - 17;
     assert.deepEqual(pieces[i], after, `piece ${piece}`);
-    original[i] = before;
+    original[i - school.length] = before;
   }
   assert.equal(replayDigest(original), "b9ac8138");
 });
@@ -54,6 +81,9 @@ test("only wall 30 and the six return walk pieces changed from the original Buil
 test("each call returns its own solids", () => {
   const first = castlePieces(), second = castlePieces();
   first[0].min[0] += 5;
+  first[castleSupport(86) - 17].move!.amp = 100;
+  assert.equal(second[castleSupport(86) - 17].move!.amp, 3.2);
+  assert.notEqual(first[castleSupport(73) - 17].climb, second[castleSupport(73) - 17].climb);
   assert.equal(second[0].min[0], -30);
 });
 
@@ -66,6 +96,16 @@ test("no new piece overlaps the original 17", () => {
       assert.ok(overlap(originals[i], pieces[j]) <= 1e-8, `original ${i} overlaps new piece ${17 + j}`);
     }
   }
+});
+
+test("geometry validation reports overlaps with the original courtyard independently of its ordered layout pin", () => {
+  const ctx = buildIntegratedContext();
+  const keep = levelFor(ctx, "keep");
+  const ledge = castleSupport(72);
+  keep.solids[ledge].min[0] = 23.8;
+  keep.solids[ledge].min[1] = -0.25;
+  const findings = validateCatalog(ctx).findings;
+  assert.ok(findings.some(f => f.location === "keep/solid/" + ledge && f.message.includes("courtyard solid 0")));
 });
 
 test("the temporary doors exactly fill their openings", () => {
@@ -88,7 +128,7 @@ test("withCastle leaves the level it was given alone", () => {
   const keep = buildM3Keep(courtyard, m3Campaign);
   const integrated = withCastle(keep);
   assert.equal(integrated.castle, true);
-  assert.equal(integrated.solids.length, 79);
+  assert.equal(integrated.solids.length, 90);
   assert.deepEqual(integrated.solids.slice(0, 17), keep.solids);
   assert.equal(keep.castle, undefined);
   assert.equal(keep.solids.length, 17);
@@ -98,7 +138,7 @@ test("the integrated Skykeep adds the castle after the 17 courtyard solids and p
   const context = buildIntegratedContext();
   const keep = levelFor(context, "keep"), shared = buildM3Keep(courtyard, m3Campaign);
   assert.equal(keep.castle, true);
-  assert.equal(keep.solids.length, 79);
+  assert.equal(keep.solids.length, 90);
   assert.deepEqual(keep.solids.slice(17), castlePieces());
   assert.deepEqual({ ...keep, solids: keep.solids.slice(0, 17), castle: undefined }, { ...shared, castle: undefined });
   assert.deepEqual(validateCatalog(context).findings, []);
@@ -117,6 +157,8 @@ test("the layout check rejects any change to the castle", () => {
     "a piece shifted by a centimetre": (keep) => { keep.solids[castleSupport(33)].min[1] += 0.01; },
     "another material": (keep) => { keep.solids[castleSupport(24)].mat = "stone"; },
     "a piece that moves": (keep) => { keep.solids[castleSupport(39)].move = { axis: "y", amp: 1, period: 4 }; },
+    "wrong deck period": (keep) => { keep.solids[castleSupport(86)].move!.period = 10; },
+    "missing south climb": (keep) => { delete keep.solids[castleSupport(73)].climb; },
     "no flag": (keep) => { delete keep.castle; },
     "no castle": (keep) => { keep.solids.length = 17; delete keep.castle; },
   };
