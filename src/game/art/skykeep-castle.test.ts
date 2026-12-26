@@ -93,6 +93,22 @@ test("Each square landing has a rounded roof above its eaves, even from the rear
   }
 });
 
+test("The great tower’s curved ashlar meets both side walls without narrowing the landing", () => {
+  const front = solid(56).max[2], east = solid(56).max[0];
+  const facings = faces.filter(([a]) => !coverPart.getX(a));
+  for (const y of [11.12, 11.67, 12.28, 13.83, 14.98]) {
+    for (const sign of [-1, 1]) {
+      // Side of the curved front returns to the real corner, including at
+      // the foot. A camera on either side must not look down its seam.
+      const side = meet(new T.Ray(new T.Vector3(sign * (east + 0.6), y, front + 0.03),
+        new T.Vector3(-sign, 0, 0)), facings);
+      assert(side && Math.abs(side.at.x - sign * east) < 0.12, `open return at ${sign}, ${y}`);
+    }
+    const foot = meet(new T.Ray(new T.Vector3(0, y, front + 1), new T.Vector3(0, 0, -1)), facings);
+    assert(foot && foot.d >= 0.68 && foot.d < 0.99, `facing exceeds Pip's half-width at ${y}`);
+  }
+});
+
 test("The two carved pinnacles stay beyond the rear edge, never over a roof or recovery landing", () => {
   const hall = solid(55);
   for (const side of [-1, 1]) {

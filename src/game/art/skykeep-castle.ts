@@ -14,7 +14,7 @@ type Side = "front" | "right" | "back" | "left";
 type Glaze = readonly [shade: number, tile: number, light: number];
 type Lean = [vertex: number, amount: number][];
 const sides: readonly Side[] = ["front", "right", "back", "left"];
-const teal: Glaze = [0x072f59, 0x026b8d, 0x20bfd6], red: Glaze = [0x892535, 0xd23c24, 0xff8241];
+const teal: Glaze = [0x082c50, 0x00788b, 0x2aded3], red: Glaze = [0x892535, 0xd23c24, 0xff8241];
 const gold = 0xf6b54a, cream = 0xffefc4, copper = 0xc08051, umber = 0x6b4230;
 const dusk = 0x6f8fa6, chalk = 0xfff0d2, sand = 0xdcbf93, bed = 0x9b7152;
 const oak = 0x9d5939, bark = 0x5c3327, iron = 0x34474f, navy = 0x1d4650, silk = 0x2a7f80;
@@ -33,8 +33,8 @@ type Roof = {
 // The inner stars lie against the great tower. Keep its lower courses plain teal.
 const roofs: readonly (readonly [CastlePiece, Roof])[] = [
   [56, { glaze: teal, eave: 15.15, tip: 21, pole: 22, reach: [0.8, 0.5], facets: 24, great: true }],
-  [57, { glaze: red, eave: 13.6, tip: 18.5, pole: 19.7, reach: [0.5, 0.5], facets: 16, drum: true }],
-  [58, { glaze: teal, eave: 13.6, tip: 18.5, pole: 19.7, reach: [0.5, 0.5], facets: 16, drum: true }],
+  [57, { glaze: red, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
+  [58, { glaze: teal, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
   [40, { glaze: red, eave: 10.55, tip: 15.9, pole: 17, reach: [0.55, 0.55], facets: 16 }],
   [35, { glaze: red, eave: 5.45, tip: 9.7, pole: 10.8, reach: [0.45, 0.45], facets: 8 }],
   [36, { glaze: red, eave: 5.45, tip: 9.7, pole: 10.8, reach: [0.45, 0.45], facets: 8 }],
@@ -101,7 +101,9 @@ function spire(b: Inlay, tower: Solid, roof: Roof, rand: () => number, lean: Lea
   if (great) {
     const fold = ring(eave + 0.64, rx - 0.33, rz - 0.22, 0.96);
     course(skirt, fold, light, shade, true);
-    course(fold, corners, tile, shade, true);
+    const lip = ring(top - 0.31, w + 0.29, d + 0.19, 0.98);
+    course(fold, lip, light, shade, true);
+    course(lip, corners, tile, shade, true);
   } else {
     course(skirt, corners, tile, shade);
   }
@@ -121,7 +123,7 @@ function spire(b: Inlay, tower: Solid, roof: Roof, rand: () => number, lean: Lea
     course(corners, ring(shoulder, rx, rz), shade, light);
   }
 
-  const radius = (u: number) => 0.035 + 0.965 * (1 - u) ** 1.23;
+  const radius = (u: number) => 0.035 + 0.965 * (1 - u) ** (great ? 1.43 : 1.2);
   const at = (u: number, lift = 0, lip = 0) => ring(shoulder + (tip - shoulder) * u + lift,
     rx * radius(u) + lip, rz * radius(u) + lip);
   const count = great ? 10 : drum ? 8 : 6;
@@ -156,11 +158,21 @@ const battlements: readonly Edge[] = [
   [11.9, [41.2, -8], [46.8, -8], -1], [11.9, [41.2, -13.6], [46.8, -13.6], 1],
   [11.9, [41.2, -13.6], [41.2, -8], 1], [11.9, [46.8, -13.6], [46.8, -8], -1],
 ];
-function teeth(b: Inlay, [y, [x0, z0], [x1, z1], back]: Edge) {
+function teeth(b: Inlay, [y, [x0, z0], [x1, z1], back]: Edge, trim = false) {
   const n = max(1, round(Math.hypot(x1 - x0, z1 - z0) / 4.4)), flat = z0 === z1, inset = back * 0.2;
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
-    block(b, flat ? x : x + inset, y, flat ? z + inset : z, flat ? 0.75 : 0.18, 0.36, flat ? 0.18 : 0.75, sand, chalk);
+    const cx = flat ? x : x + inset, cz = flat ? z + inset : z;
+    if (!trim) {
+      block(b, cx, y, cz, flat ? 0.75 : 0.18, 0.36, flat ? 0.18 : 0.75, 0xa67552, chalk);
+      continue;
+    }
+    // A shallow weathered drip edge, picked out on both long faces.
+    // The cap stays flush with the top and keeps the same shadow proxy.
+    for (const side of (flat ? ["front", "back"] : ["left", "right"]) as Side[]) {
+      b.at(side, cx, y, cz).quad([-0.75, 0.232, 0.183], [0.75, 0.232, 0.183],
+        [0.71, 0.337, 0.191], [-0.71, 0.337, 0.191], 0x865135, 0xffdda4);
+    }
   }
 }
 
@@ -203,9 +215,10 @@ function pier(b: Inlay, side: Side, x: number, z: number, h: number) {
 }
 
 /** A recessed lancet. The pale hood catches light above a cool shaded reveal. */
-function casement(b: Inlay, side: Side, x: number, y: number, z: number, w: number, h: number) {
+function casement(b: Inlay, side: Side, x: number, y: number, z: number, w: number, h: number, relief = 1) {
   const r = w / 2, spring = h - r, lintel = min(0.19, w * 0.18);
   b.at(side, x, y, z);
+  if (relief !== 1) b.project(([u, v, d]) => [u, v, d * relief]);
   const night = 0x14213e, glass = 0x2e5e83;
   b.rect(0, spring / 2, w, spring, 0.023, glass, night);
   b.rim(0, spring, 0, r, 0.024, night, 6, 0, PI);
@@ -307,7 +320,7 @@ function gallery(b: Inlay) {
   // Broad curved front of the keep, with a fine shadow beneath the two
   // cornices. Facing stones stay within the overhang of the great eave.
   b.at("front", 0, 11, -33);
-  const depth = (u: number) => 0.07 + 0.34 * (1 - (u / 4.5) ** 2);
+  const depth = (u: number) => 0.079 + 0.108 * (1 - (u / 4.5) ** 2);
   for (let i = -4; i < 4; i++) {
     const a = i * 1.125, c = a + 1.125;
     const course = (y: number, h: number, d: number, ink: number, light: number) =>
@@ -318,8 +331,38 @@ function gallery(b: Inlay) {
     course(1.34, 0.095, 0.04, copper, gold);
     course(3.8, 0.36, 0.048, 0xf8d593, 0x93603f);
   }
+  // Close the curved skin at the square corners. Continue its plinth
+  // and string course along the sides and under the rear windows.
+  for (const s of [-1, 1]) {
+    const x = s * 4.5;
+    b.at("front", x, 11, -33);
+    b.quad([0, 0, 0.079], [s * 0.044, 0, -0.18], [s * 0.044, 4.18, -0.18], [0, 4.18, 0.079], bed, cream);
+    b.at(s > 0 ? "right" : "left", x, 11, -36);
+    b.rect(0, 0.19, 6.14, 0.38, 0.058, bed, chalk);
+    b.rect(0, 1.23, 6.1, 0.22, 0.049, bed, cream);
+    b.rect(0, 1.382, 6.12, 0.088, 0.059, copper, gold);
+    b.rect(0, 3.95, 6.12, 0.36, 0.058, sand, umber);
+  }
+  b.at("back", 0, 11, -39);
+  b.rect(0, 0.19, 9.1, 0.38, 0.058, bed, chalk);
+  b.rect(0, 0.97, 9.1, 0.22, 0.049, bed, cream);
+  b.rect(0, 1.115, 9.1, 0.09, 0.059, copper, gold);
+  b.rect(0, 3.95, 9.1, 0.36, 0.058, sand, umber);
+
+  // Fluted shafts catch the light between windows, from the plinth to
+  // the eaves. Their capitals stay well inside the tiled overhang.
+  for (const x of [-4.29, -1.38, 1.38, 4.29]) {
+    b.at("front", x, 11, -33 + depth(x) + 0.012);
+    for (const s of [-1, 1]) {
+      b.quad([s * 0.127, 0.37, 0], [0, 0.37, 0.092], [0, 3.86, 0.092], [s * 0.127, 3.86, 0], s < 0 ? sand : bed, s < 0 ? chalk : sand);
+    }
+    for (const y of [0.42, 1.32, 3.79]) {
+      b.rect(0, y, 0.355, 0.19, 0.098, bed, chalk);
+      b.rect(0, y + 0.08, 0.361, 0.061, 0.104, copper, cream);
+    }
+  }
   for (const x of [-2.7, 0, 2.7]) {
-    casement(b, "front", x, 12.76, -33 + depth(x) + (x ? 0.066 : 0), 1.12, 2.05);
+    casement(b, "front", x, 12.76, -33 + depth(x) + (x ? 0.025 : 0), 1.12, 2.05, 0.68);
   }
 }
 
@@ -454,6 +497,7 @@ function draw(level: Level) {
   ends.push(b.vertexCount);
   for (const [piece, roof] of roofs) { spire(b, at(piece), roof, rand, lean); ends.push(b.vertexCount); }
 
+  for (const edge of battlements) teeth(b, edge, true);
   for (const piece of [25, 26, 27, 29, 30, 31, 32, 33, 34, 44, 45, 79, 92, 93, 94]) edges(b, at(piece), coping);
   for (const piece of [37, 38, 41, 42, 43, 55, 82]) edges(b, at(piece), (face, w) => band(face, w, -0.42));
   edges(b, at(39), (face, w, _h, side) => { if (side % 2 === 0) band(face, w, -0.42); });
