@@ -1,6 +1,6 @@
 # Courier School · Garden Post
 
-**26 December 2026 · Henry selected nine treatments. Approval of the complete Build 2A package is pending.**
+**26 December 2026 · Henry approved the complete Build 2A package at `2fd9239` and authorized [Build 2B](../../../../plans/2026-12-26-skykeep-courier-school-build-2.md).**
 
 [Visual preproduction record](../../../../plans/2026-12-26-skykeep-courier-school-preproduction.md) · [Binding design](../../../2026-12-24-skykeep-castle-design.md) · [Generation record](Provenance.md)
 
@@ -34,4 +34,4 @@ The light studies suggest a single left-to-right pass. Direction, duration and a
 
 The two 390 × 844 views use a held pose 0.75 above yard 21 to estimate deck 84. The bell is visible in the angled study and the landing is cropped on the left. Lining up the lane brings the full landing above the hat and moves the bell out of view. Test the tradeoff in motion. The 62° shaft inspection and the 52° approach serve different purposes.
 
-These are preproduction plates based on accepted Build 1 views. They grant no implementation approval and establish no physical phone or gameplay result. The design table governs the footprints and movement corridors. Preserve the original comparisons and keep the art references outside the game.
+These are preproduction plates based on accepted Build 1 views. Approval covers the art direction. Physical phone results and gameplay acceptance remain open. The design table governs the footprints and movement corridors. Preserve the original comparisons and keep the art references outside the game.

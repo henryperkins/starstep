@@ -1,6 +1,6 @@
 # Skykeep · Courier School · Build 2A
 
-**26 December 2026 · Nine Garden Post treatments selected · Complete Build 2A approval pending**
+**26 December 2026 · Henry approved all nine treatments together and authorized [Build 2B](2026-12-26-skykeep-courier-school-build-2.md).**
 
 Henry accepted [Build 1](2026-12-25-skykeep-castle-build-1.md) at `a3b084a394fcc1ec3c6becd752747534c81545fa`. The local annotated tag `skykeep-build-1-accepted-20261226` preserves that checkpoint on `skykeep-castle`. The [binding design](../specs/2026-12-24-skykeep-castle-design.md) governs dimensions and play. The [owner record](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school) requires explicit approval of the whole visual package before Build 2B.
 
@@ -71,4 +71,4 @@ Preserve the [earlier acceptance and technical observations](2026-12-25-skykeep-
 
 The roughly 583 ms first-descent hitch still needs attribution before extra startup work. Keep the four displayed return checks separate and measure new routes and devices independently. No product build, technical rerun, physical test or certification is claimed here.
 
-**Stop here.** Henry must explicitly approve the complete Garden Post package before any construction, gameplay or production art. Henry retains completed Build 2 acceptance after his computer and phone playtests. Publication, deployment and release are separate decisions.
+**Approval received.** Henry explicitly approved the revised package presented at `2fd9239`. The two dated local reviews and their generation records retain the status at presentation. Henry retains completed Build 2 acceptance after his computer and phone playtests. Publication, deployment and release are separate decisions.

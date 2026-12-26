@@ -2,7 +2,7 @@
 
 **26 December 2026 · Build 1 accepted.** Henry accepted the integrated castle at `a3b084a394fcc1ec3c6becd752747534c81545fa` on `skykeep-castle`. Local tag `skykeep-build-1-accepted-20261226` preserves the 79-piece checkpoint, including the approved star chart, packed earth and return fix.
 
-**Build 2 · Courier School.** Henry authorized visual preproduction (2A). He must approve the complete nine-part visual package before any construction, production artwork or gameplay work begins. Henry selected all nine [Garden Post treatments](2026-12-24-skykeep-castle/courier-school/garden-post/README.md#nine-selections) individually. Complete package approval remains open. Both hall entrances stay closed through Build 2. Build 3 and release remain separate decisions. [Owner record](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school).
+**Build 2 · Courier School.** Henry approved the complete Garden Post package and authorized [Build 2B](../plans/2026-12-26-skykeep-courier-school-build-2.md). The nine [Garden Post treatments](2026-12-24-skykeep-castle/courier-school/garden-post/README.md#nine-selections) guide construction and artwork. Both hall entrances stay closed through Build 2. Build 3 and release remain separate decisions. [Owner record](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school).
 
 Henry authorized Build 1 and both illustrated passes. He chose desktop opening F, the 26.24 spire, the short-phone fit and the victory framing. He also chose B for the stars after Continue. See the [artistic polish record](../plans/2026-12-26-skykeep-artistic-polish.md) and [first visual pass](../plans/2026-12-26-skykeep-visual-pass.md).
 
@@ -77,7 +77,7 @@ This ending shows fourteen crests saved. The [approved placement](#the-endings-s
 
 ![Pip looks past a scalloped Garden Post sign with four of nine stamps earned. Three practice decks lead toward the golden bell.](2026-12-24-skykeep-castle/courier-school/garden-post/Entrance-illustration.webp)
 
-The [Courier School review](../plans/2026-12-26-skykeep-courier-school-preproduction.md) preserves scenes 07–12, sheet 13, alternatives and the fitted ferry. Henry’s [Garden Post revision](2026-12-24-skykeep-castle/courier-school/garden-post/README.md) combines the garden canopy with walnut, brass and ink teal. Use its raised board, Figures in motion, side vines, simple belfry bands, light sweep, fading phone notice and plain ferry side for visual review. The design dimensions and both hall closures stay in force. Wait for Henry’s explicit approval of the complete package before Build 2B.
+The [Courier School review](../plans/2026-12-26-skykeep-courier-school-preproduction.md) preserves scenes 07–12, sheet 13, alternatives and the fitted ferry. Henry’s [Garden Post revision](2026-12-24-skykeep-castle/courier-school/garden-post/README.md) combines the garden canopy with walnut, brass and ink teal. Use its raised board, Figures in motion, side vines, simple belfry bands, light sweep, fading phone notice and plain ferry side for visual review. The design dimensions and both hall closures stay in force. Henry approved the full set on 26 December 2026.
 
 ## Approaches
 
@@ -275,7 +275,7 @@ Keep the full check unless matched runs on the actual stage show a repeatable, m
 
 ## Builds
 
-Henry accepted Build 1. Within Build 2, stop after 2A for his explicit approval of the full visual direction. Final Build 2 acceptance follows his computer and phone playtests. Each later build needs its own authorization. Counts include the original 17 and any temporary closures. Run relevant checks on the actual pieces present.
+Henry accepted Build 1. He then approved the full Build 2A visual direction and authorized Build 2B. Final Build 2 acceptance follows his computer and phone playtests. Each later build needs its own authorization. Counts include the original 17 and any temporary closures. Run relevant checks on the actual pieces present.
 
 1. **Castle front and walls, 79 pieces.** Add 17–58, 66–71, 79–82 and 87–94. Include the belfry, both parapets and the whole return walk. Temporarily close the great door (x −21.4 to −17.8, y 0 to 4.6, z −14 to −13) and roof door (x 7 to 10, y 8 to 10.4, z −20.8 to −20) with two solids. Include the first view, haze, stars, camera checks and layout rules. No new stations yet.
 2. **Courier School, 90 pieces.** Add 72–78 and 83–86, the lessons, bell and stamp board. Keep both doors shut and repeat the recovery checks with the ferry moving.

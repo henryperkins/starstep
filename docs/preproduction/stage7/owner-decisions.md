@@ -12,7 +12,11 @@ Henry accepted the integrated [Build 1 checkpoint](../../superpowers/plans/2026-
 
 Henry chose [Garden Post](../../superpowers/specs/2026-12-24-skykeep-castle/courier-school/garden-post/README.md#nine-selections) with walnut, brass and ink teal. He chose bluebells, daisies and trailing ivy, the board raised 0.24 on stone feet, Figures in motion and brass vines on the sides of the training decks. He retained the simple teal bands and gold chevrons at the belfry. The ninth stamp adds a short sweep of light across the board to the ring, glints and two permanent pennants. The portrait notice uses a small emblem and “Long jump stamped” near the top, then fades. The ferry carries a winged letter on a plain ink-teal side. Both hall entrances and the sorting hall wait for Build 3.
 
-**The full 2A package still awaits Henry’s approval.** The nine selections guide the revised artwork. They do not authorize Build 2B.
+**26 December 2026 · Henry approved the complete Garden Post package and authorized Build 2B.**
+
+> Approved.
+
+Henry answered the explicit question “Do you approve the complete Garden Post visual package and authorize Build 2B?” after presentation of the [revised package](../../superpowers/plans/2026-12-26-skykeep-courier-school-preproduction.md#garden-post-revision) at `2fd9239abf3ea131da9e8be0ca9db0cbb1f5c807`. Continue [Build 2](../../superpowers/plans/2026-12-26-skykeep-courier-school-build-2.md) within the approved layout. Ask Henry before changing shared movement, shared camera behavior or the dimensions. Stop and report any formal performance miss.
 
 Henry retains final Build 2 acceptance after computer and phone playtests. Technical observations, hardware qualification, Build 3, release and publication remain separate.
 
