@@ -77,10 +77,13 @@ export function lawnPaint(x: number, z: number, castle = false) {
   const drop = castle ? Math.hypot(x + 24, Math.max(0, z + 18)) : Math.min(24 - Math.abs(x), 21 - Math.abs(z - 2));
   const shadow = 1 - 0.47 * wall - 0.5 * base - 0.32 * soft(drop, 3.2);
   const band = soft(Math.hypot(x, z - 10) - 3, 0.96);
-  const sun = 0.94 + 1.18 * patch + 0.076 * band;
+  // Lighter warm shoots across the grass and cool texture in the shade.
+  // Both planes sample in world space right through the joins.
+  const sun = 0.96 + 1.33 * patch + 0.089 * band;
+  const gold = 0.053 * Math.sin(0.91 * z + 0.36 * x + Math.sin(x * 1.03)) + 0.32 * patch;
   return {
     uv: [(x * Math.cos(angle) + z * Math.sin(angle)) / 6.6, (x * Math.sin(angle) - z * Math.cos(angle)) / 6.6],
-    color: [(sun + 0.03) * shadow, (sun - 0.045) * shadow, (sun + 0.44) * shadow],
+    color: [(sun + 0.02 + gold) * shadow, (sun - 0.04) * shadow, (sun + 0.37 - gold) * shadow],
   };
 }
 
@@ -137,8 +140,8 @@ class Batch {
 function borders(plants: Batch, shade: (x: number, z: number, radius: number, opacity: number) => void) {
   let seed = 12013;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const greens = [0x6ba727, 0x98c638, 0x438137, 0x438b28, 0x83b527];
-  const petals = [0xfffbe5, 0xffe5a1, 0xfffbea, 0xff9271, 0xfffdf0];
+  const greens = [0x598f24, 0xa6c939, 0x28734a, 0x408f28, 0x79ac1d];
+  const petals = [0xfffbe5, 0xffdc7c, 0xfffbea, 0xff836b, 0xfffdf0];
 
   function rose(x: number, z: number, height: number, r: number, angle: number, ink: number) {
     const sx = Math.sin(angle), cz = Math.cos(angle);
@@ -152,11 +155,13 @@ function borders(plants: Batch, shade: (x: number, z: number, radius: number, op
     for (let j = 0; j < n; j++) {
       const a = j * spread + angle;
       const l = p(a - spread * 0.49, 0.35, r * 0.12), q = p(a + spread * 0.49, 0.35, r * 0.12);
-      const t = p(a - 0.29, 0.94, r * 0.22), h = p(a + 0.29, 0.94, r * 0.22);
+      const t = p(a - 0.41, 0.77, r * 0.22), h = p(a + 0.41, 0.77, r * 0.22);
+      const tip = p(a - 0.19, 1.048, r * 0.24), rim = p(a + 0.19, 1.048, r * 0.24);
       plants.triangle(l, q, disk, j < 3 ? 0xffbe23 : 0xe58018, 1.15);
       plants.triangle(l, t, q, ink, 1.05);
       plants.triangle(q, t, h, ink, 1.26);
-      plants.triangle(t, p(a, 1.08, r * 0.24), h, ink, 1.18);
+      plants.triangle(t, tip, h, ink, 1.17);
+      plants.triangle(h, tip, rim, ink, 1.18);
     }
   }
 
@@ -175,9 +180,10 @@ function borders(plants: Batch, shade: (x: number, z: number, radius: number, op
       const mid = p(0.57, 0, 0.96), tip = p(1, 0, 0.81);
       const ink = greens[Math.floor(random() * greens.length)];
       for (const s of [-1, 1]) {
-        const edge = p(0.59, s * 0.21, 0.72);
+        const edge = p(0.49, s * 0.206, 0.74), rim = p(0.82, s * 0.158, 0.84);
         plants.triangle(foot, edge, mid, ink, s < 0 ? 0.76 : 0.49);
-        plants.triangle(mid, edge, tip, ink, s < 0 ? 1.42 : 0.92);
+        plants.triangle(mid, edge, rim, ink, s < 0 ? 1.23 : 0.82);
+        plants.triangle(mid, rim, tip, ink, s < 0 ? 1.48 : 1.04);
       }
     }
     for (let i = 0; i < flowers; i++) {
@@ -202,6 +208,18 @@ function borders(plants: Batch, shade: (x: number, z: number, radius: number, op
     bed(s * 5.41, -11.61, 0.39, 1);
     bed(s * 12.25, -11.57, 0.67, 3);
   }
+  // The wall footing is planted in low drifts with irregular breaks for
+  // the tablets, courier crates and the silhouette of each arch.
+  for (const s of [-1, 1]) {
+    bed(s * 3.48, -11.5, 0.71, 3);
+    bed(s * 2.86, -11.29, 0.392, 1);
+    bed(s * 10.63, -11.4, 0.65, 2);
+    bed(s * 11.31, -11.21, 0.418, 0);
+    bed(s * 4.23, 18.86, 0.69, 2);
+  }
+  bed(-17.04, -12.46, 0.72, 2);
+  bed(-21.96, -9.87, 0.55, 2);
+  bed(13.3, -4.52, 0.44, 1);
   for (const [x, z, size] of [[-22.55, -9.92, 0.83], [-23.51, -9.97, 0.54], [-14.93, -12.4, 0.65],
     [18.56, -4.87, 0.73], [13.88, -4.88, 0.68], [22.99, -7.94, 0.84], [-9.65, 8.94, 0.57],
     [8.74, 4.64, 0.51], [-5.84, 16.36, 0.48], [6.91, 15.19, 0.59]]) bed(x, z, size, 3);

@@ -388,6 +388,27 @@ test("the castle's extra grass takes the lawn's painting, without its shape or t
   c.teardown();
 });
 
+test("flowering borders frame the gate paths and approach without covering the landing strips", async t => {
+  const c = courtyard(t, "castle");
+  t.after(c.teardown);
+  await t.waitFor(() => assert.equal(c.state(), "illustrated"));
+  const mesh = c.root.getObjectByName("courtyard-plants");
+  assert.ok(!mesh.castShadow && mesh.receiveShadow);
+  const pos = mesh.geometry.attributes.position;
+  const banks = [0, 0];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (y < 0.2) continue;
+    if (z < -9 && z > -12 && Math.abs(x) < 10) {
+      for (const centre of [-8, 0, 8]) assert.ok(Math.abs(centre - x) > 0.98, `gate at ${centre} blocked`);
+      if (Math.abs(x) > 2.5 && Math.abs(x) < 3.9 && y > 0.4) banks[Number(x > 0)]++;
+    }
+    if (z > 14) assert.ok(Math.abs(x) > 0.91, "the tall planting intrudes on the approach");
+  }
+  assert.ok(banks.every(n => n > 60), "the flowering banks should reach both sides of Ring Isles");
+  assert.ok(pos.count / 3 < 13000, "crowded the planting batch");
+});
+
 test("a complete opening replaces both surfaces, animates and releases shared resources once", async (t) => {
   const c = courtyard(t);
   await t.waitFor(() => assert.equal(c.state(), "illustrated"));
