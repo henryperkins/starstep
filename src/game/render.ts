@@ -2092,7 +2092,9 @@ export class World {
         this.titleProgram++;
       }
     }
-    while (this.titleMaps.length && performance.now() < until) {
+    // Uploads can return before the GPU does the work. Keep the per-frame
+    // cap even when the CPU still has time left in this slice.
+    for (let n = 0; n < 2 && this.titleMaps.length && performance.now() < until; n++) {
       this.renderer.initTexture(this.titleMaps.shift()!);
     }
     if (this.titleMaps.length || performance.now() >= until) return;

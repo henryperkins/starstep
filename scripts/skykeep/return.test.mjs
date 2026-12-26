@@ -103,9 +103,9 @@ const { useScenery, sceneryDefaults } = await import("@/game/scenery");
 const context = buildIntegratedContext();
 globalThis.createImageBitmap = async () => ({ width: productionHero.width, height: productionHero.width, close() {} });
 
-function open(school) {
+function open(school, onReady) {
   const { gl, count } = driver(), canvas = screen(gl);
-  const world = new World(canvas, { random: () => 0.5, requested: "balanced", artKits: courseArtKits, school });
+  const world = new World(canvas, { random: () => 0.5, requested: "balanced", artKits: courseArtKits, school, onReady });
   useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
   // A worker paints the terrain during the title. Its pixels survive a restart.
   supplyBrushes(world.grad, new Map(Object.entries(formats).map(([name, [width, height]]) =>
@@ -208,6 +208,9 @@ test("the greeting spreads uploads of ready courtyard paint, and a Start can int
   assert.ok(!post.material.customProgramCacheKey().startsWith("pip-"), "restore the original surface");
   assert.equal(renderer.properties.get(print).__version, print.version);
   assert.ok(staged[0][0] < staged.at(-1)[0]);
+  for (const frame of new Set(staged.map(([n]) => n))) {
+    assert.ok(staged.filter(([n]) => n === frame).length <= 2, "no burst of uploads on a fast driver");
+  }
   const done = staged.length;
   sim.mode = "play";
   draw();
@@ -216,6 +219,48 @@ test("the greeting spreads uploads of ready courtyard paint, and a Start can int
   assert.equal(world.titleMaps, undefined);
   assert.equal(get("courier-school-post"), print);
   assert.equal(get("terrain-masonry"), rock);
+});
+
+test("the garden stays on screen while a single courtyard submission enables the browser title", async t => {
+  const draws = [], readyAt = [];
+  const { world, canvas } = open(undefined, () => readyAt.push(draws.length));
+  t.after(() => world.dispose());
+  const { sim, input } = courseFixture("keep", undefined, context);
+  t.after(() => input.dispose());
+  sim.mode = "title";
+  const render = world.renderer.render;
+  t.mock.method(world.renderer, "render", (scene, lens) => {
+    if (scene === world.scene) draws.push({
+      garden: world.garden?.root.visible === true, court: world.levelRoot.visible, live: lens === world.camera,
+    });
+    return render.call(world.renderer, scene, lens);
+  });
+  world.load(sim);
+  const greeting = () => {
+    world.sync(sim, 1 / 60);
+    const eye = world.camera.position.clone(), view = world.camera.projectionMatrix.clone();
+    const player = { ...sim.player.pos }, time = sim.time;
+    world.render(sim);
+    assert.equal(sim.time, time);
+    assert.deepEqual(sim.player.pos, player);
+    assert.ok(world.camera.position.equals(eye) && world.camera.projectionMatrix.equals(view));
+    assert.deepEqual(draws.at(-1), { garden: true, court: false, live: true });
+  };
+  greeting();
+  assert.equal(readyAt.length, 0);
+  for (const late = Date.now() + 15_000; !readyAt.length && Date.now() < late; await pause(10)) greeting();
+  assert.equal(readyAt.length, 1);
+  assert.deepEqual(draws[readyAt[0] - 1], { garden: false, court: true, live: false });
+  assert.equal(world.firstFrame, false);
+  assert.equal(world.titleMaps, undefined);
+  for (let n = 0; n < 4; n++) greeting();
+  assert.equal(draws.filter(d => d.court).length, 1);
+  assert.equal(canvas.dataset.skykeep, "illustrated");
+  sim.mode = "play";
+  world.sync(sim, 1 / 60);
+  world.render(sim);
+  assert.deepEqual(draws.at(-1), { garden: false, court: true, live: true });
+  assert.equal(readyAt.length, 1);
 });
 
 test("Courier School owns one live ferry, nine wells, a swinging bell and a persistent pair of flags", async t => {
