@@ -13,7 +13,7 @@ Use [project instructions](../../../AGENTS.project.md) and the [command guide](.
 
 ## Build 1 visual pass
 
-Henry subsequently authorized the [visual refinement and performance work](2026-12-26-skykeep-visual-pass.md) and the illustrated opening adjustment. The current record covers the candidate, measurements and open decisions. The checkpoints below preserve earlier results.
+After the [first visual pass](2026-12-26-skykeep-visual-pass.md), Henry authorized the [final artistic polish](2026-12-26-skykeep-artistic-polish.md). That record covers the current framing, both timing runs and his decision to revert skyline reuse. Build 1 still awaits playtesting and acceptance. The checkpoints below preserve earlier results.
 
 ## Integrated checkpoint · 2026-12-26 UTC
 

@@ -1,6 +1,6 @@
 # Skykeep: a castle, a courtyard and a training ground
 
-**Status** — Henry authorized Build 1, the visual pass and the illustrated opening adjustment. See the [latest evidence](../plans/2026-12-26-skykeep-visual-pass.md). Acceptance awaits his playtests on a computer and a phone.
+**Status** — Henry authorized Build 1 and both illustrated passes. He chose desktop opening F, the 26.24 spire, the short-phone fit and the victory framing. He also chose B for the stars after Continue. See the [artistic polish record](../plans/2026-12-26-skykeep-artistic-polish.md) and [first visual pass](../plans/2026-12-26-skykeep-visual-pass.md). Acceptance awaits his computer and physical phone playtests.
 
 **Merges:** the proposal given in chat on December 24, and "STARSTEP-Skykeep-Citadel-Redesign-v0.4.zip", called the Citadel plan here.
 
@@ -67,7 +67,7 @@ The shelves climb to the roof door. The mockup shows seven. The [layout](#append
 
 ![Two wings of eight stars frame the castle above the gold diadem and fourteen lit seals.](2026-12-24-skykeep-castle/06-restored.webp)
 
-This ending shows fourteen crests saved. The mockup spreads the stars into open sky. The [ending design](#the-endings-stars) places the inner pairs against the great tower.
+This ending shows fourteen crests saved. The [approved placement](#the-endings-stars) keeps the two wings of eight stars in open sky around the taller tower. Earned crests still control which sockets shine.
 
 ## Approaches
 
@@ -133,7 +133,7 @@ Units are the game's own. North is −z, east is +x. Pip is 0.64 wide and 1.16 t
 - A pigeonhole fills when its crest is saved, by the same rule as the seals outside.
 - The shelves are on the east side. The door at the top opens on to the gate wall's roof at 8.0.
 - Build 3 must close the seam between shelf 59 and turret 58. Extend the shelf north from z −34.9 to −35.5 so the two faces meet. If that blocks the route, try the original bounds with non-colliding trim over the 0.6 gap. The chosen option must pass the visibility, traversal and recovery checks before acceptance.
-- Keep the porch (46–47), hall (55) and belfry (82) roofs flat and walkable like the gatehouse. Keep the hall ceiling solid. The courtyard and finale cameras need a clear view of the ending stars over the roof. Pip can also reach the great tower (56), so its spire needs the same camera treatment as the other pitched roofs.
+- Keep the porch (46–47), hall (55) and belfry (82) roofs flat and walkable like the gatehouse. Keep the hall ceiling solid. The courtyard and finale cameras need a clear view of the ending stars over the roof. Pip can also reach the great tower (56), so its spire needs the same camera treatment as the other pitched roofs. Henry approved raising the great tower’s decorative tip from 22.24 to 26.24. The eave stays at 15.15, the landing at 16.5. The arcade, cone, ornament and their shadow clear the landing together.
 - Pell stays in the court. The player meets Pell on the way from the great door to the start, which suits "I set out to meet you on Tuesday."
 
 ### Courier School
@@ -204,14 +204,14 @@ The original steps award High jump, the original pads award Long jump and the or
 
 ## The first view
 
-Henry approved the illustrated opening adjustment during the December 26 visual pass. Keep the original margins for the near coin below the Ring sign, the crown above the seals and Pip’s feet above the bottom quarter of the screen (bottom third in portrait). The first study kept the eye fixed and widened the lens from 52° to 60° on desktop and 68° in portrait. The revised view also moves the eye to bring the west roof clear of the desktop HUD and leave space for the short phone’s two-line hint.
+Henry chose F after comparing four desktop studies with the taller spire. At 1280 × 800 it leaves 15.84% of the image below Pip’s feet, replacing the previous quarter-screen margin on desktop. Keep the near coin below the Ring sign, the crown above the seals and the western roof clear of the HUD. Keep the lower third clear below Pip in portrait and allow for the two-line hint on a returning save. The taller portrait views keep the first pass’s lens and eye position. The [first pass](../plans/2026-12-26-skykeep-visual-pass.md) records the earlier framing.
 
 | Normal motion at rest | Vertical field of view | Look down | Eye height | Eye z |
 | --- | ---: | ---: | ---: | ---: |
-| 1280 × 800 | 63.8° | 6.82° | 4.59 | 26.35 |
+| 1280 × 800 | 55.8° | 3.67° | 4.525 | 26.38 |
 | 844 × 390 | 59° | 8.71° | 4.55 | 26.16 |
 | 390 × 844 and 360 × 800 | 71° | 10.26° | 4.625 | 26.2 |
-| 320 × 568 | 74.5° | 11.92° | 4.625 | 26.2 |
+| 320 × 568 | 78.75° | 11.29° | 4.7 | 26.2 |
 
 Interpolate between screen shapes. The castle view applies at the same approach to the fountain. Let it ease back toward the ordinary 52° lens as Pip leaves the start. Release the longer boom as Pip backs toward the gatehouse. Keep the HUD, Smart Follow, Free Camera, manual takeover and complete collision checks. With reduced motion keep the original pullback, tilt, lift, easing, aim and lens. Full coverage of the gates and spires is optional in that view.
 
@@ -228,18 +228,18 @@ Keep the title’s illustrated castle. The authorized visual pass adds a clearer
 
 ### The ending's stars
 
-The finale leaves sixteen stars in the sky over the gates, and the castle goes up right where they hang. Left alone, four of them would be fully hidden in the ending's last picture on a computer screen, and two on an upright phone.
+The higher spire put the four middle stars against a bright cornice. Henry approved the wider spacing for the reveal and chose the same arrangement in restored Skykeep after Continue exploring and on reload. The first visual pass used a scale of `0.8 × fit` centred at 15.5. The earlier study results below describe that arrangement.
 
-In integrated Skykeep, take `fit = constellationFit(camera.aspect)` and `s = 0.8 * fit`. Set `sky.scale.set(s, s, 1)` and `sky.position.y = 13.3 * (1 - s) + 2.2`. That gives `y′ = 15.5 + s * (y - 13.3)`. The pivot at 13.3 always lands at 15.5. Fit is 1 at 844×390 and 1280×800, about 0.557 at 390×844. Substituting `1 - fit` for `1 - s` loses part of the lift and hides inner stars behind the hall.
+For the restored castle with the illustrated sky, let `w = smoothstep(aspect, 0.47, 1.4)`. Interpolate the scale from 0.423 to 1.06, the height of the 13.3 pivot from 21.6 to 18.6 and the outward displacement of each wing from 2.55 to 5.9 world units using w. Apply the scale to x and y only. Compute the 2.65-second reveal in the original coordinates, then separate the wings. Keep the illustrated model, temporary outlines, glow and thread aligned on each frame, including a resize, model failure or camera switch. Leave the diadem on its gate.
 
-Apply that transform to each path's sky parent, including the illustrated `SunwingStars`, its outlines during loading or failure and the connecting thread. Use the camera drawing that frame, including the finale camera, and set absolute values again after resize or a camera change. Preserve local coordinates, reveal timing and the gate-mounted `SunwingDiadem`. The middle pairs shine against the great tower. Keep bright windows and trim clear of them.
+Only the victory camera uses the lens from 48° to 61° and an optical offset to clear Skip on narrow screens. Keep its framing steady through the victory card. After Continue, restore the ordinary gameplay camera with the full constellation still lit. In reduced-motion portrait the stars can be above that view. Preserve reduced motion, the independent saved crest count and all controls.
 
 ## Rules this changes
 
 These are the proposed exceptions to earlier decisions. Each takes effect only in its approved build.
 
 1. **"Levels stay as they are"**, settled during the story work. Lifted for Skykeep in the 16-crest game.
-2. **"The camera stays as it is."** The illustrated Skykeep opening gets a wider lens, a higher aim and an adjusted eye in normal motion. Keep full collision checks.
+2. **"The camera stays as it is."** Henry approved the [normal opening](#the-first-view) and [separate victory framing](#the-endings-stars) in Skykeep. Keep full collision checks.
 3. **"Nothing new may be reachable from either top except the ground"**, from the wall-climb design of December 19. The lattice now leads to the wall, and from there to the roof crest.
 
 The design authorizes no campaign freeze. Formal approvals, including O09, belong to [release certification](../../verification/README.md#release-only). They do not gate development, testing or measurement.
@@ -330,7 +330,7 @@ In all three stages, the revised pieces cleared the original 17 including the fe
 - **Build 1 onward, scope.** Only Keep gets castle geometry. Check the five courses, all gates, return routes, lessons, lawn, haze and restoration. Build fresh integrated sessions and verify geometry and rule state stay independent.
 - **Build 1 onward, haze.** Test Performance, Balanced and High with both motion settings. Check the preset default on load. At the same arrival pose, switch Distant haze to the other setting and back without reloading. On the first rendered frame after each change, require 32–120 when on and 48–160 when off. Capture matched views with the same camera and lighting. The towers in frame must stay legible in both settings, with visibly lighter fog when off. Switching back must restore the first view. Return to Skykeep with each setting and check that it still applies. Verify the title and other lands retain their own distances, including after leaving the castle.
 - **Build 1 onward, first view.** At 1280×800, 844×390, 390×844, 360×800 and 320×568, check both camera modes with no look input. With the new framing active, the three front gates and the tallest spire must be fully in view. Keep the coin/tablet and crown margins, and Pip clear of touch controls. With reduced motion on, check the opening lens, position and aim against the unmodified route calculation on the same frame and verify there's no new zoom. Exempt that view from the wider gate and spire coverage requirement. Check that manual looks still take over and that the new geometry doesn't clip or hide Pip.
-- **Build 1 onward, ending.** At the same five sizes, sample 65 points including both ends of the reveal. Check the courtyard and finale camera views over the intact hall roof. Check projection and obstruction of visible stars and thread, then all sixteen stars in the last picture, including reduced motion. Check the illustrated model and the fallback while it loads or if it fails. Rotate during the reveal, switch cameras and return to the court. Check the rendered middle stars' contrast, thread timing and unchanged diadem. Repeat at other supported aspect ratios, including the widest and narrowest. Include Firefox and WebKit for opening and ending.
+- **Build 1 onward, ending.** At the same five sizes, sample 65 points including both ends of the reveal. Check the courtyard and finale camera views over the intact hall roof. Check projection and obstruction of visible stars and thread, then all sixteen stars in the last picture, including reduced motion. Check the illustrated model and the fallback while it loads or if it fails. Rotate during the reveal, switch cameras and return to the court. Check the rendered middle stars' contrast, thread timing and unchanged diadem. Repeat at other supported aspect ratios, including the widest and narrowest. Include Firefox and WebKit for opening and ending. Check that Continue and reload retain the spacing and restore the correct gameplay lens.
 - **Build 2 onward, lessons.** Complete every station with its taught move. From 84, follow only the local prompt with keys, a controller and touch, including a retry and several takeoff positions and dive timings. Require a usable window on each. Check a ground dive, a touch hold, a cancelled dive and a touchdown on 21 before 85. None earns Dive. From the marked approaches, test one and two jumps at 76, a plain jump at 74, and running and long jumps across the second gap. Record any shortcut and verify the correct move is still required to stamp.
 - **Build 2 onward, stamps.** Start blank. Earn the three original stamps at 9 → 10, 11 → 12 and 13/14. Test each shared stamp in both orders, including 15/72 and 16/73. Reject a tap or backflip to 10, a running jump to 84, a non-backflip route to 74, a plain landing on 75, two kicks on one wall, a landing between kicks, a mixed pair or a rim grab alone. Verify the two alternating kicks up the shaft without a forced grab, and the same-tick pound. The ferry adds nothing. Ring once on stamp nine. Reload with all nine and the pennants up, in silence.
 - **Build 2 onward, action tests.** Start each negative case with its slot empty. Award Three jumps from different positions on 21, including outside the painted line. Cover a direct landing and a grab followed by a pull-up on 76. Reject a third jump from another support and a normal or double jump that reaches 76. On each lattice, compare an ascent from below with lowering from the top and immediately mantling back up. Only the ascent earns Climb. Test all three allowed High jump launches from 9 to 10, including the six-tick boundary. Reject five rising held ticks and the same held jump followed by a dive onto 10. For each success, verify one toast and announcement, then reload and repeat without a second award.
@@ -340,7 +340,7 @@ In all three stages, the revised pieces cleared the original 17 including the fe
 
 ## Calls made in this design
 
-The owner hasn't ruled on these. They're open to correction.
+The ending arrangement has Henry’s approval. The other calls remain open to correction.
 
 - **Pip can go inside,** and the great door stands open from the third build on.
 - **The two extra ways to the roof crest stay open.** Neither is quicker than the crates.
@@ -348,7 +348,7 @@ The owner hasn't ruled on these. They're open to correction.
 - **Written additions.** The “Courier School” sign, the pad 84 jump-and-dive instruction and a short notice for each stamp. No new recording.
 - **Nobody new indoors.** The hall is empty of people for now. The card in the corner still says "The courtyard", and the music doesn't change.
 - **Reduced motion keeps today's first view.** Those players see less of the castle on arrival.
-- **The ending's stars move up and shrink a little,** so the castle doesn't hide them. The other way is a lower hall and no great tower.
+- **The ending’s stars sit on either side of the spire.** Henry chose B to preserve that spacing when play resumes.
 - **Skykeep's haze moves back,** so the towers show in their own colours.
 - **The empty pigeonhole just sits there.** It says nothing, and can't be used.
 
@@ -379,7 +379,7 @@ The following entry points describe the single integrated game. Line numbers in 
 - **The first view.** In `RouteView.frame` (`src/game/route-view.ts`), use `castleOpening` only for the active Skykeep castle in normal motion. Use the [calibrated angles](#the-first-view) with the original heading, tilt and takeover timing. Blend the boom by `amount * (1.5 - 0.5 * amount)`, limit the extension and framing as z moves from 16 to 20.4 and test the full view, then three quarters, half and one quarter. Shorten the aim and lens with the eye. Check both the base and shown eye, including the near plane, sightlines and boots. Fall back to the chase view when blocked. Other courses and reduced motion retain their own calculation.
 - **Camera collision.** `src/game/render.ts` passes every piece to the live camera. For a measured optimization, keep a solid when the distance from `sim.player.pos` to the nearest point on its current axis-aligned box is at most 16 units. Clamp each coordinate to the box bounds and compare squared distance with 256. Include long pieces even when their centres are far away. Keep full bounds in `viewBounds` for photo and introduction cameras.
 - **Haze** uses `castleHaze` in `World.load` and `daylight` on each illustrated frame. Performance defaults to off and Balanced and High to on. Honour live changes and keep the early title garden at 28–78.
-- **Ending stars** use `restoredSky.frame` in `src/game/art/court-trim.ts` with the active camera. The model, temporary or fallback outlines and local thread share one absolute transform. Keep the reveal cutoff in sync with the parent scale and the diadem on its gate.
+- **Ending stars** use `restoredSky.frame` in `src/game/art/court-trim.ts` with the active camera. The GLB, temporary or fallback outlines and thread share an absolute transform and [wing spacing](#the-endings-stars). The reveal uses local distances. Keep the diadem on its gate.
 - **Lawn handoff** keeps the 48 × 42 K00 in `terrain-courtyard` and the extensions in `terrain-turf`. `mountOpening` installs the grass map on both. Keep the contact UVs on K00.
 - **Ground lighting and cover.** Give 17–20 their own material with the same grass map and colour grade as K00 after the swap. Register the batch in `daylight.ts`'s `floorNames` so cloud shadows move across both together. Exclude the extra grass caps from the `terrain-*` cover registration in `render.ts:1160` like K00. Check the new stone and sand slabs separately and count any cover materials they need.
 - **Grass tufts.** In `meadowTufts` (`src/game/art/wind.ts:37–54`), sample K00 first with its original seed, area and rejection rules. Run its overlap test (`:51`) against original pieces 0–16 only. In a scratch run, counting the new walls too changed the tufts after the 13th at every preset. Keep its deterministic prefix at each preset. Sample the extensions separately, against every piece, within the art budget. Pooling all five areas at the start would move and thin the original tufts.
