@@ -52,6 +52,56 @@ test("The castle is drawn once for every visit, adds nothing solid, and only its
   assert.equal(geometry.drawRange.count, Infinity);
 });
 
+test("Each hidden roof drops its whole shadow without masking the battlements or another visit", () => {
+  const mesh = castleArt(level, new T.Texture()), other = castleArt(level, new T.Texture());
+  const depth = mesh.customDepthMaterial;
+  assert(depth instanceof T.MeshDepthMaterial);
+  assert.notEqual(depth, other.customDepthMaterial);
+  const shader = { ...T.ShaderLib.depth, uniforms: {} as Record<string, T.IUniform> };
+  depth.onBeforeCompile(shader as never, undefined as never);
+  assert.match(shader.vertexShader, /hiddenRoofs & \(1 << int\(coverPart\)\).*gl_Position = vec4\(2\.0/);
+  assert.equal(shader.fragmentShader, T.ShaderLib.depth.fragmentShader);
+  const { count } = shadowRange(), parts = new Set<number>();
+  for (const [a, b, c] of faces.slice(0, count / 3)) {
+    const part = coverPart.getX(a);
+    assert(part === coverPart.getX(b) && part === coverPart.getX(c));
+    parts.add(part);
+  }
+  assert.deepEqual(parts, new Set([0, 1, 2, 3, 4, 5, 6]));
+
+  const cover = new CameraCover(), camera = new T.PerspectiveCamera(52, 1.6);
+  cover.add(mesh);
+  const mask = () => {
+    (mesh.onBeforeShadow as () => void)();
+    assert.equal(geometry.drawRange.count, count);
+    (mesh.onAfterShadow as () => void)();
+    return shader.uniforms.hiddenRoofs.value;
+  };
+  for (const [i, [piece]] of towers.entries()) {
+    const { min, max } = solid(piece), x = (min[0] + max[0]) / 2, y = max[1] + 0.58, z = (min[2] + max[2]) / 2;
+    camera.position.set(x, y + 3, z + 8);
+    camera.lookAt(x, y + 0.3, z);
+    cover.update(camera, { x, y, z });
+    assert.equal(mask(), 1 << (i + 1), "on " + piece);
+    cover.restore();
+  }
+  cover.update(camera, null);
+  assert.equal(mask(), 0);
+  cover.clear();
+  const visible = (mesh.userData.coverParts as CoverParts).shown.value;
+  visible[0] = visible[3] = 0;
+  visible[2] = 0.25;
+  assert.equal(mask(), (1 << 1) | (1 << 4));
+  (other.onBeforeShadow as () => void)();
+  (other.onAfterShadow as () => void)();
+  assert.equal(shader.uniforms.hiddenRoofs.value, (1 << 1) | (1 << 4));
+  let disposals = 0;
+  depth.addEventListener("dispose", () => disposals++);
+  mesh.material.dispose();
+  assert.equal(disposals, 1);
+  other.material.dispose();
+});
+
 test("Every tower wears its colour from the title, with a roof that hides its flat top", () => {
   for (const [i, [piece, glaze]] of towers.entries()) {
     const own = faces.filter(([a]) => coverPart.getX(a) === i + 1), { min, max } = solid(piece);

@@ -598,9 +598,26 @@ export function castleArt(level: Level, ramp: T.Texture) {
   const mesh = new T.Mesh(geometry, new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, side: T.DoubleSide }));
   mesh.name = "skykeep-castle";
   mesh.castShadow = mesh.receiveShadow = true;
-  mesh.userData.coverParts = { boxes, shown: { value: boxes.map(() => 1) } } satisfies CoverParts;
-  // Only the roofs and teeth throw a shadow. The rest lies flat on its wall.
-  mesh.onBeforeShadow = () => geometry.setDrawRange(0, standing);
+  const shown = { value: boxes.map(() => 1) };
+  mesh.userData.coverParts = { boxes, shown } satisfies CoverParts;
+  // Keep one shadow draw. Clip every vertex of a hidden roof's proxy together,
+  // leaving bit zero (the battlements) clear. The index buffer stays untouched.
+  const depth = new T.MeshDepthMaterial(), hiddenRoofs = { value: 0 };
+  depth.customProgramCacheKey = () => "skykeep-roof-shadow";
+  depth.onBeforeCompile = shader => {
+    shader.uniforms.hiddenRoofs = hiddenRoofs;
+    shader.vertexShader = "attribute float coverPart; uniform int hiddenRoofs;\n" +
+      shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+        if ((hiddenRoofs & (1 << int(coverPart))) != 0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`);
+  };
+  mesh.customDepthMaterial = depth;
+  mesh.material.addEventListener("dispose", () => depth.dispose());
+  mesh.onBeforeShadow = () => {
+    let mask = 0;
+    for (let i = 0; i < shown.value.length; i++) if (shown.value[i] === 0) mask |= 1 << (i + 1);
+    hiddenRoofs.value = mask;
+    geometry.setDrawRange(0, standing);
+  };
   mesh.onAfterShadow = () => geometry.setDrawRange(0, Infinity);
   return mesh;
 }
