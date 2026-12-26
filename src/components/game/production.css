@@ -435,8 +435,9 @@
   background: #ede1c4;
   border: 1px solid #67503e;
 }
-/* The guide and cue first appear during the fall. Solid ink avoids two
-   first-use gradient pipelines in the same frame as the courtyard. */
+/* The guide appears as play starts and the cue as Pip touches down.
+   Use solid ink and a crisp shadow to avoid compiling a gradient or
+   blur in either of those first frames. */
 [data-p5-tally] [data-meadow-guide] {
   color: #fff3ca;
   background: #105154;
@@ -465,7 +466,7 @@
 .game-root:has([data-p5-tally]) .cue-lane > p {
   background: #193349;
   color: #fff9e4;
-  box-shadow: 0 0 0 1px #0c1e34, inset 0 0 0 1px #f4c271, 0 2px 4px #0d2038a3;
+  box-shadow: 0 0 0 1px #0c1e34, inset 0 0 0 1px #f4c271, 0 2px 0 #0d20388a;
 }
 .game-root:has([data-p5-tally]) .cue-lane .text-keep-gold { color: #ffdb79; }
 
