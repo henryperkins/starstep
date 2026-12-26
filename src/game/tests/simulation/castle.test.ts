@@ -16,7 +16,7 @@ const overlap = (a: Solid, b: Solid) =>
 test("Build 1 adds the approved pieces in the design's order, then two shut doors", () => {
   const pieces = castlePieces();
   assert.equal(pieces.length, 62);
-  assert.equal(replayDigest(pieces), "7c67a999");
+  assert.equal(replayDigest(pieces), "e54d5e45");
   for (const [i, piece] of pieces.entries()) {
     for (const axis of [0, 1, 2] as const) {
       assert.ok(piece.min[axis] < piece.max[axis], `piece ${i} is a real box on axis ${axis}`);
@@ -29,7 +29,7 @@ test("Build 1 adds the approved pieces in the design's order, then two shut door
   for (const piece of [59, 72, 86]) assert.throws(() => castleSupport(piece), `piece ${piece} is not in this build`);
 });
 
-test("only the six return walk pieces changed from the original Build 1 layout", () => {
+test("only wall 30 and the six return walk pieces changed from the original Build 1 layout", () => {
   const stone = (min: Solid["min"], max: Solid["max"]): Solid => ({ min, max, mat: "stone" });
   const changes: [piece: number, before: Solid, after: Solid][] = [
     [87, stone([24, -0.6, -30.4], [62.4, 0, -13.2]), stone([24, -0.6, -42.8], [76, 0, -13.2])],
@@ -40,6 +40,10 @@ test("only the six return walk pieces changed from the original Build 1 layout",
     [94, stone([50, 0, 30.1], [62.1, 1, 30.4]), stone([50, 0, 30.1], [75.7, 1, 30.4])],
   ];
   const pieces = castlePieces(), original = pieces.slice();
+  const wall = castleSupport(30) - 17;
+  assert.deepEqual(pieces[wall], stone([5.4, 0, 27.4], [46, 3.2, 34.4]));
+  original[wall] = stone([5.4, 0, 27.4], [46, 3.2, 30.4]);
+  assert.equal(replayDigest(original), "7c67a999");
   for (const [piece, before, after] of changes) {
     const i = castleSupport(piece) - 17;
     assert.deepEqual(pieces[i], after, `piece ${piece}`);

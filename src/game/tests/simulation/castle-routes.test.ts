@@ -325,6 +325,28 @@ test("however Pip leaves the school's walls or the belfry, he stops with every h
   }
 });
 
+for (const mode of modes) for (const [z, heading, run, diveAt] of [
+  [18, 157.5, 15, 28], [25.6, 135, 3, 36],
+] as const) {
+  test(`a dive from the east wall slides to a stop on south wall 30 when Pip lets go on landing (${mode}, ${heading}°)`, () => {
+    const pip = pilot(mode, [47.6, z], 31, heading * Math.PI / 180), { player, tick } = pip;
+    pip.on(31);
+    tick([W], run);
+    tick([W, jump]);
+    for (let air = 1; air < diveAt; air++) tick(player.vel.y > 0.2 ? [W, jump] : [W]);
+    tick([W, dive]);
+    assert.equal(player.action, "dive", pip.at());
+    for (let i = 0; i < 120 && !player.grounded; i++) tick([W]);
+    pip.on(30);
+    assert.equal(player.action, "slide", pip.at());
+    tick([], 180);
+    assert.equal(player.health, 8, pip.at());
+    assert.ok(player.grounded && Math.hypot(player.vel.x, player.vel.z) < 0.01, pip.at());
+    pip.on(30);
+    pip.home();
+  });
+}
+
 for (const mode of modes) for (const [direction, yaw, walk, nearEdge] of [
   ["north", 0, 87, [44, -12.75316667]],
   ["east", -Math.PI / 2, 88, [45.95316667, -10.8]],

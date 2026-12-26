@@ -19,7 +19,7 @@ const rows: readonly Row[] = [
   [27, "stone", -28, -25, 0, 6.4, -10.4, 5], // west wall, high
   [28, "wood", -25, -22.5, 5.9, 6.4, 2.9, 4.7], // lattice bridge
   [29, "stone", -25, -5.4, 0, 3.2, 27.4, 30.4], // south wall, west
-  [30, "stone", 5.4, 46, 0, 3.2, 27.4, 30.4], // south wall, east
+  [30, "stone", 5.4, 46, 0, 3.2, 27.4, 34.4], // south wall, east
   [31, "stone", 46.4, 49.4, 0, 3.2, -8.4, 26.4], // east wall
   [32, "stone", 18.8, 19.6, 0, 6.4, -11.4, -8.4], // postern, left
   [33, "stone", 19.6, 22.6, 4, 6.4, -11.4, -8.4], // postern arch

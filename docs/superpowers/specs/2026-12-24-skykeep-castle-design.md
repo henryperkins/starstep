@@ -167,7 +167,7 @@ The percentages come from scripted attempts on the original layout with varied p
 - A jump can clear a parapet. Lay a stone walk at lawn height along the east (88), around the belfry (87) and behind the ferry (89). Give it low outer walls (92–94) to stop a slide. From 88 go north onto 87, west across x 24 to 89, then south near x 21 onto the original lawn (K00) and under 33. Keep these joins flush, lit and free of props. Show the way back with the paving and the arch. Leave the other island edges open.
 - Count a miss from a station, wall, shaft, belfry or ferry approach through the end of the coast or slide, even when Pip briefly touches a safe surface. Short, long and sideways misses must allow a retry or a walk back without a lost heart, respawn, special move or menu. Keep testing through both ferry stops and both directions of travel. Choosing to jump off the outside of the return walk is an island exit.
 
-**December 25, 2026.** A late dive after a long or triple jump from the belfry roof (82) could carry Pip beyond the walk and cost two hearts. Henry approved enlarging the walk as needed. For Build 1 we chose outer edges at x 76 and z −42.8, giving 29.2 units of clearance east and north of the roof, including the low walls.
+**December 25, 2026.** A late dive after a long or triple jump from the belfry roof (82) could carry Pip beyond the walk and cost two hearts. Henry approved enlarging the walk as needed. For Build 1 we chose outer edges at x 76 and z −42.8, giving 29.2 units of clearance east and north of the roof, including the low walls. Henry also approved deepening only wall 30 east of the gatehouse by 4 units so Pip can slide to a stop after diving from wall 31.
 
 ### The roof crest
 
@@ -425,7 +425,7 @@ Numbers follow today's 0 to 16. The revision extends shelf 59 and adds 87–94. 
 | 27 | west wall, high | −28 to −25 | 0 to 6.4 | −10.4 to 5 | |
 | 28 | lattice bridge | −25 to −22.5 | 5.9 to 6.4 | 2.9 to 4.7 | |
 | 29 | south wall, west | −25 to −5.4 | 0 to 3.2 | 27.4 to 30.4 | |
-| 30 | south wall, east | 5.4 to 46 | 0 to 3.2 | 27.4 to 30.4 | |
+| 30 | south wall, east | 5.4 to 46 | 0 to 3.2 | 27.4 to 34.4 | |
 | 31 | east wall | 46.4 to 49.4 | 0 to 3.2 | −8.4 to 26.4 | |
 | 32 | postern, left | 18.8 to 19.6 | 0 to 6.4 | −11.4 to −8.4 | |
 | 33 | postern arch | 19.6 to 22.6 | 4 to 6.4 | −11.4 to −8.4 | |
