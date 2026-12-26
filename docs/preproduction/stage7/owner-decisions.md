@@ -1,5 +1,15 @@
 # Stage 7 owner decisions
 
+## Skykeep castle and Courier School
+
+**26 December 2026 · Henry · Build 1 accepted, Build 2A authorized**
+
+> I have formally accepted Skykeep Build 1.
+
+Henry accepted the integrated [Build 1 checkpoint](../../superpowers/plans/2026-12-25-skykeep-castle-build-1.md#accepted-checkpoint--26-december-2026) and authorized [Courier School](../../superpowers/specs/2026-12-24-skykeep-castle-design.md#builds) starting with visual preproduction. He requires an explicit decision on the complete 2A package before construction, production art or gameplay implementation. Review the direction, entrance, board, icon family, yard, belfry, graduation and permanent pennants, portrait presentation and ferry together. All nine choices are pending.
+
+Henry retains final Build 2 acceptance after computer and phone playtests. Technical observations, hardware qualification, Build 3, release and publication remain separate.
+
 ## Story opening
 
 **22 December 2026 · Project owner · Scope approved for local play**

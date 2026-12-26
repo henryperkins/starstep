@@ -1,6 +1,6 @@
 # The return walk and yard · 26 December 2026
 
-Henry chose **B · Star chart** and [yard version 3](../skykeep-yard/README.md) for `art-workflow`. The Build 1 playtest branch and the acceptance decision remain separate.
+Henry chose **B · Star chart** and [yard version 3](../skykeep-yard/README.md) for `art-workflow`. That branch was subsequently integrated locally into `skykeep-castle`. Henry accepted both surfaces with [Build 1](../../superpowers/plans/2026-12-25-skykeep-castle-build-1.md#accepted-checkpoint--26-december-2026) at `a3b084a` on 26 December 2026.
 
 ## Return walk
 

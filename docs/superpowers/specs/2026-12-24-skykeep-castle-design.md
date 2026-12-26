@@ -1,6 +1,10 @@
 # Skykeep: a castle, a courtyard and a training ground
 
-**Status** — Henry authorized Build 1 and both illustrated passes. He chose desktop opening F, the 26.24 spire, the short-phone fit and the victory framing. He also chose B for the stars after Continue. See the [artistic polish record](../plans/2026-12-26-skykeep-artistic-polish.md) and [first visual pass](../plans/2026-12-26-skykeep-visual-pass.md). Acceptance awaits his computer and physical phone playtests.
+**26 December 2026 · Build 1 accepted.** Henry accepted the integrated castle at `a3b084a394fcc1ec3c6becd752747534c81545fa` on `skykeep-castle`. Local tag `skykeep-build-1-accepted-20261226` preserves the 79-piece checkpoint, including the approved star chart, packed earth and return fix.
+
+**Build 2 · Courier School.** Henry authorized visual preproduction (2A). He must approve the complete nine-part visual package before any construction, production artwork or gameplay work begins. A choice on one illustration leaves that decision open. Both hall entrances stay closed through Build 2. Build 3 and release remain separate decisions. [Owner record](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school).
+
+Henry authorized Build 1 and both illustrated passes. He chose desktop opening F, the 26.24 spire, the short-phone fit and the victory framing. He also chose B for the stars after Continue. See the [artistic polish record](../plans/2026-12-26-skykeep-artistic-polish.md) and [first visual pass](../plans/2026-12-26-skykeep-visual-pass.md).
 
 **Merges:** the proposal given in chat on December 24, and "STARSTEP-Skykeep-Citadel-Redesign-v0.4.zip", called the Citadel plan here.
 
@@ -265,7 +269,7 @@ Keep the full check unless matched runs on the actual stage show a repeatable, m
 
 ## Builds
 
-Henry authorized Build 1. Each build ends with a separate owner playtest on a computer and a phone. Get acceptance before starting the next build. Counts include the original 17 and any temporary closures. Run relevant checks on the actual pieces present.
+Henry accepted Build 1. Within Build 2, stop after 2A for his explicit approval of the full visual direction. Final Build 2 acceptance follows his computer and phone playtests. Each later build needs its own authorization. Counts include the original 17 and any temporary closures. Run relevant checks on the actual pieces present.
 
 1. **Castle front and walls, 79 pieces.** Add 17–58, 66–71, 79–82 and 87–94. Include the belfry, both parapets and the whole return walk. Temporarily close the great door (x −21.4 to −17.8, y 0 to 4.6, z −14 to −13) and roof door (x 7 to 10, y 8 to 10.4, z −20.8 to −20) with two solids. Include the first view, haze, stars, camera checks and layout rules. No new stations yet.
 2. **Courier School, 90 pieces.** Add 72–78 and 83–86, the lessons, bell and stamp board. Keep both doors shut and repeat the recovery checks with the ferry moving.

@@ -1,6 +1,6 @@
 # Skykeep Build 1 · Final artistic polish
 
-**Awaiting Henry’s computer and phone playtests.** The [design](../specs/2026-12-24-skykeep-castle-design.md#limits), [Build 1 checkpoint](2026-12-25-skykeep-castle-build-1.md) and [first illustrated pass](2026-12-26-skykeep-visual-pass.md) retain the decisions and earlier results. This record covers the second visual pass only.
+**Historical pass.** Henry subsequently [accepted Build 1](2026-12-25-skykeep-castle-build-1.md#accepted-checkpoint--26-december-2026) on 26 December 2026 and authorized Build 2A visual preproduction. The [design](../specs/2026-12-24-skykeep-castle-design.md#limits), [Build 1 checkpoint](2026-12-25-skykeep-castle-build-1.md) and [first illustrated pass](2026-12-26-skykeep-visual-pass.md) retain the decisions and earlier results. This record covers the second visual pass only.
 
 **Tested game** `28a5404424853e3ec560bac3fd956ea3003affde`. Henry chose to remove only the later skyline experiment. Local revert `49846b2a052a704929aa159b71566f58de55ae1b` has the identical Git tree `3c23693ae0453913ba24edb56e9bde28602b60c2`. Builds 2 and 3 remain out of scope. No release certification, merge into main, push or deployment took place.
 
@@ -55,4 +55,4 @@ The experiment replaced the output, so local play required rebuilding the same t
 1. Check both cameras at Start, the western roof, coin, path fork and gates. Turn inward from wall 29. Look for residual shadows on the great and west roofs.
 2. Visit the belfry and east walk. Return under arch 33. Prior samples found cuts up to 3.53 units there and 2.2 at the gatehouse, a 1.76-unit portrait close-up under the belfry and heart loss after extra south-edge jumps or dives.
 3. Compare first and warm pause and portal returns. Check the first descent separately. On the phone, rotate, check hints and repeat the same path and preset after warm-up. **Physical phone p95 ≤40 ms and absence of repeatable slowdown remain unverified.**
-4. On a save-capable connection, check the diadem, stars, crest rows, Continue and reload. Build 1 acceptance remains Henry’s decision.
+4. On a save-capable connection, check the diadem, stars, crest rows, Continue and reload. This was the playtest checklist before Henry’s decision.

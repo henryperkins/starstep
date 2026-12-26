@@ -1,5 +1,7 @@
 # Skykeep Build 1 · Illustrated refinement
 
+**Historical pass.** Henry subsequently [accepted Build 1](2026-12-25-skykeep-castle-build-1.md#accepted-checkpoint--26-december-2026) on 26 December 2026 and authorized Build 2A visual preproduction. The findings and review checklist below belong to this earlier pass.
+
 Henry authorized the visual and rendering pass after the [integration checkpoint](2026-12-25-skykeep-castle-build-1.md#return-time-limit) and approved the illustrated Skykeep opening adjustment. For subsequent work the [current limits](../specs/2026-12-24-skykeep-castle-design.md#limits) permit Skykeep artwork downloads within 1,000,000 bytes and the same 3 MB compressed startup. No acceptance, release or later build is implied.
 
 ## What changed
@@ -50,8 +52,8 @@ The last Meadow render and first playable Skykeep render mapped to adjacent full
 
 All four measured returns were under 150 ms. Outside the traces, the four courtyard walks and two separate yard runs measured 18.2–18.3 ms p95 against the desktop limit of 20 ms. During the first arrival, animation-frame intervals reached 317.5 and 231.7 ms in the pause session and 318.6 and 211.5 ms in the portal session. All four occurred during the initial descent, before horizontal movement. Warm walks and yard runs had no intervals above 50 ms. Physical phone performance remains open.
 
-## Owner review
+## Owner review at this pass
 
 - Judge the scale from Start, read the gates at the fountain, look around while backing toward the gatehouse and compare both camera modes. The towers remain farther apart and the castle fills less of the frame than the concept. The approved walking surfaces and margins remain intact.
 - Turn inward on wall 29, try the west roof and dive from the belfry and east wall. Walk home under arch 33. Earlier work found later losses after extra jumps on the south edge, a 3.53-unit cut by 33 and a 1.76-unit portrait close-up under the belfry. Those cases remain open. See the [earlier findings](2026-12-25-skykeep-castle-build-1.md#technical-and-gameplay-evidence).
-- Try both ways home, then check the stars, saved crest wall and return to play. In portrait check hint clearance, rotate while moving, try reduced motion and compare the same path under sustained play. Physical phone p95 must be at most 40 ms. Henry’s computer and phone review and express acceptance are still required.
+- Try both ways home, then check the stars, saved crest wall and return to play. In portrait check hint clearance, rotate while moving, try reduced motion and compare the same path under sustained play. Physical phone p95 must be at most 40 ms. Computer and phone review and owner acceptance were pending at this pass.

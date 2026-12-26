@@ -1,6 +1,6 @@
 # Skykeep yard surface study
 
-Henry chose version 3 on 26 December 2026. Illustrated Skykeep uses the packed-earth painting by default on `art-workflow`. The reference is the quiet packed earth in [mockup 02](../../superpowers/specs/2026-12-24-skykeep-castle/02-courier-school.webp). Only piece 21 uses this finish.
+Henry chose version 3 on 26 December 2026. The default packed earth from `art-workflow` is part of [Build 1](../../superpowers/plans/2026-12-25-skykeep-castle-build-1.md#accepted-checkpoint--26-december-2026), accepted on `skykeep-castle` at `a3b084a`. The reference is the quiet packed earth in [mockup 02](../../superpowers/specs/2026-12-24-skykeep-castle/02-courier-school.webp). Only piece 21 uses this finish.
 
 ## Try the options
 

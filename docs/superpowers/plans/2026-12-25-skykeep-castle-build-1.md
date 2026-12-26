@@ -1,6 +1,14 @@
 # Skykeep castle · Build 1
 
-Henry authorized Build 1, the wider return walk and four extra units on wall 30 only for the south edge. Wall 94 remains a barrier. He must playtest on a computer and a phone and accept Build 1 before Build 2. The [design](../specs/2026-12-24-skykeep-castle-design.md#limits) governs layout and gameplay.
+**Accepted by Henry on 26 December 2026.** The accepted local revision is `a3b084a394fcc1ec3c6becd752747534c81545fa`, tagged `skykeep-build-1-accepted-20261226` on `skykeep-castle`. It includes the work from `art-workflow`, the approved wider return walk and four extra units on wall 30 at the south edge. Wall 94 remains a barrier. Both hall closures remain in the 79 pieces. The [design](../specs/2026-12-24-skykeep-castle-design.md#limits) governs layout and gameplay.
+
+## Accepted checkpoint · 26 December 2026
+
+Henry authorized Courier School starting with visual preproduction only. [His decision](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school) requires separate approval of all nine visual choices before Build 2B. His computer and phone playtests govern acceptance of the finished Build 2.
+
+The earlier integration and polish results below belong to their recorded revisions. The later local report `Skykeep-Star-Chart-2026-12-26/Return-check-a3b084a/Returns.md` records the optimized revision on the GTX 1070. The first and warmed pause returns took 100.026 and 83.336 ms. The first and warmed portal returns took 116.653 and 83.304 ms. Keep the four displayed gaps separate, each under 150 ms.
+
+Carry the first-descent hitch (about 583 ms), south-edge follow-on losses, cuts at arch 33 and the gatehouse, close framing beneath the belfry, narrow HUD and reduced-motion sky observations into route testing. Owner acceptance supplies no new physical phone measurement or release certification.
 
 ## Current development
 
@@ -14,9 +22,9 @@ Use [project instructions](../../../AGENTS.project.md) and the [command guide](.
 
 ## Build 1 visual pass
 
-After the [first visual pass](2026-12-26-skykeep-visual-pass.md), Henry authorized the [final artistic polish](2026-12-26-skykeep-artistic-polish.md). That record covers the current framing, both timing runs and his decision to revert skyline reuse. Build 1 still awaits playtesting and acceptance. The checkpoints below preserve earlier results.
+After the [first visual pass](2026-12-26-skykeep-visual-pass.md), Henry authorized the [final artistic polish](2026-12-26-skykeep-artistic-polish.md). That record covers the current framing, both timing runs and his decision to revert skyline reuse. The checkpoints below preserve earlier results and the decisions still open at each date.
 
-On the separate `art-workflow` branch Henry chose [B · Star chart and yard version 3](../../preproduction/skykeep-opening/star-chart.md). These surface treatments leave the approved pieces and return lanes in place.
+Henry chose [B · Star chart and yard version 3](../../preproduction/skykeep-opening/star-chart.md) on `art-workflow`. Both are in the accepted checkpoint. These surface treatments leave the approved pieces and return lanes in place.
 
 ## Integrated checkpoint · 2026-12-26 UTC
 
@@ -47,6 +55,8 @@ Native Chrome `Display::FrameDisplayed` events around the first rendered `keep:p
 - **Ending.** The development position hook placed Pip on the summit with 14 synthetic crests. The game awarded and saved the finale. Chrome, Firefox and WebKit covered normal play, rotation, reduced motion and a deliberately failed model request across the cases. The decoded and fallback meshes plus thread cleared the solid boxes and viewport in all 650 reveal samples (65 × five sizes × two paths). The last picture showed all 16 stars. After continuing in reduced-motion portrait, the unchanged 52° gameplay lens cropped the sky above the screen. A scratch assertion expecting 60° in ordinary portrait was corrected against the recorded 68° view without rerunning the capture.
 
 ### Decisions at integration
+
+These were the requests at the earlier merge. The [accepted checkpoint](#accepted-checkpoint--26-december-2026) records the subsequent timing result and owner decision.
 
 1. Obtain Henry’s direction on the return-time miss. Separate work before submission from the following display delay. Retain the same timing boundaries and test each affected return after a fix.
 2. Keep the approved geometry, movement and camera checks. Review south-edge safety, camera cuts, HUD and star visibility with Henry before changing behavior or layout.
