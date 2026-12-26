@@ -9,7 +9,7 @@ const joint = 0xc8ac88, honey = 0xd69c53, sea = 0x497a77, shell = 0xffe6b2;
 // A shallow inlay in the existing limestone, borrowed by the garden's enamel
 // batch. Make both the joints and border follow the real top of each run.
 export function terraceInlay(b: Tracer, level: Level) {
-  for (const piece of [1, 2, 25, 26, 27, 29, 30, 31, 33, 34, 35, 36, 37, 38, 39, 40, 46, 55, 56, 57, 58, 79, 82]) {
+  for (const piece of [1, 2, 25, 26, 27, 29, 30, 31, 33, 34, 35, 36, 37, 38, 39, 40, 46, 55, 56, 57, 58, 79, 82, 87, 88, 89]) {
     const { min, max } = level.solids[piece < 17 ? piece : castleSupport(piece)];
     const w = max[0] - min[0], d = max[2] - min[2];
     const long = Math.max(w, d), wide = Math.min(w, d);
@@ -17,8 +17,10 @@ export function terraceInlay(b: Tracer, level: Level) {
       [min[0] + (w > d ? u : v), max[1] + h, min[2] + (w > d ? v : u)];
     const tile = (x: number, y: number, end: number, far: number, ink: number, lift: number) =>
       b.face(ink, [point(x, y, lift), point(x, far, lift), point(end, far, lift), point(end, y, lift)]);
-    const courses = Math.round(wide / 1.56), span = wide / courses;
-    const count = Math.max(2, Math.round(long / 2.46)), step = long / count;
+    // Broader slabs on the return walk keep the original trail legible.
+    const ground = piece >= 87;
+    const courses = Math.round(wide / (ground ? 2.38 : 1.56)), span = wide / courses;
+    const count = Math.max(2, Math.round(long / (ground ? 3.52 : 2.46))), step = long / count;
     for (let j = 0; j < courses; j++) {
       const z = j * span;
       if (j) tile(0, z - 0.017, long, z + 0.017, joint, 0.007);
@@ -27,6 +29,7 @@ export function terraceInlay(b: Tracer, level: Level) {
         tile(x - 0.019, z + 0.019, x + 0.019, z + span - 0.019, joint, 0.007);
       }
     }
+    if (ground) continue;
     // The two long rules leave the ends of adjacent walls open to the eye.
     for (const edge of [0.3, wide - 0.3]) {
       tile(0.03, edge - 0.082, long - 0.03, edge + 0.082, honey, 0.013);
@@ -35,6 +38,31 @@ export function terraceInlay(b: Tracer, level: Level) {
         const x = (i + 0.5) * step, p = (u: number, v: number) => point(x + u, edge + v, 0.02);
         b.face(shell, [p(-0.18, 0), p(0, 0.102), p(0.18, 0), p(0, -0.102)], [0.76, 1.1, 0.9, 1.2]);
       }
+    }
+  }
+  // Run one border against the inner faces of the three parapets. Never
+  // put a stripe across an open join between slabs or the route home.
+  const eastEdge = level.solids[castleSupport(93)].min[0];
+  const southEdge = level.solids[castleSupport(94)].min[2];
+  for (const piece of [92, 93, 94]) {
+    const { min, max } = level.solids[castleSupport(piece)];
+    const east = piece === 93, south = piece === 94;
+    const length = east ? southEdge - min[2] : eastEdge - min[0];
+    const at = (along: number, offset: number, y: number): Point => east
+      ? [min[0] - offset, min[1] + y, min[2] + along]
+      : [min[0] + along, min[1] + y, south ? min[2] - offset : max[2] + offset];
+    // Mitre both eastern corners so the stonework meets without overlap.
+    const strip = (inner: number, outer: number, lift: number, tint: number, shade?: number[]) =>
+      b.face(tint, [at(east ? inner : 0, inner, lift), at(east ? outer : 0, outer, lift),
+        at(length - outer, outer, lift), at(length - inner, inner, lift)], shade);
+    strip(0, 0.51, 0.009, 0xe6d4b9, [0.48, 1.05, 1.05, 0.48]);
+    strip(0.64, 0.94, 0.013, honey);
+    strip(0.71, 0.87, 0.016, sea);
+    const count = Math.round(length / 3.6);
+    for (let i = 0; i < count; i++) {
+      const x = (i + 0.5) * length / count;
+      b.face(shell, [at(x - 0.28, 0.79, 0.02), at(x, 0.63, 0.02), at(x + 0.28, 0.79, 0.02),
+        at(x, 0.95, 0.02)], [0.78, 1.13, 0.92, 1.2]);
     }
   }
   const hall = level.solids[castleSupport(55)];

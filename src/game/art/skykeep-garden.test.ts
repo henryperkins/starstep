@@ -133,7 +133,10 @@ test("Roof and wall inlays sit flush on supported tops in the existing garden dr
     assert(support >= 0, `unsupported decoration at ${x}, ${y}, ${z}`);
     touched.add(support);
   }
-  for (const piece of [29, 30, 31, 33, 34, 39, 40, 46, 55, 56, 79, 82]) assert(touched.has(castleSupport(piece)));
+  for (const piece of [29, 30, 31, 33, 34, 39, 40, 46, 55, 56, 79, 82, 87, 88, 89]) {
+    assert(touched.has(castleSupport(piece)), "unfaced walk " + piece);
+  }
+  assert(!touched.has(castleSupport(21)), "the sand yard stays plain");
 });
 
 test("Sunlit ashlar and wall ivy follow the tower and leave the high door and arch clear", t => {
