@@ -1,3 +1,4 @@
+import { CHASE_CAMERA } from "@/game/camera-lens";
 import { pipInView, type ChaseView } from "@/game/camera-visibility";
 import { cameraFrame, sightlineClear, type Vec3 } from "@/game/view-clip";
 import type { Aabb, Sim } from "@/game/sim";
@@ -12,6 +13,27 @@ function smooth(a: number, b: number, x: number) {
 }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const distance = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+const courtTilt = -0.027;
+
+// Distances are relative to the chase target at rest. Derive the boom
+// from the intended eye so a change of aspect never changes the heading.
+function castleOpening(aspect: number) {
+  const upright = 1 - smooth(1, 1.52, aspect);
+  const wide = smooth(1.72, 2.12, aspect);
+  const fit = (desktop: number, portrait: number, landscape: number) =>
+    mix(mix(desktop, landscape, wide), portrait, upright);
+  const back = fit(10.35, 10.2, 10.16);
+  const above = fit(3.59, 3.625, 3.55);
+  const down = fit(0.119, 0.179, 0.152);
+  const rest = CHASE_CAMERA.restPitch + courtTilt;
+  return {
+    reach: back / Math.cos(rest),
+    lift: above - back * Math.tan(rest),
+    aim: above - back * Math.tan(down),
+    fov: fit(63.8, 71, 59),
+  };
+}
 
 // A new draw of the same simulation step must not roll another impact.
 // Keep the first sample available while an earlier view is on screen.
@@ -83,23 +105,31 @@ export class RouteView {
     // Start in the intended view. Never animate out of a prior course.
     const response = this.manual ? 14 : sim.reducedMotion ? 6 : 8;
     this.amount = reset ? goal : this.amount + (goal - this.amount) * (1 - Math.exp(-dt * response));
-    if (this.amount < 0.001 || !enabled(court ? "courtyardView" : "ringView")) return view;
+    // Ease out as Pip backs up from the start toward the gatehouse.
+    // A fully extended opening would otherwise snap in when it meets a post.
+    const room = castle ? 1 - smooth(16, 20.4, z) : 1;
+    const framing = Math.min(this.amount, room);
+    if (framing < 0.001 || !enabled(court ? "courtyardView" : "ringView")) return view;
 
-    const pull = Math.max(0, (court ? 8.55 + 1.45 * portrait : 10.8) - reach);
-    const tilt = court ? -0.027 : Math.max(0, 0.45 - pitch);
-    const lift = court ? 0.79 : -0.24;
+    const arrival = castle ? castleOpening(lens.aspect) : null;
+    const pull = Math.max(0, (arrival?.reach ?? (court ? 8.55 + 1.45 * portrait : 10.8)) - reach);
+    const tilt = court ? courtTilt : Math.max(0, 0.45 - pitch);
+    const lift = arrival?.lift ?? (court ? 0.79 : -0.24);
+    // Ease the longer arm away from full extension. Heading, aim, lens
+    // and the time at which manual look takes over keep their own clocks.
+    const extension = castle ? Math.min(this.amount * (1.5 - 0.5 * this.amount), room) : framing;
     const offset = { x: shown.x - base.x, y: shown.y - base.y, z: shown.z - base.z };
     // Do not extend a shortened boom into a wall or lose a clear boot ray.
     for (const fraction of [1, 0.75, 0.5, 0.25]) {
-      const amount = this.amount * fraction;
+      const amount = framing * fraction;
       const angle = pitch + tilt * amount;
-      const radius = reach + pull * amount;
+      const radius = reach + pull * (extension * fraction);
       const pivot = { ...look, y: look.y + amount * lift };
       const h = Math.cos(angle) * radius;
       const eye = { x: pivot.x + h * Math.sin(yaw), y: pivot.y + radius * Math.sin(angle), z: pivot.z + h * Math.cos(yaw) };
-      // The castle needs a wider picture and a higher aim. The eye stays where it was.
-      const aim = castle ? { ...pivot, y: pivot.y + amount * mix(0.73, 0.15, portrait) } : pivot;
-      const wide = castle ? { ...lens, fovDeg: mix(lens.fovDeg, mix(60, 68, portrait), amount) } : lens;
+      // Retract the aim and lens with the eye if the full view is blocked.
+      const aim = arrival ? { ...look, y: look.y + amount * arrival.aim } : pivot;
+      const wide = arrival ? { ...lens, fovDeg: mix(lens.fovDeg, arrival.fov, amount) } : lens;
       const safe = cameraFrame(aim, eye, offset, boxes, wide);
       const clear = (from: Vec3) => pipInView(from, aim, sim.player.pos, boxes, wide) &&
         sightlineClear(from, look, boxes) && sightlineClear(from, { x, y: y - 0.51, z }, boxes);
