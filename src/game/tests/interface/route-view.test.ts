@@ -18,11 +18,12 @@ const lensFor = (aspect: number) => ({
 type View = ReturnType<ChaseView["frame"]>;
 const { lerp } = THREE.MathUtils;
 // Calibrated endpoints, independent of the production interpolation.
-const arrivalFor = (aspect: number) => aspect < 1
-  ? { fov: 71, eyeY: 4.625, eyeZ: 26.2, down: 0.179 }
-  : aspect > 2
-    ? { fov: 59, eyeY: 4.55, eyeZ: 26.16, down: 0.152 }
-    : { fov: 63.8, eyeY: 4.59, eyeZ: 26.35, down: 0.119 };
+function arrivalFor(aspect: number) {
+  if (aspect < 0.47) return { fov: 71, eyeY: 4.625, eyeZ: 26.2, down: 0.179 };
+  if (aspect < 1) return { fov: 74.5, eyeY: 4.625, eyeZ: 26.2, down: 0.208 };
+  if (aspect > 2) return { fov: 59, eyeY: 4.55, eyeZ: 26.16, down: 0.152 };
+  return { fov: 63.8, eyeY: 4.59, eyeZ: 26.35, down: 0.119 };
+}
 
 function project({ shown, look, lens }: View, x: number, y: number, z: number) {
   const cam = new THREE.PerspectiveCamera(lens.fovDeg, lens.aspect, lens.near, CAMERA_LENS.far);
@@ -267,6 +268,9 @@ test("The west flag clears the desktop HUD and the high flags clear both phone c
         assert.ok(at(side * 14, 19.42, -37.5).y * h > 108, label + " status panel");
       }
       assert.ok(boot.y < 0.68, label + " touch clearance");
+      // At 320 × 568 a returning player can have a two-line hint above
+      // the controls. Its top is at 380. Leave room for Pip's contact shadow.
+      if (h === 568) assert.ok(boot.y * h < 370, label + " two-line hint at " + boot.y * h);
     }
   }
 });

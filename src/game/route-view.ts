@@ -19,19 +19,21 @@ const courtTilt = -0.027;
 // Distances are relative to the chase target at rest. Derive the boom
 // from the intended eye so a change of aspect never changes the heading.
 function castleOpening(aspect: number) {
+  // Shorter portraits need space for a two-line lesson above the stick.
+  const short = smooth(0.47, 0.56, aspect);
   const upright = 1 - smooth(1, 1.52, aspect);
   const wide = smooth(1.72, 2.12, aspect);
   const fit = (desktop: number, portrait: number, landscape: number) =>
     mix(mix(desktop, landscape, wide), portrait, upright);
   const back = fit(10.35, 10.2, 10.16);
   const above = fit(3.59, 3.625, 3.55);
-  const down = fit(0.119, 0.179, 0.152);
+  const down = fit(0.119, mix(0.179, 0.208, short), 0.152);
   const rest = CHASE_CAMERA.restPitch + courtTilt;
   return {
     reach: back / Math.cos(rest),
     lift: above - back * Math.tan(rest),
     aim: above - back * Math.tan(down),
-    fov: fit(63.8, 71, 59),
+    fov: fit(63.8, mix(71, 74.5, short), 59),
   };
 }
 
