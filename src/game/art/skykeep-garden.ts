@@ -1,5 +1,6 @@
 import * as T from "three";
-import { LEVELS, type DoorDef } from "@/game/levels";
+import { terraceInlay } from "@/game/art/skykeep-terraces";
+import { LEVELS, type DoorDef, type Level } from "@/game/levels";
 import { picture } from "@/game/art/skykeep-paint";
 import type { SealSurround } from "@/game/restoration";
 
@@ -664,17 +665,18 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
   return shadowStart;
 }
 
-function buildGarden(frame?: SealSurround) {
+function buildGarden(frame?: SealSurround, castle?: Level) {
   const stone = new Relief(),
     metal = new Relief(),
     growth = new Relief();
   masonry(stone, metal, frame);
   fittings(stone, metal);
+  if (castle) terraceInlay(metal, castle);
   const shade = shadeBrush();
   const curtain = new Relief();
   const shadowStart = ivy(stone, growth, curtain, shade, frame);
   return {
-    frame: frame && { ...frame }, shadowStart,
+    castle, frame: frame && { ...frame }, shadowStart,
     stone: stone.geometry(), metal: metal.geometry(), growth: growth.geometry(),
     curtain: curtain.geometry(), patina: shade.geometry(),
   };
@@ -684,12 +686,12 @@ function buildGarden(frame?: SealSurround) {
 // GPU buffers. Each visit gets new meshes, wind bindings and a fresh texture.
 const gardens = new WeakMap<T.Texture, ReturnType<typeof buildGarden>>();
 
-export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurround) {
+export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurround, castle?: Level) {
   let garden = gardens.get(ramp);
   const prior = garden?.frame;
-  if (!garden || prior?.half !== frame?.half || prior?.pier !== frame?.pier ||
+  if (!garden || garden.castle !== castle || prior?.half !== frame?.half || prior?.pier !== frame?.pier ||
       prior?.top !== frame?.top || prior?.bottom !== frame?.bottom) {
-    garden = buildGarden(frame);
+    garden = buildGarden(frame, castle);
     gardens.set(ramp, garden);
   }
   const map = picture(ramp, "garden-patina", 64, 64, (c) => {

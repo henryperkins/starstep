@@ -812,7 +812,7 @@ export function addSkykeep(
   }
   const { facade: layout, finale } = sim.context.campaign;
   const frame = finale ? sealSurround(sim.manifest.length, layout) : undefined;
-  const wallIvy = addGateGarden(root, ramp, frame);
+  const wallIvy = addGateGarden(root, ramp, frame, sim.level.castle ? sim.level : undefined);
   if (sim.level.castle) {
     const castle = castleArt(sim.level, ramp);
     root.add(castle);
