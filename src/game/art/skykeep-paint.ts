@@ -22,7 +22,9 @@ export function paint(width: number, height: number, draw: (brush: Brush) => voi
 export function repaint(canvas: HTMLCanvasElement, draw: (brush: Brush) => void) {
   const { width } = canvas;
   canvas.width = width;
-  draw(canvas.getContext("2d")!);
+  // Skykeep reads these paintings back into fresh WebGL textures on each
+  // return. Ask for CPU backing up front to avoid copying between GPU contexts.
+  draw(canvas.getContext("2d", { willReadFrequently: true })!);
 }
 
 // Skykeep's pictures by name. Each ramp belongs to one world.

@@ -101,7 +101,7 @@ function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
     createElement: () => ({
       getContext(_, options) {
         brushes++;
-        this.options ??= options;
+        if (!("options" in this)) this.options = options;
         if (this.width === 1152 && fault === "paving") return null;
         if (this.width === 768) {
           paintingPool = true;
@@ -513,6 +513,10 @@ test("a return paints nothing again and lays the same paving", async (t) => {
     const shader = { uniforms: {}, vertexShader: "", fragmentShader: "" };
     c.lawn.material.onBeforeCompile(shader);
     const shade = shader.uniforms.contactMap.value;
+    // Only the first context request selects the backing store. These two
+    // paintings feed fresh WebGL textures on each trip home.
+    assert.equal(shade.image.options?.willReadFrequently, true, "lawn contact map");
+    assert.equal(parts[1].material.map.image.options?.willReadFrequently, true, "west leaves");
     assert.equal(paths.mock.callCount() > 0, repaint, "the west path is laid only when the lawn is painted");
     if (repaint) {
       assert.ok(c.brushes() > 0);
