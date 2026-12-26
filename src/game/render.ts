@@ -2218,7 +2218,7 @@ export class World {
       return;
     }
     if (painted && !this.panorama) {
-      this.panorama = skyline(sim.level.id, this.plan.effective === "high", this.plan.effective === "performance");
+      this.panorama = skyline(sim.level.id, this.plan.effective === "high", this.plan.effective === "performance", sim.level.castle);
       this.levelRoot.add(this.panorama.group);
     }
     if (this.panorama) {

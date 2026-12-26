@@ -85,7 +85,7 @@ function paper(name: string, order: number) {
 }
 export type Ink = ReturnType<typeof paper>;
 
-export function skyline(course: CourseId, rich: boolean, low = false) {
+export function skyline(course: CourseId, rich: boolean, low = false, castle = false) {
   const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
   const farm = course === "meadow";
   const phase = farm ? 1.24 : ember ? 2.7 : 0.32;
@@ -287,6 +287,8 @@ export function skyline(course: CourseId, rich: boolean, low = false) {
       else if (farm) mills = farmBelt(ink, rich, low);
       else moving = hilltown(ink, rich, low);
       setting = add(ink.finish(), mills, i => moving.find(m => i >= m.first && i < m.first + m.count)?.travel ?? 0);
+      // Keep the village beyond the return walk and camera while preserving its angles from the centre.
+      if (course === "keep" && castle) setting.scale.setScalar(1.55);
       if (mills.length) sails = turnSails(setting, mills);
       if (moving.length) turns = slowTurns(setting, moving, isles ? 105 : 74);
     }
