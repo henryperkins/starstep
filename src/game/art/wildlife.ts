@@ -103,7 +103,8 @@ export function wildlife(root: T.Group, level: Level, preset: Preset) {
   const { visitors, motes } = density[preset];
   // The castle fills the old circle, so there the birds fly behind it, higher than its flags
   // and past the lens's reach. They're drawn larger to look the same from further off.
-  const [high, far, grown] = level.castle ? [24, -50, 1.65] : [12.8, -27, 1];
+  // At the bottom of the orbit (26.8), keep clear of the 26.24 finial.
+  const [high, far, grown] = level.castle ? [28, -50, 1.65] : [12.8, -27, 1];
   let flock: ReturnType<typeof swarm> | undefined;
   let drift: ReturnType<typeof driftingLeaves> | undefined;
   return (time: number, active: boolean, wind: boolean, stage: number, pip: Vec3, eye: T.Vector3, air = time) => {
