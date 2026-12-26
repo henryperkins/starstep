@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import type { CameraMode } from "@/game/camera-control";
 import { castleSupport } from "@/game/content/castle";
 import { buildIntegratedContext } from "@/game/content/integrated";
+import { CourierMoves, type MovementFact, type Stamp } from "@/game/courier-moves";
 import type { Action, Sim } from "@/game/sim";
 import { courseFixture } from "@/game/test-fixture";
 
@@ -20,7 +21,17 @@ export function station(piece: number, x: number, z: number, mode: CameraMode = 
   const actions: Action[] = [], landings: number[] = [];
   let frame = 0;
   const position = () => `from ${piece} at ${x},${z} (${mode}), tick ${frame}, ${p.action}, ${p.pos.x},${p.pos.y},${p.pos.z} on ${p.support}`;
-  const observers: ((sim: Sim) => void)[] = [];
+  const moves = new CourierMoves(), facts: MovementFact[] = [], awards: Stamp[] = [];
+  const log: MovementFact[] = [];
+  sim.motionLog = log;
+  const observers: ((sim: Sim) => void)[] = [() => {
+    for (const fact of log) {
+      facts.push(fact);
+      const stamp = moves.read(fact);
+      if (stamp) awards.push(stamp);
+    }
+    log.length = 0;
+  }];
   const tick = (keys: string[] = [], count = 1) => {
     for (let i = 0; i < count; i++) {
       if (sim.mode === "crest") sim.continueFromCrest();
@@ -42,7 +53,7 @@ export function station(piece: number, x: number, z: number, mode: CameraMode = 
   const on = (id: number) => assert.ok(p.grounded && p.support === support(id), position());
   tick([], 2);
   on(piece);
-  return { ...f, p, tick, until, on, actions, landings, observers, position };
+  return { ...f, p, tick, until, on, actions, landings, observers, position, facts, awards };
 }
 
 export type Station = ReturnType<typeof station>;

@@ -21,3 +21,11 @@ Initial checks exposed the missing pieces and a walk-back script that aimed thro
 - A further southbound triple jump and late dive from 83 crossed the outer edge of wall 30. At z 34.4, 180 of 672 variant runs lost two hearts. A separate trial of z 40.4 had zero losses in that sample and a farthest stop at z 36.73. The game retains the approved dimensions pending a decision on this issue.
 - At 84 the second-gap instruction follows current action labels. All three inputs restored the hint after missing and jumping back. Seventeen of eighteen sampled keyboard timings worked, with one early shortfall. Nine controller timings and nine touch taps crossed. Holding the touch button pounded and cancelling left the jump intact. These are simulated inputs and touch timers. A physical phone trial remains separate. Elsewhere the original lessons supply the text.
 - Quick passed 192 targeted tests, lint and type checking on the traversal and lessons changes over `b9209af`. The additional wall trial above is outside those 192.
+
+## 2E · Move recognition
+
+The observer consumes an ordered list per fixed step. It shares the simulation's actual launch, kick, interruption and pre-landing events. It records Jump held on the rising launch tick and measures climbing before a mantle starts. It has no campaign rule or input of its own.
+
+Quick passed 156 tests, lint and types over `65dcda1`. The 27 focused checks include both wall pairs, both ladders, both catch blocks, both long jumps, a one-step Pound, six versus five rising ticks on all three High jump launches, a held jump cancelled by a dive onto 10, and a backflip onto 10. The double jump from 75 reached 74 both directly and with a pull-up. Neither that shortcut nor a running jump to 84 earned a stamp.
+
+On the intact yard, a full third jump reached feet height 3.808. The ordinary direct step onto 76 requires 3.85 (5.0 less 1.15). The playable approaches tested used a catch and pull-up. The recognizer also accepts a direct landing, covered by a supplied launch and contact sequence. That second case is a rule test, not evidence of a direct jump in play.

@@ -2,6 +2,7 @@ import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } 
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { canMantle, climbFeet, climbs, CLIMB_TUNE, faceSpan, fits, grabPose, hangPose, isAttached, mantlePose, mantleSupport, normalOf, resolveClearPose, standPose, type Vec } from "@/game/climb";
 import { FOLLOW, RunCamera, type CameraMode } from "@/game/camera-control";
+import type { MovementFact } from "@/game/courier-moves";
 import { buildIntegratedContext } from "@/game/content/integrated";
 import { surfaceContact, type Contact, type RuntimeSolid } from "@/game/contact";
 import {
@@ -229,6 +230,8 @@ export class Sim {
   near: DoorDef | null = null;
   fx: Fx[] = [];
   effectEpoch = 0;
+  /** Optional, drained by the presentation layer after each step. Never read by gameplay or replay. */
+  motionLog?: MovementFact[];
   private muted = false;
   private readonly v2: CampaignPersistence;
   private legacy: ReadonlySet<LegacyGate> = NO_LEGACY_ACCESS;
@@ -275,7 +278,8 @@ export class Sim {
    * Feed one actual simulation event to the course's bound rules. Only the
    * simulation calls this, so nothing the renderer sees can advance an attempt.
    */
-  private attempt(event: AttemptEvent) {
+  private attempt(event: AttemptEvent, observed: MovementFact = event) {
+    this.motionLog?.push(observed);
     for (const rule of this.attemptRules) {
       const { state, justQualified } = advanceAttempt(rule, this.attempts.get(rule.crestId)!, event);
       this.attempts.set(rule.crestId, state);
@@ -760,6 +764,7 @@ export class Sim {
   private placeAt(sp: { x: number; y: number; z: number; yaw: number }) {
     this.fx.length = 0;
     this.effectEpoch++;
+    this.motionLog?.push({ kind: "reset" });
     this.grip = -1;
     this.regrip = 0;
     const p = this.player;
@@ -1065,7 +1070,7 @@ export class Sim {
         const hs = Math.hypot(p.vel.x, p.vel.z);
         if (hs > MOVEMENT_RULES.diveMinSpeed) {
           if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
-          this.attempt({ kind: "override" });
+          this.attempt({ kind: "override" }, p.grounded ? undefined : "dive");
           const ix = p.vel.x / hs;
           const iz = p.vel.z / hs;
           p.vel.x = ix * TUNE.diveSpeed;
@@ -1081,6 +1086,10 @@ export class Sim {
       this.playJumps(a.jumpSeq, wx, wz, dt);
 
       const rising = p.vel.y > 0;
+      // jumpLike was sampled before playJumps. The launch itself is the first rising tick.
+      if (rising && (p.action === "jump" || p.action === "double" || p.action === "triple")) {
+        this.motionLog?.push(a.jump ? "held" : "released");
+      }
       const hold = a.jump && rising && jumpLike;
       const g = !rising ? TUNE.gFall : hold ? TUNE.gRise : TUNE.gRise * MOVEMENT_RULES.jumpReleaseGravityScale;
       if (p.action !== "pound" || p.vel.y > TUNE.poundV + MOVEMENT_RULES.poundTerminalSlack) p.vel.y -= g * dt;
@@ -1276,6 +1285,7 @@ export class Sim {
 
   private attach(hit: number, pose: Vec, action: "ledge" | "climb" | "lower") {
     const p = this.player;
+    const below = p.pos.y - BODY.halfY < this.colliders[hit].maxY;
     this.grip = hit;
     Object.assign(p.pos, pose);
     p.vel.x = p.vel.y = p.vel.z = 0;
@@ -1287,7 +1297,8 @@ export class Sim {
     p.action = action;
     p.actionT = 0;
     if (this.longJump) this.longJump = cancelLongJumpAttempt(this.longJump, "override");
-    this.attempt({ kind: "override" });
+    this.attempt({ kind: "override" }, action === "ledge" ? { kind: "ledge", support: hit }
+      : { kind: "climb", support: hit, below: action === "climb" && below });
   }
 
   private leaveAttached(cooldown = false) {
@@ -1295,7 +1306,10 @@ export class Sim {
     this.player.wallT = 0;
     this.contactWall = -1;
     this.buffer = 0;
-    if (cooldown) this.regrip = CLIMB_TUNE.regripSeconds;
+    if (cooldown) {
+      this.motionLog?.push("release");
+      this.regrip = CLIMB_TUNE.regripSeconds;
+    }
     if (this.player.grounded) this.settleWall(0);
   }
 
@@ -1483,6 +1497,7 @@ export class Sim {
         this.release();
         return;
       }
+      if (p.pos.y > startY) this.motionLog?.push("rise");
       if (p.pos.y >= top && push >= CLIMB_TUNE.pushThreshold) {
         const currentAlong = p.pos[axis];
         const topHang = hangPose(box, nx, nz, currentAlong, BODY);
@@ -1765,6 +1780,7 @@ export class Sim {
       if (this.tryAttach(hit)) return;
       if (p.action === "dive") {
         p.vel.y = Math.max(p.vel.y, MOVEMENT_RULES.diveBonkSpeed);
+        this.motionLog?.push({ kind: "override" });
         p.action = "bonk";
         p.stun = MOVEMENT_RULES.diveBonkStun;
         p.grounded = false;

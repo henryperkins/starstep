@@ -86,6 +86,7 @@ test("standard controller follows the two-button instruction with different laun
     assert.equal(q.p.action, "dive");
     q.until(() => q.p.grounded);
     q.on(85);
+    assert.deepEqual(q.awards, ["dive"]);
     q.input.dispose();
   }
 });
@@ -118,6 +119,7 @@ test("a touch tap crosses from several launch points. Holding Dive pounds, cance
       assert.equal(q.p.action, kind === "tap" ? "dive" : kind === "hold" ? "pound" : "jump");
       q.until(() => q.p.grounded);
       q.on(kind === "tap" ? 85 : 21);
+      assert.deepEqual(q.awards, kind === "tap" ? ["dive"] : []);
     } finally {
       moves.reset();
       releaseTouch();
