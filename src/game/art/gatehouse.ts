@@ -42,7 +42,8 @@ export function gatehouse(level: Level) {
       const count = tower ? 4 : Math.max(4, Math.round(w / 1.45));
       for (let i = 0; i < count; i++) {
         const x = w * ((i + 0.5) / count - 0.5), y = collar - 0.092, z = depth + 0.017;
-        const arm = tower ? 0.473 : 0.582;
+        // Shallow stone brackets leave a clear field behind the diadem.
+        const arm = tower ? 0.473 : side === 0 && Math.abs(x) < 3.9 ? 0.19 : 0.582;
         face.quad([x - 0.105, y - arm, 0.028], [x + 0.105, y - arm, 0.028],
           [x + 0.172, y, z], [x - 0.172, y, z], dark, oak);
         for (const s of [-1, 1]) {

@@ -54,7 +54,7 @@ export async function installRegalia(
     };
     const badge = part("SunwingDiadem"), stars = part("SunwingStars");
     badge.material.dispose();
-    badge.material = new T.MeshToonMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x391c03 });
+    badge.material = new T.MeshToonMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x411b02 });
     stars.material.dispose();
     lightConstellations(stars);
     // Preserve the decoder's scale and offset. The dial is local to the

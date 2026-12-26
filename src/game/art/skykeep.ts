@@ -285,7 +285,7 @@ function addRestoration(
   const overlay = new THREE.PlaneGeometry(...layout.tileSize);
   let cut = produced("seals");
   const stone = finish("tile", (paint) => ({ map: inlay("inactive", cut, paint) })) as THREE.MeshToonMaterial;
-  const gold = finish("brass", (paint) => ({ map: inlay("lit", cut, paint), emissive: "#442304" })) as THREE.MeshToonMaterial;
+  const gold = finish("brass", (paint) => ({ map: inlay("lit", cut, paint), emissive: "#64300a" })) as THREE.MeshToonMaterial;
   const trim = finish("corners", (paint) => ({ map: inlay("pending", cut, paint) })) as THREE.MeshToonMaterial;
   function batch(name: string, geometry: THREE.BufferGeometry, material: THREE.Material) {
     const mesh = new THREE.InstancedMesh(geometry, material, collection.ids.length);

@@ -171,7 +171,7 @@ export function courtTrim(
 ) {
   const stitches = embroidery();
   for (const sign of [-1, 1]) {
-    stitches.triangle([0, 0.125], [sign * 0.11, 0], [0, -0.125], sign > 0 ? 0xffefaf : 0xfab84c);
+    stitches.triangle([0, 0.08], [sign * 0.071, 0], [0, -0.08], sign > 0 ? 0xffefaf : 0xfab84c);
   }
   const gems = stitches.finish("courtyard-inlay", 10);
   const band = embroidery();

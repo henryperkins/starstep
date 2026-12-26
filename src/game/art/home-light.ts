@@ -15,11 +15,13 @@ export function homeLight(layout: FacadeLayout, ring: SealSurround) {
   for (let i = 0; i < 10; i++) {
     const y = top + 0.261, x = (i % 2 ? -1 : 1) * (0.8 + pitch * Math.floor(i / 2));
     for (const s of [-1, 1]) {
-      const a: Point = [x + 0.034 * s, y - 0.115, 0], tip: Point = [x + 0.348 * s, y + 0.05, 0];
-      const up: Point = [x + 0.183 * s, y + 0.046, 0], low: Point = [x + 0.187 * s, y - 0.105, 0];
+      // Keep these leaves below the golden wings and above the stone rail.
+      const leaf = (u: number, v: number): Point => [x + u * s * 0.63, y + v * 0.63, 0];
+      const a = leaf(0.034, -0.115), tip = leaf(0.348, 0.05);
+      const up = leaf(0.183, 0.046), low = leaf(0.187, -0.105);
       b.tri(a, tip, up, bronze, gold, white);
       b.tri(a, low, tip, bronze, teal, gold);
-      b.tri([x + s * 0.092, y - 0.098, 0], [x + s * 0.18, y + 0.018, 0], tip, jade, white, white);
+      b.tri(leaf(0.092, -0.098), leaf(0.18, 0.018), tip, jade, white, white);
     }
     bands.push(b.indexCount);
   }

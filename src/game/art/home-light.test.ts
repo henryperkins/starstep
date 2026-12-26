@@ -44,3 +44,17 @@ test("All seventeen saved counts and the independent finale use only confirmed c
     }
   }
 });
+
+test("The small leaves above the collection clear the wing tips of the diadem", () => {
+  const { campaign } = buildIntegratedContext();
+  const ring = sealSurround(campaign.objectives.length, campaign.facade);
+  const art = homeLight(campaign.facade, ring), { geometry } = art.mesh;
+  const p = geometry.attributes.position;
+  for (let i = 0; i < 10; i++) {
+    const x = (i % 2 ? -1 : 1) * (0.8 + (ring.half - 1.2) / 4 * Math.floor(i / 2));
+    for (let j = art.bands[i]; j < art.bands[i + 1]; j++) {
+      const v = geometry.index!.getX(j);
+      assert(Math.abs(p.getX(v) - x) <= 0.225 && p.getY(v) > ring.top + 0.181);
+    }
+  }
+});
