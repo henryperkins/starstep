@@ -1,6 +1,6 @@
 # Skykeep: a castle, a courtyard and a training ground
 
-**Status** — Henry authorized Build 1 with “Begin build 1.” The castle front and walls are in development. Acceptance awaits his playtests on a computer and a phone.
+**Status** — Henry authorized Build 1 with “Begin build 1.” Work paused at the [return-time limit](../plans/2026-12-25-skykeep-castle-build-1.md#return-time-limit). Acceptance awaits his playtests on a computer and a phone.
 
 **Merges:** the proposal given in chat on December 24, and "STARSTEP-Skykeep-Citadel-Redesign-v0.4.zip", called the Citadel plan here.
 
