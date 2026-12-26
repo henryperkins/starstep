@@ -106,7 +106,8 @@ export function directViews(world: World, sim: Sim, cancel: () => void, blocked:
         world.linger(sim, Math.max(0, delta));
         if (ending.lens) {
           ending.lens.aspect = world.camera.aspect;
-          frameRestoration(ending.lens, sim.context.campaign.facade, ending.kind === "reveal" ? ending.elapsed : revealSeconds);
+          frameRestoration(ending.lens, sim.context.campaign.facade,
+            ending.kind === "reveal" ? ending.elapsed : revealSeconds, sim.level.castle);
         }
         world.render(sim, ending.lens ?? world.camera);
         return;

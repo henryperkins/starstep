@@ -4,7 +4,7 @@ import * as T from "three";
 import { CameraCover, type CoverParts } from "@/game/camera-cover";
 import { castleSupport, type CastlePiece } from "@/game/content/castle";
 import { buildIntegratedContext } from "@/game/content/integrated";
-import { constellationProgress, frameRestoration, revealSeconds } from "@/game/victory";
+import { constellationProgress, frameRestoration, revealSeconds, wingGap } from "@/game/victory";
 import { constellationFit, hangStars, knots } from "./home-sky.ts";
 import { castleArt } from "./skykeep-castle.ts";
 
@@ -234,7 +234,7 @@ test("The two carved pinnacles stay beyond the rear edge, never over a roof or r
 
 const lenses = [0.42, 0.45, 390 / 844, 0.5, 320 / 568, 0.68, 0.92, 1.2, 1.6, 844 / 390, 2.5];
 
-test("Nothing on the castle crosses the ending's stars, and the inner ones shine on plain teal", () => {
+test("Nothing on the castle crosses the ending's stars, and every one hangs in open sky", () => {
   const sky = new T.Group(), v = new T.Vector3();
   const depth = (face: number[]) => Math.max(...face.map(i => position.getZ(i)));
   const behind = faces.filter(face => depth(face) <= -32.15);
@@ -244,10 +244,11 @@ test("Nothing on the castle crosses the ending's stars, and the inner ones shine
   const flat = new Map<number, [x: number, y: number]>();
   for (const aspect of lenses) {
     const camera = new T.PerspectiveCamera(48, aspect, 0.12, 210);
-    hangStars(sky, constellationFit(aspect), true);
-    sky.updateMatrix();
     for (let t = 0; t <= 64; t++) {
-      frameRestoration(camera, facade, revealSeconds * t / 64);
+      frameRestoration(camera, facade, revealSeconds * t / 64, true);
+      hangStars(sky, constellationFit(aspect), true, camera);
+      sky.updateMatrix();
+      const gap = wingGap(camera);
       camera.updateMatrixWorld(true);
       const reach = 18 * constellationProgress(camera);
       flat.clear();
@@ -260,7 +261,11 @@ test("Nothing on the castle crosses the ending's stars, and the inner ones shine
       for (const [x, y, radius] of knots) for (const side of [-1, 1]) {
         if (x > reach) continue;
         const r = radius * 1.13 + 0.124;
-        const on = (dx: number, dy: number) => v.set(x * side + dx, y + dy, -32.15).applyMatrix4(sky.matrix).project(camera);
+        const on = (dx: number, dy: number) => {
+          v.set(x * side + dx, y + dy, -32.15).applyMatrix4(sky.matrix);
+          v.x += side * gap;
+          return v.project(camera);
+        };
         const left = on(-r, 0).x, right = on(r, 0).x, foot = on(0, -r).y;
         for (const face of ahead) {
           const [a, b, c] = face.map(i => flat.get(i));
@@ -273,10 +278,9 @@ test("Nothing on the castle crosses the ending's stars, and the inner ones shine
     for (const [x, y, radius] of knots) for (const side of [-1, 1]) for (let k = 0; k < 33; k++) {
       const r = (radius * 1.13 + 0.124) * (k === 0 ? 0 : k > 16 ? 0.5 : 1), a = k * Math.PI / 8;
       const at = new T.Vector3(x * side + Math.cos(a) * r, y + Math.sin(a) * r, -32.15).applyMatrix4(sky.matrix);
+      at.x += side * wingGap(camera);
       const hit = meet(new T.Ray(at, at.clone().sub(camera.position).normalize()), behind);
-      if (hit) for (const i of hit.face) {
-        assert(coverPart.getX(i) === 1 && color.getX(i) < color.getZ(i), `trim behind the star at ${x * side}, lens ${aspect}`);
-      }
+      assert(!hit, `roof behind the star at ${x * side}, lens ${aspect}`);
     }
   }
 });

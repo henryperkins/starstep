@@ -2,7 +2,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { constellationProgress } from "@/game/victory";
-import { diademCuts } from "@/game/art/home-sky";
+import { diademCuts, splitWings } from "@/game/art/home-sky";
 import restoredURL from "./assets/restored-sky.glb?url";
 
 function lightConstellations(stars: T.Mesh) {
@@ -25,8 +25,10 @@ function lightConstellations(stars: T.Mesh) {
     );
   };
   material.customProgramCacheKey = () => "sunwing-stars";
+  const spread = splitWings(material);
   stars.material = material;
   stars.onBeforeRender = (_renderer, _scene, camera) => {
+    spread(camera);
     reach.value = 18 * constellationProgress(camera) * (stars.parent?.scale.x ?? 1);
   };
 }

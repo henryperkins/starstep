@@ -2,7 +2,7 @@ import * as T from "three";
 import { M3_FACADE, type FacadeLayout } from "@/game/catalog";
 import type { RestoredCourt, SealSurround } from "@/game/restoration";
 import { constellationProgress } from "@/game/victory";
-import { constellationFit, hangStars, knots, outlineWings, starThread } from "@/game/art/home-sky";
+import { constellationFit, hangStars, knots, outlineWings, splitWings, starThread } from "@/game/art/home-sky";
 
 type Point = [number, number];
 function embroidery() {
@@ -121,7 +121,9 @@ export function simpleRegalia(root: T.Group, facade: T.Group, layout: FacadeLayo
   for (const [x, y, r] of points) {
     for (const sign of [-1, 1]) outline.setMatrixAt(outline.count++, pose.makeScale(r, r, 1).setPosition(sign * x, y, -32));
   }
+  const spread = splitWings(outline.material);
   outline.onBeforeRender = (_renderer, _scene, camera) => {
+    spread(camera);
     const reach = 18 * constellationProgress(camera);
     let n = 0;
     while (n < points.length && points[n][0] <= reach) n++;
@@ -148,7 +150,7 @@ function restoredSky(root: T.Group, facade: T.Group, layout: FacadeLayout, regis
     });
   }
   function frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean, castle?: boolean) {
-    hangStars(sky, stars ? constellationFit(camera.aspect) : 1, castle);
+    hangStars(sky, stars ? constellationFit(camera.aspect) : 1, castle, camera);
     if (stars && !thread) {
       thread = starThread();
       sky.add(thread);

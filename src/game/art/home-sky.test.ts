@@ -6,10 +6,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { buildIntegratedContext } from "@/game/content/integrated";
 import { restoredCourt } from "@/game/restoration";
-import { frameRestoration, revealSeconds, constellationProgress } from "@/game/victory";
+import { frameRestoration, revealSeconds, constellationProgress, wingGap } from "@/game/victory";
 import { sightlineClear, visualSolidBoxes } from "@/game/view-clip";
 import { courtTrim, simpleRegalia } from "./court-trim.ts";
-import { constellationFit, diademCuts, hangStars, starThread } from "./home-sky.ts";
+import { constellationFit, diademCuts, hangStars, knots, starThread } from "./home-sky.ts";
 
 test("Both ends of the restored sky stay in the presentation lens, even at narrow widths", () => {
   const { facade } = buildIntegratedContext().campaign;
@@ -99,19 +99,45 @@ test("Over the castle all three drawings of the stars stay in the lens and clear
   const v = new T.Vector3();
   for (const aspect of lenses) {
     const camera = new T.PerspectiveCamera(48, aspect, 0.12, 210);
-    hangStars(sky, constellationFit(aspect), true);
-    sky.updateMatrix();
     for (let t = 0; t <= 64; t++) {
-      frameRestoration(camera, facade, revealSeconds * t / 64);
+      frameRestoration(camera, facade, revealSeconds * t / 64, true);
+      hangStars(sky, constellationFit(aspect), true, camera);
+      sky.updateMatrix();
+      const gap = wingGap(camera);
       camera.updateMatrixWorld(true);
       const reach = 18 * constellationProgress(camera);
       if (t === 64) assert.equal(reach, 18);
       for (const [name, local, x] of points) {
         if (x > reach) continue;
         const at = local.clone().applyMatrix4(sky.matrix);
+        at.x += Math.sign(at.x) * gap;
         assert(sightlineClear(at, camera.position, walls), [name, "is hidden", aspect, t, at.toArray()].join(" "));
         v.copy(at).project(camera);
         assert(Math.abs(v.x) < 0.985 && Math.abs(v.y) < 0.996, [name, "is cropped", aspect, t, v.x, v.y].join(" "));
+      }
+    }
+  }
+});
+
+test("Revealed stars miss the focused Skip control on phones and desktop", () => {
+  const { facade } = buildIntegratedContext().campaign;
+  const sky = new T.Group(), v = new T.Vector3();
+  // CSS pixels. Allow for the focus outline outside the button.
+  for (const [w, h] of [[320, 568], [360, 800], [390, 844], [844, 390], [1280, 800]]) {
+    const camera = new T.PerspectiveCamera(48, w / h);
+    for (let t = 0; t < 65; t++) {
+      frameRestoration(camera, facade, revealSeconds * t / 65, true);
+      camera.updateMatrixWorld();
+      hangStars(sky, constellationFit(camera.aspect), true, camera);
+      sky.updateMatrix();
+      for (const [x, y, radius] of knots) {
+        const r = radius * 1.13 + 0.124;
+        if (x - r > 18 * constellationProgress(camera)) continue;
+        v.set(x + r, y + r, -31.78).applyMatrix4(sky.matrix);
+        v.x += wingGap(camera);
+        v.project(camera);
+        assert((1 - v.x) * w / 2 > (w < h ? 115 : 132) || (1 - v.y) * h / 2 > 74,
+          `star at ${x}, ${w}×${h}, step ${t}`);
       }
     }
   }
@@ -123,9 +149,20 @@ test("The restored sky and its fallback share the castle transform on each lens 
   regalia(restoredCourt(new Set(ids), { ids, finale: campaign.finale }), 0, true);
   const sky = root.getObjectByName("finale-constellations")!, plain = new T.Group();
   const read = (o: T.Object3D) => [...o.scale.toArray(), ...o.position.toArray()];
+  const reveal = new T.PerspectiveCamera();
   for (const aspect of [...lenses, 1.6]) {
+    reveal.aspect = aspect;
+    frameRestoration(reveal, campaign.facade, revealSeconds, true);
+    regalia.frame(reveal, true, false, true);
+    if (aspect === 1.6 || aspect === 390 / 844) {
+      const wide = aspect === 1.6;
+      assert.equal(wingGap(reveal), wide ? 5.9 : 2.55);
+      assert.equal(sky.scale.x, wide ? 1.06 : 0.423);
+      assert(Math.abs(sky.position.y + sky.scale.x * 13.3 - (wide ? 18.6 : 21.6)) < 1e-9);
+    }
     const camera = new T.PerspectiveCamera(48, aspect), fit = constellationFit(aspect), s = 0.8 * fit;
     regalia.frame(camera, true, false, true);
+    assert.equal(wingGap(camera), 0);
     hangStars(plain, fit, true);
     assert.deepEqual(read(sky), [s, s, 1, 0, 13.3 * (1 - s) + 2.2, 0]);
     assert.deepEqual(read(plain), read(sky));

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Inlay, type Point } from "@/game/art/inlay";
-import { constellationProgress } from "@/game/victory";
+import { constellationProgress, restorationWidth, wingGap } from "@/game/victory";
 
 // The same eight knots on each side as scripts/skykeep/restoration.py.
 // Use these for both the star outlines and the fallback on a slow load.
@@ -16,10 +16,39 @@ export function constellationFit(aspect: number) {
 }
 
 /** Hang the finale's stars for one lens. Over a castle they shrink a little and rise clear of its hall. */
-export function hangStars(sky: T.Object3D, fit: number, castle = false) {
+export function hangStars(sky: T.Object3D, fit: number, castle = false, camera?: T.Camera) {
+  const width = castle && camera ? restorationWidth(camera) : undefined;
+  if (width !== undefined) {
+    const s = T.MathUtils.lerp(0.423, 1.06, width);
+    sky.scale.set(s, s, 1);
+    sky.position.y = T.MathUtils.lerp(21.6, 18.6, width) - s * 13.3;
+    return;
+  }
   const s = castle ? 0.8 * fit : fit;
   sky.scale.set(s, s, 1);
   sky.position.y = 13.3 * (1 - s) + (castle ? 2.2 : 0);
+}
+
+/** Separate the two wings in world units after computing the reveal in the
+ * original coordinates. Keep the thread, instanced outline and GLB in step. */
+export function splitWings(material: T.Material) {
+  const gap = { value: 0 }, compile = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = function (shader, renderer) {
+    compile.call(this, shader, renderer);
+    shader.uniforms.starWingGap = gap;
+    shader.vertexShader = "uniform float starWingGap;\n" + shader.vertexShader.replace(
+      "#include <project_vertex>", `#include <project_vertex>
+      #ifdef USE_INSTANCING
+        float wingSide = sign(instanceMatrix[3].x);
+      #else
+        float wingSide = sign((modelMatrix * vec4(transformed, 1.)).x);
+      #endif
+      gl_Position += (projectionMatrix * viewMatrix[0]) * (wingSide * starWingGap);`,
+    );
+  };
+  material.customProgramCacheKey = () => key + "-separated";
+  return (camera: T.Camera) => { gap.value = wingGap(camera); };
 }
 
 export function starThread() {
@@ -72,7 +101,11 @@ export function starThread() {
       "#include <color_fragment>", "#include <color_fragment>\nif (lineX>reach) discard;");
   };
   mesh.material.customProgramCacheKey = () => "home-thread";
-  mesh.onBeforeRender = (_renderer, _scene, camera) => { reach.value = constellationProgress(camera) * 18; };
+  const spread = splitWings(mesh.material);
+  mesh.onBeforeRender = (_renderer, _scene, camera) => {
+    spread(camera);
+    reach.value = constellationProgress(camera) * 18;
+  };
   return mesh;
 }
 

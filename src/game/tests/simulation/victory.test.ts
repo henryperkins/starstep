@@ -237,14 +237,20 @@ test("Every ending card keeps the scenery playing, and never steps the game", t 
 test("D16 · the independent reveal lens contains both seal rows through the pullback", () => {
   assert.ok(revealSeconds <= 3);
   const seals = projectRestoreSeals(ids, new Set(), new Set(), facade).seals;
-  for (const aspect of [1280 / 800, 390 / 844, 844 / 390]) {
+  for (const castle of [false, true]) for (const aspect of [0.42, 1280 / 800, 390 / 844, 320 / 568, 0.92, 844 / 390]) {
     const camera = new PerspectiveCamera(52, aspect, 0.12, 240);
-    for (let i = 0; i <= 24; i++) {
-      frameRestoration(camera, facade, revealSeconds * i / 24);
+    for (let i = 0; i <= 64; i++) {
+      frameRestoration(camera, facade, revealSeconds * i / 64, castle);
       camera.updateMatrixWorld();
+      if (i === 64 && castle) {
+        if (aspect === 1.6) assert.equal(camera.fov, 61);
+        if (aspect === 390 / 844) assert.equal(camera.fov, 48);
+        assert.ok(new Vector3(0, 26.24, -36).project(camera).y < 1, "keep the raised finial in the picture");
+      }
       for (const s of seals) for (const dx of [-0.39, 0.39]) for (const dy of [-0.39, 0.39]) {
         const point = new Vector3(s.x + dx, s.y + dy, s.z).project(camera);
-        assert.ok(Math.abs(point.x) < 1 && Math.abs(point.y) < 1 && Math.abs(point.z) < 1);
+        assert.ok(Math.abs(point.x) < 1 && Math.abs(point.y) < 1 && Math.abs(point.z) < 1,
+          [castle, aspect, i, point.toArray()].join(" "));
       }
     }
   }
