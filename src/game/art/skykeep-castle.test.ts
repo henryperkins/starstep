@@ -72,6 +72,40 @@ test("Every tower wears its colour from the title, with a roof that hides its fl
   }
 });
 
+test("Each square landing has a rounded roof above its eaves, even from the rear", () => {
+  for (const [i, [piece]] of towers.entries()) {
+    const own = faces.filter(([a]) => coverPart.getX(a) === i + 1);
+    const { min, max } = solid(piece);
+    const center = new T.Vector3((min[0] + max[0]) / 2, max[1] + 2.4, (min[2] + max[2]) / 2);
+    const edge = (angle: number) => {
+      const direction = new T.Vector3(Math.cos(angle), 0, Math.sin(angle));
+      const hit = meet(new T.Ray(center.clone().addScaledVector(direction, 10), direction.negate()), own);
+      assert(hit, `gap in tower ${piece} at ${angle}`);
+      return hit.at.sub(center);
+    };
+    const rx = edge(0).x, rz = edge(Math.PI / 2).z;
+    // Compare to an ellipse, since the great tower has a wider frontage.
+    for (let j = 0; j < 16; j++) {
+      const p = edge(j * Math.PI / 8);
+      const radius = Math.hypot(p.x / rx, p.z / rz);
+      assert(Math.abs(radius - 1) < 0.09, `square hip on ${piece} at ${j}, radius ${radius}`);
+    }
+  }
+});
+
+test("The two carved pinnacles stay beyond the rear edge, never over a roof or recovery landing", () => {
+  const hall = solid(55);
+  for (const side of [-1, 1]) {
+    const finials = faces.filter(([a]) => !coverPart.getX(a) && Math.abs(side * position.getX(a) - 9.25) < 2.6 &&
+      position.getZ(a) < -30 && position.getY(a) > hall.max[1]);
+    assert(finials.length > 0);
+    const points = finials.flat().map(point);
+    const bounds = new T.Box3().setFromPoints(points);
+    assert(bounds.max.y > solid(56).max[1] && bounds.max.y < 19);
+    for (const p of points) assert(p.z < hall.min[2] && side * p.x < 12, "clear of the hall and its two landings");
+  }
+});
+
 const lenses = [0.42, 0.45, 390 / 844, 0.5, 320 / 568, 0.68, 0.92, 1.2, 1.6, 844 / 390, 2.5];
 
 test("Nothing on the castle crosses the ending's stars, and the inner ones shine on plain teal", () => {
