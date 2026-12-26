@@ -365,6 +365,8 @@ export type WorldOptions = {
   stableBuffer?: boolean;
   requested?: Preset;
   artKits?: Readonly<Partial<Record<CourseId, CourseArtBinding>>>;
+  /** The first course frame has been submitted, including a frame behind the title. */
+  onReady?: () => void;
   onArtStatus?: (course: ArtFallbackCourse, status: ArtStatus) => void;
 };
 
@@ -461,6 +463,8 @@ export class World {
   private releaseIllustration?: () => void;
   private readonly earlyTitle: boolean;
   private garden?: ReturnType<typeof titleGarden>;
+  private readonly greetingTop = new THREE.Color(0x498ad8);
+  private readonly greetingBottom = new THREE.Color(0xffedb9);
   private openingPending = false;
   private cancelApproach?: () => void;
   private stopBrushes?: () => void;
@@ -487,6 +491,7 @@ export class World {
   private readonly school?: SchoolView;
   private crownGate?: ReturnType<typeof addCrownGate>;
   private readonly artKits: WorldOptions["artKits"];
+  private readonly onReady: WorldOptions["onReady"];
   private readonly onArtStatus: WorldOptions["onArtStatus"];
   private activeCourseArt?: ArtFallbackCourse;
   private courseArt?: ReturnType<typeof mountCourseIllustration>;
@@ -571,6 +576,7 @@ export class World {
     this.earlyTitle = new URLSearchParams(window.location.search).get("p4-load") !== "before";
     this.artKits = options?.artKits;
     this.school = options?.school;
+    this.onReady = options?.onReady;
     this.onArtStatus = options?.onArtStatus;
     this.requested = options?.requested ?? "balanced";
     const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
@@ -919,9 +925,8 @@ export class World {
   }
 
   load(sim: Sim) {
-    // The title has its own skyline and no active route. Show the real
-    // courier first. Entering play always loads the live course before
-    // its first sync, including a Start on the very first title frame.
+    // Show the greeting immediately and overlap the asset requests with it.
+    // Begin the courtyard on the next sync, even on a slow actor download.
     if (this.earlyTitle && this.firstFrame && sim.mode === "title" &&
         sim.level.id === "keep" && !this.garden && produced("garden")) {
       this.openingPending = true;
@@ -953,8 +958,7 @@ export class World {
     (this.skyMat.uniforms.bottom.value as THREE.Color).set(level.skyBottom);
     const [near, far] = level.castle ? castleHaze(useScenery.getState().haze) : [28, 78];
     this.scene.fog = new THREE.Fog(level.fog, near, far);
-    // A tap during the greeting can enter play before the first brush.
-    // Give that path the same overlap of shader work and CPU painting.
+    // Keep the alternate title and the garden on the same paint path.
     const arriving = this.firstFrame && (sim.mode === "title" || !!this.garden);
     if (this.earlyTitle && arriving && level.id === "keep") {
       // Compile the illustrated lawn while its images are in flight. A
@@ -1037,9 +1041,8 @@ export class World {
     }
     flush(true);
 
-    // Let the driver link the courtyard programs while the four tablets
-    // and their stonework are being painted. Flush every brush before
-    // drawing the very first title frame.
+    // Overlap courtyard links with the four tablets and their stonework.
+    // Flush all base paint before drawing the first courtyard frame.
     const brushes = this.earlyTitle && arriving && level.id === "keep"
       ? this.initialPaint.base : undefined;
     const crownDoor = level.doors.find(door => door.course === "crown");
@@ -2048,43 +2051,29 @@ export class World {
     await this.renderer[background ? "compileAsync" : "compile"](person, this.camera, this.scene);
   }
 
-  // A greeting can be interrupted on any frame. Link the actual courtyard
-  // once behind it, and spend a little time per title frame on its paint.
-  // The first live draw still drains the remaining base queue synchronously.
-  private prepareCourt(camera: THREE.Camera) {
-    if (this.openingPending || !this.firstFrame) return;
-    // Compiling an undecorated placeholder costs a second set of links
-    // when the illustrated pieces and their surface finishes arrive.
-    const ready = this.renderer.domElement.dataset.skykeep === "illustrated";
-    if (!this.linkedCourt && ready) {
-      try {
-        // Borrow the same cover variants as a live draw. Do not draw the
-        // court or move the camera. Tablet textures can change between draws.
-        this.cover.update(camera, null);
-        this.renderer.compile(this.levelRoot, camera, this.scene);
-        this.renderer.getContext().flush();
-        this.linkedCourt = true;
-      } finally {
-        this.cover.restore();
-      }
-      return;
-    }
+  // Link the court with its actual daylight, cover and surface finishes.
+  // A title-only compile misses those programs, even after a long greeting.
+  // Use the back buffer once, before the garden clears it in the same frame.
+  // Neither the live camera nor the simulation advances for this draw.
+  private prepareCourt(sim: Sim) {
     const { base, finish } = this.initialPaint;
-    if (base.length || finish.length) {
-      const until = performance.now() + 4;
-      do {
+    const until = performance.now() + 6;
+    // Link early so that painting overlaps driver work. While the artwork
+    // is in flight, go ahead with the terrain instead of waiting for I/O.
+    if (this.linkedCourt || this.renderer.domElement.dataset.skykeep === "loading") {
+      while (base.length || finish.length) {
         (base.length ? base : finish).shift()!();
-      } while ((base.length || finish.length) && performance.now() < until);
+        if (performance.now() >= until) return;
+      }
+    }
+    if (!this.linkedCourt) {
+      // Incomplete artwork must not prevent play. The existing fallback
+      // can be linked with placeholder maps and replaced when paint arrives.
+      this.drawCourtView(sim);
       return;
     }
-
-    // The title draws its own garden. Waiting there used to leave every
-    // court texture cold until the descent. Spend only spare title frames
-    // on already painted surfaces, never wait for them or duplicate them.
-    if (!ready) return;
     if (!this.titleMaps) {
       const maps = this.finishMaps();
-      // The yard can still replace its provisional sand after "illustrated".
       for (const part of this.levelRoot.children) {
         if (part instanceof THREE.Mesh && part.material instanceof THREE.MeshToonMaterial &&
             part.material.map && part.name !== "terrain-sand") maps.add(part.material.map);
@@ -2094,50 +2083,63 @@ export class World {
         return map.version > 0 && (image?.width ?? 0) > 1;
       });
     }
-    const programs = this.renderer.info.programs;
-    if (!this.titleMaps.length && this.titleProgram >= (programs?.length ?? 0)) return;
-    const until = performance.now() + 4;
-    if (programs && this.renderer.extensions.has("KHR_parallel_shader_compile")) {
-      for (let n = 0; n < 2 && this.titleProgram < programs.length && performance.now() < until; n++) {
+    const programs = this.renderer.extensions.has("KHR_parallel_shader_compile") ? this.renderer.info.programs : null;
+    if (programs) {
+      while (this.titleProgram < programs.length && performance.now() < until) {
         const program = programs[this.titleProgram];
-        // The renderer checks KHR_parallel_shader_compile when available.
-        if (!("isReady" in program) || typeof program.isReady !== "function" || !program.isReady()) break;
+        if ("isReady" in program && typeof program.isReady === "function" && !program.isReady()) break;
         program.getUniforms();
         this.titleProgram++;
       }
     }
-    for (let n = 0; n < 2 && this.titleMaps.length && performance.now() < until; n++) {
+    while (this.titleMaps.length && performance.now() < until) {
       this.renderer.initTexture(this.titleMaps.shift()!);
     }
+    if (this.titleMaps.length || performance.now() >= until) return;
+    if (programs && this.titleProgram < programs.length) return;
+    this.drawCourtView(sim);
+  }
+
+  private drawCourtView(sim: Sim) {
+    // Look north from behind the spawn. This temporary lens selects the
+    // approach's materials without touching chase or camera collision state.
+    const lens = this.camera.clone();
+    lens.clearViewOffset();
+    const { x, y, z } = sim.player.pos;
+    lens.position.set(x, y + 2.5, z + 10);
+    lens.lookAt(x, y + 1.8, z);
+    this.drawCourse(sim, lens, true);
   }
 
   render(sim: Sim, camera = this.camera) {
-    const options = useScenery.getState();
-    const showHills = options.horizon;
-    const painted = showHills && produced("distance");
     this.grade(sim.level.id, produced("lighting"), produced("grounding"));
     const title = this.earlyTitle && sim.mode === "title" && produced("garden");
-    // The title garden renders before courtyard daylight sets the playing distances.
-    if (title && this.scene.fog instanceof THREE.Fog) [this.scene.fog.near, this.scene.fog.far] = [28, 78];
+    // The greeting and course share a renderer, but have different skies.
     if (title && !this.garden) {
       this.garden = titleGarden(this.grad, this.plan.effective === "performance");
       this.scene.add(this.garden.root);
     }
     if (this.garden) this.garden.root.visible = title;
     if (this.garden && title) {
+      if (this.firstFrame && !this.openingPending) {
+        this.garden.root.visible = false;
+        this.prepareCourt(sim);
+        this.garden.root.visible = true;
+      }
+      if (this.scene.fog instanceof THREE.Fog) [this.scene.fog.near, this.scene.fog.far] = [28, 78];
       const { projectionMatrix, projectionMatrixInverse } = camera;
       const top = this.skyMat.uniforms.top.value as THREE.Color;
       const bottom = this.skyMat.uniforms.bottom.value as THREE.Color;
       const canvas = this.renderer.domElement;
-      this.garden.update(this.hero.position, canvas.clientWidth, canvas.clientHeight, this.air(), showHills,
+      this.garden.update(this.hero.position, canvas.clientWidth, canvas.clientHeight, this.air(), useScenery.getState().horizon,
         this.breeze !== undefined);
       // A comparison swap changes only the scenery. Keep a single live
       // camera, shadow map, hero, input layer and animation clock.
       this.levelRoot.visible = false;
       this.skyMat.uniforms.painted.value = true;
       this.skyMat.uniforms.distant.value = false;
-      top.setHex(0x498ad8);
-      bottom.setHex(0xffedb9);
+      this.skyMat.uniforms.top.value = this.greetingTop;
+      this.skyMat.uniforms.bottom.value = this.greetingBottom;
       try {
         if (this.surface?.turned) {
           const { rotation, projection, inverse } = this.surface;
@@ -2145,17 +2147,23 @@ export class World {
           camera.projectionMatrixInverse = inverse.copy(projection).invert();
         }
         this.renderer.render(this.scene, camera);
-        if (!this.pip?.pending) this.garden.shown = true;
+        this.garden.shown = true;
       } finally {
         this.levelRoot.visible = true;
-        top.set(sim.level.skyTop);
-        bottom.set(sim.level.skyBottom);
+        this.skyMat.uniforms.top.value = top;
+        this.skyMat.uniforms.bottom.value = bottom;
         camera.projectionMatrix = projectionMatrix;
         camera.projectionMatrixInverse = projectionMatrixInverse;
       }
-      this.prepareCourt(camera);
       return;
     }
+    this.drawCourse(sim, camera);
+  }
+
+  private drawCourse(sim: Sim, camera: THREE.PerspectiveCamera, opening = false) {
+    const options = useScenery.getState();
+    const showHills = options.horizon;
+    const painted = showHills && produced("distance");
     if (painted && !this.panorama) {
       this.panorama = skyline(sim.level.id, this.plan.effective === "high", this.plan.effective === "performance", sim.level.castle);
       this.levelRoot.add(this.panorama.group);
@@ -2209,14 +2217,15 @@ export class World {
       this.townWorks?.(produced("keepHall"), produced("training"), produced("porticos"), produced("westWalk"));
       const catchPoint = this.timberGuide && this.lastLandingY !== null && onTimberCatch(this.blob.position)
         ? this.blob.position : undefined;
-      this.cover.update(camera, sim.mode === "title" || camera !== this.camera ? null : sim.player.pos,
+      const followPlayer = opening || (sim.mode !== "title" && camera === this.camera);
+      this.cover.update(camera, followPlayer ? sim.player.pos : null,
         catchPoint, produced("gateView"), this.timberGuide && produced("palmRest") ?
           timberLip(this.lip, sim.player, camera.position) : undefined);
       this.fields?.(produced("banks"), produced("fruit"), produced("hedge"));
       const lawns = this.firstFrame ? this.titleGrass : undefined;
       this.daylight?.(options, this.presentation.time, sim.reducedMotion, camera, this.starMeshes, lawns, produced("sward"),
         this.breeze, this.living !== undefined);
-      if (lawns && this.renderer.domElement.dataset.skykeep !== "illustrated") {
+      if (lawns && !this.releaseIllustration && this.renderer.domElement.dataset.skykeep !== "illustrated") {
         this.releaseIllustration = linkIllustration(this.renderer, camera, this.scene, lawns, this.grad);
       }
       const { time } = this.presentation;
@@ -2248,18 +2257,23 @@ export class World {
       // Issue the shader links as a batch before the first draw waits on
       // uniforms. Include the actual cover variants used in this frame.
       if (this.firstFrame) {
-        this.renderer.compile(this.scene, camera);
-        this.renderer.getContext().flush();
+        if (!opening || !this.linkedCourt) {
+          this.renderer.compile(this.scene, camera);
+          this.renderer.getContext().flush();
+          if (opening) {
+            this.linkedCourt = true;
+            return;
+          }
+        }
         for (const paint of this.initialPaint.base) paint();
         this.initialPaint.base.length = 0;
         // Resolve each program's uniform and attribute locations together,
         // before any texture uploads or shadow draws. Resolving one between
         // draws forces the driver to wait for unrelated work in the queue.
-        if (this.earlyTitle && sim.level.id === "keep" && (sim.mode === "title" || lawns)) {
+        if (!opening && this.earlyTitle && sim.level.id === "keep" && (sim.mode === "title" || lawns)) {
           for (const program of this.renderer.info.programs ?? []) program.getUniforms();
         }
         this.titleMaps = undefined;
-        this.firstFrame = false;
       }
       if (this.surface?.turned) {
         const { rotation, projection, inverse } = this.surface;
@@ -2267,6 +2281,10 @@ export class World {
         camera.projectionMatrixInverse = inverse.copy(projection).invert();
       }
       this.renderer.render(this.scene, camera);
+      if (this.firstFrame) {
+        this.firstFrame = false;
+        this.onReady?.();
+      }
       if (this.releaseShadows && !this.pip?.pending && this.renderer.domElement.dataset.skykeep !== "loading") {
         this.releaseTitle();
       }

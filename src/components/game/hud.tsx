@@ -46,9 +46,10 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
   const reds = redTracker(hud);
   const playing = hud.mode === "play" && !hud.pendingConfirm;
   return (
-    <div data-route-card={route || undefined} data-p5-tally={tally || undefined} data-return-notice={clearReturn || undefined}
+    <div inert={hud.mode === "title" || undefined} aria-hidden={hud.mode === "title" || undefined}
+      data-route-card={route || undefined} data-p5-tally={tally || undefined} data-return-notice={clearReturn || undefined}
       data-sightlines={sightlines || undefined} data-keep-hud={keepPlay(hud) || undefined}
-      className="pointer-events-none absolute inset-x-0 top-0 safe-top game-safe-inline">
+      className="game-hud pointer-events-none absolute inset-x-0 top-0 safe-top game-safe-inline">
       <div className="flex items-start justify-between gap-2">
         <div data-keep-part="location" data-hud-surface className="min-w-0 rounded-2xl bg-keep-paper px-3 py-2 text-keep-ink shadow-sm">
           <p className="font-display text-xl leading-none">{hud.course}</p>

@@ -435,9 +435,11 @@
   background: #ede1c4;
   border: 1px solid #67503e;
 }
+/* The guide and cue first appear during the fall. Solid ink avoids two
+   first-use gradient pipelines in the same frame as the courtyard. */
 [data-p5-tally] [data-meadow-guide] {
   color: #fff3ca;
-  background: linear-gradient(#196259, #0b4146);
+  background: #105154;
   box-shadow: inset 0 -1px 0 #e7a43e;
   border-radius: 0 0 0.9rem 0.65rem;
 }
@@ -461,7 +463,7 @@
 [data-p5-tally] [data-keep-part="score"] .text-keep-coral-deep { color: #962923; }
 
 .game-root:has([data-p5-tally]) .cue-lane > p {
-  background: linear-gradient(#203d52, #10243c);
+  background: #193349;
   color: #fff9e4;
   box-shadow: 0 0 0 1px #0c1e34, inset 0 0 0 1px #f4c271, 0 2px 4px #0d2038a3;
 }

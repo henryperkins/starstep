@@ -140,17 +140,17 @@ export function GameOverlay() {
       <Announcer announcement={hud.announcement} />
       <SpeechAnnouncer line={line} />
       {playing && hud.health <= 2 && <div className="hurt-vignette pointer-events-none absolute inset-0" />}
-      {hud.mode !== "title" && !viewing && <HudBar hud={hud} onRetrySave={retryDuringPlay} />}
-      {playing ? (
+      {!viewing && <HudBar hud={hud} onRetrySave={retryDuringPlay} />}
+      {playing && (
         <>
           <CourierStamp hud={hud} />
           {line ? <SpeechBubble line={line} button={button} device={hud.promptDevice} touch={touch}
             still={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} />
             : (!touch || !shown.prompt) && <CueLane hud={shown} needsGesture={needsGesture} />}
-          {touch && <TouchLayer key={hud.courseId} hud={shown} talk={talk} />}
-          <PlaySwitch />
         </>
-      ) : menu}
+      )}
+      {touch && (playing || hud.mode === "title") && <TouchLayer key={hud.courseId} hud={shown} talk={talk} />}
+      {playing ? <PlaySwitch /> : menu}
     </>
   );
 }

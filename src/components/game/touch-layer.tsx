@@ -10,7 +10,9 @@ import type { Hud } from "@/game/store";
 /** `talk` says the prompt is somebody to talk to, and not a gate. */
 export function TouchLayer({ hud, talk = false }: { hud: Hud; talk?: boolean }) {
   const [layout, setLayout] = useState(0);
+  const preparing = hud.mode === "title";
   useEffect(() => {
+    if (preparing) return;
     const reset = () => {
       releaseTouch();
       setLayout((value) => value + 1);
@@ -24,9 +26,10 @@ export function TouchLayer({ hud, talk = false }: { hud: Hud; talk?: boolean }) 
       document.removeEventListener("visibilitychange", reset);
       releaseTouch();
     };
-  }, []);
+  }, [preparing]);
   return (
     <div key={layout} className="touch-controls pointer-events-none absolute inset-0"
+      inert={preparing || undefined} aria-hidden={preparing || undefined}
       data-reduced-motion={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)}>
       <Stick />
       {hud.prompt && (

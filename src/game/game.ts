@@ -61,9 +61,7 @@ export class Game {
   constructor(canvas: HTMLCanvasElement, boot: CampaignBoot) {
     const { campaign } = boot;
     useHud.setState({ artFallback: null });
-    this.sim = new Sim(campaign.port, "smart", boot.context);
-    // In the browser the title menu owns activation. Headless replays use Sim's title bindings.
-    this.sim.uiCaptured = true;
+    this.sim = new Sim(campaign.port, "smart", boot.context, "browser");
     const query = new URLSearchParams(window.location.search);
     const qaEnabled = diagEnabled(import.meta.env.DEV, window.location.search);
     const mountStartedAt = qaEnabled ? performance.now() : 0;
@@ -76,6 +74,7 @@ export class Game {
       world = new World(canvas, {
         stableBuffer, requested: launchGraphics(campaign.preset), school: school.view,
         artKits: boot.artKits,
+        onReady: () => useHud.setState({ ready: true }),
         onArtStatus: (course, status) => {
           if (this.dead) return;
           const next = nextArtFallback(useHud.getState().artFallback, course, status);

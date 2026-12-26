@@ -345,6 +345,7 @@ export class Sim {
 
   constructor(
     storage: CampaignPersistence, camera: CameraMode = "smart", context: CampaignContext = buildIntegratedContext(),
+    title: "simulation" | "browser" = "simulation",
   ) {
     this.context = context;
     this.manifest = context.campaign.objectives.map(({ id }) => id);
@@ -365,6 +366,10 @@ export class Sim {
     this.prefs = { v: 1, volume: settings.volume, reducedMotion: settings.reducedMotion, sensitivity: settings.sensitivity };
     this.prefsWarning = storage.notice ?? null;
     setVolume(this.prefs.volume);
+    // Replays own their title bindings immediately. In a browser the menu
+    // owns activation, and the first courtyard render enables it once.
+    this.uiCaptured = title === "browser";
+    useHud.setState({ ready: title === "simulation" });
     this.load("keep", false);
   }
 
@@ -2264,7 +2269,6 @@ export class Sim {
     const durableFound = progress.durableFound;
     const next = {
       review: { context: this.context, legacy: this.legacy, gates: progress.gates, opened: this.openedByCrest },
-      ready: true,
       mode: this.mode,
       courseId: this.level.id,
       course: this.level.name,

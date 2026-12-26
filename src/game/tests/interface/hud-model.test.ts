@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contextCue, crestCard, crestTally, graphicsReloadRisk, nextArtFallback, redTracker, runLossLines, titleAction } from "@/game/hud-model";
 import { useHud } from "@/game/store";
+import { Sim } from "@/game/sim";
+import { memoryCampaign } from "@/game/test-fixture";
 
 const meadow = {
   ...useHud.getInitialState(), errorKind: "graphics", courseId: "meadow", redsRelevant: true,
@@ -16,6 +18,19 @@ test("title distinguishes new, returning, and protected saves", () => {
     label: "Continue", detail: "1 of 16 crests saved", disabled: false,
   });
   assert.equal(titleAction({ ...empty, saveWarning: "Existing save uses another version" }).label, "Play this session");
+});
+
+test("title updates leave Start disabled until the renderer has prepared the courtyard", t => {
+  const before = useHud.getState();
+  t.after(() => useHud.setState(before));
+  useHud.setState({ ready: true });
+  const sim = new Sim(memoryCampaign(), "smart", integratedContext, "browser");
+  assert.equal(sim.uiCaptured, true);
+  sim.setSystemReducedMotion(true);
+  assert.equal(titleAction(useHud.getState()).disabled, true);
+  useHud.setState({ ready: true });
+  sim.setSystemReducedMotion(false);
+  assert.equal(titleAction(useHud.getState()).disabled, false);
 });
 
 test("gate requirements take the cue lane without suggesting an unavailable action", () => {

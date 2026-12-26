@@ -1,3 +1,11 @@
+/* Let the browser rasterize the gauges and thumb controls during the title.
+   Keep them offscreen, inert and out of the tab order until play starts. */
+.game-hud[inert],
+.touch-controls[inert] {
+  transform: translate3d(0, calc(-100% - 16px), 0);
+  will-change: transform;
+}
+
 [data-meadow-guide] {
   margin: 7px -12px -8px;
   padding: 4px 6px 5px;
