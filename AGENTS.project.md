@@ -2,6 +2,10 @@
 
 Use the [current verification guide](docs/verification/README.md) and [command reference](scripts/README.md). This checkout contains one playable campaign, integrated M3. Keep the five courses, all 16 crest identities, illustrated scenery, production Pip and Save V2 together across every target. A course-specific inspection must explicitly select a diagnostic inside that game.
 
+## Visual work
+
+For every visual change, follow [starstep-art](.agents/skills/starstep-art/SKILL.md) and the [art direction guide](docs/preproduction/Stage7-Art-Direction.md). Show the options at normal play distance and record Henry’s choice before adopting artwork.
+
 ## Development checks
 
 - Use `npm run qa:quick` during iteration. Use `npm run qa:standard` once when completing a normal feature. `verify:game` and `verify:m3` select Standard. Reuse matching checks after a localized fix and add tests covering affected systems. Escalate for changes to saves, progression, rendering or input.
