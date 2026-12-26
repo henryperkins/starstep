@@ -88,8 +88,8 @@ export type Ink = ReturnType<typeof paper>;
 // Reposition three of the existing drifting banks for Skykeep, preserving
 // the seed stream and leaving a window around the great tower's flag.
 const courtBanks: Partial<Record<number, [angle: number, rise: number, width: number, height: number]>> = {
-  5: [-0.45, 0.308, 0.237, 0.111],
-  8: [0.424, 0.287, 0.203, 0.122],
+  5: [-0.473, 0.306, 0.254, 0.118],
+  8: [0.459, 0.275, 0.228, 0.123],
   13: [-0.67, 0.154, 0.31, 0.069],
 };
 
@@ -116,6 +116,9 @@ function courtCloud(p: Ink, a: number, r: number, y: number, width: number, heig
   const seams = [-1, -0.71, x - w, x + w, 0.71, 1];
   const tops = [0.15 + west[2] * 0.4, 0.54 + left[2] * 0.28, 1, 0.47 + right[2] * 0.28, 0.14 + east[2] * 0.4];
   const joins = [0, tops[0] * 0.92, tops[1] - 0.055, tops[3] - 0.05, tops[4] * 0.92, 0];
+  // Pip sees these two banks before the camera starts to follow.
+  // Reinvest a dozen samples per bank in their bright upper contours.
+  if (width >= 0.2 && height > 0.1 && abs(a) < 0.5) n += 12;
   const tip = Math.round(n * 0.13), side = Math.round(n * 0.2);
   const steps = [tip, side, n + 2 - 2 * (tip + side), side, tip];
   for (let i = 0; i < steps.length; i++) {
@@ -128,15 +131,15 @@ function courtCloud(p: Ink, a: number, r: number, y: number, width: number, heig
       const fade = alpha * T.MathUtils.smoothstep(1 - abs(across), 0, 0.18);
       const top = y + height * cap, foot = y - height * envelope * (0.11 + 0.035 * cos(PI * across));
       const cool = 0.46 - 0.39 * sin(tau * u);
-      const k = p.point(b, r, top + height * 0.01 * envelope, 0xfff7e9, 0);
-      p.point(b, r, top - height * 0.018 * envelope, 0xfff6e3, fade, 0xe7ddf1, cool * 0.6);
-      p.point(b, r, y + height * (cap * 0.57 - 0.02 * envelope), 0xffecd9, fade, 0xcfd4eb, cool);
-      p.point(b, r, foot, 0xbccae8, fade * 0.93, 0xd8d6ea, 0.4 * cap);
-      p.point(b, r, foot - height * 0.12 * envelope, 0xb4c9ed, 0);
+      const k = p.point(b, r, top + height * 0.026 * envelope, 0xfff7e9, 0);
+      p.point(b, r, top - height * 0.032 * envelope, 0xfffae9, fade, 0xffedd6, cool * 0.72);
+      p.point(b, r, y + height * (cap * 0.51 - 0.025 * envelope), 0xfff3de, fade, 0xc2d3ef, cool * 0.91);
+      p.point(b, r, foot, 0xb5caed, fade * 0.94, 0xd1d8ed, 0.46 * cap);
+      p.point(b, r, foot - height * 0.155 * envelope, 0xb4c9ed, 0);
       if (i || j) p.link(k, 5);
     }
   }
-  puff(a + (x - 0.2) * width, y + 0.12 * height, width * 0.39, height * 0.28, 0.78);
+  puff(a + (x - 0.2) * width, y + 0.12 * height, width * 0.42, height * 0.35, 0.86);
 }
 
 // Spend the ridge's four strips on two overlapping ranges. The near saddles
