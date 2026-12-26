@@ -4,7 +4,7 @@
 
 ## Accepted checkpoint · 26 December 2026
 
-Henry authorized Courier School starting with visual preproduction only. [His decision](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school) requires separate approval of all nine visual choices before Build 2B. His computer and phone playtests govern acceptance of the finished Build 2. The [Build 2A review](2026-12-26-skykeep-courier-school-preproduction.md) records the proposed designs, evidence and open decisions.
+Henry authorized Courier School starting with visual preproduction only. [His decision](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school) requires explicit approval of the complete visual package before Build 2B. His computer and phone playtests govern acceptance of the finished Build 2. The [Build 2A review](2026-12-26-skykeep-courier-school-preproduction.md) records the first proposals and the [nine Garden Post selections](../specs/2026-12-24-skykeep-castle/courier-school/garden-post/README.md). The complete package awaits his approval.
 
 The earlier integration and polish results below belong to their recorded revisions. The later local report `Skykeep-Star-Chart-2026-12-26/Return-check-a3b084a/Returns.md` records the optimized revision on the GTX 1070. The first and warmed pause returns took 100.026 and 83.336 ms. The first and warmed portal returns took 116.653 and 83.304 ms. Keep the four displayed gaps separate, each under 150 ms.
 

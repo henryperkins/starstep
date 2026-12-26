@@ -1,10 +1,21 @@
 # Skykeep · Courier School · Build 2A
 
-**26 December 2026 · Visual preproduction ready for Henry’s review · All nine decisions pending**
+**26 December 2026 · Nine Garden Post treatments selected · Complete Build 2A approval pending**
 
 Henry accepted [Build 1](2026-12-25-skykeep-castle-build-1.md) at `a3b084a394fcc1ec3c6becd752747534c81545fa`. The local annotated tag `skykeep-build-1-accepted-20261226` preserves that checkpoint on `skykeep-castle`. The [binding design](../specs/2026-12-24-skykeep-castle-design.md) governs dimensions and play. The [owner record](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school) requires explicit approval of the whole visual package before Build 2B.
 
-## The proposed school
+## Garden Post revision
+
+Henry chose the [nine illustrated treatments](../specs/2026-12-24-skykeep-castle/courier-school/garden-post/README.md#nine-selections) individually. Use the scalloped garden canopy with dark walnut, polished brass and deep ink teal. The revised illustrations take precedence over the first recommendation below. Keep both sorting hall entrances shut through Build 2. Preserve the exterior return under arch 33.
+
+- The taller Garden Post clears the hat by 14.8, 7.1 and 15.5 px in the three resting projections, in desktop, landscape and portrait order. [The low view](../specs/2026-12-24-skykeep-castle/courier-school/garden-post/shallow-high-wide.webp) still hides the lower row. The earlier measurements below describe the first frame.
+- The [graduation study](../specs/2026-12-24-skykeep-castle/courier-school/garden-post/Light-2.webp) shows a short sweep over the nine gold stamps. Left to right and a quiet reduced-motion state are proposals. The [portrait pair](../specs/2026-12-24-skykeep-castle/courier-school/garden-post/README.md#reading-the-stills) preserves the earlier held poses and uses the selected platform trim. Reading marks in motion, testing the landing and riding the ferry remain future checks.
+- Review `%USERPROFILE%\Documents\STARSTEP\Skykeep-Build2-Preproduction-2026-12-26-Garden-Post\index.html` or `Garden-Post.pdf`. The last page links to the nine selections. The [source ledger](../specs/2026-12-24-skykeep-castle/courier-school/garden-post/Provenance.md) covers nine new generation passes including the rejected phone repaint.
+- Checked the 15-section gallery at four browser sizes and visually inspected the 15-page book. Verified 26 picture placements and 23 internal PDF links. The revision includes 21 matched Build 1 screens. The separate critique ZIP matches its 65 files. The local manifest covers 265 files, SHA-256 `972c2522700fc9048098f9f5a46fb6bfb9281d340ff564c7c93383fbfa90b341`.
+
+## First presentation
+
+The following proposals, comparison plates and checks preserve the initial review before Henry’s selections.
 
 Walk across the grass beside the old pads. The winged letter marks the entrance, the nine dark wells suggest a collection and the golden bell draws the eye to the far wall. Pip can walk past without a conversation or a forced stop.
 
@@ -14,7 +25,7 @@ Walk across the grass beside the old pads. The winged letter marks the entrance,
 
 ## Nine decisions
 
-Every row remains open. The first column gives the item number for revisions. Links open the selected artwork in this checkout.
+These are the first proposals. See [Henry’s selections](../specs/2026-12-24-skykeep-castle/courier-school/garden-post/README.md#nine-selections) for the current direction.
 
 | Item | Proposed choice | Studies |
 |---|---|---|
@@ -28,7 +39,7 @@ Every row remains open. The first column gives the item number for revisions. Li
 | 8 · Portrait | Show the Long jump notice and Dive cue on 84. Let the player line up the entire landing. | [12 · Bell in view](../specs/2026-12-24-skykeep-castle/12-courier-school-portrait.webp) · [Aligned](../specs/2026-12-24-skykeep-castle/courier-school/Portrait-lined-up.webp) |
 | 9 · Ferry | Thin brass corners inside the footprint, clear top and winged letter below the lip. | [Original 03](../specs/2026-12-24-skykeep-castle/03-mail-ferry.webp) · [Paint](../specs/2026-12-24-skykeep-castle/courier-school/Ferry-crossing.webp) · [Fit](../specs/2026-12-24-skykeep-castle/courier-school/Ferry-registered.webp) · [Route](../specs/2026-12-24-skykeep-castle/courier-school/Ferry-route.webp) |
 
-## What changed in review
+## What changed in the first review
 
 - **Lower row.** At the [resting view](../specs/2026-12-24-skykeep-castle/courier-school/Board-rest-wide.webp) the cap covered about 7–8% of Ledge grab. Extend the posts 0.24 game units to a total height of 3.10, keeping the width 2.30 at x 22.8, z 19.44. The revised proof leaves about [17 px on desktop](../specs/2026-12-24-skykeep-castle/courier-school/Board-higher-desktop.webp), [8 px in landscape](../specs/2026-12-24-skykeep-castle/courier-school/Board-higher-wide.webp) and [18 px in portrait](../specs/2026-12-24-skykeep-castle/courier-school/Board-higher-tall.webp). Only 08b shows the proposed extension. The main illustrations retain the first proportions.
 - **Reading distance.** With a slight downward look the landscape sockets measure [16.5–17.5 px for A](../specs/2026-12-24-skykeep-castle/courier-school/Board-read-A-wide.webp) and [15.2–16.1 px for B](../specs/2026-12-24-skykeep-castle/courier-school/Board-read-B-wide.webp). At a [low angle](../specs/2026-12-24-skykeep-castle/courier-school/Board-shallow-wide.webp) the original loses two wells behind the hat. Test recognition and occlusion during movement. A clear still cannot settle either question.
@@ -38,7 +49,7 @@ Every row remains open. The first column gives the item number for revisions. Li
 
 ## Local evidence
 
-The complete review is in `%USERPROFILE%\Documents\STARSTEP\Skykeep-Build2-Preproduction-2026-12-26\`. Keep its folders together for offline use.
+The first review is in `%USERPROFILE%\Documents\STARSTEP\Skykeep-Build2-Preproduction-2026-12-26\`. Keep its folders together for offline use.
 
 | File | Purpose |
 |---|---|
@@ -60,4 +71,4 @@ Preserve the [earlier acceptance and technical observations](2026-12-25-skykeep-
 
 The roughly 583 ms first-descent hitch still needs attribution before extra startup work. Keep the four displayed return checks separate and measure new routes and devices independently. No product build, technical rerun, physical test or certification is claimed here.
 
-**Stop here.** One selection leaves the package open. Henry must explicitly approve all nine before any construction, gameplay or production art. Henry retains completed Build 2 acceptance after his computer and phone playtests. Publication, deployment and release are separate decisions.
+**Stop here.** Henry must explicitly approve the complete Garden Post package before any construction, gameplay or production art. Henry retains completed Build 2 acceptance after his computer and phone playtests. Publication, deployment and release are separate decisions.

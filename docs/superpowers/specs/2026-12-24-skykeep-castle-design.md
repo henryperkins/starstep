@@ -2,7 +2,7 @@
 
 **26 December 2026 · Build 1 accepted.** Henry accepted the integrated castle at `a3b084a394fcc1ec3c6becd752747534c81545fa` on `skykeep-castle`. Local tag `skykeep-build-1-accepted-20261226` preserves the 79-piece checkpoint, including the approved star chart, packed earth and return fix.
 
-**Build 2 · Courier School.** Henry authorized visual preproduction (2A). He must approve the complete nine-part visual package before any construction, production artwork or gameplay work begins. A choice on one illustration leaves that decision open. Both hall entrances stay closed through Build 2. Build 3 and release remain separate decisions. [Owner record](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school).
+**Build 2 · Courier School.** Henry authorized visual preproduction (2A). He must approve the complete nine-part visual package before any construction, production artwork or gameplay work begins. Henry selected all nine [Garden Post treatments](2026-12-24-skykeep-castle/courier-school/garden-post/README.md#nine-selections) individually. Complete package approval remains open. Both hall entrances stay closed through Build 2. Build 3 and release remain separate decisions. [Owner record](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school).
 
 Henry authorized Build 1 and both illustrated passes. He chose desktop opening F, the 26.24 spire, the short-phone fit and the victory framing. He also chose B for the stars after Continue. See the [artistic polish record](../plans/2026-12-26-skykeep-artistic-polish.md) and [first visual pass](../plans/2026-12-26-skykeep-visual-pass.md).
 
@@ -75,9 +75,9 @@ This ending shows fourteen crests saved. The [approved placement](#the-endings-s
 
 ### Courier School · Build 2A
 
-![Pip looks along the three teal decks past a walnut board with nine dark stamp wells. The bell hangs above the far wall.](2026-12-24-skykeep-castle/07-courier-school-entrance.webp)
+![Pip looks past a scalloped Garden Post sign with four of nine stamps earned. Three practice decks lead toward the golden bell.](2026-12-24-skykeep-castle/courier-school/garden-post/Entrance-illustration.webp)
 
-The [Courier School review](../plans/2026-12-26-skykeep-courier-school-preproduction.md) extends the collection with scenes 07–12, emblem sheet 13, alternatives and a fitted ferry study. It compares the illustrations with the accepted castle. Henry’s nine decisions are pending. Keep the design dimensions and both hall closures in force.
+The [Courier School review](../plans/2026-12-26-skykeep-courier-school-preproduction.md) preserves scenes 07–12, sheet 13, alternatives and the fitted ferry. Henry’s [Garden Post revision](2026-12-24-skykeep-castle/courier-school/garden-post/README.md) combines the garden canopy with walnut, brass and ink teal. Use its raised board, Figures in motion, side vines, simple belfry bands, light sweep, fading phone notice and plain ferry side for visual review. The design dimensions and both hall closures stay in force. Wait for Henry’s explicit approval of the complete package before Build 2B.
 
 ## Approaches
 

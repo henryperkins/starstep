@@ -6,7 +6,13 @@
 
 > I have formally accepted Skykeep Build 1.
 
-Henry accepted the integrated [Build 1 checkpoint](../../superpowers/plans/2026-12-25-skykeep-castle-build-1.md#accepted-checkpoint--26-december-2026) and authorized [Courier School](../../superpowers/specs/2026-12-24-skykeep-castle-design.md#builds) starting with visual preproduction. He requires an explicit decision on the complete 2A package before construction, production art or gameplay implementation. Review the direction, entrance, board, icon family, yard, belfry, graduation and permanent pennants, portrait presentation and ferry together. All nine choices are pending in the [illustrated review](../../superpowers/plans/2026-12-26-skykeep-courier-school-preproduction.md#nine-decisions).
+Henry accepted the integrated [Build 1 checkpoint](../../superpowers/plans/2026-12-25-skykeep-castle-build-1.md#accepted-checkpoint--26-december-2026) and authorized [Courier School](../../superpowers/specs/2026-12-24-skykeep-castle-design.md#builds) starting with visual preproduction. He requires an explicit decision on the complete 2A package before construction, production art or gameplay implementation. The [first illustrated review](../../superpowers/plans/2026-12-26-skykeep-courier-school-preproduction.md#nine-decisions) preserves the alternatives.
+
+**26 December 2026 · Henry · Nine visual treatments selected individually**
+
+Henry chose [Garden Post](../../superpowers/specs/2026-12-24-skykeep-castle/courier-school/garden-post/README.md#nine-selections) with walnut, brass and ink teal. He chose bluebells, daisies and trailing ivy, the board raised 0.24 on stone feet, Figures in motion and brass vines on the sides of the training decks. He retained the simple teal bands and gold chevrons at the belfry. The ninth stamp adds a short sweep of light across the board to the ring, glints and two permanent pennants. The portrait notice uses a small emblem and “Long jump stamped” near the top, then fades. The ferry carries a winged letter on a plain ink-teal side. Both hall entrances and the sorting hall wait for Build 3.
+
+**The full 2A package still awaits Henry’s approval.** The nine selections guide the revised artwork. They do not authorize Build 2B.
 
 Henry retains final Build 2 acceptance after computer and phone playtests. Technical observations, hardware qualification, Build 3, release and publication remain separate.
 
