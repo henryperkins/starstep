@@ -20,7 +20,7 @@ import {
 } from "@/game/levels";
 import type { Actions, TickSource, InputDevice } from "@/game/input";
 import {
-  CHECKPOINT_REACHED, lessonText, lookoutLesson, meadowBearing, routeTip, timberLesson, type LessonId,
+  CHECKPOINT_REACHED, lessonText, lookoutLesson, meadowBearing, routeTip, schoolLesson, timberLesson, type LessonId,
 } from "@/game/lessons";
 import { altarHint, masteryRetry, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
 import type { CampaignPersistence, SaveView } from "@/game/m3-persistence";
@@ -2169,6 +2169,10 @@ export class Sim {
     const move = this.moveLesson();
     if (move) return lessonText(move, promptDevice);
     if (isAttached(player.action)) return null;
+    if (level.castle && player.grounded) {
+      const local = schoolLesson(player.support, player.pos, promptDevice);
+      if (local) return local;
+    }
     if (level.id === "keep" && !this.found.has("keep-lookout")) {
       const step = lookoutLesson(player.grounded ? player.support : this.coyoteSupport, player.pos, this.camYaw, promptDevice);
       if (step) return player.grounded ? step : null;

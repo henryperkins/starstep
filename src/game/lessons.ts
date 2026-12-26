@@ -1,3 +1,4 @@
+import { castleSupport } from "@/game/content/castle";
 import { bindingLabel, type InputDevice } from "@/game/input";
 import { LEVELS, type Solid } from "@/game/levels";
 
@@ -103,6 +104,25 @@ const lessons = {
 
 export type LessonId = keyof typeof lessons;
 export const LESSON_IDS = Object.keys(lessons) as LessonId[];
+
+const yard = castleSupport(21), seal = castleSupport(75), firstDeck = castleSupport(83), middleDeck = castleSupport(84);
+
+/** Repeat on approach. Never replace the general running dive or send a player here. */
+export function schoolLesson(support: number, { x, z }: Position, device: InputDevice) {
+  if (support === middleDeck) {
+    const jump = bindingLabel("jump", device), dive = bindingLabel("attack", device);
+    return device === "touch"
+      ? `Run, tap ${jump}, then tap ${dive} in the air.`
+      : `Run, press ${jump} to jump, then ${dive} to dive in midair.`;
+  }
+  if (support === firstDeck) return lessonText("long-jump", device);
+  if (support === seal) return lessonText("backflip", device);
+  if (support !== yard) return null;
+  if (x >= 36.8 && x <= 40.4 && z >= -4.8 && z <= 10) return lessonText("chain", device);
+  if (x >= 42.4 && x <= 45.6 && z >= -8.4 && z <= -3) return lessonText("wall-kick", device);
+  if (x >= 32.2 && x <= 35 && z > -2.4 && z <= 0) return lessonText("pound", device);
+  return null;
+}
 
 export function lessonText(id: LessonId, device: InputDevice) {
   return lessons[id](device);

@@ -55,11 +55,17 @@ const standing: [CastlePiece, ...Spot[]][] = [
 function wayHome(support: number | null, { x, z }: { x: number; z: number }): readonly Spot[] {
   assert.ok(support !== null);
   // Today's court, and the strip of hall floor beside the gate wall.
+  if (support === 0 && x > 13 && x < 19 && z < -10.7) return [[x, -14], ...underArch];
+  if (support === castleSupport(32) && x < 19.2) return [[21.1, -10], ...underArch.slice(1)];
+  if (support === castleSupport(20) && x > 30.2) return fromYard;
+  if (support === castleSupport(20) && z > 25 && x > 25) return [[25, 26], ...fromYard.slice(2)];
+  if (support === castleSupport(20) && x > 5.4) return [[x, 22], ...fromYard.slice(4)];
   if (support < 17 || support === castleSupport(22)) return z < -11 ? underArch : z < 3 ? underArch.slice(2) : pastSteps;
   // The yard's floor runs on under its walls, out to the path.
   if (support === castleSupport(21) && x > 46.4) return fromPath;
   if (support === castleSupport(21) && z < -11) return fromPath.slice(1);
   if (support === castleSupport(21)) {
+    if (z < -5 && x >= 27 && x < 31.5) return [[x, -2], [25, -2], [25, 20], ...fromYard.slice(2)];
     if (x < 26.8) return [[25, 20], ...fromYard.slice(2)];
     if (z > 25 && x < 31) return [[25, 26], [25, 20], ...fromYard.slice(2)];
     if (x < 30.6 && z < 13) return [[25, z], [25, 20], ...fromYard.slice(2)];
@@ -72,10 +78,23 @@ function wayHome(support: number | null, { x, z }: { x: number; z: number }): re
 }
 
 /** Pip on a piece of the castle, or on the lawn. Keys only, steered by the nearest of a keyboard's eight directions. */
-function pilot(mode: CameraMode, [x, z]: Spot, piece?: CastlePiece, yaw = 0) {
+function pilot(mode: CameraMode, [x, z]: Spot, piece?: CastlePiece, yaw = 0, time = 0, reduced = false) {
   const y = (piece === undefined ? 0 : solids[castleSupport(piece)].max[1]) + 0.581;
-  const { sim, input, tick } = courseFixture("keep", { x, y, z }, context), { player } = sim, { pos } = player;
-  sim.stars.splice(0); // A crest on the way would stop to show its card.
+  const { sim, input, tick: advance } = courseFixture("keep", { x, y, z }, context), { player } = sim, { pos } = player;
+  // Test on a return visit with the court's crests already collected.
+  for (const star of sim.stars) star.got = true;
+  sim.time = time;
+  sim.setSystemReducedMotion(reduced);
+  const epoch = sim.effectEpoch;
+  let frame = 0;
+  const tick = (keys: string[] = [], count = 1) => {
+    for (let i = 0; i < count; i++) {
+      advance(keys);
+      frame++;
+      if (sim.effectEpoch !== epoch || player.health !== 8 || sim.mode !== "play" || sim.pendingConfirm || pos.y < 0.3)
+        assert.fail(`unsafe on tick ${frame}, ${keys}, ${at()}`);
+    }
+  };
   sim.setCameraMode(mode);
   sim.camYaw = sim.moveYaw = yaw;
   let held = -1;
@@ -136,10 +155,14 @@ function pilot(mode: CameraMode, [x, z]: Spot, piece?: CastlePiece, yaw = 0) {
       } else if (done) break;
       else tick([W]);
     }
-    for (let i = 0; i < 200 && !(player.grounded && Math.hypot(player.vel.x, player.vel.z) < 0.02); i++) {
-      tick(player.action === "ledge" && i % 2 ? [jump] : []);
+    stop();
+  };
+  const stop = () => {
+    for (let i = 0; i < 240; i++) {
+      if (player.grounded && player.action !== "slide" && Math.hypot(player.vel.x, player.vel.z) < 0.02) return;
+      tick(player.action === "ledge" && i % 2 ? [jump] : player.action === "climb" ? [crouch] : []);
     }
-    assert.ok(player.grounded && player.health === 8, at());
+    assert.fail("no full stop " + at());
   };
   /** Walks home from wherever he is. */
   const home = () => {
@@ -149,7 +172,7 @@ function pilot(mode: CameraMode, [x, z]: Spot, piece?: CastlePiece, yaw = 0) {
     input.dispose();
   };
   rest(20);
-  return { player, tick, step, walk, leap, leave, on, at, home };
+  return { player, tick, step, walk, leap, leave, on, stop, at, home, input };
 }
 
 test("Pip can walk home from every wall, roof and path with every heart, on direction keys alone", () => {
@@ -268,6 +291,7 @@ test("a parapet stops a run off the outside of either school wall", () => {
     pip.tick([W], run);
     pip.tick([], 90);
     pip.on(wall);
+    pip.input.dispose();
   }
 });
 
@@ -341,3 +365,71 @@ for (const mode of modes) for (const [direction, yaw, walk, nearEdge] of [
     pip.home();
   });
 }
+
+/** Each attempt is followed beyond first contact. On the way home only
+ * direction keys are allowed. Pausing or respawning fails on that tick. */
+type Departure = "short" | "long" | "side" | "late" | "run" | "past";
+function returnTrip(piece: number, spot: Spot, yaw: number, kind: Departure, mode: CameraMode, reduced: boolean, time = 0) {
+  const q = pilot(mode, spot, piece, yaw, time, reduced);
+  const { player: p, tick, at } = q;
+  try {
+    q.on(piece);
+    if (kind === "run") tick([W], 40);
+    else {
+      const speed = kind === "long" || kind === "past";
+      tick([W], speed ? 7 : 4);
+      tick(speed ? [W, crouch, jump] : [W, jump]);
+      for (let i = 1; i < 85 && !p.grounded; i++) {
+        if (p.action === "ledge" || p.action === "mantle" || p.action === "climb") break;
+        const diveNow = (kind === "late" && i === 28) || (kind === "past" && i === 16);
+        tick(diveNow ? [W, dive] : kind === "short" || speed || (kind === "late" && i > 28) ? [W] : [W, jump]);
+      }
+    }
+    q.stop();
+    assert.ok(p.grounded && Math.hypot(p.vel.x, p.vel.z) < 0.02 && p.action !== "slide", at());
+    q.home();
+  } catch (e) {
+    q.input.dispose();
+    throw new Error(`${kind}, yaw ${yaw}, time ${time}, reduced ${reduced}: ${(e as Error).message}`);
+  }
+}
+
+for (const [id, spot] of [
+  [72, [25.8, -7.1]], [73, [29.5, -7.8]], [74, [33.6, -7]], [75, [33.6, -3.8]],
+  [76, [38.6, -6.6]], [77, [42, -4.9]], [77, [42, -7.9]], [78, [46, -4.9]], [78, [46, -7.9]],
+  [79, [43.6, -10.4]], [82, [44, -10.8]], [83, [28.6, 23.4]], [84, [28.6, 15.5]], [85, [28.6, 5]],
+] as const) {
+  test(`School recovery from ${id} at ${spot} follows short, long, sideways and late departures through rest`, () => {
+    const outward = id < 83 ? Math.PI : 0;
+    for (const [kind, yaw, mode, reduced] of [
+      ["short", outward, "smart", false], ["long", outward, "free", false],
+      ["side", Math.PI / 2, "smart", false], ["side", -Math.PI / 2, "smart", true],
+      ["late", outward + Math.PI, "free", false], ["past", outward + Math.PI, "smart", false],
+    ] as const) returnTrip(id, spot, yaw, kind, mode, reduced);
+  });
+}
+
+for (const [label, phase] of [["east", 2.25], ["west", 6.75], ["eastbound", 9], ["westbound", 4.5]] as const) {
+  test(`School recovery at the ${label} ferry includes a run-off, a jump past the deck and a full coast`, () => {
+    const start = phase - 20 / 60;
+    const x = 18.4 + 3.2 * Math.sin((start + 1 / 60) * 2 * Math.PI / 9);
+    for (const [kind, yaw, mode, reduced] of [
+      ["run", 0, "smart", false], ["run", Math.PI, "free", false], ["side", -Math.PI / 2, "smart", true],
+      ["short", Math.PI / 2, "free", false], ["late", 0, "smart", false], ["past", -Math.PI / 4, "free", false],
+    ] as const) returnTrip(86, [x, -13.9], yaw, kind, mode, reduced, start);
+    returnTrip(33, [21.1, -9.7], 0, "past", "smart", false, start);
+  });
+}
+
+test("School recovery after climbing the lattice stops at parapet 91 and returns over 33", () => {
+  for (const mode of modes) {
+    const q = pilot(mode, [29.5, -5], 21);
+    for (let i = 0; i < 220 && q.player.pos.z > -10.67; i++) q.tick([W]);
+    q.stop();
+    q.on(34);
+    assert.ok(q.player.pos.z < -10.65);
+    q.walk([21.1, -9.8]);
+    q.on(33);
+    q.home();
+  }
+});
