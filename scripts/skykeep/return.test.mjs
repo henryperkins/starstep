@@ -248,6 +248,12 @@ test("the garden stays on screen while a single courtyard submission enables the
   };
   greeting();
   assert.equal(readyAt.length, 0);
+  // Both versions must be linking before the model decodes, even if the
+  // illustrated court loads fast enough to skip its placeholder materials.
+  const pipPrograms = () => world.renderer.info.programs
+    .filter(p => p.cacheKey.endsWith(",pip-hems-v1")).map(p => p.id).sort((a, b) => a - b);
+  const greetingPrograms = pipPrograms();
+  assert.equal(greetingPrograms.length, 2, "Pip's body and expression should link during the greeting");
   for (const late = Date.now() + 15_000; !readyAt.length && Date.now() < late; await pause(10)) greeting();
   assert.equal(readyAt.length, 1);
   assert.deepEqual(draws[readyAt[0] - 1], { garden: false, court: true, live: false });
@@ -261,6 +267,8 @@ test("the garden stays on screen while a single courtyard submission enables the
   world.render(sim);
   assert.deepEqual(draws.at(-1), { garden: false, court: true, live: true });
   assert.equal(readyAt.length, 1);
+  assert.equal(canvas.dataset.pipModel, "production");
+  assert.deepEqual(pipPrograms(), greetingPrograms, "the production courier should reuse both linked programs");
 });
 
 test("Courier School owns one live ferry, nine wells, a swinging bell and a persistent pair of flags", async t => {

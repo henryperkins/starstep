@@ -55,6 +55,7 @@ import {
 import { HeldPrograms } from "@/game/held-programs";
 import { disposeOwned, type Disposable } from "@/game/resources";
 import { mountPip } from "./art/pip";
+import { tailor } from "./art/tailor";
 import { addCrownGate, addSkykeep } from "./art/skykeep";
 import { castleSupport } from "./content/castle";
 import type { SchoolView } from "./courier-school";
@@ -419,7 +420,32 @@ function linkTitleShadows(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
   }
 }
 
-// Link the painted spring, lawn and Pip together. The textures and
+// Start both courier programs as soon as the first garden frame is in
+// the buffer. The driver can link them while we build the court and decode
+// the atlas. Only the material needs to stay alive until Pip takes over.
+function linkCourier(
+  renderer: THREE.WebGLRenderer, camera: THREE.Camera, scene: THREE.Scene, gradientMap: THREE.Texture,
+) {
+  const skin = new THREE.MeshToonMaterial({ gradientMap, map: gradientMap });
+  tailor(skin);
+  const body = new THREE.PlaneGeometry();
+  const smile = faceVariant(body);
+  const group = new THREE.Group();
+  try {
+    group.add(new THREE.SkinnedMesh(body, skin), new THREE.SkinnedMesh(smile, skin));
+    renderer.compile(group, camera, scene);
+    renderer.getContext().flush();
+    return skin;
+  } catch (error) {
+    skin.dispose();
+    throw error;
+  } finally {
+    smile.dispose();
+    body.dispose();
+  }
+}
+
+// Link the painted spring and lawn together. The textures and
 // geometry here only choose shader variants. No dummy mesh is rendered.
 function linkIllustration(
   renderer: THREE.WebGLRenderer, camera: THREE.Camera, scene: THREE.Scene,
@@ -427,38 +453,35 @@ function linkIllustration(
 ) {
   const group = new THREE.Group();
   const face = new THREE.PlaneGeometry();
-  const smile = faceVariant(face);
   const paving = new THREE.MeshToonMaterial({ gradientMap, vertexColors: true, side: THREE.DoubleSide });
   const metal = new THREE.MeshToonMaterial({ gradientMap, vertexColors: true });
   const basin = new THREE.Mesh(face, metal);
   const cover = new CameraCover();
   const foam = new THREE.MeshBasicMaterial({ map: gradientMap, transparent: true });
   const reflection = new THREE.Mesh(face, foam);
-  const skin = new THREE.MeshToonMaterial({ gradientMap, map: gradientMap });
   const gate = new THREE.MeshToonMaterial({ gradientMap, map: gradientMap, vertexColors: true });
   const release = () => {
     cover.clear();
-    for (const material of [paving, metal, foam, skin, gate]) material.dispose();
+    for (const material of [paving, metal, foam, gate]) material.dispose();
   };
   try {
     cover.add(basin, reflection);
     cover.update(camera, null);
     group.add(basin, ...lawns.map(lawn => new THREE.Mesh(face, lawn)), new THREE.Mesh(face, paving),
-      reflection, new THREE.SkinnedMesh(face, skin), new THREE.Mesh(face, gate));
-    group.add(new THREE.SkinnedMesh(smile, skin));
+      reflection, new THREE.Mesh(face, gate));
     renderer.compile(group, camera, scene);
     return release;
   } catch (error) {
     release();
     throw error;
   } finally {
-    smile.dispose();
     face.dispose();
   }
 }
 
 export class World {
   private releaseShadows?: () => void;
+  private titleCourier?: THREE.MeshToonMaterial;
   private titleGrass?: THREE.MeshToonMaterial[];
   private releaseIllustration?: () => void;
   private readonly earlyTitle: boolean;
@@ -2149,6 +2172,9 @@ export class World {
           camera.projectionMatrixInverse = inverse.copy(projection).invert();
         }
         this.renderer.render(this.scene, camera);
+        if (this.openingPending && !this.garden.shown && this.pip?.pending) {
+          this.titleCourier = linkCourier(this.renderer, camera, this.scene, this.grad);
+        }
         this.garden.shown = true;
       } finally {
         this.levelRoot.visible = true;
@@ -2298,6 +2324,8 @@ export class World {
   }
 
   private releaseTitle() {
+    this.titleCourier?.dispose();
+    this.titleCourier = undefined;
     for (const lawn of this.titleGrass ?? []) lawn.dispose();
     this.titleGrass = undefined;
     this.releaseIllustration?.();
