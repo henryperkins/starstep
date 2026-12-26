@@ -20,7 +20,7 @@ Use [starstep-playtest](../starstep-playtest/SKILL.md) to take a real illustrate
 
 ## Check in play
 
-Match Toon A under the existing light and fog. Check a 3 × 3 repeat and move across the surface at chase distance. Reject obvious seams, stripes or repeated landmarks. Follow [the WebP exporter](../../../scripts/skykeep/textures.mjs) with a separate output, preserving the lossless source. Compare downloaded bytes, resident textures, triangles and draw calls in matched frames. Check local limits before adoption.
+Match Toon A under the existing light and fog. Check a 3 × 3 repeat and move across the surface at chase distance. Reject obvious seams, stripes or repeated landmarks. Follow [the WebP exporter](../../../scripts/skykeep/textures.mjs) with a separate output, preserving the lossless source. Compare downloaded bytes, resident textures, triangles and draw calls in matched frames. For Skykeep, check the [current limits](../../../docs/verification/README.md#physical-hardware-and-budgets) with `node scripts/skykeep/pack.mjs --check`. Additional art downloads must fit both the 1 MB opening artwork allowance and the 3 MB compressed startup.
 
 Make a portable review folder with the target, original and matched options at 1280 × 800, 844 × 390 and 390 × 844. Inspect each image yourself. Include these questions for another model, such as Claude. What catches your eye first? Can you find Pip and the next safe landing? What feels out of place? What visibly repeats? Which option fits the target best, and why? Keep the review local for Henry to share. Its advice informs his decision.
 

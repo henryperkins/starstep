@@ -37,6 +37,15 @@ export function uniqueBytes(files) {
   return [...sizes.values()].reduce((a, b) => a + b, 0);
 }
 
+// Count the exported art once, including images inlined by Vite. Compressed
+// startup is a separate measurement covering the entire application.
+export function openingBudget(files = openingFiles()) {
+  const limit = 1_000_000;
+  const used = uniqueBytes(files);
+  assert(used <= limit, "Skykeep opening art uses " + used + " bytes, exceeding " + limit);
+  return { used, limit, remaining: limit - used };
+}
+
 export const reviewOrigin = process.env.STARSTEP_QA_ORIGIN ?? "http://127.0.0.1:8080";
 // Production exposes only read access. Walk with actual keyboard events and
 // counter-steer on the new heading once Smart Follow turns around the spring.

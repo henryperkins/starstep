@@ -11,6 +11,7 @@ import {
   digest,
   uniqueBytes,
   openingFiles,
+  openingBudget,
   casesFor,
 } from "./review.mjs";
 
@@ -82,21 +83,31 @@ test("case and output selection reject unknown cases and existing evidence, even
   assert.throws(() => casesFor("not-a-case"), /case/i);
   assert.deepEqual(casesFor("all"), ["west", "gates", "return", "roof", "practice"]);
 });
-test("the opening budget includes a fourth import and deduplicates identical bytes", (t) => {
+test("the opening counts the basin, lawn, stone and packed earth once per unique file", () => {
+  const asset = (name) => fileURLToPath(new URL("../../src/game/art/assets/" + name, import.meta.url));
+  const files = openingFiles();
+  for (const name of ["basin.glb", "greensward.webp", "stonework.webp", "packed-earth.webp"])
+    assert.ok(files.includes(asset(name)), "missing opening art " + name);
+  assert.equal(uniqueBytes([asset("basin.glb"), asset("basin.glb")]), 192528);
+  assert.equal(openingBudget().used, uniqueBytes(files));
+});
+
+test("the opening allows a full decimal MB of unique art and rejects one byte over", (t) => {
   const dir = scratch(t);
-  const basin = fileURLToPath(new URL("../../src/game/art/assets/basin.glb", import.meta.url));
-  const extra = join(dir, "fourth.webp");
-  writeFileSync(extra, Buffer.alloc(8927, 127));
-  assert.equal(uniqueBytes([basin, basin]), 192528);
-  const yard = fileURLToPath(new URL("../../src/game/art/assets/packed-earth.webp", import.meta.url));
-  const original = openingFiles().filter((file) => file !== yard);
-  assert.equal(uniqueBytes(original), 491074);
-  assert.equal(uniqueBytes([...original, extra]), 500001);
-  assert.ok(openingFiles().includes(yard), "also count the embedded yard painting");
-  assert.equal(uniqueBytes(openingFiles()), uniqueBytes([...original, yard]));
   const entry = join(dir, "opening.ts");
-  writeFileSync(entry, "import detail from './fourth.webp?url';");
-  assert.deepEqual(openingFiles(entry), [extra]);
-  writeFileSync(entry, "import detail from './fourth.webp?inline';");
-  assert.deepEqual(openingFiles(entry), [extra]);
+  const extra = join(dir, "detail.webp");
+  writeFileSync(entry, [
+    "import model from './model.glb?url';",
+    "import tile from './detail.webp?inline';",
+    "import reused from './same.glb?url';",
+  ].join("\n"));
+  const model = Buffer.alloc(600_000, 127);
+  writeFileSync(join(dir, "model.glb"), model);
+  writeFileSync(join(dir, "same.glb"), model);
+  writeFileSync(extra, Buffer.alloc(400_000, 42));
+  const files = openingFiles(entry);
+  assert.deepEqual(files, [join(dir, "model.glb"), extra, join(dir, "same.glb")]);
+  assert.deepEqual(openingBudget(files), { used: 1_000_000, limit: 1_000_000, remaining: 0 });
+  writeFileSync(extra, Buffer.alloc(400_001, 42));
+  assert.throws(() => openingBudget(files), /1000001.*1000000/);
 });

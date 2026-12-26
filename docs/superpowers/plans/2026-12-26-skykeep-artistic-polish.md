@@ -12,6 +12,10 @@
 
 The 79 pieces include the original 17 in order and both temporary closures at support indices 77 and 78. The enlarged recovery paths, deeper wall 30, barrier 94 and collision fix remain intact. No changes to campaign logic, movement, bindings, dialogue, Save V2, Pip or other courses. The yard and belfry stay open and plain. Both entrances stay closed.
 
+## Subsequent development
+
+On 26 December Henry approved a 1,000,000-byte allowance for Skykeep opening artwork, including additional downloads. The [current limits](../specs/2026-12-24-skykeep-castle-design.md#limits) preserve the 3 MB compressed startup, 4 MB per uncached course, frame times and returns under 150 ms. The measurements below describe the tested polish build.
+
 ## Measured cost
 
 The matched desktop arrival with four courtyard actors and the landing effect went from **131 calls / 185,704 triangles** to **131 / 185,635**, within the 132 / 189,750 targets. The settled view used 130 / 185,579. The castle used 9,904 triangles in one colour batch plus 570 for shadows. The lawn went from 5,184 to 3,120 without reducing the boundary samples. One generated 512 × 256 map costs about 0.67 MiB with RGBA8 mipmaps and adds no download. Landscape 844 × 390 used 133 / 188,470 and 53 textures, up from 52 and above the general guidance of 40.

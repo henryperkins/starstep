@@ -11,6 +11,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { same, unpack } from "../stage7-assets/binary.mjs";
 import { standardReport } from "../stage7-assets/standards.mjs";
+import { openingBudget } from "./review.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const input = join(root, "artifacts/game-qa/skykeep/Basin.glb");
@@ -293,6 +294,7 @@ async function main() {
     bounds: after.bounds,
     raw: source?.length,
     packed: bytes.length,
+    openingArtBytes: openingBudget(),
     sha256: createHash("sha256").update(bytes).digest("hex"),
     khronos: after.report.status,
     information: after.report.messages.map((m) => m.code),

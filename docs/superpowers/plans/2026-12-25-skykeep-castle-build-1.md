@@ -6,6 +6,7 @@ Henry authorized Build 1, the wider return walk and four extra units on wall 30 
 
 Use [project instructions](../../../AGENTS.project.md) and the [command guide](../../../scripts/README.md) from the integrated worktree. Main’s `6b24909` and `f6fea39` supersede the former multi-build workflow.
 
+- Henry’s December 26 update permits additional artwork downloads within Skykeep’s 1,000,000-byte opening allowance. Check unique bytes with `node scripts/skykeep/pack.mjs --check`. Keep the [whole startup, course and hardware limits](../../verification/README.md#physical-hardware-and-budgets), including returns under 150 ms.
 - Run `npm run qa:quick` during edits. Add focused checks for the affected routes and systems. Reuse matching results after localized fixes.
 - Run `npm run qa:standard` once at normal completion. It includes course checks, legal replays, saves, technical assets, renderer, build and paired desktop/mobile smoke. `verify:m3` selects the same technical plan. Inspect the paired screenshots and keep failures visible.
 - Use only the integrated illustrated game, production Pip and Save V2. Keep one verified, isolated candidate for measurements. Use disposable profiles and synthetic progress. Retain hardware, diagnostic and owner observations separately.

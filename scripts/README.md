@@ -63,7 +63,7 @@ Every run discovers the current files and tests each in a separate process. The 
 
 ## Art and audio tools
 
-- [Skykeep tools](skykeep/) include `node scripts/skykeep/pack.mjs --check` for the existing export.
+- [Skykeep tools](skykeep/) include `node scripts/skykeep/pack.mjs --check` for the existing export and the 1,000,000-byte [opening artwork allowance](../docs/verification/README.md#physical-hardware-and-budgets). Use `node scripts/skykeep/yard-texture.mjs` to compare the yard WebP with its source. Both checks report artwork bytes used and remaining.
 - The [audio guide](audio/README.md) covers source files, reproduction and playback checks.
 - `npm run test:assets` exercises the offline [validators and renderer](stage7-assets/README.md). `npm run asset:check` checks the current Pip manifest, source and rights evidence, rig, clips, geometry, textures, runtime binding and model validity. `npm run release:art` and `npm run freeze:m3` are reserved for explicit approval reviews or certification.
 

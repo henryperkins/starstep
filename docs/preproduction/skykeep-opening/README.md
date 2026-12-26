@@ -18,7 +18,7 @@ The goal is a warm illustrated courtyard, with Pip silhouetted against nested sh
 | stonework.webp | 74,116 |
 | Total | 491,074 |
 
-This total covers the three static opening assets only. JavaScript, GPU memory, fonts, Pip and shared assets have separate costs.
+This historical total covers the three December 12 opening assets. With the [approved yard](../skykeep-yard/README.md), the opening uses **499,286 bytes** of the **1,000,000 bytes** Henry authorized on December 26. Run `node scripts/skykeep/pack.mjs --check` for the current total. Register additional opening art in `src/game/art/skykeep-opening.ts` with `?url` or `?inline`. Both count toward this allowance. Measure [compressed startup](../../verification/README.md#physical-hardware-and-budgets) separately, including code, fonts, Pip and shared assets.
 
 ## Reproduce
 
@@ -46,10 +46,10 @@ Use the [integrated command reference](../../../scripts/README.md) for productio
 
 The December 13 sky comparison recorded the following historical sizes. The [Blender panorama source](../../../scripts/skykeep/horizon.py) remains available for authoring. The portable game and its selector are retired. Use the illustrated campaign for all gameplay.
 
-| Sky | Additional file | Opening assets with this choice | Against 500,000 bytes |
+| Sky | Additional file | Opening assets with this choice | Against the original 500,000 bytes |
 | --- | --- | ---: | ---: |
 | Islands | `horizon.webp` · 4096 × 2048 · 134,912 bytes | 625,986 | 125,986 over |
 | Clouds | `clouds.webp` · 1024 × 512 · 8,102 bytes | 499,176 | 824 left |
 | Original | Procedural · no panorama | 491,074 | 8,926 left |
 
-Each row adds one choice to the three opening files above. These file sums screen against the [provisional transfer allocation](../visual-bible-v0.3/data/transfer-budgets.proposed.json) for all unique Skykeep assets. The comparison HTML embeds both images. Measure actual first-load transfer, memory and device performance separately before considering a change to the [approved environment](../stage7/owner-decisions.md#asset-scope).
+Each row adds one choice to the three opening files above. These file sums were compared against the [provisional transfer allocation](../visual-bible-v0.3/data/transfer-budgets.proposed.json) for all unique Skykeep assets. The comparison HTML embeds both images. Measure actual first-load transfer, memory and device performance separately before considering a change to the [approved environment](../stage7/owner-decisions.md#asset-scope).

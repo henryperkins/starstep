@@ -32,10 +32,14 @@ Preserve the inherited performance targets on discrete and integrated desktop gr
 
 | Measurement | Target |
 | --- | --- |
-| Compressed transfer at 10 Mbps and 100 ms | Startup ≤3,000,000 bytes and each uncached course ≤4,000,000. Track Keep 500,000, shared 450,000 and hero 350,000 within startup. |
+| Compressed transfer at 10 Mbps and 100 ms | Startup ≤3,000,000 bytes and each uncached course ≤4,000,000. Include all opening downloads. Track shared 450,000 and hero 350,000 within startup. |
+| Skykeep opening artwork | Up to **1,000,000 bytes** of unique exported artwork, including embedded images. Extra art downloads are allowed within both limits. |
 | Latency | Title and hub p75 ≤3 and ≤5 seconds. Warm and cold transitions p95 ≤2 and ≤5 seconds. Median checkpoint recovery under 3 seconds. |
 | Traversal | Desktop p95 ≤20 ms. Phone p95 ≤40 ms with sustained ≥30 fps. Cover both Timber jumps and every course. |
+| Skykeep returns | Each pause-menu and portal return must take **under 150 ms** from the last displayed frame to the first playable rendered frame. Measure first and warmed returns separately. |
 | Stability | A 30-minute soak, 20 transitions and five remounts. Check stable warmed resource counts, listener and audio ownership, interruptions and recovery. |
+
+Henry increased the Skykeep artwork allowance from 500,000 to 1,000,000 bytes on 26 December 2026. The older Stage 7 planning split remains a historical record. Run `node scripts/skykeep/pack.mjs --check` for the current artwork total. Count each exported file by content once. Include the actual transfer cost of embedded art in the bundle, and measure the whole cold start separately with `npm run budget:measure` on the verified candidate. The artwork allowance adds nothing to the 3 MB startup cap.
 
 Retain raw distributions, long frames, transfer, memory and GPU evidence where available, and report each miss. Tracing and mirroring can perturb timing. Passing automation cannot replace physical validation, owner acceptance or release authorization.
 
