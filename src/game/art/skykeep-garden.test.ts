@@ -168,3 +168,55 @@ test("Sunlit ashlar and wall ivy follow the tower and leave the high door and ar
   assert.equal((surface.count - mesh.geometry.drawRange.start) / 3, 1916, "flat ivy has baked contact shading");
   (mesh.onAfterShadow as () => void)();
 });
+
+test("Carved paving only dresses supported roofs and walks, including the whole return route", t => {
+  canvas(t);
+  const ramp = new T.Texture(), level = buildIntegratedContext().levels.keep!;
+  const coping = (root: T.Group) => (root.getObjectByName("garden-coping") as T.Mesh).geometry.attributes;
+  const start = coping(visit(ramp).root).position.count;
+  const { position: p, color, normal, uv } = coping(visit(ramp, frame, level).root);
+  const tints = new Map<number, Set<number>>();
+  for (let i = start; i < p.count; i += 3) {
+    if (Math.abs(normal.getY(i)) < 0.999) continue;
+    const support = level.solids.findIndex(({ min, max }) => [i, i + 1, i + 2].every(j =>
+      p.getX(j) >= min[0] && p.getX(j) <= max[0] && p.getZ(j) >= min[2] && p.getZ(j) <= max[2] &&
+      p.getY(j) > max[1] && p.getY(j) < max[1] + 0.04));
+    assert.ok(support >= 0, "unsupported paver at " + [p.getX(i), p.getY(i), p.getZ(i)]);
+    assert(normal.getY(i) > 0, "lit from above");
+    const a = new T.Vector3().fromBufferAttribute(p, i);
+    const t = new T.Vector2().fromBufferAttribute(uv, i);
+    for (const j of [i + 1, i + 2]) {
+      const repeats = t.distanceTo(new T.Vector2().fromBufferAttribute(uv, j));
+      const metres = a.distanceTo(new T.Vector3().fromBufferAttribute(p, j));
+      assert(Math.abs(repeats * 2.3 - metres) < 0.0001, "directional stretch on " + support);
+    }
+    if (!tints.has(support)) tints.set(support, new Set());
+    tints.get(support)!.add(Math.round(color.getY(i) * 255));
+  }
+  for (const id of [30, 31, 34, 39, 40, 55, 56, 57, 58, 82, 87, 88, 89]) {
+    assert((tints.get(castleSupport(id))?.size ?? 0) >= 3, "stone tones on " + id);
+  }
+  assert(!tints.has(castleSupport(21)));
+});
+
+test("The outer wall, rear gallery and belfry have sloping foundations clear of the arch and the recovery walk", t => {
+  canvas(t);
+  const ramp = new T.Texture(), level = buildIntegratedContext().levels.keep!;
+  const wall = (root: T.Group) => (root.getObjectByName("garden-coping") as T.Mesh).geometry.attributes.position;
+  const from = wall(visit(ramp).root).count;
+  const p = wall(visit(ramp, frame, level).root);
+  for (const id of [31, 34, 52, 79]) {
+    const { min, max } = level.solids[castleSupport(id)], east = id === 31 || id === 52;
+    const depths: number[] = [];
+    for (let i = from; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      if (y < 0.04 || y >= 0.7) continue;
+      if (east ? z <= min[2] || z >= max[2] : x <= min[0] || x >= max[0]) continue;
+      const depth = east ? x - max[0] : min[2] - z;
+      if (depth <= 0 || depth > 1) continue;
+      depths.push(depth);
+    }
+    assert(depths.length > 12, "missing plinth on " + id);
+    assert(Math.max(...depths) <= 0.19 && Math.min(...depths) < 0.06, "a projecting step on " + id);
+  }
+});

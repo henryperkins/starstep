@@ -4,42 +4,82 @@ import type { Level } from "@/game/levels";
 type Point = [number, number, number];
 type Tracer = { face: (ink: number, points: Point[], shade?: number[]) => void };
 
-const joint = 0xc8ac88, honey = 0xd69c53, sea = 0x497a77, shell = 0xffe6b2;
+const joint = 0xa88c6e, honey = 0xd69c53, sea = 0x497a77, shell = 0xffe6b2;
 
-// A shallow inlay in the existing limestone, borrowed by the garden's enamel
-// batch. Make both the joints and border follow the real top of each run.
-export function terraceInlay(b: Tracer, level: Level) {
+// Dress the real slab tops. The cut stones borrow the garden's limestone
+// wash, the narrow seams and enamel borders use its existing inlay draw.
+export function terraceInlay(b: Tracer, level: Level, stone: Tracer) {
+  const flags = [0xfffbf6, 0xfff3e4, 0xf7ecde, 0xffedcf, 0xfff8e9, 0xf6f4eb];
+  const pier = [0xd9b18c, 0xe9c498, 0xefcda4];
   for (const piece of [1, 2, 25, 26, 27, 29, 30, 31, 33, 34, 35, 36, 37, 38, 39, 40, 46, 55, 56, 57, 58, 79, 82, 87, 88, 89]) {
     const { min, max } = level.solids[piece < 17 ? piece : castleSupport(piece)];
-    const w = max[0] - min[0], d = max[2] - min[2];
-    const long = Math.max(w, d), wide = Math.min(w, d);
+    const w = max[0] - min[0], d = max[2] - min[2], ground = piece >= 87;
+    const alongX = ground || w > d || piece === 37 || piece === 38;
+    const long = alongX ? w : d, wide = alongX ? d : w;
     const point = (u: number, v: number, h: number): Point =>
-      [min[0] + (w > d ? u : v), max[1] + h, min[2] + (w > d ? v : u)];
+      [min[0] + (alongX ? u : v), max[1] + h, min[2] + (alongX ? v : u)];
     const tile = (x: number, y: number, end: number, far: number, ink: number, lift: number) =>
       b.face(ink, [point(x, y, lift), point(x, far, lift), point(end, far, lift), point(end, y, lift)]);
-    // Broader slabs on the return walk keep the original trail legible.
-    const ground = piece >= 87;
-    const courses = Math.round(wide / (ground ? 2.38 : 1.56)), span = wide / courses;
-    const count = Math.max(2, Math.round(long / (ground ? 3.52 : 2.46))), step = long / count;
-    for (let j = 0; j < courses; j++) {
-      const z = j * span;
-      if (j) tile(0, z - 0.017, long, z + 0.017, joint, 0.007);
-      for (let k = 1; k < count + (j % 2); k++) {
-        const x = (k - (j % 2) / 2) * step;
-        tile(x - 0.019, z + 0.019, x + 0.019, z + span - 0.019, joint, 0.007);
+
+    // Course the three promenade slabs in the same direction. Leave a
+    // warm band of smaller stones near the parapets and an open route home.
+    const rows = Math.max(2, Math.round(wide / (ground ? 2.05 : 1.37))), span = wide / rows;
+    const count = Math.max(2, Math.round(long / (ground ? 3.1 : 2.22))), step = long / count;
+    // Leave the full stone threshold below the boarded high door clear.
+    const first = piece === 1 ? 1 : 0;
+    tile(0.012, first * span + 0.012, long - 0.012, wide - 0.012, joint, 0.004);
+    for (let j = first; j < rows; j++) {
+      const z = j * span, offset = j % 2 * 0.5;
+      const side = piece === 87 || piece === 89 ? j === 0 : piece === 88 && j === rows - 1;
+      for (let i = 0; i < count + offset; i++) {
+        const x0 = Math.max(0, (i - offset) * step) + 0.021;
+        const x1 = Math.min(long, (i + 1 - offset) * step) - 0.021;
+        const points = [
+          point(x0, z + 0.022, 0.009), point(x0, z + span - 0.022, 0.009),
+          point(x1, z + span - 0.022, 0.009), point(x1, z + 0.022, 0.009),
+        ];
+        const outerEdge = side || (ground && piece !== 89 && i === count - 1 + j % 2);
+        const tones = outerEdge ? pier : flags;
+        const ink = tones[(j * 7 + i * 5 + i * j * 3 + piece + Math.floor(i / 3)) % tones.length];
+        const light = (i + j * 3) % 5 === 0 ? 1.035 : 1.105;
+        stone.face(ink, alongX ? points : points.reverse(), [0.942, 1.06, light, 0.986]);
       }
     }
     if (ground) continue;
-    // The two long rules leave the ends of adjacent walls open to the eye.
-    for (const edge of [0.3, wide - 0.3]) {
-      tile(0.03, edge - 0.082, long - 0.03, edge + 0.082, honey, 0.013);
-      tile(0.03, edge - 0.048, long - 0.03, edge + 0.048, sea, 0.016);
+
+    // Run the border along the walking direction. Let neighbouring
+    // slabs to meet without painting a threshold across the route.
+    for (const edge of [0.33, wide - 0.33]) {
+      const margin = edge > wide / 2 ? wide : 0;
+      tile(0.02, Math.min(edge, margin), long - 0.02, Math.max(edge, margin), 0xd6b080, 0.011);
+      tile(0.019, edge - 0.098, long - 0.019, edge + 0.098, honey, 0.013);
+      tile(0.019, edge - 0.059, long - 0.019, edge + 0.059, sea, 0.016);
       for (let i = 0; i < count; i++) {
-        const x = (i + 0.5) * step, p = (u: number, v: number) => point(x + u, edge + v, 0.02);
-        b.face(shell, [p(-0.18, 0), p(0, 0.102), p(0.18, 0), p(0, -0.102)], [0.76, 1.1, 0.9, 1.2]);
+        const x = (i + 0.5) * step, p = (u: number, v: number) => point(x + u, edge + v, 0.021);
+        b.face(shell, [p(-0.17, 0), p(0, 0.11), p(0.17, 0), p(0, -0.11)], [0.72, 1.12, 0.9, 1.2]);
+        if (i) tile(x - step / 2 - 0.015, Math.min(edge, margin) + 0.025, x - step / 2 + 0.015,
+          Math.max(edge, margin) - 0.025, 0xad8261, 0.012);
+      }
+    }
+    if (piece === 56 || piece === 40) {
+      compass(b, point(long / 2, wide / 2, 0), piece === 56 ? 2.12 : 1.37, piece === 56);
+    } else if ([35, 36, 57, 58, 82].includes(piece)) {
+      // Cut the corners of the smaller courts with a fan of short
+      // brass and blue-green leaves. Leave the middle stone unmarked.
+      for (const u of [-1, 1]) for (const v of [-1, 1]) {
+        const p = (x: number, z: number) => point(u > 0 ? x : long - x, v > 0 ? z : wide - z, 0.018);
+        b.face(sea, [p(0.31, 0.36), p(0.31, 1.28), p(0.22, 1.28), p(0.22, 0.36)]);
+        for (let k = 0; k < 3; k++) {
+          const a = (k + 1) * Math.PI / 8;
+          const leaf = (u: number, d: number) => p(0.39 + Math.sin(a) * u + Math.cos(a) * d,
+            0.43 + Math.cos(a) * u - Math.sin(a) * d);
+          b.face(k === 1 ? sea : honey, [leaf(0.09, 0), leaf(0.47, -0.08), leaf(k === 1 ? 0.97 : 0.67, 0),
+            leaf(0.47, 0.08)], [0.57, 1.32, 1, 0.75]);
+        }
       }
     }
   }
+
   // Run one border against the inner faces of the three parapets. Never
   // put a stripe across an open join between slabs or the route home.
   const eastEdge = level.solids[castleSupport(93)].min[0];
@@ -55,9 +95,23 @@ export function terraceInlay(b: Tracer, level: Level) {
     const strip = (inner: number, outer: number, lift: number, tint: number, shade?: number[]) =>
       b.face(tint, [at(east ? inner : 0, inner, lift), at(east ? outer : 0, outer, lift),
         at(length - outer, outer, lift), at(length - inner, inner, lift)], shade);
-    strip(0, 0.51, 0.009, 0xe6d4b9, [0.48, 1.05, 1.05, 0.48]);
+    strip(0, 0.51, 0.012, 0xe6d4b9, [0.48, 1.05, 1.05, 0.48]);
     strip(0.64, 0.94, 0.013, honey);
     strip(0.71, 0.87, 0.016, sea);
+    // A shallow runoff channel, interrupted by small brass grilles.
+    // Keep it inside the border and out of the homeward path.
+    strip(1.27, 1.51, 0.012, 0xc09065, [1.25, 0.52, 0.52, 1.25]);
+    strip(1.33, 1.46, 0.014, 0x927154);
+    const drains = Math.round(length / 8.1);
+    for (let i = 0; i < drains; i++) {
+      const x = (i + 0.5) * length / drains;
+      const grate = (pos: number, w: number, d: number, h: number, ink: number) =>
+        b.face(ink, [at(pos - w, 1.4 - d, h), at(pos + w, 1.4 - d, h), at(pos + w, 1.4 + d, h),
+          at(pos - w, 1.4 + d, h)], [0.61, 0.9, 1.24, 1]);
+      grate(x, 0.43, 0.215, 0.017, 0xad7842);
+      grate(x, 0.38, 0.16, 0.021, 0x37464a);
+      for (let j = -2; j <= 2; j++) grate(x + j * 0.13, 0.025, 0.162, 0.025, honey);
+    }
     const count = Math.round(length / 3.6);
     for (let i = 0; i < count; i++) {
       const x = (i + 0.5) * length / count;
@@ -67,6 +121,26 @@ export function terraceInlay(b: Tracer, level: Level) {
   }
   const hall = level.solids[castleSupport(55)];
   letter(b, hall.max[1], hall.max[2] - 6.7);
+}
+
+// A stone wind rose, flat and matte. The long vanes point along the
+// walls, echoing the feather shapes on the gallery's winged letter.
+function compass(b: Tracer, [x, y, z]: Point, radius: number, great: boolean) {
+  const p = (a: number, r: number, h: number): Point =>
+    [x + Math.sin(a * Math.PI / 8) * r * radius, y + h, z + Math.cos(a * Math.PI / 8) * r * radius];
+  const n = great ? 16 : 8, step = 16 / n;
+  for (let i = 0; i < 16; i += step) {
+    const j = i + step;
+    b.face(i % 4 ? 0xefd6ae : 0xf6dbac, [p(0, 0, 0.014), p(i, 0.89, 0.014), p(j, 0.89, 0.014)]);
+    b.face(i % 4 ? sea : 0x316661, [p(i, 0.89, 0.014), p(i, 1, 0.014), p(j, 1, 0.014), p(j, 0.89, 0.014)], [0.7, 1.18, 0.92, 1]);
+    b.face(honey, [p(i, 1, 0.014), p(i, 1.037, 0.014), p(j, 1.037, 0.014), p(j, 1, 0.014)]);
+  }
+  for (let i = 0; i < 16; i += 2) {
+    const major = i % 4 === 0;
+    const head = p(i, major ? 0.89 : 0.61, 0.021), foot = p(i, 0.09, 0.021);
+    for (const s of [-1, 1]) b.face(major ? sea : honey, [foot, p(i + s, 0.29, 0.021), head],
+      s === 1 ? [1.24, 1.5, 0.99] : [0.46, 0.89, 0.6]);
+  }
 }
 
 // Matte stone and blue-green tesserae. The winged letter is flush with the
@@ -94,9 +168,51 @@ function letter(b: Tracer, y: number, z: number) {
 
 export const towerDepth = (x: number) => 0.079 + 0.108 * (1 - (x / 4.5) ** 2);
 
+// A sloped water table under the long exposed walls. Everything returns
+// into the vertical face, including the buttress caps. No flat ledges.
+function foundations(stone: Tracer, level: Level) {
+  for (const [id, east] of [[31, true], [34, false], [52, true], [58, true], [79, false]] as const) {
+    const { min, max } = level.solids[castleSupport(id)];
+    const length = east ? max[2] - (id === 52 ? level.solids[castleSupport(58)].max[2] : min[2]) : max[0] - min[0];
+    const p = (u: number, v: number, d: number): Point => east ?
+      [max[0] + d, v, max[2] - u] : [max[0] - u, v, min[2] - d];
+    const block = (x: number, w: number, y: number, h: number, base: number, top: number,
+      ink: number, sun: number[]) => {
+      stone.face(ink, [p(x, y, base), p(x + w, y, base), p(x + w, y + h, top), p(x, y + h, top)], sun);
+    };
+    const n = Math.round(length / 1.46), w = length / n;
+    for (let i = 0; i < n; i++) {
+      block(w * i + 0.014, w - 0.028, 0, 0.48, 0.134, 0.106,
+        i % 3 ? 0xe6c29c : 0xe3b686, [0.47, 0.57, 1.13, 1]);
+      block(w * i + 0.008, w - 0.016, 0.48, 0.2, 0.146, 0.017, 0xffefce, [0.85, 0.94, 1.26, 1.12]);
+    }
+    if (id === 58 || id === 79) continue;
+    const bays = Math.round(length / 5.4), stride = length / bays;
+    for (let i = 0; i <= bays; i++) {
+      const x = Math.min(length - 0.48, Math.max(0.48, i * stride));
+      const head = id === 31 ? 2.94 : id === 52 ? 3.42 : 5.56;
+      block(x - 0.46, 0.92, 0.042, 0.6, 0.181, 0.159, 0xefc49b, [0.47, 0.6, 0.92, 1]);
+      block(x - 0.39, 0.78, 0.64, 0.18, 0.163, 0.121, shell, [0.7, 0.8, 1.27, 1.13]);
+      const count = Math.round((head - 0.82) / 0.79);
+      for (let j = 0; j < count; j++) {
+        const h = (head - 0.82) / count;
+        block(x - 0.32, 0.64, 0.82 + j * h, h - 0.023, 0.108, 0.127,
+          j % 2 ? 0xffe6be : 0xffdda3, [0.74, 0.87, 1.17, 1.09]);
+      }
+      for (const s of [-1, 1]) {
+        const a = x + s * 0.32;
+        stone.face(0xac7e56, [p(a, 0.7, 0), p(a, 0.7, 0.13), p(a, head, 0.13), p(a, head, 0)]);
+      }
+      block(x - 0.4, 0.8, head - 0.27, 0.1, 0.151, 0.17, 0x448379, [0.57, 0.54, 1.2, 1.1]);
+      block(x - 0.45, 0.9, head - 0.17, 0.19, 0.18, 0.024, shell, [0.81, 0.74, 1.3, 1.17]);
+    }
+  }
+}
+
 // Limestone under the smooth enamel, laid one course at a time. On the
 // convex front the pale blocks follow the same bow as the window reveals.
 export function dressTerraces(stone: Tracer, level: Level) {
+  foundations(stone, level);
   const stonework = (left: number, right: number, rows: number[], plane: (x: number) => number) => {
     const count = Math.round((right - left) / 1.32);
     const step = (right - left) / count;

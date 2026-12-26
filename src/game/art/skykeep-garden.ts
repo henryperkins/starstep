@@ -691,11 +691,20 @@ function buildGarden(frame?: SealSurround, castle?: Level) {
     growth = new Relief();
   masonry(stone, metal, frame);
   fittings(stone, metal);
-  if (castle) terraceInlay(metal, castle);
   const shade = shadeBrush();
   const curtain = new Relief();
   const shadowStart = ivy(stone, growth, curtain, shade, frame, !!castle);
-  if (castle) dressTerraces(stone, castle);
+  if (castle) {
+    dressTerraces(stone, castle);
+    // The garden usually clads vertical walls. Project its horizontal
+    // limestone at the same scale in both directions across each landing.
+    const start = stone.positions.length;
+    terraceInlay(metal, castle, stone);
+    for (let i = start; i < stone.positions.length; i += 3) {
+      stone.uvs[2 * i / 3] = stone.positions[i] / 2.3;
+      stone.uvs[2 * i / 3 + 1] = stone.positions[i + 2] / 2.3;
+    }
+  }
   return {
     castle, frame: frame && { ...frame }, shadowStart,
     stone: stone.geometry(), metal: metal.geometry(), growth: growth.geometry(),
