@@ -465,6 +465,8 @@ export class World {
   private cancelApproach?: () => void;
   private stopBrushes?: () => void;
   private linkedCourt = false;
+  private titleMaps?: THREE.Texture[];
+  private titleProgram = 0;
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
@@ -2051,18 +2053,62 @@ export class World {
   // The first live draw still drains the remaining base queue synchronously.
   private prepareCourt(camera: THREE.Camera) {
     if (this.openingPending || !this.firstFrame) return;
-    if (!this.linkedCourt) {
-      this.renderer.compile(this.levelRoot, camera, this.scene);
-      this.renderer.getContext().flush();
-      this.linkedCourt = true;
+    // Compiling an undecorated placeholder costs a second set of links
+    // when the illustrated pieces and their surface finishes arrive.
+    const ready = this.renderer.domElement.dataset.skykeep === "illustrated";
+    if (!this.linkedCourt && ready) {
+      try {
+        // Borrow the same cover variants as a live draw. Do not draw the
+        // court or move the camera. Tablet textures can change between draws.
+        this.cover.update(camera, null);
+        this.renderer.compile(this.levelRoot, camera, this.scene);
+        this.renderer.getContext().flush();
+        this.linkedCourt = true;
+      } finally {
+        this.cover.restore();
+      }
       return;
     }
     const { base, finish } = this.initialPaint;
-    if (!base.length && !finish.length) return;
+    if (base.length || finish.length) {
+      const until = performance.now() + 4;
+      do {
+        (base.length ? base : finish).shift()!();
+      } while ((base.length || finish.length) && performance.now() < until);
+      return;
+    }
+
+    // The title draws its own garden. Waiting there used to leave every
+    // court texture cold until the descent. Spend only spare title frames
+    // on already painted surfaces, never wait for them or duplicate them.
+    if (!ready) return;
+    if (!this.titleMaps) {
+      const maps = this.finishMaps();
+      // The yard can still replace its provisional sand after "illustrated".
+      for (const part of this.levelRoot.children) {
+        if (part instanceof THREE.Mesh && part.material instanceof THREE.MeshToonMaterial &&
+            part.material.map && part.name !== "terrain-sand") maps.add(part.material.map);
+      }
+      this.titleMaps = [...maps].filter(map => {
+        const image = map.image as { width?: number } | null;
+        return map.version > 0 && (image?.width ?? 0) > 1;
+      });
+    }
+    const programs = this.renderer.info.programs;
+    if (!this.titleMaps.length && this.titleProgram >= (programs?.length ?? 0)) return;
     const until = performance.now() + 4;
-    do {
-      (base.length ? base : finish).shift()!();
-    } while ((base.length || finish.length) && performance.now() < until);
+    if (programs && this.renderer.extensions.has("KHR_parallel_shader_compile")) {
+      for (let n = 0; n < 2 && this.titleProgram < programs.length && performance.now() < until; n++) {
+        const program = programs[this.titleProgram];
+        // The renderer checks KHR_parallel_shader_compile when available.
+        if (!("isReady" in program) || typeof program.isReady !== "function" || !program.isReady()) break;
+        program.getUniforms();
+        this.titleProgram++;
+      }
+    }
+    for (let n = 0; n < 2 && this.titleMaps.length && performance.now() < until; n++) {
+      this.renderer.initTexture(this.titleMaps.shift()!);
+    }
   }
 
   render(sim: Sim, camera = this.camera) {
@@ -2212,6 +2258,7 @@ export class World {
         if (this.earlyTitle && sim.level.id === "keep" && (sim.mode === "title" || lawns)) {
           for (const program of this.renderer.info.programs ?? []) program.getUniforms();
         }
+        this.titleMaps = undefined;
         this.firstFrame = false;
       }
       if (this.surface?.turned) {
@@ -2253,6 +2300,9 @@ export class World {
 
   // A graphics card that restarts wipes the canvases it holds.
   private readonly forgetPictures = () => {
+    this.titleMaps = undefined;
+    this.titleProgram = 0;
+    this.linkedCourt = false;
     forgetPaintings(this.grad);
     this.skykeepFinishes.clear();
     this.courtTiles.clear();
@@ -2388,6 +2438,7 @@ export class World {
     this.markers = undefined;
     this.horizon = undefined;
     this.panorama = undefined;
+    this.titleMaps = undefined;
     this.initialPaint.base.length = this.initialPaint.finish.length = 0;
     this.cover.clear();
     if (this.skykeep && !this.disposed && this.skykeepFinishes.size && this.renderer.domElement.dataset.skykeep === "illustrated") {

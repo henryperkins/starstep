@@ -159,6 +159,65 @@ test("a return to Skykeep compiles nothing, and its held programs never pile up"
   assert.deepEqual(live.slice(4), [live[3], live[3]]);
 });
 
+test("the greeting spreads uploads of ready courtyard paint, and a Start can interrupt it", async t => {
+  const { world, canvas } = open();
+  t.after(() => world.dispose());
+  const { sim, input } = courseFixture("keep", undefined, context);
+  t.after(() => input.dispose());
+  const { renderer } = world, init = renderer.initTexture;
+  const compile = renderer.compile;
+  t.mock.method(renderer, "compile", (root, ...args) => {
+    if (root === world.levelRoot) assert.equal(canvas.dataset.skykeep, "illustrated");
+    return compile.call(renderer, root, ...args);
+  });
+  const staged = [], seen = new Set();
+  let frame = 0, waiting = 3;
+  t.mock.method(renderer, "initTexture", map => {
+    assert.equal(sim.mode, "title");
+    assert.equal(canvas.dataset.skykeep, "illustrated");
+    assert.ok(map.image?.width > 1, "a placeholder made it to the card");
+    assert.ok(!seen.has(map), "an upload was repeated");
+    seen.add(map);
+    staged.push([frame, map]);
+    init(map);
+  });
+  sim.mode = "title";
+  const draw = () => {
+    frame++;
+    world.sync(sim, 1 / 60);
+    const status = canvas.dataset.skykeep;
+    // Simulate three title submissions before the image decoder finishes.
+    if (!world.openingPending && waiting > 0) {
+      waiting--;
+      canvas.dataset.skykeep = "loading";
+    }
+    world.render(sim);
+    canvas.dataset.skykeep = status;
+  };
+  world.load(sim);
+  for (const late = Date.now() + 15_000; canvas.dataset.skykeep !== "illustrated" && Date.now() < late; await pause(10)) draw();
+  assert.equal(canvas.dataset.skykeep, "illustrated");
+  const get = name => world.levelRoot.getObjectByName(name).material.map;
+  const print = get("courier-school-post");
+  const rock = get("terrain-masonry");
+  for (let i = 0; i < 100 && !(seen.has(print) && seen.has(rock)); i++) draw();
+  assert.ok(seen.has(print) && seen.has(rock));
+  const post = world.levelRoot.getObjectByName("courier-school-post");
+  assert.ok(renderer.info.programs.some(p => p.cacheKey.endsWith(",pip-detail")),
+    "the live materials for surfaces that yield to Pip are linked before Start");
+  assert.ok(!post.material.customProgramCacheKey().startsWith("pip-"), "restore the original surface");
+  assert.equal(renderer.properties.get(print).__version, print.version);
+  assert.ok(staged[0][0] < staged.at(-1)[0]);
+  const done = staged.length;
+  sim.mode = "play";
+  draw();
+  assert.equal(staged.length, done);
+  assert.equal(world.firstFrame, false);
+  assert.equal(world.titleMaps, undefined);
+  assert.equal(get("courier-school-post"), print);
+  assert.equal(get("terrain-masonry"), rock);
+});
+
 test("Courier School owns one live ferry, nine wells, a swinging bell and a persistent pair of flags", async t => {
   const school = { mask: 0, graduation: 10, bell: 10 };
   const { world, visit } = open(school);
