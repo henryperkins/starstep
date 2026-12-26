@@ -63,3 +63,50 @@ function letter(b: Tracer, y: number, z: number) {
   }
   b.face(shell, [p(-0.89, -0.62, 0.032), p(0, 0.11, 0.032), p(0.89, -0.62, 0.032)]);
 }
+
+export const towerDepth = (x: number) => 0.079 + 0.108 * (1 - (x / 4.5) ** 2);
+
+// Limestone under the smooth enamel, laid one course at a time. On the
+// convex front the pale blocks follow the same bow as the window reveals.
+export function dressTerraces(stone: Tracer, level: Level) {
+  const stonework = (left: number, right: number, rows: number[], plane: (x: number) => number) => {
+    const count = Math.round((right - left) / 1.32);
+    const step = (right - left) / count;
+    for (let j = 1; j < rows.length; j++) {
+      const offset = j % 2 === 0 ? 0.5 : 0;
+      for (let i = 0; i < count + offset; i++) {
+        const a = Math.max(left, left + step * (i - offset)) + 0.018;
+        const b = Math.min(right, left + step * (i + 1 - offset)) - 0.018;
+        const low = rows[j - 1] + 0.02, high = rows[j] - 0.016;
+        const ink = [0xffedc9, 0xffe9be, 0xfce7c3, 0xffefcb, 0xfce3b7][(i * 3 + j * 2) % 5];
+        stone.face(ink, [[a, low, plane(a)], [b, low, plane(b)], [b, high, plane(b)], [a, high, plane(a)]],
+          [0.84, 0.91, 1.12, 1.06]);
+      }
+    }
+  };
+  stonework(-4.5, 4.5, [11.38, 12.12, 12.43, 13.19, 13.95, 14.8], x => -33 + towerDepth(x) + 0.01);
+  for (const [a, b] of [[-13, 7], [10, 13]]) {
+    stonework(a, b, [8.37, 9.03, 9.69, 10.1], () => -19.973);
+  }
+
+  // Paired brackets below the coping break up the long faces of the
+  // north wall, leaving the open arch, parapets and wall walk untouched.
+  const { min, max } = level.solids[castleSupport(34)];
+  for (const sign of [-1, 1]) {
+    const z = sign > 0 ? max[2] : min[2];
+    for (let j = 0; j < 6; j++) {
+      const mid = min[0] + (j + 0.5) * (max[0] - min[0]) / 6;
+      for (const x of [mid - 0.26, mid + 0.26]) {
+        const p = (u: number, drop: number, relief: number): Point =>
+          [x + u * sign, max[1] - drop, z + relief * sign];
+        stone.face(0xe6bd83, [p(-0.11, 1.14, 0.035), p(0.11, 1.14, 0.035), p(0.17, 0.59, 0.18), p(-0.17, 0.59, 0.18)],
+          [0.52, 0.64, 1.15, 1.08]);
+        for (const s of [-1, 1]) {
+          stone.face(0xb9804d, [p(s * 0.11, 1.14, 0.035), p(s * 0.17, 0.59, 0.18), p(s * 0.17, 0.59, 0), p(s * 0.11, 1.14, 0)]);
+        }
+      }
+      stone.face(shell, [[mid - sign * 0.57, max[1] - 0.62, z + 0.184 * sign], [mid + sign * 0.57, max[1] - 0.62, z + 0.184 * sign],
+        [mid + sign * 0.57, max[1] - 0.38, z + 0.016 * sign], [mid - sign * 0.57, max[1] - 0.38, z + 0.016 * sign]], [0.59, 0.62, 1.19, 1.14]);
+    }
+  }
+}

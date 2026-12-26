@@ -1,6 +1,7 @@
 import * as T from "three";
 import { castleSupport, type CastlePiece } from "@/game/content/castle";
 import type { Level, Solid } from "@/game/levels";
+import { towerDepth } from "@/game/art/skykeep-terraces";
 import { Inlay, type Point } from "@/game/art/inlay";
 import { courseBlock, strap } from "@/game/art/relief";
 import { edges } from "@/game/art/terraces";
@@ -320,12 +321,11 @@ function gallery(b: Inlay) {
   // Broad curved front of the keep, with a fine shadow beneath the two
   // cornices. Facing stones stay within the overhang of the great eave.
   b.at("front", 0, 11, -33);
-  const depth = (u: number) => 0.079 + 0.108 * (1 - (u / 4.5) ** 2);
   for (let i = -4; i < 4; i++) {
     const a = i * 1.125, c = a + 1.125;
     const course = (y: number, h: number, d: number, ink: number, light: number) =>
-      b.quad([a, y, depth(a) + d], [c, y, depth(c) + d], [c, y + h, depth(c) + d], [a, y + h, depth(a) + d], ink, light);
-    course(0, 4.18, 0, 0xe2b271, 0xffebba);
+      b.quad([a, y, towerDepth(a) + d], [c, y, towerDepth(c) + d], [c, y + h, towerDepth(c) + d], [a, y + h, towerDepth(a) + d], ink, light);
+    course(0, 4.18, 0, 0xd2985b, 0xe1b477);
     course(0, 0.38, 0.024, bed, chalk);
     course(1.12, 0.23, 0.032, 0xa06c46, cream);
     course(1.34, 0.095, 0.04, copper, gold);
@@ -352,7 +352,7 @@ function gallery(b: Inlay) {
   // Fluted shafts catch the light between windows, from the plinth to
   // the eaves. Their capitals stay well inside the tiled overhang.
   for (const x of [-4.29, -1.38, 1.38, 4.29]) {
-    b.at("front", x, 11, -33 + depth(x) + 0.012);
+    b.at("front", x, 11, -33 + towerDepth(x) + 0.012);
     for (const s of [-1, 1]) {
       b.quad([s * 0.127, 0.37, 0], [0, 0.37, 0.092], [0, 3.86, 0.092], [s * 0.127, 3.86, 0], s < 0 ? sand : bed, s < 0 ? chalk : sand);
     }
@@ -362,7 +362,7 @@ function gallery(b: Inlay) {
     }
   }
   for (const x of [-2.7, 0, 2.7]) {
-    casement(b, "front", x, 12.76, -33 + depth(x) + (x ? 0.025 : 0), 1.12, 2.05, 0.68);
+    casement(b, "front", x, 12.76, -33 + towerDepth(x) + (x ? 0.025 : 0), 1.12, 2.05, 0.68);
   }
 }
 

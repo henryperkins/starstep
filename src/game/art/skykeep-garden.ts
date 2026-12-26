@@ -1,5 +1,5 @@
 import * as T from "three";
-import { terraceInlay } from "@/game/art/skykeep-terraces";
+import { dressTerraces, terraceInlay } from "@/game/art/skykeep-terraces";
 import { LEVELS, type DoorDef, type Level } from "@/game/levels";
 import { picture } from "@/game/art/skykeep-paint";
 import type { SealSurround } from "@/game/restoration";
@@ -500,7 +500,7 @@ function palm(growth: Relief, x: number, z: number, side: number, scale: number)
   }
 }
 
-function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<typeof shadeBrush>, frame?: SealSurround) {
+function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<typeof shadeBrush>, frame?: SealSurround, castle = false) {
   let growth = curtain;
   let seed = 3945;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -546,7 +546,7 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
       }
     }
   }
-  function runner(x: number, y: number, z: number, length: number, size: number, drift: number) {
+  function runner(x: number, y: number, z: number, length: number, size: number, drift: number, surface = wall) {
     const count = Math.ceil(length / (size * 0.49));
     let prev = x,
       lastZ = z - 0.28;
@@ -574,8 +574,8 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
       );
       prev = u;
       lastZ = depth;
-      if (z < wall + 1 && i % 2 === 0)
-        shade.spot(u, v - 0.13, wall + 0.008, size * 2.35, size * 2.45);
+      if (z < surface + 1 && i % 2 === 0)
+        shade.spot(u, v - 0.13, surface + 0.008, size * 2.35, size * 2.45);
     }
   }
   function tuft(x: number, y: number, z: number, size: number) {
@@ -646,6 +646,26 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
     moss(x, 0.17, wall + 0.119, 1.41);
     if (random() < 0.45) moss(x + 0.23, 0.68, wall + 0.157, 0.64);
   }
+  if (castle) {
+    // Keep the seed and outlines of the original wall and palms. New
+    // runners hang close to the stone and use the existing patina atlas.
+    const original = seed;
+    seed = 2649;
+    for (const [x, y, surface, length, size] of [
+      [-12.93, 10.37, -19.969, 1.59, 0.37], [-7.23, 10.39, -19.969, 1.24, 0.33],
+      [3.83, 10.39, -19.969, 1.46, 0.32], [12.81, 10.4, -19.969, 1.76, 0.43],
+      [-27.04, 7.01, -12.8, 1.16, 0.35], [-25.13, 9.93, -12.8, 1.92, 0.38],
+      [-24.55, 5.89, -10.4, 2.38, 0.42], [23.12, 5.94, -8.4, 2.62, 0.47],
+      [29.92, 5.93, -8.4, 2.06, 0.41], [40.25, 5.93, -8.4, 2.27, 0.48],
+      [42.09, 7.54, -8.4, 2.35, 0.49], [45.93, 7.54, -8.4, 1.48, 0.37],
+    ]) {
+      for (const s of [-1, 0, 1]) {
+        runner(x + s * size * 0.81, y, surface + 0.18 + random() * 0.074, length * (s ? 0.38 + random() * 0.39 : 1),
+          size, s * 0.14 - 0.04, surface);
+      }
+    }
+    seed = original;
+  }
   // The low tufts have contact stamps and the moss hugs the stone. Keep
   // the sun shadows of the palms and the runners on the gate and tower.
   const shadowStart = garden.positions.length / 3;
@@ -674,7 +694,8 @@ function buildGarden(frame?: SealSurround, castle?: Level) {
   if (castle) terraceInlay(metal, castle);
   const shade = shadeBrush();
   const curtain = new Relief();
-  const shadowStart = ivy(stone, growth, curtain, shade, frame);
+  const shadowStart = ivy(stone, growth, curtain, shade, frame, !!castle);
+  if (castle) dressTerraces(stone, castle);
   return {
     castle, frame: frame && { ...frame }, shadowStart,
     stone: stone.geometry(), metal: metal.geometry(), growth: growth.geometry(),

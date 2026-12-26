@@ -135,3 +135,33 @@ test("Roof and wall inlays sit flush on supported tops in the existing garden dr
   }
   for (const piece of [29, 30, 31, 33, 34, 39, 40, 46, 55, 56, 79, 82]) assert(touched.has(castleSupport(piece)));
 });
+
+test("Sunlit ashlar and wall ivy follow the tower and leave the high door and arch clear", t => {
+  canvas(t);
+  const level = buildIntegratedContext().levels.keep!, ramp = new T.Texture();
+  const plain = visit(ramp).root, rich = visit(ramp, frame, level).root;
+  const pos = (root: T.Group, name: string) => (root.getObjectByName(name) as T.Mesh).geometry.attributes.position;
+  const stones = pos(rich, "garden-coping");
+  let high = 0;
+  for (let i = pos(plain, "garden-coping").count; i < stones.count; i++) {
+    const x = stones.getX(i), y = stones.getY(i), z = stones.getZ(i);
+    if (y > 11 && z > -33 && z < -32.68 && Math.abs(x) < 4.5) high++;
+    if (x > 7 && x < 10 && y > 8 && y < 10.4) assert(z < -20 || z > -19);
+  }
+  assert(high > 100, "the main tower still has a flat, unjointed face");
+  const mesh = rich.getObjectByName("garden-ivy") as T.Mesh;
+  const surface = pos(rich, "garden-ivy");
+  let left = 0, right = 0, north = 0;
+  for (let i = 0; i < surface.count; i++) {
+    const x = surface.getX(i), y = surface.getY(i), z = surface.getZ(i);
+    if (z > -20 && z < -19.35 && y > 8) {
+      assert(x <= 7 || x >= 10);
+      if (x < 0) left++; else right++;
+    }
+    if (x > 22.6 && z > -8.4 && z < -7.8) north++;
+  }
+  assert(left && right && north, "the gallery and north wall need rooted runners");
+  (mesh.onBeforeShadow as () => void)();
+  assert.equal((surface.count - mesh.geometry.drawRange.start) / 3, 1916, "flat ivy has baked contact shading");
+  (mesh.onAfterShadow as () => void)();
+});
