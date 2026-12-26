@@ -48,7 +48,7 @@ export function terraceInlay(b: Tracer, level: Level, stone: Tracer) {
     if (ground) continue;
 
     // Run the border along the walking direction. Let neighbouring
-    // slabs to meet without painting a threshold across the route.
+    // slabs meet without painting a threshold across the route.
     for (const edge of [0.33, wide - 0.33]) {
       const margin = edge > wide / 2 ? wide : 0;
       tile(0.02, Math.min(edge, margin), long - 0.02, Math.max(edge, margin), 0xd6b080, 0.011);
@@ -62,7 +62,7 @@ export function terraceInlay(b: Tracer, level: Level, stone: Tracer) {
       }
     }
     if (piece === 56 || piece === 40) {
-      compass(b, point(long / 2, wide / 2, 0), piece === 56 ? 2.12 : 1.37, piece === 56);
+      compass(b, stone, point(long / 2, wide / 2, 0), piece === 56 ? 2.12 : 1.37, piece === 56);
     } else if ([35, 36, 57, 58, 82].includes(piece)) {
       // Cut the corners of the smaller courts with a fan of short
       // brass and blue-green leaves. Leave the middle stone unmarked.
@@ -120,23 +120,34 @@ export function terraceInlay(b: Tracer, level: Level, stone: Tracer) {
     }
   }
   const hall = level.solids[castleSupport(55)];
-  letter(b, hall.max[1], hall.max[2] - 6.7);
+  letter(b, stone, hall.max[1], hall.max[2] - 6.7);
 }
 
 // A stone wind rose, flat and matte. The long vanes point along the
 // walls, echoing the feather shapes on the gallery's winged letter.
-function compass(b: Tracer, [x, y, z]: Point, radius: number, great: boolean) {
+function compass(b: Tracer, stone: Tracer, [x, y, z]: Point, radius: number, great: boolean) {
   const p = (a: number, r: number, h: number): Point =>
     [x + Math.sin(a * Math.PI / 8) * r * radius, y + h, z + Math.cos(a * Math.PI / 8) * r * radius];
   const n = great ? 16 : 8, step = 16 / n;
   for (let i = 0; i < 16; i += step) {
     const j = i + step;
-    b.face(i % 4 ? 0xefd6ae : 0xf6dbac, [p(0, 0, 0.014), p(i, 0.89, 0.014), p(j, 0.89, 0.014)]);
+    stone.face(i % 2 ? 0xffe1b2 : 0xffefcf, [p(0, 0, 0.014), p(i, 0.89, 0.014), p(j, 0.89, 0.014)], [0.88, 1.06, 0.94]);
     b.face(i % 4 ? sea : 0x316661, [p(i, 0.89, 0.014), p(i, 1, 0.014), p(j, 1, 0.014), p(j, 0.89, 0.014)], [0.7, 1.18, 0.92, 1]);
     b.face(honey, [p(i, 1, 0.014), p(i, 1.037, 0.014), p(j, 1.037, 0.014), p(j, 1, 0.014)]);
   }
   for (let i = 0; i < 16; i += 2) {
     const major = i % 4 === 0;
+    // Cut brass pointers into the blue rim. A second, finer course
+    // joins the tips of the four short vanes on the larger landing.
+    const rim = major ? 0.123 : 0.085;
+    b.face(shell, [p(i - 0.19, 0.93, 0.022), p(i, 0.93 - rim, 0.022),
+      p(i + 0.19, 0.93, 0.022), p(i, 0.93 + rim, 0.022)], [0.57, 1.12, 1.34, 0.88]);
+    if (great) {
+      for (let k = i; k < i + 2; k++) {
+        b.face(0xb9783a, [p(k, 0.6, 0.017), p(k, 0.626, 0.017), p(k + 1, 0.626, 0.017), p(k + 1, 0.6, 0.017)]);
+      }
+    }
+    b.face(i % 4 ? honey : 0xecbb66, [p(i, 0, 0.026), p(i, 0.16, 0.026), p(i + 2, 0.16, 0.026)], [1.41, 0.86, 1.04]);
     const head = p(i, major ? 0.89 : 0.61, 0.021), foot = p(i, 0.09, 0.021);
     for (const s of [-1, 1]) b.face(major ? sea : honey, [foot, p(i + s, 0.29, 0.021), head],
       s === 1 ? [1.24, 1.5, 0.99] : [0.46, 0.89, 0.6]);
@@ -145,14 +156,18 @@ function compass(b: Tracer, [x, y, z]: Point, radius: number, great: boolean) {
 
 // Matte stone and blue-green tesserae. The winged letter is flush with the
 // paving, without the glow or upright silhouette of a pickup or a gate.
-function letter(b: Tracer, y: number, z: number) {
+function letter(b: Tracer, stone: Tracer, y: number, z: number) {
   const p = (x: number, v: number, lift = 0.026): Point => [x, y + lift, z + v];
   const at = (j: number, r: number) => p(Math.sin(j * Math.PI / 16) * r, Math.cos(j * Math.PI / 16) * r, 0.018);
   for (let i = 0; i < 32; i++) {
-    b.face(i % 2 ? 0xe7c793 : 0xf0d3a2, [p(0, 0, 0.018), at(i, 2.72), at(i + 1, 2.72)]);
+    stone.face(i % 2 ? 0xf4d09b : 0xffe7c3, [p(0, 0, 0.018), at(i, 2.72), at(i + 1, 2.72)], [0.98, 1.12, 1.03]);
     for (const [inset, rim, ink] of [[2.72, 2.82, honey], [2.82, 3.06, sea], [3.06, 3.14, honey]]) {
       b.face(ink, [at(i, inset), at(i, rim), at(i + 1, rim), at(i + 1, inset)], [1, 0.85, 1, 1.2]);
     }
+  }
+  const atRim = (j: number, r: number) => p(Math.sin(j * Math.PI / 16) * r, Math.cos(j * Math.PI / 16) * r, 0.023);
+  for (let i = 0; i < 32; i += 2) {
+    b.face(shell, [atRim(i - 0.31, 2.94), atRim(i, 2.8), atRim(i + 0.31, 2.94), atRim(i, 3.08)], [0.48, 1, 1.2, 1.07]);
   }
   b.face(0x90582f, [p(-1, -0.7), p(-1, 0.7), p(1, 0.7), p(1, -0.7)]);
   for (const s of [-1, 1]) {

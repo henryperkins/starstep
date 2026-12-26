@@ -200,7 +200,7 @@ test("Carved paving only dresses supported roofs and walks, including the whole 
   const coping = (root: T.Group) => (root.getObjectByName("garden-coping") as T.Mesh).geometry.attributes;
   const start = coping(visit(ramp).root).position.count;
   const { position: p, color, normal, uv } = coping(visit(ramp, frame, level).root);
-  const tints = new Map<number, Set<number>>();
+  const tints = new Map<number, Set<number>>(), medallions = new Set<number>();
   for (let i = start; i < p.count; i += 3) {
     if (Math.abs(normal.getY(i)) < 0.999) continue;
     const support = level.solids.findIndex(({ min, max }) => [i, i + 1, i + 2].every(j =>
@@ -208,6 +208,7 @@ test("Carved paving only dresses supported roofs and walks, including the whole 
       p.getY(j) > max[1] && p.getY(j) < max[1] + 0.04));
     assert.ok(support >= 0, "unsupported paver at " + [p.getX(i), p.getY(i), p.getZ(i)]);
     assert(normal.getY(i) > 0, "lit from above");
+    if (p.getY(i) - level.solids[support].max[1] > 0.012) medallions.add(support);
     const a = new T.Vector3().fromBufferAttribute(p, i);
     for (const j of [i + 1, i + 2]) {
       const repeats = Math.hypot(uv.getX(j) - uv.getX(i), uv.getY(j) - uv.getY(i));
@@ -221,6 +222,7 @@ test("Carved paving only dresses supported roofs and walks, including the whole 
     assert((tints.get(castleSupport(id))?.size ?? 0) >= 3, "stone tones on " + id);
   }
   assert(!tints.has(castleSupport(21)));
+  assert.deepEqual(medallions, new Set(([40, 55, 56] as const).map(castleSupport)), "both compasses and the letter use cut limestone");
 });
 
 test("The outer wall, rear gallery and belfry have sloping foundations clear of the arch and the recovery walk", t => {
