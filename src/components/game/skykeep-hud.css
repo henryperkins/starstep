@@ -272,12 +272,14 @@
   border: 2px solid #ffe68b;
   border-radius: 50%;
   color: #073d41;
-  background: radial-gradient(ellipse at 36% 29%, #fff49e, #ffc335 54%, #d1790b);
+  background: linear-gradient(#ffe88b, #f4ac21);
   box-shadow: 0 1px #a75711, inset 0 0 0 1px #b46b14, inset 0 0 0 2px #ffed8d;
 }
 .courier-stamp small { display: block; font-size: 0.86em; color: #ffe181; margin-top: 2px; }
 .courier-stamp[data-graduated] { border-color: #fff0a5; box-shadow: 0 0 0 2px #81511d, 0 0 0 4px #ffdd82; }
-.courier-stamp:not([data-still]) { animation: seal-ink 2s ease both; }
+/* Paint the first stamp fully opaque. Starting with a transform and a
+   translucent layer stalled the first landing on the GTX 1070. */
+.courier-stamp:not([data-still]) { animation: seal-ink 0.34s 1.66s ease both; }
 /* Graduation can happen with the belfry and board both behind Pip. */
 .courier-stamp[data-graduated]:not([data-still])::before,
 .courier-stamp[data-graduated]:not([data-still])::after {
@@ -296,8 +298,7 @@
   45% { opacity: 1; transform: scale(1); }
 }
 @keyframes seal-ink {
-  from { opacity: 0.7; transform: translateY(-2px); }
-  6%, 83% { opacity: 1; transform: none; }
+  from { opacity: 1; }
   to { opacity: 0; }
 }
 @media (orientation: portrait), (max-width: 699px) {
