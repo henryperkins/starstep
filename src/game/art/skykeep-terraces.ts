@@ -224,10 +224,46 @@ function foundations(stone: Tracer, level: Level) {
   }
 }
 
+// A shallow cut in K01's east face. The two sides of each stroke catch
+// different amounts of light, with the same grain as the other carvings.
+function flights(stone: Tracer, wall: number) {
+  for (const [z, y, scale] of [[-13.96, 5.34, 1], [-15.82, 4.01, 0.75], [-17.18, 2.89, 0.55]]) {
+    let depth = 0.01;
+    // A tapered chisel stroke along a quadratic curve, in the wall plane.
+    const stroke = (u: number, v: number, a: number, b: number, x: number, h: number, width: number) => {
+      depth += 0.002; // Keep the crossing cuts stable at the shoulder.
+      const point = (x: number, h: number): Point => [wall + depth, y + h * scale, z - x * scale];
+      const section = (t: number) => {
+        const s = 1 - t, dx = s * (a - u) + t * (x - a), dy = s * (b - v) + t * (h - b);
+        const d = width * (1 - t * t) / Math.hypot(dx, dy);
+        const p = s * s * u + 2 * s * t * a + t * t * x, q = s * s * v + 2 * s * t * b + t * t * h;
+        return [-1, 0, 1].map(k => point(p - k * dy * d, q + k * dx * d));
+      };
+      let start = section(0);
+      const steps = width < 0.06 ? 6 : 3;
+      for (let i = 1; i <= steps; i++) {
+        const end = section(i / steps);
+        for (const side of [0, 1]) {
+          const face = [start[side], end[side], start[side + 1]];
+          if (i !== steps) face.splice(2, 0, end[side + 1]);
+          stone.face(side ? 0xb58a6b : 0xffebcf, face, side ? [0.94, 0.97, 1.11, 1.08] : [1.17, 1.21, 1.07, 1.01]);
+        }
+        start = end;
+      }
+    };
+    stroke(0, 0, 0.58, 0.37, 1.79, 0.22, 0.135);
+    stroke(0, 0, -0.27, -0.62, 0.16, -1.18, 0.126);
+    stroke(0, 0, 0.43, -0.23, 0.94, -0.83, 0.138);
+    stroke(0, 0, -0.11, 0.21, -0.48, 0.29, 0.119);
+    stroke(0.09, -0.58, 0.41, -2.06, (18.57 + z) / scale, (1.55 - y) / scale, 0.049);
+  }
+}
+
 // Limestone under the smooth enamel, laid one course at a time. On the
 // convex front the pale blocks follow the same bow as the window reveals.
 export function dressTerraces(stone: Tracer, level: Level) {
   foundations(stone, level);
+  flights(stone, level.solids[1].max[0]);
   const stonework = (left: number, right: number, rows: number[], plane: (x: number) => number) => {
     const count = Math.round((right - left) / 1.32);
     const step = (right - left) / count;

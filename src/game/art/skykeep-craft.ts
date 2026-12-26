@@ -1,11 +1,12 @@
 import * as T from "three";
-import { Inlay } from "@/game/art/inlay";
+import { Inlay, turn } from "@/game/art/inlay";
+import { chart, paintChart } from "@/game/art/skykeep-chart";
 import { picture } from "@/game/art/skykeep-paint";
 import { seedStream } from "@/game/presentation";
 
 // One small sheet for the whole castle. The unpainted corner is white so
 // the same draw can carry the older solid-colour reliefs and moving flags.
-const width = 512, height = 256;
+const width = 512, height = 768;
 
 export class CastleBrush extends Inlay {
   private readonly marks: number[] = [];
@@ -20,6 +21,20 @@ export class CastleBrush extends Inlay {
     const v = this.vertexCount;
     this.marks.push(v - 3, 314, 70, v - 2, 314 + 54 * Math.cos(a), 70 - 54 * Math.sin(a),
       v - 1, 314 + 54 * Math.cos(b), 70 - 54 * Math.sin(b));
+  }
+  // One flat fan. North lies to the right when looking home, so the
+  // clouds run towards the hall. No separate decal, depth or shadow pass.
+  starChart(x: number, y: number, z: number) {
+    const n = 72;
+    this.at("top", x, y, z);
+    const rim = (i: number) => [chart.x + chart.radius * Math.sin(i * turn / n),
+      chart.y + chart.radius * Math.cos(i * turn / n)];
+    const start = this.vertexCount;
+    this.rim(0, 0, 0, 4.78, 0.016, 0xffffff, n);
+    for (let i = 0; i < n; i++) {
+      const v = start + i * 3;
+      this.marks.push(v, chart.x, chart.y, v + 1, ...rim(i), v + 2, ...rim(i + 1));
+    }
   }
   override geometry() {
     const g = super.geometry(), uv = new Uint16Array(2 * this.vertexCount);
@@ -202,6 +217,7 @@ export function castlePaint(ramp: T.Texture) {
     coping(c);
     walkway(c);
     joinery(c);
+    paintChart(c);
     const random = seedStream(193);
     for (let i = 0; i < 1580; i++) {
       c.fillStyle = i % 2 ? "#43240b10" : "#fffed717";

@@ -298,7 +298,7 @@ function pier(b: Inlay, side: Side, x: number, z: number, h: number) {
 
 /** The side jambs project a little beyond the arch. A real sill gives
  * the window thickness at the oblique angles seen from a neighbouring roof. */
-function casement(b: CastleBrush, side: Side, x: number, y: number, z: number, w: number, h: number, relief = 1) {
+function casement(b: CastleBrush, side: Side, x: number, y: number, z: number, w: number, h: number, relief = 1, sunburst = false) {
   const r = w / 2 + min(0.19, w * 0.18), spring = h - w / 2;
   b.at(side, x, y, z);
   if (relief !== 1) b.project(([u, v, d]) => [u, v, d * relief]);
@@ -309,6 +309,15 @@ function casement(b: CastleBrush, side: Side, x: number, y: number, z: number, w
     const l = i * PI / 8, t = (i + 1) * PI / 8;
     b.tri([0, spring, 0.075], hood(l), hood(t), 0xfffbef);
     b.rose(l, t);
+  }
+  // Fine brass rays meet the diamond in the four east-facing lights
+  // which overlook the star chart. Keep the other window designs intact.
+  if (sunburst) {
+    const hub = spring * (1 - 16 / 161);
+    for (const a of [1, 2, 4, 5]) {
+      const u = r * 0.63 * cos(a * PI / 6), v = spring + r * 0.63 * sin(a * PI / 6);
+      b.tri([-0.036, hub, 0.087], [0.036, hub, 0.087], [u, v, 0.087], gold, cream, gold);
+    }
   }
   for (const s of [-1, 1]) {
     b.quad([s * r, 0, 0.014], [s * r, 0, 0.075], [s * r, spring, 0.075], [s * r, spring, 0.014], bed, sand);
@@ -621,12 +630,12 @@ function draw(level: Level) {
     ["left", 46.4, -2, 3.2], ["left", 46.4, 5, 3.2], ["left", 46.4, 12, 3.2], ["left", 46.4, 19, 3.2],
   ] as const) pier(b, side, x, z, h);
 
-  for (const [side, x, y, z, w, h] of [
+  for (const [side, x, y, z, w, h, sunburst] of [
     ["right", 4.5, 13.1, -36, 0.95, 1.7], ["left", -4.5, 13.1, -36, 0.95, 1.7],
     ["left", -14, 7.5, -23.2, 1.2, 2],
-    ["right", 14, 4, -23.6, 1.4, 3.8], ["right", 14, 4, -29, 1.4, 3.8], ["right", 14, 4, -34.2, 1.4, 3.8],
+    ["right", 14, 4, -23.6, 1.4, 3.8, true], ["right", 14, 4, -29, 1.4, 3.8, true], ["right", 14, 4, -34.2, 1.4, 3.8, true],
     ["front", -14, 11.8, -35.5, 0.7, 1.3], ["left", -16, 11.8, -37.5, 0.7, 1.3],
-    ["front", 14, 11.8, -35.5, 0.7, 1.3], ["right", 16, 11.8, -37.5, 0.7, 1.3], ["right", 16, 5, -37.5, 0.8, 1.8],
+    ["front", 14, 11.8, -35.5, 0.7, 1.3], ["right", 16, 11.8, -37.5, 0.7, 1.3], ["right", 16, 5, -37.5, 0.8, 1.8, true],
     ["front", -28.41, 7.43, -12.8, 0.99, 2.32], ["front", -26.39, 7.43, -12.8, 0.99, 2.32],
     ["front", 15.35, 6.95, -5.4, 0.86, 2.05], ["front", 16.88, 6.95, -5.4, 0.86, 2.05],
     ["right", 18.8, 7, -8, 1.04, 2.11], ["left", 13.6, 7, -8, 1.04, 2.11], ["back", 16.2, 7, -10.6, 1.04, 2.11],
@@ -638,7 +647,7 @@ function draw(level: Level) {
     ["back", -3.7, 4.5, 26.8, 0.75, 1.6], ["back", 3.7, 4.5, 26.8, 0.75, 1.6],
     ["front", -3.7, 4.5, 30.4, 0.75, 1.6], ["front", 3.7, 4.5, 30.4, 0.75, 1.6],
     ["right", 46.4, 3.4, -10.8, 0.9, 2], ["back", 44, 3.4, -13.2, 0.9, 2],
-  ] as const) casement(b, side, x, y, z, w, h);
+  ] as const) casement(b, side, x, y, z, w, h, 1, sunburst);
   gallery(b);
   for (const x of [-3.7, 3.7]) {
     banner(b, "back", x, 3.85, 26.8);
@@ -662,6 +671,7 @@ function draw(level: Level) {
   passage(b, 21.1, [1.5, 2.75, 1.25], -11.4, -8.4);
   lantern(b, 21.1, 5.6, -11.4, -1);
   trail(b);
+  b.starChart(38.18, at(87).max[1], -28.96);
   // Stepped stone under the hall's back turrets, where they overhang the island.
   for (const s of [-1, 1]) for (const [y, x, z] of [[-0.3, 15.7, -39.3], [-0.9, 15.1, -38.9], [-1.5, 14.5, -38.4]]) {
     const w = x - 12, d = -35.5 - z;

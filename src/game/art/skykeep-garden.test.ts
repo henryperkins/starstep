@@ -146,12 +146,18 @@ test("Sunlit ashlar and wall ivy follow the tower and leave the high door and ar
   const plain = visit(ramp).root, rich = visit(ramp, frame, level).root;
   const pos = (root: T.Group, name: string) => (root.getObjectByName(name) as T.Mesh).geometry.attributes.position;
   const stones = pos(rich, "garden-coping");
-  let high = 0;
+  const wall = level.solids[1];
+  let high = 0, carving = 0;
   for (let i = pos(plain, "garden-coping").count; i < stones.count; i++) {
     const x = stones.getX(i), y = stones.getY(i), z = stones.getZ(i);
+    if (z > wall.min[2] && z < wall.max[2] && y > 0 && y < wall.max[1] && x > wall.max[0] && x < wall.max[0] + 1) {
+      assert(x - wall.max[0] <= 0.021 && y > 1.4 && y < 6, "keep the swifts flush with the east face");
+      carving++;
+    }
     if (y > 11 && z > -33 && z < -32.68 && Math.abs(x) < 4.5) high++;
     if (x > 7 && x < 10 && y > 8 && y < 10.4) assert(z < -20 || z > -19);
   }
+  assert(carving > 0, "missing swift carving");
   assert(high > 100, "the main tower still has a flat, unjointed face");
   const mesh = rich.getObjectByName("garden-ivy") as T.Mesh;
   const surface = pos(rich, "garden-ivy");

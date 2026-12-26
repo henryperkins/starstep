@@ -110,10 +110,10 @@ test("The six tiled roofs, glazing and weathered caps share one set of bounded a
   const tiled = new Set<number>();
   let windows = 0;
   for (let i = 0; i < uv.count; i++) {
-    const x = uv.getX(i) * 512, y = (1 - uv.getY(i)) * 256;
-    assert(x > 0 && x < 512 && y > 0 && y < 256);
+    const x = uv.getX(i) * 512, y = (1 - uv.getY(i)) * 768;
+    assert(x > 0 && x < 512 && y > 0 && y < 768);
     if (x < 240 && y < 112 && coverPart.getX(i)) tiled.add(coverPart.getX(i));
-    if (x > 250 && x < 375) windows++;
+    if (x > 250 && x < 375 && y < 256) windows++;
   }
   assert.deepEqual(tiled, new Set([1, 2, 3, 4, 5, 6]));
   assert(windows >= 40 * 4, "all the major windows use the same painted reveal");
@@ -180,8 +180,8 @@ test("The carved portal wedges, upper drums and both wooden closures use the sam
   let boards = 0, wedges = 0;
   const drums = towers.map(() => 0);
   for (let i = 0; i < uv.count; i++) {
-    const u = uv.getX(i) * 512, v = (1 - uv.getY(i)) * 256;
-    if (v < 138) continue;
+    const u = uv.getX(i) * 512, v = (1 - uv.getY(i)) * 768;
+    if (v < 138 || v >= 256) continue;
     if (u > 458 && v < 216) boards++;
     if (u > 385 && u < 455) {
       if (coverPart.getX(i)) drums[coverPart.getX(i) - 1]++;
@@ -427,7 +427,10 @@ test("A roof fades whole while it hides Pip or holds the lens, and no other time
 test("Coping has a separate bevel, with the cap and shoulder inside the low shadow footprint", () => {
   const { count } = shadowRange(), uv = geometry.attributes.uv;
   const shoulders = [...new Set(index.slice(0, count))].filter(i => !coverPart.getX(i));
-  const caps = faces.filter(([a]) => uv.getX(a) * 512 < 244 && (1 - uv.getY(a)) * 256 > 192);
+  const caps = faces.filter(([a]) => {
+    const y = (1 - uv.getY(a)) * 768;
+    return uv.getX(a) * 512 < 244 && y > 192 && y < 256;
+  });
   const teeth = shoulders.length / 20;
   assert.equal(caps.length, 2 * teeth);
   for (let i = 0; i < teeth; i++) {
@@ -439,9 +442,37 @@ test("Coping has a separate bevel, with the cap and shoulder inside the low shad
   }
 });
 
+test("The star chart is one flush, sunlit inlay beside the arrows on the north walk", () => {
+  const walk = solid(87), uv = geometry.attributes.uv;
+  const disc = faces.filter(([i]) => (1 - uv.getY(i)) * 768 > 256);
+  assert(disc.length >= 48 && disc.length <= 80);
+  const centre = point(disc[0][0]), rim = new T.Box3();
+  const path = faces.filter(([i]) => uv.getX(i) * 512 > 380 && (1 - uv.getY(i)) * 768 < 138)
+    .flat().map(point).filter(p => p.x > 33 && p.x < 43);
+  assert(path.length > 0);
+  let area = 0;
+  for (const [a, b, c] of disc) {
+    assert(point(a).equals(centre));
+    const triangle = new T.Triangle(point(a), point(b), point(c));
+    area += triangle.getArea();
+    assert(triangle.getNormal(new T.Vector3()).y > 0.999);
+    for (const i of [a, b, c]) {
+      const p = point(i);
+      rim.expandByPoint(p);
+      assert(p.x >= walk.min[0] && p.x <= walk.max[0] && p.z >= walk.min[2] && p.z <= walk.max[2]);
+      assert(p.y === centre.y && p.y > walk.max[1] + 0.009);
+      assert.equal(coverPart.getX(i), 0);
+      assert(Math.abs(uv.getX(i) * 512 - 256 + (p.z - centre.z) * 248 / 4.78) < 0.02);
+      assert(Math.abs((1 - uv.getY(i)) * 768 - 512 - (p.x - centre.x) * 248 / 4.78) < 0.02);
+    }
+  }
+  assert(area > 71 && area < 72);
+  assert(rim.max.z + 0.1 < Math.min(...path.map(p => p.z)), "keep the homeward ribbon clear");
+});
+
 test("The inlaid walk forms one supported strip through the arch, with no raised edges", () => {
   const uv = geometry.attributes.uv;
-  const walk = faces.filter(([a]) => uv.getX(a) * 512 > 380 && (1 - uv.getY(a)) * 256 < 138);
+  const walk = faces.filter(([a]) => uv.getX(a) * 512 > 380 && (1 - uv.getY(a)) * 768 < 138);
   assert(walk.length > 80 && walk.length % 2 === 0);
   let previous: T.Vector3[] | undefined;
   for (let i = 0; i < walk.length; i += 2) {

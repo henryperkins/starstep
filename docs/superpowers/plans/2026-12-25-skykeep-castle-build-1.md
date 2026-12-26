@@ -16,6 +16,8 @@ Use [project instructions](../../../AGENTS.project.md) and the [command guide](.
 
 After the [first visual pass](2026-12-26-skykeep-visual-pass.md), Henry authorized the [final artistic polish](2026-12-26-skykeep-artistic-polish.md). That record covers the current framing, both timing runs and his decision to revert skyline reuse. Build 1 still awaits playtesting and acceptance. The checkpoints below preserve earlier results.
 
+On the separate `art-workflow` branch Henry chose [B · Star chart and yard version 3](../../preproduction/skykeep-opening/star-chart.md). These surface treatments leave the approved pieces and return lanes in place.
+
 ## Integrated checkpoint · 2026-12-26 UTC
 
 Tested local merge `df1873c1eb55b6c9ff475ba72d00a2ee9c2b8b0a`. The recovery branch `checkpoint/skykeep-before-m3-dac8587` points to its first parent. The second parent is main at `f6fea39`. Only the Keep binding adds the castle. Its 79 pieces include the original 17 in order and two closures. The approved walk, deeper wall 30, wall 94 barrier and three layout checks below remain intact.

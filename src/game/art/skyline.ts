@@ -93,21 +93,22 @@ const courtBanks: Partial<Record<number, [angle: number, rise: number, width: nu
   13: [-0.67, 0.154, 0.31, 0.069],
 };
 
+function puff(p: Ink, r: number, centre: number, base: number, span: number, rise: number, opacity: number) {
+  for (let j = 0; j <= 8; j++) {
+    const t = j / 8, b = centre + (2 * t - 1) * span;
+    const envelope = sin(PI * t), h = rise * (0.58 * envelope + 0.52 * abs(sin(tau * t)));
+    const k = p.point(b, r - 1, base + h, 0xfff7e9, 0);
+    p.point(b, r - 1, base + h * 0.74, 0xffeedb, opacity * envelope);
+    p.point(b, r - 1, base - 0.45 * rise * envelope, 0xd5d7ef, 0);
+    if (j) p.link(k, 3);
+  }
+}
+
 // The thin companion stroke lends its triangles to a lit fold across the
 // front of each bank and two more samples around the rounded silhouette.
 function courtCloud(p: Ink, a: number, r: number, y: number, width: number, height: number,
                     alpha: number, n: number, lobes: number[][]) {
-  function puff(centre: number, base: number, span: number, rise: number, opacity: number) {
-    for (let j = 0; j <= 8; j++) {
-      const t = j / 8, b = centre + (2 * t - 1) * span;
-      const envelope = sin(PI * t), h = rise * (0.58 * envelope + 0.52 * abs(sin(tau * t)));
-      const k = p.point(b, r - 1, base + h, 0xfff7e9, 0);
-      p.point(b, r - 1, base + h * 0.74, 0xffeedb, opacity * envelope);
-      p.point(b, r - 1, base - 0.45 * rise * envelope, 0xd5d7ef, 0);
-      if (j) p.link(k, 3);
-    }
-  }
-  if (height <= 0.016) return puff(a, y, width * 0.76, height * 1.4, alpha * 0.68);
+  if (height <= 0.016) return puff(p, r, a, y, width * 0.76, height * 1.4, alpha * 0.68);
 
   // Meet each neighbouring arc on its shoulder. At either tip all five
   // rows converge, including both of the transparent edges.
@@ -139,12 +140,13 @@ function courtCloud(p: Ink, a: number, r: number, y: number, width: number, heig
       if (i || j) p.link(k, 5);
     }
   }
-  puff(a + (x - 0.2) * width, y + 0.12 * height, width * 0.42, height * 0.35, 0.86);
+  puff(p, r, a + (x - 0.2) * width, y + 0.12 * height, width * 0.42, height * 0.35, 0.86);
 }
 
 // Spend the ridge's four strips on two overlapping ranges. The near saddles
 // sit off the far summits so the cool folds show through the tower gaps.
-function courtRange({ point, link }: Ink, steps: number, phase: number) {
+function courtRange(layer: Ink, steps: number, phase: number) {
+  const { point, link } = layer;
   const [snow, rock, , , fog] = colors.keep;
   for (const near of [false, true]) {
     const ridge = (a: number) => {
@@ -153,7 +155,14 @@ function courtRange({ point, link }: Ink, steps: number, phase: number) {
       const shelf = near ? 0.018 * sin(5 * a + 0.6) + 0.011 * cos(13 * a)
         : 0.026 * sin(4 * a + phase) + 0.015 * cos(12 * a - phase);
       const shoulder = 0.008 * cos(27 * a + (near ? 0.52 : 0.2)) + 0.003 * sin(41 * a + 0.79);
-      return (near ? 0.065 : 0.091) + shelf + (near ? 0.077 : 0.115) * crest * (0.78 + 0.22 * crest) + shoulder;
+      const base = (near ? 0.065 : 0.091) + shelf + (near ? 0.077 : 0.115) * crest * (0.78 + 0.22 * crest) + shoulder;
+      // The gap above the chart looks through the village to a high pass.
+      // Stagger its two ridges and feather them back into the rest of the range.
+      if (a <= 5.42 || a >= 5.96) return base;
+      const pass = T.MathUtils.smoothstep(a, 5.42, 5.58) * (1 - T.MathUtils.smoothstep(a, 5.8, 5.96));
+      const rise = near ? 0.026 + 0.011 * cos(48 * a) :
+        0.082 * Math.exp(-(((a - 5.76) / 0.155) ** 2)) + 0.012 * cos(53 * a - 0.8);
+      return base + pass * rise;
     };
     for (let i = 0; i <= steps; i++) {
       const a = i / steps * tau, h = ridge(a);
@@ -166,7 +175,9 @@ function courtRange({ point, link }: Ink, steps: number, phase: number) {
       point(a, 128, near ? -0.15 : -0.38, fog, near ? 0 : 0.45);
       if (i) link(k, 3);
     }
+    if (!near) puff(layer, 128, 5.674, 0.128, 0.197, 0.042, 0.7);
   }
+  puff(layer, 128, 5.608, 0.071, 0.125, 0.029, 0.56);
 }
 
 export function skyline(course: CourseId, rich: boolean, low = false, castle = false) {
