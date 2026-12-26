@@ -222,3 +222,32 @@ test("with and without the observer, the same inputs give byte-identical replay 
     }
   }
 });
+
+test("a fast Pound followed by Backflip rings and announces the ninth stamp before an immediate restart", t => {
+  const storage = memoryStorage();
+  const mask = ALL_STAMPS ^ stampBit("pound") ^ stampBit("back");
+  storage()!.setItem(COURIER_KEY, JSON.stringify({ v: 1, mask }));
+  const q = open(station(75, 33.6, -3.8), storage);
+  t.after(() => q.input.dispose());
+  q.tick([J], 12);
+  q.tick([C]);
+  q.until(() => q.p.grounded);
+  assert.deepEqual(q.seen, ["pound"]);
+  q.tick([], 32);
+  q.tick([S], 10);
+  q.tick([], 10);
+  q.tick([C, J]);
+  q.until(() => q.p.grounded, [W, J]);
+  q.on(74);
+  assert.equal(q.school.view.mask, ALL_STAMPS);
+  assert.deepEqual(q.seen, ["pound", "back"]);
+  assert.equal(q.live.length, 2);
+  assert.deepEqual(q.calls, ["stamp", "bell"]);
+  assert.equal(q.school.view.graduation, 0);
+  q.sim.restart();
+  q.school.visit(q.sim);
+  q.tick([], 130);
+  assert.equal(q.school.view.mask, ALL_STAMPS);
+  assert.deepEqual(q.calls, ["stamp", "bell"]);
+  assert.deepEqual(q.seen, ["pound", "back"]);
+});

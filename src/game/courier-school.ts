@@ -72,7 +72,9 @@ export class CourierSchool {
     this.log.length = 0;
     if (!playing) return;
     if (this.left > 0 && --this.left === 0) useHud.setState({ stamp: null });
-    if (!this.left && this.pending.length) {
+    // Fresh feedback replaces the tail of a prior notice immediately. A fast
+    // Pound → Backflip must ring on landing even if the player restarts next.
+    if (this.pending.length) {
       const stamp = this.pending.shift()!;
       this.left = 120;
       const text = stamp.text === practiceText[stamp.id] ? `${stamp.text}. Stamped` : stamp.text;

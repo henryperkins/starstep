@@ -37,3 +37,9 @@ The game's fixed-step loop now hands facts to a separate observer. It keeps a ni
 The observer queues a two-second notice, uses the existing announcement channel, and hides just a matching practice instance from the same step. It also drives an original struck-bell effect and short sounds for pressing a stamp, boarding and a nearby ferry turnaround. These go through the existing effects mix. It restores the collection without replaying the ceremony.
 
 After correcting two fixture type errors, Quick passed 112 tests, lint and type checking over `4b1926f`. Another 89 focused checks included campaign saving, audio and the school. Across nine moves with both route selections the comparison test serialized the simulation replay state and Save V2 value after each tick with and without the observer. They matched, including the Lookout pickup. This compares runs on the same new geometry. It does not imply that an old route recording will match a level which has gained eleven solids. Browser appearance and hardware measurements are separate checks.
+
+### Independent check of `ab612ae`
+
+The independent reviewer confirmed identical same-geometry replay state and campaign values on the paired runs, then found two gaps. At tick 100 an immediate restart after Pound → Backflip could lose the ninth notice and bell. A new notice now replaces the tail of the preceding one immediately. A foreign tab's courier storage event could also enter the campaign observation log before the migration filter ran. The listener now excludes that specific key before collecting early and live events. The regression still records Save V2 and focus. Deliberately supplied recording commands remain intact.
+
+Both regressions failed before their fixes and passed afterward. The resulting changes passed 99 focused checks and Quick with 119 tests, lint and type checking.

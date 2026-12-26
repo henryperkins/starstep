@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { setChannel, installAudio, useSound } from "@/game/audio";
 import { LEGACY_CREST_IDS } from "@/game/legacy-crests";
 import { m3Campaign } from "@/game/content/campaign";
+import { COURIER_KEY } from "@/game/courier-record";
 import { buildIntegratedContext } from "@/game/content/integrated";
 import { GRAPHICS_KEY } from "@/game/graphics";
 import { launchGraphics, selectGraphics, useGraphics } from "@/game/graphics-store";
@@ -207,6 +208,24 @@ test("an unreadable or newer M3 save is not treated as a fresh iPhone", async (t
     assert.equal(o.map.get(V2_KEY), raw);
     assert.ok(o.adapter.every(({ op }) => op === "read"));
   }
+});
+
+test("another tab's courier awards stay out of campaign observations during boot and later play", async t => {
+  const o = origin();
+  const stamp: LegacySignal = { kind: "storage", key: COURIER_KEY, newValue: '{"v":1,"mask":32}' };
+  const opening = openCampaign(o.storage, campaign, o.host);
+  for (const send of o.handlers) send(stamp);
+  const open = await opening;
+  t.after(() => open.dispose());
+  for (const send of o.handlers) {
+    send({ ...stamp, newValue: '{"v":1,"mask":48}' });
+    send({ kind: "storage", key: V2_KEY, newValue: null });
+    send({ kind: "focus" });
+  }
+  const seen = open.session.events().filter(e => e.kind === "observation");
+  assert.deepEqual(seen.map(e => [e.signal, e.key]), [["storage", V2_KEY], ["focus", null]]);
+  assert.ok(!JSON.stringify(open.session.events()).includes(COURIER_KEY));
+  assert.equal(o.map.has(V2_KEY), false);
 });
 
 test("the upgrade watch subscribes before the first read, then the session starts from the loaded snapshot", async () => {

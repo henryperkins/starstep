@@ -1,3 +1,4 @@
+import { COURIER_KEY } from "@/game/courier-record";
 import type { MixStore } from "@/game/audio";
 import type { PresetStore } from "@/game/graphics-store";
 import type { CampaignContext } from "@/game/progression";
@@ -39,6 +40,9 @@ export async function openCampaign(
   const started = new Promise<ReturnType<typeof createSaveSession>>((resolve) => { ready = resolve; });
   const watch = createUpgradeWatch(storage, campaign, {
     listen: (handler) => host.listen((signal) => {
+      // Other tabs can earn stamps even while this page is opening. Exclude
+      // that optional record before the campaign journals any observations.
+      if (signal.kind === "storage" && signal.key === COURIER_KEY) return;
       if (session) session.observe(signal);
       else early.push(signal);
       handler(signal);
