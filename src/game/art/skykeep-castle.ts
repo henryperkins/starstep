@@ -128,7 +128,11 @@ function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lea
   if (drum) {
     const base = ring(top + 0.19, w, d);
     course(corners, base, shade, light);
-    course(base, ring(shoulder, w, d), 0xffefcf, 0xd1ac88);
+    const lintel = ring(shoulder, w, d);
+    for (let j = 0; j < n; j++) {
+      b.quad(base(j), base(j + 1), lintel(j + 1), lintel(j), 0xffefcf, 0xeac19a);
+      b.wash(388 + j % 2 * 32, 142, 32, 52);
+    }
     // These small lancets turn with the arcade on the round upper storey.
     for (let j = 0; j < n; j += 2) {
       const a = (j + 0.5) * 2 * PI / n, h = w * cos(PI / n) + 0.015;
@@ -250,13 +254,20 @@ function coping(face: Inlay, w: number) {
 }
 
 /** Long and short stones up a wall's edge, between two heights. */
-function quoins(face: Inlay, edge: number, into: number, from: number, to: number, odd: boolean, dressed: boolean) {
+function quoins(face: CastleBrush, edge: number, into: number, from: number, to: number, odd: boolean, dressed: boolean) {
   const n = max(1, round((to - from) / 0.74)), h = (to - from) / n;
   for (let i = 0; i < n; i++) {
     const w = i % 2 === Number(odd) ? 0.44 : 0.78, x = edge + into * w / 2, y = from + (i + 0.5) * h;
-    const depth = dressed ? 0.082 : 0.037;
-    if (dressed) face.rect(x, y - 0.02, w + 0.03, h, 0.018, bed);
-    face.rect(x, y + 0.01, w, h - 0.06, depth, i % 3 ? sand : 0xd2ae80, chalk);
+    const depth = dressed ? 0.063 : 0.016;
+    const base = y - h / 2 + 0.036, cap = y + h / 2 - 0.014;
+    face.rect(x, (base + cap) / 2, w, cap - base, depth, i % 3 ? sand : 0xe1b780, chalk);
+    face.wash(388 + i % 2 * 32, 142, 32, 26);
+    if (dressed) {
+      // Return the stone to the jamb. Both sides are visible from the passage.
+      for (const u of [edge, edge + into * w]) {
+        face.quad([u, base, 0], [u, base, depth], [u, cap, depth], [u, cap, 0], bed, sand);
+      }
+    }
   }
 }
 
@@ -339,7 +350,12 @@ function pinnacle(b: CastleBrush, side: number) {
   sweep(hoop(9.4, 1.36, 1.32), bed, sand);
   sweep(hoop(10.46, 1.55, 1.48), sand, cream);
   sweep(hoop(10.89, 1.33), copper, chalk);
-  sweep(hoop(13.94, 1.42), 0xd2995a, 0xffedc0);
+  const lintel = hoop(13.94, 1.42);
+  for (let i = 0; i < n; i++) {
+    b.quad(start(i), start(i + 1), lintel(i + 1), lintel(i), 0xe9bc86, 0xffedc0);
+    b.wash(388 + i % 2 * 32, 142, 32, 104);
+  }
+  start = lintel;
   sweep(hoop(14.19, 1.67), umber, gold);
   sweep(hoop(14.32, 1.62), copper, cream);
   const tiles = (to: ReturnType<typeof hoop>, rows: number) => {
@@ -435,35 +451,40 @@ const curve = ([half, spring, rise]: Arch, t: number, z = 0, grown = 0): Point =
   [-(half + grown) * cos(t * PI), spring + (rise + grown) * sin(t * PI), z];
 
 /** Stone between an arch and the flat head of the opening it stands in, with a ring of wedges round it. */
-function archway(face: Inlay, arch: Arch, head: number, ring: number, stones: number) {
+function archway(face: CastleBrush, arch: Arch, head: number, ring: number, stones: number) {
   for (let i = 0; i < stones; i++) {
     const l = i / stones, r = (i + 1) / stones, a = curve(arch, l, 0.012), c = curve(arch, r, 0.012);
     const key = i === (stones - 1) / 2, k = key ? ring * 1.3 : ring, z = key ? 0.14 : 0.08;
     face.quad(a, c, [c[0], head, 0.012], [a[0], head, 0.012], bed, sand);
     face.quad(curve(arch, l, z), curve(arch, r, z), curve(arch, r, z, k), curve(arch, l, z, k), i % 2 ? 0xcda679 : sand, i % 2 && !key ? 0xecd0a3 : chalk);
+    face.wash(388 + i % 2 * 32, 142, 32, 26);
     face.quad(curve(arch, l, 0), curve(arch, r, 0), curve(arch, r, z), curve(arch, l, z), umber, bed);
     face.quad(curve(arch, l, 0, k), curve(arch, r, 0, k), curve(arch, r, z, k), curve(arch, l, z, k), chalk);
   }
 }
 
 /** An arch through a wall: a ring on both faces, and the vault between them. */
-function passage(b: Inlay, x: number, arch: Arch, near: number, far: number) {
+function passage(b: CastleBrush, x: number, arch: Arch, near: number, far: number) {
   const head = arch[1] + arch[2];
   archway(b.at("front", x, 0, far), arch, head, 0.4, 11);
   archway(b.at("back", x, 0, near), arch, head, 0.4, 11);
   b.at("front", x, 0, 0);
-  for (let i = 0; i < 11; i++) b.quad(curve(arch, i / 11, near), curve(arch, (i + 1) / 11, near), curve(arch, (i + 1) / 11, far), curve(arch, i / 11, far), bed, sand);
+  for (let i = 0; i < 11; i++) {
+    b.quad(curve(arch, i / 11, near), curve(arch, (i + 1) / 11, near), curve(arch, (i + 1) / 11, far), curve(arch, i / 11, far), bed, sand);
+    b.wash(388 + i % 2 * 32, 142, 32, 104);
+  }
 }
 
 /** Boards with two iron straps, filling an arch or, where it has no rise, a plain frame. */
-function boards(face: Inlay, [half, spring, rise]: Arch, n: number, rand: () => number) {
+function boards(face: CastleBrush, [half, spring, rise]: Arch, n: number, rand: () => number) {
   // A little outside the arch, so the ring covers their ends.
   const head = (u: number) => spring + rise * 1.02 * sqrt(max(0, 1 - 0.87 * u * u));
   for (let i = 0; i < n; i++) {
     const l = 2 * i / n - 1, r = 2 * (i + 1) / n - 1, k = rand();
     face.quad([l * half, 0, 0.012], [r * half, 0, 0.012], [r * half, head(r), 0.012], [l * half, head(l), 0.012], bark);
     face.quad([l * half + 0.02, 0, 0.02], [r * half - 0.02, 0, 0.02], [r * half - 0.02, head(r), 0.02], [l * half + 0.02, head(l), 0.02],
-      k > 0.5 ? 0x7b4329 : 0x8a4c2e, k > 0.35 ? 0xb8713f : 0xa8643a);
+      k > 0.5 ? 0x7b4329 : 0x8a4c2e, k > 0.35 ? 0xd48a48 : 0xc17a43);
+    face.wash(i % 3 === 1 ? 462 : 482, k > 0.5 ? 142 : 214, 20, k > 0.5 ? 72 : -72);
   }
   for (const y of [spring * 0.24, spring * 0.86]) {
     face.rect(0, y, half * 1.9, 0.2, 0.045, iron, 0x596f76);
@@ -562,9 +583,9 @@ function draw(level: Level) {
   for (const [piece, from, to, ...faces] of [
     [56, 11, 15, 1, 2, 3], [57, 11, 13.5, 0, 1, 3], [58, 11, 13.5, 0, 1, 3], [40, 6.4, 10.4, 0, 1, 2],
     [35, 3.2, 5.3, 1, 2], [36, 3.2, 5.3, 2, 3], [55, 8, 10.4, 0], [37, 0, 6.8, 0, 2], [38, 0, 6.8, 0, 2], [79, 0, 7.4, 1, 2],
-  ]) edges(b, at(piece), (face, w, _h, side) => {
+  ]) edges(b, at(piece), (_, w, _h, side) => {
     if (!faces.includes(side)) return;
-    for (const s of [-1, 1]) quoins(face, s * w / 2, -s, from - at(piece).max[1], to - at(piece).max[1], (side % 2 === 0) === s > 0, piece === 37 || piece === 38);
+    for (const s of [-1, 1]) quoins(b, s * w / 2, -s, from - at(piece).max[1], to - at(piece).max[1], (side % 2 === 0) === s > 0, piece === 37 || piece === 38);
   });
   for (const [side, x, z, h] of [
     ["right", -25, -6.6, 6.4], ["right", -25, -0.8, 6.4], ["right", -25, 9, 3.2], ["right", -25, 15, 3.2], ["right", -25, 21, 3.2],

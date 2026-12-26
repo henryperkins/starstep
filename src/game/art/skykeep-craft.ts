@@ -27,7 +27,7 @@ export class CastleBrush extends Inlay {
       uv[2 * i] = Math.round(65535 * x / width);
       uv[2 * i + 1] = Math.round(65535 * (1 - y / height));
     };
-    for (let i = 0; i < this.vertexCount; i++) mark(i, 448, 224);
+    for (let i = 0; i < this.vertexCount; i++) mark(i, 484, 236);
     for (let k = 0; k < this.marks.length; k += 3) mark(this.marks[k], this.marks[k + 1], this.marks[k + 2]);
 
     g.setAttribute("uv", new T.BufferAttribute(uv, 2, true));
@@ -147,6 +147,53 @@ function walkway(c: Brush) {
   c.restore();
 }
 
+// Two staggered columns turn around the turrets. A single block from
+// the same patch dresses a jamb or wedge. Leave a white patch at lower right.
+function joinery(c: Brush) {
+  const rand = seedStream(5464);
+  c.save();
+  c.translate(388, 142);
+  c.fillStyle = "#ac9b93";
+  c.fillRect(-3, -3, 70, 110);
+  c.beginPath(); c.rect(0, 0, 64, 104); c.clip();
+  for (let j = 0; j < 4; j++) {
+    for (let i = -1; i < 2; i++) {
+      const x = 32 * i + (j % 2 ? 16 : 0), y = j * 26;
+      c.fillStyle = gradient(c, y, 26, "#fff", "#fcfff8", rand() < 0.5 ? "#efecef" : "#f2efe9", "#ded2ca");
+      c.beginPath(); c.roundRect(x + 0.45, y + 0.55, 31.1, 24.9, 2); c.fill();
+      c.fillStyle = "#fff"; c.fillRect(x + 2, y + 1, 28, 1.25);
+    }
+  }
+  for (let i = 0; i < 340; i++) {
+    c.fillStyle = i % 2 ? "#775b5522" : "#ffffff66";
+    c.fillRect(rand() * 64, rand() * 104, 0.6 + rand() * 2.6, 0.5 + rand() * 1.2);
+  }
+  c.restore();
+
+  c.save();
+  c.translate(462, 142);
+  for (const x of [0, 20]) {
+    const knot = x ? -14 : 23;
+    c.fillStyle = gradient(c, 0, 72, "#ede6d5", "#fff", "#ffeed0", "#d9b69d");
+    c.fillRect(x, 0, 20, 72);
+    for (let j = 0; j < 14; j++) {
+      const u = 1 + j * 1.32;
+      c.beginPath();
+      for (let v = 0; v <= 72; v += 2) {
+        const bend = (u - 10) * 0.7 * Math.exp(-((v - knot) ** 2) / 70);
+        c.lineTo(x + u + Math.sin(v * 0.17 + u * 0.29) * 0.68 + bend + rand() * 0.34, v);
+      }
+      c.strokeStyle = j % 3 ? "#91471f3b" : "#fffcdb99"; c.lineWidth = 0.75; c.stroke();
+    }
+    if (knot > 0) {
+      c.beginPath(); c.ellipse(x + 10, knot, 2, 4, 0.16, 0, 2 * Math.PI);
+      c.fillStyle = "#7742364c"; c.fill(); c.strokeStyle = "#71472850"; c.stroke();
+    }
+    c.fillStyle = "#8e551666"; c.fillRect(x + 18, 0, 2, 72);
+  }
+  c.restore();
+}
+
 export function castlePaint(ramp: T.Texture) {
   return picture(ramp, "spire", width, height, c => {
     c.fillStyle = "#fff"; c.fillRect(0, 0, width, height);
@@ -154,6 +201,7 @@ export function castlePaint(ramp: T.Texture) {
     lancet(c);
     coping(c);
     walkway(c);
+    joinery(c);
     const random = seedStream(193);
     for (let i = 0; i < 1580; i++) {
       c.fillStyle = i % 2 ? "#43240b10" : "#fffed717";

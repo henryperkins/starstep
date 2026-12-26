@@ -152,6 +152,23 @@ test("All six ribbons fly downwind with the Crown pennant and stay on the same c
   }
 });
 
+test("The carved portal wedges, upper drums and both wooden closures use the same sheet", () => {
+  const { uv } = geometry.attributes;
+  let boards = 0, drum = 0, wedges = 0;
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i) * 512, v = (1 - uv.getY(i)) * 256;
+    if (v < 138) continue;
+    if (u > 458 && v < 216) boards++;
+    if (u > 385 && u < 455) {
+      if (coverPart.getX(i)) drum++;
+      else if (Math.abs(position.getX(i)) < 2.53 && position.getZ(i) > 27) wedges++;
+    }
+  }
+  assert.equal(boards, (8 + 7) * 4);
+  assert.equal(drum, 2 * 16 * 4);
+  assert(wedges >= 11 * 2 * 4);
+});
+
 test("Each square landing has a rounded roof above its eaves, even from the rear", () => {
   for (const [i, [piece]] of towers.entries()) {
     const own = faces.filter(([a]) => coverPart.getX(a) === i + 1);
