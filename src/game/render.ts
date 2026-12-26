@@ -56,6 +56,8 @@ import { HeldPrograms } from "@/game/held-programs";
 import { disposeOwned, type Disposable } from "@/game/resources";
 import { mountPip } from "./art/pip";
 import { addCrownGate, addSkykeep } from "./art/skykeep";
+import { castleSupport } from "./content/castle";
+import type { SchoolView } from "./courier-school";
 import { takeBrushes } from "./art/brushes";
 import { approachAgain, approachSkykeep, finishLawn, meadowGrass } from "./art/skykeep-opening";
 import { forgetPaintings } from "./art/skykeep-paint";
@@ -357,6 +359,7 @@ export type CameraDebugState = {
 };
 
 export type WorldOptions = {
+  school?: SchoolView;
   random?: () => number;
   particleLimit?: number;
   stableBuffer?: boolean;
@@ -479,6 +482,7 @@ export class World {
   private readonly skykeepFinishes = new Map<string, THREE.Material>();
   private readonly held = new HeldPrograms();
   private skykeep?: ReturnType<typeof addSkykeep>;
+  private readonly school?: SchoolView;
   private crownGate?: ReturnType<typeof addCrownGate>;
   private readonly artKits: WorldOptions["artKits"];
   private readonly onArtStatus: WorldOptions["onArtStatus"];
@@ -564,6 +568,7 @@ export class World {
     this.shakeRandom = options?.random ?? seedStream(0x5348414b);
     this.earlyTitle = new URLSearchParams(window.location.search).get("p4-load") !== "before";
     this.artKits = options?.artKits;
+    this.school = options?.school;
     this.onArtStatus = options?.onArtStatus;
     this.requested = options?.requested ?? "balanced";
     const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820;
@@ -974,6 +979,7 @@ export class World {
         level.id === "meadow" ? meadowGrass(this.grad) : undefined);
     sim.solids.forEach((s, index) => {
       if (!s.move && (level.id === "keep" || level.id === "meadow")) return;
+      if (level.id === "keep" && level.castle && index === castleSupport(86)) return; // mountSchool draws the ferry
       const sx = s.max[0] - s.min[0];
       const sy = s.max[1] - s.min[1];
       const sz = s.max[2] - s.min[2];
@@ -1095,7 +1101,7 @@ export class World {
           shadeSurfaces(this.levelRoot, level, this.plan);
           this.retireOpening(retired, ...grounds);
         },
-        brushes,
+        brushes, this.school,
       );
       this.cancelApproach = undefined;
       this.levelRoot.getObjectByName("crest-restoration")?.traverse((part) => this.cover.add(part));

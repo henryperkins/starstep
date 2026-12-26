@@ -11,7 +11,9 @@ import { castlePaint } from "./skykeep-craft";
 import { castleArt } from "./skykeep-castle";
 import { finishFallback } from "./terrain";
 import { wallBadge } from "./terrain-paint";
-import { mountOpening } from "./skykeep-opening";
+import { courierMap, mountOpening } from "./skykeep-opening";
+import { mountSchool } from "./courier-art";
+import type { SchoolView } from "../courier-school";
 import { changed } from "@/game/comparison";
 import { produced } from "@/game/production";
 import { addDirection, directionEnamel } from "./skykeep-paving";
@@ -785,6 +787,7 @@ export function addSkykeep(
   registerCover: (parts: THREE.Object3D[]) => void,
   onIllustrated?: (retired: THREE.Object3D[], ...grounds: THREE.MeshToonMaterial[]) => void,
   brushes?: (() => void)[],
+  school?: SchoolView,
 ) {
   const finish: MaterialFactory = (key, options) => {
     // Roles include their map variant (gate + lock, seal finish, etc.).
@@ -854,6 +857,8 @@ export function addSkykeep(
     root.add(castle);
     registerCover([castle]);
   }
+  const courier = sim.level.castle ? mountSchool(root, sim.level,
+    finish("school", () => ({ map: courierMap(), vertexColors: true, side: THREE.DoubleSide })), registerCover, school) : null;
   const opening = mountOpening(root, ramp, canvas, registerCover, (retired, ...grounds) => {
     water = undefined;
     onIllustrated?.(retired, ...grounds);
@@ -862,7 +867,10 @@ export function addSkykeep(
   // Directly behind an arch the signed boom looks down along K01, inside
   // its shallow relief. Cull only the front dressing when behind its lip.
   const faceCamera = (eyeZ: number, camera?: THREE.PerspectiveCamera) => {
-    if (camera) finishSky(camera);
+    if (camera) {
+      finishSky(camera);
+      courier?.frame(camera);
+    }
     facade.visible = ornaments.visible = wallIvy.visible = eyeZ > layout.beacon[2] + (frame ? 0.35 : 0.19);
   };
   const sync = (state: Sim, elapsed: number, air?: number) => {
@@ -872,6 +880,7 @@ export function addSkykeep(
     const still = state.prefs.reducedMotion || !!systemMotion?.matches;
     const time = still ? 0 : elapsed;
     present(time, still, air !== undefined);
+    courier?.sync(state, still);
     const { glow } = restored();
     // Use the same session objective as the HUD bearing. A saved Lookout
     // alone still calls for Meadow, even where a different door is open.

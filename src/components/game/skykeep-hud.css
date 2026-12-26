@@ -237,3 +237,82 @@
   [data-life="full"] .enamel-life path:first-child { fill: CanvasText; }
   .enamel-life g { display: none; }
 }
+
+/* School feedback sits outside the lesson strip. The landing and touch
+   controls remain clear even if the award happens halfway up the shaft. */
+.courier-stamp {
+  position: absolute;
+  z-index: 11;
+  inset-inline: 0;
+  top: max(17px, env(safe-area-inset-top), var(--safe-top, 0px));
+  width: fit-content;
+  max-width: min(48vw, 340px);
+  margin-inline: auto;
+  padding: 4px 14px 4px 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #f9dd89;
+  border-radius: 24px;
+  color: #fff6db;
+  background: linear-gradient(#164c4e, #092b37);
+  box-shadow: 0 0 0 2px #0a2733, 0 4px 6px #361e2340, inset 0 1px #408084;
+  font-size: 16px;
+  font-weight: 760;
+  text-align: center;
+  line-height: 1.12;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.courier-stamp > svg {
+  flex: none;
+  width: 33px;
+  height: 33px;
+  padding: 3px;
+  border: 2px solid #ffe68b;
+  border-radius: 50%;
+  color: #073d41;
+  background: radial-gradient(ellipse at 36% 29%, #fff49e, #ffc335 54%, #d1790b);
+  box-shadow: 0 1px #a75711, inset 0 0 0 1px #b46b14, inset 0 0 0 2px #ffed8d;
+}
+.courier-stamp small { display: block; font-size: 0.86em; color: #ffe181; margin-top: 2px; }
+.courier-stamp[data-graduated] { border-color: #fff0a5; box-shadow: 0 0 0 2px #81511d, 0 0 0 4px #ffdd82; }
+.courier-stamp:not([data-still]) { animation: seal-ink 2s ease both; }
+/* Graduation can happen with the belfry and board both behind Pip. */
+.courier-stamp[data-graduated]:not([data-still])::before,
+.courier-stamp[data-graduated]:not([data-still])::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 22px;
+  background: #fff9cd;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+  animation: stamp-glint 0.72s 0.12s ease-out both;
+}
+.courier-stamp::before { left: -6px; bottom: 2px; }
+.courier-stamp[data-graduated]:not([data-still])::after { right: -4px; top: -7px; animation-delay: 0.54s; }
+@keyframes stamp-glint {
+  from, to { opacity: 0; transform: scale(0.18); }
+  45% { opacity: 1; transform: scale(1); }
+}
+@keyframes seal-ink {
+  from { opacity: 0.7; transform: translateY(-2px); }
+  6%, 83% { opacity: 1; transform: none; }
+  to { opacity: 0; }
+}
+@media (orientation: portrait), (max-width: 699px) {
+  .courier-stamp {
+    top: calc(max(12px, env(safe-area-inset-top), var(--safe-top, 0px)) + 102px);
+    max-width: min(92vw, 304px);
+    font-size: 14px;
+    padding: 3px 11px 3px 3px;
+  }
+  .courier-stamp > svg { width: 30px; height: 30px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .courier-stamp { top: max(14px, env(safe-area-inset-top)); font-size: 14px; max-width: 40vw; }
+  .courier-stamp > svg { width: 28px; height: 28px; }
+}
+@media (forced-colors: active) {
+  .courier-stamp, .courier-stamp > svg { border-color: CanvasText; color: CanvasText; }
+}

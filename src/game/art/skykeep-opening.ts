@@ -6,6 +6,7 @@ import grassURL from "./assets/greensward.webp?url";
 import stoneURL from "./assets/stonework.webp?url";
 // The approved WebP travels with the game. No fourth opening request.
 import earthURL from "./assets/packed-earth.webp?inline";
+import courierURL from "./assets/courier.webp?inline";
 import { limestone } from "./skykeep-paint";
 import { prepareScene } from "./prepare-scene";
 import { produced } from "../production";
@@ -176,6 +177,35 @@ function uploadSource(image: HTMLImageElement) {
     prepared.set(image, paper);
     return paper;
   } catch { return image; }
+}
+
+// The print belongs to one world finish, just like the gate tablets.
+// Decode during the greeting. The placeholder keeps the same shader and
+// the coloured joinery even on a first-frame Start or failed image.
+export function courierMap() {
+  const paper = document.createElement("canvas");
+  paper.width = paper.height = 1;
+  const brush = paper.getContext("2d", { willReadFrequently: true });
+  if (brush) {
+    brush.fillStyle = "#fff";
+    brush.fillRect(0, 0, 1, 1);
+  }
+  const map = new T.Texture<HTMLImageElement | HTMLCanvasElement>(paper);
+  map.name = "courier-prints";
+  map.anisotropy = 4;
+  map.colorSpace = T.SRGBColorSpace;
+  map.needsUpdate = true;
+  const load = new AbortController();
+  const cancel = () => load.abort();
+  map.addEventListener("dispose", cancel);
+  void painting(courierURL, load.signal).then(image => {
+    if (load.signal.aborted) return;
+    map.image = uploadSource(image);
+    map.needsUpdate = true;
+  }).catch((err: unknown) => {
+    if (!load.signal.aborted) console.warn("School print unavailable", err);
+  }).finally(() => map.removeEventListener("dispose", cancel));
+  return map;
 }
 
 function paintingMap(image: HTMLImageElement) {

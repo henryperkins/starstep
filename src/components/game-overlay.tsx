@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GameMenu } from "@/components/game/game-menu";
-import { Announcer, CueLane, ErrorScreen, HudBar } from "@/components/game/hud";
+import { Announcer, CourierStamp, CueLane, ErrorScreen, HudBar } from "@/components/game/hud";
 import { createRecoveryTapGuard } from "@/components/game/recovery-tap";
 import { SpeechAnnouncer, SpeechBubble } from "@/components/game/speech-bubble";
 import { TouchLayer } from "@/components/game/touch-layer";
@@ -143,6 +143,7 @@ export function GameOverlay() {
       {hud.mode !== "title" && !viewing && <HudBar hud={hud} onRetrySave={retryDuringPlay} />}
       {playing ? (
         <>
+          <CourierStamp hud={hud} />
           {line ? <SpeechBubble line={line} button={button} device={hud.promptDevice} touch={touch}
             still={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} />
             : (!touch || !shown.prompt) && <CueLane hud={shown} needsGesture={needsGesture} />}

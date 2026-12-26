@@ -103,9 +103,9 @@ const { useScenery, sceneryDefaults } = await import("@/game/scenery");
 const context = buildIntegratedContext();
 globalThis.createImageBitmap = async () => ({ width: productionHero.width, height: productionHero.width, close() {} });
 
-function open() {
+function open(school) {
   const { gl, count } = driver(), canvas = screen(gl);
-  const world = new World(canvas, { random: () => 0.5, requested: "balanced", artKits: courseArtKits });
+  const world = new World(canvas, { random: () => 0.5, requested: "balanced", artKits: courseArtKits, school });
   useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
   // A worker paints the terrain during the title. Its pixels survive a restart.
   supplyBrushes(world.grad, new Map(Object.entries(formats).map(([name, [width, height]]) =>
@@ -157,6 +157,106 @@ test("a return to Skykeep compiles nothing, and its held programs never pile up"
   }
   // Four trips have seen every course. Nothing may pile up from there.
   assert.deepEqual(live.slice(4), [live[3], live[3]]);
+});
+
+test("Courier School owns one live ferry, nine wells, a swinging bell and a persistent pair of flags", async t => {
+  const school = { mask: 0, graduation: 10, bell: 10 };
+  const { world, visit } = open(school);
+  t.after(() => world.dispose());
+  const { castleSupport } = await import("@/game/content/castle");
+  await visit("keep");
+  const root = world.levelRoot;
+  const get = name => root.getObjectByName("courier-school-" + name);
+  assert.equal(world.movers.length, 0);
+  const shapes = root.children.filter(object => object.name.startsWith("courier-school-"));
+  assert.equal(shapes.filter(object => object.name === "courier-school-ferry").length, 1);
+  const finish = get("post").material;
+  for (const mesh of shapes) assert.ok(mesh.material === finish, mesh.name);
+  assert.equal(finish.map.name, "courier-prints");
+  assert.equal(finish.map.image.width, 1024);
+  assert.equal(finish.map.image.height, 1024);
+  const bounds = mesh => {
+    mesh.geometry.computeBoundingBox();
+    return mesh.geometry.boundingBox.clone().translate(mesh.position);
+  };
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.00001, a + " vs " + b);
+  const frame = get("post");
+  frame.onBeforeShadow();
+  assert.ok(frame.geometry.drawRange.count > 0 && frame.geometry.drawRange.count < 500 * 3);
+  frame.onAfterShadow();
+  assert.equal(frame.geometry.drawRange.count, Infinity);
+  const post = bounds(frame);
+  near(post.max.y, 3.10);
+  near(post.min.y, 0);
+  near(post.max.x - post.min.x, 2.3);
+  near(get("post").position.x, 22.8);
+  near(get("post").position.z, 19.44);
+  const { sim, tick, input } = courseFixture("keep", undefined, context);
+  t.after(() => input.dispose());
+  const render = () => world.sync(sim, 1 / 60);
+  const ferry = get("ferry"), buf = ferry.geometry;
+  let west = Infinity, east = -Infinity;
+  sim.prefs.reducedMotion = true;
+  for (let i = 0; i <= 540; i++) {
+    tick([]);
+    render();
+    const actual = bounds(ferry), box = sim.colliders[castleSupport(86)];
+    assert.equal(ferry.geometry, buf);
+    for (const k of ["x", "y", "z"]) for (const side of ["min", "max"]) {
+      near(actual[side][k], box[side + k.toUpperCase()]);
+    }
+    west = Math.min(west, ferry.position.x);
+    east = Math.max(east, ferry.position.x);
+  }
+  near(west, 15.2);
+  near(east, 21.6);
+  const { uv, position, color } = get("medals").geometry.attributes;
+  const initial = uv.array.slice();
+  assert.equal(get("flags").visible, false);
+  const printed = mask => {
+    school.mask = mask;
+    render();
+    for (let i = 0; i < uv.count; i++) {
+      const bit = 1 << Math.floor(9 * i / uv.count), gold = !!(mask & bit);
+      const offset = uv.array[2 * i + 1] - initial[2 * i + 1];
+      assert.ok(Math.abs(offset - (gold ? 7168 : 0)) <= 1);
+      near(position.getZ(i), gold ? 0.008 : -0.015);
+    }
+  };
+  printed(135);
+  const version = uv.version;
+  render();
+  assert.equal(uv.version, version, "an unchanged board uploaded again");
+  sim.prefs.reducedMotion = false;
+  school.bell = 0.13;
+  school.graduation = 0.82;
+  printed(511);
+  assert.ok(get("flags").visible && get("flags").scale.y < 1);
+  assert.notEqual(get("bell").rotation.z, 0);
+  assert.ok(get("glints").visible && color.array.some(c => c > 1));
+  sim.prefs.reducedMotion = true;
+  render();
+  assert.equal(get("flags").scale.y, 1);
+  assert.equal(get("bell").rotation.z, 0);
+  assert.ok(!get("glints").visible && color.array.every(c => c === 1));
+  const retired = [];
+  for (const mesh of shapes) mesh.geometry.addEventListener("dispose", () => retired.push(mesh.name));
+  await visit("meadow");
+  assert.equal(get("ferry"), undefined);
+  assert.deepEqual(retired.sort(), shapes.map(mesh => mesh.name).sort());
+  school.graduation = school.bell = 10;
+  await visit("keep");
+  assert.equal(get("post").material, finish);
+  assert.notEqual(get("ferry").geometry, buf);
+  assert.equal(get("ferry").geometry.attributes.position.array, buf.attributes.position.array);
+  assert.equal(get("flags").visible, true);
+  assert.equal(get("glints").visible, false);
+  assert.equal(get("bell").rotation.z, 0);
+  assert.deepEqual(get("medals").geometry.attributes.uv.array, uv.array);
+  school.mask = 0;
+  render();
+  assert.deepEqual(get("medals").geometry.attributes.uv.array, initial, "a visit mutated the blank template");
+  assert.equal(get("flags").visible, false);
 });
 
 // A portal loads the court in the middle of a frame, and draws it at once.

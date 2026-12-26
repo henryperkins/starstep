@@ -74,7 +74,7 @@ export class Game {
       const stableBuffer = navigator.vendor?.startsWith("Apple") &&
         (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches);
       world = new World(canvas, {
-        stableBuffer, requested: launchGraphics(campaign.preset),
+        stableBuffer, requested: launchGraphics(campaign.preset), school: school.view,
         artKits: boot.artKits,
         onArtStatus: (course, status) => {
           if (this.dead) return;

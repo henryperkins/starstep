@@ -216,8 +216,7 @@ const battlements: readonly Edge[] = [
   [7.4, [-5.4, 26.8], [-2, 26.8], 1], [7.4, [-2, 27.2], [2, 27.2], 1], [7.4, [2, 26.8], [5.4, 26.8], 1],
   [7.4, [-5.4, 30.4], [-2, 30.4], -1], [7.4, [-2, 30], [2, 30], -1], [7.4, [2, 30.4], [5.4, 30.4], -1],
   [11, [-14, -20], [14, -20], -1], [11, [14, -36], [14, -20], -1], [11, [-14, -36], [-14, -20], 1],
-  [11.9, [41.2, -8], [46.8, -8], -1], [11.9, [41.2, -13.6], [46.8, -13.6], 1],
-  [11.9, [41.2, -13.6], [41.2, -8], 1], [11.9, [46.8, -13.6], [46.8, -8], -1],
+  // The belfry has a flat deck and two pennant sockets in the school kit.
 ];
 function teeth(b: CastleBrush, [y, [x0, z0], [x1, z1], back]: Edge, trim = false) {
   const n = max(1, round(Math.hypot(x1 - x0, z1 - z0) / 4.4)), flat = z0 === z1;
@@ -556,7 +555,7 @@ function banner(b: Inlay, side: Side, x: number, y: number, z: number) {
 }
 
 /** Ivy hanging from a joint in the wall, each leaf folded along its rib. */
-function ivy(b: Inlay, side: Side, x: number, y: number, z: number, length: number, rand: () => number, lean: Lean) {
+export function ivy(b: Inlay, side: Side, x: number, y: number, z: number, length: number, rand: () => number, lean?: Lean) {
   const greens = [0xb9cf3e, 0x9ab738, 0x789d32, 0x578637, 0x648b2c];
   b.at(side, x, y, z);
   for (let i = -2; i <= 2; i++) {
@@ -570,7 +569,7 @@ function ivy(b: Inlay, side: Side, x: number, y: number, z: number, length: numb
         const first = b.vertexCount;
         b.tri(p(0, 0, 0), p(s * 0.46, 0.37, 0.15), p(0, 1, 0.03),
           0x35582f, s < 0 ? 0xbcd83e : ink, ink);
-        lean.push([first + 1, 0.3], [first + 2, 1]);
+        lean?.push([first + 1, 0.3], [first + 2, 1]);
       }
     }
   }

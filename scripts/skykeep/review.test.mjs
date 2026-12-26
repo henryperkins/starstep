@@ -83,10 +83,10 @@ test("case and output selection reject unknown cases and existing evidence, even
   assert.throws(() => casesFor("not-a-case"), /case/i);
   assert.deepEqual(casesFor("all"), ["west", "gates", "return", "roof", "practice"]);
 });
-test("the opening counts the basin, lawn, stone and packed earth once per unique file", () => {
+test("the opening counts the basin, lawn, stone, packed earth and school once per unique file", () => {
   const asset = (name) => fileURLToPath(new URL("../../src/game/art/assets/" + name, import.meta.url));
   const files = openingFiles();
-  for (const name of ["basin.glb", "greensward.webp", "stonework.webp", "packed-earth.webp"])
+  for (const name of ["basin.glb", "greensward.webp", "stonework.webp", "packed-earth.webp", "courier.webp"])
     assert.ok(files.includes(asset(name)), "missing opening art " + name);
   assert.equal(uniqueBytes([asset("basin.glb"), asset("basin.glb")]), 192528);
   assert.equal(openingBudget().used, uniqueBytes(files));

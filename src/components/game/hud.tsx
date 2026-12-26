@@ -1,6 +1,8 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { CoinGlyph, CrestGlyph, EnamelHeart, RankFlag, RedFacet } from "./insignia";
 import { Coins, Flag, Pause, Star } from "lucide-react";
+import { dies } from "@/game/art/courier-marks";
+import { effectiveReducedMotion } from "@/game/prefs";
 import { requestConfirm, requestPause, requestRetryBoot, requestRetrySave } from "@/game/bridge";
 import { useTreatment } from "@/game/production";
 import { useChange } from "@/game/comparison";
@@ -116,6 +118,24 @@ export function HudBar({ hud, onRetrySave }: { hud: Hud; onRetrySave: () => void
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+export function CourierStamp({ hud }: { hud: Hud }) {
+  const { stamp } = hud;
+  if (!stamp || !keepPlay(hud)) return null;
+  const { shape, line, head } = dies[stamp.id];
+  return (
+    <div key={stamp.id} className="courier-stamp" aria-hidden="true" data-stamp={stamp.id}
+      data-still={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion) || undefined}
+      data-graduated={stamp.graduated || undefined}>
+      <svg viewBox="0 0 64 64" fill="currentColor" focusable="false">
+        {head && <circle cx={head[0]} cy={head[1]} r="6.1" />}
+        <path d={shape} />
+        {line && <path d={line} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5.9" fill="none" />}
+      </svg>
+      <span>{stamp.text}{stamp.graduated && <small>All nine stamps earned!</small>}</span>
     </div>
   );
 }

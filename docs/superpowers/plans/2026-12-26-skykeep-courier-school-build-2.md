@@ -43,3 +43,19 @@ After correcting two fixture type errors, Quick passed 112 tests, lint and type 
 The independent reviewer confirmed identical same-geometry replay state and campaign values on the paired runs, then found two gaps. At tick 100 an immediate restart after Pound → Backflip could lose the ninth notice and bell. A new notice now replaces the tail of the preceding one immediately. A foreign tab's courier storage event could also enter the campaign observation log before the migration filter ran. The listener now excludes that specific key before collecting early and live events. The regression still records Save V2 and focus. Deliberately supplied recording commands remain intact.
 
 Both regressions failed before their fixes and passed afterward. The resulting changes passed 99 focused checks and Quick with 119 tests, lint and type checking.
+
+## 2F · The Garden Post in play
+
+The board is 2.30 wide and 3.10 high on the raised stone shoes at x 22.8, z 19.44. The impression centres are fixed. Earning one changes its depth and print. The bell swings under the beam and the paired flags rise on the ninth stamp. Light crosses the board, with two small gold glints on the HUD for players facing away. Reduced motion goes straight to the raised flags and nine gold faces. The belfry replaces four decorative merlons with the flat top and pennant fittings. Collision geometry is unchanged.
+
+The same nine drawings supply the SVG notices and the WebP medals. The sign, winged envelope, leaves, timber, wax, caps and metalwork share the one 1024² print. Rebuild or compare it with `node --experimental-strip-types scripts/skykeep/courier-sheet.mjs --check` on the authoring host (Georgia and bundled Chromium 156.0.8078.4). No concept pixels are game assets. The first 172,990-byte sheet left the unearned marks dark and the timber blurred. The 175,604-byte revision changes the impression contrast, grain and arrow weights, enables the existing anisotropic filtering and restores a brighter golden finish under the belfry roof.
+
+The initial ivy addition exceeded the original castle mesh test at 10,246 triangles. The new leaves now travel with the new flowers. Only the main body of the post casts a shadow, taking that pass from 2,162 triangles to 352. An instrumented development arrival at 1280 × 800 then read 128 calls and 187,657 triangles. This is a development comparison. The production budget and returns require separate evidence.
+
+The real Three.js scene with the test driver checked all six bounds of the single moving ferry against the collider through 541 samples including the endpoints, one shared finish, disposal on departure and a fresh attachment on return. The print reproduced byte for byte. The 50 focused renderer, opening and review checks passed. Quick passed 144 targeted tests, lint and type checking on these edits over `eaa586f`.
+
+### Browser practice
+
+Chrome on a disposable development origin, with station placement followed by keyboard events, earned nine awards from an empty board. The first automation stopped at the existing Lookout crest. A later attempt used an old wall number and missed the second kick. Continuing through the crest and waiting for each specific contact produced one HUD notice and one live message for each of nine distinct awards. The same wall notice persisted from the airborne kick through landing. On reload the mask was 511, the flags were up, the bell at rest and the only recorded campaign pickup was Lookout. W+A moved left, W+D moved right and Pause → Resume restored play.
+
+Chrome touch emulation exercised the joystick, the slide from Dive to Jump, a separate Jump and airborne Dive tap, and landings on 84 and 85. The notice and the instruction stayed clear of the controls at 390 × 844, 360 × 800, 320 × 568 with reduced motion, and 844 × 390. Re-placing Pip at each station tests the move, not the route to it. These checks cannot qualify a physical device.
