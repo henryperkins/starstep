@@ -253,8 +253,15 @@ function pediment(b: Inlay, { x, z, course }: DoorDef) {
     }
   }
   if (course === "clouds") {
-    b.rim(0, 1.029, 0.305, 0.421, 0.229, bronze, 24, 0, Math.PI * 2, 0.158, light);
-    strap(b, -0.543, 0.789, 0.533, 1.306, 0.076, 0.272, tile, glaze);
+    // Set the tilted orbit around the glass of the keystone. A second
+    // upright hoop here would cut across the two seals behind the arch.
+    const orbit = (j: number, radius: number): Point => {
+      const a = Math.PI * j / 10, x = Math.cos(a) * radius, y = Math.sin(a) * radius;
+      return [x, 0.791 + 0.294 * x + 0.216 * y, 0.269 - y * 0.25];
+    };
+    for (let i = 0; i < 20; i++) {
+      b.quad(orbit(i, 0.48), orbit(i + 1, 0.48), orbit(i + 1, 0.413), orbit(i, 0.413), tile, glaze);
+    }
   } else if (course === "ember") {
     b.quad([-0.273, 0.757, 0.202], [0.273, 0.757, 0.202], [0.434, 1.062, 0.162], [-0.434, 1.062, 0.162], ink, tile);
     b.tri([-0.213, 1.032, 0.181], [0.207, 1.032, 0.181], [-0.077, 1.525, 0.141], bronze, tile, glaze);

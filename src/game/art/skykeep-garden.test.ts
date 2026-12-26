@@ -7,6 +7,7 @@ import { castleSupport } from "@/game/content/castle";
 import { LEVELS, type Level } from "@/game/levels";
 import { sealSurround } from "@/game/restoration";
 import { sceneryDefaults } from "@/game/scenery";
+import { townWorks } from "./gatehouse.ts";
 import { addGateGarden } from "./skykeep-garden.ts";
 import { forgetPaintings } from "./skykeep-paint.ts";
 import { windField } from "./wind.ts";
@@ -167,6 +168,30 @@ test("Sunlit ashlar and wall ivy follow the tower and leave the high door and ar
   (mesh.onBeforeShadow as () => void)();
   assert.equal((surface.count - mesh.geometry.drawRange.start) / 3, 1916, "flat ivy has baked contact shading");
   (mesh.onAfterShadow as () => void)();
+});
+
+test("The Ring Isles orbit sits below the crest tiles on arrival and clears their centres on approach", t => {
+  canvas(t);
+  const level = buildIntegratedContext().levels.keep!;
+  const { root } = visit(new T.Texture(), frame, level);
+  townWorks(root, level, () => {});
+  const { rowY, tileSize, facadeZ } = m3Campaign.facade;
+  const ring = level.doors.find(d => d.course === "clouds")!;
+  for (const name of ["carved-pediments", "garden-inlay", "garden-coping"]) {
+    const mesh = root.getObjectByName(name);
+    assert(mesh instanceof T.Mesh);
+    const p = mesh.geometry.attributes.position;
+    let count = 0;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      if (Math.abs(x - ring.x) > 1.2 || Math.abs(z - ring.z) > 0.5 || y < 2.96) continue;
+      const onWall = (eyeY: number, eyeZ: number) => y + (y - eyeY) * (z - facadeZ) / (eyeZ - z);
+      assert(onWall(4.525, 26.38) < rowY[1] - tileSize[1] / 2 - 0.1, name + " competes with a lower seal");
+      assert(onWall(2.02, 2.608) < rowY[1] - 0.1, name + " crosses the centre of a lower seal");
+      count++;
+    }
+    assert(count, name + " has no relief above the arch");
+  }
 });
 
 test("Carved paving only dresses supported roofs and walks, including the whole return route", t => {

@@ -195,11 +195,12 @@ function destinationHood(stone: Relief, metal: Relief, { x, z, course }: DoorDef
     stone.block(u + side * 0.095, 0.199, z - 0.16, 0.238, 0.397, 0.34, 0xe5d2b5);
     metal.block(u + side * 0.095, 0.407, z - 0.16, 0.242, 0.07, 0.367, honey);
   }
+  const top = course === "clouds" ? 3.372 : 3.441;
   const front = (r: number, d: number): Point[] => [
     [x - 0.164 + r, 2.94 + r, z + d],
     [x + 0.164 - r, 2.94 + r, z + d],
-    [x + 0.28 - r, 3.441 - r, z + d],
-    [x - 0.28 + r, 3.441 - r, z + d],
+    [x + 0.28 - r, top - r, z + d],
+    [x - 0.28 + r, top - r, z + d],
   ];
   const base = front(0, -0.14),
     rim = front(0, 0.223),
@@ -211,7 +212,7 @@ function destinationHood(stone: Relief, metal: Relief, { x, z, course }: DoorDef
     metal.face(0xad622b, [base[i], base[j], rim[j], rim[i]]);
     metal.face([0xa9622d, 0xd19240, 0xffefae, 0xffcd5d][i], [rim[i], rim[j], lip[j], lip[i]]);
   }
-  metal.block(x, 3.455, z - 0.166, 0.594, 0.081, 0.437, honey);
+  metal.block(x, top + 0.014, z - 0.166, 0.594, 0.081, 0.437, honey);
   if (course === "clouds") {
     // A rolled brass setting, with the sky glass visible through its center.
     metal.block(x, 3.193, z + 0.261, 0.328, 0.351, 0.018, 0x234a70);
