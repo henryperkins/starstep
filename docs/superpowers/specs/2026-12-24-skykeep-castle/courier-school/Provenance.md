@@ -16,7 +16,7 @@ The inputs are the owner’s STARSTEP materials, accepted game captures, the ear
 - Drew nine poses and a second family of nine directional signs as flat original silhouettes in a print workspace. Revised the tucked turn, seated impact, long-jump banks, speed marks, hanging hands and ladder. The same numbered drawings fill measured sockets in row order. Each variant uses separate paper masks for a dark inset, flat ink or raised gold. The trial in bronze keeps the poses. Warm rim light, dark inner edge, letter spacing and spacing at small sizes were checked separately. The blank metal was generated. The two design sheets, single-color tests and size rows were typeset and drawn by hand in the print workspace.
 - Filled the board face from measurements of the nine circular settings. The little sign in 09 uses one foreshortened 3 × 3 impression. Plate 12 uses a 390 × 844 coordinate system. The notice sits at x 105–285, y 114–154. The cue is at x 45–345, y 616–650. The 2× portrait print retains the same field of view. In the final ferry study the artwork at source scale fits x 480–748 and y 296–446 in the 1280 × 800 view.
 - Drew the yard footprint plan and ferry route directly from the approved layout and accepted castle table. Composed the comparison pages, plate lettering, folios and the winged-letter ornament. Saved lossless prints beside the selected WebPs where a separate print master was made. The gallery preserves native-size PNG test rows. The PDF uses print renditions for portability.
-- For the visual audit, traced each selected painting back to its source, compared edges, lighting, surfaces, signage and repeated symbols, and kept the objections below with the rejected work. `Sources/Assembly.json` records the 48 scene and view compositions. `Sources/Registration.json` stores the traced corners and camera references. `Sources/Comparisons.json` maps the 18 spreads. The hand-drawn proofs and diagrams are cataloged separately.
+- For the visual audit, traced each selected painting back to its source, compared edges, lighting, surfaces, signage and repeated symbols, and kept the objections below with the rejected work. `Sources/Assembly.json` records the 48 scene and view compositions. `Sources/Registration.json` stores the traced corners and camera references. `Sources/Comparisons.json` maps the 19 spreads. The three 08b post height studies are in `Sources/Height trial.json`. The artwork in board-shoe-01 extends the legs below the existing sign by 0.24 game units. The sign face, ground position and three camera profiles otherwise match the at-rest originals. The hand-drawn proofs and diagrams are cataloged separately.
 
 ## Generation ledger
 
@@ -491,6 +491,20 @@ Output `Sources/Generations/ferry-background-03.png` · SHA-256 `d123daf8f859073
 Use case: precise object removal for a game illustration. Return the FIRST image, a single clean high-quality 16:10 landscape, at exactly the same camera position and framing. This is the background plate for a print composition. Remove ONLY the floating square timber ferry, its letter and its four little corner fittings, leaving empty air between the two stone terraces. Reconstruct the warm ochre offset running-bond sandstone wall behind it. Leave the shadow on the grass beneath, which we need for the next layer. See IMAGE 2 to restore the subtle small relief of three curved carved courier flight trails on that central wall, in the stone itself. Preserve the illustration’s existing architectural joins and positions. Preserve faithfully the brickwork, red tiles, ivy, windows, brass studs, timber supports, gilded teal trim, CLOSED brown roof door, pale stone landing platform at lower left, grass, curved inset walking path with its single chevron at lower right and distant misty trees on the far right. Keep the beautiful clear hand-painted edges of the original and the sunny high light from upper right, balanced gold and ivory sandstone, gentle color variation and golden reflected light. Do not crop or zoom. Keep the original foreground corners, open gap, negative space and all other details exactly where they were. There must be NO floating platform, NO timber anywhere in the gap, no bridge or new structure, no new emblem, no character or figure, no captions or text, no HUD, no border.
 ~~~
 
+### board-shoe-01
+
+2026-12-26 14:07:29 UTC to 2026-12-26 14:08:10 UTC · Transparent source
+
+Post height proof only. Two brass shoes lengthen the walnut legs to lift the original face by 0.24. The camera, width, board center in plan and four marks stay unchanged. Paper proof 08b is recommended for the reading view.
+
+Output `Sources/Generations/board-shoe-01.png` · SHA-256 `ca05808207d5e44af41e4d325ae3c4058a9840ef7ed388fe8b1c58a4980f6974`
+
+1. `Sources/Generations/board-A-01.png`
+
+~~~text
+Use case: original isolated illustration for a scale comparison on a print design sheet. Look at the two square, dark walnut feet at the very bottom of the reference picture. Draw a single separate new brass shoe for ONE of those legs so the wooden posts can be lengthened a little at the ground. A close, straight-on studio study of a small square chunk of dark honey walnut JUST LIKE THE WOOD OF THAT FOOT, with a warm brass ferrule snugly fixed around only its lower third, narrow chamfered top lip of the gold band, ONE centered small round-domed brass nail on the band, fine shadow under the lip, round the bottom corners very slightly. A single short square stump viewed from straight in front in flat elevation, square proportions, about as tall as it is wide, smooth parallel vertical wood grain. Simple horizontal ends, no tilt or perspective, NO top surface visible. The sides line up flush, wood to brass. It must read as the very bottom end of a beautifully carved wooden signpost continuing UP, not as a tower, seat or box. In the reference's exact craftsmanship and light: warm directional high sun from upper right, painted brass facets, shallow clean edges, soft illustrated wood detail without harsh grain. A tiny glint on the lip, subtle dark edges. Show ONE block on true transparency at generous scale. No sign, no ornaments above, no text, no grass or shadow extending beyond it, NO extra feet, NO emblem, NO bevelled baseplate sticking out, NO surroundings. Transparent padding around the one object.
+~~~
+
 ## Review exports
 
 The file digests below identify the numbered WebPs and the smaller set of supporting studies preserved with the design. The package also carries native screen-size studies and the lossless originals.
@@ -527,3 +541,7 @@ The file digests below identify the numbered WebPs and the smaller set of suppor
 | Ferry-crossing.webp | 80adde074f346fc381a628eb5ed3c08cb031a7d34ea77fa99fd6dbcafefe950d |
 | Ferry-registered.webp | 06781d622acc010e5cd50baee05ad1dd11369c9ece8563f41d77de64be41a018 |
 | Ferry-route.webp | 3d26f34d93f2057923364e8baa50103dc85cfc1cf0cc5094f7825c498e24b8c4 |
+| Board-rest-wide.webp | 8ce6a4e78b83230b7db27cd61d339609aca4fb90a9aa3d4f66faf10952b534be |
+| Board-higher-wide.webp | b05933a082dbc07209019b2aa7919ffe27dd5b27bade2ccb4d1df49f5e7a038e |
+| Board-higher-tall.webp | 077b9974f76101ada5f714dde9ca9f29ed6d4387e6dd396edf45b214b801e06d |
+| Board-higher-desktop.webp | 6f9d7605c58faf220fe4a1f5d7bae121df4be833955d87795e3bd924790ae419 |
