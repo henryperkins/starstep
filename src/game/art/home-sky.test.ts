@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { restoredCourt } from "@/game/restoration";
 import { frameRestoration, revealSeconds, constellationProgress } from "@/game/victory";
 import { sightlineClear, visualSolidBoxes } from "@/game/view-clip";
@@ -104,7 +104,7 @@ test("Over the castle all three drawings of the stars stay in the lens and clear
   }
 });
 
-test("Both art modes hang the castle's stars alike for each lens, and a plain court keeps its own", () => {
+test("The restored sky and its fallback share the castle transform on each lens without accumulating scale", () => {
   const { campaign } = buildIntegratedContext(), ids = campaign.objectives.map(o => o.id);
   const root = new T.Group(), regalia = courtTrim(root, new T.Group(), campaign.facade);
   regalia(restoredCourt(new Set(ids), { ids, finale: campaign.finale }), 0, true);

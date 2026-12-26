@@ -23,9 +23,7 @@
 
 ## Play
 
-Use the [M3 setup instructions](../../README.md) for this branch. With Node 22 and npm 11, install the locked packages with `npm ci` and start M3 with `npm run dev:m3`.
-
-In **Settings → Compare changes → Production**, select **Illustrated kingdom** or one individual change. **Visibility, camera and gestures** keeps the seven earlier refinements available. Enable **Switch during play**. Use **B** or tap the switch to compare the same route. The galleries here are static. The archived playable shortcuts stay with the corresponding local builds.
+Use the [current game commands](../../scripts/README.md). All zone checks use the integrated illustrated campaign. Comparisons and inventory identifiers below preserve the dated reviews. Use the [current verification requirements](../verification/README.md) for new evidence.
 
 ## Versions
 
@@ -36,7 +34,7 @@ In **Settings → Compare changes → Production**, select **Illustrated kingdom
 | [186b5d1](Records/084ea9b-e919bfa0/Source-publication.json) | Published source tree matching `084ea9b`. The five lead images and ten recent pairs come from [this comparison](Records/084ea9b-e919bfa0/Refinements.json). |
 | `dd75404` | [Earlier M3 campaign](Records/dd75404-d5d4474f/Campaign.json), route and presentation pairs, and individual art switches. The original zone drafts and their earlier images remain linked as history. |
 
-The image labels refer to the builds that produced them. A newer source commit does not refresh prior measurements or establish visual approval. M2 serves only as a historical regression reference.
+The image labels refer to the builds that produced them. A newer source commit does not refresh prior measurements or establish visual approval.
 
 ## Evidence
 

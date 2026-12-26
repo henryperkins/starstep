@@ -1,20 +1,21 @@
 /** Proposed study evidence. Derive all values from the running campaign
- * and its legal input recordings, independently of the signed M2 files. */
+ * and its legal input recordings, including all five courses. */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { FOLLOW } from "@/game/camera-control";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { CLIMB_TUNE } from "@/game/climb";
 import { CROWN_GATE, PRACTICE } from "@/game/content/keep-m3";
-import { reviewSummary } from "@/game/content/review-context";
+import { campaignSummary } from "@/game/campaign-identity";
 import { CHECKPOINT_FEET_TOLERANCE, projectRestoreSeals } from "@/game/course-rules";
-import { recorder, sha, type M3Recording } from "@/game/m3-replay";
-import { crownTraversal, sectionRoute, type Journey, type SectionTick } from "@/game/m3-routes";
-import { replayDigest } from "@/game/replay-recording";
+import { sha, type M3Recording } from "@/game/m3-replay";
+import { sectionRoute, type Journey } from "@/game/m3-routes";
+import { firstClear } from "@/game/first-clear";
+export { firstClear };
 import { levelFor, type CampaignContext } from "@/game/progression";
 import { CONTACT_TUNE, HAZARD_TUNE, MOVEMENT_RULES, TUNE } from "@/game/sim";
 
-const pip = "docs/preproduction/specimens/pip-craft/pip-craft.glb";
+const pip = "public/assets/hero/pip.glb";
 function binding(path: string) {
   const file = new URL("../../" + path, import.meta.url);
   const data = path.endsWith(".ts") ? Buffer.from(readFileSync(file, "utf8").replaceAll("\r\n", "\n")) : readFileSync(file);
@@ -38,32 +39,6 @@ export function routeIdentity(name: Journey, trace: M3Recording) {
   };
 }
 
-/** Independent reference for the first timed tour in the mounted game.
- * The four main recordings use other prefixes, including the Meadow ring. */
-export async function firstClear() {
-  const prefix = sectionRoute("integrated").tickInputs;
-  const run = await recorder();
-  const finish: SectionTick[] = [];
-  try {
-    await run.play(prefix);
-    for (const frame of crownTraversal(run.sim)) {
-      finish.push(frame);
-      await run.play([frame]);
-      while (run.view()) {
-        const command = run.view() === "victory" ? "credits" : "exit";
-        await run.act({ type: "menu", command });
-      }
-    }
-    const trace = run.finish();
-    if (trace.result !== "resolved" || !trace.end.save?.completed || trace.end.save.stars.length !== 16 ||
-        trace.end.snapshot.course !== "keep" || trace.end.snapshot.mode !== "play") throw Error("Incomplete first clear");
-    const all = [...prefix, ...finish];
-    return { ticks: all.length, finishTicks: finish.length, finishSHA256: sha(finish), inputsSHA256: sha(all),
-      traceDigest: replayDigest(all), awards: trace.events.flatMap(e => e.award ? [{ id: e.award, tick: e.tick }] : []),
-      displays: trace.events.flatMap(e => e.display ?? []), save: trace.end.save };
-  } finally { run.dispose(); }
-}
-
 export function campaignFreeze(context: CampaignContext, routes: ReturnType<typeof routeIdentity>[],
   clear: Awaited<ReturnType<typeof firstClear>>) {
   if (context.stage !== "integrated" || context.treatment !== "illustrated") throw Error("Expected illustrated integrated M3");
@@ -72,8 +47,8 @@ export function campaignFreeze(context: CampaignContext, routes: ReturnType<type
   const files = [...new Set(boundOrder.flatMap(id => context.assets[id] ?? []))];
   const mounted = sectionRoute("integrated");
   return {
-    version: 1, status: "proposed", decision: "O09 pending", profile: "study-pip",
-    identity: reviewSummary(context, context.treatment), definition: campaign, definitionSHA256: sha(campaign),
+    version: 1, status: "proposed", decision: "O09 pending", profile: "production-pip",
+    identity: campaignSummary(context), definition: campaign, definitionSHA256: sha(campaign),
     courses: boundOrder.map(id => ({ level: levelFor(context, id), attempts: context.attempts[id] ?? [],
       assets: context.assets[id] ?? [] })),
     skykeep: {
@@ -88,7 +63,7 @@ export function campaignFreeze(context: CampaignContext, routes: ReturnType<type
       sources: ["sim", "input", "course-rules", "progression", "climb", "camera-control", "save-v2", "save-events"]
         .map(name => binding("src/game/" + name + ".ts")),
     },
-    hero: { model: "craft", permission: "O07 study only", ...binding(pip) },
+    hero: { model: "production", ...binding(pip) },
     assets: files.map(binding),
     mounted: { start: mounted.startSave, prefixTicks: mounted.tickInputs.length, prefix: sha(mounted.tickInputs),
       finish: mounted.finish, route: binding("src/game/m3-routes.ts"), expected: mounted.expected, firstClear: clear },

@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { validateCatalog } from "@/game/course-validation";
 import { buildJournal } from "@/game/journal";
 import { LEVELS } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { useHud } from "@/game/store";
 import { playSection } from "@/game/m3-route-runner";
 import { RAW_RECORD_KEYS } from "@/game/save-v2";
 import { chimneyApproach, emberApproach, emberRoutes, otherVaultExit, practiceClimb, revisitEmber, sectionRoute, sectionTicks } from "@/game/m3-routes";
 import { playBranch, playFresh } from "@/game/tests/m3-play";
 
-const ember = () => buildReviewContext("ember", "graybox");
+const ember = () => buildIntegratedContext();
 const objectives = m3Campaign.objectives.filter(({ course }) => course === "ember");
 
 test("a section tour refuses any pre-existing progress or settings before opening the save adapter", async () => {
@@ -23,7 +23,7 @@ test("a section tour refuses any pre-existing progress or settings before openin
       setItem: () => assert.fail("must not write"),
       removeItem: () => assert.fail("must not remove"),
     });
-    await assert.rejects(playSection(sectionRoute("ring"), "graybox", {
+    await assert.rejects(playSection(sectionRoute("ring"), {
       storage: { read, exclusive: async () => assert.fail("must not acquire a write lock") },
       host: { listen: () => { opened = true; return () => {}; } }, log: () => {},
     }), /fresh origin/);
@@ -31,12 +31,12 @@ test("a section tour refuses any pre-existing progress or settings before openin
   }
 });
 
-test("section tours earn only the bound IDs in V2 and do not borrow a future finale", async () => {
+test("section inputs stop before the finale on the complete campaign", async () => {
   for (const stage of ["ring", "ember"] as const) {
     const route = sectionRoute(stage);
-    const context = buildReviewContext(stage, "graybox");
+    const context = buildIntegratedContext();
     const result = await playFresh(route);
-    assert.deepEqual(result.snapshot.found, context.campaign.objectives.map((o) => o.id).sort());
+    assert.deepEqual(result.snapshot.found, context.campaign.objectives.filter(o => o.course !== "crown" && (stage === "ember" || o.course !== "ember")).map(o => o.id).sort());
     assert.equal(result.snapshot.found.length, stage === "ring" ? 11 : 15);
     assert.deepEqual(result.portals, stage === "ring" ? ["clouds"] : ["clouds", "ember"]);
     assert.equal(result.snapshot.saveWarning, null);
@@ -66,7 +66,7 @@ test("four legal fresh trips enter Ember through its six-crest gate, return and 
       supports.add(sim.player.support);
       for (const coin of sim.coins) if (coin.red && coin.got) reds.add(coin.id);
       steps.add(sim.attemptState("ember-mastery")!.next);
-    }, "illustrated");
+    });
     assert.equal(result.awards.at(-1)?.id, route.target);
     awarded.add(result.awards.at(-1)!.id);
     assert.ok(supports.has(0) && supports.has(3));
@@ -95,7 +95,7 @@ test("Ember binds a real shaft, practice walls, pre-vault checkpoint and four jo
   const { input, tick } = courseFixture("ember", undefined, context);
   t.after(() => input.dispose());
   tick([], 25);
-  const [journal] = buildJournal(useHud.getState());
+  const journal = buildJournal(useHud.getState()).find(course => course.active)!;
   assert.equal(journal.courseId, "ember");
   assert.deepEqual(journal.rows.map((row) => row.id), objectives.map((o) => o.id));
   const rule = context.attempts.ember![0];
@@ -129,7 +129,7 @@ const trip = (id: string) => {
 };
 
 test("practice is safe and two alternating kicks can exit either side of the Vault shaft", async () => {
-  const practice = playBranch("ember", [...emberApproach, ...sectionTicks([57, W], [20]), ...practiceClimb]).sim;
+  const practice = playBranch([...emberApproach, ...sectionTicks([57, W], [20]), ...practiceClimb]).sim;
   assert.equal(practice.player.support, 1);
   assert.equal(practice.player.health, 8);
   assert.equal(practice.checkpointRank, 0);
@@ -159,7 +159,7 @@ test("an ordinary jump, an extra landing or the opposite kick order fails even o
     [[...toHearth, ...sectionTicks([12, J], [61]), ...practiceClimb], 17],
     [[...toHearth, ...reversed], 18],
   ] as const) {
-    const { sim } = playBranch("ember", [...approach, ...variant]);
+    const { sim } = playBranch([...approach, ...variant]);
     assert.equal(sim.mode, "play");
     assert.equal(sim.player.support, support);
     assert.equal(sim.found.has("ember-mastery"), false);
@@ -171,12 +171,12 @@ test("an ordinary jump, an extra landing or the opposite kick order fails even o
 test("lava keeps seven reds at checkpoint one and clears a partial mastery chain at two", () => {
   const red = trip("ember-reds");
   const lastJump = red.map((t) => t.keys.includes(L)).lastIndexOf(true);
-  const { sim: west } = playBranch("ember", [...red.slice(0, lastJump), ...sectionTicks([14, D], [120])]);
+  const { sim: west } = playBranch([...red.slice(0, lastJump), ...sectionTicks([14, D], [120])]);
   assert.equal(west.player.support, 3);
   assert.equal(west.player.health, 6);
   assert.equal(west.reds, 7);
   assert.match(useHud.getState().tip!, /7\/8 red coins kept.*checkpoint 1/);
-  const { sim: east } = playBranch("ember", [...approach, ...sectionTicks([1, W, L, J], [28, W], [80, S], [100])]);
+  const { sim: east } = playBranch([...approach, ...sectionTicks([1, W, L, J], [28, W], [80, S], [100])]);
   assert.equal(east.player.support, 5);
   assert.equal(east.checkpointRank, 2);
   assert.equal(east.player.health, 6);
@@ -185,14 +185,14 @@ test("lava keeps seven reds at checkpoint one and clears a partial mastery chain
 });
 
 test("both optional branches return to the main stairs on foot without damage", () => {
-  const west = playBranch("ember", [...trip("ember-secret"), ...sectionTicks(
+  const west = playBranch([...trip("ember-secret"), ...sectionTicks(
     "continue", [20], [16, D], [18], [22, S], [43, S, J], [30, S], [20],
     [19, D], [45, D, J], [23, D], [44, D, J], [18, D], [20],
   )]).sim;
   assert.equal(west.player.support, 3);
   assert.equal(west.player.health, 8);
   assert.ok(west.found.has("ember-secret"));
-  const east = playBranch("ember", [...trip("ember-mastery"), ...sectionTicks(
+  const east = playBranch([...trip("ember-mastery"), ...sectionTicks(
     "continue", [18], [30, D], [60], [43, S], [1, S, L, J], [52, S], [25], [37, A], [46, A, J], [52, A], [20],
   )]).sim;
   assert.equal(east.player.support, 5);
@@ -202,7 +202,7 @@ test("both optional branches return to the main stairs on foot without damage", 
 
 test("a fresh climb on a revisit cannot award the Chimneys twice", () => {
   const first = emberRoutes.find((route) => route.target === "ember-mastery")!;
-  const { sim, saves } = playBranch("ember", [
+  const { sim, saves } = playBranch([
     ...first.tickInputs, ...revisitEmber, ...chimneyApproach, ...toHearth, ...practiceClimb,
   ]);
   assert.equal(sim.player.support, 17);

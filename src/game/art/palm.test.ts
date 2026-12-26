@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3, Vector4 } from "three";
 import { CLIMB_TUNE, mantlePose } from "@/game/climb";
-import { buildIntegratedContext } from "@/game/content/review-context";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { buildIntegratedContext } from "@/game/content/integrated";
+import { courseFixture } from "@/game/test-fixture";
 import { CONTACT_TUNE, TUNE } from "@/game/sim";
 import { timberLip } from "./palm.ts";
 

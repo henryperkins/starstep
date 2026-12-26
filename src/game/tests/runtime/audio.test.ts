@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_MIX, MIX_KEY, loadMix, saveMix, silenceReason } from "@/game/sound-mix";
+import { DEFAULT_MIX, MIX_KEY, loadMix, silenceReason } from "@/game/sound-mix";
 import { DEFAULT_PREFS, PREFS_KEY } from "@/game/prefs";
 import { SAVE_KEY } from "@/game/save";
 import { createScore, type Track } from "@/game/music";
@@ -11,7 +11,7 @@ import {
   sfx, suspendAudioForBackground, testSound, unlock, useSound,
 } from "@/game/audio";
 
-test("music and effects round-trip independently without changing v1 preferences or progress", () => {
+test("legacy music and effects import independently without changing v1 preferences or progress", () => {
   const old = [[PREFS_KEY, JSON.stringify({ ...DEFAULT_PREFS, volume: 0 })], [SAVE_KEY, "progress"]] as const;
   const memory = new Map<string, string>(old);
   const storage = () => ({
@@ -21,7 +21,7 @@ test("music and effects round-trip independently without changing v1 preferences
   assert.deepEqual(loadMix(storage), { mix: DEFAULT_MIX, warning: null });
   assert.equal(memory.size, 2);
   for (const mix of [{ music: 0, effects: 0.45 }, { music: 0.65, effects: 0 }]) {
-    assert.equal(saveMix(mix, storage), null);
+    memory.set(MIX_KEY, JSON.stringify({ v: 1, ...mix }));
     assert.deepEqual(loadMix(storage), { mix, warning: null });
   }
   for (const [key, raw] of old) assert.equal(memory.get(key), raw);
@@ -36,18 +36,12 @@ test("damaged, future, non-finite and unavailable mixes stay session-only", () =
       setItem() { writes++; },
     });
     assert.ok(loadMix(storage).warning);
-    assert.ok(saveMix(DEFAULT_MIX, storage));
     assert.equal(writes, 0);
   }
-  assert.ok(saveMix(DEFAULT_MIX, () => undefined));
-  assert.ok(saveMix(DEFAULT_MIX, () => { throw new Error("blocked"); }));
-  assert.ok(saveMix(DEFAULT_MIX, () => ({ getItem: () => null, setItem() {} })));
-  let value: string | null = null;
-  const storage = () => ({ getItem: () => value, setItem: (_key: string, raw: string) => { value = raw; } });
-  assert.ok(saveMix({ music: NaN, effects: 1 }, storage));
-  assert.equal(value, null);
-  assert.equal(saveMix({ music: -1, effects: 2 }, storage), null);
-  assert.deepEqual(loadMix(storage).mix, { music: 0, effects: 1 });
+  assert.ok(loadMix(() => undefined).warning);
+  assert.ok(loadMix(() => { throw new Error("blocked"); }).warning);
+  const raw = JSON.stringify({ v: 1, music: -1, effects: 2 });
+  assert.deepEqual(loadMix(() => ({ getItem: () => raw, setItem: assert.fail })).mix, { music: 0, effects: 1 });
 });
 
 test("zero master and both silent channels have actionable states distinct from mute", () => {
@@ -189,7 +183,7 @@ test("a suspended start drops gameplay cues, retries on input and stays silent a
     removeEventListener(name: string) { handlers.delete(name); },
   };
   Object.assign(globalThis, { window: scope, document: { visibilityState: "visible" } });
-  const cleanup = installAudio();
+  const cleanup = installAudio({ load: () => ({ mix: DEFAULT_MIX, warning: null }), save: () => null });
   try {
     assert.equal(audioDebug().state, "not-created");
     setVolume(0);

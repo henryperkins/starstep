@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { Group, InstancedMesh } from "three";
 import { beds, courtyardBlooms } from "@/game/art/courtyard-blooms";
 import { courtTrim } from "@/game/art/court-trim";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courtyardCollection } from "@/game/restoration";
+import { courseFixture } from "@/game/test-fixture";
 import { restoredCourt, restorationChange } from "@/game/restoration";
 import { Sim } from "@/game/sim";
 
@@ -26,7 +26,7 @@ test("each local Skykeep pickup can open the first bed in place", () => {
 });
 
 test("denial and multiple pending seals collapse to one visual change after verified retry", () => {
-  const { sim, input, tick, denyWrites, access } = courseFixture("keep");
+  const { sim, input, tick, denyWrites, access, flush } = courseFixture("keep");
   const initial = restoredCourt(sim.durableFound);
   denyWrites(true);
   for (const crest of sim.stars) {
@@ -38,13 +38,16 @@ test("denial and multiple pending seals collapse to one visual change after veri
   }
   assert.equal(sim.found.size, 3);
   sim.retrySave();
+  flush(sim);
   assert.equal(sim.durableFound.size, 0);
   denyWrites(false);
   sim.retrySave();
+  flush(sim);
   const first = restoredCourt(sim.durableFound);
   assert.equal(first.count, 3);
   assert.equal(restorationChange(initial, first).newBeds, first.beds);
   sim.retrySave();
+  flush(sim);
   assert.equal(restorationChange(first, restoredCourt(sim.durableFound)).newBeds, 0);
   const loaded = restoredCourt(new Sim(access).durableFound);
   assert.deepEqual(first, loaded);
@@ -53,12 +56,12 @@ test("denial and multiple pending seals collapse to one visual change after veri
 });
 
 test("same collection yields identical geometry across acquisition orders and reduced motion", () => {
-  const a = restoredCourt(new Set(M2_CREST_MANIFEST));
-  const b = restoredCourt(new Set(["out-of-scope", ...M2_CREST_MANIFEST.slice().reverse()]));
+  const a = restoredCourt(new Set(courtyardCollection.ids));
+  const b = restoredCourt(new Set(["out-of-scope", ...courtyardCollection.ids.slice().reverse()]));
   assert.deepEqual(a, b);
   assert.equal(a.beds, beds.length);
   assert.equal(a.complete, true);
-  assert.equal(a.finale, false);
+  assert.equal(a.finale, true);
   function scene(still: boolean) {
     const root = new Group();
     const draw = courtyardBlooms(root);
@@ -112,10 +115,10 @@ test("a campaign finale and full collection acknowledge independently with eithe
   assert.ok(site.getObjectByName("collection-frame")?.visible);
   const banners = site.getObjectByName("courtyard-pennants") as InstancedMesh;
   assert.equal(banners.count, 3);
-  show(restoredCourt(new Set(M2_CREST_MANIFEST)), 4, true);
+  show(restoredCourt(new Set(courtyardCollection.ids.slice(0, -1))), 4, true);
   assert.equal(crown.visible, false);
   assert.equal(site.getObjectByName("finale-constellations")?.visible, false);
-  assert.ok(site.getObjectByName("collection-frame")?.visible);
+  assert.equal(site.getObjectByName("collection-frame")?.visible, false);
   show(restoredCourt(new Set()), 5, true);
   assert.equal(banners.count, 0);
   assert.equal(site.getObjectByName("collection-frame")?.visible, false);

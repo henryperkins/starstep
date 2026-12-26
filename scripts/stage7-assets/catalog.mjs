@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gapRegister, readReview } from "./art-sources.mjs";
 import { parseCsv } from "./csv.mjs";
 import { digest, repositoryFile } from "./manifest.mjs";
 
@@ -12,7 +13,7 @@ const pre = "docs/preproduction/",
   bible = pre + "visual-bible-v0.3/data/",
   blue = pre + "blueprints-v0.3/";
 export const livePath = pre + "stage7/asset-inventory.json";
-export const freezePath = "docs/verification/m2-graybox-freeze.json";
+export const freezePath = "docs/verification/m3-campaign-freeze.json";
 
 function inspectFile(root, path, expected, optional, archive) {
   if (optional && !existsSync(join(root, path)))
@@ -55,23 +56,15 @@ function inspectBytes(path, bytes, expected, archive) {
   return result;
 }
 
-export function verifyGame(root) {
-  return Object.entries(pins.gameFiles).map(([path, hash]) => inspectFile(root, path, hash, false));
-}
-
 // Inventory only. Keep the most recent lock last for diagnostics on unknown files.
 const reviewedLocks = [
   "da419e2c2a4c28d0f0e0d34d933d3565349bef4bb15e29c7a8c1a4fc2eb3f803", // PR #3
   "c0213f023db4a928549c7b7ec1634a315dba8fd7f240119b9061e6281980fc1c", // PR #10
 ];
-// Inventory only. A playable preview is not an attestation of the signed renderer.
-const playableArt = JSON.parse(readFileSync(new URL("playable-art.json", import.meta.url)));
-// An independent successor for the 16-crest campaign. Pin the entire runtime
-// together. Signed game and earlier playable checks retain their own digests.
-const integratedArt = {
-  ...playableArt,
-  ...JSON.parse(readFileSync(new URL("integrated-art.json", import.meta.url))),
-};
+// Preserve the most recent recorded hash for each shared or integrated
+// input. Renamed modules keep their old hash until an actual art review.
+const integratedArt = JSON.parse(readFileSync(new URL("integrated-art.json", import.meta.url)));
+export const reviewedFiles = Object.freeze({ ...pins.gameFiles, ...integratedArt });
 
 export function inventoryLock(root, path, signedSha256) {
   const bytes = readFileSync(repositoryFile(root, path));
@@ -104,9 +97,8 @@ function artFiles(root) {
   ];
 }
 
-// Tests that need a clean inventory skip while the checkout is ahead of the last art
-// review. `asset:check` and `verify:m2:candidate` still fail until it is re-pinned.
-export function artReviewPending(root = repo, reviewed = { ...pins.gameFiles, ...integratedArt }) {
+// Informational for diagnostics. The production gate always checks all inputs.
+export function artReviewPending(root = repo, reviewed = reviewedFiles) {
   const changed = Object.entries(reviewed)
     .filter(([path, hash]) =>
       path === "package-lock.json"
@@ -121,38 +113,33 @@ export function artReviewPending(root = repo, reviewed = { ...pins.gameFiles, ..
 }
 
 function catalog(root, sourcesPath, checkArchives) {
-  // Select one complete presentation by its renderer. Never accept a mixture of
-  // the signed menu and the candidate renderer, or skip the candidate's inputs.
-  const renderer = "src/game/render.ts";
-  const production = inspectFile(root, renderer, integratedArt[renderer], false);
-  const selection = production.verified ? integratedArt : playableArt;
-  const candidate = production.verified ? production : inspectFile(root, renderer, selection[renderer], false);
-  const files = candidate.verified ? { ...pins.gameFiles, ...selection } : pins.gameFiles;
-  const all = Object.entries(files).map(([path, hash]) => {
+  const all = Object.entries(reviewedFiles).map(([path, hash]) => {
     if (path === "package-lock.json") return inventoryLock(root, path, hash);
-    const file =
-      candidate.verified && path === renderer ? candidate : inspectFile(root, path, hash, false);
-    if (!candidate.verified || !Object.hasOwn(selection, path)) return file;
+    const file = inspectFile(root, path, hash, false);
     return {
       ...file,
       signedSha256: pins.gameFiles[path] ?? null,
-      source: !file.verified ? "unrecognized" : production.verified ? "integrated_candidate" : "playable_candidate",
+      source: file.verified ? "integrated_candidate" : "unrecognized",
     };
   });
+  for (const path of artFiles(root)) {
+    if (!Object.hasOwn(reviewedFiles, path)) all.push(inspectFile(root, path, null, false));
+  }
   for (const [file, hash] of Object.entries(pins.required)) {
     if (!checkArchives && file.endsWith(".zip")) continue;
-    // The Stage 7 type reference is the original title shell. Preserve
-    // and verify those exact bytes as well as the current M3 shell, which
-    // now serves the same families locally. All older profiles still check
-    // their own live file. No other historical input can be substituted.
-    const historicalTitle = production.verified && file === "src/routes/__root.tsx";
-    if (historicalTitle && !Object.hasOwn(selection, file)) throw Error("Unpinned integrated title");
+    // The original title shell remains a separate historical typography reference.
+    const historicalTitle = file === "src/routes/__root.tsx";
+    if (historicalTitle && !Object.hasOwn(integratedArt, file)) throw Error("Unpinned integrated title");
     const source = historicalTitle ? "docs/preproduction/stage7/source/title-shell-before-production.tsx.txt" : file;
     all.push(inspectFile(root, source, hash, false));
   }
-  const hasArt = candidate.verified || existsSync(join(root, pre + "specimens/pip-craft"));
-  for (const [file, hash] of Object.entries(pins.references))
-    all.push(inspectFile(root, file, hash, !hasArt));
+  for (const [file, hash] of Object.entries(pins.references)) {
+    // The approved Meadow art source is retained byte-for-byte as a document.
+    // Its original route imports and executable study have been retired.
+    const source = file === "docs/preproduction/specimens/meadow-pass/studio.mjs"
+      ? "docs/preproduction/stage7/source/meadow-art-reference.mjs.txt" : file;
+    all.push(inspectFile(root, source, hash, false));
+  }
   const listed = JSON.parse(readFileSync(repositoryFile(root, craft + "package-index.json")));
   for (const [file, entry] of Object.entries(listed)) {
     all.push(inspectFile(root, craft + file, null, false, entry));
@@ -184,14 +171,9 @@ function plants(levels) {
   // Decorative positions are outside the serialized freeze. Read only literal entries
   // in the pinned file. This never executes code from the checkout being inspected.
   const list = [];
-  for (const [name, next] of [
-    ["keep", "meadow"],
-    ["meadow", "clouds"],
-  ]) {
-    const text = levels.slice(
-      levels.indexOf("const " + name + ": Level"),
-      levels.indexOf("const " + next + ": Level"),
-    );
+  const split = levels.indexOf("const meadow: Level");
+  if (split < 0) throw Error("Missing Meadow geometry");
+  for (const [name, text] of [["keep", levels.slice(0, split)], ["meadow", levels.slice(split)]]) {
     for (const match of text.matchAll(
       /\{ k: "(tree|bush)", x: ([-.\d]+), y: ([-.\d]+), z: ([-.\d]+), s: ([-.\d]+) \}/g,
     )) {
@@ -210,7 +192,7 @@ export function loadInventoryInputs({
   const load = (file) => readFileSync(repositoryFile(root, file), "utf8"),
     json = (file) => JSON.parse(load(file)),
     csv = (file) => parseCsv(load(file));
-  const review = JSON.parse(readFileSync(reviewPath ?? join(root, livePath), "utf8"));
+  const review = readReview(JSON.parse(readFileSync(reviewPath ?? join(root, livePath), "utf8")));
   const register = json(source + "asset-craft-register.proposed.json");
   const blueprints = ["skykeep", "meadow"].flatMap((part, i) =>
     csv(blue + "data/" + part + "-solids.csv").map((b) => ({
@@ -228,13 +210,13 @@ export function loadInventoryInputs({
     orderHash: register.sourceOrderSha256,
     entries: register.entries,
     csv: csv(source + "asset-craft-register.proposed.csv"),
-    gaps: json(source + "m2-inventory-gap-register.proposed.json").gaps,
+    gaps: json(source + gapRegister).gaps,
     budgets: json(bible + "transfer-budgets.proposed.json"),
     profiles: json(bible + "art-profiles.proposed.json"),
     contract: load(pre + "STARSTEP-Art-Production-Contract-v0.4.md"),
     freeze: json(freezePath),
     blueprints,
-    plants: plants(load("src/game/levels.ts")),
+    plants: plants(load("src/game/geometry.ts")),
     pip: json(pre + "pip-v0.3/data/pip-asset-order.proposed.json"),
     externalLicense: existsSync(join(root, "node_modules/lucide-react/LICENSE"))
       ? {

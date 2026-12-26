@@ -1,11 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { buildM3Keep } from "@/game/content/keep-m3";
 import { m3Campaign } from "@/game/content/campaign";
-import { LEVELS } from "@/game/levels";
-import { withCastle } from "@/game/content/castle";
+import { courtyard } from "@/game/geometry";
 import { courtFinish, keepCraft } from "@/game/art/skykeep-finish";
 import { archSilk, featherLedger } from "@/game/art/court-banner";
 import { springFans } from "@/game/art/spring-fans";
@@ -196,9 +195,9 @@ function compareSpring(dressed: boolean) {
 }
 
 test("The castle's pieces never get the practice trim", () => {
-  const plain = buildM3Keep(LEVELS.keep, m3Campaign);
+  const plain = buildM3Keep(courtyard, m3Campaign);
   assert.equal(plain.solids.length, 17);
-  const castle = withCastle(plain);
+  const castle = context.levels.keep!;
   assert.equal(castle.solids.length, 79);
   const before = keepCraft(plain, ramp).geometry;
   const after = keepCraft(castle, ramp).geometry;

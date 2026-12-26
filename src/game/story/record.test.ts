@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { memoryStorage } from "@/game/m2-test-fixture";
+import { memoryStorage } from "@/game/test-fixture";
 import { keepLetter, openRecord, STORY_KEY, unreadLetters } from "./record.ts";
 
 const holding = (raw: string) => {

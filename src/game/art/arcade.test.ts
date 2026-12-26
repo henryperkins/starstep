@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { CROWN } from "@/game/content/crown";
 import { vaultFace } from "./arcade.ts";
 import { undercarriage } from "./crown-finish.ts";

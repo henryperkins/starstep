@@ -129,7 +129,7 @@ function material(role: Role, ramp: T.Texture, pending?: FirstPaint) {
 }
 
 // BoxGeometry emits +/-X, +/-Y, +/-Z with separate vertices per side.
-// Apply the Meadow A chart from stage7-arrival/look.mjs before batching.
+// Apply the Meadow A chart from the arrival study before batching.
 function paintFor(
   mat: Solid["mat"],
   cap: boolean,

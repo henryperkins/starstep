@@ -8,6 +8,7 @@
 //
 // It puts Pip where it needs him, which only a development server allows. Without --url it starts one.
 // STARSTEP_QA_GPU=1 draws with the graphics card. It's much faster, and most computers are too slow without it to show Pip's answer.
+import { assertGamePage } from "./build-proof.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdirSync, openSync, readFileSync } from "node:fs";
@@ -202,6 +203,7 @@ async function visit(browser, origin, dir, [width, height], { name, crests, hear
     /** Past the title screen, and past a letter that was left unread. */
     async function start(unread) {
       // The button is on the page before the game is there to answer it.
+      await assertGamePage(page);
       await page.waitForFunction(start => window.__controlsTest && document.querySelector(start), `${button("start")}:enabled`, { timeout: 240000 });
       if (await page.evaluate(title => document.body.textContent.includes(title), storyTitle) === !!before) {
         fault(before ? "the story's line is on the title screen" : "the story's line isn't on the title screen");

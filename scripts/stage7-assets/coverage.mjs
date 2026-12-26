@@ -1,5 +1,7 @@
+import { sharedStage } from "./art-sources.mjs";
 import { isDeepStrictEqual as equal } from "node:util";
 import { pins } from "./catalog.mjs";
+import { sealStates } from "./decisions.mjs";
 
 export const keyed = (a, k = "id") => new Map(a.map((r) => [r[k], r]));
 export const sameSet = (a, b) =>
@@ -56,18 +58,18 @@ export function compareSources(data, assert) {
     "order",
     "Bible, blueprint and reproduced source rows must agree",
   );
-  const m2 = order.filter((o) => o.stage === "M2"),
+  const shared = order.filter((o) => o.stage === sharedStage),
     m3 = order.filter((o) => o.stage === "M3 after scope lock");
   assert(
-    order.length === 63 && m2.length === 57 && m3.length === 6 && keyed(order).size === 63,
+    order.length === 63 && shared.length === 57 && m3.length === 6 && keyed(order).size === 63,
     "coverage",
     "order",
-    "Expected 57 M2 and six M3 IDs once each",
+    "Expected 57 shared and six M3 IDs once each",
   );
   for (const [name, source, expected, field = "id"] of [
     ["JSON", entries, order],
     ["CSV", csv, order],
-    ["M2", review.m2, m2],
+    ["shared", review.shared, shared],
     ["M3", review.m3, m3],
     ["gaps", review.gaps, data.gaps, "handle"],
   ]) {
@@ -124,7 +126,7 @@ export function compareSources(data, assert) {
         proposed.get(row.id)?.proposed_disposition === "deferred_M3",
       "scope",
       row.id,
-      "M3 remains deferred until scope lock",
+      "Historical expansion rows must match their recorded disposition",
     );
   return {
     variances,
@@ -137,7 +139,10 @@ export function compareSources(data, assert) {
 }
 
 export function placement(data, assert) {
-  const courses = keyed(data.freeze.courses);
+  const courses = keyed(data.freeze.courses.map(({ level }) => level));
+  assert(data.freeze.identity.stage === "integrated" && courses.size === 5 &&
+    data.freeze.skykeep.seals.length === 16 && courses.get("keep").doors.length === 4,
+    "placement", "campaign", "Expected the integrated campaign and all courtyard seals");
   const surfaces = data.blueprints.map((b) => {
     const index = Number(b.candidateSolidIndex),
       box = courses.get(b.course).solids[index];
@@ -147,12 +152,11 @@ export function placement(data, assert) {
       size = xyz(max.map((x, i) => x - min[i]));
     assert(
       box &&
-        box.index === index &&
+        !box.move &&
         equal(min, xyz(box.min)) &&
         equal(max, xyz(box.max)) &&
         equal(center, [+b.x, +b.top, +b.z]) &&
-        equal(size, [+b.sx, +b.sy, +b.sz]) &&
-        !box.move,
+        equal(size, [+b.sx, +b.sy, +b.sz]),
       "placement",
       b.id,
       "Signed box, center or dimensions disagree with the blueprint",
@@ -172,11 +176,11 @@ export function placement(data, assert) {
   assert(
     keyed(surfaces).size === 36 &&
       new Set(surfaces.map((s) => s.course + "-" + s.index)).size === 36 &&
-      courses.get("keep").solids.length === 15 &&
+      courses.get("keep").solids.length === 17 &&
       courses.get("meadow").solids.length === 21,
     "placement",
     "surfaces",
-    "Expected 15 Skykeep and 21 Meadow boxes",
+    "Expected 15 shared Skykeep boxes, two practice additions and 21 Meadow boxes",
   );
   const supports = keyed(surfaces);
   const plants = data.plants.map((p) => {
@@ -237,10 +241,10 @@ export function placement(data, assert) {
       stars,
     };
   }
-  return { surfaces, plants, unsafeTreeOffsets, anchors, restoration: data.freeze.restoration };
+  return { surfaces, plants, unsafeTreeOffsets, anchors, restoration: data.freeze.skykeep.facade };
 }
 
-export const sealStates = ["nothing earned", "pending", "durable", "denied save"];
+export { sealStates };
 
 export function proofMatrix(contract) {
   const result = [];

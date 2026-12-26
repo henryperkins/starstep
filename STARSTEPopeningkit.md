@@ -92,7 +92,7 @@ Line numbers are for `9ae4508`.
 - **Sound.** Buses are made in `connect()` (`src/game/audio.ts:32`) and torn down in `detach()` (line 50), so a voice has to stop there too. The crest card's dip is line 75.
 - **Pip's head** is set every frame at `src/game/art/pip-motion.ts:107`.
 - **The switch.** New art goes behind a named choice in `worldArt` in `src/game/production.ts`. Add `story`, and treat it like `breeze` and `living` in `selected()` (line 141), so Before is today's game with only the story missing. `production.test.ts` lists those two by name.
-- **Only local.** The 16-crest game runs in local development alone (`scripts/game-entry.mjs:28`). The models and voices must not end up in the M2 or Ember builds.
+- **Integrated campaign.** The production and development paths both include the same story, models and voices.
 - **Tests run in plain Node.** Keep asset URLs out of the modules they import.
 
 ## Approaches
@@ -122,7 +122,7 @@ Line numbers are for `9ae4508`.
 - **Tests** for the rule, the record (missing, damaged, unwritable) and the bubble's steps. One more shows the game ends up in the same state with the story on and off, given the same input.
 - **Levels and recorded runs** are untouched. `npm run freeze:m3` already stops on main, because `ring.ts` and `crown.ts` were repainted after the freeze. `reference/freeze-diff.mjs` lists every line that differs. It should list the same four as before, and no others.
 - **Nothing new fails.** `reference/failing-before.txt` is what an untouched main did. Don't update pinned copies to make a check pass.
-- **Before** draws today's game. The M2 and Ember builds have the same files as before.
+- **Before** is an explicit story presentation check within the same campaign.
 - **In a browser:** keyboard, controller and touch, walking away mid-line, pausing mid-line, going through a gate mid-line, and coming back after a reload.
 - **A late save** with 15 crests that has met nobody. Pell goes straight to the ledger and line seventeen, Gran tells the crate and then the plate, and Handsel is gone.
 - **Screens:** 390×844, 360×640, 320×568, 844×390, 667×375, 640×360 and 1280×800, and `npm run check:text` for larger text.

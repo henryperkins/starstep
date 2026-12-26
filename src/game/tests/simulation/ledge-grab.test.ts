@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fits } from "@/game/climb";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { plat, type Level, type Solid } from "@/game/levels";
-import { courseFixture, memoryCampaign } from "@/game/m2-test-fixture";
+import { memoryCampaign } from "@/game/test-fixture";
 import { CONTACT_TUNE, Sim, TUNE, type Action } from "@/game/sim";
 import { block, BLOCK_START as START, climbFixture, hanging, near } from "@/game/tests/climb-fixture";
 
@@ -277,11 +277,7 @@ test("a pause keeps the hang and a course reload drops it", () => {
 });
 
 test("grip state is hashed only where the moves exist", () => {
-  const m2 = courseFixture("keep");
-  assert.equal("grip" in m2.sim.replayState(), false);
-  assert.equal("regrip" in m2.sim.replayState(), false);
-  m2.input.dispose();
-  const m3 = new Sim(memoryCampaign(), "smart", buildReviewContext("ring", "graybox"));
+  const m3 = new Sim(memoryCampaign(), "smart", buildIntegratedContext());
   assert.equal(m3.replayState().grip, -1);
   assert.equal(m3.replayState().regrip, 0);
 });

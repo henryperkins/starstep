@@ -1,13 +1,11 @@
 import { create } from "zustand";
-import { browserStorage, type StorageAccess } from "@/game/save";
-import { defaultGraphicsPreset, readGraphics, saveGraphics, type GraphicsPlan, type Preference, type Preset } from "@/game/graphics";
+import { type GraphicsPlan, type Preference, type Preset } from "@/game/graphics";
 
-/** Where the requested preset persists when not V1's graphics record: an M3 session's Save V2 settings. */
 export type PresetStore = { read(): Preference; save(preset: Preset): Preference };
 let presetStore: PresetStore | null = null;
 
 type GraphicsState = {
-  preference: ReturnType<typeof readGraphics>;
+  preference: Preference;
   requested: Preset;
   active: Preset;
   limited: boolean;
@@ -24,9 +22,9 @@ export const useGraphics = create<GraphicsState>(() => ({
 
 // Only a new game reads the saved preference. Retrying a failed launch is
 // intentionally temporary, even if the user's storage is unavailable.
-export function launchGraphics(storage: StorageAccess = browserStorage, initial: Preset = defaultGraphicsPreset(), store?: PresetStore): Preset {
-  presetStore = store ?? null;
-  const preference = store ? store.read() : readGraphics(storage, initial);
+export function launchGraphics(store: PresetStore): Preset {
+  presetStore = store;
+  const preference = store.read();
   const requested = useGraphics.getState().safeBoot ? "balanced" : preference.preset;
   useGraphics.setState({ preference, requested });
   return requested;
@@ -37,6 +35,6 @@ export function reportGraphics({ effective, limited }: Pick<GraphicsPlan, "effec
   if (active !== effective || previous !== limited) useGraphics.setState({ active: effective, limited });
 }
 
-export function selectGraphics(preset: Preset, storage: StorageAccess = browserStorage, initial: Preset = defaultGraphicsPreset()) {
-  useGraphics.setState({ preference: presetStore ? presetStore.save(preset) : saveGraphics(storage, preset, initial) });
+export function selectGraphics(preset: Preset) {
+  useGraphics.setState({ preference: presetStore ? presetStore.save(preset) : { preset, issue: "unavailable" } });
 }

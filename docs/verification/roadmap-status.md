@@ -1,5 +1,7 @@
 # M0 / M1 acceptance ledger — December 10, 2026
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 The merged WP3 candidate is `8cca79b118b1c0a1efdb1ca89b26e189375fa1ee`. At the start of verification on December 10, 2026, local `main`, `origin/main`, and GitHub `refs/heads/main` all resolved to that commit. The fast-forward was approved with M1 acceptance pending. The only change from the previous Windows pass on `a54a4891f6db9363b50e9fabc1e0ec59bbf8f1fc` was this ledger. The subsequent seven-note import advanced `main` to `4e0209b328648de6fe41c91117e45d04cbfbdd57`. The verification checkout stayed pinned to `8cca79b`.
 
 The original main baseline was `3509f50c7895104df0af33cb49b5bea67347446b`. The historical M0 pass was `bf9f7243f35cdf59c249561398bc8016befdaef8` (recorded in `9aca1a6`). The earlier M1 Linux pass was `939c03fcaa726da34de2800deb1b0ab2cfeaba51` (recorded in `f402edb`).

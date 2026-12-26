@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { assertLoaded, contract } from "./build-proof.mjs";
 import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { chromium } from "playwright";
@@ -28,8 +30,8 @@ if (args.error) {
 }
 
 const url = checkedUrl(args.url);
-const workspaceRoot = process.platform === "win32" ? dirname(import.meta.dirname) : "/workspace";
-const allowed = [process.platform === "win32" ? join(workspaceRoot, "screenshots") : workspaceRoot];
+const workspaceRoot = dirname(import.meta.dirname);
+const allowed = [workspaceRoot === "/workspace" ? workspaceRoot : join(workspaceRoot, "screenshots")];
 const outPng = checkedOutputPath(args.outPng, allowed);
 const derived = derivedPaths(outPng);
 const mobilePng = checkedOutputPath(derived.mobilePng, allowed);
@@ -99,7 +101,9 @@ try {
   });
 
   const viewports = {};
-  for (const vp of VIEWPORTS) {
+  const expected = contract(workspaceRoot);
+  // Each newPage owns a separate browser context, storage and HTTP cache.
+  await Promise.all(VIEWPORTS.map(async vp => {
     const errors = { consoleErrors: [], pageErrors: [] };
     const page = await browser.newPage({
       viewport: { width: vp.width, height: vp.height },
@@ -110,20 +114,21 @@ try {
     page.on("pageerror", (err) => errors.pageErrors.push(String(err?.message || err)));
     // `domcontentloaded`, not `networkidle`: Vite keeps an HMR websocket open, so
     // networkidle never settles and would burn the whole timeout.
-    const resp = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    const [resp, actor] = await Promise.all([
+      page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs }),
+      page.waitForResponse(response => response.url() === new URL("/assets/hero/pip.glb", url).href,
+        { timeout: timeoutMs }),
+    ]);
+    assert.equal(actor.status(), 200, "Pip response");
+    const payload = await actor.body();
+    assert.equal(payload.length, expected.hero.bytes);
+    assert.equal(createHash("sha256").update(payload).digest("hex"), expected.hero.sha256, "Pip response bytes");
     const status = resp?.status() ?? 0;
-    if (process.env.STARSTEP_QA_BUILD === "integrated") {
-      const q = new URL(url).searchParams;
-      const focus = q.get("p5") ?? "all";
-      const before = q.get("compare") === "interaction" ||
-        (focus !== "greeting" && (q.get("view") === "before" || !["all", "courier"].includes(focus)));
-      const model = before ? "craft" : "production";
-      const path = before ? "docs/preproduction/specimens/pip-craft/pip-craft.glb" : "public/assets/hero/pip.glb";
-      const digest = createHash("sha256").update(readFileSync(join(workspaceRoot, path))).digest("hex");
-      const ready = `canvas[data-pip-model="${model}"][data-pip-digest="${digest}"][data-skykeep="illustrated"]`;
-      await page.locator(ready).waitFor({ timeout: timeoutMs });
-      await page.locator('[data-pause-action="start"]:enabled').waitFor({ timeout: timeoutMs });
-    }
+    const ready = page.locator('canvas[data-pip-model="production"][data-skykeep="illustrated"][data-campaign][data-save-version]');
+    await ready.waitFor({ timeout: timeoutMs });
+    await page.locator('[data-pause-action="start"]:enabled').waitFor({ timeout: timeoutMs });
+    const assets = await ready.evaluate(node => ({ ...node.dataset }));
+    assertLoaded(assets, expected);
     await page.waitForTimeout(1000);
 
     const title = await page.title();
@@ -145,6 +150,7 @@ try {
       status,
       title,
       hasCanvas,
+      assets,
       bodyTextLen: normalizeBodyText(bodyText).length,
       bodyTextHash: normalizedBodyTextHash(bodyText),
       bodyTextPrefix: bodyTextPrefix(bodyText),
@@ -153,7 +159,7 @@ try {
       pageErrors: errors.pageErrors,
       screenshot: vp.screenshot,
     };
-  }
+  }));
 
   const brandWarnings = computeBrandWarnings({ hasCanvas: viewports.desktop.hasCanvas, workspaceRoot });
   // Only a dev server answers /__app-env, so smoking the built output reads as

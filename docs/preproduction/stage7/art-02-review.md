@@ -1,5 +1,7 @@
 # ART-02 review packet
 
+> **Scope of this record.** Preserve the original art decisions, source names and review history. All game commands and previous campaign targets below are historical. Use the [current integrated workflow](../../../scripts/README.md) for new work.
+
 > **O01 and D8 resolved on December 20, 2026.** Use [Toon A and the verified Meadow R2 reference](production-material.json). Earlier checklists and dated evidence below retain their original decisions. The separate ART-02 gate reviews continue.
 
 > **20 December 2026 · Priority 5 production is active.** The owner lifted the production hold for the existing integrated 16-crest campaign. Priority 4 closed with outstanding validation carried forward. Prior decisions remain dated evidence. Independent visual acceptance and physical play remain open. Release and deployment are excluded. [Owner direction](owner-decisions.md#priority-5-production)

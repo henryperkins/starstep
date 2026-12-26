@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { contextCue, cueVisible } from "@/game/hud-model";
 import { lessonText } from "@/game/lessons";
 import { plat, type Solid } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { useHud } from "@/game/store";
 import { climbFixture } from "@/game/tests/climb-fixture";
 

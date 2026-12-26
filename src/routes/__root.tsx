@@ -22,17 +22,10 @@ export const Route = createRootRoute({
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
-      // On a plain M3 visit the courier is known before any JS executes.
-      // Leave explicit comparisons to the client so Before never downloads
-      // an unselected actor, even when two URLs share the same document.
-      ...(import.meta.env.VITE_STARSTEP_ENTRY === "integrated" &&
-          !["p5", "compare", "view", "p4-load"].some(k => Object.hasOwn(match.search, k))
-        ? [{ rel: "preload", as: "fetch", href: productionHero.url, crossOrigin: "anonymous" as const }]
-        : []),
+      { rel: "preload", as: "fetch", href: productionHero.url, crossOrigin: "anonymous" as const },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
-      ...(import.meta.env.VITE_STARSTEP_ENTRY === "integrated" &&
-          Reflect.get(match.search, "p5-fonts") !== "before"
+      ...(Reflect.get(match.search, "p5-fonts") !== "before"
         ? [{ rel: "stylesheet", href: typography }]
         : [
             { rel: "preconnect", href: "https://fonts.googleapis.com" },

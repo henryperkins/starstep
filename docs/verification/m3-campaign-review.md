@@ -1,6 +1,8 @@
 # STARSTEP · D18 campaign study
 
-20 December 2026 UTC · Windows local study · [active plan](../superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#d18--prove-the-campaign-and-prepare-content-lock--m3-1314)
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
+20 December 2026 UTC · Windows local study · [active plan](../superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves)
 
 **The win survived restart. The simulated phone missed the title target.** The resumed pass covered only the 16-crest game. This record separates playable results, timing targets and deferred acceptance.
 
@@ -14,7 +16,7 @@ The final pass skipped older versions and mixed-version upgrades by request. Pro
 
 ## Which game ran
 
-The December 16 [O07 exception](../superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#o07--freeze-the-16-crest-campaign-at-m2-exit) permits development with **study Pip** (`craft`). The [M3 manifest](m3-campaign-freeze.json) is a proposal. D06 production import was **skipped (study-pip override)**. The production profile stays blocked pending production bindings and an O06 recovery revision. This review grants no production, publishing or content approval.
+The December 16 [O07 exception](../superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves) permits development with **study Pip** (`craft`). The [M3 manifest](m3-campaign-freeze.json) is a proposal. D06 production import was **skipped (study-pip override)**. The production profile stays blocked pending production bindings and an O06 recovery revision. This review grants no production, publishing or content approval.
 
 | Identity | Value |
 | --- | --- |
@@ -319,6 +321,6 @@ Use only the pre-upgrade copy with a V1 writer. Any gameplay rollback on a V2-be
 ## Decisions and remaining limits
 
 - **Timing.** The emulated title miss stays open. Keep the 3 s and 5 s targets pending physical measurements. No change to the timing or transfer allocations has been approved. The owner can decide later whether to authorize more work on startup speed and device testing. No historical test waiver is needed for this narrowed study.
-- **Production and physical verification remain open.** P01 material exports, P02 input and camera, P03 player traversal, P04 lower-end integrated graphics, iPhone Safari and Android Chrome, P05 Stage 8 and P06 complete M3 play over HTTPS still need the evidence in the [physical plan](../superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#physical-testing-and-player-studies). Chrome emulation, synthetic controller input, automation and the one desktop cannot establish comfort, discoverability or phone behavior. No physical-device or human acceptance is inferred.
-- **Owner O01–O09 remain open.** The [decision register](../superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#owner-decisions-and-authorizations) covers materials and D8 (O01), camera and controls (O02), the opening (O03), production batches (O04), M2 production verdicts (O05), M2 exit and recovery SHA (O06), formal campaign ratification (O07), individual M3 areas including the G4 and finale treatment (O08), then the content lock and handoff (O09). Repeat on production Pip against O06 before a production decision. The O07 start-order exception remains the only basis used here.
+- **Production and physical verification remain open.** P01 material exports, P02 input and camera, P03 player traversal, P04 lower-end integrated graphics, iPhone Safari and Android Chrome, P05 Stage 8 and P06 complete M3 play over HTTPS still need the evidence in the [physical plan](../superpowers/plans/2026-12-15-integrated-campaign-history.md#physical-testing-and-player-studies). Chrome emulation, synthetic controller input, automation and the one desktop cannot establish comfort, discoverability or phone behavior. No physical-device or human acceptance is inferred.
+- **Owner O01–O09 remain open.** The [decision register](../superpowers/plans/2026-12-15-integrated-campaign-history.md#owner-decisions-and-authorizations) covers materials and D8 (O01), camera and controls (O02), the opening (O03), production batches (O04), M2 production verdicts (O05), M2 exit and recovery SHA (O06), formal campaign ratification (O07), individual M3 areas including the G4 and finale treatment (O08), then the content lock and handoff (O09). Repeat on production Pip against O06 before a production decision. The O07 start-order exception remains the only basis used here.
 - Scope ends at local D18 verification. No new worlds, art production, control redesign, content sign-off, beta, release or deployment.

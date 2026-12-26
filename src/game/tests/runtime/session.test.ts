@@ -1,7 +1,39 @@
+import { V2_KEY } from "@/game/save-v2";
+import { memoryCampaign, testSession } from "@/game/test-fixture";
 import assert from "node:assert/strict";
 import { before, describe, it, test } from "node:test";
 import { PREFS_KEY } from "@/game/prefs";
-import { captureTick, tickSource } from "@/game/replay-recording";
+import type { Actions, InputDevice, TickSource } from "@/game/input";
+export type RecordedInput = {
+  first: boolean;
+  actions: Actions;
+  device: InputDevice;
+  looking: boolean;
+  look: { x: number; y: number };
+  stickLook: { x: number; y: number };
+};
+export function captureTick(input: import("@/game/input").Input, first: boolean, uiCaptured = false): RecordedInput {
+  const actions = input.sample();
+  if (uiCaptured) {
+    // Replay receives the input the simulation could act on, not modal activation.
+    actions.jumpPressed = actions.jumpReleased = actions.interactPressed = actions.pausePressed = false;
+    actions.jumpSeq = [];
+  }
+  return {
+    first, actions, device: input.device, looking: input.looking,
+    look: first ? input.peekLook() : { x: 0, y: 0 }, stickLook: { ...input.stickLook },
+  };
+}
+
+export function tickSource(input: RecordedInput): TickSource {
+  return {
+    device: input.device, looking: input.looking, stickLook: { ...input.stickLook },
+    sample: () => ({ ...input.actions, jumpSeq: [...input.actions.jumpSeq] }),
+    consumeLook: () => ({ ...input.look }),
+  };
+}
+
+
 import { SAVE_KEY } from "@/game/save";
 import { useHud } from "@/game/store";
 
@@ -65,8 +97,8 @@ function press(code: string) {
 
 describe("session", () => {
   it("a captured start or resume is inert live and remains inert in playback", () => {
-    const live = new Sim();
-    const playback = new Sim();
+    const live = new Sim(memoryCampaign());
+    const playback = new Sim(memoryCampaign());
     const input = new Input();
     try {
       live.uiCaptured = true;
@@ -95,7 +127,7 @@ describe("session", () => {
   });
 
   it("relabels a live lesson on device switch without restarting or announcing it", () => {
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign());
     const input = new Input();
     try {
       sim.start();
@@ -112,7 +144,7 @@ describe("session", () => {
   });
 
   it("the system motion preference clears shake without rewriting saved preferences", () => {
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign());
     const prefs = { ...sim.prefs };
     sim.shake = 0.2;
     sim.setSystemReducedMotion(true);
@@ -122,7 +154,7 @@ describe("session", () => {
   });
 
   it("pauses a crest celebration when the tab hides and does not resume by itself", () => {
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign());
     sim.start();
     sim.mode = "crest";
     const t = sim.time;
@@ -206,37 +238,37 @@ test("context cancellation releases a camera pointer without an attack", () => {
 });
 
 test("earned and confirmed crests separate when storage denies writes, then converge on retry", (t) => {
-  const stored = new Map<string, string>();
-  let deny = true;
-  const access = () => ({
-    getItem: (key: string) => stored.get(key) ?? null,
-    setItem: (key: string, raw: string) => { if (deny) throw new Error("quota"); stored.set(key, raw); },
-  });
+  const { storage: stored, denyWrites, access, flush } = testSession();
+  denyWrites(true);
   const sim = new Sim(access);
   const input = new Input();
   t.after(() => input.dispose());
   sim.start();
   Object.assign(sim.player.pos, { x: -12.2, y: 5.7, z: -11 });
   sim.step(1 / 60, true, input);
+  flush(sim);
   assert.ok(sim.found.has("keep-roof"));
   assert.equal(sim.durableFound.has("keep-roof"), false);
   assert.ok(sim.saveWarning);
-  assert.equal(stored.has(SAVE_KEY), false);
-  deny = false;
+  assert.equal(stored.has(V2_KEY), false);
+  denyWrites(false);
   sim.retrySave();
+  flush(sim);
   assert.equal(sim.saveWarning, null);
   assert.ok(sim.durableFound.has("keep-roof"));
   assert.ok(new Sim(access).durableFound.has("keep-roof"));
 });
 
 test("preferences persist independently, reduce shake, and scale look without claiming failed writes", (t) => {
-  memory.clear();
-  const sim = new Sim();
+  const session = testSession();
+  const sim = new Sim(session.access);
   assert.equal(sim.updatePrefs({ volume: 0.4, reducedMotion: true, sensitivity: 1.5 }), true);
-  const reload = new Sim();
+  session.flush(sim);
+  const reload = new Sim(session.access);
   assert.deepEqual(reload.prefs, { v: 1, volume: 0.4, reducedMotion: true, sensitivity: 1.5 });
   assert.equal(memory.has(SAVE_KEY), false);
-  assert.ok(memory.has(PREFS_KEY));
+  assert.ok(session.storage.has(V2_KEY));
+  assert.equal(session.storage.has(PREFS_KEY), false);
   reload.start();
   const input = new Input();
   t.after(() => input.dispose());
@@ -247,16 +279,19 @@ test("preferences persist independently, reduce shake, and scale look without cl
   assert.equal(reload.shake, 0);
   assert.ok(Math.abs(reload.camYaw + 0.063) < 1e-8);
 
-  const denied = new Sim(() => undefined);
-  assert.equal(denied.updatePrefs({ volume: 0.2 }), false);
-  assert.ok(denied.prefsWarning);
+  session.denyWrites(true);
+  const denied = new Sim(session.access);
+  assert.ok(denied.updatePrefs({ volume: 0.2 }));
+  session.flush(denied);
+  assert.ok(denied.saveWarning);
+  assert.equal(new Sim(session.access).prefs.volume, 0.4);
   assert.equal(denied.prefs.volume, 0.2);
   memory.clear();
 });
 
 test("fatal recovery retains regular coins and return confirmation executes at most once", (t) => {
   memory.clear();
-  const sim = new Sim();
+  const sim = new Sim(memoryCampaign());
   sim.start();
   sim.load("meadow", false);
   const input = new Input();

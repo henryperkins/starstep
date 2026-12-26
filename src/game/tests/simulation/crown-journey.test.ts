@@ -3,10 +3,10 @@ import test from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { CROWN } from "@/game/content/crown";
 import { Input } from "@/game/input";
-import { memoryStorage } from "@/game/m2-test-fixture";
+import { memoryStorage } from "@/game/test-fixture";
 import { stepSection } from "@/game/m3-route-runner";
 import { crownTraversal, revisitCrown, sectionRoute, type SectionTick } from "@/game/m3-routes";
-import { bootIntegrated } from "@/game/review-boot";
+import { bootIntegrated } from "@/game/campaign-boot";
 import { V2_KEY } from "@/game/save-v2";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
@@ -41,6 +41,10 @@ for (const [index, end] of [9990, 10875, 12035, 13111, 9990].entries()) {
       if (before.course === "crown" && f.command === "return") card = true;
       stepSection(sim, input, f, tick++);
       campaign.session.tick();
+      if (sim.level.id === "keep") {
+        const { support, wall } = sim.snapshot();
+        assert.ok(support < 17 && wall < 17, `Castle contact on Skykeep tick ${tick} (support ${support}, wall ${wall})`);
+      }
       if (before.course === "crown" && sim.player.health < before.health) {
         assert.equal(sim.checkpointRank, 1);
         assert.equal(sim.player.health, 6);
@@ -74,6 +78,7 @@ for (const [index, end] of [9990, 10875, 12035, 13111, 9990].entries()) {
     assert.equal(read()!.getItem(V2_KEY), completion);
     assert.equal(JSON.parse(completion!).completed, true);
     if (count === 16) {
+      assert.equal(tick, 14_868, "first clear before revisiting Crown");
       // The desktop soak uses Free Camera when revisiting a completed
       // Crown. Vary the initial phase, including system reduced motion.
       for (const [i, delay] of [0, 91, 179, 253].entries()) {

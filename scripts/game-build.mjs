@@ -1,29 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-// Advance this pin only when the next illustrated stage is ready for players.
-export const currentM3 = Object.freeze({
-  VITE_STARSTEP_REVIEW_STAGE: "ember",
-  VITE_STARSTEP_REVIEW_ART: "illustrated",
-});
-
-export function m3Environment(env) {
-  for (const [flag, value] of Object.entries(currentM3)) {
-    if (env[flag] && env[flag] !== value) {
-      throw new Error(
-        `${flag} conflicts with the current M3 build (${value}). Unset it and retry.`,
-      );
-    }
-  }
-  return { ...env, ...currentM3 };
-}
+import { gameEntry } from "./game-entry.mjs";
 
 // Keep local QA builds out of the directory that a raw prebuilt upload picks up.
 const localOutput = (root) => join(root, ".output");
 export const releaseOutput = (root) => join(root, ".vercel", "output");
 
 // Nitro resolves its last build relative to the link file itself. Follow that
-// choice even if both outputs exist, including in pre-M3 candidate checkouts.
+// choice even if both outputs exist.
 export function previewOutput(root) {
   const base = resolve(root);
   const link = join(base, "node_modules/.nitro/last-build.json");
@@ -37,13 +22,11 @@ export function previewOutput(root) {
 }
 
 export function gameOutput(root, env, mode) {
+  gameEntry(env, { command: "build", mode });
   const hosted =
-    env.VERCEL === "1" || env.VERCEL_ENV === "production" || env.VERCEL_TARGET_ENV === "production";
-  const release = env.STARSTEP_M3_BUILD === "1";
-  const current = Object.entries(currentM3).every(([flag, value]) => env[flag] === value);
-  const production = mode === "production" && env.NODE_ENV !== "development";
-  if ((hosted || release) && !(release && current && production)) {
-    throw new Error("Refusing an unverified game build for Vercel. Use npm run build:m3.");
+    env.VERCEL === "1" || !!env.VERCEL_ENV || env.VERCEL_TARGET_ENV === "production";
+  if (hosted && (mode !== "production" || env.NODE_ENV === "development" || env.STARSTEP_QA_BUILD)) {
+    throw new Error("Hosted STARSTEP requires npm run build in production mode.");
   }
-  return release ? releaseOutput(root) : localOutput(root);
+  return hosted ? releaseOutput(root) : localOutput(root);
 }

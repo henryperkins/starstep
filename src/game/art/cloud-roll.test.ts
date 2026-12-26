@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { mistFade, rolling, seas, span, streaming, swell } from "@/game/art/cloud-roll";
 import { cirrus } from "@/game/art/observatory";
 import { skyline } from "@/game/art/skyline";

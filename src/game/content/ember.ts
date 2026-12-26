@@ -1,5 +1,5 @@
 import type { AttemptRule } from "@/game/course-rules";
-import { plat, type Level, type Prop } from "@/game/levels";
+import { plat, type Level, type Prop } from "@/game/geometry";
 
 // The north shaft has two equal lips, both continuous with the Vault.
 // The east pair is a separate, ordered mastery route with a broad retry floor.

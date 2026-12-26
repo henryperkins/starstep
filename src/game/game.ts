@@ -1,19 +1,16 @@
 import { Vector3 } from "three";
 import { bindGame } from "@/game/bridge";
-import { reviewBuild } from "@/game/comparison";
 import { audioDebug, installAudio, placeListener, setAudioScene, suspendAudioForBackground } from "@/game/audio";
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
 import { Input, LookDrag } from "@/game/input";
-import { captureTick, contentFingerprint, createRecorder, type ReplayCommand } from "@/game/replay-recording";
+import { contentFingerprint, type ReplayCommand } from "@/game/replay-recording";
 import { createSessionDiagnostics } from "@/game/session-diagnostics";
 import { World, type RenderCounts } from "@/game/render";
 import { directViews } from "@/game/view-director";
 import { openStory } from "@/game/story/open";
 import { launchGraphics, reportGraphics } from "@/game/graphics-store";
 import type { CampaignBoot } from "@/game/m3-persistence";
-import { m2Context } from "@/game/content/m2-context";
-import { browserStorage } from "@/game/save";
 import { sceneryDefaults, useScenery } from "@/game/scenery";
 import { Sim } from "@/game/sim";
 import { createStepClock, STEP } from "@/game/step-clock";
@@ -33,11 +30,9 @@ type QaSurface = {
   campaignTour?: (revisit?: boolean) => Promise<unknown>;
   campaignSave?: () => unknown;
   graphics: () => ReturnType<World["graphicsInfo"]>;
-  status: () => { recording: ReturnType<ReturnType<typeof createRecorder>["status"]> | null; tracing: boolean; ticks: number };
-  finishRecording: () => ReturnType<ReturnType<typeof createRecorder>["finish"]>;
+  status: () => { tracing: boolean; ticks: number };
   startTrace: (captureRoute?: boolean) => void;
   stopTrace: () => object;
-  downloadRecording: () => void;
   downloadTrace: () => void;
 };
 
@@ -61,14 +56,11 @@ export class Game {
   private dead = false;
   private contextLost = false;
 
-  /**
-   * M2 persists through its V1 records. An M3 entry passes `boot`: its context and a
-   * campaign already open on Save V2, which the caller disposes after this game.
-   */
-  constructor(canvas: HTMLCanvasElement, boot: CampaignBoot | null = null) {
-    const campaign = boot?.campaign ?? null;
+  /** The owning mount disposes the already open Save V2 session. */
+  constructor(canvas: HTMLCanvasElement, boot: CampaignBoot) {
+    const { campaign } = boot;
     useHud.setState({ artFallback: null });
-    this.sim = boot ? new Sim(boot.campaign.port, "smart", boot.context) : new Sim(browserStorage, "smart", m2Context);
+    this.sim = new Sim(campaign.port, "smart", boot.context);
     // In the browser the title menu owns activation. Headless replays use Sim's title bindings.
     this.sim.uiCaptured = true;
     const query = new URLSearchParams(window.location.search);
@@ -79,26 +71,17 @@ export class Game {
       // Touch WebKit can stop presenting a live WebGL context when its buffer changes size.
       const stableBuffer = navigator.vendor?.startsWith("Apple") &&
         (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches);
-      // A review's treatment is fixed at build time, including on URLs with a legacy art switch.
-      const context = boot?.context;
-      // Same 16-crest campaign, study Pip and HUD. Deliberately omit only
-      // the environment kit for the labelled geometry comparison.
-      const plain = reviewBuild && context?.stage === "integrated" && query.get("p4-art") === "graybox";
       world = new World(canvas, {
-        stableBuffer, requested: launchGraphics(undefined, undefined, campaign?.preset),
-        art: context ? (plain || context.treatment === "graybox" ? "graybox" : "stage7") : undefined,
-        studyPip: !!context,
-        artKits: plain ? undefined : boot?.artKits,
+        stableBuffer, requested: launchGraphics(campaign.preset),
+        artKits: boot.artKits,
         onArtStatus: (course, status) => {
           if (this.dead) return;
           const next = nextArtFallback(useHud.getState().artFallback, course, status);
           if (next !== useHud.getState().artFallback) useHud.setState({ artFallback: next });
         },
       });
-      if (boot) {
-        canvas.dataset.campaign = JSON.stringify(plain ? { ...boot.summary, treatment: "graybox" } : boot.summary);
-        if (boot.context.stage !== "integrated") canvas.dataset.review = canvas.dataset.campaign;
-      }
+      canvas.dataset.campaign = JSON.stringify(boot.summary);
+      canvas.dataset.saveVersion = campaign.port.kind === "save-v2" ? "2" : "unknown";
       useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
       world.load(this.sim);
       world.sync(this.sim, 0.016);
@@ -110,7 +93,7 @@ export class Game {
       throw err;
     }
     this.world = world;
-    const disposeAudio = installAudio(campaign?.mix);
+    const disposeAudio = installAudio(campaign.mix);
     setAudioScene(useHud.getState());
     const unsubscribeAudio = useHud.subscribe(setAudioScene);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -122,11 +105,7 @@ export class Game {
     const visited = new Set<string>([this.sim.level.id]);
     const revision = import.meta.env.VITE_STARSTEP_REVISION;
     const sourceRevision = typeof revision === "string" && /^[a-f0-9]{40}$/.test(revision) ? revision : null;
-    const recorder = qaEnabled && query.get("record") === "1"
-      ? createRecorder(this.sim, () => localStorage, sourceRevision)
-      : null;
     const syncMotion = () => {
-      recorder?.invalidate("system motion preference changed during recording");
       this.sim.setSystemReducedMotion(motion.matches);
     };
     motion.addEventListener("change", syncMotion);
@@ -138,9 +117,7 @@ export class Game {
     };
     const recordCommand = (command: ReplayCommand) => {
       markPlay();
-      if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
-      recorder?.command(command);
-      campaign?.session.command(command);
+      campaign.session.command(command);
       trace?.tick(this.sim, ticks);
     };
     let resuming = false;
@@ -156,11 +133,6 @@ export class Game {
       if (reason === "gate") views.intro();
       if (qaEnabled) visited.add(to);
       if (trace) trace.transitionLoaded({ reason, from, to, tick: ticks, firstVisitThisMount, startMs, worldLoadMs: performance.now() - before });
-    };
-    const finishRecording = () => {
-      if (!recorder) throw new Error("Open a fresh dev page with ?diag=1&record=1 before starting");
-      if (this.input.debugInjected) recorder.invalidate("debug input injection used");
-      return recorder.finish();
     };
     const startTrace = (captureRoute = false) => {
       if (trace) throw new Error("Stop the existing trace first");
@@ -180,7 +152,7 @@ export class Game {
         gpu = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
       } catch { /* Renderer identity can be unavailable after context loss. */ }
       return {
-        sourceRevision, content: contentFingerprint(false, this.sim.context),
+        sourceRevision, content: contentFingerprint(this.sim.context),
         wallElapsedMs: stoppedAt - traceStart,
         boot: {
           navigationToTitleSubmissionMs: titleSubmittedAt,
@@ -193,7 +165,7 @@ export class Game {
         graphics: this.world.graphicsInfo(),
         gpu,
         audioAtExport: audioDebug(),
-        recordedWithReplay: Boolean(recorder),
+        recordedWithReplay: false,
         ...report,
       };
     };
@@ -201,9 +173,8 @@ export class Game {
     if (qaEnabled) {
       window.__starstepQA = {
         graphics: () => this.world.graphicsInfo(),
-        status: () => ({ recording: recorder?.status() ?? null, tracing: trace !== null, ticks }),
-        finishRecording, startTrace, stopTrace,
-        downloadRecording: () => downloadJson("starstep-replay-v2.json", finishRecording()),
+        status: () => ({ tracing: trace !== null, ticks }),
+        startTrace, stopTrace,
         downloadTrace: () => downloadJson("starstep-session.json", stopTrace()),
       };
       if (query.get("panel") === "1") {
@@ -230,7 +201,6 @@ export class Game {
           qaPanel?.append(button);
         };
         qaPanel.append(note);
-        if (recorder) action("Save replay", () => downloadJson("starstep-replay-v2.json", finishRecording()));
         action("Start metrics", () => startTrace(false));
         action("Start route", () => startTrace(true));
         action("Save trace", () => downloadJson("starstep-session.json", stopTrace()));
@@ -250,7 +220,7 @@ export class Game {
       cancelContext();
       resuming = true;
     }, () => this.contextLost || this.dead || document.visibilityState === "hidden");
-    const story = reviewBuild ? openStory(this.world) : undefined;
+    const story = openStory(this.world);
     const onDown = (e: PointerEvent) => {
       if (this.sim.mode !== "play" || this.sim.pendingConfirm || this.contextLost || views.active()) return;
       if (!this.look.down(e, this.input)) return;
@@ -276,7 +246,7 @@ export class Game {
       event.preventDefault();
       this.contextLost = true;
       views.interrupt();
-      story?.interrupt();
+      story.interrupt();
       cancelContext();
       const was = this.sim.mode;
       this.sim.pause();
@@ -301,13 +271,13 @@ export class Game {
       // The qualification tool owns a disposable loopback origin. Its explicit
       // full-tour URL holds the first title at tick zero, preserving the shuttle
       // phase while the renderer loads. Ordinary play and diagnostics never wait.
-      if (boot && window.__starstepQA && location.origin === "http://127.0.0.1:8092" &&
-          query.get("campaignTour") === "1" && (boot.context.stage === "integrated" || boot.context.stage === "crown")) {
+      if (window.__starstepQA && location.origin === "http://127.0.0.1:8092" &&
+          query.get("campaignTour") === "1") {
         paintingTourTitle = qaFrameHeld = !boot.campaign.port.initial;
         let busy = false;
         window.__starstepQA.campaignSave = () => boot.campaign.session.view();
         window.__starstepQA.campaignTour = async (revisit = false) => {
-          if (busy || recorder || trace || this.contextLost || this.dead) throw new Error("Tour requires an idle game");
+          if (busy || trace || this.contextLost || this.dead) throw new Error("Tour requires an idle game");
           paintingTourTitle = false;
           busy = qaFrameHeld = true;
           try {
@@ -336,12 +306,10 @@ export class Game {
       }
       controls.holdFrame = (held) => {
         qaFrameHeld = held;
-        if (held) recorder?.invalidate("QA frame hold used; this session is not a legal replay");
       };
       controls.landingAnchor = () => this.world.landingAnchor();
       controls.pose = ({ course, pos, camYaw = 0, camPitch = CHASE_CAMERA.restPitch, support = -1 }) => {
         if (this.sim.mode !== "play" || this.sim.pendingConfirm) throw new Error("QA pose requires active play");
-        recorder?.invalidate("QA pose used; this session is not a legal replay");
         cancelContext();
         if (this.sim.level.id !== course) {
           this.sim.load(course, false);
@@ -383,7 +351,7 @@ export class Game {
     const onHide = () => {
       if (document.visibilityState !== "hidden") { interrupt("visible"); return; }
       views.interrupt();
-      story?.interrupt();
+      story.interrupt();
       cancelContext();
       suspendAudioForBackground();
       const was = this.sim.mode;
@@ -469,7 +437,6 @@ export class Game {
         recordCommand("stay");
       },
       updatePrefs: (patch) => {
-        recorder?.invalidate("settings changed during recording; start a fresh recording to use them");
         this.sim.updatePrefs(patch);
       },
       setCameraMode: (mode) => {
@@ -508,7 +475,7 @@ export class Game {
       if (this.contextLost || qaFrameHeld || document.visibilityState === "hidden") {
         // The graphics recovery dialog can still retry a V2 save. Drain the
         // result on this boundary without advancing simulation or rendering.
-        if (this.contextLost && !qaFrameHeld) campaign?.drain(this.sim);
+        if (this.contextLost && !qaFrameHeld) campaign.drain(this.sim);
         // The tour freezes simulation at tick zero, including the moving
         // islands. Let the ordinary title draws finish the asynchronous
         // courier and courtyard without advancing input, clocks or saves.
@@ -545,24 +512,20 @@ export class Game {
       let first = true;
       for (let step = 0; step < steps; step++) {
         // Save outcomes land only between ticks, in the order they arrived.
-        campaign?.drain(this.sim);
+        campaign.drain(this.sim);
         const before = this.sim.level.id;
         const mode = this.sim.mode;
         const pending = this.sim.pendingConfirm;
-        if (this.input.debugInjected) recorder?.invalidate("debug input injection used");
-        const captured = this.sim.uiCaptured && (mode === "title" || mode === "pause");
-        const recorded = recorder?.active() ? captureTick(this.input, first, captured) : null;
         const tickStartedAt = trace ? performance.now() : 0;
         this.sim.step(STEP, first, this.input);
-        if (story) {
+        {
           const { interactPressed, camResetPressed } = this.input.sample();
           story.tick(this.sim, first && interactPressed);
           if (first && camResetPressed) this.world.resetCamera();
         }
-        campaign?.session.tick();
+        campaign.session.tick();
         markPlay();
         ticks++;
-        if (recorded) recorder?.tick(recorded);
         trace?.tick(this.sim, ticks);
         const changedCourse = this.sim.level.id !== before;
         if (mode !== this.sim.mode || changedCourse || this.sim.pendingConfirm !== pending) cancelContext();
@@ -573,7 +536,7 @@ export class Game {
         // A gate can open an introduction inside the first substep. Do
         // not run extra ticks or consume lesson time before the first view.
         if (views.active()) {
-          story?.interrupt();
+          story.interrupt();
           clock.reset();
           views.render(0);
           this.raf = requestAnimationFrame(loop);
@@ -606,7 +569,7 @@ export class Game {
 
     this.disposeExtras = () => {
       views.dispose();
-      story?.interrupt();
+      story.interrupt();
       unsubscribeAudio();
       disposeAudio();
       motion.removeEventListener("change", syncMotion);

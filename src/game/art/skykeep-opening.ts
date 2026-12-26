@@ -10,7 +10,6 @@ import { produced } from "../production";
 import type { Disposable } from "../resources";
 import { addPaving, lawnGeometry, shadeLawn, shadeTurf } from "./skykeep-paving";
 import { grassWash } from "@/game/art/grass-wash";
-import { reviewBuild } from "@/game/comparison";
 import { addSpring } from "./skykeep-spring";
 
 const finishes = ["BasinStone", "BasinMetal", "BasinEnamel"];
@@ -114,7 +113,7 @@ function fetchOpening(cached?: Opening) {
 // Start the network requests alongside the terrain brushes. Nothing here
 // owns a scene, creates a GPU object or modifies the fallback.
 const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-let first = query && query.get("p4-art") !== "graybox" && query.get("p4-load") !== "before" &&
+let first = query && query.get("p4-load") !== "before" &&
   produced("garden") ? fetchOpening() : undefined;
 
 function prepareBasin({ controller, bytes, paint }: ReturnType<typeof fetchOpening>) {
@@ -214,7 +213,6 @@ function discard(scene: T.Group, staged: Disposable[] = []) {
 export function finishLawn(contacts: T.Texture, lawn: T.MeshToonMaterial, turf?: T.MeshToonMaterial) {
   shadeLawn(lawn, contacts, !!turf);
   if (turf) shadeTurf(turf);
-  if (!reviewBuild) return;
   const washes = [grassWash(lawn, true), ...(turf ? [grassWash(turf, false)] : [])];
   return (worn: boolean) => { for (const wash of washes) wash(worn); };
 }
@@ -240,7 +238,7 @@ export function mountOpening(
   let pending: T.Group | undefined;
   const staged: Disposable[] = [];
   let showLeaf: ((show: boolean, worn: boolean) => void) | undefined;
-  let shadeWalk: ReturnType<typeof finishLawn>;
+  let shadeWalk: ReturnType<typeof finishLawn> | undefined;
   let contacts: T.Texture | undefined;
   let spring: ReturnType<typeof addSpring> | undefined;
 

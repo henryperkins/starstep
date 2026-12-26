@@ -1,3 +1,4 @@
+import { writeReview } from "./art-sources.mjs";
 // Read the two exported worksheets. No formula, summary, test result or proposed
 // choice can grant an approval. Only the four explicit review columns are inputs.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -80,9 +81,9 @@ export function reviewCandidate(inputs, assetsCsv, gapsCsv) {
   const review = structuredClone(inputs.review);
   const assets = readSheet(assetsCsv, false, review.m3),
     gaps = readSheet(gapsCsv, true, review.m3);
-  if (assets.size !== review.m2.length || gaps.size !== review.gaps.length)
-    throw Error("Supply exactly 57 M2 decisions and five gap records, including pending rows");
-  for (const row of review.m2)
+  if (assets.size !== review.shared.length || gaps.size !== review.gaps.length)
+    throw Error("Supply exactly 57 shared decisions and five gap records, including pending rows");
+  for (const row of review.shared)
     row.approval = decide(
       row.id,
       assets.get(row.id),
@@ -120,7 +121,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       readFileSync(values.gaps, "utf8"),
     );
     if (values.out)
-      writeFileSync(values.out, JSON.stringify(review, null, 2) + "\n", { flag: "wx" });
+      writeFileSync(values.out, JSON.stringify(writeReview(review), null, 2) + "\n", { flag: "wx" });
     console.log(
       JSON.stringify(
         { ok: true, written: !!values.out, candidate: values.out ?? null, summary },

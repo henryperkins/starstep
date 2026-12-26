@@ -3,7 +3,7 @@ import test from "node:test";
 import { Group, Texture } from "three";
 import { mountCourseIllustration, type CourseArt } from "@/game/art/course-illustration";
 import { buildCrown } from "@/game/content/crown";
-import { reviewArtKits } from "@/game/content/review-context";
+import { courseArtKits } from "@/game/content/integrated";
 
 const nextTurn = () => new Promise<void>(resolve => setImmediate(resolve));
 
@@ -13,7 +13,7 @@ test("leaving Crown during the skyline fetch aborts the visit and disposes a lat
   let resolve!: (art: CourseArt) => void;
   const decoded = new Promise<CourseArt>(accept => { resolve = accept; });
   const visit = mountCourseIllustration({
-    ...reviewArtKits.crown,
+    ...courseArtKits.crown,
     load: async () => (course, shared, signal) => {
       assert.equal(course, level);
       assert.equal(shared, ramp);
@@ -35,7 +35,7 @@ test("a failed Crown model decode keeps the playable fallback and allows a later
   const { level } = buildCrown(), ramp = new Texture(), calls: string[] = [];
   const fault = new Error("invalid Crown skyline");
   const mount = (broken: boolean) => mountCourseIllustration({
-    ...reviewArtKits.crown,
+    ...courseArtKits.crown,
     load: async () => async () => {
       if (broken) throw fault;
       return { root: new Group(), supports: [], sync() {}, dispose: () => calls.push("release") };

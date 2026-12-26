@@ -40,37 +40,11 @@ npm run asset:check
 node scripts/stage7-assets/inventory.mjs --gate
 ~~~
 
-With the project development server running, capture the title, spawn and west route at ticks 55, 90 and 237 in four viewports. The JSON retains camera matrices and reference coordinates for the Blender layout. The browser test checks movement, animation, seal states, interruptions during download, a corrupt model and repeated course transitions.
-
-~~~sh
-node scripts/skykeep/views.mjs
-node scripts/playable-art.e2e.mjs http://127.0.0.1:8080 artifacts/game-qa/skykeep/screenshots/fixture
-~~~
-
-Run a fresh local production build before generating the single-file review copy. This uses the same game route with in-memory navigation and embeds the models and artwork. The existing web fonts and platform branding use their normal web addresses. Saves belong to the browser and location where the game runs.
-
-~~~sh
-npm run typecheck
-npm run build
-node scripts/skykeep/portable.mjs
-node scripts/skykeep/play.mjs
-~~~
-
-Local outputs go to **artifacts/game-qa/skykeep**. The play check uses normal key events and reads the player's position to follow the western route. The scripted checks leave the quality judgment, unprompted route discovery, sustained physical-device performance and final material selection open. This section does not close overall M2 acceptance.
+Use the [integrated command reference](../../../scripts/README.md) for production preview and browser checks. From an isolated candidate run `npm run build` followed by `npm run play:game`. This checks the loaded campaign and actor, a walk to the Meadow gate, jumping, touch controls and rotation. Review the resulting screenshots. Preserve separate evidence for discovery, physical performance and visual acceptance.
 
 ## Horizon study
 
-**Optional comparison · December 13, 2026.** The regular game keeps the [procedural sky, lighting and fog](../stage7/README.md#five-approved-bindings-outside-the-57). [Blender 5.3 EEVEE](../../../scripts/skykeep/horizon.py) renders an equirectangular panorama from an editable scene. The [review copy](../../../scripts/skykeep/horizon-review.mjs) places it on the Three.js sky dome in Skykeep. Keep this experiment separate from the Meadow reference and the controlled toon versus matte trial.
-
-From the repository root, generate both skies and the single-file comparison. The full render writes `Skykeep.blend` and both WebPs in `artifacts/game-qa/skykeep/horizon/`. Save hand edits elsewhere before rebuilding.
-
-~~~sh
-blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/skykeep/horizon.py
-npm run build
-node scripts/skykeep/portable.mjs --horizon
-~~~
-
-Open `artifacts/game-qa/skykeep/horizon/Skykeep-Horizon.html`, start playing in Skykeep and press **H** or tap the sky name to cycle through **Islands → Clouds → Original**. Compare the same view at spawn and on the west turn. Watch Pip’s outline, the leaf inlays and gate signs as the camera turns. Distant islands should read as scenery and leave the next landing unmistakable.
+The December 13 sky comparison recorded the following historical sizes. The [Blender panorama source](../../../scripts/skykeep/horizon.py) remains available for authoring. The portable game and its selector are retired. Use the illustrated campaign for all gameplay.
 
 | Sky | Additional file | Opening assets with this choice | Against 500,000 bytes |
 | --- | --- | ---: | ---: |

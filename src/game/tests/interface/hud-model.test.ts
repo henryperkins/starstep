@@ -1,3 +1,4 @@
+import { integratedContext } from "@/game/levels";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contextCue, crestCard, crestTally, graphicsReloadRisk, nextArtFallback, redTracker, runLossLines, titleAction } from "@/game/hud-model";
@@ -12,7 +13,7 @@ test("title distinguishes new, returning, and protected saves", () => {
   assert.deepEqual(titleAction({ ...empty, ready: false }), { label: "Start", detail: null, disabled: true });
   assert.equal(titleAction(empty).label, "Start");
   assert.deepEqual(titleAction({ ...empty, durableFound: ["keep-roof"] }), {
-    label: "Continue", detail: "1 of 11 crests saved", disabled: false,
+    label: "Continue", detail: "1 of 16 crests saved", disabled: false,
   });
   assert.equal(titleAction({ ...empty, saveWarning: "Existing save uses another version" }).label, "Play this session");
 });
@@ -81,12 +82,13 @@ test("boot, checkpoint, ordinary coins and completed objectives do not create a 
   });
 });
 
-test("crest acquisition can cross two thresholds without claiming an unsuccessful save", () => {
+test("a crest reports only gates opened by that pickup and keeps pending progress distinct", () => {
   const found = ["keep-roof", "meadow-summit", "meadow-secret"];
-  const h = { crestId: "keep-roof", crestFoundBefore: 0, found, durableFound: ["meadow-summit"] };
-  assert.deepEqual(crestCard(h), { countText: "3 of 11 crests", saved: false, opened: ["Ring Isles", "Ember Stair"] });
-  assert.deepEqual(crestCard({ ...h, crestFoundBefore: 1, durableFound: found }).opened, ["Ember Stair"]);
-  assert.deepEqual(crestTally([...found, "keep-roof"], h.durableFound), { text: "3/11", unsaved: "Not saved yet" });
+  const h = { crestId: "keep-roof", crestFoundBefore: 2, found, durableFound: ["meadow-summit"] };
+  const review = { context: integratedContext, legacy: new Set<never>(), gates: new Map(), opened: ["Ring Isles"] };
+  assert.deepEqual(crestCard({ ...h, review }), { countText: "3 of 16 crests", saved: false, opened: ["Ring Isles"] });
+  assert.deepEqual(crestCard({ ...h, durableFound: found }).opened, []);
+  assert.deepEqual(crestTally([...found, "keep-roof"], h.durableFound), { text: "3/16", unsaved: "Not saved yet" });
 });
 
 test("course art fallback notice surfaces only on fallback and clears on recovery or course exit", () => {

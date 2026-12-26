@@ -38,7 +38,7 @@ export function repositoryFile(root, path) {
     throw Error("Expected a regular file within the repository");
   return absolute;
 }
-export function checkManifest({ root, manifestPath, glbPath, pipAsset, ownerApproval }) {
+export function checkManifest({ root, manifestPath, glbPath, pipAsset, ownerApproval, technical = false }) {
   const findings = [];
   const check = (condition, code, field, message) => {
     if (!condition)
@@ -96,29 +96,31 @@ export function checkManifest({ root, manifestPath, glbPath, pipAsset, ownerAppr
       "status",
       "The production hero is required authored work",
     );
-    check(
-      filled(m.approval?.by) && approvalDate(m.approval?.at),
-      "approval",
-      "approval",
-      "Record the owner and disposition approval date",
-    );
-    if (ownerApproval !== undefined) {
+    if (!technical) {
       check(
-        ownerApproval?.status === "approved" &&
-          ownerApproval.disposition === "author" &&
-          ownerApproval.by === m.approval?.by &&
-          ownerApproval.at === m.approval?.at,
+        filled(m.approval?.by) && approvalDate(m.approval?.at),
         "approval",
         "approval",
-        "Receipt does not match the current hero.pip owner disposition",
+        "Record the owner and disposition approval date",
+      );
+      if (ownerApproval !== undefined) {
+        check(
+          ownerApproval?.status === "approved" &&
+            ownerApproval.disposition === "author" &&
+            ownerApproval.by === m.approval?.by &&
+            ownerApproval.at === m.approval?.at,
+          "approval",
+          "approval",
+          "Receipt does not match the current hero.pip owner disposition",
+        );
+      }
+      check(
+        m.geometryRevision === signed,
+        "revision",
+        "geometryRevision",
+        "Use the signed geometry revision",
       );
     }
-    check(
-      m.geometryRevision === signed,
-      "revision",
-      "geometryRevision",
-      "Use the signed geometry revision",
-    );
     check(
       m.fallbackActive === false,
       "fallback",
@@ -167,6 +169,8 @@ export function checkManifest({ root, manifestPath, glbPath, pipAsset, ownerAppr
         "Raw GLB is above 350,000 bytes",
       );
     }
+    // A cold-transfer receipt is collected during qualification, after technical loading.
+    if (technical) return { ...evidence, ok: findings.length === 0 };
     const transfer = m.transfer,
       bytes = transfer?.bytes;
     const valid = check(

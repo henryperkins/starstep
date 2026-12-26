@@ -1,11 +1,12 @@
+import { skyGap } from "./art-sources.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { skyAudit } from "./sky.mjs";
 import { loadInventoryInputs } from "./catalog.mjs";
 
-test("regenerate the archived study digest and check its real local cold response against the M2 texture line", async () => {
+test("regenerate the archived study digest and check its real local cold response against the shared texture line", async () => {
   const { review } = loadInventoryInputs();
-  const scenario = review.gaps.find((g) => g.handle === "M2-G02").sky;
+  const scenario = review.gaps.find((g) => g.handle === skyGap).sky;
   const r = await skyAudit({ art: process.env.STARSTEP_ART });
   assert.equal(r.sha256, scenario.rasterSha256);
   assert.deepEqual(r.dimensions, [2048, 1024]);

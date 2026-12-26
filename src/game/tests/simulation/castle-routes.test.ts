@@ -1,74 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { setImmediate } from "node:timers/promises";
 import type { CameraMode } from "@/game/camera-control";
-import { m3Campaign } from "@/game/content/campaign";
 import { castleSupport, type CastlePiece } from "@/game/content/castle";
-import { buildM3Keep } from "@/game/content/keep-m3";
-import { buildIntegratedContext } from "@/game/content/review-context";
-import { Input } from "@/game/input";
-import { LEVELS } from "@/game/levels";
-import { courseFixture, memoryStorage } from "@/game/m2-test-fixture";
-import { stepSection } from "@/game/m3-route-runner";
-import { crownTraversal, practiceCorner, sectionRoute, type SectionTick } from "@/game/m3-routes";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { levelFor } from "@/game/progression";
-import { bootIntegrated } from "@/game/review-boot";
-import { V2_KEY } from "@/game/save-v2";
-import { Sim } from "@/game/sim";
+import { courseFixture } from "@/game/test-fixture";
 
 const context = buildIntegratedContext(), { solids } = levelFor(context, "keep");
 const W = "KeyW", A = "KeyA", S = "KeyS", D = "KeyD", jump = "Space", crouch = "ShiftLeft", dive = "KeyF";
 const ways = [[W], [W, D], [D], [D, S], [S], [S, A], [A], [A, W]];
 const modes: CameraMode[] = ["smart", "free"];
 type Spot = readonly [x: number, z: number];
-
-/** Plays a whole campaign from an empty save, and notes everything about each step but the castle's own pieces. */
-async function playCampaign(castle: boolean, frames: (sim: Sim) => Iterable<SectionTick>) {
-  const read = memoryStorage();
-  const { campaign, context } = (await bootIntegrated({}, {
-    storage: { read, exclusive: async (_, run) => run(read()!) }, host: { listen: () => () => {} }, log() {},
-  }))!;
-  const keep = castle ? context.levels.keep : buildM3Keep(LEVELS.keep, m3Campaign);
-  const sim = new Sim(campaign.port, "smart", { ...context, levels: { ...context.levels, keep } }), input = new Input();
-  await campaign.watch.settled();
-  campaign.drain(sim);
-  const played: SectionTick[] = [], states: string[] = [], touched = new Set<number>();
-  for (const frame of frames(sim)) {
-    const { mode } = sim;
-    stepSection(sim, input, frame, played.length);
-    campaign.session.tick();
-    if (sim.mode === "crest" && mode !== "crest") {
-      await setImmediate();
-      campaign.drain(sim);
-    }
-    const state = sim.replayState(), { support, wall } = sim.snapshot();
-    if (sim.level.id === "keep") for (const piece of [support, wall]) if (piece !== null && piece > 16) touched.add(piece);
-    played.push(frame);
-    states.push(JSON.stringify(sim.level.id === "keep" ? { ...state, solids: state.solids.slice(0, 17) } : state));
-  }
-  const save = read()!.getItem(V2_KEY), found = sim.durableFound.size;
-  campaign.dispose();
-  input.dispose();
-  return { played, states, touched, save, found };
-}
-
-test("the recorded 16-crest run plays exactly as it did before the castle, and never touches it", async () => {
-  const before = await playCampaign(false, function* (sim) {
-    yield* sectionRoute("integrated").tickInputs;
-    yield* crownTraversal(sim);
-  });
-  const after = await playCampaign(true, () => before.played);
-  assert.equal(before.played.length, 14_868);
-  assert.equal(after.found, 16);
-  assert.equal(after.states.findIndex((state, i) => state !== before.states[i]), -1, "first step that differs");
-  assert.equal(after.save, before.save);
-  assert.deepEqual([...after.touched], []);
-});
-
-test("the practice corner plays exactly as it did before the castle", async () => {
-  const before = await playCampaign(false, () => practiceCorner), after = await playCampaign(true, () => practiceCorner);
-  assert.deepEqual(after.states, before.states);
-});
 
 const start: Spot = [0, 16];
 const fromWest: Spot[] = [[-17, -1], [-17, 7], [-7, 7], [-5, 13], start], fromYard: Spot[] = [[27, 21.4], [6, 21], start];
@@ -314,7 +256,7 @@ test("a parapet stops a run off the outside of either school wall", () => {
   }
 });
 
-test("however Pip leaves the school's walls or the belfry, he stops with every heart and can walk home", () => {
+test("Pip keeps every heart and can walk home after sampled departures from the school walls and belfry", () => {
   const departures: [jumps: number, diveAt?: number, ...also: string[]][] = [[0], [1, 14], [3, 14], [1, 14, crouch], [1, 30, crouch]];
   for (const [piece, spot] of [[31, [47.6, 5]], [33, [21.1, -9.6]], [34, [32, -9.6]], [79, [44, -10]], [82, [44, -10.8]]] as const) {
     for (let turn = 0; turn < 8; turn++) for (const departure of departures) {

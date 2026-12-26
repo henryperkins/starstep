@@ -6,32 +6,35 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { buildInventory } from "./device-harness/server.mjs";
-import { buildStudy, isolated, localEnv, serve } from "./study-build.mjs";
-import { evidenceDirectory, identity, json, observedAssets, requireIntegrated, sha, versions, write } from "./m3-evidence.mjs";
-import { resolveHero } from "./stage7-assets/hero-profile.mjs";
-import { campaignTrips } from "@/game/m3-routes";
-import { browser } from "./m3-browser/driver.mjs";
-import { checkDiagnostics, drive, enter } from "./m3-browser/session.mjs";
+import { buildIntegrated, isolated, localEnv, serve } from "./integrated-build.mjs";
+import { evidenceDirectory, identity, json, observedAssets, sha, versions, write } from "./m3-evidence.mjs";
+import { measurementHero } from "./stage7-assets/hero-profile.mjs";
+import { browserCases, requirePasses } from "./evidence-gate.mjs";
+import { integratedContext } from "@/game/levels";
+import { campaignSummary } from "@/game/campaign-identity";
+import { recordJourney } from "@/game/m3-replay";
+import { contract, verifyPreview } from "./build-proof.mjs";
 import { checkControls } from "./m3-browser/controls.mjs";
 import { lastIsle, uncertainIsle, interruptedIsle } from "./m3-browser/recovery.mjs";
 import { crownInterruptions } from "./m3-browser/crown-interruption.mjs";
+import { migration } from "./m3-browser/migration.mjs";
 import { journey } from "./m3-browser/journey.mjs";
 
 const candidate = isolated(".");
 const out = evidenceDirectory(candidate, "browser");
 const screenshots = join(candidate.checkout, "screenshots", basename(dirname(out)));
 mkdirSync(screenshots, { recursive: true });
-const proposal = json("docs/verification/m3-campaign-freeze.json");
-// The archived D18 study has an M2 regression control. Current production
-// evidence uses only the complete M3 campaign on both servers.
-const historic = process.env.STARSTEP_D18_STUDY === "1";
-const hero = historic ? proposal.hero : {
+const expected = contract(candidate.checkout, campaignSummary(integratedContext));
+const traces = new Map();
+const actor = measurementHero(candidate.checkout, result => write(join(out, "technical-pip.json"), result));
+const hero = {
   ...json("qa/pip-import.json").runtime,
-  model: resolveHero("m3-production", candidate.checkout).model,
+  model: actor.model,
 };
-const startUrl = origin => origin + (historic ? "/?p5=before" : "/");
+assert.equal(hero.sha256, actor.sha256);
+const startUrl = origin => origin + "/";
 const report = { candidate: identity(candidate), versions: versions(), passed: false, started: new Date().toISOString(),
-  profile: historic ? "study-pip" : "production-pip", hero, modes: {}, cases: [], screenshots };
+  profile: "production-pip", hero, modes: {}, cases: [], screenshots };
 const checkpoint = () => write(join(out, "browser.json"), report);
 const smoke = (kind, origin) => {
   const png = join(screenshots, kind + ".png");
@@ -58,53 +61,28 @@ const smoke = (kind, origin) => {
   return verdict;
 };
 
-function ordinary(options) {
-  const b = browser(options);
-  try {
-    b.launch();
-    const start = b.open();
-    assert.equal(start.assets.campaign, undefined);
-    assert.equal(start.assets.pipModel, "craft");
-    assert.equal(start.raw, null);
-    assert.deepEqual(start.s.found, []);
-    assert.ok(b.page("typeof window.__controlsTest.pose === 'undefined'"));
-    enter(b);
-    const view = drive(b, campaignTrips("mixed").before[1].frames.slice(0, -1));
-    assert.match(view.text, /1 of 11 crests · Saved/);
-    assert.equal(view.raw, null);
-    const v1 = b.page("localStorage.getItem('starstep-save-v1')");
-    assert.deepEqual(JSON.parse(v1), { v: 1, stars: ["keep-courtyard"], muted: false });
-    b.screen("first-crest");
-    const diagnostics = b.diagnostics();
-    b.evidence("m2", { start, view, v1, diagnostics });
-    checkDiagnostics(diagnostics);
-    b.close();
-    b.launch();
-    const resumed = b.open();
-    assert.deepEqual(resumed.s.durableFound, ["keep-courtyard"]);
-    assert.equal(resumed.raw, null);
-    assert.equal(b.page("localStorage.getItem('starstep-save-v1')"), v1);
-    checkDiagnostics(b.diagnostics());
-    b.evidence("result", { v1, resumed });
-  } finally { b.close(); }
-}
-
 const journeys = [
   ["mixed", "watch", true, false], ["no-reds", "skip", false, true],
   ["no-mastery", "reduced", false, false], ["completionist", "skip", false, true],
 ];
 const matrix = [
   ["desktop", false, checkControls], ["touch", true, checkControls],
+  ["migration", false, migration],
   ["crown-interruption", false, crownInterruptions],
   ["last-isle", false, o => lastIsle(o)], ["context-loss", true, o => lastIsle(o, true)],
   ["interruption", false, interruptedIsle], ["rollback", false, o => uncertainIsle(o, true, true)],
   ["written", false, o => uncertainIsle(o, true)], ["lost", false, o => uncertainIsle(o, false)],
   ...journeys.map(([name, mode, recover, mobile]) => [name, mobile, async o => {
-    const run = await journey(o, name, mode, recover);
-    const reference = proposal.routes.find(r => r.name === name);
-    assert.equal(run.route, reference.recording);
-    assert.deepEqual(run.final.stars, reference.outcome.save.stars);
-    assert.deepEqual(run.first.stars, reference.awards.slice(0, name === "completionist" ? 16 : 13).map(a => a.id));
+    // Share deterministic simulation inputs across the two independent browsers.
+    if (!traces.has(name)) traces.set(name, await recordJourney(name));
+    const trace = traces.get(name);
+    assert.equal(trace.result, "resolved");
+    assert.equal(trace.end.save?.completed, true);
+    const run = await journey(o, name, mode, recover, trace);
+    assert.deepEqual(run.final.stars, trace.end.save.stars);
+    assert.deepEqual([...run.final.stars].sort(), [...expected.identity.includedIds].sort());
+    const awards = trace.events.flatMap(e => e.award ?? []);
+    assert.deepEqual(run.first.stars, awards.slice(0, name === "completionist" ? 16 : 13));
   }]),
 ];
 
@@ -114,12 +92,9 @@ async function runMode(kind) {
   try {
     server = await serve(candidate, kind, out);
     mode.origin = server.origin;
-    if (kind !== "m2") {
-      try { mode.smoke = smoke(kind, server.origin); }
-      catch (error) { mode.smokeError = error.stack; console.error(error); }
-      checkpoint();
-    }
-    const scenarios = kind === "m2" ? [["ordinary", false, ordinary]] : matrix;
+    mode.smoke = smoke(kind, server.origin);
+    checkpoint();
+    const scenarios = matrix;
     for (const [name, mobile, run] of scenarios) {
       const dir = join(out, kind + "-" + name);
       mkdirSync(dir);
@@ -128,10 +103,11 @@ async function runMode(kind) {
       try {
         await run({ origin: mode.origin, out: dir, mobile });
         const result = json(join(dir, "result.json"));
-        if (kind !== "m2") {
+        {
           const title = json(join(dir, "title.json"));
-          assert.deepEqual(JSON.parse(title.assets.campaign), proposal.identity);
+          assert.deepEqual(JSON.parse(title.assets.campaign), expected.identity);
           assert.equal(title.assets.pipModel, hero.model);
+          assert.equal(title.assets.saveVersion, "2");
           assert.equal(title.assets.pipDigest, hero.sha256);
           assert.ok(result.renderer && !/SwiftShader|llvmpipe|softpipe|Basic Render/i.test(result.renderer));
           trial.renderer = result.renderer;
@@ -145,7 +121,7 @@ async function runMode(kind) {
     }
     const complete = report.cases.filter(c => c.kind === kind && c.passed).map(c => c.name);
     assert.deepEqual(complete, scenarios.map(([name]) => name));
-    if (kind !== "m2") assert.ok(mode.smoke);
+    assert.ok(mode.smoke);
     mode.passed = true;
   } catch (error) {
     mode.error = error.stack;
@@ -154,26 +130,29 @@ async function runMode(kind) {
 }
 
 try {
-  if (historic) {
-    report.ordinary = buildInventory(candidate.checkout).digest;
-    await runMode("m2");
-  }
+  assert.ok(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === "--reuse"), "Expected --reuse or no arguments");
   await runMode("dev");
-  const receipt = process.env.STARSTEP_D18_MIXED;
-  const inventory = receipt ? requireIntegrated(candidate, receipt) :
-    buildStudy(candidate, "integrated", join(out, "build-integrated.log"));
+  const inventory = process.argv[2] === "--reuse" ? buildInventory(candidate.checkout) :
+    buildIntegrated(candidate, join(out, "build-integrated.log"));
+  assert.equal(inventory.digest, verifyPreview(candidate.checkout, undefined, candidate.sha).digest);
   report.integrated = inventory.digest;
-  if (historic) assert.notEqual(inventory.digest, report.ordinary);
   await runMode("integrated");
   const resources = report.cases.filter(c => c.kind === "integrated").flatMap(({ dir }) =>
     readdirSync(dir).filter(file => file.endsWith(".json")).flatMap(file => json(join(dir, file)).observed?.resources ?? []));
-  const path = "src/game/music/foley.mp3";
-  const audio = readFileSync(path);
-  const bindings = [hero, ...proposal.assets, { path, bytes: audio.length, sha256: sha(audio) }];
+  const { boundOrder, assets } = integratedContext;
+  const paths = new Set([...boundOrder.flatMap(id => assets[id]), "src/game/music/foley.mp3",
+    "src/game/art/assets/kingdom-journal.webp"]);
+  paths.delete(hero.path);
+  const runtime = [...paths].map(path => {
+    const bytes = readFileSync(path);
+    return { path, bytes: bytes.length, sha256: sha(bytes) };
+  });
+  const bindings = [hero, ...runtime];
   report.assets = observedAssets(bindings, inventory, report.modes.integrated.origin, resources);
-  if (historic) assert.equal(buildInventory(candidate.checkout).digest, report.ordinary, "Ordinary build changed during QA");
   assert.deepEqual(identity(candidate), report.candidate);
-  assert.ok((historic ? ["m2", "dev", "integrated"] : ["dev", "integrated"]).every(k => report.modes[k]?.passed));
+  assert.ok(["dev", "integrated"].every(k => report.modes[k]?.passed));
+  assert.equal(verifyPreview(candidate.checkout, undefined, candidate.sha).digest, report.integrated);
+  requirePasses(report.cases.map(c => ({ name: c.kind + "/" + c.name, status: c.passed ? "pass" : "fail" })), browserCases);
   report.passed = true;
 } catch (error) {
   report.error = error.stack;

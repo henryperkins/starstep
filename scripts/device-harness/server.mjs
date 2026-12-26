@@ -4,11 +4,11 @@
 //   npm run device:serve -- --candidate <clean checkout> [--host 0.0.0.0] [--port 8095]
 //     [--stop-after-hours 12] [--no-build] [--out <dir>]
 //
-// Builds the candidate with the M1 gate's build environment, serves its production output with
+// Builds the candidate in an isolated checkout, serves its production output with
 // `vite preview` on loopback, and puts a small proxy in front of it on --host/--port. The proxy
 // compresses text responses as a static host would, injects the read-only session recorder
 // (recorder.js) into HTML, and stores each device's uploads under
-// artifacts/game-qa/<sha>-device-sessions-<timestamp>/sessions/. Open /__m1-harness/ for a live
+// artifacts/game-qa/<sha>-device-sessions-<timestamp>/sessions/. Open /__starstep-harness/ for a live
 // table. The recorder only reads window.__controlsTest.snapshot(); it never drives input or
 // changes game state. No IP addresses or tester identities are stored. Only GET and HEAD reach
 // the game; the proxy accepts POST only for recorder uploads.
@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import {
-  closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync,
+  closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync,
 } from "node:fs";
 import { createServer, request } from "node:http";
 import { networkInterfaces } from "node:os";
@@ -25,43 +25,35 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { brotliCompressSync, constants as zlib, gzipSync } from "node:zlib";
 import { assertPortFree, candidateMatches, QA_ID_PATH, stopProcessTree } from "../qa-port.mjs";
+import { assertLoaded, verifyPreview } from "../build-proof.mjs";
 import { previewOutput } from "../game-build.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = resolve(here, "..", "..");
-export const HARNESS = "/__m1-harness/";
+export const HARNESS = "/__starstep-harness/";
 export const recorderSource = () => readFileSync(join(here, "recorder.js"), "utf8");
 // Must match recorder.js.
 const BIN_MS = 0.25;
 const BINS = 1000;
-const GATE_STRIPPED_ENV = ["VITE_PUBLIC_HOSTNAME", "VITE_PROJECT_ID", "X_CREATOR", "X_CREATOR_ID", "VITE_OG_SERVICE_URL"];
 // Platform install pages and share cards are in the output but never requested by the game.
 const NOT_GAME = /^(__grok\/|og\.jpg$|x-banner\.jpg$)/;
 const COMPRESSIBLE = /^(text\/|application\/(javascript|json|manifest\+json|xml)|image\/svg\+xml)/;
 
 export function inspectCandidate(path) {
   const checkout = resolve(path);
+  for (const file of ["scripts/integrated-build.mjs", "scripts/build-proof.mjs", "src/game/content/integrated.ts"]) {
+    assert.ok(existsSync(join(checkout, file)), "This checkout predates the integrated campaign. Select a current candidate.");
+  }
   const git = (...rest) => spawnSync("git", ["-C", checkout, ...rest], { encoding: "utf8", windowsHide: true });
   const head = git("rev-parse", "HEAD");
   assert.equal(head.status, 0, "Not a Git checkout: " + checkout);
-  const clean = () => git("status", "--porcelain", "--untracked-files=all").stdout === "";
+  const clean = () => {
+    const state = git("status", "--porcelain", "--untracked-files=all");
+    return state.status === 0 && state.stdout === "" && git("rev-parse", "HEAD").stdout === head.stdout;
+  };
   assert.ok(clean(), "The candidate checkout must be clean.");
   assert.ok(existsSync(join(checkout, "node_modules", "vite", "package.json")), "Run npm ci in the candidate checkout first.");
   return { checkout, sha: head.stdout.trim(), clean };
-}
-
-/** `npm run build` with the environment of the M1 gate's build step; the checkout must stay clean. */
-export function buildCandidate(candidate, logPath) {
-  const env = { ...process.env, DATABASE_URL: "", VITE_GROK_EXTENSIONS: "1", VITE_AUTH_ENABLED: "false" };
-  for (const key of GATE_STRIPPED_ENV) delete env[key];
-  const fd = openSync(logPath, "w");
-  const options = { cwd: candidate.checkout, env, stdio: ["ignore", fd, fd], windowsHide: true, timeout: 10 * 60 * 1000 };
-  const result = process.platform === "win32"
-    ? spawnSync("npm run build", { ...options, shell: true })
-    : spawnSync("npm", ["run", "build"], options);
-  closeSync(fd);
-  assert.equal(result.status, 0, "Candidate build failed; see " + logPath);
-  assert.ok(candidate.clean(), "The build changed files in the candidate checkout.");
 }
 
 function walk(root) {
@@ -77,22 +69,23 @@ function walk(root) {
   return files.sort();
 }
 
-/** Digest of the whole build output, plus raw/gzip/brotli sizes of the static files. */
-export function buildInventory(checkout) {
+/** Full output verification. Only the transfer budget needs compressed sizes. */
+export function buildInventory(checkout, { compression = false } = {}) {
+  const proof = verifyPreview(checkout);
   const output = previewOutput(checkout);
   const staticRoot = join(output, "static");
   assert.ok(existsSync(staticRoot), "No production output at " + staticRoot + ". Build the candidate first.");
-  const digest = createHash("sha256");
-  for (const path of walk(output)) digest.update(path + "\0").update(readFileSync(join(output, path)));
-  const files = walk(staticRoot).map((path) => {
-    const body = readFileSync(join(staticRoot, path));
-    return {
-      path: "/" + path, game: !NOT_GAME.test(path), bytes: body.length,
-      gzip: gzipSync(body, { level: 9 }).length,
-      brotli: brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11 } }).length,
-    };
+  const files = walk(staticRoot).map(path => {
+    const file = join(staticRoot, path);
+    const entry = { path: "/" + path, game: !NOT_GAME.test(path), bytes: statSync(file).size };
+    if (compression) {
+      const body = readFileSync(file);
+      entry.gzip = compressStatic(body, "gzip").length;
+      entry.brotli = compressStatic(body, "br").length;
+    }
+    return entry;
   });
-  return { output, digest: digest.digest("hex"), files };
+  return { output, digest: proof.digest, payloadDigest: proof.payloadDigest, files };
 }
 
 export function frameStats(bucket) {
@@ -135,21 +128,27 @@ export function summarizeSession(record) {
   };
 }
 
+// Budget inventory and the serving proxy can share identical compressed bytes.
 const compressedCache = new Map();
+function compressStatic(body, encoding) {
+  const key = encoding + ":" + createHash("sha256").update(body).digest("hex");
+  if (!compressedCache.has(key)) {
+    compressedCache.set(key, encoding === "br"
+      ? brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11 } })
+      : gzipSync(body, { level: 9 }));
+  }
+  return compressedCache.get(key);
+}
 function encode(body, type, acceptEncoding) {
   if (body.length < 1024 || !COMPRESSIBLE.test(type)) return { body, encoding: null };
   const accepts = String(acceptEncoding ?? "");
   const encoding = /\bbr\b/.test(accepts) ? "br" : /\bgzip\b/.test(accepts) ? "gzip" : null;
   if (!encoding) return { body, encoding: null };
   const html = type.startsWith("text/html");
-  const key = encoding + ":" + createHash("sha1").update(body).digest("hex");
-  let out = compressedCache.get(key);
-  if (!out) {
-    out = encoding === "br"
-      ? brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: html ? 5 : 11 } })
-      : gzipSync(body, { level: html ? 6 : 9 });
-    if (!html) compressedCache.set(key, out);
-  }
+  if (!html) return { body: compressStatic(body, encoding), encoding };
+  const out = encoding === "br"
+    ? brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 5 } })
+    : gzipSync(body, { level: 6 });
   return { body: out, encoding };
 }
 
@@ -194,13 +193,14 @@ function statusPage(summaries, candidate) {
  * Start `vite preview` for the built candidate on loopback and the recording/compressing proxy.
  * Resolves to { url, upstream, identity, stop }.
  */
-export async function serveCandidate({ candidate, out, host = "127.0.0.1", port, previewPort, inject = true, log = () => {}, studyEnv }) {
-  if (studyEnv) {
+export async function serveCandidate({ candidate, out, host = "127.0.0.1", port, previewPort, inject = true, log = () => {}, qaEnv }) {
+  const proof = verifyPreview(candidate.checkout, undefined, candidate.sha);
+  if (qaEnv) {
     assert.equal(host, "127.0.0.1");
     assert.equal(inject, false);
-    assert.equal(studyEnv.STARSTEP_QA_BUILD, "integrated");
-    assert.equal(studyEnv.STARSTEP_QA_SHA, candidate.sha);
-    assert.equal(studyEnv.DATABASE_URL, undefined);
+    assert.equal(qaEnv.STARSTEP_QA_BUILD, "integrated");
+    assert.equal(qaEnv.STARSTEP_QA_SHA, candidate.sha);
+    assert.equal(qaEnv.DATABASE_URL, undefined);
   }
   await assertPortFree(previewPort);
   await assertPortFree(port);
@@ -209,7 +209,7 @@ export async function serveCandidate({ candidate, out, host = "127.0.0.1", port,
   const preview = spawn(process.execPath,
     ["scripts/with-app-env.mjs", "vite", "preview", "--host", "127.0.0.1", "--port", String(previewPort), "--strictPort"], {
       cwd: candidate.checkout, stdio: ["ignore", logFd, logFd], windowsHide: true, detached: process.platform !== "win32",
-      env: { ...(studyEnv ?? process.env), STARSTEP_QA_ID: identity, DATABASE_URL: undefined,
+      env: { ...(qaEnv ?? process.env), STARSTEP_QA_ID: identity, DATABASE_URL: undefined,
         VITE_GROK_EXTENSIONS: "0", VITE_AUTH_ENABLED: "false" },
     });
   closeSync(logFd);
@@ -236,11 +236,13 @@ export async function serveCandidate({ candidate, out, host = "127.0.0.1", port,
   async function harness(req, res, path) {
     if (path === HARNESS + "recorder.js" && inject) {
       res.writeHead(200, { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store" });
-      return res.end(recorderSource());
+      return res.end("window.__starstepHarnessConfig = " + JSON.stringify({ buildDigest: proof.digest }) + ";\n" + recorderSource());
     }
     if (path === HARNESS + "report" && req.method === "POST") {
       const record = JSON.parse((await readBody(req, 1024 * 1024)).toString("utf8"));
       assert.match(String(record.session), /^[A-Za-z0-9-]{8,64}$/, "bad session id");
+      assertLoaded(record.assets, proof);
+      assert.equal(record.buildDigest, proof.digest, "Unexpected device build");
       record.receivedAt = new Date().toISOString();
       record.candidate = candidate.sha;
       writeFileSync(join(sessionsDir, record.session + ".json"), JSON.stringify(record, null, 1) + "\n");
@@ -332,23 +334,21 @@ function lanAddresses() {
 async function main() {
   const { values: args } = parseArgs({
     options: {
-      candidate: { type: "string" }, host: { type: "string", default: "0.0.0.0" },
+      candidate: { type: "string" }, host: { type: "string", default: "127.0.0.1" },
       port: { type: "string", default: "8095" }, "preview-port": { type: "string", default: "8094" },
       "stop-after-hours": { type: "string", default: "12" }, "no-build": { type: "boolean", default: false },
       out: { type: "string" },
     },
   });
   assert.ok(args.candidate, "Pass --candidate <clean checkout of the candidate commit>.");
-  const candidate = inspectCandidate(args.candidate);
+  const { isolated, buildIntegrated } = await import("../integrated-build.mjs");
+  const candidate = isolated(args.candidate);
   const stamp = new Date().toISOString().replaceAll(":", "-");
   const out = resolve(args.out ?? join(repoRoot, "artifacts", "game-qa", `${candidate.sha}-device-sessions-${stamp}`));
   mkdirSync(out, { recursive: true });
   const log = (line) => console.log(new Date().toISOString() + " " + line);
-  if (!args["no-build"]) {
-    log("Building " + candidate.sha + " ...");
-    buildCandidate(candidate, join(out, "build.log"));
-  }
-  const inventory = buildInventory(candidate.checkout);
+  const inventory = args["no-build"] ? buildInventory(candidate.checkout) :
+    buildIntegrated(candidate, join(out, "build.log"));
   const served = await serveCandidate({
     candidate, out, host: args.host, port: Number(args.port), previewPort: Number(args["preview-port"]), inject: true, log,
   });
@@ -359,7 +359,7 @@ async function main() {
     server: "vite preview of the production build on loopback; Grok extensions and auth off; no database URL; proxy adds brotli/gzip",
   }, null, 2) + "\n");
   log(`Serving ${candidate.sha.slice(0, 7)} (build ${inventory.digest.slice(0, 12)}). Evidence: ${out}`);
-  for (const url of urls) log(`Open on a device: ${url}?device=<short label>   sessions: ${url}__m1-harness/`);
+  for (const url of urls) log(`Open on a device: ${url}?device=<short label>   sessions: ${url}__starstep-harness/`);
   log(`On this PC: http://127.0.0.1:${args.port}/   Stop with Ctrl+C.`);
   const hours = Number(args["stop-after-hours"]);
   let stopping = false;

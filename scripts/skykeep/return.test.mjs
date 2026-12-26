@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
 import { test } from "node:test";
 import { setTimeout as pause } from "node:timers/promises";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -9,15 +8,6 @@ import { gameImports } from "./test-imports.mjs";
 // The real World and the real three.js draw the 16-crest campaign here. Only
 // the graphics driver and the browser's canvases are stand-ins.
 gameImports();
-registerHooks({
-  load(url, context, next) {
-    const result = next(url, context);
-    if (!url.endsWith("/src/game/comparison.ts")) return result;
-    const source = String(result.source).replace("import.meta.env?.VITE_STARSTEP_ENTRY", '"integrated"');
-    assert.notEqual(source, String(result.source), "The integrated game was not switched on");
-    return { ...result, source };
-  },
-});
 
 function driver() {
   const constants = new Map(), count = { links: 0 };
@@ -102,20 +92,20 @@ function browser() {
   };
 }
 
-const { courseFixture } = await import("@/game/m2-test-fixture");
+const { courseFixture } = await import("@/game/test-fixture");
 const screen = browser();
 const { World } = await import("@/game/render");
 const { supplyBrushes } = await import("@/game/art/terrain");
 const { formats } = await import("@/game/art/brush-queue");
 const { productionHero } = await import("@/game/art/production-hero");
-const { buildIntegratedContext, reviewArtKits } = await import("@/game/content/review-context");
+const { buildIntegratedContext, courseArtKits } = await import("@/game/content/integrated");
 const { useScenery, sceneryDefaults } = await import("@/game/scenery");
 const context = buildIntegratedContext();
 globalThis.createImageBitmap = async () => ({ width: productionHero.width, height: productionHero.width, close() {} });
 
 function open() {
   const { gl, count } = driver(), canvas = screen(gl);
-  const world = new World(canvas, { random: () => 0.5, requested: "balanced", art: "stage7", studyPip: true, artKits: reviewArtKits });
+  const world = new World(canvas, { random: () => 0.5, requested: "balanced", artKits: courseArtKits });
   useScenery.setState(sceneryDefaults(world.graphicsInfo().effective));
   // A worker paints the terrain during the title. Its pixels survive a restart.
   supplyBrushes(world.grad, new Map(Object.entries(formats).map(([name, [width, height]]) =>
@@ -134,6 +124,7 @@ function open() {
     // A busy computer can take a long time to decode the artwork.
     for (const late = Date.now() + 120_000; waiting() && Date.now() < late; await pause(5)) draw();
     assert.ok(!waiting(), "Pip or the course artwork did not load");
+    assert.equal(canvas.dataset.pipModel, "production");
     if (art) assert.equal(canvas.dataset[art], "illustrated");
     for (let frame = 0; frame < 5; frame++) draw();
     return count.links - before;

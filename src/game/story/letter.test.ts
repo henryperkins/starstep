@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { letters, parcelSlips } from "@/game/content/story-words";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { fromLastVisit, letterTaps, nextPost, noPost, openLetter, parcel } from "./letter.ts";
 
 const context = buildIntegratedContext(), summit = "meadow-summit", letter = letters[summit];

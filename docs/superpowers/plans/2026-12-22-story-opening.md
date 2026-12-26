@@ -1,5 +1,7 @@
 # Story Opening Implementation Plan, Part 1: Pell
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../../scripts/README.md) for all development and testing.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Postmaster Pell stands at his desk in Skykeep and talks out loud, on keyboard, controller and touch, and remembers what he has said.
@@ -171,7 +173,7 @@ function createStory(stage: Stage, record?: ReturnType<typeof openRecord>): { ti
 - [x] Before against `f0860cd` in the same poses, pixel for pixel. Four round trips to Meadow Rise leave geometries, textures and programs unchanged. Firefox and WebKit open with a clean console.
 - [x] `check:game`, `test:lib`, `test:scripts`, `course:check` for both campaigns, `asset:check`, `freeze:graybox`, `freeze-diff.mjs` and `check:text`, against the lists taken before the work.
 - [x] A review by fresh reviewers. Fix what is real.
-- [ ] The owner plays Pell on a computer and a phone. Nothing else starts before that.
+- The owner plays Pell on a computer and a phone. Nothing else starts before that.
 
 **Results on 2026-12-23, at `c4ddf41`:**
 

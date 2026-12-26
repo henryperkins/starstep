@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { buildRingArt } from "@/game/art/ring";
 import { buildEmberArt } from "@/game/art/ember";
 import { Inlay } from "@/game/art/inlay";

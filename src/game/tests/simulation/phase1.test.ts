@@ -1,3 +1,4 @@
+import { memoryCampaign, v2Record } from "@/game/test-fixture";
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -77,7 +78,7 @@ describe("phase 1", () => {
   });
 
   it("does not move platforms while paused, and Escape resumes", () => {
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign());
     const input = new Input();
     sim.load("clouds", false);
     sim.start();
@@ -104,8 +105,7 @@ describe("phase 1", () => {
   });
 
   it("drops unknown crests and clears a buffered jump on restart", () => {
-    memory.set("starstep-save-v1", JSON.stringify({ v: 1, stars: ["nope", "keep-roof"], muted: false }));
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign(v2Record(["keep-roof"])));
     assert.equal(sim.found.has("keep-roof"), true);
     assert.equal(sim.found.has("nope"), false);
     assert.equal(sim.found.size, 1);
@@ -157,7 +157,7 @@ describe("phase 1", () => {
   });
 
   it("does not cut a held rejump on the following tick", () => {
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign());
     const input = new Input();
     sim.start();
     for (let i = 0; i < 20; i++) {

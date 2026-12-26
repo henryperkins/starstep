@@ -15,7 +15,6 @@ import { useHud, type Hud } from "@/game/store";
 import { useViewing } from "@/game/viewing";
 import { Introduction } from "@/components/game/camera-views";
 import { PlaySwitch } from "@/components/game/compare-panel";
-import { reviewBuild } from "@/game/comparison";
 import { useTreatment } from "@/game/production";
 import { Victory } from "@/components/game/victory";
 import { LetterPage } from "@/components/game/letter";
@@ -139,16 +138,16 @@ export function GameOverlay() {
   return (
     <>
       <Announcer announcement={hud.announcement} />
-      {reviewBuild && <SpeechAnnouncer line={line} />}
+      <SpeechAnnouncer line={line} />
       {playing && hud.health <= 2 && <div className="hurt-vignette pointer-events-none absolute inset-0" />}
       {hud.mode !== "title" && !viewing && <HudBar hud={hud} onRetrySave={retryDuringPlay} />}
       {playing ? (
         <>
-          {reviewBuild && line ? <SpeechBubble line={line} button={button} device={hud.promptDevice} touch={touch}
+          {line ? <SpeechBubble line={line} button={button} device={hud.promptDevice} touch={touch}
             still={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} />
             : (!touch || !shown.prompt) && <CueLane hud={shown} needsGesture={needsGesture} />}
           {touch && <TouchLayer key={hud.courseId} hud={shown} talk={talk} />}
-          {reviewBuild && <PlaySwitch />}
+          <PlaySwitch />
         </>
       ) : menu}
     </>

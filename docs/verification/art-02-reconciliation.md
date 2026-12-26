@@ -1,5 +1,7 @@
 # ART-02 reconciliation — evidence record
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 **December 13, 2026 · Documentation and investigation only** · [Proposed v0.4.1](../preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) · [Audit](../preproduction/stage7/playable-art-audit.md) · [Trial packet](../preproduction/stage7/art-02-review.md) · [Camera and controls](../preproduction/stage7/camera-controls-review.md)
 
 **ART-02 remains open.** The owner accepted the visuals of one local Skykeep build with provisional A. The approved four-proxy experiment still needs physical phone results and a profile selection. The full playable review, camera and controls, certification, assignments and general release remain separate. The A/B *gate names* are proposed. Either material treatment can be tested under ART-02A.

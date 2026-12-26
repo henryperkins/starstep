@@ -197,14 +197,11 @@ function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: Materia
       side: THREE.DoubleSide,
     }));
   let unlocked = sim.gateFor(door.course).open;
-  let count = sim.found.size;
   const sign = new THREE.Mesh(geo, material(unlocked));
   sign.name = "gate-" + door.course;
   sign.position.set(arch.x, arch.y, arch.z + 0.128);
   root.add(sign);
   return (state: Sim) => {
-    if (state.context.stage === "m2" && count === state.found.size) return;
-    count = state.found.size;
     const open = state.gateFor(door.course).open;
     if (open !== unlocked) {
       unlocked = open;

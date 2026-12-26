@@ -2,6 +2,7 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { World } from "@/game/render";
+import { courseArtKits } from "@/game/content/integrated";
 import { Sim } from "@/game/sim";
 import { disposeOwned } from "@/game/resources";
 
@@ -131,17 +132,17 @@ function animate(gltf, meshes, mixer, ground) {
   });
 }
 
-export async function runPose({ files, required, solid, at, support, label }) {
+export async function runPose({ files, heroDigest, required, solid, at, support, label }) {
   const canvas = document.querySelector("canvas"),
-    sim = new Sim(),
-    world = new World(canvas, { random: () => 0.5 });
+    sim = new Sim({ kind: "save-v2", initial: null, blocked: null, save() { throw Error("Asset probe must not write a save"); } }),
+    world = new World(canvas, { random: () => 0.5, artKits: courseArtKits });
   const { renderer, hero } = world;
   const gl = renderer.getContext(),
     ext = gl.getExtension("WEBGL_debug_renderer_info");
   const graphics = ext
     ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
     : gl.getParameter(gl.RENDERER);
-  const original = hero.children.map((child) => [child, child.visible]);
+  let original;
   const memory = () => ({ ...renderer.info.memory });
   const resources = () => ({ ...memory(), programs: renderer.info.programs.length });
   const frame = async () => {
@@ -170,10 +171,17 @@ export async function runPose({ files, required, solid, at, support, label }) {
     Object.assign(sim, { camYaw: 0, moveYaw: 0, camPitch: 0.32, snapCam: true, shake: 0 });
     const before = JSON.stringify(sim.replayState());
     world.load(sim);
+    const deadline = performance.now() + 30000;
+    while (world.pip?.pending && performance.now() < deadline) {
+      await new Promise(requestAnimationFrame);
+    }
+    check(canvas.dataset.pipModel === "production" && canvas.dataset.pipDigest === heroDigest,
+      "Missing or unverified production Pip");
     world.sync(sim, 1);
+    original = hero.children.map((child) => [child, child.visible]);
     check(
       equal(sim.solids[support].min, solid.min) && equal(sim.solids[support].max, solid.max),
-      "Different signed support",
+      "Different integrated course support",
     );
     check(
       before === JSON.stringify(sim.replayState()) && Math.abs(ground + 0.58 - y) < 1e-6,
@@ -185,11 +193,26 @@ export async function runPose({ files, required, solid, at, support, label }) {
         hero.position.distanceTo(new T.Vector3(x, y, z)) < 1e-6,
       "Incorrect pose, yaw or camera",
     );
-    const signedFrame = await frame(),
+    // The illustrated kit paints its material maps over multiple frames.
+    // Compare pixels only after that queue and the first shadow pass drain.
+    do {
+      world.render(sim);
+      await new Promise(requestAnimationFrame);
+      check(performance.now() < deadline, "Illustrated renderer did not settle");
+    } while (world.initialPaint.finish.length || world.firstFrame || world.releaseShadows);
+    // Meadow links the three residents sequentially after the course is
+    // playable. A partially populated frame is not a stable reference.
+    while (!["gran", "handsel", "burr"].every(who => world.standing(who))) {
+      check(performance.now() < deadline, "Meadow residents did not arrive");
+      await new Promise(requestAnimationFrame);
+    }
+    world.render(sim);
+    const originalFrame = await frame(),
       state = cameraPose(world, sim);
-    check(nativeVisible() && (await frame()) === signedFrame, "Original hero hidden or unstable");
+    check(nativeVisible() && (await frame()) === originalFrame, "Original hero hidden or unstable");
     const baseline = {
-      sha256: signedFrame,
+      sha256: originalFrame,
+      heroDigest: canvas.dataset.pipDigest,
       fov: world.camera.fov,
       stats: world.renderCounts(),
       snapshot: sim.snapshot(),
@@ -222,19 +245,11 @@ export async function runPose({ files, required, solid, at, support, label }) {
         signal?.throwIfAborted();
         const { meshes, skeletons } = owned;
         phase = "clips";
-        const reference = file === "reference.glb";
-        if (reference) {
-          check(
-            gltf.animations.length === 0 && !skeletons.size,
-            "Reference is no longer the static proxy",
-          );
-        } else {
-          check(
-            gltf.animations.length === required.length &&
-              required.every((n) => gltf.animations.some((a) => a.name === n)),
-            "Incomplete clip set",
-          );
-        }
+        check(
+          gltf.animations.length === required.length &&
+            required.every((n) => gltf.animations.some((a) => a.name === n)),
+          "Incomplete clip set",
+        );
         phase = "place";
         check(
           meshes.length && meshes.every((o) => o.material.map?.colorSpace === T.SRGBColorSpace),
@@ -249,7 +264,7 @@ export async function runPose({ files, required, solid, at, support, label }) {
           Math.abs(bounds.min.y - ground) < 0.0001,
           "Bad world sole " + bounds.min.y + " at " + label,
         );
-        check(imported !== signedFrame, "Import was never visible");
+        check(imported !== originalFrame, "Import was never visible");
         assertUnchanged();
         const stats = {
           file,
@@ -260,15 +275,13 @@ export async function runPose({ files, required, solid, at, support, label }) {
           clips: gltf.animations.length,
           during,
         };
-        if (!reference) {
-          phase = "animate";
-          mixer = new T.AnimationMixer(gltf.scene);
-          stats.tracks = animate(gltf, meshes, mixer, ground);
-          const skin = [...skeletons][0];
-          stats.form = skin.bones.some((b) => b.name === "root") ? "unweighted-joint" : "ancestor";
-          stats.joints = skin.bones.length;
-          check(stats.form === meta.form, "Unexpected exporter form");
-        }
+        phase = "animate";
+        mixer = new T.AnimationMixer(gltf.scene);
+        stats.tracks = animate(gltf, meshes, mixer, ground);
+        const skin = [...skeletons][0];
+        stats.form = skin.bones.some((b) => b.name === "root") ? "unweighted-joint" : "ancestor";
+        stats.joints = skin.bones.length;
+        check(stats.form === meta.form, "Unexpected exporter form");
         result = stats;
       } catch (error) {
         const cancelled = signal?.aborted && error === signal.reason;
@@ -299,8 +312,8 @@ export async function runPose({ files, required, solid, at, support, label }) {
       }
       const restored = await frame();
       check(
-        restored === signedFrame && nativeVisible(),
-        "Original hero or scene failed to recover",
+        restored === originalFrame && nativeVisible(),
+        "Original hero or scene failed to recover after " + file,
       );
       assertUnchanged();
       const expectedFailure = signal?.aborted ? "cancelled" : meta.expectedFailure;
@@ -317,7 +330,6 @@ export async function runPose({ files, required, solid, at, support, label }) {
     }
     const warmup = await attempt("ancestor.glb");
     const warm = resources();
-    const reference = files["reference.glb"] ? await attempt("reference.glb") : null;
     const failedLoads = [],
       cycles = [];
     for (const file of Object.keys(files).filter((k) => files[k].expectedFailure)) {
@@ -368,7 +380,6 @@ export async function runPose({ files, required, solid, at, support, label }) {
       failedLoads,
       cancelledLoads,
       cycles,
-      reference,
       afterDispose,
     };
   } finally {

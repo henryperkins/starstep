@@ -10,23 +10,19 @@ import { fixture, specifications } from "./fixtures.mjs";
 import { controls, makeControl } from "./controls.mjs";
 import { invalid } from "./invalid-fixtures.mjs";
 import { inspectGlbContract } from "./glb.mjs";
-import { pins, repo, verifyGame, freezePath } from "./catalog.mjs";
 import { digest, repositoryFile } from "./manifest.mjs";
+import { campaignData, contract } from "../build-proof.mjs";
 
-const artPath = "docs/preproduction/specimens/pip-craft/pip-craft.glb";
+const repo = resolve(import.meta.dirname, "../..");
 const client = fileURLToPath(new URL("./engine-client.mjs", import.meta.url));
 
-export async function probe({ game = repo, art } = {}) {
-  game = resolve(game);
-  const hashes = verifyGame(game);
-  assert.deepEqual(
-    hashes.filter((x) => !x.verified),
-    [],
-    "The isolated renderer requires the signed game sources",
-  );
-  const freeze = readFileSync(repositoryFile(game, freezePath), "utf8").replace(/\r\n/g, "\n");
-  assert.equal(digest(freeze), pins.required[freezePath]);
-  const meadow = JSON.parse(freeze).courses.find((c) => c.id === "meadow");
+export async function probe(options = {}) {
+  assert.deepEqual(options, {}, "Only this integrated checkout can supply the renderer");
+  const { identity, meadow } = campaignData(repo, "--meadow");
+  const { hero } = contract(repo, identity);
+  const actor = readFileSync(repositoryFile(repo, hero.path));
+  assert.equal(digest(actor), hero.sha256);
+  assert.equal(actor.byteLength, hero.bytes);
   const spec = specifications(),
     files = { "missing.glb": { expectedFailure: "http" } },
     inputs = new Map();
@@ -53,11 +49,7 @@ export async function probe({ game = repo, art } = {}) {
   set("floating-sole.glb", invalid.find(([name]) => name === "floating-sole")[2](), {
     expectedFailure: "place",
   });
-  if (art) {
-    const reference = readFileSync(repositoryFile(art, artPath));
-    assert.equal(digest(reference), pins.references[artPath]);
-    set("reference.glb", reference, { reference: true });
-  }
+  inputs.set("/assets/hero/pip.glb", actor);
 
   const buildResult = await build({
     configFile: false,
@@ -65,7 +57,7 @@ export async function probe({ game = repo, art } = {}) {
     publicDir: false,
     logLevel: "error",
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
-    resolve: { alias: { "@": join(game, "src") }, dedupe: ["three"] },
+    resolve: { alias: { "@": join(repo, "src") }, dedupe: ["three"] },
     build: {
       write: false,
       target: "es2022",
@@ -74,7 +66,11 @@ export async function probe({ game = repo, art } = {}) {
       rolldownOptions: { output: { codeSplitting: false } },
     },
   });
-  const chunks = (Array.isArray(buildResult) ? buildResult[0] : buildResult).output;
+  const output = (Array.isArray(buildResult) ? buildResult[0] : buildResult).output;
+  const chunks = output.filter(chunk => chunk.type === "chunk");
+  for (const asset of output.filter(chunk => chunk.type === "asset")) {
+    inputs.set("/" + asset.fileName, Buffer.from(asset.source));
+  }
   assert.ok(chunks.length === 1 && chunks[0].code);
   const args = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
   const browser = await chromium.launch({
@@ -106,7 +102,7 @@ export async function probe({ game = repo, art } = {}) {
           return route.fulfill({ contentType: "text/javascript", body: chunks[0].code });
         const bytes = inputs.get(url.pathname);
         return bytes
-          ? route.fulfill({ contentType: "model/gltf-binary", body: bytes })
+          ? route.fulfill({ contentType: url.pathname.endsWith(".glb") ? "model/gltf-binary" : "application/octet-stream", body: bytes })
           : route.fulfill({ status: 404, body: "missing probe" });
       });
       page.on("pageerror", (err) => errors.push(err.message));
@@ -117,6 +113,7 @@ export async function probe({ game = repo, art } = {}) {
       assert.deepEqual(errors, []);
       const pose = await page.evaluate((config) => globalThis.ImportTrial.runPose(config), {
         files,
+        heroDigest: hero.sha256,
         required: spec.pipAsset.required_clips,
         solid: meadow.solids[support],
         at,
@@ -131,11 +128,10 @@ export async function probe({ game = repo, art } = {}) {
       ok: true,
       productionCertified: false,
       scope:
-        "Isolated signed renderer. Diagnostic triangles animate. The optional approved proxy is static. No game adapter or hardware verdict.",
-      game: pins.game,
-      art: art ? pins.art : null,
-      gameFilesVerified: hashes.length,
-      freezeSha256: digest(freeze),
+        "Integrated renderer and production actor. Synthetic imports exercise failure and disposal. No certification.",
+      identity,
+      hero,
+      meadowSha256: digest(JSON.stringify(meadow)),
       clientSha256: digest(readFileSync(client)),
       bundleSha256: digest(chunks[0].code),
       browser: browser.version(),
@@ -149,6 +145,6 @@ export async function probe({ game = repo, art } = {}) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { game: { type: "string" }, art: { type: "string" } } });
-  console.log(JSON.stringify(await probe(values), null, 2));
+  parseArgs({ options: {} });
+  console.log(JSON.stringify(await probe(), null, 2));
 }

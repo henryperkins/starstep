@@ -1,18 +1,14 @@
-// Readiness for an identified build. "production" is an explicit opt-in
-// backed by the independent importer, never inferred from a canvas marker.
+// Measurements require valid runtime bytes, rig, animation, provenance and loading.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = resolve(import.meta.dirname, "../..");
-const study = Object.freeze({ model: "craft", url: "/pip-craft.glb" });
 
-export function checkedProduction(report) {
-  assert.equal(report.mode, "production_preflight");
-  assert.ok(report.ok && report.stage7?.ok && report.manifest?.ok);
+function measuredActor(report) {
+  assert.ok(report.manifest?.ok);
   assert.equal(report.productionCertified, false);
-  assert.deepEqual(report.findings, []);
   const glb = report.glbInspection;
   assert.ok(glb.ok && glb.status === "measured");
   assert.equal(glb.standards.status, "passed");
@@ -22,22 +18,43 @@ export function checkedProduction(report) {
   return Object.freeze({ model: "production", sha256: glb.sha256, url: "/assets/hero/pip.glb" });
 }
 
-export function resolveHero(profile, checkout = root) {
-  if (profile === "m2-study") return study;
-  assert.ok(["m2-production", "m3-production"].includes(profile), "Unknown hero profile");
-  const result = spawnSync(process.execPath, [
-    join(root, "scripts/asset-contract-check.mjs"), "--root", checkout, "--production",
-    "--manifest", join(checkout, "qa/pip-import.json"),
-  ], { encoding: "utf8" });
-  assert.ok(result.stdout, result.stderr || result.error?.message);
-  const report = JSON.parse(result.stdout);
-  assert.equal(result.status, 0, "Production Pip required. " + JSON.stringify(report.findings));
-  return checkedProduction(report);
+export function checkedProduction(report) {
+  assert.equal(report.mode, "production_preflight");
+  assert.ok(report.ok && report.stage7?.ok);
+  assert.deepEqual(report.findings, []);
+  return measuredActor(report);
 }
 
-let selected;
+function importReport(checkout) {
+  const result = spawnSync(process.execPath, [
+    join(root, "scripts/asset-contract-check.mjs"), "--root", checkout, "--technical",
+    "--manifest", join(checkout, "qa/pip-import.json"),
+  ], { encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
+  assert.ok(result.stdout, result.stderr || result.error?.message);
+  return { status: result.status, report: JSON.parse(result.stdout) };
+}
+
+export function resolveHero(profile, checkout = root) {
+  assert.equal(profile, "m3-production", "Unknown hero profile");
+  return measurementHero(checkout);
+}
+
+export function checkedTechnical(report) {
+  assert.equal(report.mode, "technical");
+  assert.ok(report.ok);
+  assert.deepEqual(report.findings, []);
+  return measuredActor(report);
+}
+
+export function measurementHero(checkout, record = () => {}) {
+  const { status, report } = importReport(checkout);
+  record(report);
+  assert.equal(status, 0, "Valid production Pip required. " + JSON.stringify(report.findings));
+  return checkedTechnical(report);
+}
+
 export function expectedHero() {
-  return selected ??= resolveHero(process.env.STARSTEP_HERO_PROFILE ?? "m2-study");
+  return resolveHero(process.env.STARSTEP_HERO_PROFILE ?? "m3-production");
 }
 
 // Inject before navigation. Inspect the response consumed by the game,
@@ -82,5 +99,5 @@ export async function waitForHero(page, skykeep) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  console.log(JSON.stringify(resolveHero("m2-production")));
+  console.log(JSON.stringify(resolveHero("m3-production")));
 }

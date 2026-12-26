@@ -1,5 +1,7 @@
 # STARSTEP · Graphics update
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../scripts/README.md) for all development and testing.
+
 **December 15, 2026 · Local graphics candidate after PR #7 · Device qualification and visual decisions open**
 
 Open **Settings → Graphics** to choose Performance, Balanced or High. Reopen the game to apply the choice. With no saved preference, the regular game starts on High on iPhone and Balanced on other devices. The standalone graphics build requests High on all devices. **Active** shows what the device is running.

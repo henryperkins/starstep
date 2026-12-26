@@ -1,5 +1,7 @@
 # **STARSTEP — M3: Campaign Content Complete**
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../scripts/README.md) for all development and testing.
+
 > **December 16, 2026 · 16-crest scope selected.** Development and [production](verification/priority-5-production.md) use the [16-crest campaign](STARSTEP-GDD.md#65-scope-fallback). Formal ratification is still due at M2 exit. The proposal below keeps both options as written.
 
 **M3 delivers the entire playable STARSTEP campaign, from a fresh save through the final restoration of Skykeep, credits and postgame exploration.** Every selected course, crest, progression gate, environment, animation and required gameplay interaction must be implemented and verified.
@@ -731,7 +733,7 @@ Copy M3 acceptance checklistPlanning checklist only. Actual acceptance requires 
 
 # **17. Explicit exclusions**
 
-M3 does not introduce multiplayer, cloud saves, account requirements, procedural generation, a physics-engine migration, an open-world streaming architecture, mandatory speedruns, new core movement mechanics (except the wall climb and ledge grab approved on December 19, 2026; see the [M3 plan’s dated note](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md)), monetization or additional courses beyond the selected manifest.
+M3 does not introduce multiplayer, cloud saves, account requirements, procedural generation, a physics-engine migration, an open-world streaming architecture, mandatory speedruns, new core movement mechanics (except the wall climb and ledge grab approved on December 19, 2026; see the [M3 plan’s dated note](superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves)), monetization or additional courses beyond the selected manifest.
 
 Advanced accessibility customization, broad browser compatibility refinement, comprehensive quality settings and release packaging belong to M4 and M5.
 

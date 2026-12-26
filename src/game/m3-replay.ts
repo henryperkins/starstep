@@ -6,10 +6,10 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { PerspectiveCamera } from "three";
 import { m3Campaign } from "@/game/content/campaign";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import type { Snapshot } from "@/game/diagnostics";
 import { Input } from "@/game/input";
-import "@/game/m2-test-fixture"; // The Node Input host (empty window/document event targets).
+import "@/game/test-fixture"; // The Node Input host (empty window/document event targets).
 import { openCampaign, type OpenCampaign } from "@/game/m3-persistence";
 import { replayOrigin, type Effect, type Fault, type Raw } from "@/game/m3-replay-storage";
 import { stepSection } from "@/game/m3-route-runner";
@@ -95,7 +95,7 @@ export async function recorder(seed: Raw = {}) {
       fingerprint = sha({
         version: M3_RECORDING_VERSION, hz: 60, campaign: context.campaign,
         levels: context.boundOrder.map(id => context.levels[id]), attempts: context.attempts,
-        content: contentFingerprint(false, context), controls: ["smart", ...keys],
+        content: contentFingerprint(context), controls: ["smart", ...keys],
         rules: [MOVEMENT_RULES, CONTACT_TUNE, HAZARD_TUNE], start,
       });
       chain = fingerprint;

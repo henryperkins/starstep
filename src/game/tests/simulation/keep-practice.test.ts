@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
 import { buildM3Keep, PRACTICE } from "@/game/content/keep-m3";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { validateCatalog } from "@/game/course-validation";
 import { BINDINGS, Input } from "@/game/input";
-import { LEVELS, type Solid } from "@/game/levels";
-import { memoryCampaign } from "@/game/m2-test-fixture";
+import { courtyard, type Solid } from "@/game/levels";
+import { memoryCampaign } from "@/game/test-fixture";
 import { practiceCorner } from "@/game/m3-routes";
 import { Sim } from "@/game/sim";
 import { playBranch } from "@/game/tests/m3-play";
@@ -16,11 +16,11 @@ const apart = (a: Pick<Solid, "min" | "max">, b: Pick<Solid, "min" | "max">) => 
   Math.max(0, a.min[0] - b.max[0], b.min[0] - a.max[0]), Math.max(0, a.min[2] - b.max[2], b.min[2] - a.max[2]));
 const point = (x: number, z: number) => ({ min: [x, 0, z] as Solid["min"], max: [x, 0, z] as Solid["max"] });
 
-test("the practice pieces follow M2's 15 solids and stay inside the design's limits", () => {
-  const keep = buildM3Keep(LEVELS.keep, m3Campaign);
+test("the practice pieces follow the first 15 solids and stay inside the design's limits", () => {
+  const keep = buildM3Keep(courtyard, m3Campaign);
   assert.equal(keep.solids.length, 17);
-  assert.deepEqual(keep.solids.slice(0, 15), LEVELS.keep.solids);
-  assert.equal(LEVELS.keep.solids.length, 15, "the signed level is untouched");
+  assert.deepEqual(keep.solids.slice(0, 15), courtyard.solids);
+  assert.equal(courtyard.solids.length, 15, "the courtyard input is untouched");
   const block = keep.solids[PRACTICE.catch], trellis = keep.solids[PRACTICE.trellis];
   assert.equal(block.climb, undefined);
   assert.deepEqual(trellis.climb, ["+z"]);
@@ -31,21 +31,19 @@ test("the practice pieces follow M2's 15 solids and stay inside the design's lim
     assert.ok(piece.max[0] <= -17, "west of every recorded route");
     assert.ok(piece.min[0] >= -23 && piece.min[2] >= -4 && piece.max[2] <= 22, "on the lawn, off its rim");
     for (const [x, z] of [[-18, 8], [-18, 16]]) assert.ok(apart(piece, point(x, z)) >= 2.5, "clear of both trees");
-    for (const other of LEVELS.keep.solids.slice(1)) assert.ok(apart(piece, other) > 0);
+    for (const other of courtyard.solids.slice(1)) assert.ok(apart(piece, other) > 0);
   }
   // A triple jump with a late dive from the block top can land on a 6.4 top up to 9.7 away.
   assert.ok(apart(block, trellis) >= 10.8, "the block is not a step to the trellis top");
   // A long jump from the trellis top reaches 7.9; keep the crate stack and the roof ledge beyond it.
-  assert.ok(apart(trellis, LEVELS.keep.solids[6]) >= 9 && apart(trellis, LEVELS.keep.solids[7]) >= 12);
-  for (const stage of ["ring", "ember"] as const) {
-    assert.deepEqual(validateCatalog(buildReviewContext(stage, "graybox")).findings, []);
-  }
+  assert.ok(apart(trellis, courtyard.solids[6]) >= 9 && apart(trellis, courtyard.solids[7]) >= 12);
+  assert.deepEqual(validateCatalog(buildIntegratedContext()).findings, []);
 });
 
 test("legal inputs catch the block, pull up, climb the trellis, lower back onto it and climb down", () => {
   const seen: string[] = [];
   const stood = new Set<number>();
-  const { sim } = playBranch("ring", practiceCorner, (game) => {
+  const { sim } = playBranch(practiceCorner, (game) => {
     const { action, grounded, support } = game.player;
     if (seen.at(-1) !== action) seen.push(action);
     if (grounded) stood.add(support);
@@ -71,7 +69,7 @@ test("the same practice journey works through the standard gamepad bindings", (t
   Object.defineProperty(globalThis, "navigator", {
     configurable: true, value: { getGamepads: () => [pad] },
   });
-  const sim = new Sim(memoryCampaign(), "smart", buildReviewContext("ring", "graybox"));
+  const sim = new Sim(memoryCampaign(), "smart", buildIntegratedContext());
   const input = new Input();
   t.after(() => {
     input.dispose();

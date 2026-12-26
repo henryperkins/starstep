@@ -4,7 +4,7 @@
 
 **20 December 2026 · Active by owner direction.** Priority 4 is closed with unfinished validation carried forward. The owner lifted the production hold for Pip, course art and the illustrated rendering system across the existing five areas. This supersedes earlier sequencing holds within this scope. Preserve the original criteria, failed checks, waivers, separate owner decisions and evidence. No acceptance decision follows from authorization to produce.
 
-The starting point is the integrated M3 local revision `56ecb1092d9097a284c4d3de891e7afcf65240d0`. Its 16 crests, movement, camera options, accessibility, progression, Save V2, restoration and postgame carry forward. Both sides of every playable comparison use M3. M2 remains exclusively a historical regression reference. The palettes, 27 bind targets, clips, collision and asset rules in the production contract apply. Credit prior art and preserve editable sources.
+The starting point is the integrated M3 local revision `56ecb1092d9097a284c4d3de891e7afcf65240d0`. Its 16 crests, movement, camera options, accessibility, progression, Save V2, restoration and postgame carry forward. Both sides of every playable comparison use M3. The palettes, 27 bind targets, clips, collision and asset rules in the production contract apply. Credit prior art and preserve editable sources.
 
 ## Production order
 

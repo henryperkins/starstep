@@ -1,4 +1,5 @@
 // Test data only. A strip of diagnostic triangles, no Pip model or production clips.
+import { readReview, writeReview } from "./art-sources.mjs";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -7,7 +8,7 @@ import { crc32, deflateSync } from "node:zlib";
 // Preserve approvals. Deliveries and their private evidence exist only on the
 // actual candidate, not on a fixture representing preparation before delivery.
 export function pendingRegister(register) {
-  return { ...register, m2: register.m2.map(row => ({ ...row, evidence: {} })) };
+  return { ...register, shared: register.shared.map(row => ({ ...row, evidence: {} })) };
 }
 
 export function emptyHeroRoot(t) {
@@ -15,9 +16,8 @@ export function emptyHeroRoot(t) {
   const root = mkdtempSync(join(tmpdir(), "starstep-undelivered-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const pins = JSON.parse(readFileSync(new URL("pins.json", import.meta.url)));
-  const playable = JSON.parse(readFileSync(new URL("playable-art.json", import.meta.url)));
   const integrated = JSON.parse(readFileSync(new URL("integrated-art.json", import.meta.url)));
-  const paths = Object.keys({ ...pins.gameFiles, ...pins.required, ...pins.references, ...playable, ...integrated });
+  const paths = Object.keys({ ...pins.gameFiles, ...pins.required, ...pins.references, ...integrated, "src/game/geometry.ts": true, "docs/verification/m3-campaign-freeze.json": true });
   const copy = path => cpSync(join(source, path), join(root, path), { recursive: true });
   copy("docs/preproduction");
   copy("node_modules/lucide-react/LICENSE");
@@ -26,7 +26,7 @@ export function emptyHeroRoot(t) {
     if (!path.startsWith("docs/preproduction/") && path !== hero && path !== "qa/pip-import.json") copy(path);
   }
   const register = join(root, "docs/preproduction/stage7/asset-inventory.json");
-  writeFileSync(register, JSON.stringify(pendingRegister(JSON.parse(readFileSync(register)))));
+  writeFileSync(register, JSON.stringify(writeReview(pendingRegister(readReview(JSON.parse(readFileSync(register)))))));
   return root;
 }
 

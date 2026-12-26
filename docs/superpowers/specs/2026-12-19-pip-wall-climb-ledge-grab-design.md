@@ -1,5 +1,7 @@
 # STARSTEP · Wall climb and ledge grab
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../../scripts/README.md) for all development and testing.
+
 **Status** · Approved by the owner on 2026-12-19 with the wall-kick change below and revised the same day after an independent review. PR #11 implements the [plan](../plans/2026-12-19-pip-wall-climb-ledge-grab.md). See the [verification record](../../verification/m3-climb-ledge-grab.md) for results and review changes. Line numbers are as of `db63b5e`. Unless a longer path is given, files are under `src/game/` and the two touch files are under `src/components/game/`.
 
 **First playable goal** · In an M3 review build, walk Pip to the practice corner of Skykeep. Jump a little short of the low block and watch him catch its edge and pull himself up. Then push into the trellis wall, climb to the top without letting go of the stick, and climb back down. Do it on keyboard, gamepad and touch.
@@ -212,7 +214,7 @@ D15 plans a hub check that M3 Skykeep keeps M2's 15 solids, in order. With the t
 
 Four documents rule out new movement verbs. Record the exception once, as a dated note in the M3 plan beside its December 16 O07 note, and link the other three to it. The GDD (`:153`) and the roadmap (`:33`) already point at the O07 override this way. The note says that on December 19, 2026 the owner approved wall climb and ledge grab for M3 contexts, that no crest requires them, and that M2 is unchanged.
 
-- `docs/superpowers/plans/2026-12-15-m2-and-16-crest-m3.md`: the dated note, a pointer to it from "No new movement verb" at `:23`, and the new solid count in D15's hub check.
+- `docs/superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves`: the dated note, a pointer to it from "No new movement verb" at `:23`, and the new solid count in D15's hub check.
 - `docs/STARSTEP-GDD.md`: the verb table and the "No new core verb is required for 1.0" sentence in §4, and the scope-creep row in §12.
 - `docs/STARSTEP M3 Complete Campaign.md`, §17: "new core movement mechanics".
 - `docs/STARSTEP-Roadmap.md:247`: "No boss/new mechanics" for the Crown finale.

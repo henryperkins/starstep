@@ -1,3 +1,4 @@
+import { sharedStage, skyGap } from "./art-sources.mjs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -44,10 +45,10 @@ function build(input, gate, assert) {
     assert(filled(v.basis), "binding", key, "Missing external binding description");
   }
   const entries = [];
-  for (const row of review.m2) {
+  for (const row of review.shared) {
     const { id, proposal, charge } = row,
       e = source.get(id);
-    if (!e || e.stage !== "M2") continue;
+    if (!e || e.stage !== sharedStage) continue;
     for (const key of Object.keys(row)) {
       if (Object.hasOwn(e, key) && !["id", "ownership", "approval", "evidence"].includes(key))
         assert(
@@ -155,7 +156,7 @@ function build(input, gate, assert) {
       ...g,
       decisionRecorded: decided,
     };
-    if (handle === "M2-G02") {
+    if (handle === skyGap) {
       const s = g.sky,
         encodedMaps = total(Object.values(s.encodedMapBytes)),
         encodedScenarioBytes = encodedMaps + s.localGzipBytes;
@@ -213,7 +214,7 @@ function build(input, gate, assert) {
   const approved = count(entries, (r) => r.evidence.approved_disposition !== null);
   const summary = {
     order: input.order.length,
-    m2: entries.length,
+    shared: entries.length,
     m3: m3.length,
     gaps: gaps.length,
     audio,

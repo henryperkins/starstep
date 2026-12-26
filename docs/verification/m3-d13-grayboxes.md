@@ -1,6 +1,8 @@
 # D13 · Ring Isles and Ember Stair
 
-December 17, 2026 · Local study on `claude/m3-study-campaign`, starting from `60b1ed6633846e04d1e1c725dc227cadde7052ee` plus the working changes. [Implementation plan](../superpowers/plans/2026-12-15-m2-and-16-crest-m3.md) · [Campaign brief](../STARSTEP%20M3%20Complete%20Campaign.md) · [Signed M2 baseline](m2-graybox-freeze.md)
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
+December 17, 2026 · Local study on `claude/m3-study-campaign`, starting from `60b1ed6633846e04d1e1c725dc227cadde7052ee` plus the working changes. [Implementation plan](../superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves) · [Campaign brief](../STARSTEP%20M3%20Complete%20Campaign.md) · [Signed M2 baseline](m2-graybox-freeze.md)
 
 These are two partial reviews of the 16-crest campaign using study Pip (`craft`), the existing controls and the Smart camera. The D13 continuation covered Ring first, then Ember. Both grayboxes were exercised before D14 art. The plan's illustrated review for each course and the human course verdicts remain open. Ordinary entry still selects M2.
 

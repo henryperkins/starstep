@@ -1,5 +1,7 @@
 # Replay/diagnostics tooling — verified local evidence
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 Date: 2026-12-11. Candidate: `130e5a1b7137adb1e9d132a497fefa6aeb952f52` on `tooling/replay-diagnostics`, after merging current `main` at `d209ae9521ecc83fb8690969f4ee09dd36b0e000`. The branch retains the M1 baseline and adds replay, session-diagnostics, and additive-course screening only; it does not change game content or tuning.
 
 ## Implemented

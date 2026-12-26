@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { audioDebug, installAudio } from "@/game/audio";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 
 /** Stands in for the browser's sound device, which a call or another app can interrupt at any time. */
 class Device extends EventTarget {

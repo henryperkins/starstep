@@ -1,5 +1,7 @@
 # Pip Wall Climb and Ledge Grab Implementation Plan
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../../scripts/README.md) for all development and testing.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** In M3 campaign contexts only, let Pip catch any ledge a jump falls slightly short of and climb faces marked climbable, while the signed M2 game stays byte-identical.
@@ -1826,7 +1828,7 @@ Commit message if requested: `Add attached touch glyphs and lessons`.
 ### Task 14: Gates, browser check, documents and record
 
 **Files:**
-- Modify: `docs/superpowers/plans/2026-12-15-m2-and-16-crest-m3.md` (`:15`, `:23`, D15 at `:519-520`), `docs/STARSTEP-GDD.md` (`:71`, `:77`, `:263`), `docs/STARSTEP M3 Complete Campaign.md:732`, `docs/STARSTEP-Roadmap.md:247`
+- Modify: `docs/superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves` (`:15`, `:23`, D15 at `:519-520`), `docs/STARSTEP-GDD.md` (`:71`, `:77`, `:263`), `docs/STARSTEP M3 Complete Campaign.md:732`, `docs/STARSTEP-Roadmap.md:247`
 - Create: `docs/verification/m3-climb-ledge-grab.md`
 - Modify: `scripts/stage7-assets/playable-art.json` (execution ruling: the current reviewed-playable inventory requires new hashes for changed reviewed source files and the new lattice art module; signed pins and existing test expectations are preserved).
 - Modify: `src/components/game/hud.tsx`, `src/game/hud-model.ts` (execution ruling: browser play established that the cue lane suppressed lessons during the attached actions. The three move lessons now follow the approved visibility and priority rules).
@@ -1879,7 +1881,7 @@ Run the same review flags with `npm run build`, then `npm run preview:restart` a
   | Ledge grab (M3 only) | Catch an edge a jump falls slightly short of | Plain jumps only, while falling; not after a wall kick or on practice walls; December 19, 2026 exception |
   ```
 
-- GDD `:77`: after "No new core verb is required for 1.0." add "The one exception is the wall climb and ledge grab the owner approved for M3 contexts on December 19, 2026 ([note](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md))."
+- GDD `:77`: after "No new core verb is required for 1.0." add "The one exception is the wall climb and ledge grab the owner approved for M3 contexts on December 19, 2026 ([note](superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves))."
 - GDD `:263`: after "no new major mechanics" add " (one approved exception: the December 19, 2026 wall climb and ledge grab, M3 only)".
 - M3 brief `:732`: after "new core movement mechanics" add " (except the wall climb and ledge grab approved on December 19, 2026; see the M3 plan's dated note)".
 - Roadmap `:247`: after "No boss/new mechanics" add " (the December 19, 2026 wall climb and ledge grab are an approved M3-wide exception; Crown requires neither)".

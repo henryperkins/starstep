@@ -1,16 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { courtyardGoal, LESSON_IDS, lessonText, lookoutLesson, timberLesson } from "@/game/lessons";
-import { LEVELS } from "@/game/levels";
+import { LESSON_IDS, lessonText, lookoutLesson, timberLesson } from "@/game/lessons";
+import { courseFixture } from "@/game/test-fixture";
+import { useHud } from "@/game/store";
 
-test("courtyard guidance follows unfinished routes and distinguishes locked and open gates", () => {
-  const goal = (...ids: string[]) => courtyardGoal(new Set(ids), LEVELS.keep.doors);
-  assert.equal(goal(), null);
-  assert.equal(goal("keep-lookout"), null, "an unrelated crest does not skip the Meadow introduction");
-  assert.match(goal("meadow-summit") ?? "", /middle gate to Ring Isles/);
-  assert.match(goal("meadow-summit", "clouds-far") ?? "", /one more crest to open Ember Stair/);
-  assert.match(goal("meadow-summit", "clouds-far", "keep-roof") ?? "", /right gate to Ember Stair/);
-  assert.equal(goal("meadow-summit", "clouds-far", "ember-vault"), "");
+test("courtyard guidance follows the campaign's count and route rules", t => {
+  const { sim, input } = courseFixture("keep");
+  t.after(() => input.dispose());
+  const goal = (...ids: string[]) => {
+    sim.found = new Set(ids);
+    sim.load("keep", false);
+    return useHud.getState().tip ?? "";
+  };
+  assert.match(goal("meadow-summit"), /2 more crests for Ring Isles/);
+  assert.match(goal("meadow-summit", "keep-roof", "keep-lookout"), /middle gate to Ring Isles/);
+  assert.match(goal("meadow-summit", "clouds-far", "keep-roof"), /3 more crests for Ember Stair/);
+  assert.match(goal("meadow-summit", "clouds-far", "keep-roof", "keep-lookout", "keep-courtyard", "meadow-reds"),
+    /right gate to Ember Stair/);
 });
 
 test("the same jump lesson gives usable instructions across devices", () => {

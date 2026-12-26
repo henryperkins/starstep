@@ -1,9 +1,8 @@
-import type { ReviewTreatment } from "@/game/content/review-context";
 import { applyCrestCommand } from "@/game/diagnostics";
 import { Input } from "@/game/input";
 import type { SectionRoute } from "@/game/m3-routes";
 import { contentFingerprint, replayDigest } from "@/game/replay-recording";
-import { bootReview, type ReviewDeps } from "@/game/review-boot";
+import { bootIntegrated, type CampaignDeps } from "@/game/campaign-boot";
 import { RAW_RECORD_KEYS } from "@/game/save-v2";
 import { Sim } from "@/game/sim";
 
@@ -30,7 +29,7 @@ export function stepSection(sim: Sim, input: Input, { keys, command }: SectionRo
  * The soak uses browser storage. Node tests use an isolated in-memory origin.
  */
 export async function playSection(
-  route: SectionRoute, treatment: ReviewTreatment, deps: ReviewDeps, observe?: ObserveSection,
+  route: SectionRoute, deps: CampaignDeps, observe?: ObserveSection,
 ) {
   if (route.finish || route.stage === "integrated" || route.stage === "crown") {
     throw new Error("A full campaign tour must use the mounted game's V2 session");
@@ -41,10 +40,8 @@ export async function playSection(
   if (route.startSave !== null || !storage || RAW_RECORD_KEYS.some((key) => storage.getItem(key) !== null)) {
     throw new Error("Section routes require a fresh origin");
   }
-  const boot = await bootReview({
-    VITE_STARSTEP_REVIEW_STAGE: route.stage, VITE_STARSTEP_REVIEW_ART: treatment,
-  }, deps);
-  if (!boot) throw new Error("Section review cancelled");
+  const boot = await bootIntegrated({}, deps);
+  if (!boot) throw new Error("Integrated campaign cancelled");
   const { campaign, context } = boot;
   const input = new Input();
   try {
@@ -83,7 +80,7 @@ export async function playSection(
     return {
       snapshot: sim.snapshot(), awards, portals, ticks: tick, startSave: route.startSave,
       pending, verified, identity: boot.summary,
-      content: contentFingerprint(false, context), inputs: replayDigest(route.tickInputs),
+      content: contentFingerprint(context), inputs: replayDigest(route.tickInputs),
     };
   } finally {
     input.dispose();

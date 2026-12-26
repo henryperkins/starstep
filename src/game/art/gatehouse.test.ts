@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { castleSupport } from "@/game/content/castle";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { practiceFittings, townWorks } from "./gatehouse.ts";
 import { skyline } from "./skyline.ts";
 

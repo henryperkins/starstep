@@ -9,12 +9,9 @@ import { meadowTufts } from "@/game/art/wind";
 import { castleArt } from "@/game/art/skykeep-castle";
 import { wildlife } from "@/game/art/wildlife";
 import { SPRING, surfaceContact, type Contact } from "@/game/contact";
-import { buildEmber } from "@/game/content/ember";
-import { buildIntegratedContext } from "@/game/content/review-context";
 import { LEVELS } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { density, seedStream } from "@/game/presentation";
-import { levelFor } from "@/game/progression";
 import { ambience } from "@/game/soundscape";
 
 const presets = ["performance", "balanced", "high"] as const;
@@ -205,15 +202,11 @@ test("wind stays inset on grass and all heat sources avoid the Ember treads", ()
   }
   show(1, false);
   assert.equal(air.visible, false);
-  const m3Group = new T.Group();
-  heat(m3Group, buildEmber().level);
-  const m3Air = m3Group.children[0] as T.InstancedMesh;
-  assert.equal((air.material as T.ShaderMaterial).uniforms.centerZ.value, 0);
-  assert.equal((m3Air.material as T.ShaderMaterial).uniforms.centerZ.value, -22);
+  assert.equal((air.material as T.ShaderMaterial).uniforms.centerZ.value, -22);
 });
 
 test("the castle leaves every tuft on the lawn where it was, and plants its own grass as thickly", () => {
-  const castle = levelFor(buildIntegratedContext(), "keep");
+  const castle = LEVELS.keep;
   const keep = { ...castle, solids: castle.solids.slice(0, 17), castle: undefined };
   const strips = castle.solids.slice(17).filter(s => s.mat === "grass");
   for (const preset of presets) {
@@ -274,8 +267,8 @@ test("seeds ride the shared air while birds and bees keep their own time", () =>
 });
 
 test("over the castle the birds fly clear of its towers, its flags and any lens there, and elsewhere as before", () => {
-  const eye = new T.Vector3(0, 2, 14), castle = buildIntegratedContext().levels.keep!;
-  const [before, after] = [LEVELS.keep, castle].map(level => {
+  const eye = new T.Vector3(0, 2, 14), castle = LEVELS.keep;
+  const [before, after] = [{ ...castle, castle: undefined }, castle].map(level => {
     const root = new T.Group(), show = wildlife(root, level, "balanced"), path = new T.Box3();
     // Once round and a little more.
     for (let time = 0; time < 40; time += 0.1) {

@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { CameraCover, type CoverParts } from "@/game/camera-cover";
-import { buildIntegratedContext, buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { LEVELS } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { paints } from "@/game/art/terrain-paint";
 import { towerTiles } from "@/game/art/skykeep-garden";
 import { lawnGeometry } from "@/game/art/skykeep-paving";
@@ -151,7 +151,7 @@ test("practice finishes only coat their signed walking and wall contact faces", 
   const batches = terrainGeometry("keep", LEVELS.keep.solids);
   for (const [role, quads] of [
     ["lookout", 3],
-    ["pad", 2],
+    ["pad", 3],
     ["wallContact", 2],
     ["roofTile", 1],
   ] as const) {
@@ -170,8 +170,8 @@ test("practice finishes only coat their signed walking and wall contact faces", 
 });
 
 test("The castle's extra grass meets the painted lawn corner for corner, and none of its boards look like a jump", () => {
-  const before = terrainGeometry("keep", buildReviewContext("crown", "illustrated").levels.keep!.solids);
-  const castle = terrainGeometry("keep", buildIntegratedContext().levels.keep!.solids);
+  const before = terrainGeometry("keep", LEVELS.keep.solids.slice(0, 17));
+  const castle = terrainGeometry("keep", LEVELS.keep.solids);
   // The painted lawn replaces this batch, so the original ground has to stay alone in it.
   for (const role of ["courtyard", "pad", "padEnd", "lookout"] as const) {
     assert.equal(castle.get(role)!.index!.count, before.get(role)!.index!.count, role);
@@ -280,7 +280,7 @@ test("The playable Meadow uses one Orchard atlas with the original morph-ready M
 });
 
 test("in the illustrated keep only the two practice walls take the practice paint", () => {
-  const { sim, input } = courseFixture("keep", undefined, buildReviewContext("ring", "graybox"));
+  const { sim, input } = courseFixture("keep", undefined, buildIntegratedContext());
   input.dispose();
   const grey = new T.Color(0x9fa8ad);                                 // the practice walls' shaded side (terrain.ts:211)
   const tinted = (index: number) => {

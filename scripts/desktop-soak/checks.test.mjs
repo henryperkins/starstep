@@ -2,71 +2,34 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { assertCampaign, assertIdentity, assertIntegratedSave, assertTurretView, createResourceCheck, m2Ids, soakBinding, verifyFirstClear } from "./checks.mjs";
+import { assertIdentity, assertIntegratedSave, assertTurretView, createResourceCheck, integratedSection, soakBinding, verifyFirstClear } from "./checks.mjs";
 import { createHash } from "node:crypto";
 
-const sectionArgs = { profile: "ring", hero: "study", art: "graybox" };
-const bind = (args = sectionArgs) => soakBinding(args, undefined, {});
 
-test("M3 sections select legal fixtures, V2, navigation and two warm tours from the named bindings", () => {
-  const ring = bind();
-  const ember = bind({ ...sectionArgs, profile: "ember" });
-  assert.deepEqual(ring.order, ["meadow", "clouds"]);
-  assert.deepEqual(ember.order, ["meadow", "clouds", "ember"]);
-  assert.equal(ring.warmup, 4);
-  assert.equal(ember.warmup, 6);
-  assert.equal(ring.section.identity.includedIds.length, 11);
-  assert.equal(ember.section.identity.includedIds.length, 15);
-  assert.equal(ring.section.gates.ember, undefined);
-  assert.equal(ember.section.gates.ember.x, 8);
-  assert.equal(ember.section.bounds.ember.back, 8);
-  assert.equal(ring.section.skykeep, null);
-  assert.equal(ring.section.identity.campaign, "m3-16");
-  assert.notEqual(ring.section.inputs, ember.section.inputs);
-  assert.equal(ring.env.VITE_STARSTEP_REVIEW_STAGE, "ring");
-  assert.equal(ember.env.VITE_STARSTEP_REVIEW_ART, "graybox");
-  assert.equal(ember.hero.model, "craft");
-  assert.match(ring.hero.sha256, /^[0-9a-f]{64}$/);
-  assert.match(ring.scope, /course evidence/i);
-  const m2 = bind({ profile: "m2-study" });
-  assert.equal(m2.section, null);
-  assert.equal(m2.warmup, 6);
-  assert.deepEqual(m2.order, ["meadow", "clouds", "ember"]);
+const section = integratedSection();
+const hero = { model: "production", sha256: JSON.parse(readFileSync(new URL("../../qa/pip-import.json", import.meta.url))).runtime.sha256 };
+const bind = () => ({ section, hero });
+
+test("the soak refuses incomplete profiles and legacy selection variables before launching", () => {
+  for (const args of [{ profile: "ring" }, { profile: "unknown" }, { hero: "study" }, { art: "graybox" }])
+    assert.throws(() => soakBinding(args, undefined, {}), /integrated|production|illustrated/);
+  assert.throws(() => soakBinding({}, undefined, { VITE_STARSTEP_REVIEW_ART: "graybox" }), /Remove/);
+  assert.throws(() => soakBinding({}, undefined, { STARSTEP_GAME_ENTRY: "old" }), /Remove/);
 });
 
-test("unknown, undeclared, incomplete and conflicting section profiles cannot fall back to M2", () => {
-  for (const changes of [
-    { profile: "unknown" }, { profile: "m2-study" }, { hero: undefined }, { hero: "craft" },
-    { art: undefined }, { art: "stage7" }, { profile: "crown", hero: undefined },
-    { profile: "integrated" }, { profile: "integrated", art: "illustrated", hero: undefined },
-  ]) assert.throws(() => bind({ ...sectionArgs, ...changes }));
-  assert.throws(() => soakBinding(sectionArgs, undefined, { VITE_STARSTEP_REVIEW_STAGE: "ember" }));
-  assert.throws(() => soakBinding({ profile: "m2-study" }, undefined, { VITE_STARSTEP_REVIEW_ART: "graybox" }));
-  assert.throws(() => soakBinding({ profile: "m2-production" }, undefined, { STARSTEP_GAME_ENTRY: "integrated" }));
-  assert.throws(() => soakBinding(sectionArgs, undefined, { STARSTEP_GAME_ENTRY: "m2" }));
-});
-
-test("D17 evidence distinguishes the complete local entry from a Crown review", () => {
-  const options = { profile: "integrated", art: "illustrated", hero: "study" };
-  const { section, order, warmup, env, hero } = bind(options);
-  const review = bind({ ...options, profile: "crown" });
-  assert.equal(env.STARSTEP_GAME_ENTRY, "integrated");
-  assert.equal(env.VITE_STARSTEP_REVIEW_STAGE, "");
-  assert.equal(review.env.VITE_STARSTEP_REVIEW_STAGE, "crown");
-  assert.notEqual(section.identity.revision, review.section.identity.revision);
+test("the mounted route spans every course and the Crown finish", () => {
+  const order = section.identity.courses.slice(1);
   assert.deepEqual(order, ["meadow", "clouds", "ember", "crown"]);
-  assert.equal(warmup, 8);
   assert.equal(section.finish, "sunwing-v1");
   assert.equal(section.firstClear.ticks, 14868);
   assert.equal(section.firstClear.finishTicks, 1757);
   assert.equal(section.gates.crown.x, 16.2);
   assert.ok(section.bounds.crown.back > section.bounds.crown.front);
   const record = { state: { mode: "play", course: "crown" }, review: section.identity,
-    assets: { pipModel: hero.model, pipSha256: hero.sha256, skykeep: null,
+    assets: { saveVersion: "2", pipModel: hero.model, pipSha256: hero.sha256, skykeep: null,
       ringArt: null, emberArt: null, crownArt: "illustrated", musicSha256: [] } };
   assertIdentity(record, hero, section);
-  assert.throws(() => assertIdentity(record, hero, review.section));
-  for (const patch of [{ crownArt: null }, { crownArt: "fallback" }, { pipSha256: "0".repeat(64) }, { pipModel: "production" }]) {
+  for (const patch of [{ crownArt: null }, { crownArt: "fallback" }, { pipSha256: "0".repeat(64) }, { pipModel: "craft" }, { saveVersion: "1" }]) {
     assert.throws(() => assertIdentity({ ...record, assets: { ...record.assets, ...patch } }, hero, section));
   }
 });
@@ -87,7 +50,7 @@ test("the mounted tour verifies the individual summit inputs even when the claim
 });
 
 test("D17 evidence requires all IDs and a confirmed V2 readback after a mounted tour", () => {
-  const { section } = bind({ profile: "integrated", art: "illustrated", hero: "study" });
+  const { section } = bind();
   const ids = section.identity.includedIds;
   const observation = stars => {
     const stored = { v: 2, campaign: "m3-16", revision: 17, completed: true, stars, settings: section.settings,
@@ -114,11 +77,9 @@ test("D17 evidence requires all IDs and a confirmed V2 readback after a mounted 
     identity: { ...section.identity, courses: section.identity.courses.slice(0, 4) } }));
 });
 
-test("an M3 run checks the live course set, treatment, study GLB digest and ready state on every renderer", () => {
+test("an M3 run checks the live course set, treatment, production GLB digest and ready state on every renderer", () => {
   const { hero, section } = bind();
-  const record = { ...grounded(), review: section.identity, assets: {
-    skykeep: null, pipModel: "craft", pipSha256: hero.sha256, musicSha256: section.music.keep, ringArt: null, emberArt: null,
-  } };
+  const record = grounded();
   assert.match(section.music.keep[0], /^[0-9a-f]{64}$/);
   assert.notDeepEqual(section.music.keep, section.music.meadow);
   assert.deepEqual(section.music.clouds, []);
@@ -128,9 +89,9 @@ test("an M3 run checks the live course set, treatment, study GLB digest and read
   assert.doesNotThrow(() => check.compare(record, record, 0));
   for (const mutate of [
     (item) => { item.review = null; },
-    (item) => { item.review.campaign = "m2"; },
+    (item) => { item.review.campaign = "wrong"; },
     (item) => { item.review.stage = "ember"; },
-    (item) => { item.review.treatment = "illustrated"; },
+    (item) => { item.review.treatment = "graybox"; },
     (item) => { item.review.courses.push("ember"); },
     (item) => { item.review.includedIds.pop(); },
     (item) => { item.review.content = "changed"; },
@@ -141,7 +102,7 @@ test("an M3 run checks the live course set, treatment, study GLB digest and read
     (item) => { item.assets.musicSha256 = []; },
     (item) => { item.assets.musicSha256 = section.music.meadow; },
     (item) => { item.assets.musicSha256 = [...section.music.meadow, ...section.music.keep]; },
-    (item) => { item.assets.skykeep = "illustrated"; },
+    (item) => { item.assets.skykeep = "loading"; },
   ]) {
     const bad = structuredClone(record);
     mutate(bad);
@@ -151,121 +112,42 @@ test("an M3 run checks the live course set, treatment, study GLB digest and read
   assert.throws(() => assertIdentity(record, { model: "craft" }, null));
 });
 
-test("an illustrated section cannot qualify a renderer with pending, fallback or stale course art", () => {
-  const { hero, section } = bind({ ...sectionArgs, profile: "ember", art: "illustrated" });
-  const record = { state: { course: "ember", mode: "play" }, review: section.identity, assets: {
-    skykeep: null, pipModel: "craft", pipSha256: hero.sha256, musicSha256: [], ringArt: null, emberArt: "illustrated",
-  } };
-  assert.doesNotThrow(() => assertIdentity(record, hero, section));
-  for (const assets of [{ emberArt: null }, { emberArt: "loading" }, { emberArt: "fallback" }, { ringArt: "illustrated" }]) {
-    assert.throws(() => assertIdentity({ ...record, assets: { ...record.assets, ...assets } }, hero, section));
-  }
-  const ring = bind({ ...sectionArgs, art: "illustrated" });
-  const ringRecord = { state: { course: "clouds", mode: "play" }, review: ring.section.identity, assets: {
-    skykeep: null, pipModel: "craft", pipSha256: ring.hero.sha256, musicSha256: [], ringArt: "illustrated", emberArt: null,
-  } };
-  assert.doesNotThrow(() => assertIdentity(ringRecord, ring.hero, ring.section));
-  for (const ringArt of [null, "loading", "fallback"]) {
-    assert.throws(() => assertIdentity({ ...ringRecord, assets: { ...ringRecord.assets, ringArt } }, ring.hero, ring.section));
-  }
-  assert.throws(() => assertIdentity({
-    ...ringRecord, state: { course: "keep", mode: "play" },
-    assets: { ...ringRecord.assets, skykeep: ring.section.skykeep, musicSha256: ring.section.music.keep },
-  }, ring.hero, ring.section));
-});
 
-test("a V1 record of the same size, out-of-section IDs, pending writes and stale settings fail the V2 tour", () => {
-  const { section } = bind();
-  const found = [...section.identity.includedIds].sort();
-  const valid = {
-    ...fixture(11), identity: section.identity, content: section.identity.content, inputs: section.inputs, ticks: section.ticks,
-    pending: {}, awards: found.map((id) => ({ id })), expected: { found },
-    result: { ...fixture(11).result, found, durableFound: found, health: 8, pendingConfirm: null },
-    portals: ["clouds"],
-    persisted: { v: 2, campaign: "m3-16", revision: 11, stars: found, completed: false, settings: section.settings,
-      legacyAccess: [], migration: { confirmedV1Ids: [], watchV1: true } },
-  };
-  assert.doesNotThrow(() => assertCampaign(valid, section));
-  // A matching but incomplete fixture and build must also fail.
-  const impostor = structuredClone({ fixture: valid, section });
-  impostor.section.identity.includedIds = m2Ids;
-  impostor.fixture.expected.found = impostor.fixture.result.found = impostor.fixture.result.durableFound = m2Ids;
-  impostor.fixture.persisted.stars = m2Ids;
-  impostor.fixture.awards = m2Ids.map((id) => ({ id }));
-  assert.throws(() => assertCampaign(impostor.fixture, impostor.section));
-  for (const mutate of [
-    (f) => { f.portals = []; },
-    (f) => { f.result.pendingConfirm = { token: 1 }; },
-    (f) => { f.result.health = 6; },
-    (f) => { f.persisted.migration.watchV1 = false; },
-    (f) => { f.persisted = fixture(11).persisted; },
-    (f) => { f.persisted.stars = [...found.slice(1), "ember-secret"]; },
-    (f) => { f.persisted.stars = [...found, found[0]]; },
-    (f) => { f.result.durableFound = []; },
-    (f) => { f.awards.pop(); },
-    (f) => { f.pending = { earned: ["clouds-far"] }; },
-    (f) => { f.persisted.settings.muted = true; },
-    (f) => { f.persisted.completed = true; },
-    (f) => { f.persisted.legacyAccess = ["clouds"]; },
-    (f) => { f.inputs = "drift"; },
-  ]) {
-    const bad = structuredClone(valid);
-    mutate(bad);
-    assert.throws(() => assertCampaign(bad, section));
-  }
-});
-
-function fixture(count) {
-  const found = m2Ids.slice(0, count);
-  return {
-    verified: true, startSave: null, expected: { found },
-    result: { found, durableFound: found, mode: "play", course: "keep", saveWarning: null },
-    persisted: { v: 1, stars: found.slice().reverse(), muted: false },
-  };
+for (const [course, field] of [["clouds", "ringArt"], ["ember", "emberArt"], ["crown", "crownArt"]]) {
+  test(course + " must be illustrated and have the right bound music", () => {
+    const point = grounded();
+    point.state.course = course;
+    Object.assign(point.assets, { skykeep: null, [field]: "illustrated", musicSha256: section.music[course] });
+    assertIdentity(point, hero, section);
+    for (const value of [null, "loading", "fallback"]) {
+      assert.throws(() => assertIdentity({ ...point, assets: { ...point.assets, [field]: value } }, hero, section));
+    }
+  });
 }
-
-test("the verified empty-save campaign must persist all eleven different earned crests", () => {
-  const valid = fixture(11);
-  assert.doesNotThrow(() => assertCampaign(valid));
-  assert.throws(() => assertCampaign(fixture(8)));
-  const impostor = fixture(11);
-  impostor.expected.found[0] = "clouds-fake";
-  impostor.persisted.stars = impostor.expected.found.slice();
-  assert.throws(() => assertCampaign(impostor));
-  assert.throws(() => assertCampaign({ ...valid, persisted: { ...valid.persisted, v: 2 } }));
-  assert.throws(() => assertCampaign({ ...valid, verified: false }));
-  assert.throws(() => assertCampaign({ ...valid, startSave: valid.persisted }));
-  const unexpected = fixture(11);
-  unexpected.persisted.stars[0] = "wrong-crest";
-  assert.throws(() => assertCampaign(unexpected));
-  const repeated = fixture(11);
-  repeated.persisted.stars[0] = repeated.persisted.stars[1];
-  assert.throws(() => assertCampaign(repeated));
-});
 
 function grounded(textures = 44, geometries = 51) {
   return {
     state: { course: "keep", mode: "play", support: 0, grounded: true,
       x: 0, y: .58, z: 16, vx: 0, vy: 0, vz: 0 },
-    assets: { skykeep: "illustrated", pipModel: "craft" },
+    review: section.identity,
+    assets: { skykeep: "illustrated", pipModel: hero.model, pipSha256: hero.sha256, saveVersion: "2",
+      ringArt: null, emberArt: null, crownArt: null, musicSha256: section.music.keep },
     camera: { eye: { x: 0, y: 2.79, z: 21.41 }, look: { x: 0, y: 1, z: 16 }, fov: 52, aspect: 1.6 },
     renderer: "hardware", canvas: [1280, 800], viewport: [1280, 800, 1],
     metrics: { textures, geometries },
   };
 }
 
-test("the soak must keep study and production assets distinct on both samples and on remount", () => {
-  const study = grounded();
-  const production = { model: "production", sha256: "f".repeat(64) };
-  const next = grounded();
-  next.assets = { ...next.assets, pipModel: "production", pipSha256: production.sha256 };
-  const resource = createResourceCheck(production);
-  assert.throws(() => resource.compare(study, study, 0));
-  assert.doesNotThrow(() => resource.compare(next, next, 0));
-  assert.throws(() => createResourceCheck().compare(next, next, 0));
-  assert.throws(() => resource.compare(next, study, 0));
-  next.assets.pipSha256 = "0".repeat(64);
-  assert.throws(() => resource.compare(next, next, 1));
+test("an impostor or failed hero readback cannot qualify on remount", () => {
+  const other = grounded();
+  other.assets.pipModel = "craft";
+  const valid = grounded();
+  const resource = createResourceCheck(hero, section);
+  assert.throws(() => resource.compare(other, other, 0));
+  assert.doesNotThrow(() => resource.compare(valid, valid, 0));
+  assert.throws(() => resource.compare(valid, other, 0));
+  valid.assets.pipSha256 = "0".repeat(64);
+  assert.throws(() => resource.compare(valid, valid, 1));
 });
 
 test("the narrow turret control rejects the wide pennant view and a different lifetime's camera", () => {
@@ -273,17 +155,17 @@ test("the narrow turret control rejects the wide pennant view and a different li
   narrow.camera.eye = { x: 0, y: 2.031682338211315, z: 21.605856897301503 };
   const wide = grounded();
   wide.camera.eye = { x: 0, y: .1482026449004844, z: 21.63599514423544 };
-  assert.doesNotThrow(() => assertTurretView(narrow, structuredClone(narrow)));
-  assert.throws(() => assertTurretView(wide, wide), /narrow turret/);
-  assert.throws(() => assertTurretView(grounded(), narrow), /narrow turret/);
+  assert.doesNotThrow(() => assertTurretView(narrow, structuredClone(narrow), hero, section));
+  assert.throws(() => assertTurretView(wide, wide, hero, section), /narrow turret/);
+  assert.throws(() => assertTurretView(grounded(), narrow, hero, section), /narrow turret/);
   const different = structuredClone(narrow);
   different.camera.eye.y += 1e-8;
-  assert.throws(() => assertTurretView(different, narrow), /lifetimes/);
+  assert.throws(() => assertTurretView(different, narrow, hero, section), /lifetimes/);
 });
 
 test("a falling count cannot seed a session or remount baseline", () => {
   for (const transient of [grounded(45), grounded(44, 52)]) {
-    const check = createResourceCheck();
+    const check = createResourceCheck(hero, section);
     assert.throws(() => check.compare(transient, grounded(), 0), /unsettled/);
     assert.deepEqual(check.baselines, {});
     assert.deepEqual(check.perRenderer, {});
@@ -296,7 +178,7 @@ test("a falling count cannot seed a session or remount baseline", () => {
 
 test("a rise inside the first warmed pair is immediately flagged without accepting a baseline", () => {
   for (const increased of [grounded(45), grounded(44, 52)]) {
-    const check = createResourceCheck();
+    const check = createResourceCheck(hero, section);
     assert.deepEqual(check.compare(grounded(), increased, 0).map((sample) => sample.growth), [false, true]);
     assert.deepEqual(check.baselines, {});
     assert.deepEqual(check.perRenderer, {});
@@ -306,7 +188,7 @@ test("a rise inside the first warmed pair is immediately flagged without accepti
 });
 
 test("strict growth applies across restorations and within a lower-count renderer", () => {
-  const check = createResourceCheck();
+  const check = createResourceCheck(hero, section);
   const pair = (record, generation) => check.compare(record, structuredClone(record), generation).map((s) => s.growth);
   assert.deepEqual(pair(grounded(), 0), [false, false]);
   assert.deepEqual(pair(grounded(45), 0), [true, true]);
@@ -319,7 +201,7 @@ test("strict growth applies across restorations and within a lower-count rendere
 });
 
 test("loading assets, changed camera, movement and unmatched supports fail instead of shifting the baseline", () => {
-  const check = createResourceCheck();
+  const check = createResourceCheck(hero, section);
   check.compare(grounded(), grounded(), 0);
   for (const mutate of [
     (item) => { item.assets.skykeep = "loading"; },
@@ -341,16 +223,17 @@ test("loading assets, changed camera, movement and unmatched supports fail inste
 test("the page probe waits for submitted illustrations, keeps loading peaks and rejects fallback", async () => {
   const frames = [];
   const scene = grounded();
-  const canvas = { isConnected: true, dataset: { pipModel: "craft", skykeep: "loading" }, getContext: () => null };
+  const canvas = { isConnected: true, dataset: { pipModel: hero.model, skykeep: "loading", saveVersion: "2", campaign: JSON.stringify(section.identity) }, getContext: () => null };
   let now = 0;
   let traces = 0;
   const window = {
+    __soakSection: { ...section, hero, music: { keep: [] } }, __pipProof: { observed: hero.sha256 },
     addEventListener() {},
     __controlsTest: { snapshot: () => scene.state },
     __starstepRender: () => scene.metrics,
     __starstepQA: {
       startTrace() { traces++; },
-      stopTrace: () => ({ resources: [{ ...scene.state, camera: scene.camera, counts: scene.metrics }] }),
+      stopTrace: () => ({ content: section.identity.content, resources: [{ ...scene.state, camera: scene.camera, counts: scene.metrics }] }),
     },
   };
   runInNewContext(readFileSync(new URL("probe.js", import.meta.url), "utf8"), {
@@ -394,7 +277,15 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
   const { section, hero } = bind();
   const scene = grounded();
   const frames = [];
-  const canvas = { isConnected: true, dataset: { review: JSON.stringify(section.identity),
+  // Simulated frames can outrun WebCrypto when other suites occupy the CPU.
+  // Keep the real digest, but finish it before advancing the synthetic clock.
+  const digests = [];
+  const subtle = { digest(...args) {
+    const pending = globalThis.crypto.subtle.digest(...args);
+    digests.push(pending);
+    return pending;
+  } };
+  const canvas = { isConnected: true, dataset: { campaign: JSON.stringify(section.identity), skykeep: "illustrated", saveVersion: "2",
     pipModel: hero.model, pipDigest: hero.sha256 }, getContext: () => null };
   class Context {
     state = "running";
@@ -409,7 +300,7 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
     start() {}
   }
   const window = {
-    AudioContext: Context, __soakSection: { ...section, hero },
+    AudioContext: Context, __pipProof: { observed: hero.sha256 }, __soakSection: { ...section, hero },
     addEventListener() {}, __controlsTest: { snapshot: () => scene.state },
     __starstepRender: () => scene.metrics,
     __starstepQA: { startTrace() {}, stopTrace: () => ({ content: section.identity.content,
@@ -417,7 +308,7 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
   };
   let now = 0;
   runInNewContext(readFileSync(new URL("probe.js", import.meta.url), "utf8"), {
-    window, crypto: globalThis.crypto, OscillatorNode: class { start() {} }, AudioBufferSourceNode: Source,
+    window, crypto: { subtle }, OscillatorNode: class { start() {} }, AudioBufferSourceNode: Source,
     document: { addEventListener() {}, querySelectorAll: () => [], querySelector: () => canvas },
     location: { hostname: "127.0.0.1", port: "8092" }, innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
     requestAnimationFrame: (callback) => frames.push(callback), performance: { now: () => now, getEntriesByType: () => [] },
@@ -440,6 +331,7 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
     const source = new Source();
     source.context = ctx;
     source.buffer = await ctx.decodeAudioData(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+    await Promise.all(digests.splice(0));
     return source;
   };
   const missing = async () => {
@@ -469,7 +361,7 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
 });
 
 test("additional live shader programs fail a warm comparison even when mesh and texture counts stay level", () => {
-  const checks = createResourceCheck({ model: "craft" });
+  const checks = createResourceCheck(hero, section);
   const sample = programs => {
     const point = grounded();
     point.metrics.programs = programs;
@@ -487,7 +379,7 @@ test("integrated remount preserves the literal campaignTour=1 on the installed r
   let query, canvas = { isConnected: true };
   const window = {
     addEventListener() {},
-    __soakSection: { finish: true, identity: {}, music: {} },
+    __soakSection: { ...section, hero },
     __TSR_ROUTER__: { async navigate({ to, search }) {
       if (to !== "/") { canvas.isConnected = false; return; }
       query = new URLSearchParams(defaultStringifySearch(search));

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
-import { buildReviewContext, m3AreaBindings } from "@/game/content/review-context";
+import { buildIntegratedContext, m3AreaBindings } from "@/game/content/integrated";
 import { validateCatalog } from "@/game/course-validation";
 import { LEVELS } from "@/game/levels";
 import { Input } from "@/game/input";
-import { courseFixture, memoryCampaign, v2Record } from "@/game/m2-test-fixture";
+import { courseFixture, memoryCampaign, v2Record } from "@/game/test-fixture";
 import { useHud } from "@/game/store";
 import { buildJournal } from "@/game/journal";
 import { Sim } from "@/game/sim";
@@ -13,7 +13,7 @@ import { runLossSummary } from "@/game/hud-model";
 import { revisitRing, ringApproach, ringChain, ringRetry, ringRoutes, sectionTicks } from "@/game/m3-routes";
 import { playBranch, playFresh } from "@/game/tests/m3-play";
 
-const ring = () => buildReviewContext("ring", "graybox");
+const ring = () => buildIntegratedContext();
 const objectives = m3Campaign.objectives.filter(({ course }) => course === "clouds");
 
 test("four independent trips from the title earn the four Ring crests, save, return and reload", async () => {
@@ -39,15 +39,15 @@ test("four independent trips from the title earn the four Ring crests, save, ret
   assert.deepEqual(awarded, new Set(objectives.map((o) => o.id)));
 });
 
-test("the illustrated review matches the graybox through the shuttle miss, crest and return", async () => {
-  const run = async (treatment: "graybox" | "illustrated") => {
+test("integrated play is deterministic through the shuttle miss, crest and return", async () => {
+  const run = async () => {
     const ringTrace: ReturnType<Sim["replayState"]>[] = [];
     const result = await playFresh(ringRetry, sim => {
       if (sim.level.id === "clouds") ringTrace.push(sim.replayState());
-    }, treatment);
+    });
     return { ringTrace, awards: result.awards, portals: result.portals, content: result.content };
   };
-  assert.deepEqual(await run("illustrated"), await run("graybox"));
+  assert.deepEqual(await run(), await run());
 });
 
 test("Ring journal, gate prompt and tally agree on partial saves, prerequisites and inherited access", () => {
@@ -65,7 +65,7 @@ test("Ring journal, gate prompt and tally agree on partial saves, prerequisites 
       const hud = useHud.getState();
       const journal = buildJournal(hud);
       assert.deepEqual(journal.map((c) => c.courseId), ctx.boundOrder);
-      assert.equal(hud.stars, legacy ? 0 : 3);
+      assert.equal(hud.stars, legacy ? 1 : 3);
       assert.equal(hud.promptLocked, !legacy);
       assert.match(hud.prompt!, legacy ? /Enter Ring Isles/ : /Top of the Rise/);
       assert.equal(journal[2].locked, !legacy);
@@ -101,7 +101,7 @@ test("a real double crossing reveals the crest before contact and warns before l
 test("Ring binds four real crests, a moving crossing, two safe retries and a return from Last Isle", () => {
   const context = ring();
   assert.deepEqual(validateCatalog(context).findings, []);
-  assert.deepEqual(context.boundOrder, ["keep", "meadow", "clouds"]);
+  assert.deepEqual(context.boundOrder, ["keep", "meadow", "clouds", "ember", "crown"]);
   const level = context.levels.clouds!;
   assert.notEqual(level, LEVELS.clouds);
   assert.deepEqual(level.stars.map(({ id, name }) => ({ id, name })), objectives.map(({ id, name }) => ({ id, name })));
@@ -118,7 +118,7 @@ test("Ring binds four real crests, a moving crossing, two safe retries and a ret
 });
 
 test("a review rejects missing, duplicate, misplaced and impossible mastery rules before boot", () => {
-  const make = m3AreaBindings.clouds?.graybox;
+  const make = m3AreaBindings.clouds?.illustrated;
   assert.ok(make);
   for (const change of ["missing", "duplicate", "ordinary", "foreign", "outside", "wrong landing", "unlocked", "empty"]) {
     const area = make();
@@ -134,8 +134,8 @@ test("a review rejects missing, duplicate, misplaced and impossible mastery rule
       case "unlocked": crest.requiresMastery = false; break;
       case "empty": rule.steps = []; break;
     }
-    assert.throws(() => buildReviewContext("ring", "graybox", {
-      ...m3AreaBindings, clouds: { graybox: () => area },
+    assert.throws(() => buildIntegratedContext({
+      ...m3AreaBindings, clouds: { illustrated: () => area },
     }), /mastery|attempt/i, change);
   }
 });
@@ -165,7 +165,7 @@ const wind = sectionTicks([54, D], [43, D, J], [17, D], [25], [47, "KeyQ"], [29,
 test("the shuttle carries Pip through both extremes and its collision stays underfoot", () => {
   let low = Infinity, high = -Infinity, offset: number | undefined;
   let riding = 0;
-  playBranch("ring", [...ringApproach, ...sectionTicks([86], [39, W], long, [350])], (sim) => {
+  playBranch([...ringApproach, ...sectionTicks([86], [39, W], long, [350])], (sim) => {
     if (sim.level.id !== "clouds" || sim.player.support !== 4) return;
     const shuttle = sim.solids[4], box = sim.colliders[4];
     assert.equal(box.minX, shuttle.min[0] + shuttle.ox);
@@ -181,7 +181,7 @@ test("the shuttle carries Pip through both extremes and its collision stays unde
 });
 
 test("a late chain jump recovers at checkpoint one, a missed shuttle at two, then the portal works", async () => {
-  const { sim } = playBranch("ring", [...ringChain, ...sectionTicks([10, W], long, [50, W], [25])]);
+  const { sim } = playBranch([...ringChain, ...sectionTicks([10, W], long, [50, W], [25])]);
   assert.equal(sim.checkpointRank, 1);
   assert.equal(sim.player.health, 6);
   assert.equal(sim.player.support, 1);
@@ -202,7 +202,7 @@ test("wrong takeoff or a dive between stripes can reach the star but cannot earn
     sectionTicks([42, W, J], [46, W], long, [70, W]),
     sectionTicks(long, [64, W], long, [4, W], [1, W, "KeyF"], [60, W], [20]),
   ]) {
-    const { sim } = playBranch("ring", [...ringApproach, ...wind, ...trip]);
+    const { sim } = playBranch([...ringApproach, ...wind, ...trip]);
     assert.equal(sim.player.support, 11);
     assert.equal(sim.mode, "play");
     assert.deepEqual(sim.attemptState("clouds-mastery"), { qualified: false, next: 0 });
@@ -216,13 +216,13 @@ test("both forks have walkable exits, and Last Isle cannot open its portal with 
     const ticks = ringRoutes.find((route) => route.target === id)!.tickInputs;
     return ticks.slice(0, ticks.map((t) => t.command).lastIndexOf("return"));
   };
-  const west = playBranch("ring", [...beforeReturn("clouds-secret"), ...sectionTicks(
+  const west = playBranch([...beforeReturn("clouds-secret"), ...sectionTicks(
     "continue", [28, S], [44, S, J], [12, S], [15], [15, D], [44, D, J], [20, D], [44, D, J], [45, D], [20],
   )]).sim;
   assert.equal(west.player.support, 3);
   assert.equal(west.player.health, 8);
   assert.equal(west.reds, 3);
-  const east = playBranch("ring", [...beforeReturn("clouds-mastery"), ...sectionTicks(
+  const east = playBranch([...beforeReturn("clouds-mastery"), ...sectionTicks(
     "continue", [18], [30, A], [1, A, "ShiftLeft", J], [50, A], [20], [1, "KeyG"],
   )]).sim;
   assert.equal(east.level.id, "clouds");
@@ -234,7 +234,7 @@ test("both forks have walkable exits, and Last Isle cannot open its portal with 
 
 test("a revisit can repeat the wind chain without another reward or save", () => {
   const first = ringRoutes.find((route) => route.target === "clouds-mastery")!;
-  const { sim, saves } = playBranch("ring", [
+  const { sim, saves } = playBranch([
     ...first.tickInputs, ...revisitRing, ...wind, ...sectionTicks(long, [64, W], long, [70, W]),
   ]);
   assert.equal(sim.player.support, 11);

@@ -1,3 +1,9 @@
+# STARSTEP development
+
+For this existing game, [AGENTS.project.md](AGENTS.project.md) and the [verification guide](scripts/README.md) govern verification. Use `npm run qa:quick` while iterating and `npm run qa:standard` once for normal completion. Use the existing integrated game, installed tools and matching evidence. Do not scaffold or run a separate brand pass for maintenance. The platform setup below applies when building a new sandbox app or changing its preview contract.
+
+Run the technical checks relevant to the task. Explicit release certification owns campaign freeze, artistic acceptance and owner decisions. They never block development, debugging, performance checks or technical testing. Hardware discovery belongs to device work.
+
 # App Builder Workspace
 
 **The single source of truth** for the App Builder sandbox contract. You are
@@ -259,7 +265,7 @@ changes. Revive, reboot-wipe and the `startup.sh` worked example:
    needed), then run `sh /workspace/startup.sh` so the dev server is up in the
    background; leave it up. Never start Vite directly — that bypasses the env
    wrapper the build and preview use (§ `/workspace/startup.sh`).
-5. **As soon as the source is stable, background the build gates.** Kick off
+5. **STARSTEP uses Standard for steps 5, 7 and 8.** It runs the build, type checking and paired smoke checks. Inspect the captured images and test changed interactions. Do not repeat constituent commands. For a new scaffold, kick off
    `npm run build` and `npm run typecheck` **in parallel, in background
    terminals**, and do step 7 against the dev server while they run — the
    critical path is max(build, browser QA), not the sum. Both must pass before
@@ -294,7 +300,7 @@ changes. Revive, reboot-wipe and the `startup.sh` worked example:
    **Games with movement:** a still frame is not enough — confirm **A = left /
    D = right** while moving forward (`controls` §5c). Flip one steer/roll sign
    if inverted; retest.
-8. **Verify the PRODUCTION build, not just dev.** Dev (Vite) can render while
+8. **Verify the production build.** STARSTEP Standard runs and compares both targets on isolated origins. For new scaffolds use the following steps. Dev (Vite) can render while
    the deployed Vercel build is blank. Once `npm run build` (step 5) succeeds,
    serve the built output with `npm run preview:restart` (loopback
    `127.0.0.1:8081`) and re-run the smoke script with the dev verdict as

@@ -112,8 +112,8 @@ export function compassCrest(ramp: THREE.Texture) {
 }
 
 // Inlaid route marks, never additional collision or activation surfaces.
-export function addCourseMarks(root: THREE.Group, sim: Sim, ramp: THREE.Texture, illustrated = true) {
-  if (illustrated && sim.level.id === "meadow") root.add(wildflowers(sim.solids));
+export function addCourseMarks(root: THREE.Group, sim: Sim, ramp: THREE.Texture) {
+  if (sim.level.id === "meadow") root.add(wildflowers(sim.solids));
   const syncAltar = addRedAltar(root, sim);
   const marks = sim.level.checkpoints.map((cp) => {
     const floor = sim.solids[cp.supportIndex].max[1];

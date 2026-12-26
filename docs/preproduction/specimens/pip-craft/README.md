@@ -35,20 +35,8 @@ The GLB contains 10,376 triangles, above the 8,000 target and below the 12,000 c
 
 The [playable candidate](../../../../src/game/art/pip.ts) now uses this static model with procedural motion. Keep the accepted original intact. Use the same reference for the paired hardware trial and follow the [ART-02 review order](../../stage7/owner-decisions.md#art-02-review-order). The [conditional Meadow R2 decision](../../stage7/owner-decisions.md#conditional-d8-acceptance) applies to a separate signed capture.
 
-## Rebuild from the repository root
+## Historical capture
 
-Use Node 22 with the locked dependencies installed and Playwright Chromium available. Set `STARSTEP_CHROMIUM` to use a system Chromium. The capture runs its own temporary Vite server and requires a fresh output directory.
+The original report, art sources and review sheets preserve the recorded treatment. The superseded gameplay capture is archived in Git. Use the [integrated checks](../../../../scripts/README.md) for current gameplay.
 
-```sh
-study=docs/preproduction/specimens/pip-craft
-out="artifacts/game-qa/courier-$(date -u +%Y%m%dT%H%M%SZ)"
-node "$study/capture.mjs" "$out" && node "$study/book.mjs" "$out"
-```
-
-The capture verifies buffer equality after glTF reimport, triangle area, decorative clearance, sole contact, projected scale, entry camera and renderer disposal. It records hashes for the sources and 60 outputs. The book builder checks the hashes and exercises all 24 positions, four view buttons and responsive layouts before printing. Open `Pip.html` offline without WebGL.
-
-For a separate studio portrait, use [Blender 5.3](../../art-toolchain.md#check-the-installation-with-pip) to light the same GLB with softboxes. The portrait uses a different camera and light setup from the game evidence.
-
-```sh
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$study/portrait.py" -- "$out"
-```
+The separate [portrait tool](portrait.py) uses the reference GLB for studio lighting. It does not provide game evidence.

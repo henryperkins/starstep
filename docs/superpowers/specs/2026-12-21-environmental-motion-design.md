@@ -1,5 +1,7 @@
 # One breeze: environmental motion for the 16-crest M3 campaign
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../../scripts/README.md) for all development and testing.
+
 **Status:** Approved by the owner in conversation on 2026-12-21, and built on branch `environmental-motion`. The [verification record](../../verification/m3-environmental-motion.md) has the results. The owner added two items that the first draft left out: ivy below High, and the grass on the title screen.
 
 **Size:** A small change across several drawing files. No level, collision, save, control or camera change.

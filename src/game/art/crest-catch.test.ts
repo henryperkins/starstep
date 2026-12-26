@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import * as T from "three";
 import { crestCatch } from "@/game/art/crest-catch";
-import { buildIntegratedContext } from "@/game/content/review-context";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { buildIntegratedContext } from "@/game/content/integrated";
+import { courseFixture } from "@/game/test-fixture";
 
 // A raised forearm leaning outward, the wrist ahead of the elbow. The world
 // crest hangs where Pip touched it, turned partway round. Pip runs towards

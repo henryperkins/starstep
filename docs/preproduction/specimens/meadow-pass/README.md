@@ -47,14 +47,8 @@ All 11 matched pairs have equal calls and triangle counts. The revised desktop r
 
 **Evidence limits.** SwiftShader and emulated touch displays support visual and correctness checks only. The [Stage 6 freeze](../../../verification/m2-graybox-freeze.md) and [R2 capture](../../../../scripts/stage7-review/README.md#reproduce-the-reference) followed this study. Use the [ART-02 review order](../../stage7/owner-decisions.md#art-02-review-order) for physical trials, material selection and visual acceptance. The [D8 condition](../../stage7/owner-decisions.md#conditional-d8-acceptance) applies to the standalone R2 file. Production assets and import remain separate.
 
-## Rebuild
+## Historical capture
 
-From the repository root, use Node 22 with dependencies installed by `npm ci` and Playwright Chromium available. Optionally set `STARSTEP_CHROMIUM` to a system Chromium executable. Each capture uses a new output directory and stops its temporary Vite server on exit.
+The original report, art sources and review sheets preserve the recorded treatment. The superseded gameplay capture is archived in Git. Use the [integrated checks](../../../../scripts/README.md) for current gameplay.
 
-```sh
-study=docs/preproduction/specimens/meadow-pass
-out="artifacts/game-qa/meadow-$(date -u +%Y%m%dT%H%M%SZ)"
-node "$study/capture.mjs" "$out" && node "$study/book.mjs" "$out"
-```
-
-Open `Meadow.html` offline without WebGL. The builder checks source and image hashes, interactive controls, responsive widths and print layout. The output also includes `Meadow.pdf`, 74 frames including 10 HUD views, five paint maps and `report.json`. Browser and font differences can change the pixels of a new run. Recheck observations whenever the camera, simulation, overlay or capture route changes.
+The [original art source](../../stage7/source/meadow-art-reference.mjs.txt) is preserved as inert text under its original SHA-256 for the artwork inventory.

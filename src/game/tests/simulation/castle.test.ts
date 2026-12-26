@@ -2,11 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
 import { castlePieces, castleSupport, withCastle, type CastlePiece } from "@/game/content/castle";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { buildM3Keep } from "@/game/content/keep-m3";
-import { m2Context } from "@/game/content/m2-context";
-import { buildIntegratedContext, buildReviewContext } from "@/game/content/review-context";
 import { validateCatalog } from "@/game/course-validation";
-import { LEVELS, type Level, type Solid } from "@/game/levels";
+import { courtyard, LEVELS, type Level, type Solid } from "@/game/levels";
 import { levelFor } from "@/game/progression";
 import { replayDigest } from "@/game/replay-recording";
 
@@ -59,7 +58,7 @@ test("each call returns its own solids", () => {
 });
 
 test("no new piece overlaps the original 17", () => {
-  const originals = buildM3Keep(LEVELS.keep, m3Campaign).solids;
+  const originals = buildM3Keep(courtyard, m3Campaign).solids;
   assert.equal(originals.length, 17);
   const pieces = castlePieces();
   for (let i = 0; i < originals.length; i++) {
@@ -70,8 +69,7 @@ test("no new piece overlaps the original 17", () => {
 });
 
 test("the temporary doors exactly fill their openings", () => {
-  const keep = buildM3Keep(LEVELS.keep, m3Campaign);
-  const at = (piece: CastlePiece) => withCastle(keep).solids[castleSupport(piece)];
+  const at = (piece: CastlePiece) => LEVELS.keep.solids[castleSupport(piece)];
   const great = at("great-door"), roof = at("roof-door");
   const left = at(41), right = at(42), over = at(43);
   assert.equal(great.min[0], left.max[0]);
@@ -87,7 +85,7 @@ test("the temporary doors exactly fill their openings", () => {
 });
 
 test("withCastle leaves the level it was given alone", () => {
-  const keep = buildM3Keep(LEVELS.keep, m3Campaign);
+  const keep = buildM3Keep(courtyard, m3Campaign);
   const integrated = withCastle(keep);
   assert.equal(integrated.castle, true);
   assert.equal(integrated.solids.length, 79);
@@ -96,9 +94,9 @@ test("withCastle leaves the level it was given alone", () => {
   assert.equal(keep.solids.length, 17);
 });
 
-test("the integrated Skykeep is the shared one with the castle added, and passes the layout check", () => {
+test("the integrated Skykeep adds the castle after the 17 courtyard solids and passes the layout check", () => {
   const context = buildIntegratedContext();
-  const keep = levelFor(context, "keep"), shared = buildM3Keep(LEVELS.keep, m3Campaign);
+  const keep = levelFor(context, "keep"), shared = buildM3Keep(courtyard, m3Campaign);
   assert.equal(keep.castle, true);
   assert.equal(keep.solids.length, 79);
   assert.deepEqual(keep.solids.slice(17), castlePieces());
@@ -131,22 +129,21 @@ test("the layout check rejects any change to the castle", () => {
   }
 });
 
-test("only the integrated Skykeep gets the castle, even after an integrated game was built", () => {
-  const signed = structuredClone(LEVELS.keep);
+test("only Skykeep gets the castle and every session keeps all 16 crest identities", () => {
+  const original = structuredClone(courtyard);
   const integrated = buildIntegratedContext();
+  assert.deepEqual(integrated.boundOrder, m3Campaign.order);
   for (const id of integrated.boundOrder) {
-    assert.equal(levelFor(integrated, id).castle, id === "keep" ? true : undefined, id);
+    const level = levelFor(integrated, id);
+    assert.equal(level.castle, id === "keep" ? true : undefined, id);
+    assert.deepEqual(level, LEVELS[id]);
+    assert.notEqual(level.solids, LEVELS[id].solids);
   }
-  const shared = buildM3Keep(LEVELS.keep, m3Campaign).solids;
-  for (const stage of ["ring", "ember", "crown"] as const) {
-    for (const treatment of ["graybox", "illustrated"] as const) {
-      const keep = levelFor(buildReviewContext(stage, treatment), "keep");
-      assert.ok(!("castle" in keep), `${stage} ${treatment}`);
-      assert.deepEqual(keep.solids, shared, `${stage} ${treatment}`);
-    }
-  }
-  assert.deepEqual(LEVELS.keep, signed);
-  assert.deepEqual(levelFor(m2Context, "keep"), signed);
+  const ids = integrated.boundOrder.flatMap(id => levelFor(integrated, id).stars.map(star => star.id));
+  assert.equal(ids.length, 16);
+  assert.deepEqual(ids.sort(), m3Campaign.objectives.map(o => o.id).sort());
+  assert.deepEqual(courtyard, original);
+  assert.equal(courtyard.castle, undefined);
 });
 
 test("two integrated games share no geometry", () => {
@@ -157,5 +154,6 @@ test("two integrated games share no geometry", () => {
     solid.max[1] += 1;
   }
   assert.deepEqual(second.solids, pristine);
+  assert.deepEqual(LEVELS.keep.solids, pristine);
   assert.deepEqual(levelFor(buildIntegratedContext(), "keep").solids, pristine);
 });

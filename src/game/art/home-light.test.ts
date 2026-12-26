@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { restoredCourt, sealSurround } from "@/game/restoration";
 import { courtyardBlooms } from "./courtyard-blooms.ts";
 import { homeLight } from "./home-light.ts";

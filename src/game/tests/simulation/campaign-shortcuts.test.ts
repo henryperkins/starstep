@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { recorder } from "@/game/m3-replay";
 import {
   campaignTrips, chimneyApproach, emberApproach, practiceClimb, practiceCorner, ringRoutes, sectionTicks,
@@ -43,8 +43,11 @@ test("integrated climbing is confined to the practice lattice and cannot open a 
   const run = await recorder();
   t.after(run.dispose);
   const actions = new Set<string>();
-  for (const frame of practiceCorner) {
+  for (const [i, frame] of practiceCorner.entries()) {
     await run.play([frame]);
+    const { course, support, wall } = run.sim.snapshot();
+    assert.equal(course, "keep");
+    assert.ok(support < 17 && wall < 17, `Castle contact on practice tick ${i + 1} (support ${support}, wall ${wall})`);
     actions.add(run.sim.player.action);
   }
   for (const action of ["ledge", "mantle", "climb", "lower"]) assert.ok(actions.has(action));

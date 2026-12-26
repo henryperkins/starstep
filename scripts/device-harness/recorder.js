@@ -2,10 +2,10 @@
 // budget.mjs through an init script). It records cold-start timing, per-course frame intervals in
 // play mode, progression, input modality, gamepad identity, orientation and visibility, reading the
 // production `window.__controlsTest.snapshot()` only. It never sends input or changes game state,
-// and records no tester identity. Uploads go to /__m1-harness/report every 15 s and on hide.
+// and records no tester identity. Uploads go to /__starstep-harness/report every 15 s and on hide.
 (() => {
-  if (window.__m1Harness) return;
-  const config = window.__m1HarnessConfig || {};
+  if (window.__starstepHarness) return;
+  const config = window.__starstepHarnessConfig || {};
   const BIN_MS = 0.25; // Must match server.mjs.
   const BINS = 1000; // 0-250 ms; larger intervals land in the overflow bin.
   const MAX_TIMELINE = 2000;
@@ -50,7 +50,7 @@
   };
 
   const resources = (withPaths) => {
-    const entries = performance.getEntriesByType("resource").filter((e) => e.name.indexOf("/__m1-harness/") < 0);
+    const entries = performance.getEntriesByType("resource").filter((e) => e.name.indexOf("/__starstep-harness/") < 0);
     const nav = performance.getEntriesByType("navigation")[0];
     const sum = (key) => entries.reduce((total, e) => total + (e[key] || 0), 0) + ((nav && nav[key]) || 0);
     const out = { count: entries.length, transfer: sum("transferSize"), encoded: sum("encodedBodySize"), decoded: sum("decodedBodySize") };
@@ -142,6 +142,16 @@
       snap = null;
     }
     if (!snap) return;
+    const canvas = document.querySelector("canvas[data-pip-model][data-save-version]");
+    if (canvas && !record.assets) {
+      const { campaign, skykeep, pipDigest, pipModel, saveVersion } = canvas.dataset;
+      // The actor can finish loading several frames before the courtyard.
+      // Preserve independent cold timings while waiting for a settled identity.
+      if (campaign && skykeep === "illustrated" && pipDigest && pipModel === "production" && saveVersion) {
+        record.assets = { campaign, skykeep, pipDigest, pipModel, saveVersion };
+        record.buildDigest = config.buildDigest;
+      }
+    }
     state = snap;
     const t = now();
     const cold = record.cold;
@@ -200,10 +210,10 @@
 
   const payload = () => Object.assign({}, record, { sentAt: Date.now() });
   function upload(final) {
-    if (config.upload === false) return;
+    if (config.upload === false || !record.assets) return;
     try {
       const body = JSON.stringify(Object.assign(payload(), { final: Boolean(final) }));
-      const url = "/__m1-harness/report";
+      const url = "/__starstep-harness/report";
       if (final && body.length < 60000 && navigator.sendBeacon
         && navigator.sendBeacon(url, new Blob([body], { type: "application/json" }))) return;
       fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: body.length < 60000 })
@@ -221,5 +231,5 @@
     if (visible) upload(false);
   }, 15000);
 
-  window.__m1Harness = { payload, upload };
+  window.__starstepHarness = { payload, upload };
 })();

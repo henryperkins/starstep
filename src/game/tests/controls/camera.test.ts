@@ -1,5 +1,7 @@
+import { memoryCampaign } from "@/game/test-fixture";
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
+import { castleSupport } from "@/game/content/castle";
 import {
   cameraFrame,
   clipView,
@@ -82,7 +84,7 @@ const arc = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 test("stepping off the Timber Trail reveals the grass landing before touchdown", () => {
   for (const mode of ["smart", "free"] as const) for (const lens of [PORTRAIT, LANDSCAPE, DESKTOP]) {
-    const sim = new SimClass();
+    const sim = new SimClass(memoryCampaign());
     sim.start();
     sim.load("meadow", false);
     sim.setCameraMode(mode);
@@ -131,10 +133,10 @@ for (const [name, course, body] of [
   ["flush wall", "keep", { x: 0, y: 0.58, z: -11.67 }],
   ["stacked crates", "keep", { x: -15, y: 0.58, z: -8.56 }],
   ["practice walls", "keep", { x: 19.8, y: 0.58, z: 1.5 }],
-  ["Ember tunnel", "ember", { x: -0.82, y: 3.78, z: -34.2 }],
+  ["Ember shaft", "ember", { x: -0.82, y: 4.28, z: -41 }],
 ] as const) {
   test(`continuous manual orbit at ${name}: both directions, full turn and clear near plane`, () => {
-    const sim = new SimClass();
+    const sim = new SimClass(memoryCampaign());
     sim.start();
     sim.load(course, false);
     const boxes = visualSolidBoxes(sim.solids);
@@ -320,12 +322,12 @@ test("resolveNoClearRay settles in a solvable 0.28-wide landscape corridor and n
   for (const box of cornerPin) assert.equal(inside(pinned, box), false);
 });
 
-test("Ember resize pose (-1.25, 3.78, -34.2, yaw -0.065, pitch 0.2) clears landscape near plane", () => {
-  const sim = new SimClass();
+test("Ember shaft resize pose clears landscape near plane", () => {
+  const sim = new SimClass(memoryCampaign());
   sim.start();
   sim.load("ember", false);
-  const look = { x: -1.25, y: 3.78 + 0.42, z: -34.2 };
-  const yaw = -0.065;
+  const look = { x: -1.25, y: 4.7, z: -41 };
+  const yaw = -0.17;
   const pitch = 0.2;
   const fx = -Math.sin(yaw);
   const fz = -Math.cos(yaw);
@@ -336,7 +338,7 @@ test("Ember resize pose (-1.25, 3.78, -34.2, yaw -0.065, pitch 0.2) clears lands
     z: look.z - fz * dist * Math.cos(pitch),
   };
   const boxes = visualSolidBoxes(sim.solids);
-  // Prove the baseline single-ray camera clipped solid[8] in landscape while clearing portrait.
+  // Prove the single-ray camera clips the shaft in landscape while clearing portrait.
   const singleRay = clipView(look, desired, boxes);
   assert.equal(
     boxes.some((b) => nearRectIntersectsAabb(nearPlaneRect(singleRay, look, { ...PORTRAIT, pad: 0 }), b)),
@@ -405,7 +407,7 @@ test("post-smoothing and shake loop preserves base, clips shown with frustum, an
 
 test("sim camera coupling: pitch clamp, look-drag moveYaw isolation, KeyR reset without snap, and load/restart/respawn snap", () => {
   memory.clear();
-  const sim = new SimClass();
+  const sim = new SimClass(memoryCampaign());
   const input = new Input();
   try {
     sim.start();
@@ -505,41 +507,46 @@ test("sim camera coupling: pitch clamp, look-drag moveYaw isolation, KeyR reset 
 });
 
 test("landingSurface projects onto highest safe collider under feet, tracks movers, ignores overhangs/caps/void/lava", () => {
-  const sim = new SimClass();
+  const sim = new SimClass(memoryCampaign());
   sim.start();
 
-  // Keep: 1.012x visual cap overhang outside physics collider must NOT register as landing surface.
-  // Keep solid[0] is plat(0, 0, 2, 48, 42, 4): physics maxX = 24, visual cap maxX = 24.288.
-  assert.equal(landingSurface({ x: 24.15, y: 2, z: 2 }, TUNE.halfY, sim.colliders), null);
+  // The yard has its own floor just east of the lawn's boundary at x = 24.
+  const yard = { x: 24.15, y: 2, z: 2 };
+  assert.equal(landingSurface(yard, TUNE.halfY, [sim.colliders[0]]), null);
+  assert.equal(landingSurface(yard, TUNE.halfY, sim.colliders)?.y, 0);
+  const edge = sim.colliders[castleSupport(24)].maxZ;
+  assert.equal(landingSurface({ x: 0, y: 2, z: edge + 0.15 }, TUNE.halfY, sim.colliders), null);
   const onKeep = landingSurface({ x: 0, y: 2.58, z: 16 }, TUNE.halfY, sim.colliders);
   assert.ok(onKeep && Math.abs(onKeep.y - 0) < 1e-6 && Math.abs(onKeep.drop - 2) < 1e-6);
 
-  // Ember: under vault overhang solid[10] (y=5.55..5.9) vs above it, and over lava.
+  // Below and above a ceiling. Ember's actual shaft and lava gap are checked separately.
+  const underRoof = [...sim.colliders, { minX: -2, maxX: 2, minY: 4, maxY: 5, minZ: 14, maxZ: 18 }];
+  const below = landingSurface({ x: 0, y: 2.58, z: 16 }, TUNE.halfY, underRoof);
+  const above = landingSurface({ x: 0, y: 6.58, z: 16 }, TUNE.halfY, underRoof);
+  assert.equal(below?.y, 0);
+  assert.equal(above?.y, 5);
   sim.load("ember", false);
-  const underLip = landingSurface({ x: 0, y: 4.2 + TUNE.halfY, z: -34.2 }, TUNE.halfY, sim.colliders);
-  assert.ok(underLip && Math.abs(underLip.y - 3.2) < 1e-6, `expected floor 3.2, got ${JSON.stringify(underLip)}`);
-  const aboveLip = landingSurface({ x: 0, y: 6.2 + TUNE.halfY, z: -34.2 }, TUNE.halfY, sim.colliders);
-  assert.ok(aboveLip && Math.abs(aboveLip.y - 5.9) < 1e-6, `expected vault 5.9, got ${JSON.stringify(aboveLip)}`);
-  // Directly over Ember lava gap between solid[0] (z=-4..4) and solid[1] (z=-12.25..-7.75).
+  assert.equal(landingSurface({ x: 0, y: 5, z: -41 }, TUNE.halfY, sim.colliders)?.y, 3.7);
+  assert.equal(landingSurface({ x: 0, y: 11, z: -47 }, TUNE.halfY, sim.colliders)?.y, 9.95);
   assert.equal(landingSurface({ x: 0, y: 4, z: -5.5 }, TUNE.halfY, sim.colliders), null);
 
-  // Ring Isles: tracks live moving platform solid[6] (z=-38, maxY=1.3, amp=3.2).
+  // The Ring Isles shuttle moves 3.9 units to either side over five seconds.
   sim.load("clouds", false);
   const input = new Input();
   try {
-    // Advance ~0.85s (quarter period of 3.4s) so mover shifts to x ≈ +3.2.
-    for (let i = 0; i < 51; i++) {
+    // Advance 1.25s, a quarter period.
+    for (let i = 0; i < 75; i++) {
       input.beginFrame();
       sim.step(1 / 60, true, input);
       input.clearEdges();
     }
-    const mover = sim.colliders[6];
+    const mover = sim.colliders[4];
     const cx = (mover.minX + mover.maxX) / 2;
     assert.ok(Math.abs(cx) > 2.5, `mover did not shift enough: cx=${cx}`);
-    const hitMover = landingSurface({ x: cx, y: 3.6, z: -38 }, TUNE.halfY, sim.colliders);
-    assert.ok(hitMover && Math.abs(hitMover.y - 1.3) < 1e-6);
-    // Original center x=0 is now void once mover has shifted to x ≈ +3.2 (half width is 1.7).
-    assert.equal(landingSurface({ x: 0, y: 3.6, z: -38 }, TUNE.halfY, sim.colliders), null);
+    const hitMover = landingSurface({ x: cx, y: 3.6, z: -44.35 }, TUNE.halfY, sim.colliders);
+    assert.ok(hitMover && Math.abs(hitMover.y - 0.5) < 1e-6);
+    // Original center x=0 is now void once mover has shifted to x ≈ +3.9 (half width is 2.1).
+    assert.equal(landingSurface({ x: 0, y: 3.6, z: -44.35 }, TUNE.halfY, sim.colliders), null);
   } finally {
     input.dispose();
   }

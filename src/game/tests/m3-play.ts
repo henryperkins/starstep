@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { playSection, stepSection, type ObserveSection } from "@/game/m3-route-runner";
 import type { SectionRoute, SectionTick } from "@/game/m3-routes";
-import { memoryCampaign } from "@/game/m2-test-fixture";
+import { memoryCampaign } from "@/game/test-fixture";
 import { Input } from "@/game/input";
-import { buildReviewContext, type ReviewStage, type ReviewTreatment } from "@/game/content/review-context";
-import { bootReview, type ReviewDeps } from "@/game/review-boot";
+import { buildIntegratedContext } from "@/game/content/integrated";
+import { bootIntegrated, type CampaignDeps } from "@/game/campaign-boot";
 import { V2_KEY } from "@/game/save-v2";
 import { Sim } from "@/game/sim";
 
 /** Synchronous negative and branch probes. The independent positive routes below use real V2 readback. */
-export function playBranch(stage: ReviewStage, ticks: SectionTick[], observe?: ObserveSection) {
+export function playBranch(ticks: SectionTick[], observe?: ObserveSection, context = buildIntegratedContext(), camera: "smart" | "free" = "smart") {
   const port = memoryCampaign();
-  const sim = new Sim(port, "smart", buildReviewContext(stage, "graybox"));
+  const sim = new Sim(port, camera, context);
   const input = new Input();
   try {
     for (const [i, frame] of ticks.entries()) {
@@ -24,18 +24,18 @@ export function playBranch(stage: ReviewStage, ticks: SectionTick[], observe?: O
   }
 }
 
-export async function playFresh(route: SectionRoute, observe?: ObserveSection, treatment: ReviewTreatment = "graybox") {
+export async function playFresh(route: SectionRoute, observe?: ObserveSection) {
   const records = new Map<string, string>();
   const port = {
     getItem: (key: string) => records.get(key) ?? null,
     setItem: (key: string, value: string) => { records.set(key, value); },
     removeItem: (key: string) => { records.delete(key); },
   };
-  const deps: ReviewDeps = {
+  const deps: CampaignDeps = {
     storage: { read: () => port, exclusive: async (_key, update) => update(port) },
     host: { listen: () => () => {} }, log: () => {},
   };
-  const result = await playSection(route, treatment, deps, observe);
+  const result = await playSection(route, deps, observe);
   const { snapshot, awards } = result;
   assert.ok(result.verified);
   assert.deepEqual(result.pending, {});
@@ -53,9 +53,7 @@ export async function playFresh(route: SectionRoute, observe?: ObserveSection, t
   assert.deepEqual(stored.stars.sort(), found);
   assert.equal(stored.completed, false);
   assert.deepEqual(stored.legacyAccess, []);
-  const reload = await bootReview({
-    VITE_STARSTEP_REVIEW_STAGE: route.stage, VITE_STARSTEP_REVIEW_ART: treatment,
-  }, deps);
+  const reload = await bootIntegrated({}, deps);
   assert.ok(reload);
   try {
     const sim = new Sim(reload.campaign.port, "smart", reload.context);

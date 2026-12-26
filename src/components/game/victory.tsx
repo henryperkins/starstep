@@ -10,7 +10,6 @@ import { useDialogMenu } from "./dialog-menu";
 import { Wordmark } from "./game-menu";
 import { PlaySwitch } from "./compare-panel";
 import { useProduction, useTreatment } from "@/game/production";
-import { reviewBuild } from "@/game/comparison";
 import { MenuAction } from "./menu-action";
 import { GildedCrest } from "./insignia";
 import { KingdomToken } from "./kingdom-token";
@@ -47,7 +46,7 @@ function Medal({ before = false }: { before?: boolean }) {
 }
 
 export function CompareEnding() {
-  const quick = useProduction(p => reviewBuild && !p.previous && p.quick);
+  const quick = useProduction(p => !p.previous && p.quick);
   if (!quick) return null;
   return <div className="compare-ending"><PlaySwitch inline /></div>;
 }

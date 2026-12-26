@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { CameraCover, type CoverParts } from "@/game/camera-cover";
 import { castleSupport, type CastlePiece } from "@/game/content/castle";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { constellationProgress, frameRestoration, revealSeconds } from "@/game/victory";
 import { constellationFit, hangStars, knots } from "./home-sky.ts";
 import { castleArt } from "./skykeep-castle.ts";

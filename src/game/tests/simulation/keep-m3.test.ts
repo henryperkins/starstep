@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
 import { buildM3Keep } from "@/game/content/keep-m3";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { buildJournal } from "@/game/journal";
-import { LEVELS, type Level } from "@/game/levels";
-import { courseFixture, v2Record } from "@/game/m2-test-fixture";
+import { courtyard, type Level } from "@/game/levels";
+import { courseFixture, v2Record } from "@/game/test-fixture";
 import { useHud } from "@/game/store";
 
 const counts = (level: Level) => [
@@ -15,10 +15,10 @@ const counts = (level: Level) => [
 ];
 
 test("G4 fits K02 without changing the signed lawn, its anchors or practice walls", () => {
-  const original = structuredClone(LEVELS.keep);
-  const keep = buildM3Keep(LEVELS.keep, m3Campaign);
-  assert.deepEqual(LEVELS.keep, original);
-  assert.notEqual(keep.solids[0], LEVELS.keep.solids[0]);
+  const original = structuredClone(courtyard);
+  const keep = buildM3Keep(courtyard, m3Campaign);
+  assert.deepEqual(courtyard, original);
+  assert.notEqual(keep.solids[0], courtyard.solids[0]);
   assert.deepEqual(counts(original), [15, 3, 7, 5, 3, 3, 7]);
   assert.deepEqual(counts(keep), [17, 3, 7, 6, 3, 4, 7]);
   assert.deepEqual(keep.solids.slice(0, 15), original.solids);
@@ -45,16 +45,15 @@ test("G4 fits K02 without changing the signed lawn, its anchors or practice wall
   }
 });
 
-test("the G4 inlay and arch are absent when the stage omits Crown", () => {
-  for (const stage of ["ring", "ember"] as const) {
-    const keep = buildReviewContext(stage, "illustrated").levels.keep!;
-    assert.ok(!keep.doors.some(d => d.course === "crown"));
-    assert.ok(!keep.props.some(p => p.k === "marker" && p.kind === "crown" || p.k === "arch" && p.x === 16.2));
-  }
+test("the Crown gate, floor inlay and arch are always in the courtyard", () => {
+  const keep = buildIntegratedContext().levels.keep!;
+  assert.equal(keep.doors.filter(d => d.course === "crown").length, 1);
+  assert.ok(keep.props.some(p => p.k === "marker" && p.kind === "crown"));
+  assert.ok(keep.props.some(p => p.k === "arch" && p.x === 16.2));
 });
 
 test("a physical G4 approach refuses 11, and 12 missing each route, even with inherited access", (t) => {
-  const context = buildReviewContext("crown", "graybox");
+  const context = buildIntegratedContext();
   const ids = m3Campaign.objectives.filter(o => o.kind !== "finale").map(o => o.id);
   const routes = m3Campaign.gates.find(g => g.destination === "crown")!.requires;
   for (const missing of [null, ...routes]) {

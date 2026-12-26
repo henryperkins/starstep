@@ -1,5 +1,7 @@
 # Phase 1 graphics
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 Local verification on December 14–15, 2026, Central time. The original Phase 1 checks cover changes on top of `16db9b3b4e851f33ba0cd5485855831254ae93d4`, which includes the touch control update. The [December 15 follow-up](#december-15-review-follow-up) covers the three corrections made after review of `f746392`. The [signed graybox](m2-graybox-freeze.md) is still the movement and replay reference.
 
 Phase 1 adds higher rendering resolution and sharper textures, stabilized shadows and revised lighting, surface contact shading, and Performance, Balanced and High presets. Balanced preserves the original limits and lighting for existing callers.

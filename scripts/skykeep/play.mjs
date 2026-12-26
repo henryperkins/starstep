@@ -1,19 +1,23 @@
-// Walk the exported game with real key events. Only read the production
+// Walk the verified preview with real key events. Only read the production
 // controls probe, preserving normal input, camera, rewards and gate checks.
 import { chromium, webkit } from "playwright";
 import { mkdirSync } from "node:fs";
 import { resolve, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { assertLoaded, verifyPreview } from "../build-proof.mjs";
+import { isolated, serve } from "../integrated-build.mjs";
 import assert from "node:assert/strict";
 import { browserOptions, walkToMeadowGate } from "./review.mjs";
-const dir = resolve(import.meta.dirname, "../../artifacts/game-qa/skykeep");
+const candidate = isolated(".");
+const proof = verifyPreview(candidate.checkout);
+const dir = resolve(candidate.checkout, "screenshots", "skykeep-" + Date.now());
 mkdirSync(join(dir, "screenshots"), { recursive: true });
 const browser = process.argv.includes("--webkit")
   ? await webkit.launch()
   : await chromium.launch(browserOptions);
 const errors = [];
-const file = pathToFileURL(join(dir, process.argv.includes("--ring-framing") ? "STARSTEP-Ring-Isles.html" : "STARSTEP-Skykeep.html")).href;
-const art = "canvas[data-skykeep=illustrated][data-pip-model=craft]";
+const server = await serve(candidate, "integrated", dir);
+const file = server.origin + "/";
+const art = "canvas[data-skykeep=illustrated][data-pip-model=production]";
 async function open(options) {
   const page = await browser.newPage(options);
   page.on("pageerror", (error) => errors.push(error.message));
@@ -23,7 +27,7 @@ async function open(options) {
   });
   await page.goto(file, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(art);
-  assert.equal(await page.locator('link[rel=stylesheet][href^="/"]').count(), 0);
+  assertLoaded(await page.locator(art).evaluate(node => ({ ...node.dataset })), proof);
   assert.equal(await page.evaluate(() => typeof window.__controlsTest.pose), "undefined");
   return page;
 }
@@ -96,7 +100,7 @@ try {
   await grounded(page);
   await shot(page, "return");
   // Collect the west courtyard crest. Let the game itself write the save,
-  // then reload the file in this browser context and inspect the wall.
+  // then reload the page in this browser context and inspect the wall.
   await page.keyboard.down("w");
   await page.waitForFunction(() => window.__controlsTest.getPos().z < 14.95);
   await page.keyboard.up("w");
@@ -147,11 +151,12 @@ try {
   await grounded(page);
   await checkTouchView(page, "portrait-return");
   assert.deepEqual(errors, []);
-  console.log("PASS. Portable gate, return, saved crest through reload, touch jump and rotation.");
+  console.log("PASS. Integrated gate, return, saved crest through reload, touch jump and rotation.");
 } catch (error) {
   console.error(errors);
   if (page && !page.isClosed()) await shot(page, "failure");
   throw error;
 } finally {
   await browser.close();
+  await server.stop();
 }

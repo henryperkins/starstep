@@ -1,5 +1,7 @@
 # D15–D16 · Crown of Skykeep and restoration
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 Local study on `handoff/m3-ember`, starting at `7130959aff5cce6d3caff2212d0718426533bfb0`.
 The [signed M2 comparison](m2-graybox-freeze.md) is `61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961`.
 The handoff copy of `m2-graybox-freeze.json` has SHA-256

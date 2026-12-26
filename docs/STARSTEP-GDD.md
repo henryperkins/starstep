@@ -1,5 +1,7 @@
 # STARSTEP — Game design document
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../scripts/README.md) for all development and testing.
+
 **Version:** 0.1, proposed product specification  
 **Date:** 2026-12-10  
 **Source baseline:** [`6df91e7c8daa2c9c484f44ee5e376aae62a4aaab`](https://github.com/henryperkins/starstep/commit/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab), `main`  
@@ -76,7 +78,7 @@ Keep the current tuning as the starting baseline. Do not change gravity, input m
 | Interact | Enter, return, inspect | Explicit contextual action; never accidental activation by camera drag |
 | Look/reset | Read traversal | Chase camera, drag/right stick, rotate/reset; no unsafe position through walls |
 
-Mechanics already exist except changes explicitly called out as proposed. No new core verb is required for 1.0. The one exception is the wall climb and ledge grab the owner approved for M3 contexts on December 19, 2026 ([note](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md)). Avoid adding grappling, swimming, stamina, weapons or double jump in midair. Optional settings may increase input timing tolerance or reduce camera motion; they must not invalidate campaign progress. Any mastery metric should state which assist settings were used, but no content is locked behind assist settings.
+Mechanics already exist except changes explicitly called out as proposed. No new core verb is required for 1.0. The one exception is the wall climb and ledge grab the owner approved for M3 contexts on December 19, 2026 ([note](superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves)). Avoid adding grappling, swimming, stamina, weapons or double jump in midair. Optional settings may increase input timing tolerance or reduce camera motion; they must not invalidate campaign progress. Any mastery metric should state which assist settings were used, but no content is locked behind assist settings.
 
 ### Input contract
 
@@ -152,7 +154,7 @@ Measure actual jump reach and height from the tuned simulation under each input 
 
 At the vertical-slice gate, choose full 24-crest scope or a smaller complete 16-crest release (3 hub, 3 existing courses × 4, 1 finale). In the fallback, retain Ring/Ember gates, finale requires 12 + all three route crests; omit Tideglass/Moonwood entirely and update IDs/catalog/UI/tests coherently. Finish with 13+ crests and 100% at 16. Do not ship inaccessible placeholder gates. Freeze the selected manifest before beta. This is a contingency, not a second simultaneous campaign.
 
-**Selected: the 16-crest scope (December 16, 2026).** Under the owner's [December 16 override of the O07 start-order gate](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#m3-development-o07-gate-overridden), M3 development (D11–D18) proceeds on the 16-crest campaign: Skykeep's 3 hub crests, 4 crests in each of Meadow Rise, Ring Isles and Ember Stair, and the Crown of Skykeep finale (`crown-finale`). Ring opens at 3 crests including `meadow-summit`, Ember at 6 including `clouds-far`, and Crown at 12 pre-finale crests including `meadow-summit`, `clouds-far` and `ember-vault`. A player wins with 13 and collects 100% at 16, and skipping every red objective or every course mastery still reaches Crown. Tideglass Harbor and Moonwood Grove are excluded entirely. The executable definition is `m3Campaign` in `src/game/content/campaign.ts`, checked by `src/game/tests/simulation/campaign.test.ts`. Formal O07 ratification of this selection remains open until M2 exit.
+**Selected: the 16-crest scope (December 16, 2026).** Under the owner's [December 16 override of the O07 start-order gate](superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves), M3 development (D11–D18) proceeds on the 16-crest campaign: Skykeep's 3 hub crests, 4 crests in each of Meadow Rise, Ring Isles and Ember Stair, and the Crown of Skykeep finale (`crown-finale`). Ring opens at 3 crests including `meadow-summit`, Ember at 6 including `clouds-far`, and Crown at 12 pre-finale crests including `meadow-summit`, `clouds-far` and `ember-vault`. A player wins with 13 and collects 100% at 16, and skipping every red objective or every course mastery still reaches Crown. Tideglass Harbor and Moonwood Grove are excluded entirely. The executable definition is `m3Campaign` in `src/game/content/campaign.ts`, checked by `src/game/tests/simulation/campaign.test.ts`. Formal O07 ratification of this selection remains open until M2 exit.
 
 ## 7. UI, onboarding and accessibility
 

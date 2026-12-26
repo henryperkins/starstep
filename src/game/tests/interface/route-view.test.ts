@@ -4,14 +4,13 @@ import * as THREE from "three";
 import { CameraCover } from "@/game/camera-cover";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { ChaseView, pipInView } from "@/game/camera-visibility";
-import { buildIntegratedContext, buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { M3_FACADE } from "@/game/content/keep-m3";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { ImpactSample, RouteView } from "@/game/route-view";
 import { visualSolidBoxes } from "@/game/view-clip";
 
 const context = buildIntegratedContext();
-const review = buildReviewContext("crown", "illustrated");
 const still = { x: 0, y: 0, z: 0 };
 const lensFor = (aspect: number) => ({
   fovDeg: CAMERA_LENS.fov, aspect, near: CAMERA_LENS.near, pad: CHASE_CAMERA.nearPlanePad,
@@ -144,21 +143,23 @@ test("The gate header is a reversible cover variant and never replaces a shared 
 
 const screens = [[1280, 800], [844, 390], [390, 844], [360, 800], [320, 568]] as const;
 
-/** The arrival at one screen size, with the castle and in the Crown review, which keeps the plain court. */
+/** Compare the framing adjustment on the same simulation step with all castle obstructions active. */
 function arrivals(t: test.TestContext, calm = false) {
-  const views = [context, review].map(from => {
-    const { sim, input, tick } = courseFixture("keep", undefined, from);
-    t.after(() => input.dispose());
-    if (calm) sim.updatePrefs({ reducedMotion: true });
-    tick([], 95);
-    const boxes = visualSolidBoxes(sim.solids);
-    return (mode: "smart" | "free", aspect: number) => {
-      sim.setCameraMode(mode);
-      const original = new ChaseView().frame(sim, boxes, lensFor(aspect), still, 0);
-      return { original, view: new RouteView().frame(sim, original, boxes, 0, () => true) };
+  const { sim, input, tick } = courseFixture("keep", undefined, context);
+  t.after(() => input.dispose());
+  if (calm) sim.updatePrefs({ reducedMotion: true });
+  tick([], 95);
+  const boxes = visualSolidBoxes(sim.solids);
+  return (mode: "smart" | "free", aspect: number) => {
+    sim.setCameraMode(mode);
+    const original = new ChaseView().frame(sim, boxes, lensFor(aspect), still, 0);
+    const { player, snapCam, camManual, camYaw, reducedMotion } = sim;
+    const unframed = { player, snapCam, camManual, camYaw, reducedMotion, level: { ...sim.level, castle: undefined } };
+    return {
+      castle: { original, view: new RouteView().frame(sim, original, boxes, 0, () => true) },
+      plain: { original, view: new RouteView().frame(unframed, original, boxes, 0, () => true) },
     };
-  });
-  return (mode: "smart" | "free", aspect: number) => ({ castle: views[0](mode, aspect), plain: views[1](mode, aspect) });
+  };
 }
 
 test("The castle keeps the arrival's eye and widens the lens until every front gate and the tallest spire fit", t => {

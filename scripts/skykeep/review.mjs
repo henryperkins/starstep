@@ -2,10 +2,8 @@
 import { expectedHero } from "../stage7-assets/hero-profile.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const base = resolve(import.meta.dirname, "../..");
 const cases = ["west", "gates", "return", "roof", "practice"];
@@ -69,34 +67,6 @@ export const browserOptions =
         ],
       }
     : { args: ["--enable-unsafe-swiftshader"] };
-const manifest = () =>
-  JSON.parse(readFileSync(join(base, "scripts/stage7-assets/playable-art.json"), "utf8"));
-
-// Match the dev server to the working tree before accepting rendered pixels.
-// Use Vite's raw text imports and hash binary assets as-delivered.
-export async function verifyServer(page) {
-  const entries = manifest();
-  assert.match(reviewOrigin, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
-  const hashes = await page.evaluate(async (entries) => {
-    const result = {};
-    for (const [path, expected] of Object.entries(entries)) {
-      const url = "/" + path;
-      const bytes = /\.(glb|webp|mp3)$/.test(url)
-        ? await (await fetch(url, { cache: "no-store" })).arrayBuffer()
-        : new TextEncoder().encode(
-            (await import(url + "?raw&proof=" + expected)).default.replaceAll("\r\n", "\n"),
-          );
-      const hash = await crypto.subtle.digest("SHA-256", bytes);
-      result[path] = Array.from(new Uint8Array(hash), (byte) =>
-        byte.toString(16).padStart(2, "0"),
-      ).join("");
-    }
-    return result;
-  }, entries);
-  assert.deepEqual(hashes, entries, "The dev server is serving another candidate");
-  return digest(JSON.stringify(hashes));
-}
-
 export function verifyFrames(dir, stamp, labels, shots) {
   const required = labels.flatMap((label) =>
     ["", "-gray"].map((suffix) => stamp + "-" + label + suffix + ".png"),
@@ -114,24 +84,6 @@ export function verifyFrames(dir, stamp, labels, shots) {
   return { required, frames: files };
 }
 
-// Check the whole candidate, including the hero and HUD. Never update pins here.
-export function identity() {
-  const entries = manifest();
-  const observed = {};
-  for (const [file, hash] of Object.entries(entries)) {
-    const b = readFileSync(join(base, file));
-    observed[file] = digest(b.includes(0) ? b : b.toString("utf8").replaceAll("\r\n", "\n"));
-    assert.equal(observed[file], hash, file);
-  }
-  const sha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-  return {
-    sha,
-    assets: entries,
-    expected: digest(JSON.stringify(entries)),
-    observed: digest(JSON.stringify(observed)),
-  };
-}
-
 /**
  * @typedef {{sha:string, expected:string, observed:string, hero:string, heroSha256?:string|null, keep:string,
  * errors:string[], frames:string[], required:string[]}} CaptureRecord
@@ -142,7 +94,8 @@ export function verifyCapture(record, profile = expectedHero()) {
   assert.match(record.expected, /^[\da-f]{64}$/);
   assert.equal(record.observed, record.expected, "Candidate changed during review");
   assert.equal(record.hero, profile.model, "Pip unavailable");
-  if (profile.model === "production") {
+  assert.equal(profile.model, "production");
+  {
     assert.match(profile.sha256, /^[0-9a-f]{64}$/);
     assert.equal(record.heroSha256, profile.sha256, "Pip digest mismatch");
   }
@@ -151,35 +104,4 @@ export function verifyCapture(record, profile = expectedHero()) {
   assert(record.required.length > 0, "No captures requested");
   assert.equal(new Set(record.frames).size, record.frames.length, "Duplicate frame");
   for (const file of record.required) assert(record.frames.includes(file), "Missing frame " + file);
-}
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [flag, name, ...extra] = process.argv.slice(2);
-  assert(
-    flag === "--case" && !extra.length,
-    "usage: node scripts/skykeep/review.mjs --case <name>",
-  );
-  const selected = casesFor(name);
-  const build = identity();
-  const dir = claimOutput(
-    join(
-      base,
-      "artifacts/game-qa/skykeep/review",
-      name + "-" + build.sha.slice(0, 8) + "-" + new Date().toISOString().replaceAll(":", "-"),
-    ),
-  );
-  console.log("Skykeep review", dir);
-  const { review } = await import("./review-scenes.mjs");
-  await review({
-    dir,
-    selected,
-    build,
-    digest,
-    identity,
-    verifyCapture,
-    verifyFrames,
-    verifyServer,
-    browserOptions,
-    reviewOrigin,
-  });
 }

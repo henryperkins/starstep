@@ -1,4 +1,4 @@
-import type { Level, Mat, Solid } from "@/game/levels";
+import type { Level, Mat, Solid } from "@/game/geometry";
 
 /** A piece's number in docs/superpowers/specs/2026-12-24-skykeep-castle-design.md, or a door that
  * stays shut until the third build. */

@@ -2,9 +2,9 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { buildRing } from "@/game/content/ring";
 import { buildEmber } from "@/game/content/ember";
-import { m2Context } from "@/game/content/m2-context";
+import { integratedContext } from "@/game/levels";
 import { LEVELS, plat, type Level } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 
 // Isolate two broad surfaces under the live movement, gravity and ledge rules.
 // Test acquisitions separately, from the title, without moving the player.
@@ -13,7 +13,7 @@ function cross(move: Move, run: number, gap: number, rise: number) {
   const solids = [plat(0, 0, 6, 12, 12, 2, "cloud"), plat(0, rise, -gap - 10, 12, 20, 2, "cloud")];
   const clouds = { ...LEVELS.clouds, solids, stars: [], coins: [], enemies: [], cues: [], checkpoints: [] };
   const { sim, tick, input } = courseFixture("clouds", { x: 0, y: 0.6, z: 5 },
-    { ...m2Context, levels: { ...m2Context.levels, clouds } });
+    { ...integratedContext, levels: { ...integratedContext.levels, clouds } });
   try {
     const p = sim.player;
     tick([], 5);
@@ -26,6 +26,8 @@ function cross(move: Move, run: number, gap: number, rise: number) {
     let high = p.pos.y;
     for (let i = 1; i < 90 && !p.grounded && p.pos.y > -5; i++) {
       tick(["KeyW", "Space"]);
+      // A grab can rescue a short jump. Measure direct landings separately.
+      if (String(p.action) === "ledge") return { landed: false, apex: high - start };
       high = Math.max(high, p.pos.y);
     }
     return { landed: p.grounded && p.support === 1, apex: high - start };

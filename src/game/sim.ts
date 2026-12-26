@@ -1,8 +1,8 @@
 import { isMuted, resumeAudioFromBackground, setMuted, setVolume, sfx, unlock } from "@/game/audio";
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { canMantle, climbFeet, climbs, CLIMB_TUNE, faceSpan, fits, grabPose, hangPose, isAttached, mantlePose, mantleSupport, normalOf, resolveClearPose, standPose, type Vec } from "@/game/climb";
-import { FOLLOW, RunCamera, type CameraMode, type CameraRules } from "@/game/camera-control";
-import { m2Context } from "@/game/content/m2-context";
+import { FOLLOW, RunCamera, type CameraMode } from "@/game/camera-control";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { surfaceContact, type Contact, type RuntimeSolid } from "@/game/contact";
 import {
   advanceAttempt, beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, enemyBody, evaluateCheckpoint,
@@ -20,7 +20,7 @@ import {
 } from "@/game/levels";
 import type { Actions, TickSource, InputDevice } from "@/game/input";
 import {
-  CHECKPOINT_REACHED, courtyardGoal, lessonText, lookoutLesson, meadowBearing, routeTip, timberLesson, type LessonId,
+  CHECKPOINT_REACHED, lessonText, lookoutLesson, meadowBearing, routeTip, timberLesson, type LessonId,
 } from "@/game/lessons";
 import { altarHint, masteryRetry, nextMeadowObjective, onFlowerPath, redsHint, TIMBER_QUALIFIED } from "@/game/objectives";
 import type { CampaignPersistence, SaveView } from "@/game/m3-persistence";
@@ -30,10 +30,8 @@ import {
 } from "@/game/progression";
 import { useHud, type Announcement } from "@/game/store";
 
-import { SaveRepository, type StorageAccess } from "@/game/save";
-import { DEFAULT_SETTINGS_V2, saveFailure } from "@/game/save-v2";
-import { effectiveReducedMotion, normalizePrefs, PrefsRepository, type PrefsPatch, type PrefsV1 } from "@/game/prefs";
-export { SAVE_KEY } from "@/game/save";
+import { DEFAULT_SETTINGS_V2, migrationNotice, saveFailure } from "@/game/save-v2";
+import { effectiveReducedMotion, normalizePrefs, type PrefsPatch, type PrefsV1 } from "@/game/prefs";
 
 export const TUNE = {
   run: 6.5,
@@ -63,7 +61,7 @@ export const TUNE = {
   halfY: 0.58,
 };
 
-// Replay recordings already fingerprint TUNE. Keep the additional graybox
+// Replay recordings already fingerprint TUNE. Keep the additional movement
 // thresholds separate so extracting them preserves existing recordings.
 export const MOVEMENT_RULES = {
   directionDeadzone: 0.05,
@@ -211,7 +209,6 @@ export class Sim {
   camManual = 0;
   private readonly runCamera = new RunCamera();
   private selectedCamera: CameraMode;
-  readonly legacyCamera: boolean;
   snapCam = true;
   shake = 0;
   bannerT = 0;
@@ -233,11 +230,7 @@ export class Sim {
   fx: Fx[] = [];
   effectEpoch = 0;
   private muted = false;
-  /** V1 repositories: the signed M2 path only. */
-  private saves: SaveRepository | null = null;
-  private preferences: PrefsRepository | null = null;
-  /** Save V2: every M3 context persists through its session and never touches V1. */
-  private v2: CampaignPersistence | null = null;
+  private readonly v2: CampaignPersistence;
   private legacy: ReadonlySet<LegacyGate> = NO_LEGACY_ACCESS;
   private openedByCrest: string[] = [];
   private progressCache?: {
@@ -273,7 +266,7 @@ export class Sim {
     const state = this.attempts.get(crestId);
     return state ? { ...state } : null;
   }
-  /** A mastery crest's eligibility: its bound rule where one exists, else M2's long-jump helper. */
+  /** A mastery crest's eligibility: its bound rule where one exists, else the Meadow long-jump helper. */
   qualifiedFor(crestId: string) {
     return this.attempts.get(crestId)?.qualified ??
       (crestId === "meadow-mastery" && this.level.id === "meadow" && this.longJump?.status === "qualified");
@@ -346,41 +339,26 @@ export class Sim {
   };
 
   constructor(
-    storage?: StorageAccess | CampaignPersistence, camera: CameraRules = "smart", context: CampaignContext = m2Context,
+    storage: CampaignPersistence, camera: CameraMode = "smart", context: CampaignContext = buildIntegratedContext(),
   ) {
     this.context = context;
     this.manifest = context.campaign.objectives.map(({ id }) => id);
     this.level = levelFor(context, "keep");
     this.checkpoint = { ...this.level.spawn, id: "spawn", rank: 0, supportIndex: -1, r: 2 };
-    this.legacyCamera = camera === "legacy";
     this.selectedCamera = camera === "smart" ? "smart" : "free";
-    if (typeof storage === "object") {
-      this.v2 = storage;
-      const settings = storage.initial?.settings ?? DEFAULT_SETTINGS_V2;
-      this.found = new Set(storage.initial?.stars ?? []);
-      this.durableFound = new Set(this.found);
-      this.legacy = new Set(storage.initial?.legacyAccess ?? []);
-      this.muted = this.submittedMuted = settings.muted;
-      this.saveWarning = storage.blocked;
-      setMuted(this.muted);
-      this.prefs = { v: 1, volume: settings.volume, reducedMotion: settings.reducedMotion, sensitivity: settings.sensitivity };
-      this.prefsWarning = null;
-      setVolume(this.prefs.volume);
-      this.load("keep", false);
-      return;
+    if (storage?.kind !== "save-v2" || context.stage !== "integrated" || context.campaign.id !== "m3-16") {
+      throw new Error("The integrated campaign requires Save V2");
     }
-    if (context.campaign.id !== "m2") throw new Error(`The ${context.campaign.id} campaign persists only through Save V2`);
-    this.saves = new SaveRepository(this.manifest, storage);
-    const loaded = this.saves.load();
-    this.found = new Set(loaded.save.stars);
-    if (loaded.warning === null) this.durableFound = new Set(loaded.save.stars);
-    this.muted = loaded.save.muted;
-    this.saveWarning = loaded.warning;
-    setMuted(loaded.save.muted);
-    this.preferences = new PrefsRepository(storage);
-    const settings = this.preferences.load();
-    this.prefs = settings.prefs;
-    this.prefsWarning = settings.warning;
+    this.v2 = storage;
+    const settings = storage.initial?.settings ?? DEFAULT_SETTINGS_V2;
+    this.found = new Set(storage.initial?.stars ?? []);
+    this.durableFound = new Set(this.found);
+    this.legacy = new Set(storage.initial?.legacyAccess ?? []);
+    this.muted = this.submittedMuted = settings.muted;
+    this.saveWarning = storage.blocked;
+    setMuted(this.muted);
+    this.prefs = { v: 1, volume: settings.volume, reducedMotion: settings.reducedMotion, sensitivity: settings.sensitivity };
+    this.prefsWarning = storage.notice ?? null;
     setVolume(this.prefs.volume);
     this.load("keep", false);
   }
@@ -394,7 +372,7 @@ export class Sim {
   }
 
   setCameraMode(mode: CameraMode) {
-    if (this.legacyCamera || this.reducedMotion || mode === this.selectedCamera) return false;
+    if (this.reducedMotion || mode === this.selectedCamera) return false;
     this.selectedCamera = mode;
     this.runCamera.steady = 0;
     this.pushHud(true);
@@ -408,33 +386,9 @@ export class Sim {
     this.pushHud(true);
   }
 
-  private persist(announceResult = true) {
-    if (this.v2) {
-      this.submitV2();
-      return;
-    }
-    const result = this.saves!.save({ v: 1, stars: [...this.found], muted: this.muted });
-    if (result.ok) {
-      const savedPendingProgress = result.save.stars.some((id) => this.found.has(id) && !this.durableFound.has(id));
-      this.saveWarning = null;
-      this.found = new Set(result.save.stars);
-      this.durableFound = new Set(result.save.stars);
-      for (const crest of this.stars) if (this.found.has(crest.id)) crest.got = true;
-      if (announceResult && savedPendingProgress) this.announce("Progress saved.");
-    } else {
-      if (announceResult && this.saveWarning === null) this.announce(result.warning);
-      this.saveWarning = result.warning;
-    }
-    this.pushHud(true);
-  }
-
   retrySave() {
-    if (this.v2) {
-      this.submitV2();
-      this.v2.retry();
-      return;
-    }
-    this.persist();
+    this.submitV2();
+    this.v2.retry();
   }
 
   /** Queue only what changed: new crests and an explicit mute change. Outcomes arrive through `applySave`. */
@@ -448,12 +402,11 @@ export class Sim {
     if (!earned.length && !muted) return;
     for (const id of earned) this.submitted.add(id);
     this.submittedMuted = this.muted;
-    this.v2!.save({ ...(earned.length ? { earned } : {}), ...(muted ? { settings: { muted: this.muted } } : {}) });
+    this.v2.save({ ...(earned.length ? { earned } : {}), ...(muted ? { settings: { muted: this.muted } } : {}) });
   }
 
   /** Apply drained Save V2 outcomes at an event boundary, never mid-tick. */
   applySave(view: SaveView) {
-    if (!this.v2) return;
     // A second tab can unlock a gate during the arrival prompt. Refresh that
     // prompt without replacing a movement lesson or extending its timer.
     const refreshGoal = this.context.stage === "integrated" && this.level.id === "keep" && this.tipT > 0 &&
@@ -475,6 +428,7 @@ export class Sim {
     for (const id of durable) this.submitted.delete(id);
     // A pending settings edit alone must not keep a resolved crest warning open.
     const outstanding = !!view.pending.earned?.length;
+    this.prefsWarning = migrationNotice(view.warnings);
     const failure = saveFailure(view.warnings) ?? (outstanding && !saved ? this.saveWarning : null);
     if (failure && failure !== this.saveWarning) this.announce(failure);
     else if (!failure && saved) this.announce("Progress saved.");
@@ -513,25 +467,14 @@ export class Sim {
   }
 
   updatePrefs(patch: PrefsPatch): boolean {
-    if (this.v2) {
-      const next = normalizePrefs({ ...this.prefs, ...patch }) ?? this.prefs;
-      const changed = (["volume", "sensitivity", "reducedMotion"] as const).filter((field) => next[field] !== this.prefs[field]);
-      this.prefs = next;
-      this.prefsWarning = null;
-      if (changed.length) this.v2.save({ settings: Object.fromEntries(changed.map((field) => [field, next[field]])) });
-      setVolume(this.prefs.volume);
-      if (this.reducedMotion) this.shake = 0;
-      this.pushHud(true);
-      return true;
-    }
-    const next = { ...this.prefs, ...patch };
-    const result = this.preferences!.save(next);
-    this.prefsWarning = result.ok ? null : result.warning;
-    this.prefs = result.ok ? result.prefs : normalizePrefs(next) ?? this.prefs;
+    const next = normalizePrefs({ ...this.prefs, ...patch }) ?? this.prefs;
+    const changed = (["volume", "sensitivity", "reducedMotion"] as const).filter((field) => next[field] !== this.prefs[field]);
+    this.prefs = next;
+    if (changed.length) this.v2.save({ settings: Object.fromEntries(changed.map((field) => [field, next[field]])) });
     setVolume(this.prefs.volume);
     if (this.reducedMotion) this.shake = 0;
     this.pushHud(true);
-    return result.ok;
+    return true;
   }
 
   requestConfirm(kind: ConfirmKind): boolean {
@@ -569,11 +512,7 @@ export class Sim {
     if (choice === "retry-save") {
       if (!pending.hasUnsavedProgress) return false;
       this.retrySave();
-      if (this.v2) return true; // All V2 stages await readback in applySave.
-      if (this.saveWarning) return false;
-      this.retireSaveWarning(pending);
-      this.pushHud(true);
-      return true;
+      return true; // applySave retires the warning after verified readback.
     }
     this.pendingConfirm = null;
     if (pending.kind === "restart") this.restart();
@@ -673,7 +612,7 @@ export class Sim {
       camPitch: this.camPitch,
       camManual: this.camManual,
       // Pre-follow V2 recordings checksum the exact original object shape.
-      ...(this.legacyCamera ? {} : { cameraMode: this.cameraMode, steering: { ...this.runCamera } }),
+      cameraMode: this.cameraMode, steering: { ...this.runCamera },
       prefs: this.prefs,
       confirmToken: this.confirmToken,
       buffer: this.buffer,
@@ -684,13 +623,10 @@ export class Sim {
       coyoteSupport: this.coyoteSupport,
       longJump: this.longJump,
       wallPractice: this.wallPractice,
-      // M2 binds no rules, so its hashed state keeps its exact shape.
       ...(this.attemptRules.length ? { attempts: [...this.attempts] } : {}),
       ...(this.moves ? { grip: this.grip, regrip: this.regrip } : {}),
-      ...(this.v2 ? {
-        submitted: [...this.submitted], submittedMuted: this.submittedMuted,
-        revealPending: this.revealPending, collectionPending: this.collectionPending,
-      } : {}),
+      submitted: [...this.submitted], submittedMuted: this.submittedMuted,
+      revealPending: this.revealPending, collectionPending: this.collectionPending,
       crestName: this.crestName,
       checkpointTrail: this.checkpointTrail.map(({ id }) => id),
       redNeed: this.redNeed,
@@ -726,7 +662,6 @@ export class Sim {
 
   /** The bound campaign's gate for `destination`, over this session's crests (pending included). */
   gateFor(destination: Destination): GateState {
-    if (!this.v2) return gateState(this.context.campaign, destination, this.found, this.legacy);
     const gate = this.progress().gates.get(destination);
     if (!gate) throw new Error(`Campaign ${this.context.campaign.id} has no gate for ${destination}`);
     return gate;
@@ -806,38 +741,20 @@ export class Sim {
   }
 
   private courtyardGoal() {
-    if (!this.v2) return courtyardGoal(this.found, this.level.doors);
-    const { finale, objectives } = this.context.campaign;
-    if (this.context.stage === "integrated") {
-      const next = nextCampaignGoal(this.context.campaign, this.progress().gates, this.found);
-      if (!next) return this.found.size === this.durableFound.size ? "" :
-        this.saveWarning ? "All crests earned. Retry save in the pause menu." : "All crests earned. Saving…";
-      if (next.id === "meadow-summit") return null; // Preserve the first movement lesson and leaf bearing.
-      if (next.id === finale) return "Crown of Skykeep is open. Find the crown on the east tower.";
-      const name = levelFor(this.context, next.course).name;
-      if (next.kind === "route") return `Take the ${next.course === "clouds" ? "middle" : "right"} gate to ${name} · ${next.name}.`;
-      const locked = this.level.doors.find(d => !this.gateFor(d.course).open);
-      if (locked) {
-        const n = this.gateFor(locked.course).missingCount;
-        if (n) return `${n} more ${n === 1 ? "crest" : "crests"} for ${locked.label}. Try ${next.name} in ${name}.`;
-      }
-      return `${name} · ${next.name}. Check the Course Journal for a hint.`;
+    const { finale } = this.context.campaign;
+    const next = nextCampaignGoal(this.context.campaign, this.progress().gates, this.found);
+    if (!next) return this.found.size === this.durableFound.size ? "" :
+      this.saveWarning ? "All crests earned. Retry save in the pause menu." : "All crests earned. Saving…";
+    if (next.id === "meadow-summit") return null; // Preserve the first movement lesson and leaf bearing.
+    if (next.id === finale) return "Crown of Skykeep is open. Find the crown on the east tower.";
+    const name = levelFor(this.context, next.course).name;
+    if (next.kind === "route") return `Take the ${next.course === "clouds" ? "middle" : "right"} gate to ${name} · ${next.name}.`;
+    const locked = this.level.doors.find(d => !this.gateFor(d.course).open);
+    if (locked) {
+      const n = this.gateFor(locked.course).missingCount;
+      if (n) return `${n} more ${n === 1 ? "crest" : "crests"} for ${locked.label}. Try ${next.name} in ${name}.`;
     }
-    if (finale && this.durableFound.has(finale)) {
-      const next = objectives.find(o => !this.found.has(o.id));
-      if (next) return `${levelFor(this.context, next.course).name} · ${next.name}. Check the Course Journal for a hint.`;
-      return "";
-    }
-    if (!this.found.has("meadow-summit")) return null;
-    for (const door of this.level.doors) {
-      const route = this.context.campaign.objectives.find((o) => o.course === door.course && (o.kind === "route" || o.kind === "finale"));
-      if (!route || this.found.has(route.id)) continue;
-      const gate = this.gateFor(door.course);
-      if (!gate.open) return `${door.label} needs ${gateRequirement(this.context.campaign, gate)}.`;
-      if (door.course === "crown") return "Crown of Skykeep is open. Find the crown on the east tower.";
-      return `Take the ${door.x === 0 ? "middle" : "right"} gate to ${door.label}.`;
-    }
-    return "";
+    return `${name} · ${next.name}. Check the Course Journal for a hint.`;
   }
 
   private placeAt(sp: { x: number; y: number; z: number; yaw: number }) {
@@ -876,10 +793,8 @@ export class Sim {
     this.camYaw = sp.yaw;
     this.moveYaw = sp.yaw;
     this.camPitch = CHASE_CAMERA.restPitch;
-    if (!this.legacyCamera) {
-      this.runCamera.release();
-      this.camManual = 0;
-    }
+    this.runCamera.release();
+    this.camManual = 0;
     this.snapCam = true;
     this.prevGrounded = false;
   }
@@ -930,7 +845,7 @@ export class Sim {
   toggleMute() {
     this.muted = !this.muted;
     setMuted(this.muted);
-    this.persist();
+    this.submitV2();
     if (!this.muted) {
       unlock();
       sfx.ui();
@@ -1081,12 +996,7 @@ export class Sim {
       this.camManual = 0;
       this.runCamera.steady = 0;
     }
-    if (this.legacyCamera) {
-      if (a.camResetPressed || !input.looking) this.moveYaw = this.camYaw;
-      this.camManual = Math.max(0, this.camManual - dt);
-    } else {
-      this.camManual = manual && !a.camResetPressed ? FOLLOW.manualSeconds : Math.max(0, this.camManual - dt);
-    }
+    this.camManual = manual && !a.camResetPressed ? FOLLOW.manualSeconds : Math.max(0, this.camManual - dt);
 
     p.crouch = a.crouch;
     p.actionT += dt;
@@ -1104,16 +1014,14 @@ export class Sim {
     const length = Math.hypot(a.moveX, a.moveY);
     const mag = Math.min(1, length);
     const inv = length > 0 ? 1 / length : 0;
-    if (!this.legacyCamera) {
-      // Sliding uses normalized directional input even below the run threshold.
-      const threshold = p.action === "slide" ? MOVEMENT_RULES.directionDeadzone : MOVEMENT_RULES.runDeadzone;
-      this.runCamera.steer(this, viewAtStart, a.moveX * inv, a.moveY * inv, mag > threshold);
-    }
+    // Sliding uses normalized directional input even below the run threshold.
+    const threshold = p.action === "slide" ? MOVEMENT_RULES.directionDeadzone : MOVEMENT_RULES.runDeadzone;
+    this.runCamera.steer(this, viewAtStart, a.moveX * inv, a.moveY * inv, mag > threshold);
     let wx = 0;
     let wz = 0;
     if (mag > MOVEMENT_RULES.directionDeadzone) {
-      const lx = this.legacyCamera ? a.moveX * inv : this.runCamera.x;
-      const ly = this.legacyCamera ? a.moveY * inv : this.runCamera.y;
+      const lx = this.runCamera.x;
+      const ly = this.runCamera.y;
       const fx = -Math.sin(this.moveYaw);
       const fz = -Math.cos(this.moveYaw);
       const rx = Math.cos(this.moveYaw);
@@ -1258,23 +1166,10 @@ export class Sim {
     }
     this.prevGrounded = p.grounded;
 
-    if (!this.legacyCamera) {
-      this.runCamera.follow(this,
-        this.cameraMode === "smart" && !manual && !a.camResetPressed && p.grounded &&
-        p.action === "run" && !this.solids[p.support]?.move && mag > MOVEMENT_RULES.steerDeadzone,
-        p.vel.x, p.vel.z, dt);
-    } else if (this.camManual <= 0 && !input.looking) {
-      const steering = mag > MOVEMENT_RULES.steerDeadzone;
-      const moving = Math.hypot(p.vel.x, p.vel.z) > CHASE_CAMERA.movingSpeedThreshold && p.grounded;
-      if (moving && !steering) {
-        const diff = wrap(p.yaw - this.camYaw);
-        this.camYaw += clamp(diff, -CHASE_CAMERA.idleYawSpeed * dt, CHASE_CAMERA.idleYawSpeed * dt);
-      }
-      if (!steering) {
-        const maxStep = CHASE_CAMERA.idlePitchSpeed * dt;
-        this.camPitch += clamp(CHASE_CAMERA.restPitch - this.camPitch, -maxStep, maxStep);
-      }
-    }
+    this.runCamera.follow(this,
+      this.cameraMode === "smart" && !manual && !a.camResetPressed && p.grounded &&
+      p.action === "run" && !this.solids[p.support]?.move && mag > MOVEMENT_RULES.steerDeadzone,
+      p.vel.x, p.vel.z, dt);
 
     const priorStep = Math.floor(p.runPhase / Math.PI);
     p.runPhase += Math.hypot(p.vel.x, p.vel.z) * dt * 2.1;
@@ -2080,7 +1975,7 @@ export class Sim {
         this.emit({ kind: "coin", x: c.x, y: c.y, z: c.z });
         if (c.red && this.reds >= this.redNeed && !this.redAnnounced) {
           this.redAnnounced = true;
-          if (this.redsCrestPending) this.announce(`All ${this.redNeed} red coins collected. ${altarHint(this.v2 ? this.level.id : undefined)}`);
+          if (this.redsCrestPending) this.announce(`All ${this.redNeed} red coins collected. ${altarHint(this.level.id)}`);
           sfx.ready();
         } else sfx.coin(c.red);
       } else if (d < 1.7 && d > 0.001) {
@@ -2104,31 +1999,22 @@ export class Sim {
           (!p.grounded || p.support !== s.requiredSupportIndex || !this.gateFor("crown").open)) continue;
         s.got = true;
         this.crestFoundBefore = this.found.size;
-        const previous = this.v2 ? this.progress().gates : null;
+        const previous = this.progress().gates;
         this.found.add(s.id);
-        if (previous) {
-          // Remember the transition at contact. A later settings save or
-          // reconciliation should not attribute other gates to this crest.
-          const current = this.progress().gates;
-          this.openedByCrest = levelFor(this.context, "keep").doors.filter(({ course }) =>
-            !previous.get(course)?.open && current.get(course)?.open,
-          ).map(door => door.label);
-        }
+        // Remember the transition at contact. A later settings save or
+        // reconciliation should not attribute other gates to this crest.
+        const current = this.progress().gates;
+        this.openedByCrest = levelFor(this.context, "keep").doors.filter(({ course }) =>
+          !previous.get(course)?.open && current.get(course)?.open,
+        ).map(door => door.label);
         this.mode = "crest";
         this.runCamera.release();
         this.crestName = s.name;
         this.crestId = s.id;
-        const priorWarning = this.saveWarning;
-        this.persist(false);
-        const warning = this.saveWarning && this.saveWarning !== priorWarning ? ` ${this.saveWarning}` : "";
-        if (this.v2) {
-          // The save completes asynchronously; applySave announces the result.
-          const name = s.id === this.context.campaign.finale ? "Crown of Skykeep" : s.name;
-          this.announce(`Crest earned: ${name}.${warning}`);
-        } else {
-          const saveState = this.durableFound.has(s.id) ? "Saved." : "Not saved yet.";
-          this.announce(`Crest earned: ${s.name}. ${saveState}${warning}`);
-        }
+        this.submitV2();
+        // The write completes asynchronously. applySave announces its result.
+        const name = s.id === this.context.campaign.finale ? "Crown of Skykeep" : s.name;
+        this.announce(`Crest earned: ${name}.`);
         this.shake = 0.2;
         sfx.star();
         this.emit({ kind: "star", x: s.x, y: s.y, z: s.z });
@@ -2309,10 +2195,10 @@ export class Sim {
         }
       }
     }
-    if (this.tipT > 0 && tipLesson && tipLesson !== "recovery" && !((level.id === "meadow" || this.v2) && altarReady)) {
+    if (this.tipT > 0 && tipLesson && tipLesson !== "recovery" && !altarReady) {
       return lessonText(tipLesson, promptDevice);
     }
-    if (altarReady) return `${this.reds}/${this.redNeed} reds · ${altarHint(this.v2 ? level.id : undefined)}`;
+    if (altarReady) return `${this.reds}/${this.redNeed} reds · ${altarHint(level.id)}`;
     if (level.id === "meadow" && player.grounded && player.support === 0 && this.redsCrestPending) {
       const altar = this.stars.find((s) => s.reds > 0);
       if (altar && Math.hypot(player.pos.x - altar.x, player.pos.z - altar.z) < 1.6) {
@@ -2350,11 +2236,11 @@ export class Sim {
       (!this.near || locked) && !this.found.has("meadow-summit")
       ? meadowBearing(this.player.pos, this.camYaw) : null;
     const tip = this.mode === "play" ? this.playTip(guide) : null;
-    const progress = this.v2 ? this.progress() : null;
-    const found = progress?.found ?? [...this.found];
-    const durableFound = progress?.durableFound ?? [...this.durableFound];
+    const progress = this.progress();
+    const found = progress.found;
+    const durableFound = progress.durableFound;
     const next = {
-      review: progress ? { context: this.context, legacy: this.legacy, gates: progress.gates, opened: this.openedByCrest } : undefined,
+      review: { context: this.context, legacy: this.legacy, gates: progress.gates, opened: this.openedByCrest },
       ready: true,
       mode: this.mode,
       courseId: this.level.id,

@@ -21,7 +21,6 @@ export function ComparePanel() {
   const older = useComparison();
   const { focus, after, quick } = previous ? older : current;
   const chosen = nameFor(previous, focus);
-  useEffect(() => { useProduction.setState({ warm: true }); }, []);
   const options = groups(previous);
   const prefix = previous ? "p4-" : "p5-";
   function switchGroup(toOlder: boolean) {

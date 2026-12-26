@@ -1,5 +1,7 @@
 # Skykeep playtest · December 13, 2026
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 **Keep Smart Follow as the default and Free Camera as the manual option.** Smart turns toward the next stretch of the western path. Free keeps the courtyard wall and destinations in view while Pip moves sideways. Both made the Lookout climb without a forced change of heading. The change from this playtest is to release a camera drag on resize.
 
 Codex tested the integrated branch at `a8977863847e56386356678441b636e6de7f1b22` and the fix at `4f8c2257f94015fb8b2d334b8d69737b1f270d49`. The build uses provisional toon A. These are scripted runs and visual inspection with disposable saves. Human comfort, physical touch reach, a physical gamepad and the [camera and control decisions](../preproduction/stage7/camera-controls-review.md) remain open.

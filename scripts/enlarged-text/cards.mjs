@@ -1,3 +1,5 @@
+import { assertGamePage } from "../build-proof.mjs";
+
 // Opens the cards the way a player meets them: collect a crest, meet a save problem, pause, read.
 const SAVE = "starstep-save-v2";
 const crests = ["keep-roof", "keep-courtyard", "keep-lookout", "meadow-summit", "meadow-secret", "meadow-reds", "meadow-mastery",
@@ -406,6 +408,7 @@ export async function begin(context, origin, { stars, trouble, query = "" }) {
   const page = await context.newPage();
   await page.goto(`${origin}/?diag=1${query}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.__controlsTest?.snapshot, undefined, { timeout: 120000 });
+  await assertGamePage(page);
   await page.waitForSelector(`${button("start")}:enabled`, { timeout: 120000 });
   await page.click(button("start"));
   await mode(page, "play");

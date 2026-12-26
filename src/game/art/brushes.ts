@@ -37,7 +37,7 @@ function startBrushes() {
   return { sheets, stop() {} };
 }
 
-let first = query && query.get("p4-art") !== "graybox" && query.get("p4-load") !== "before" &&
+let first = query && query.get("p4-load") !== "before" &&
   produced("garden") ? startBrushes() : undefined;
 
 export function takeBrushes(ramp: Texture) {

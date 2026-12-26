@@ -3,9 +3,9 @@ import { test, type TestContext } from "node:test";
 import * as T from "three";
 import { accents } from "@/game/art/accents";
 import { surfaceContact } from "@/game/contact";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import type { Preset } from "@/game/graphics";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { sceneryDefaults } from "@/game/scenery";
 import { isWorldArt, type Treatment } from "@/game/production";
 

@@ -4,7 +4,7 @@ import * as T from "three";
 import { courseLight, toonA } from "./course-light.ts";
 import { goldPiece, rubyPiece } from "./medallions.ts";
 import { socketPlate, waymarks } from "./waymarks.ts";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import type { Sim } from "@/game/sim";
 
 const { levels } = buildIntegratedContext();

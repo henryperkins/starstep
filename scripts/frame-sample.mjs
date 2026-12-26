@@ -3,11 +3,13 @@
  * Samples the dev diagnostics probe, or checks that a production build leaves
  * it inert. Software WebGL in this environment is not a device budget.
  *
- *   node scripts/frame-sample.mjs --url http://127.0.0.1:8080/?diag=1 --out docs/verification/frame-sample.json
- *   node scripts/frame-sample.mjs --url http://127.0.0.1:8081/?diag=1 --expect production --out docs/verification/production-probe.json
+ *   node scripts/frame-sample.mjs --url http://127.0.0.1:8080/?diag=1 --out artifacts/game-qa/frame-sample.json
+ *   node scripts/frame-sample.mjs --url http://127.0.0.1:8081/?diag=1 --expect production --out artifacts/game-qa/production-probe.json
  */
+import { assertGamePage } from "./build-proof.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { checkedUrl } from "./browser-guard.mjs";
 import { chromium } from "playwright";
 
 const args = process.argv.slice(2);
@@ -16,7 +18,7 @@ function flag(name, fallback) {
   return i >= 0 ? args[i + 1] : fallback;
 }
 
-const url = flag("--url", "http://127.0.0.1:8080/?diag=1");
+const url = checkedUrl(flag("--url", "http://127.0.0.1:8080/?diag=1"));
 const expect = flag("--expect", "dev");
 const out = flag("--out", "");
 
@@ -34,6 +36,7 @@ page.on("console", (msg) => {
 });
 
 await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+await assertGamePage(page);
 await page.waitForSelector("canvas", { timeout: 20000 });
 await page.waitForFunction(() => window.__controlsTest && typeof window.__controlsTest.snapshot === "function", null, {
   timeout: 20000,

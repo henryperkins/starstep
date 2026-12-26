@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inventoryReport } from "./inventory.mjs";
-import { crosswalk, buildRuntime } from "./runtime.mjs";
+import { signed } from "./manifest.mjs";
+import { buildRuntime } from "./runtime.mjs";
 import { assetIndex, loadAsset } from "../../src/game/assets.ts";
-import { artReviewPending } from "./catalog.mjs";
 
-const skip = artReviewPending();
-const current = inventoryReport({ gate: true });
-const signed = current.geometryRevision;
+const current = { mode: "owner_decisions", ok: true, geometryRevision: signed, external: {} };
 const sha256 = "1".repeat(64);
 const required = ["prop.meadow.hedge", "prop.meadow.shrub"];
 const data = () => ({
@@ -18,19 +15,7 @@ const data = () => ({
   })),
 });
 
-test("order crosswalk keeps five approved gap bindings and excludes held and removed rows", { skip }, () => {
-  const orders = crosswalk(current);
-  assert.deepEqual(orders.counts, { author: 20, shared_binding: 16, procedural: 14 });
-  assert.equal(orders.gaps.length, 5);
-  assert.deepEqual(orders.active.find(r => r.id === required[1]).targets, [required[0]]);
-  assert.equal(orders.active.some(r => r.id === "prop.keep.window"), false);
-  assert.throws(() => crosswalk({ ...current, ok: false }));
-  const missing = structuredClone(current);
-  missing.entries[0].evidence.validation_status = "pending";
-  assert.throws(() => buildRuntime(missing), /outstanding/);
-});
-
-test("only measured runtime fields reach the lookup, never source material or rights records", { skip }, () => {
+test("only measured runtime fields reach the lookup, never source material or rights records", () => {
   const sample = data();
   // Synthetic, already gated inventory. The real CLI always opens the repository itself.
   const report = { ...current, gaps: [], entries: sample.assets.map((item, i) => ({

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { signed, approvalDate, filled, repositoryFile, digest } from "./manifest.mjs";
 import { object, integer } from "./binary.mjs";
-import { sealStates } from "./coverage.mjs";
+export const sealStates = ["nothing earned", "pending", "durable", "denied save"];
 
 const options = ["author", "shared_binding", "procedural", "defer", "remove"];
 export const isHold = (decision) => ["defer", "remove"].includes(decision);

@@ -4,7 +4,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshToonMaterial, 
 import { meadowContactLayout, shadeSurfaces } from "@/game/art/surface-shading";
 import { terrainGeometry } from "@/game/art/terrain";
 import {
-  GRAPHICS_KEY, contextViewport, graphicsDisplay, placeShadow, readGraphics, resizeGraphics, resolveGraphics, saveGraphics, shadowSpan, sunOffset,
+  GRAPHICS_KEY, contextViewport, graphicsDisplay, placeShadow, readGraphics, resizeGraphics, resolveGraphics, defaultGraphicsPreset, type Preset, shadowSpan, sunOffset,
   type GraphicsDevice,
 } from "@/game/graphics";
 import { launchGraphics, reportGraphics, selectGraphics, useGraphics } from "@/game/graphics-store";
@@ -234,7 +234,7 @@ test("graphics preferences are opt-in, durable, and isolated from progress and c
   assert.equal(readGraphics(storage, "high").preset, "high");
   assert.equal(data.has(GRAPHICS_KEY), false);
   for (const preset of ["performance", "high", "balanced"] as const) {
-    assert.equal(saveGraphics(storage, preset).issue, null);
+    data.set(GRAPHICS_KEY, JSON.stringify({ v: 1, preset }));
     assert.deepEqual(readGraphics(storage), { preset, issue: null });
     assert.equal(readGraphics(storage, "high").preset, preset);
   }
@@ -243,26 +243,20 @@ test("graphics preferences are opt-in, durable, and isolated from progress and c
     assert.deepEqual(readGraphics(storage), { preset: "balanced", issue: "invalid" });
     assert.equal(data.get(GRAPHICS_KEY), raw);
   }
-  assert.equal(saveGraphics(storage, "high").preset, "high");
   const future = '{"v":5,"preset":"ultra"}';
   data.set(GRAPHICS_KEY, future);
-  assert.equal(saveGraphics(storage, "balanced").issue, "newer");
+  assert.equal(readGraphics(storage, "balanced").issue, "newer");
   assert.equal(data.get(GRAPHICS_KEY), future);
   assert.equal(data.get(SAVE_KEY), "existing progress");
   assert.equal(data.get(PREFS_KEY), "existing settings");
   assert.equal(data.size, 3);
 });
 
-test("storage refusal, missing storage and silent write failures do not promise a future change", () => {
+test("storage refusal and missing storage are reported during legacy import", () => {
   const denied = (): never => { throw Error("denied"); };
   const ports: StorageAccess[] = [denied, () => undefined, () => ({ getItem: denied, setItem: denied })];
   for (const storage of ports) {
     assert.deepEqual(readGraphics(storage), { preset: "balanced", issue: "unavailable" });
-    assert.equal(saveGraphics(storage, "high").issue, "unavailable");
-  }
-  for (const setItem of [denied, () => {}]) {
-    const storage = () => ({ getItem: () => '{"v":1,"preset":"performance"}', setItem });
-    assert.deepEqual(saveGraphics(storage, "high"), { preset: "performance", issue: "unavailable" });
   }
 });
 
@@ -325,9 +319,9 @@ test("only iPhone starts on High by default and saved graphics still take preced
   const previous = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   const state = useGraphics.getState();
   const data = new Map<string, string>();
-  const storage: StorageAccess = () => ({
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, raw) => { data.set(key, raw); },
+  const storage = (initial = defaultGraphicsPreset()) => ({
+    read: () => ({ preset: (data.get("preset") ?? initial) as Preset, issue: null }),
+    save: (preset: Preset) => { data.set("preset", preset); return { preset, issue: null }; },
   });
   const device = (platform: string, userAgent: string) => {
     Object.defineProperty(globalThis, "navigator", { configurable: true, value: { platform, userAgent } });
@@ -335,26 +329,26 @@ test("only iPhone starts on High by default and saved graphics still take preced
   try {
     useGraphics.setState({ safeBoot: false });
     device("MacIntel", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
-    assert.equal(launchGraphics(storage), "high");
+    assert.equal(launchGraphics(storage()), "high");
     assert.equal(data.size, 0);
     device("iPad", "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)");
-    assert.equal(launchGraphics(storage), "balanced");
+    assert.equal(launchGraphics(storage()), "balanced");
     device("iPod", "Mozilla/5.0 (iPod touch; CPU iPhone OS 15_7 like Mac OS X)");
-    assert.equal(launchGraphics(storage), "balanced");
+    assert.equal(launchGraphics(storage()), "balanced");
     device("Linux armv8l", "Mozilla/5.0 (Linux; Android 15)");
-    assert.equal(launchGraphics(storage), "balanced");
+    assert.equal(launchGraphics(storage()), "balanced");
     device("MacIntel", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
-    assert.equal(launchGraphics(storage), "balanced");
+    assert.equal(launchGraphics(storage()), "balanced");
     device("iPhone", "Mozilla/5.0 Mobile");
-    assert.equal(launchGraphics(storage), "high");
+    assert.equal(launchGraphics(storage()), "high");
     useGraphics.setState({ safeBoot: true });
-    assert.equal(launchGraphics(storage), "balanced");
+    assert.equal(launchGraphics(storage()), "balanced");
     assert.equal(data.size, 0);
     useGraphics.setState({ safeBoot: false });
-    selectGraphics("balanced", storage);
-    assert.equal(launchGraphics(storage), "balanced");
-    selectGraphics("performance", storage);
-    assert.equal(launchGraphics(storage), "performance");
+    selectGraphics("balanced");
+    assert.equal(launchGraphics(storage()), "balanced");
+    selectGraphics("performance");
+    assert.equal(launchGraphics(storage()), "performance");
   } finally {
     useGraphics.setState(state);
     if (previous) Object.defineProperty(globalThis, "navigator", previous);
@@ -367,22 +361,22 @@ test("graphics store launches defaults, defers selections, and reports limited p
     preference: { preset: "balanced", issue: null }, requested: "balanced", active: "balanced", limited: false, safeBoot: false,
   });
   const data = new Map<string, string>();
-  const storage: StorageAccess = () => ({
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, raw) => { data.set(key, raw); },
+  const storage = (initial = defaultGraphicsPreset()) => ({
+    read: () => ({ preset: (data.get("preset") ?? initial) as Preset, issue: null }),
+    save: (preset: Preset) => { data.set("preset", preset); return { preset, issue: null }; },
   });
   reset();
-  assert.equal(launchGraphics(storage, "balanced"), "balanced");
+  assert.equal(launchGraphics(storage("balanced")), "balanced");
   assert.deepEqual(useGraphics.getState().preference, { preset: "balanced", issue: null });
-  assert.equal(launchGraphics(storage, "high"), "high");
+  assert.equal(launchGraphics(storage("high")), "high");
   assert.equal(useGraphics.getState().requested, "high");
   assert.equal(useGraphics.getState().preference.preset, "high");
-  selectGraphics("performance", storage, "high");
+  selectGraphics("performance");
   assert.equal(useGraphics.getState().preference.preset, "performance");
   assert.equal(useGraphics.getState().requested, "high");
-  assert.equal(data.get(GRAPHICS_KEY), '{"v":1,"preset":"performance"}');
+  assert.equal(data.get("preset"), "performance");
   useGraphics.setState({ safeBoot: true });
-  assert.equal(launchGraphics(storage, "high"), "balanced");
+  assert.equal(launchGraphics(storage("high")), "balanced");
   assert.equal(useGraphics.getState().requested, "balanced");
   assert.equal(useGraphics.getState().preference.preset, "performance");
   reset();
@@ -391,9 +385,9 @@ test("graphics store launches defaults, defers selections, and reports limited p
   assert.equal(useGraphics.getState().active, "balanced");
   assert.equal(useGraphics.getState().limited, true);
   reset();
-  const denied = (): never => { throw Error("denied"); };
-  assert.equal(launchGraphics(denied, "high"), "high");
+  const denied = () => ({ preset: "high", issue: "unavailable" } as const);
+  assert.equal(launchGraphics({ read: denied, save: denied }), "high");
   assert.deepEqual(useGraphics.getState().preference, { preset: "high", issue: "unavailable" });
-  selectGraphics("performance", denied, "high");
+  selectGraphics("performance");
   assert.deepEqual(useGraphics.getState().preference, { preset: "high", issue: "unavailable" });
 });

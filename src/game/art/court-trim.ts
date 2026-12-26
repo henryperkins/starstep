@@ -1,5 +1,5 @@
 import * as T from "three";
-import { RESTORE_FACADE, type FacadeLayout } from "@/game/catalog";
+import { M3_FACADE, type FacadeLayout } from "@/game/catalog";
 import type { RestoredCourt, SealSurround } from "@/game/restoration";
 import { constellationProgress } from "@/game/victory";
 import { constellationFit, hangStars, knots, outlineWings, starThread } from "@/game/art/home-sky";
@@ -93,7 +93,7 @@ function pennants(raised: boolean) {
   return finish("courtyard-pennants", 3);
 }
 
-/** A geometry-only version for graybox and a failed or late model request.
+/** Geometry for the illustrated ending while the model loads or if it fails.
  * Each wing has the same eight points as the illustrated sky. */
 export function simpleRegalia(root: T.Group, facade: T.Group, layout: FacadeLayout) {
   const crest = new T.Group(), sky = new T.Group();
@@ -166,7 +166,7 @@ function restoredSky(root: T.Group, facade: T.Group, layout: FacadeLayout, regis
 }
 
 export function courtTrim(
-  root: T.Group, facade: T.Group, layout: FacadeLayout = RESTORE_FACADE,
+  root: T.Group, facade: T.Group, layout: FacadeLayout = M3_FACADE,
   frame?: SealSurround, register?: (parts: T.Object3D[]) => void,
 ) {
   const stitches = embroidery();

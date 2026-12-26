@@ -3,16 +3,16 @@ import { test, type TestContext } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { gameEntry } from "../../../../scripts/game-entry.mjs";
 import { tablet } from "@/game/art/skykeep-paint";
-import { m2Context } from "@/game/content/m2-context";
-import { buildIntegratedContext, m3AreaBindings, type AreaBinding } from "@/game/content/review-context";
+import { integratedContext } from "@/game/levels";
+import { buildIntegratedContext, m3AreaBindings, type AreaBinding } from "@/game/content/integrated";
 import { projectRestoreSeals } from "@/game/course-rules";
 import { validateCatalog } from "@/game/course-validation";
 import { crestCard, postgame, titleAction } from "@/game/hud-model";
 import { Input } from "@/game/input";
 import { buildJournal } from "@/game/journal";
-import { courseFixture, memoryCampaign, memoryStorage, v2Record } from "@/game/m2-test-fixture";
+import { courseFixture, memoryCampaign, memoryStorage, v2Record } from "@/game/test-fixture";
 import { gateCopy, levelFor, type Destination } from "@/game/progression";
-import { bootIntegrated, type ReviewDeps } from "@/game/review-boot";
+import { bootIntegrated, type CampaignDeps } from "@/game/campaign-boot";
 import { SAVE_KEY } from "@/game/save";
 import { V2_KEY, type CampaignStorage } from "@/game/save-v2";
 import { Sim } from "@/game/sim";
@@ -25,32 +25,28 @@ const noVault = ids.filter(id => !["ember-vault", "clouds-mastery", "meadow-mast
 const withVault = noVault.filter(id => id !== "keep-courtyard").concat("ember-vault");
 const g4 = { x: 16.2, y: .65, z: -4.2 };
 
-test("D17 local defaults, explicit legacy and review selections stay disjoint", () => {
-  const serve = { command: "serve", mode: "development" };
-  const build = { command: "build", mode: "production" };
-  const flags = { VITE_STARSTEP_REVIEW_STAGE: "ember", VITE_STARSTEP_REVIEW_ART: "illustrated" };
-  assert.equal(gameEntry({}, serve), "integrated");
-  assert.equal(gameEntry({}, { ...serve, mode: "starstep-m3" }), "integrated");
-  assert.equal(gameEntry({}, { ...serve, mode: "starstep-m2" }), "m2");
-  assert.equal(gameEntry({}, build), "m2");
-  assert.equal(gameEntry({ ...flags, STARSTEP_M3_BUILD: "1" }, build), "review");
-  assert.throws(() => gameEntry({ STARSTEP_GAME_ENTRY: "integrated" }, build), /local development/);
-  assert.throws(() => gameEntry({ STARSTEP_GAME_ENTRY: "integrated", ...flags }, serve), /review/);
-  assert.throws(() => gameEntry({ VITE_STARSTEP_REVIEW_ART: "illustrated" }, serve), /together/);
-  assert.throws(() => gameEntry({ STARSTEP_GAME_ENTRY: "integrtaed" }, serve), /Unknown/);
-  assert.equal(integrated.stage, "integrated");
-  assert.equal(integrated.treatment, "illustrated");
-  assert.equal(integrated.campaign.revision.includes("review"), false);
-  assert.deepEqual(integrated.boundOrder, ["keep", "meadow", "clouds", "ember", "crown"]);
-  assert.equal(ids.length, 16);
-  assert.notEqual(levelFor(integrated, "keep").solids, levelFor(m2Context, "keep").solids);
-  assert.equal(levelFor(m2Context, "keep").doors.some(d => d.course === "crown"), false);
-  assert.equal(levelFor(m2Context, "keep").props.some(p => p.k === "marker" && p.kind === "crown"), false);
+test("development, preview and production always select the same integrated campaign", () => {
+  for (const options of [
+    { command: "serve", mode: "development" },
+    { command: "build", mode: "production" },
+    { command: "serve", mode: "production", isPreview: true },
+  ]) {
+    assert.equal(gameEntry({}, options), "integrated");
+    for (const key of ["STARSTEP_GAME_ENTRY", "VITE_STARSTEP_REVIEW_STAGE", "VITE_STARSTEP_REVIEW_ART", "STARSTEP_M3_BUILD"]) {
+      assert.throws(() => gameEntry({ [key]: "obsolete" }, options), /Remove/);
+    }
+    assert.throws(() => gameEntry({}, { ...options, mode: "starstep-retired" }), /Remove/);
+  }
+  const fresh = buildIntegratedContext();
+  assert.deepEqual(fresh.boundOrder, integratedContext.boundOrder);
+  assert.notEqual(levelFor(fresh, "keep").solids, levelFor(integratedContext, "keep").solids);
+  assert.equal(levelFor(fresh, "keep").doors.length, 4);
+  assert.ok(levelFor(fresh, "keep").props.some(p => p.k === "marker" && p.kind === "crown"));
 });
 
 test("D17 a malformed campaign fails before any save access, with no legacy fallback", async () => {
   let touches = 0;
-  const deps: ReviewDeps = {
+  const deps: CampaignDeps = {
     storage: { read: () => { touches++; return undefined; }, exclusive: async () => { touches++; throw Error("unexpected write"); } },
     host: { listen: () => { touches++; return () => {}; } }, log: () => {},
   };
@@ -217,7 +213,7 @@ test("D17 the Vault opens G4 while pending, survives V2 retry and reopens with i
       } });
     },
   };
-  const deps: ReviewDeps = { storage, host: { listen() { listeners++; return () => { listeners--; }; } }, log() {} };
+  const deps: CampaignDeps = { storage, host: { listen() { listeners++; return () => { listeners--; }; } }, log() {} };
   const open = async () => {
     const boot = (await bootIntegrated({}, deps))!;
     const sim = new Sim(boot.campaign.port, "smart", boot.context);

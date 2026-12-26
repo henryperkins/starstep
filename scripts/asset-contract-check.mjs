@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 // Offline Stage 0 and Stage 7 asset-contract validator.
 // Read-only checks. No game integration or runtime writes.
+import { sharedStage } from "./stage7-assets/art-sources.mjs";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, globSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { inspectGlbContract } from "./stage7-assets/glb.mjs";
-import { checkManifest, digest } from "./stage7-assets/manifest.mjs";
+import { checkManifest, digest, repositoryFile } from "./stage7-assets/manifest.mjs";
 import { standardReport } from "./stage7-assets/standards.mjs";
 import { parseCsv } from "./stage7-assets/csv.mjs";
-import { inventoryReport } from "./stage7-assets/inventory.mjs";
-import { livePath } from "./stage7-assets/catalog.mjs";
+import { campaignData } from "./build-proof.mjs";
+import { inputDigest, lastPass } from "./qa-inputs.mjs";
 export { inspectGlbContract, parseCsv };
 
 const EXPECTED_CSV_HEADERS = [
@@ -25,12 +26,12 @@ const EXPECTED_CSV_HEADERS = [
   "status",
 ];
 
-const M2_STAGE = "M2";
+
 const M3_DEFERRED_STAGE = "M3 after scope lock";
-const M2_OWNERSHIPS = new Set(["shared", "keep", "meadow", "area"]);
+const SHARED_OWNERSHIPS = new Set(["shared", "keep", "meadow", "area"]);
 const M3_OWNERSHIPS = new Set(["clouds", "ember"]);
 
-const M2_BUDGET_GROUP_MAP = {
+const SHARED_BUDGET_GROUP_MAP = {
   "initial.hero": ["initial_kB", "hero_model_and_atlas"],
   "initial.shared": ["initial_kB", "shared_gameplay_and_surface_assets"],
   "initial.keep": ["initial_kB", "keep_unique_assets"],
@@ -43,7 +44,7 @@ const M2_BUDGET_GROUP_MAP = {
 
 const INITIAL_CEILING_KB = 3000;
 const MEADOW_CEILING_KB = 4000;
-const EXPECTED_M2_COUNT = 57;
+const EXPECTED_SHARED_COUNT = 57;
 const EXPECTED_M3_COUNT = 6;
 const EXPECTED_COLLIDER_MIN = [-0.32, -0.58, -0.32];
 const EXPECTED_COLLIDER_MAX = [0.32, 0.58, 0.32];
@@ -186,10 +187,10 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
   const byOwnership = {};
   const byBudgetGroup = {};
   const byFamily = {};
-  let m2Count = 0;
+  let sharedCount = 0;
   let deferredM3Count = 0;
   let heroRow = null;
-  let allM2BudgetGroupsMapped = true;
+  let allSharedBudgetGroupsMapped = true;
 
   for (const [idx, row] of assetRows.entries()) {
     const loc = `asset-order/row/${idx + 2}`;
@@ -201,19 +202,19 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
 
     if (row.id === "hero.pip") heroRow = row;
 
-    if (row.stage === M2_STAGE) {
-      m2Count++;
-      if (!M2_OWNERSHIPS.has(row.ownership)) {
-        add(loc, `invalid M2 ownership '${row.ownership}' for ${row.id}`);
+    if (row.stage === sharedStage) {
+      sharedCount++;
+      if (!SHARED_OWNERSHIPS.has(row.ownership)) {
+        add(loc, `invalid shared ownership '${row.ownership}' for ${row.id}`);
       }
-      if (row.budget_group === "future" || !(row.budget_group in M2_BUDGET_GROUP_MAP)) {
-        allM2BudgetGroupsMapped = false;
-        add(loc, `unknown budget_group '${row.budget_group}' for M2 asset ${row.id}`);
+      if (row.budget_group === "future" || !(row.budget_group in SHARED_BUDGET_GROUP_MAP)) {
+        allSharedBudgetGroupsMapped = false;
+        add(loc, `unknown budget_group '${row.budget_group}' for shared asset ${row.id}`);
       } else if (budgets) {
-        const [section, key] = M2_BUDGET_GROUP_MAP[row.budget_group];
+        const [section, key] = SHARED_BUDGET_GROUP_MAP[row.budget_group];
         const allowance = budgets[section]?.[key];
         if (typeof allowance !== "number" || !Number.isFinite(allowance) || allowance <= 0) {
-          allM2BudgetGroupsMapped = false;
+          allSharedBudgetGroupsMapped = false;
           add(loc, `budget_group '${row.budget_group}' missing positive allowance at ${section}.${key}`);
         }
       }
@@ -233,14 +234,14 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
     }
   }
 
-  if (m2Count !== EXPECTED_M2_COUNT) {
-    add("asset-order", `expected ${EXPECTED_M2_COUNT} M2 asset IDs, got ${m2Count}`);
+  if (sharedCount !== EXPECTED_SHARED_COUNT) {
+    add("asset-order", `expected ${EXPECTED_SHARED_COUNT} shared asset IDs, got ${sharedCount}`);
   }
   if (deferredM3Count !== EXPECTED_M3_COUNT) {
     add("asset-order", `expected ${EXPECTED_M3_COUNT} deferred M3 asset IDs, got ${deferredM3Count}`);
   }
   if (!heroRow) {
-    add("asset-order", "missing required M2 entry: hero.pip");
+    add("asset-order", "missing required shared entry: hero.pip");
   }
 
   // 3. Transfer budgets and art profiles
@@ -284,8 +285,8 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
       add("pip/asset-order", `expected id 'hero.pip', got '${pipAsset.id}'`);
     }
     if (heroRow) {
-      if (heroRow.stage !== M2_STAGE || heroRow.ownership !== "shared" || heroRow.budget_group !== "initial.hero") {
-        add("pip/agreement", "hero.pip row in asset-order.csv disagrees with shared initial.hero M2 placement");
+      if (heroRow.stage !== sharedStage || heroRow.ownership !== "shared" || heroRow.budget_group !== "initial.hero") {
+        add("pip/agreement", "hero.pip row in asset-order.csv disagrees with shared initial.hero shared placement");
       }
     }
     const pipBreakdownSum = sumValues(pipAsset.initial_transfer_budget_decimal_kB ?? {});
@@ -430,6 +431,51 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
   }
 
   // 6. Optional authored GLB measurement (Stage 7 measurable; Stage 0 reports not_authored_yet)
+  const glbInspection = measureHero({ pipAsset, pipRig, glbPath, rel, findings, add });
+
+  return {
+    ok: !findings.some((f) => f.severity === "error"),
+    preproductionIndex: indexSummary,
+    inventory: {
+      totalRows: assetRows.length,
+      sharedCount,
+      deferredM3Count,
+      includesHeroPip: Boolean(heroRow && heroRow.stage === sharedStage),
+      byOwnership,
+      byBudgetGroup,
+      byFamily,
+    },
+    budgets: {
+      initialTotalKb,
+      initialCeilingKb: INITIAL_CEILING_KB,
+      meadowUncachedTotalKb,
+      meadowCeilingKb: MEADOW_CEILING_KB,
+      heroBudgetKb,
+      allSharedBudgetGroupsMapped,
+    },
+    pipAgreement: pipAsset
+      ? {
+          id: pipAsset.id,
+          runtimePath: pipAsset.runtime_path,
+          budgetKb: pipAsset.total_ceiling_decimal_kB,
+          jointCount: pipJointCount,
+          clipCount: pipClipCount,
+          colliderHalfExtents: [0.32, 0.58, 0.32],
+          soleY: pipRig?.sole_y ?? null,
+          triangles: { target: pipAsset.triangles?.target ?? null, ceiling: pipAsset.triangles?.ceiling ?? null },
+          materialSlots: { target: pipAsset.material_slots?.target ?? null, ceiling: pipAsset.material_slots?.ceiling ?? null },
+        }
+      : null,
+    crossArchiveSync: {
+      assetOrderCopyMatches,
+      transferBudgetsCopyMatches,
+    },
+    glbInspection,
+    findings,
+  };
+}
+
+function measureHero({ pipAsset, pipRig, glbPath, rel, findings, add }) {
   const runtimeGlbRel = pipAsset?.runtime_path ?? "public/assets/hero/pip.glb";
   const targetGlb = glbPath ? resolve(glbPath) : rel(runtimeGlbRel);
   let glbInspection;
@@ -461,60 +507,39 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
     };
   }
 
-  return {
-    ok: !findings.some((f) => f.severity === "error"),
-    preproductionIndex: indexSummary,
-    inventory: {
-      totalRows: assetRows.length,
-      m2Count,
-      deferredM3Count,
-      includesHeroPip: Boolean(heroRow && heroRow.stage === M2_STAGE),
-      byOwnership,
-      byBudgetGroup,
-      byFamily,
-    },
-    budgets: {
-      initialTotalKb,
-      initialCeilingKb: INITIAL_CEILING_KB,
-      meadowUncachedTotalKb,
-      meadowCeilingKb: MEADOW_CEILING_KB,
-      heroBudgetKb,
-      allM2BudgetGroupsMapped,
-    },
-    pipAgreement: pipAsset
-      ? {
-          id: pipAsset.id,
-          runtimePath: pipAsset.runtime_path,
-          budgetKb: pipAsset.total_ceiling_decimal_kB,
-          jointCount: pipJointCount,
-          clipCount: pipClipCount,
-          colliderHalfExtents: [0.32, 0.58, 0.32],
-          soleY: pipRig?.sole_y ?? null,
-          triangles: { target: pipAsset.triangles?.target ?? null, ceiling: pipAsset.triangles?.ceiling ?? null },
-          materialSlots: { target: pipAsset.material_slots?.target ?? null, ceiling: pipAsset.material_slots?.ceiling ?? null },
-        }
-      : null,
-    crossArchiveSync: {
-      assetOrderCopyMatches,
-      transferBudgetsCopyMatches,
-    },
-    glbInspection,
-    findings,
-  };
+  return glbInspection;
+}
+
+// This path reads only the actor contract and its actual delivery. No historical inventory.
+function technicalReport(root) {
+  const findings = [];
+  const read = file => JSON.parse(readFileSync(join(root, "docs/preproduction/pip-v0.3/data", file)));
+  const pipAsset = read("pip-asset-order.proposed.json");
+  const pipRig = read("pip-rig-targets.proposed.json");
+  if (pipAsset.id !== "hero.pip" || pipAsset.runtime_path !== "public/assets/hero/pip.glb" ||
+      pipAsset.total_ceiling_decimal_kB !== 350 || pipAsset.triangles.ceiling !== 12000 ||
+      pipAsset.material_slots.ceiling !== 3) throw Error("Incorrect Pip asset contract");
+  const add = (code, message) => findings.push({ severity: "error", location: "hero", code, message });
+  const glbInspection = measureHero({ pipAsset, pipRig, rel: path => join(root, path), findings, add });
+  return { glbInspection, findings };
 }
 
 // Static preflight only. Actual loader, fallback, rights and owner sign-off stay distinct.
-export async function validateAssetImport({ production = false, manifestPath = null, reviewPath = null, ...args } = {}) {
-  const report = validateAssetContracts(args);
+export async function validateAssetImport({ production = false, technical = false, manifestPath = null, reviewPath = null, ...args } = {}) {
   const root = resolve(args.rootDir ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
+  if (technical && (production || reviewPath || args.glbPath))
+    throw Error("Technical checks require the current runtime actor and no review options");
+  const strict = production || technical;
+  const report = technical ? technicalReport(root) : validateAssetContracts(args);
   const glb = report.glbInspection;
   const glbPath = resolve(root, glb.path);
   const add = (code, message) => report.findings.push({ severity: "error", code, location: "import", message });
-  report.mode = production ? "production_preflight" : "preparation";
+  report.mode = technical ? "technical" : production ? "production_preflight" : "preparation";
   report.productionCertified = false;
   let ownerApproval;
-  if (reviewPath || existsSync(join(root, livePath))) {
-    const { ok, summary, variances, entries, findings } = inventoryReport({ root, reviewPath, checkArchives: args.checkArchiveZips });
+  if (production || reviewPath) {
+    const { inventoryReport } = await import("./stage7-assets/inventory.mjs");
+    const { ok, summary, variances, entries, findings } = inventoryReport({ root, reviewPath, gate: production, checkArchives: args.checkArchiveZips });
     report.stage7 = { ok, summary, variances };
     report.findings.push(...findings);
     if (production) ownerApproval = entries?.find((e) => e.id === "hero.pip")?.approval;
@@ -527,35 +552,97 @@ export async function validateAssetImport({ production = false, manifestPath = n
       const bytes = readFileSync(glbPath);
       if (digest(bytes) !== glb.sha256) throw new Error("GLB changed during validation");
       glb.standards = await standardReport(bytes);
-      if (glb.standards.status === "failed" || (production && glb.standards.status !== "passed")) {
+      if (glb.standards.status === "failed" || (strict && glb.standards.status !== "passed")) {
         add("standards", glb.standards.note ?? "Khronos validation failed. See glbInspection.standards.messages.");
         glb.ok = false;
       }
-      if (production && ["test-only", "specimen", "proxy"].includes(glb.measurements?.purpose)) {
+      if (strict && ["test-only", "specimen", "proxy"].includes(glb.measurements?.purpose)) {
         add("specimen", "A diagnostic or reference GLB cannot serve as the production hero.");
       }
     } catch (error) {
       add("reference", error.message);
       glb.ok = false;
     }
-  } else if (production || manifestPath) {
+  } else if (strict || manifestPath) {
     add("required", "A production receipt requires an authored hero.pip GLB.");
   }
   if (manifestPath) {
     try {
       const pipAsset = JSON.parse(readFileSync(join(root, "docs/preproduction/pip-v0.3/data/pip-asset-order.proposed.json")));
-      const result = checkManifest({ root, manifestPath, glbPath, pipAsset, ownerApproval });
+      const result = checkManifest({ root, manifestPath, glbPath, pipAsset, ownerApproval, technical });
       report.manifest = result;
+      if (strict) {
+        const module = pathToFileURL(join(root, "src/game/art/production-hero.ts"));
+        module.search = digest(readFileSync(module));
+        const { productionHero } = await import(module.href);
+        if (productionHero.url !== "/assets/hero/pip.glb" || productionHero.sha256 !== glb.sha256 ||
+            productionHero.bytes !== result.rawBytes || productionHero.width !== glb.measurements?.textures?.[0]?.width) add("identity", "Runtime Pip binding differs from the inspected model.");
+      }
       report.findings.push(...result.findings);
       if (result.runtimeSha256 && result.runtimeSha256 !== glb.sha256) add("hash", "Runtime differs from inspected GLB.");
     } catch (error) {
       add("manifest", error.message);
     }
-  } else if (production) {
+  } else if (strict) {
     add("manifest", "Supply --manifest with review, provenance, raw bytes and measured network evidence.");
   }
   report.ok = !report.findings.some((f) => f.severity === "error");
   return report;
+}
+
+// Reuse only locally validated technical imports. Re-read all named sources,
+// rights evidence and validator inputs. Release reviews always run independently.
+export async function technicalImport(root) {
+  const manifest = "qa/pip-import.json";
+  const options = { rootDir: root, technical: true, manifestPath: join(root, manifest) };
+  let cache;
+  try {
+    const receipt = JSON.parse(readFileSync(options.manifestPath));
+    const files = [receipt.runtime, receipt.rights.record, ...receipt.sources].map(ref => {
+      repositoryFile(root, ref.path);
+      return ref.path;
+    });
+    const tools = resolve(import.meta.dirname, "..");
+    cache = lastPass(root, "pip", () => inputDigest(root, [
+      manifest, ...files, "src/game/art/production-hero.ts", "docs/preproduction/pip-v0.3/data",
+    ], inputDigest(tools, ["scripts/asset-contract-check.mjs", "scripts/qa-inputs.mjs",
+      "node_modules/three/package.json", "node_modules/three/build",
+      ...["glb", "manifest", "standards", "binary", "textures", "skeleton", "geometry", "tracks"]
+        .map(name => "scripts/stage7-assets/" + name + ".mjs"), "scripts/stage7-assets/node_modules"])));
+  } catch { /* A missing or malformed input needs a fresh structured diagnostic. */ }
+  if (cache?.hit) return { ...cache.hit, reused: true };
+  const result = await validateAssetImport(options);
+  if (result.ok) cache?.save(result);
+  return result;
+}
+
+async function checkModels(report, root) {
+  const list = () => globSync(["src/game/**/*.{glb,gltf}", "public/**/*.{glb,gltf}"], { cwd: root })
+    .map(file => file.replaceAll("\\", "/")).filter(file => file !== "public/assets/hero/pip.glb").sort();
+  const models = list();
+  // A glob alone would silently accept a deleted model. Check live bindings too.
+  const story = readFileSync(join(root, "src/game/story/files.ts"), "utf8");
+  const required = [...campaignData(root).paths.filter(path => /\.gl(?:b|tf)$/.test(path)),
+    ...Array.from(story.matchAll(/["\x27]\.\/(models\/[^"\x27?]+\.gl(?:b|tf))\?url["\x27]/g), m => "src/game/story/" + m[1])];
+  for (const path of required) if (!models.includes(path)) {
+    report.ok = false;
+    report.findings.push({ severity: "error", code: "required", location: path, message: "Missing bound model" });
+  }
+  const cache = lastPass(root, "models", () => inputDigest(root, list(), inputDigest(resolve(import.meta.dirname, ".."),
+    ["scripts/asset-contract-check.mjs", "scripts/qa-inputs.mjs", "scripts/stage7-assets/standards.mjs", "scripts/stage7-assets/node_modules"])));
+  if (cache.hit) return { items: cache.hit, reused: true };
+  const items = [];
+  for (const path of models) {
+    const bytes = readFileSync(join(root, path));
+    const check = await standardReport(bytes, path.endsWith(".gltf") ? "gltf" : "glb");
+    items.push({ path, sha256: digest(bytes), ...check });
+    if (check.status !== "passed") {
+      report.ok = false;
+      report.findings.push({ severity: "error", code: "standards", location: path, message: "Invalid glTF model or unavailable validator" });
+    }
+  }
+  if (report.ok) cache.save(items);
+  return { items };
 }
 
 async function runCli() {
@@ -563,6 +650,8 @@ async function runCli() {
   let rootDir;
   let glbPath = null;
   let production = false;
+  let technical = false;
+  let models = false;
   let manifestPath = null;
   let reviewPath = null;
   for (let i = 0; i < args.length; i++) {
@@ -574,13 +663,22 @@ async function runCli() {
       manifestPath = args[++i];
     } else if (args[i] === "--review" && args[i + 1]) {
       reviewPath = args[++i];
+    } else if (args[i] === "--models") {
+      models = true;
+    } else if (args[i] === "--technical") {
+      technical = true;
     } else if (args[i] === "--production") {
       production = true;
     } else {
-      throw new Error("Usage: asset-contract-check.mjs [--root <dir>] [--review <path>] [--glb <path>] [--manifest <path>] [--production]");
+      throw new Error("Usage: asset-contract-check.mjs [--root <dir>] [--review <path>] [--glb <path>] [--manifest <path>] [--technical [--models] | --production]");
     }
   }
-  const report = await validateAssetImport({ rootDir, glbPath, production, manifestPath, reviewPath });
+  const root = resolve(rootDir ?? join(import.meta.dirname, ".."));
+  if (models && !technical) throw Error("--models requires --technical");
+  const report = technical && !production && !glbPath && !reviewPath && manifestPath && resolve(manifestPath) === join(root, "qa/pip-import.json")
+    ? await technicalImport(root)
+    : await validateAssetImport({ rootDir, glbPath, production, technical, manifestPath, reviewPath });
+  if (models) report.models = await checkModels(report, root);
   console.log(JSON.stringify(report, null, 2));
   process.exitCode = report.ok ? 0 : 1;
 }

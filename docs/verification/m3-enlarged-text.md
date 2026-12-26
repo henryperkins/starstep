@@ -1,5 +1,7 @@
 # M3 · Enlarged text
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 December 22, 2026 · branch `enlarged-text` from `c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb`, with main merged in at `72c8f0c31e35891d25e5312a1d5a0528c597726f`. The checks below name the commit they ran on. [Approved design](../superpowers/specs/2026-12-21-enlarged-text-design.md) · [Plan](../superpowers/plans/2026-12-21-enlarged-text.md) · [Production scope](../zones/Outstanding-production.md#1-accessible-presentation) · [Browser check record](../zones/Records/74a1c21-f38bd5cb/Browser-checks.json)
 
 The journal, crest reward card, prompts, credits, victory and collection screens keep every word and button within reach when a player enlarges the browser's text or zooms a phone. This closes the first open finding in the browser check record (`Browser-checks.json:974`) for the emulated screens below. Real phones and a real controller have not been tried.

@@ -22,7 +22,7 @@ export function browser({ origin, out, cli = process.env.AGENT_BROWSER || "agent
   chrome = process.env.STARSTEP_CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe",
   clock = true, mobile = false, extra = "" }) {
   assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
-  const id = "starstep-d18-" + randomBytes(8).toString("hex");
+  const id = "starstep-integrated-" + randomBytes(8).toString("hex");
   const profile = join(tmpdir(), id);
   assert.ok(!existsSync(profile));
   const init = resolve(out, "init.js");
@@ -53,7 +53,11 @@ export function browser({ origin, out, cli = process.env.AGENT_BROWSER || "agent
   const page = expression => run("eval", expression).result;
   const call = (name, ...args) => page(`window.study.${name}(...${JSON.stringify(args)})`);
   const wait = expression => run("wait", "--fn", expression, "--timeout", "60000");
-  const click = action => run("click", '[data-pause-action="' + action + '"]:not(:disabled)');
+  function click(action) {
+    const result = run("click", '[data-pause-action="' + action + '"]:not(:disabled)');
+    if (["start", "return", "continue", "hub", "confirm"].includes(action)) call("readLetter");
+    return result;
+  }
   const screen = name => run("screenshot", join(shots, name + ".png"));
   const close = () => { if (opened) run("close"); opened = false; };
   profiles.set(profile, close);
@@ -70,8 +74,6 @@ export function browser({ origin, out, cli = process.env.AGENT_BROWSER || "agent
   function open(path = "/") {
     const target = new URL(path, origin);
     assert.equal(target.origin, origin);
-    if (process.env.STARSTEP_D18_STUDY === "1" && !target.searchParams.has("p5"))
-      target.searchParams.set("p5", "before");
     run("open", target.href);
     wait("window.study?.ready()");
     return call("read");

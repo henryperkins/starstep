@@ -1,8 +1,8 @@
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { LEGACY_CREST_IDS } from "@/game/legacy-crests";
 import { defaultGraphicsPreset, GRAPHICS_KEY, presets, readGraphics, type Preset } from "@/game/graphics";
-import { PREFS_KEY, PrefsRepository } from "@/game/prefs";
+import { PREFS_KEY, LegacyPrefsReader } from "@/game/prefs";
 import { gateState, NO_LEGACY_ACCESS, type CampaignDef, type CrestId, type LegacyGate } from "@/game/progression";
-import { browserStorage, SAVE_KEY, SaveRepository, type LoadStatus, type StorageAccess, type StoragePort } from "@/game/save";
+import { browserStorage, SAVE_KEY, LegacyProgressReader, type LoadStatus, type StorageAccess, type StoragePort } from "@/game/save";
 import { loadMix, MIX_KEY } from "@/game/sound-mix";
 
 /** The only live M3 progress and settings record. M3 never writes or deletes a V1 key. */
@@ -43,7 +43,7 @@ export function initialSettingsV2(): SettingsV2 {
 const SAVE_FIELDS = ["v", "campaign", "revision", "stars", "legacyAccess", "migration", "settings", "completed"];
 const SETTING_FIELDS = Object.keys(DEFAULT_SETTINGS_V2) as (keyof SettingsV2)[];
 const RANGES = { volume: [0, 1], music: [0, 1], effects: [0, 1], sensitivity: [0.4, 2] } as const;
-const M2_IDS: ReadonlySet<string> = new Set(M2_CREST_MANIFEST);
+const V1_IDS: ReadonlySet<string> = new Set(LEGACY_CREST_IDS);
 
 /** Player-facing save warnings. Compare by identity to classify a result. */
 export const SAVE_WARNINGS = Object.freeze({
@@ -76,7 +76,7 @@ export function grantsFor(confirmed: readonly CrestId[]): LegacyGate[] {
 function settingProblem(field: string, value: unknown): string | null {
   if (!SETTING_FIELDS.includes(field as keyof SettingsV2)) return `unknown setting ${field}`;
   if (field === "muted" || field === "reducedMotion") return typeof value === "boolean" ? null : `${field} must be true or false`;
-  if (field === "preset") return presets.includes(value as Preset) ? null : `unsupported preset ${String(value)}`;
+  if (field === "preset") return presets.includes(value as Preset) ? null : "unsupported preset";
   const [min, max] = RANGES[field as keyof typeof RANGES];
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? null : `${field} out of range`;
 }
@@ -100,7 +100,7 @@ export function validateV2(value: unknown, campaign: M3Definition, { projection 
   if (!isRecord(value)) return corrupt("not a save object");
   if (typeof value.v === "number" && value.v > 2) return { ok: false, status: "unsupported", reason: `newer save version ${value.v}` };
   if (value.v !== 2) return corrupt("not a version 2 save");
-  if (value.campaign !== campaign.id) return { ok: false, status: "unsupported", reason: `another campaign ${String(value.campaign)}` };
+  if (value.campaign !== campaign.id) return { ok: false, status: "unsupported", reason: "another campaign" };
   if (!exactFields(value, SAVE_FIELDS)) return corrupt("unrecognized fields");
   const { revision, stars, legacyAccess, migration, settings, completed } = value;
   if (typeof revision !== "number" || !Number.isSafeInteger(revision) || (projection ? revision !== 0 : revision < 1)) return corrupt("invalid revision");
@@ -108,7 +108,7 @@ export function validateV2(value: unknown, campaign: M3Definition, { projection 
   if (!uniqueStrings(stars) || stars.some((id) => !known.has(id))) return corrupt("invalid crests");
   if (!isRecord(migration) || !exactFields(migration, ["confirmedV1Ids", "watchV1"]) || typeof migration.watchV1 !== "boolean") return corrupt("invalid migration record");
   const confirmed = migration.confirmedV1Ids;
-  if (!uniqueStrings(confirmed) || confirmed.some((id) => !M2_IDS.has(id) || !stars.includes(id))) return corrupt("invalid confirmed V1 crests");
+  if (!uniqueStrings(confirmed) || confirmed.some((id) => !V1_IDS.has(id) || !stars.includes(id))) return corrupt("invalid confirmed V1 crests");
   if (!Array.isArray(legacyAccess) || JSON.stringify(legacyAccess) !== JSON.stringify(grantsFor(confirmed))) return corrupt("legacy access does not match confirmed V1 crests");
   if (!isRecord(settings) || !exactFields(settings, SETTING_FIELDS)) return corrupt("invalid settings");
   for (const field of SETTING_FIELDS) {
@@ -121,6 +121,10 @@ export function validateV2(value: unknown, campaign: M3Definition, { projection 
 }
 
 const informational = () => [SAVE_WARNINGS.prefs, SAVE_WARNINGS.mix, SAVE_WARNINGS.graphics, SAVE_WARNINGS.v1Unchecked] as readonly string[];
+
+export function migrationNotice(warnings: readonly string[]): string | null {
+  return warnings.filter(warning => informational().includes(warning)).join(" ") || null;
+}
 
 /** The warning that means a save failed or is blocked, ignoring informational migration notes. */
 export function saveFailure(warnings: readonly string[]): string | null {
@@ -164,7 +168,7 @@ type Projection =
 
 /** The first V2 snapshot the four V1 records imply, held in memory at revision 0. */
 function projectV1(read: StorageAccess): Projection {
-  const progress = new SaveRepository(M2_CREST_MANIFEST, read).load();
+  const progress = new LegacyProgressReader(LEGACY_CREST_IDS, read).load();
   if (progress.status === "unavailable") return { kind: "blocked", status: "unavailable", warning: SAVE_WARNINGS.v1Unreadable };
   if (progress.status === "corrupt" || progress.status === "unsupported") return { kind: "blocked", status: progress.status, warning: SAVE_WARNINGS.v1Blocked };
   // Read the three raw values once. The V1 parsers intentionally default
@@ -183,7 +187,7 @@ function projectV1(read: StorageAccess): Projection {
     setItem() { throw new Error("Read-only legacy settings"); },
   });
   const notes: string[] = [];
-  const prefs = new PrefsRepository(settings).load();
+  const prefs = new LegacyPrefsReader(settings).load();
   if (prefs.warning) notes.push(SAVE_WARNINGS.prefs);
   const mix = loadMix(settings);
   if (mix.warning) notes.push(SAVE_WARNINGS.mix);
@@ -294,14 +298,22 @@ function commitLocked(port: StoragePort, campaign: M3Definition, changes: SaveCh
   // reconciliation is denied. Union observed reads, never event payloads.
   for (const id of history?.legacy ?? []) { add(confirmed, id); add(stars, id); }
   for (const id of earned) add(stars, id);
-  if (base.migration.watchV1) {
-    const older = new SaveRepository(M2_CREST_MANIFEST, read).load();
+  // Earlier records may have stopped watching prematurely. Only a complete
+  // set of confirmed legacy crests is proof that no entitlement remains.
+  if (base.migration.watchV1 || confirmed.length < V1_IDS.size) {
+    const older = new LegacyProgressReader(LEGACY_CREST_IDS, read).load();
     if (older.status === "loaded") for (const id of older.save.stars) { add(confirmed, id); add(stars, id); }
-    else if (older.status !== "empty") notes.push(SAVE_WARNINGS.v1Unchecked);
+    else if (older.status !== "empty") {
+      if (!stored) {
+        const warning = older.status === "unavailable" ? SAVE_WARNINGS.v1Unreadable : SAVE_WARNINGS.v1Blocked;
+        return { status: older.status, durable: lastDurable, pending, verified: false, warnings: [...notes, warning] };
+      }
+      notes.push(SAVE_WARNINGS.v1Unchecked);
+    }
   }
   if (history) for (const id of confirmed) history.legacy.add(id);
   // Old writers can add nothing once every original crest is confirmed; a quiet interval proves nothing.
-  const watchV1 = base.migration.watchV1 && !M2_CREST_MANIFEST.every((id) => confirmed.includes(id));
+  const watchV1 = !LEGACY_CREST_IDS.every((id) => confirmed.includes(id));
   const candidate: SaveV2 = {
     v: 2, campaign: "m3-16", revision: base.revision + 1, stars, legacyAccess: grantsFor(confirmed),
     migration: { confirmedV1Ids: confirmed, watchV1 },
@@ -391,7 +403,7 @@ export type UpgradeState = {
 function claimedIds(raw: string): CrestId[] {
   try {
     const value: unknown = JSON.parse(raw);
-    return isRecord(value) && Array.isArray(value.stars) ? value.stars.filter((id): id is string => typeof id === "string" && M2_IDS.has(id)) : [];
+    return isRecord(value) && Array.isArray(value.stars) ? value.stars.filter((id): id is string => typeof id === "string" && V1_IDS.has(id)) : [];
   } catch {
     return [];
   }
@@ -437,7 +449,8 @@ export function createUpgradeWatch(
       observed = [];
     }
     complete = reread && observed.length === 0;
-    if (result.durable && !result.durable.migration.watchV1) {
+    if (result.verified && result.durable && !result.durable.migration.watchV1 &&
+        result.durable.migration.confirmedV1Ids.length === V1_IDS.size) {
       watching = false;
       unsubscribe?.();
       unsubscribe = null;

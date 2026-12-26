@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { buildEmberArt } from "@/game/art/ember";
 import { caldera, firelight, forgeEdge, forgeFinish, hotPlates, molten } from "@/game/art/forge-finish";
 import { Inlay } from "@/game/art/inlay";

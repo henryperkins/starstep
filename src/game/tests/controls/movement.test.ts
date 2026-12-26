@@ -1,8 +1,10 @@
+import { memoryCampaign } from "@/game/test-fixture";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { castleSupport } from "@/game/content/castle";
 import { Input } from "@/game/input";
 import { Sim, TUNE, type Action } from "@/game/sim";
-import type { CourseId } from "@/game/levels";
+import { LEVELS, type CourseId } from "@/game/levels";
 
 const memory = new Map<string, string>();
 Object.assign(globalThis, {
@@ -22,7 +24,7 @@ Object.assign(globalThis, {
 // fixture in replay.test.ts is the input-only, fresh-save proof.
 function fixture(course: CourseId = "keep", pos = { x: 7, y: 2, z: 18 }) {
   memory.clear();
-  const sim = new Sim();
+  const sim = new Sim(memoryCampaign());
   const input = new Input();
   sim.start();
   if (course !== "keep") sim.load(course, false);
@@ -153,9 +155,11 @@ test("airborne crouch pounds and landing applies recovery endlag", () => {
 });
 
 test("coyote window allows the sixth airborne input tick and rejects the seventh", () => {
+  const jetty = castleSupport(24), edge = LEVELS.keep.solids[jetty].max[2];
   for (const delay of [5, 6]) {
-    const f = fixture("keep", { x: 0, y: 2, z: 22.2 });
+    const f = fixture("keep", { x: 0, y: 2, z: edge - 0.8 });
     try {
+      assert.equal(f.sim.player.support, jetty);
       f.sim.player.yaw = Math.PI;
       f.sim.camYaw = Math.PI;
       f.sim.moveYaw = Math.PI;
@@ -204,17 +208,17 @@ test("a rider stays on the moving Ring Isles platform while moving, pausing and 
   const f = fixture("clouds", { x: 0, y: 2.5, z: 3 });
   try {
     const p = f.sim.player;
-    const platform = f.sim.solids[6];
+    const platform = f.sim.solids[4];
     p.pos.x = platform.ox;
-    p.pos.y = 1.3 + TUNE.halfY;
-    p.pos.z = -38;
+    p.pos.y = platform.max[1] + TUNE.halfY;
+    p.pos.z = -44.35;
     p.grounded = true;
-    p.support = 6;
+    p.support = 4;
     Object.assign(p.vel, { x: 0, y: 0, z: 0 });
     const initial = platform.ox;
     f.tick([], 50);
     assert.ok(Math.abs(platform.ox - initial) > .1);
-    assert.equal(p.support, 6);
+    assert.equal(p.support, 4);
     within(Math.abs(p.pos.x - platform.ox), 0, .01);
     f.sim.pause();
     const frozen = f.sim.snapshot();
@@ -224,7 +228,7 @@ test("a rider stays on the moving Ring Isles platform while moving, pausing and 
     assert.equal(platform.ox, offset);
     f.sim.resume();
     f.tick([], 50);
-    assert.equal(p.support, 6);
+    assert.equal(p.support, 4);
     within(Math.abs(p.pos.x - platform.ox), 0, .01);
   } finally { f.input.dispose(); }
 });
@@ -257,11 +261,11 @@ test("fall recovery preserves found crests and resets velocity, jump, and wall s
 });
 
 test("Ring Isles and Ember reject interaction below their crest thresholds", () => {
-  for (const [course, x, need] of [["clouds", 0, 1], ["ember", 8, 3]] as const) {
+  for (const [course, x, need] of [["clouds", 0, 3], ["ember", 8, 6]] as const) {
     for (const allowed of [false, true]) {
       const f = fixture("keep", { x, y: 2, z: -9.2 });
       try {
-        const ids = ["keep-roof", "meadow-secret", "meadow-summit"];
+        const ids = ["meadow-summit", "keep-roof", "meadow-secret", "clouds-far", "keep-lookout", "meadow-reds"];
         for (const id of ids.slice(0, allowed ? need : need - 1)) f.sim.found.add(id);
         f.tick(["KeyG"]);
         assert.equal(f.sim.level.id, allowed ? course : "keep");

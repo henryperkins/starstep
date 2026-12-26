@@ -1,9 +1,11 @@
 # D17 · Full local campaign
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 20 December 2026 UTC · `handoff/m3-ember` · working tree based on
 `7130959aff5cce6d3caff2212d0718426533bfb0` with the local
 [D15 Crown and D16 ending](m3-skykeep-delta.md). The
-[campaign plan](../superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#d17--connect-the-whole-campaign--m3-12)
+[campaign plan](../superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves)
 defines the milestone. The implementation is local. Campaign proof, content lock
 and release decisions remain open.
 

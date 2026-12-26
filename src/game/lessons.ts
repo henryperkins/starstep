@@ -1,5 +1,5 @@
 import { bindingLabel, type InputDevice } from "@/game/input";
-import { LEVELS, type DoorDef, type Solid } from "@/game/levels";
+import { LEVELS, type Solid } from "@/game/levels";
 
 export const CHECKPOINT_REACHED = "Checkpoint reached";
 
@@ -61,21 +61,6 @@ export function routeTip(text: string, bearing: number | null, pos: { x: number;
   if (bearing === null) return null;
   if (pos.z >= 12 && pos.x > -2.5 && Math.cos(yaw) > 0.85) return text;
   return gateHint;
-}
-
-/** The courtyard's three arches are fixed left to right. Only suggest an open route. */
-export function courtyardGoal(found: ReadonlySet<string>, doors: readonly DoorDef[]) {
-  if (!found.has("meadow-summit")) return null;
-  const isles = doors.find((door) => door.course === "clouds");
-  const ember = doors.find((door) => door.course === "ember");
-  if (isles && !found.has("clouds-far") && found.size >= isles.need) {
-    return `Take the middle gate to ${isles.label}.`;
-  }
-  if (ember && !found.has("ember-vault")) {
-    if (found.size >= ember.need) return `Take the right gate to ${ember.label}.`;
-    if (found.size === ember.need - 1) return `Find one more crest to open ${ember.label}.`;
-  }
-  return "";
 }
 
 const moveLook = {

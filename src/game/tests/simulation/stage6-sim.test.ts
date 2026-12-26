@@ -1,10 +1,11 @@
+import { V2_KEY } from "@/game/save-v2";
+import { v2Record } from "@/game/test-fixture";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contextCue, crestCard } from "@/game/hud-model";
 import { lessonText } from "@/game/lessons";
 import { ALL_STARS } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
-import { SAVE_KEY } from "@/game/sim";
+import { courseFixture } from "@/game/test-fixture";
 import { useHud } from "@/game/store";
 
 const STAGE6_FIELDS = ["uiCaptured", "systemReducedMotion", "tipLesson", "announcement", "crestId", "crestFoundBefore", "meadowBearing"];
@@ -46,7 +47,7 @@ test("a locked gate announces its requirement once per press, and lessons never 
   assert.equal(heard(), null);
   Object.assign(f.sim.player.pos, ringGate);
   f.tick(["KeyG"], 6);
-  assert.equal(heard()?.text, "Ring Isles needs 1 crest");
+  assert.equal(heard()?.text, "Ring Isles needs 3 more crests including Top of the Rise");
   const id = heard()?.id;
   f.tick([], 2);
   f.tick(["KeyG"]);
@@ -96,7 +97,7 @@ test("the Meadow guide helps at a locked gate and stays out of practice and comp
   t.after(() => f.input.dispose());
   Object.assign(f.sim.player.pos, ringGate);
   f.tick(["KeyG"]);
-  assert.equal(useHud.getState().prompt, "Need 1 crest");
+  assert.equal(useHud.getState().prompt, "Need 3 more crests including Top of the Rise");
   assert.equal(useHud.getState().meadowBearing, 270);
   Object.assign(f.sim.player.pos, { x: 19.5, y: 1.33, z: 17.5 });
   f.tick();
@@ -108,23 +109,26 @@ test("the Meadow guide helps at a locked gate and stays out of practice and comp
   assert.match(useHud.getState().tip ?? "", /Ring Isles/);
 });
 
-test("a crest announces once with its real save state", (t) => {
+test("a crest announces its pickup then the async save outcome", (t) => {
   const saved = courseFixture("keep");
   const denied = courseFixture("keep");
   t.after(() => { saved.input.dispose(); denied.input.dispose(); });
   const name = crestName("keep-roof");
   assert.ok(name);
   Object.assign(saved.sim.player.pos, ROOF);
-  saved.tick();
-  assert.equal(saved.sim.announcement?.text, `Crest earned: ${name}. Saved.`);
+  saved.sim.step(1 / 60, true, saved.input);
+  assert.equal(saved.sim.announcement?.text, "Crest earned: " + name + ".");
   assert.equal(saved.sim.announcement?.id, 1);
+  saved.flush(saved.sim);
+  assert.equal(saved.sim.announcement?.text, "Progress saved.");
+  assert.equal(saved.sim.announcement?.id, 2);
 
   denied.denyWrites(true);
   Object.assign(denied.sim.player.pos, ROOF);
   denied.tick();
   assert.ok(denied.sim.saveWarning);
-  assert.equal(denied.sim.announcement?.text, `Crest earned: ${name}. Not saved yet. ${denied.sim.saveWarning}`);
-  assert.equal(denied.sim.announcement?.id, 1, "the save warning is folded into the crest announcement");
+  assert.equal(denied.sim.announcement?.text, denied.sim.saveWarning);
+  assert.equal(denied.sim.announcement?.id, 2);
 });
 
 test("a save retry announces newly durable progress once", (t) => {
@@ -135,29 +139,33 @@ test("a save retry announces newly durable progress once", (t) => {
   f.tick();
   const failed = useHud.getState().announcement;
   assert.ok(failed);
-  assert.match(failed.text, /Not saved yet/);
+  assert.match(failed.text, /could not be saved.*Retry save/);
   assert.equal(f.sim.continueFromCrest(), true);
 
   f.sim.retrySave();
+  f.flush(f.sim);
   assert.deepEqual(useHud.getState().durableFound, []);
   assert.equal(useHud.getState().announcement, failed);
 
   f.denyWrites(false);
   f.sim.retrySave();
+  f.flush(f.sim);
   const recovered = useHud.getState();
   assert.deepEqual(recovered.durableFound, ["keep-roof"]);
   assert.equal(recovered.saveWarning, null);
   assert.deepEqual(recovered.announcement, { id: failed.id + 1, text: "Progress saved." });
 
   f.sim.retrySave();
+  f.flush(f.sim);
   assert.equal(useHud.getState().announcement, recovered.announcement);
 });
 
 test("recovering an existing durable crest does not announce newly saved progress", (t) => {
   const f = courseFixture("keep");
   t.after(() => f.input.dispose());
-  f.storage.set(SAVE_KEY, JSON.stringify({ v: 1, stars: ["keep-roof"], muted: false }));
+  f.storage.set(V2_KEY, JSON.stringify(v2Record(["keep-roof"])));
   f.sim.retrySave();
+  f.flush(f.sim);
   assert.deepEqual(useHud.getState().durableFound, ["keep-roof"]);
   assert.equal(useHud.getState().announcement, null);
 });
@@ -211,7 +219,7 @@ test("a late fall restores the jump lesson for the actual Meadow checkpoint with
 test("a crest card counts gates from before the acquisition when another tab's save merges in", (t) => {
   const f = courseFixture("keep");
   t.after(() => f.input.dispose());
-  f.storage.set(SAVE_KEY, JSON.stringify({ v: 1, stars: ["meadow-summit"], muted: false }));
+  f.storage.set(V2_KEY, JSON.stringify(v2Record(["meadow-summit"])));
   Object.assign(f.sim.player.pos, ROOF);
   f.tick();
   const { sim } = f;
@@ -219,8 +227,9 @@ test("a crest card counts gates from before the acquisition when another tab's s
   assert.equal(sim.crestFoundBefore, 0);
   assert.equal(sim.found.size, 2);
   const card = crestCard({
+    review: useHud.getState().review,
     crestId: sim.crestId, crestFoundBefore: sim.crestFoundBefore, found: [...sim.found], durableFound: [...sim.durableFound],
   });
-  assert.deepEqual(card.opened, ["Ring Isles"]);
+  assert.deepEqual(card.opened, []);
   assert.equal(card.saved, true);
 });

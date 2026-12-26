@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { courtyardCollection } from "@/game/restoration";
 import { buildJournal } from "@/game/journal";
 import { nextMeadowObjective } from "@/game/objectives";
 
@@ -8,8 +8,8 @@ test("Journal opens the active course and separates session, saved, and locked s
   const h = { courseId: "meadow", found: ["keep-roof", "meadow-summit"], durableFound: ["keep-roof"], reds: 3, redNeed: 8 } as const;
   const journal = buildJournal(h);
   assert.equal(journal[0].courseId, "meadow");
-  assert.deepEqual(journal.flatMap(({ rows }) => rows.map(({ id }) => id)).sort(), [...M2_CREST_MANIFEST].sort());
-  assert.equal(journal.find(({ courseId }) => courseId === "clouds")?.locked, false);
+  assert.deepEqual(journal.flatMap(({ rows }) => rows.map(({ id }) => id)).sort(), [...courtyardCollection.ids].sort());
+  assert.equal(journal.find(({ courseId }) => courseId === "clouds")?.locked, true);
   assert.equal(journal.find(({ courseId }) => courseId === "ember")?.locked, true);
   const rows = journal.flatMap((course) => course.rows);
   assert.equal(rows.find(({ id }) => id === "keep-roof")?.status, "saved");

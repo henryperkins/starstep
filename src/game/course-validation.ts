@@ -1,7 +1,6 @@
-import { withCastle } from "@/game/content/castle";
-import { m2Context } from "@/game/content/m2-context";
+import { castlePieces, withCastle } from "@/game/content/castle";
 import { CLIMB_TUNE, exposedHeight, FACES, type Face } from "@/game/climb";
-import { plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
+import { courtyard, integratedContext, meadow, plat, type Level, type Mat, type Solid, type CourseId } from "@/game/levels";
 import { gateState, levelFor, NO_LEGACY_ACCESS, type CampaignContext } from "@/game/progression";
 import { CONTACT_TUNE, TUNE } from "@/game/sim";
 
@@ -99,7 +98,7 @@ export function validateCrown(level: Level) {
  * courtyard. All original props, triggers, positions and solids must survive,
  * with the castle's pieces after them. */
 function validateCourtyard(keep: Level, add: (location: string, message: string) => void) {
-  const base = levelFor(m2Context, "keep");
+  const base = courtyard;
   const expected = structuredClone(base);
   expected.solids.push(plat(-20.2, 3.2, 19.6, 2.4, 2.4, 3.2, "stone"),
     { ...plat(-21, 6.4, 3.8, 3, 2.4, 6.4, "wood"), climb: ["+z"] });
@@ -127,7 +126,7 @@ function validateCourtyard(keep: Level, add: (location: string, message: string)
 function validateBindings(context: CampaignContext, level: Level, add: (location: string, message: string) => void) {
   const { id, solids, returnPortal: ring } = level;
   if (id === "keep") validateCourtyard(level, add);
-  if (id === "meadow" && JSON.stringify(level) !== JSON.stringify(levelFor(m2Context, id))) add(id, "Meadow geometry or objectives changed");
+  if (id === "meadow" && JSON.stringify(level) !== JSON.stringify(meadow)) add(id, "Meadow geometry or objectives changed");
   const regular = id !== "keep" && id !== "crown";
   if (level.coins.filter(c => c.red).length !== (regular ? 8 : 0)) add(id, "expected eight reds in each regular course only");
   const hasFloor = (p: Point, index?: number) => {
@@ -160,7 +159,7 @@ function validateBindings(context: CampaignContext, level: Level, add: (location
     add(id + "/portal", "unsafe return ring support or interaction height");
 }
 
-export function validateCatalog(context: CampaignContext = m2Context) {
+export function validateCatalog(context: CampaignContext = integratedContext) {
   const findings: Finding[] = [];
   const add = (location: string, message: string, severity: Finding["severity"] = "error") => findings.push({ severity, location, message });
   const seen = new Set<string>();
@@ -277,11 +276,16 @@ function record(value: unknown): Record<string, unknown> {
 /** The reviewed v0.3 blueprint schema is append-only and static. It intentionally
  * does not implement proposed crests, ranks, portal, props, or mastery triggers.
  */
-export function validateBlueprint(course: "keep" | "meadow", value: unknown, context: CampaignContext = m2Context) {
+export function validateBlueprint(course: "keep" | "meadow", value: unknown, context: CampaignContext = integratedContext) {
   const data = record(value);
   if (data.schema !== "starstep-preproduction-blueprint/v0.3" || data.status !== "proposal_not_runtime" || !Array.isArray(data.solids)) throw new Error("unsupported v0.3 blueprint");
   const level = levelFor(context, course);
   const pinned = course === "keep" ? 8 : 15;
+  const castle = course === "keep" && level.castle ? castlePieces() : [];
+  const authored = (index: number) => {
+    const piece = castle[index - 17];
+    return piece && JSON.stringify(piece) === JSON.stringify(level.solids[index]) ? piece : undefined;
+  };
   if (level.solids.some((s) => s.move)) throw new Error("static blueprint cannot replace moving-platform metadata");
   if (data.solids.length < level.solids.length || data.solids.length > 1000) throw new Error("invalid solid count");
   const ids = new Set<string>();
@@ -303,9 +307,16 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown, con
       if (s.status !== "existing" || s.sourceSolidIndex !== index) throw new Error("invalid baseline solid: " + s.id);
     } else {
       if (s.status !== "proposed" || s.sourceSolidIndex !== null) throw new Error("non-append-only solid: " + s.id);
-      for (const [i, previous] of solids.entries()) if (depth(computed, previous) > 1e-8) findings.push(s.id + " intersects candidate solid " + i);
+      for (const [i, previous] of solids.entries()) {
+        if (depth(computed, previous) <= 1e-8) continue;
+        // Preserve a castle joint only when both solids still match their authored slots.
+        const a = authored(index), b = authored(i);
+        if (a && b && depth(a, b) > 1e-8) continue;
+        findings.push(s.id + " intersects candidate solid " + i);
+      }
     }
-    solids.push(computed);
+    // Preserve verified collision metadata (including climbable faces) and exact coordinates.
+    solids.push(prior ? structuredClone(prior) : computed);
   }
   const staticChecks = validateCatalog({ ...context, levels: { ...context.levels, [course]: { ...level, solids } } });
   return {
@@ -318,7 +329,7 @@ export function validateBlueprint(course: "keep" | "meadow", value: unknown, con
 export type OverlayCourse = "keep" | "meadow";
 
 export function validateBlueprintOverlays(
-  entries: readonly { course: OverlayCourse; value: unknown }[], context: CampaignContext = m2Context,
+  entries: readonly { course: OverlayCourse; value: unknown }[], context: CampaignContext = integratedContext,
 ) {
   if (!entries.length) throw new Error("at least one overlay is required");
   const seen = new Set<OverlayCourse>();

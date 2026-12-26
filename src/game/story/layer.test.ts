@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { m3Campaign } from "@/game/content/campaign";
-import { memoryCampaign, memoryStorage, v2Record } from "@/game/m2-test-fixture";
+import { memoryCampaign, memoryStorage, v2Record } from "@/game/test-fixture";
 import { Input } from "@/game/input";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";

@@ -1,5 +1,7 @@
 # STARSTEP Preproduction Index — archived v0.3 and live v0.4.1
 
+> **Scope of this record.** Preserve the original art decisions, source names and review history. All game commands and previous campaign targets below are historical. Use the [current integrated workflow](../../scripts/README.md) for new work.
+
 **20 December 2026 · Priority 5 production is active.** The owner lifted the production hold for the existing integrated 16-crest campaign. Priority 4 closed with outstanding validation carried forward. Prior decisions remain dated evidence. Independent visual acceptance and physical play remain open. Release and deployment are excluded. [Scope and sequencing](../verification/priority-5-production.md)
 
 **20 December 2026 · Toon A selected and D8 in effect.** The four standalone phone material trials are waived. This replaces the provisional and conditional statements below. Both ART-02 gates remain open. [Owner record](stage7/owner-decisions.md#priority-5-material-and-meadow-reference)

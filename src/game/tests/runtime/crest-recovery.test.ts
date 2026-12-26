@@ -4,13 +4,13 @@ import { setImmediate } from "node:timers/promises";
 import { projectRestoreSeals } from "@/game/course-rules";
 import { crestCard, postgame } from "@/game/hud-model";
 import { Input } from "@/game/input";
-import { memoryStorage } from "@/game/m2-test-fixture";
+import { memoryStorage } from "@/game/test-fixture";
 import { browserUpgradeHost, openCampaign } from "@/game/m3-persistence";
 import { m3Campaign } from "@/game/content/campaign";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { stepSection } from "@/game/m3-route-runner";
 import { crownTraversal, sectionRoute, type SectionTick } from "@/game/m3-routes";
-import { bootIntegrated, bootReview } from "@/game/review-boot";
+import { bootIntegrated } from "@/game/campaign-boot";
 import { SAVE_WARNINGS, V2_KEY, type CampaignStorage, type LegacySignal, type M3Definition, type SaveV2 } from "@/game/save-v2";
 import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
@@ -19,7 +19,7 @@ const last = "clouds-far", summit = "crown-finale";
 type Fault = "deny" | "lost" | "written" | "ok";
 
 /** Isolate only the storage boundary. No preloaded save or synthetic contact. */
-async function reach(t: TestContext, target: string, fault: Fault, partial = false) {
+async function reach(t: TestContext, target: string, fault: Fault) {
   const handlers = new Set<(event: LegacySignal) => void>();
   let raw: string | null = null, previous: string | null = null, failReadback = false;
   const port = {
@@ -50,9 +50,7 @@ async function reach(t: TestContext, target: string, fault: Fault, partial = fal
       storage, log() {},
       host: { listen(fn: (event: LegacySignal) => void) { handlers.add(fn); return () => { handlers.delete(fn); }; } },
     };
-    const boot = (partial
-      ? await bootReview({ VITE_STARSTEP_REVIEW_STAGE: "ember", VITE_STARSTEP_REVIEW_ART: "illustrated" }, deps)
-      : await bootIntegrated({}, deps))!;
+    const boot = (await bootIntegrated({}, deps))!;
     const { campaign, context } = boot;
     t.after(() => campaign.dispose());
     await campaign.watch.settled();
@@ -178,7 +176,7 @@ for (const target of [last, summit]) {
   const before = target === last ? 3 : 12;
   for (const signal of ["focus", "pageshow", "mute"] as const) for (const together of [true, false]) {
     test(`${target} · ${signal} success ${together ? "batched with" : "after"} denial preserves Retry and the prior save`, async t => {
-      const r = await reach(t, target, "deny", target === last && signal !== "pageshow");
+      const r = await reach(t, target, "deny");
       const { campaign, sim } = r;
       assert.equal(r.raw(), r.previous());
       const prior = r.stored();

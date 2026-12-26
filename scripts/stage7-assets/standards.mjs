@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 const req = createRequire(import.meta.url);
 
 // The Khronos package runs locally. Never resolve external buffers or textures.
-export async function standardReport(bytes) {
+export async function standardReport(bytes, format = "glb") {
   let validator;
   try {
     validator = req("gltf-validator");
@@ -15,7 +15,7 @@ export async function standardReport(bytes) {
   const version = validator.version();
   try {
     const r = await validator.validateBytes(new Uint8Array(bytes), {
-      format: "glb",
+      format,
       writeTimestamp: false,
       maxIssues: 100,
       externalResourceFunction: async () => {

@@ -11,7 +11,7 @@ export type Mode = "title" | "play" | "pause" | "crest";
 export type Announcement = { id: number; text: string };
 
 export type Hud = {
-  /** Shared by integrated M3 and its narrower studies. Absent in M2. */
+  /** Available once the integrated campaign has mounted. */
   review?: {
     context: CampaignContext;
     legacy: ReadonlySet<LegacyGate>;

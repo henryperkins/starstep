@@ -37,18 +37,6 @@ export function readGraphics(storage: StorageAccess, initial: Preset = "balanced
   return { preset: initial, issue: "invalid" };
 }
 
-export function saveGraphics(storage: StorageAccess, preset: Preset, initial?: Preset): Preference {
-  const previous = readGraphics(storage, initial);
-  if (previous.issue === "newer" || previous.issue === "unavailable") return previous;
-  try {
-    const port = storage();
-    const raw = JSON.stringify({ v: 1, preset });
-    port?.setItem(GRAPHICS_KEY, raw);
-    if (port?.getItem(GRAPHICS_KEY) === raw) return { preset, issue: null };
-  } catch { /* Keep showing the last stored choice. */ }
-  return { preset: previous.preset, issue: "unavailable" };
-}
-
 export type GraphicsDevice = {
   mobile: boolean;
   dpr: number;

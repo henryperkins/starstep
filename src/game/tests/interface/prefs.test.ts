@@ -1,30 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getVolume, isMuted, setMuted, setVolume } from "@/game/audio";
-import { DEFAULT_PREFS, PREFS_KEY, PrefsRepository } from "@/game/prefs";
+import { DEFAULT_PREFS, PREFS_KEY, LegacyPrefsReader } from "@/game/prefs";
 import { SAVE_KEY } from "@/game/save";
 
 function fixture() {
   const memory = new Map([[SAVE_KEY, "unrelated"]]);
-  let denial = false;
-  let discard = false;
-  const repository = new PrefsRepository(() => ({
-    getItem: (key) => memory.get(key) ?? null,
-    setItem: (key, raw) => {
-      if (denial) throw new Error("denied");
-      if (!discard) memory.set(key, raw);
-    },
+  const repository = new LegacyPrefsReader(() => ({
+    getItem: key => memory.get(key) ?? null, setItem: assert.fail,
   }));
-  return { repository, memory, deny: () => { denial = true; }, discard: () => { discard = true; } };
+  return { repository, memory };
 }
 
-test("preferences round-trip with clamps without touching the save key", () => {
+test("legacy preferences import with clamps without touching the save key", () => {
   const { repository, memory } = fixture();
   assert.deepEqual(repository.load(), { prefs: DEFAULT_PREFS, status: "empty", warning: null });
   const next = { ...DEFAULT_PREFS, volume: -0.5, sensitivity: 3, reducedMotion: true };
-  assert.equal(repository.save(next).ok, true);
+  memory.set(PREFS_KEY, JSON.stringify(next));
   assert.deepEqual(repository.load().prefs, { v: 1, volume: 0, reducedMotion: true, sensitivity: 2 });
-  assert.equal(repository.save({ ...next, volume: 2, sensitivity: 0.1 }).ok, true);
+  memory.set(PREFS_KEY, JSON.stringify({ ...next, volume: 2, sensitivity: 0.1 }));
   assert.deepEqual(repository.load().prefs, { v: 1, volume: 1, reducedMotion: true, sensitivity: 0.4 });
   assert.equal(memory.get(SAVE_KEY), "unrelated");
 });
@@ -42,19 +36,7 @@ test("damaged and future settings are not overwritten", () => {
     assert.equal(loaded.status, status);
     assert.ok(loaded.warning);
     assert.deepEqual(loaded.prefs, DEFAULT_PREFS);
-    assert.equal(repository.save({ ...DEFAULT_PREFS }).ok, false);
     assert.equal(memory.get(PREFS_KEY), raw);
-  }
-});
-
-test("a denied or discarded preference write is reported, not confirmed", () => {
-  const denied = fixture();
-  const discarded = fixture();
-  denied.deny();
-  discarded.discard();
-  for (const { repository, memory } of [denied, discarded]) {
-    assert.equal(repository.save({ ...DEFAULT_PREFS, volume: 0.5 }).ok, false);
-    assert.equal(memory.has(PREFS_KEY), false);
   }
 });
 

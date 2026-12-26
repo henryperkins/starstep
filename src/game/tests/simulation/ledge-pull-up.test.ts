@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import type { AttemptRule } from "@/game/course-rules";
 import { releaseTouch, setTouchMove } from "@/game/input";
 import { plat } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { MOVEMENT_RULES, TUNE } from "@/game/sim";
 import { block, climbFixture, hanging, near } from "@/game/tests/climb-fixture";
 
@@ -166,7 +166,7 @@ test("a grab cancels a mastery attempt and a pull-up never completes one", () =>
 });
 
 test("the Timber Trail deck and the Ring mastery landing stay locked after a grab", () => {
-  const context = buildReviewContext("ring", "graybox");
+  const context = buildIntegratedContext();
   /** Tick with no keys until `done()`, at most `limit` times. A callback also keeps TypeScript from narrowing the action. */
   const tickUntil = (game: ReturnType<typeof courseFixture>, done: () => boolean, limit: number) => {
     for (let n = 0; n < limit && !done(); n++) game.tick([]);

@@ -4,10 +4,7 @@ import { Texture } from "three";
 import { paints } from "@/game/art/terrain-paint";
 import { formats } from "@/game/art/brush-queue";
 import { supplyBrushes, terrainGeometry, terrainPainting } from "@/game/art/terrain";
-import { buildM3Keep } from "@/game/content/keep-m3";
-import { m3Campaign } from "@/game/content/campaign";
 import { LEVELS } from "@/game/levels";
-import { withCastle } from "@/game/content/castle";
 
 test("A decoded brush is used once per World. A late or broken image cannot replace a visible surface", () => {
   const original = Object.getOwnPropertyDescriptor(globalThis, "document");
@@ -59,8 +56,7 @@ test("A decoded brush is used once per World. A late or broken image cannot repl
 });
 
 test("The title's painter has a sheet for every surface of Skykeep, with the castle in place", () => {
-  const keep = withCastle(buildM3Keep(LEVELS.keep, m3Campaign));
-  const roles = terrainGeometry("keep", keep.solids, true);
+  const roles = terrainGeometry("keep", LEVELS.keep.solids, true);
   const names = [...roles.keys()];
   assert.ok(names.includes("sand"), "sand");
   const missing = names.filter(role => !Object.hasOwn(formats, role));
