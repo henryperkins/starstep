@@ -108,12 +108,12 @@ function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lea
     for (let i = 0; i < n; i++) {
       const k = shingle ? rand() : 0.5;
       b.quad(lo(i), lo(i + 1), hi(i + 1), hi(i), k < 0.19 ? tile : low, k > 0.85 ? tile : high);
-      if (shingle) b.wash(8 + (i % 4) * 56, 8, 56, great ? 24 : 48);
+      if (shingle) b.wash(8 + i % 2 * 112, 8, 112, great ? 48 : 24);
     }
   };
   const hip = great ? 0.59 : 0.71;
   const skirt = ring(eave, rx, rz, hip);
-  course(ring(eave, w - 0.08, d - 0.08, 1), skirt, umber, 0x38253b);
+  course(ring(eave, w - 0.08, d - 0.08, 1), skirt, 0x54414a, 0x967964);
   const corners = ring(top + 0.04, w + 0.08, d + 0.08, 1);
   const line = ring(eave + 0.18, rx - 0.014, rz - 0.014, hip);
   course(skirt, line, 0xe98825, 0xfff0a0);
@@ -139,7 +139,9 @@ function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lea
       const p = (u: number, v: number): Point => [h * sin(a) + u * cos(a), top + v, h * cos(a) - u * sin(a)];
       slit(b, p, 0.298, 0.29, 0.96);
     }
-    course(ring(shoulder - 0.13, w, d), ring(shoulder, rx, rz), shade, 0x182c38);
+    const rim = ring(shoulder - 0.095, rx, rz);
+    course(ring(shoulder - 0.16, w, d), rim, 0x4b5e6a, 0x97afb4);
+    course(rim, ring(shoulder, rx, rz), light, tile);
   } else {
     course(corners, ring(shoulder, rx, rz), shade, light);
   }
@@ -316,12 +318,19 @@ function standard(b: Inlay, x: number) {
   b.jewel(0, 0.22, 0.18, 0.2, 0.065, cream, gold, 0.1);
   for (const s of [-1, 1]) {
     b.jewel(1.46 * s, 0, 0.13, 0.14, 0.053, cream, gold, 0.08);
-    const fold = (u: number, v: number): Point => [u * s, v, 0.095 + (1.24 - u) * 0.079];
+    const fold = (u: number, v: number, bias = 0): Point => [u * s, v, 0.095 + (1.24 - u) * 0.079 + bias];
     const hem = fold(1.24, -3.58), notch = fold(0, -2.85), edge = fold(1.1, -3.29);
     b.quad(fold(0, 0), fold(1.1, 0), edge, fold(0, -2.66),
       s > 0 ? 0x047274 : 0x129590, s > 0 ? 0x073248 : 0x095459);
     b.quad(fold(1.1, 0), fold(1.24, 0), hem, edge, 0xffdf76, 0xd3882f);
     b.quad(fold(0, -2.66), edge, hem, notch, gold, cream);
+    // The lining shows above the parapet. Hem it round the mast and
+    // echo the courier's wings on the side seen from the terrace.
+    const stitch = (u: number, v: number) => fold(u, v, -0.012);
+    b.quad(stitch(0.09, -0.13), stitch(1.08, -0.13), stitch(1.08, -0.06), stitch(0.09, -0.06), copper, gold);
+    for (const y of [-0.35, -0.59]) {
+      b.quad(stitch(0.15, y - 0.21), stitch(0.81, y + 0.078), stitch(0.68, y - 0.08), stitch(0.15, y - 0.33), cream, gold);
+    }
     for (let j = 0; j < 3; j++) {
       const v = -1.17 - j * 0.235, u = 0.85 - j * 0.16;
       b.quad([0.045 * s, v, 0.205], [u * s, v + 0.43 - j * 0.09, 0.15],
@@ -374,8 +383,13 @@ function pinnacle(b: CastleBrush, side: number) {
   for (let i = 0; i < n; i++) b.tri(start(i), start(i + 1), [0, 18.94, -1.77], gold, gold, cream);
   for (let i = 0; i < n; i += 2) {
     const a = (i + 0.5) * 2 * PI / n;
-    const windowPoint = (u: number, v: number): Point =>
-      [1.4 * sin(a) + u * cos(a), v, 1.4 * cos(a) - u * sin(a) - 1.77];
+    const windowPoint = (u: number, v: number): Point => {
+      // Follow the taper and the flat of the twelve-sided drum. A
+      // constant radial offset leaves the jamb floating at the sill.
+      const radius = 1.33 + (v - 10.89) * (1.42 - 1.33) / (13.94 - 10.89);
+      const h = radius * cos(PI / n) + 0.011;
+      return [h * sin(a) + u * cos(a), v, h * cos(a) - u * sin(a) - 1.77];
+    };
     slit(b, windowPoint, 0.29, 12.01, 13.22);
   }
 }

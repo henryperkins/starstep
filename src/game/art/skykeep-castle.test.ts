@@ -212,6 +212,19 @@ test("The two carved pinnacles stay beyond the rear edge, never over a roof or r
     const finials = faces.filter(([a]) => !coverPart.getX(a) && Math.abs(side * position.getX(a) - 9.25) < 2.6 &&
       position.getZ(a) < -30 && position.getY(a) > hall.max[1]);
     assert(finials.length > 0);
+    const glazing = (i: number) => {
+      const u = geometry.attributes.uv.getX(i) * 512;
+      return u > 250 && u < 375;
+    };
+    const stone = faces.filter(([a]) => !glazing(a) && position.getZ(a) < -38);
+    const glass = [...new Set(finials.flat())].filter(glazing);
+    assert(glass.length >= 6 * 4);
+    for (const i of glass) {
+      const p = point(i);
+      const inward = new T.Vector3(side * 9.64 - p.x, 0, -39.77 - p.z).normalize();
+      const wall = meet(new T.Ray(p, inward), stone);
+      assert(wall && wall.d > 0 && wall.d < 0.018, "detached window at " + p.toArray());
+    }
     const points = finials.flat().map(point);
     const bounds = new T.Box3().setFromPoints(points);
     assert(bounds.max.y > solid(56).max[1] && bounds.max.y < 19);
