@@ -389,7 +389,15 @@ export function skyline(course: CourseId, rich: boolean, low = false, castle = f
     }
     if (setting) setting.visible = enabled;
   };
-  return { group, mist: fog, local, drift: (seconds: number, limit = false, downwind = false, living = false) => {
+  // The village has moving flags. Its clipping bounds depend on the
+  // breeze at the start of each visit. Drop it after releasing GPU data.
+  const releaseVillage = () => {
+    if (!castle || !courtyard || !setting) return;
+    group.remove(setting);
+    setting = undefined;
+    turns = undefined;
+  };
+  return { group, mist: fog, local, releaseVillage, drift: (seconds: number, limit = false, downwind = false, living = false) => {
     trim = limit;
     alive = living;
     for (const { roll } of [clouds, valley]) roll?.(living ? seconds : undefined);

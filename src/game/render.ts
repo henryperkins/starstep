@@ -512,6 +512,9 @@ export class World {
   private skyMat: THREE.ShaderMaterial;
   private horizon?: THREE.Mesh;
   private panorama?: ReturnType<typeof skyline>;
+  // The preset belongs to this World. Only the castle's two painted layers
+  // keep their CPU buffers and visibility boxes between visits.
+  private courtPanorama?: ReturnType<typeof skyline>;
   private readonly grade: ReturnType<typeof courseLight>;
   private daylight?: ReturnType<typeof daylight>;
   private wind?: ReturnType<typeof windField>;
@@ -2105,7 +2108,10 @@ export class World {
       return;
     }
     if (painted && !this.panorama) {
-      this.panorama = skyline(sim.level.id, this.plan.effective === "high", this.plan.effective === "performance", sim.level.castle);
+      const court = sim.level.id === "keep" && sim.level.castle;
+      this.panorama = (court && this.courtPanorama) ||
+        skyline(sim.level.id, this.plan.effective === "high", this.plan.effective === "performance", sim.level.castle);
+      if (court) this.courtPanorama = this.panorama;
       this.levelRoot.add(this.panorama.group);
     }
     if (this.panorama) {
@@ -2399,6 +2405,7 @@ export class World {
     delete this.renderer.domElement.dataset.emberArt;
     delete this.renderer.domElement.dataset.crownArt;
     this.disposeTree(this.levelRoot);
+    if (this.courtPanorama?.group.parent === this.levelRoot) this.courtPanorama.releaseVillage();
     this.lavaMat = null;
     this.forgePaint = undefined;
     this.lavaCenterZ = 0;
@@ -2425,6 +2432,7 @@ export class World {
     this.cancelApproach?.();
     if (this.openingPending) delete this.renderer.domElement.dataset.skykeep;
     this.disposeLevel();
+    this.courtPanorama = undefined;
     this.disposeTree(this.scene);
     disposeOwned(this.sharedResources());
     this.skykeepFinishes.clear();

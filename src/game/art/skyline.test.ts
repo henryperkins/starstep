@@ -181,3 +181,47 @@ test("The Keep's existing cloud batch frames both sides of the spire in clear bl
     }
   }
 });
+
+test("A returning Keep can reuse its painted sky without carrying over the previous village or flag bounds", () => {
+  const camera = new T.PerspectiveCamera(55.8, 1.6, 0.12, 210);
+  const court = () => skyline("keep", false, false, true);
+  const show = (sky: ReturnType<typeof skyline>, wind: number, living: boolean) => {
+    sky.local(true);
+    sky.drift(wind, true, true, living);
+    sky.group.updateMatrixWorld(true);
+    return sky.group.children.map(child => {
+      const mesh = child as T.Mesh;
+      Reflect.apply(mesh.onBeforeRender, mesh, [null, null, camera]);
+      const { index, attributes, drawRange } = mesh.geometry;
+      return [mesh.name, mesh.rotation.y, attributes.position.array.slice(), index!.array.slice(0, drawRange.count)];
+    });
+  };
+  const leave = (sky: ReturnType<typeof skyline>) => {
+    for (const mesh of sky.group.children as T.Mesh<T.BufferGeometry, T.Material>[]) {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+    sky.releaseVillage();
+  };
+  const sky = court();
+  const [cloud, ridge] = sky.group.children;
+  camera.position.set(0, 4.525, 26.38);
+  camera.updateMatrixWorld();
+  show(sky, 24, true);
+  const oldTown = sky.group.children[2];
+  leave(sky);
+  assert.deepEqual(sky.group.children, [cloud, ridge]);
+  for (const living of [false, true]) {
+    const fresh = court();
+    for (const [i, angle] of [1.4, -1.3, 0, Math.PI].entries()) {
+      camera.aspect = i % 2 ? 390 / 844 : 1.6;
+      camera.updateProjectionMatrix();
+      camera.rotation.set(-0.17, angle, 0, "YXZ");
+      camera.updateMatrixWorld();
+      assert.deepEqual(show(sky, 6 + i, living), show(fresh, 6 + i, living));
+      assert.notEqual(sky.group.children[2], oldTown);
+    }
+    leave(sky);
+    leave(fresh);
+  }
+});
