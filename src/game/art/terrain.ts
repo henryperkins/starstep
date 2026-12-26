@@ -3,6 +3,7 @@ import type { Level, Solid } from "@/game/levels";
 import type { Sim } from "@/game/sim";
 import { models } from "../../../docs/preproduction/specimens/moss-study/carvings.mjs?terrain";
 import type { BrushSources } from "./brush-queue";
+import { mountGeometry } from "@/game/art/geometry-buffers";
 import { paints } from "@/game/art/terrain-paint";
 import { lawnPaint } from "@/game/art/skykeep-paving";
 
@@ -395,9 +396,33 @@ export function dressCanopy(geo: T.BufferGeometry, shrub: boolean) {
   geo.userData.leafCount = count;
 }
 
+// Runtime solids are recreated on each visit. Keep one unshaded template per
+// castle, keyed by the ordered inputs used to batch its faces.
+const grounds = new WeakMap<Level, {
+  layout: string;
+  floor: Map<Role, T.BufferGeometry>;
+  basin: Map<Role, T.BufferGeometry>;
+}>();
+
+function castleGround({ level, solids }: Sim) {
+  const layout = JSON.stringify(solids.map(({ min, max, mat, move }) => [min, max, mat, move]));
+  let saved = grounds.get(level);
+  if (saved?.layout !== layout) {
+    saved = {
+      layout,
+      floor: terrainGeometry("keep", solids, true),
+      basin: terrainGeometry("keep", [solids[3]]),
+    };
+    grounds.set(level, saved);
+  }
+  return saved;
+}
+
 export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture, pending?: FirstPaint, grass?: T.Texture): T.Mesh | null {
   const keep = sim.level.id === "keep";
-  for (const [role, geometry] of terrainGeometry(sim.level.id, sim.solids, keep)) {
+  const fixed = keep && sim.level.castle && sim.context?.treatment === "illustrated" ? castleGround(sim) : undefined;
+  for (const [role, geo] of fixed?.floor ?? terrainGeometry(sim.level.id, sim.solids, keep)) {
+    const geometry = fixed ? mountGeometry(geo.attributes, geo.index) : geo;
     const surface = role === "meadow" && grass
       ? new T.MeshToonMaterial({ map: grass, gradientMap: ramp, vertexColors: true, color: 0xf4ffed })
       : material(role, ramp, pending);
@@ -413,8 +438,9 @@ export function addTerrain(root: T.Group, sim: Sim, ramp: T.Texture, pending?: F
     // it out here avoids cutting holes in the other batched stone surfaces.
     const fallback = new T.Group();
     fallback.name = "basin-fallback";
-    for (const [role, geo] of terrainGeometry("keep", [sim.solids[3]])) {
-      const mesh = new T.Mesh(geo, material(role, ramp, pending));
+    for (const [role, geo] of fixed?.basin ?? terrainGeometry("keep", [sim.solids[3]])) {
+      const geometry = fixed ? mountGeometry(geo.attributes, geo.index) : geo;
+      const mesh = new T.Mesh(geometry, material(role, ramp, pending));
       mesh.castShadow = mesh.receiveShadow = true;
       fallback.add(mesh);
     }

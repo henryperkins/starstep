@@ -218,6 +218,68 @@ test("The orchard holds both unsupported M05 trees and retains the M03 edge and 
   assert.equal(orchardAnchors(LEVELS.keep).length, 7);
 });
 
+test("castle returns share fixed terrain buffers and start with unshaded colours", (t) => {
+  for (const role of Object.keys(paints) as (keyof typeof paints)[]) {
+    t.mock.method(paints, role, () => ({ width: 512, height: 512 }));
+  }
+  const { sim, input } = courseFixture("keep", undefined, buildIntegratedContext());
+  t.after(() => input.dispose());
+  const ramp = new T.Texture();
+  sim.solids = structuredClone(sim.solids);
+  function visit() {
+    const root = new T.Group();
+    addTerrain(root, sim, ramp);
+    const terrain = root.children.filter(m => m.name.startsWith("terrain-"));
+    const floor = terrainGeometry("keep", sim.solids, true);
+    assert.deepEqual(terrain.map(m => m.name), [...floor.keys()].map(role => "terrain-" + role));
+    const meshes = [...terrain, ...root.getObjectByName("basin-fallback")!.children] as T.Mesh[];
+    const reference = [...floor.values(), ...terrainGeometry("keep", [sim.solids[3]]).values()];
+    assert.equal(meshes.length, reference.length);
+    for (const [i, { geometry }] of meshes.entries()) {
+      assert.deepEqual(geometry.index!.array, reference[i].index!.array);
+      assert.deepEqual(Object.keys(geometry.attributes), Object.keys(reference[i].attributes));
+      for (const key of Object.keys(geometry.attributes)) {
+        assert.deepEqual(geometry.attributes[key].array, reference[i].attributes[key].array, key);
+      }
+    }
+    return meshes;
+  }
+
+  const first = visit();
+  for (const { geometry } of first) {
+    geometry.attributes.color.setXYZ(0, -1, -1, -1);
+    geometry.setAttribute("uv1", geometry.attributes.uv);
+    geometry.setDrawRange(0, 0);
+    geometry.dispose();
+  }
+  sim.solids = structuredClone(sim.solids);
+  for (const [i, { geometry, material }] of visit().entries()) {
+    const prior = first[i].geometry;
+    assert.notEqual(material, first[i].material);
+    assert.notEqual(geometry, prior);
+    assert.equal(geometry.drawRange.count, Infinity);
+    assert.notEqual(geometry.index, prior.index);
+    assert(geometry.index!.array === prior.index!.array, first[i].name);
+    assert.notEqual(geometry.attributes.color.array, prior.attributes.color.array);
+    for (const key of ["position", "normal", "uv"]) {
+      assert.notEqual(geometry.attributes[key], prior.attributes[key]);
+      assert(geometry.attributes[key].array === prior.attributes[key].array, key);
+    }
+  }
+
+  const solids = sim.solids;
+  solids[29].min[0] += 0.25;
+  visit();
+  solids[3].max[1] += 0.25;
+  visit();
+  solids[29].mat = "wood";
+  visit();
+  solids[29].move = { axis: "x", amp: 1, period: 4 };
+  visit();
+  [solids[7], solids[8]] = [solids[8], solids[7]];
+  visit();
+});
+
 test("the seven courtyard plants keep their contacts and their single instanced atlas", (t) => {
   for (const role of Object.keys(paints) as (keyof typeof paints)[]) {
     t.mock.method(paints, role, () => ({ width: 512, height: 512 }));
