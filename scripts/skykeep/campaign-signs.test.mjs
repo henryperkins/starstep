@@ -5,6 +5,7 @@ import { gameImports } from "./test-imports.mjs";
 
 const hooks = gameImports();
 const { addCrownGate, addSkykeep } = await import("../../src/game/art/skykeep.ts");
+const { shadeSurfaces } = await import("../../src/game/art/surface-shading.ts");
 const { CameraCover } = await import("../../src/game/camera-cover.ts");
 const { buildIntegratedContext } = await import("../../src/game/content/integrated.ts");
 const { projectRestoreSeals } = await import("../../src/game/course-rules.ts");
@@ -235,6 +236,56 @@ test("a return leaves an unchanged sign as it was painted and repaints one whose
   opened.advance();
   assert.ok(opened.words("clouds").includes("Open"), opened.words("clouds").join(" / "));
   assert.equal(opened.sign("meadow").image.paints, before[0], "Meadow's sign has not changed");
+});
+
+test("a return reuses gate masonry without carrying over shading, camera cover or a previous layout", t => {
+  const world = { ramp: new T.Texture(), finishes: new Map() };
+  const names = ["skykeep-arches", "gate-frame-crown", "gate-backing-crown",
+    "gate-backing-meadow", "gate-backing-clouds", "gate-backing-ember"];
+  const masonry = root => names.map(name => root.getObjectByName(name));
+  const first = mount(t, integrated, v2Record([]), world);
+  const before = masonry(first.root);
+  const unshaded = before.map(mesh => mesh.geometry.attributes.color.array.slice());
+  shadeSurfaces(first.root, first.sim.level, { contacts: true, filtering: 4 });
+  assert.notDeepEqual(before[0].geometry.attributes.color.array, unshaded[0]);
+  for (const mesh of before) {
+    mesh.visible = false;
+    mesh.geometry.dispose();
+  }
+  const again = mount(t, buildIntegratedContext(), v2Record(order), world);
+  const returned = masonry(again.root);
+  for (const [i, mesh] of returned.entries()) {
+    const prior = before[i];
+    assert.notEqual(mesh, prior);
+    assert.notEqual(mesh.geometry, prior.geometry);
+    assert.ok(mesh.visible && mesh.castShadow && mesh.receiveShadow);
+    for (const key of ["position", "normal", "uv"]) {
+      assert.ok(mesh.geometry.attributes[key].array === prior.geometry.attributes[key].array, mesh.name + " " + key);
+    }
+    assert.notEqual(mesh.geometry.attributes.color.array, prior.geometry.attributes.color.array);
+    assert.deepEqual(mesh.geometry.attributes.color.array, unshaded[i]);
+  }
+  assert.ok(again.words("crown").includes("Open"));
+  const cover = new CameraCover(), stone = returned.map(mesh => mesh.material);
+  cover.add(...returned);
+  cover.update(new T.PerspectiveCamera(), null);
+  returned.forEach((mesh, i) => assert.notEqual(mesh.material, stone[i]));
+  cover.clear();
+  returned.forEach((mesh, i) => assert.equal(mesh.material, stone[i]));
+
+  const shifted = buildIntegratedContext(), keep = shifted.levels.keep;
+  for (const anchor of [...keep.doors, ...keep.props.filter(p => p.k === "arch")]) {
+    anchor.x += 0.25;
+    anchor.z += 0.5;
+  }
+  const moved = masonry(mount(t, shifted, v2Record([]), world).root);
+  const other = masonry(mount(t, shifted, v2Record([])).root);
+  for (const [i, mesh] of moved.entries()) {
+    const p = mesh.geometry.attributes.position, base = before[i].geometry.attributes.position;
+    assert.ok(Math.abs(p.getX(0) - base.getX(0) - 0.25) < 0.00001, mesh.name);
+    assert.ok(Math.abs(p.getZ(0) - base.getZ(0) - 0.5) < 0.00001, mesh.name);
+    assert.notEqual(p.array, other[i].geometry.attributes.position.array, mesh.name);
+  }
 });
 
 test("Each visit gets one castle and registers its own trim with camera cover", t => {

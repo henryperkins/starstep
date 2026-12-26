@@ -128,6 +128,45 @@ function addArch(stones: THREE.BufferGeometry[], { x, y, z }: Arch, crown = fals
   return geometry;
 }
 
+type Stonework = {
+  layout: string;
+  backings: THREE.BufferGeometry["attributes"][];
+  frame: THREE.BufferGeometry["attributes"];
+};
+
+// Each World keeps the latest row of arches and the shallow Crown relief.
+const masonry = new WeakMap<THREE.Texture, { court?: Stonework; crown?: Stonework }>();
+
+function archStonework(ramp: THREE.Texture, arches: Arch[], kind: "court" | "crown") {
+  let world = masonry.get(ramp);
+  if (!world) masonry.set(ramp, world = {});
+  const layout = arches.map(({ x, y, z }) => [x, y, z].join(",")).join("/");
+  let saved = world[kind];
+  if (saved?.layout !== layout) {
+    const blocks: THREE.BufferGeometry[] = [];
+    const backings = arches.map(arch => addArch(blocks, arch, kind === "crown"));
+    const frame = mergeGeometries(blocks);
+    for (const block of blocks) block.dispose();
+    if (kind === "crown") {
+      // Stay over the K02 coping and behind the tablet at the door center.
+      const { z } = arches[0];
+      for (const part of [frame, ...backings]) part.translate(0, 0, -z).scale(1, 1, 0.58).translate(0, 0, z + 0.035);
+    }
+    saved = { layout, backings: backings.map(g => g.attributes), frame: frame.attributes };
+    world[kind] = saved;
+  }
+  // The high preset shades vertex colours in place. Give each visit its own
+  // colours, bounds and GPU buffers, sharing only the fixed arrays.
+  function mount(attributes: THREE.BufferGeometry["attributes"]) {
+    const geometry = new THREE.BufferGeometry();
+    for (const [key, { array, itemSize }] of Object.entries(attributes)) {
+      geometry.setAttribute(key, new THREE.BufferAttribute(key === "color" ? array.slice() : array, itemSize));
+    }
+    return geometry;
+  }
+  return { backings: saved.backings.map(mount), frame: mount(saved.frame) };
+}
+
 function tabletGeometry(floor = 0.51) {
   const shape = new THREE.Shape();
   shape.moveTo(-0.955, floor);
@@ -211,23 +250,20 @@ function addTablet(root: THREE.Group, arch: Arch, door: DoorDef, finish: Materia
 }
 
 /** One shallow, closed tower relief in both treatments. Its tablet is repainted
- * in place when a route changes, even at the same count. All resources are
- * owned by the current level, including the single live tablet texture. */
+ * in place when a route changes, even at the same count. Each visit owns
+ * its GPU resources, including the single live tablet texture. */
 export function addCrownGate(root: THREE.Group, sim: Sim, door: DoorDef, ramp: THREE.Texture, brushes?: (() => void)[]) {
   const arch = sim.level.props.find((p): p is Arch => p.k === "arch" && p.x === door.x && p.z === door.z);
   const marker = sim.level.props.find(p => p.k === "marker" && p.kind === "crown");
   if (!arch || marker?.k !== "marker") throw new Error("Crown gate requires its tower arch and lawn inlay");
-  const blocks: THREE.BufferGeometry[] = [];
+  const { backings, frame } = archStonework(ramp, [arch], "crown");
   const stone = new THREE.MeshToonMaterial({ map: limestone(brushes, ramp), vertexColors: true, gradientMap: ramp });
-  const backing = new THREE.Mesh(addArch(blocks, arch, true), stone);
-  const surround = new THREE.Mesh(mergeGeometries(blocks), stone);
-  for (const block of blocks) block.dispose();
+  const backing = new THREE.Mesh(backings[0], stone);
+  const surround = new THREE.Mesh(frame, stone);
   backing.name = "gate-backing-crown";
   surround.name = "gate-frame-crown";
   for (const part of [backing, surround]) {
     part.castShadow = part.receiveShadow = true;
-    // Stay over the K02 coping and behind the tablet at the door center.
-    part.geometry.translate(0, 0, -arch.z).scale(1, 1, 0.58).translate(0, 0, arch.z + 0.035);
   }
   const map = picture(ramp, "crown-tablet", 512, 640);
   const sign = new THREE.Mesh(tabletGeometry(0.82), new THREE.MeshToonMaterial({ map, gradientMap: ramp }));
@@ -770,7 +806,14 @@ export function addSkykeep(
     cache.set(variant, mat);
     return mat;
   };
-  const stones: THREE.BufferGeometry[] = [];
+  const gates = new Map<Arch, DoorDef>();
+  for (const prop of sim.level.props) {
+    if (prop.k !== "arch") continue;
+    const door = sim.level.doors.find(d => d.x === prop.x && d.z === prop.z);
+    if (door && door.course !== "crown") gates.set(prop, door);
+  }
+  const row = gates.size ? archStonework(ramp, [...gates.keys()], "court") : undefined;
+  let nextBacking = 0;
   const stoneFinish = finish("limestone", () => ({ vertexColors: true, map: limestone(brushes, ramp) }));
   const tablets: Array<(state: Sim) => void> = [];
   const systemMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -785,9 +828,9 @@ export function addSkykeep(
         if (marker) direction = marker;
       }
     } else if (prop.k === "arch") {
-      const door = sim.level.doors.find((d) => d.x === prop.x && d.z === prop.z);
-      if (!door || door.course === "crown") continue;
-      const backing = new THREE.Mesh(addArch(stones, prop), stoneFinish);
+      const door = gates.get(prop);
+      if (!door || !row) continue;
+      const backing = new THREE.Mesh(row.backings[nextBacking++], stoneFinish);
       backing.name = "gate-backing-" + door.course;
       backing.castShadow = backing.receiveShadow = true;
       root.add(backing);
@@ -801,10 +844,8 @@ export function addSkykeep(
       water = addPool(root, prop, finish);
     }
   }
-  if (stones.length) {
-    const geometry = mergeGeometries(stones);
-    for (const piece of stones) piece.dispose();
-    const arches = new THREE.Mesh(geometry, stoneFinish);
+  if (row) {
+    const arches = new THREE.Mesh(row.frame, stoneFinish);
     arches.name = "skykeep-arches";
     arches.castShadow = true;
     arches.receiveShadow = true;
