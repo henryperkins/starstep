@@ -56,10 +56,13 @@ export function mailFerry(level: Level) {
   b.print(cuts.plank, 0, 0, w - 0.25, d - 0.25, 0, 0xe6ae86, 0xecc193, true);
   b.at("bottom", 0, -h, 0).print(cuts.plank, 0, 0, w, d, 0, 0x9a735b, 0xd6b597);
   b.around(0, 0, 0, w, d, (len) => {
-    b.rect(0, -h / 2, len, h, -0.018, deep, ink);
-    b.rect(0, -0.38, len, 0.039, -0.016, deep, ink);
-    b.print(cuts.wings, 0, -h / 2, 0.855, 0.341, -0.014);
+    // Carry the glaze beside the wings out to the brass shoes. Three
+    // touching panels use the same vertical samples, with no badge seam.
+    const [x, y, w, height] = cuts.wings;
+    const mark = 0.82, side = (len - mark) / 2;
+    b.print([x + 5, y, w - 10, height], 0, -h / 2 - 0.004, mark, 0.318, -0.014);
     for (const s of [-1, 1]) {
+      b.print([s < 0 ? x + 2 : x + w - 5, y, 3, height], s * (side + mark) / 2, -h / 2 - 0.004, side, 0.318, -0.014);
       const u = s * (len / 2 - 0.084);
       b.print(cuts.post, 0, s > 0 ? -0.052 : -h + 0.045, len, s > 0 ? 0.104 : 0.09, -0.01, 0xc79478, 0xffe6c5);
       b.rect(u, -h / 2, 0.168, h, -0.008, bark, honey);

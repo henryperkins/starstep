@@ -67,3 +67,11 @@ On `51b6587` the greeting linked temporary surfaces. It left the new textures an
 On the development GTX 1070, instrumented Chrome with a one-crest Continue recorded gaps of 299.9 and 300.0 ms for an early click and one with 2.2 seconds more title time. The final pair measured 249.9 and 166.7 ms. Across intervening experiments the early case reached 350 ms. Work remains visible and title dwell matters. New program links during the measured interval fell from 31 to 21, with texture uploads in the longer-title sample dropping from 90.4 to 23.7 ms. These are single diagnostics, not displayed production returns or a budget verdict.
 
 The delayed-illustration and cover-link checks failed before the corresponding changes. Afterward the 51 focused tests and Quick (90 tests, lint and type checking) passed.
+
+### Matching the approved entrance and crossing
+
+At the approved welcome viewpoint (24.85, 0.58, 20.75, yaw −0.339, pitch 0.132) the bluebells first disappeared behind both shoes. The revised leaves part around the dressed stone. The inner tufts, trailing east-wall blooms, carved vine below the coping and short grass at the yard edge use the existing flower draws. The ground painting is unchanged. The panel beside the winged letter now samples the same teal glaze all the way to the brass corners.
+
+The desktop development check still counted 128 draws and 187,657 triangles at arrival, with 79 and 135,297 at the blank entrance. Quick on the edits over `828f5f9` passed 82 tests, lint and type checking. The 51 focused tests passed again, including all six ferry bounds and repeated course attachment.
+
+In an earlier browser crossing the westward dismount landed on 1. Eastward, a long approach from 1 left Pip a little right of centre and he landed safely at x 22.71 on 34, adjoining the expected arch 33. A shorter approach with reduced motion landed on 33. The deck carried Pip over 6.3 units each way with all eight hearts. The second kick of a four-kick ascent completed an eight-stamp fixture. The board lit from left to right, both flags rose and a further jump from the rim reached the roof. A separate upward jump on 79 rang the bell again without a second notice.
