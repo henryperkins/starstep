@@ -95,7 +95,9 @@ const courtBanks: Partial<Record<number, [angle: number, rise: number, width: nu
 
 export function skyline(course: CourseId, rich: boolean, low = false, castle = false) {
   const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
-  const farm = course === "meadow", courtyard = course === "keep" && castle;
+  // Each course owns its sky. The larger walk only changes the distance
+  // to the village below, never the cloud banks or the mountain geometry.
+  const farm = course === "meadow", courtyard = course === "keep";
   const phase = farm ? 1.24 : ember ? 2.7 : 0.32;
   const random = seedStream(farm ? 173 : isles ? 521 : ember ? 651 : crown ? 703 : 319);
   const [snow, rock, middle, dark, fog, sunlight, shade] = colors[course];
