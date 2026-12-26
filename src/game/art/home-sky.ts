@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Inlay, type Point } from "@/game/art/inlay";
-import { constellationProgress, restorationWidth, wingGap } from "@/game/victory";
+import { constellationProgress, frameStarWidth, wingGap } from "@/game/victory";
 
 // The same eight knots on each side as scripts/skykeep/restoration.py.
 // Use these for both the star outlines and the fallback on a slow load.
@@ -15,9 +15,9 @@ export function constellationFit(aspect: number) {
   return Math.min(1, (Math.max(6.2, 7.2 * aspect) + 8.65 * aspect) / 18.3);
 }
 
-/** Hang the finale's stars for one lens. Over a castle they shrink a little and rise clear of its hall. */
-export function hangStars(sky: T.Object3D, fit: number, castle = false, camera?: T.Camera) {
-  const width = castle && camera ? restorationWidth(camera) : undefined;
+/** The restored castle keeps the victory layout at the current lens aspect. */
+export function hangStars(sky: T.Object3D, fit: number, castle = false, camera?: T.PerspectiveCamera, stars = true) {
+  const width = camera && frameStarWidth(camera, castle, stars);
   if (width !== undefined) {
     const s = T.MathUtils.lerp(0.423, 1.06, width);
     sky.scale.set(s, s, 1);

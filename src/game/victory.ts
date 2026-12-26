@@ -5,14 +5,20 @@ export const revealSeconds = 2.65;
 const sweep = new WeakMap<Camera, number>();
 const castleWidth = new WeakMap<Camera, number>();
 
-/** Only the castle's presentation lens has a wing spread. The live game and
- * photo camera share the same meshes but keep their own arrangement. */
-export function restorationWidth(camera: Camera) {
-  return castleWidth.get(camera);
+/** Lay out the wings for the current lens without changing its view. The
+ * victory shot retains its arrangement even when the extra thread is off. */
+export function frameStarWidth(camera: PerspectiveCamera, castle: boolean, stars = true) {
+  if (!castle || (!stars && !sweep.has(camera))) {
+    castleWidth.delete(camera);
+    return;
+  }
+  const width = MathUtils.smoothstep(camera.aspect, 0.47, 1.4);
+  castleWidth.set(camera, width);
+  return width;
 }
 
 export function wingGap(camera: Camera) {
-  const width = restorationWidth(camera);
+  const width = castleWidth.get(camera);
   return width === undefined ? 0 : MathUtils.lerp(2.55, 5.9, width);
 }
 
@@ -31,9 +37,7 @@ export function frameRestoration(camera: PerspectiveCamera, facade: FacadeLayout
   const [x, y, z] = facade.beacon;
   // Give the flag its own patch of sky between the two flights of stars.
   // Match the portrait and landscape pictures continuously through rotation.
-  const width = MathUtils.smoothstep(aspect, 0.47, 1.4);
-  if (castle) castleWidth.set(camera, width);
-  else castleWidth.delete(camera);
+  const width = frameStarWidth(camera, castle) ?? 0;
   const height = castle ? MathUtils.lerp(26.5, 18, width) : 14.4;
   const span = MathUtils.lerp(Math.max(castle ? 5.7 : 5.4, 10.8 / aspect), Math.max(height, 12.4 / aspect), t);
   camera.fov = castle ? 48 + 13 * width : 48;

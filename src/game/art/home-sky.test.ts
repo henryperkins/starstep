@@ -143,36 +143,56 @@ test("Revealed stars miss the focused Skip control on phones and desktop", () =>
   }
 });
 
-test("The restored sky and its fallback share the castle transform on each lens without accumulating scale", () => {
+test("Restored play and existing saves keep the exact victory star spacing through camera changes and rotation", () => {
   const { campaign } = buildIntegratedContext(), ids = campaign.objectives.map(o => o.id);
   const root = new T.Group(), regalia = courtTrim(root, new T.Group(), campaign.facade);
   regalia(restoredCourt(new Set(ids), { ids, finale: campaign.finale }), 0, true);
   const sky = root.getObjectByName("finale-constellations")!, plain = new T.Group();
   const read = (o: T.Object3D) => [...o.scale.toArray(), ...o.position.toArray()];
-  const reveal = new T.PerspectiveCamera();
+  const reveal = new T.PerspectiveCamera(), camera = new T.PerspectiveCamera(52);
+  function check(lens: T.PerspectiveCamera) {
+    const width = T.MathUtils.smoothstep(lens.aspect, 0.47, 1.4);
+    const scale = T.MathUtils.lerp(0.423, 1.06, width), centre = T.MathUtils.lerp(21.6, 18.6, width);
+    assert.equal(wingGap(lens), T.MathUtils.lerp(2.55, 5.9, width));
+    assert.deepEqual(read(sky), [scale, scale, 1, 0, centre - scale * 13.3, 0]);
+    assert.equal(constellationProgress(lens), 1);
+  }
   for (const aspect of [...lenses, 1.6]) {
+    // Loading a restored save needs no preceding victory shot.
+    camera.aspect = aspect;
+    regalia.frame(camera, true, false, true);
+    check(camera);
     reveal.aspect = aspect;
     frameRestoration(reveal, campaign.facade, revealSeconds, true);
     regalia.frame(reveal, true, false, true);
-    if (aspect === 1.6 || aspect === 390 / 844) {
-      const wide = aspect === 1.6;
-      assert.equal(wingGap(reveal), wide ? 5.9 : 2.55);
-      assert.equal(sky.scale.x, wide ? 1.06 : 0.423);
-      assert(Math.abs(sky.position.y + sky.scale.x * 13.3 - (wide ? 18.6 : 21.6)) < 1e-9);
-    }
-    const camera = new T.PerspectiveCamera(48, aspect), fit = constellationFit(aspect), s = 0.8 * fit;
+    check(reveal);
+    const final = read(sky), gap = wingGap(reveal);
+    regalia.frame(reveal, false, false, true);
+    check(reveal);
     regalia.frame(camera, true, false, true);
-    assert.equal(wingGap(camera), 0);
+    assert.deepEqual(read(sky), final);
+    assert.equal(wingGap(camera), gap);
+    camera.aspect = 1 / aspect;
+    regalia.frame(camera, true, false, true);
+    check(camera);
+    assert.equal(wingGap(reveal), gap);
+    assert.equal(camera.fov, 52);
+    assert.equal(camera.view, null);
+    const fit = constellationFit(camera.aspect), s = 0.8 * fit;
     hangStars(plain, fit, true);
-    assert.deepEqual(read(sky), [s, s, 1, 0, 13.3 * (1 - s) + 2.2, 0]);
-    assert.deepEqual(read(plain), read(sky));
-    // The pivot stays 2.2 above its old height at any size.
-    assert(Math.abs(sky.position.y + s * 13.3 - 15.5) < 1e-9);
+    assert.deepEqual(read(plain), [s, s, 1, 0, 13.3 * (1 - s) + 2.2, 0]);
     regalia.frame(camera, false, false, true);
+    assert.equal(wingGap(camera), 0);
     assert(Math.abs(sky.scale.x - 0.8) < 1e-12 && Math.abs(sky.position.y - 4.86) < 1e-9);
+    regalia.frame(camera, true, false, true);
+    check(camera);
     regalia.frame(camera, true, false);
+    assert.equal(wingGap(camera), 0);
     assert.deepEqual(read(sky), [fit, fit, 1, 0, 13.3 * (1 - fit), 0]);
     regalia.frame(camera, false, false);
     assert.deepEqual(read(sky), [1, 1, 1, 0, 0, 0]);
+    frameRestoration(reveal, campaign.facade, revealSeconds);
+    regalia.frame(reveal, true, false);
+    assert.equal(wingGap(reveal), 0);
   }
 });

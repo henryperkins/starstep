@@ -150,7 +150,7 @@ function restoredSky(root: T.Group, facade: T.Group, layout: FacadeLayout, regis
     });
   }
   function frame(camera: T.PerspectiveCamera, stars: boolean, echo: boolean, castle?: boolean) {
-    hangStars(sky, stars ? constellationFit(camera.aspect) : 1, castle, camera);
+    hangStars(sky, stars ? constellationFit(camera.aspect) : 1, castle, camera, stars);
     if (stars && !thread) {
       thread = starThread();
       sky.add(thread);

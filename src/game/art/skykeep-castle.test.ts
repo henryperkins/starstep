@@ -309,6 +309,38 @@ test("Nothing on the castle crosses the ending's stars, and every one hangs in o
   }
 });
 
+test("After Continue, the complete wings clear the castle in the five opening views", () => {
+  // Independent normal-motion endpoints from the opening studies, in world units.
+  const views = [
+    [1280, 800, 55.8, 4.525, 26.38, 0.064], [844, 390, 59, 4.55, 26.16, 0.152],
+    [390, 844, 71, 4.625, 26.2, 0.179], [360, 800, 71, 4.625, 26.2, 0.179],
+    [320, 568, 78.75, 4.7, 26.2, 0.197],
+  ];
+  const sky = new T.Group(), ray = new T.Ray(), hit = new T.Vector3();
+  const stone = faces.map(([a, b, c]) => [point(a), point(b), point(c)]);
+  for (const [w, h, fov, height, z, down] of views) {
+    const eye = new T.PerspectiveCamera(fov, w / h, 0.12, 210);
+    eye.position.set(0, height, z);
+    eye.rotation.x = -down;
+    eye.updateMatrixWorld();
+    hangStars(sky, constellationFit(eye.aspect), true, eye);
+    sky.updateMatrix();
+    for (const [x, y, size] of knots) for (const side of [-1, 1]) {
+      const radius = size * 1.13 + 0.124;
+      for (const [dx, dy] of [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]]) {
+        const p = new T.Vector3(side * x + dx, y + dy, -32.15).applyMatrix4(sky.matrix);
+        p.x += side * wingGap(eye);
+        // Continue past the light itself. Stone behind the point also hurts contrast.
+        ray.set(eye.position, p.clone().sub(eye.position).normalize());
+        const label = w + "×" + h + " at " + side * x;
+        assert(!stone.some(([a, b, c]) => ray.intersectTriangle(a, b, c, false, hit)), label);
+        p.project(eye);
+        assert(Math.abs(p.x) < 1 && Math.abs(p.y) < 1, label);
+      }
+    }
+  }
+});
+
 test("Battlements stay low, stand on outer edges alone, and leave room to drop between them", () => {
   const { count } = shadowRange(), standing = [...new Set(index.slice(0, count))].filter(i => coverPart.getX(i) === 0).sort((a, b) => a - b);
   assert(standing.length >= 40 * 20 && standing.length % 20 === 0);
