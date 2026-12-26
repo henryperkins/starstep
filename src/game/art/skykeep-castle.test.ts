@@ -135,8 +135,8 @@ test("Every tower wears its colour from the title, with a roof that hides its fl
       const hit = meet(new T.Ray(new T.Vector3(x, 40, z), new T.Vector3(0, -1, 0)), own);
       assert(hit && hit.at.y > max[1], `the top of ${piece} shows at ${x}, ${z}`);
     }
-    // The tallest flag fits the first view, and the ending's stars hang in front of the roof below it.
-    if (piece === 56) assert(top <= 22.3 && front < -32.15, `${top}, ${front}`);
+    // The approved finial is decorative. Its front must remain behind the star thread.
+    if (piece === 56) assert(Math.abs(top - 26.24) < 1e-4 && front < -32.15, `${top}, ${front}`);
     else assert(top < 22);
   }
 });

@@ -35,7 +35,7 @@ type Roof = {
 };
 // The inner stars lie against the great tower. Keep its lower courses plain teal.
 const roofs: readonly (readonly [CastlePiece, Roof])[] = [
-  [56, { glaze: royal, eave: 15.15, tip: 21, pole: 22, reach: [0.8, 0.5], facets: 24, great: true }],
+  [56, { glaze: royal, eave: 15.15, tip: 24.74, pole: 26, reach: [0.8, 0.5], facets: 24, great: true }],
   [57, { glaze: red, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
   [58, { glaze: teal, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
   [40, { glaze: red, eave: 10.55, tip: 14.78, pole: 15.58, reach: [0.55, 0.55], facets: 16 }],
@@ -162,7 +162,7 @@ function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lea
       const span = i >= count - 2 ? 28 : 56;
       b.wash(8 + j * span % 224, 8 + (i % 2) * 48, span, 48);
     }
-    if (great ? i === 3 || i === 5 : (!drum && i === 0) || i === 2) {
+    if (great ? i === 2 || i === 4 : (!drum && i === 0) || i === 2) {
       const lip = great ? 0.128 : 0.07, band = great ? 0.204 : 0.127;
       course(at(u, lip), at(u + band / (tip - shoulder), lip * 0.83), 0xf19b20, 0xfff294);
     }
@@ -176,7 +176,7 @@ function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lea
         const [x, y, z] = at(i / count, 0.025)(j);
         return [x + left * side, y, z + depth * side];
       };
-      for (let i = 3; i < count; i++) {
+      for (let i = 2; i < count; i++) {
         b.quad(edge(i, -1), edge(i, 1), edge(i + 1, 1), edge(i + 1, -1), 0xe49b49, 0xfffbd8);
       }
     }

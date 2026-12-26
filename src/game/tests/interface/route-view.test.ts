@@ -20,7 +20,7 @@ const { lerp } = THREE.MathUtils;
 // Calibrated endpoints, independent of the production interpolation.
 function arrivalFor(aspect: number) {
   if (aspect < 0.47) return { fov: 71, eyeY: 4.625, eyeZ: 26.2, down: 0.179 };
-  if (aspect < 1) return { fov: 74.5, eyeY: 4.625, eyeZ: 26.2, down: 0.208 };
+  if (aspect < 1) return { fov: 78.75, eyeY: 4.7, eyeZ: 26.2, down: 0.197 };
   if (aspect > 2) return { fov: 59, eyeY: 4.55, eyeZ: 26.16, down: 0.152 };
   return { fov: 55.8, eyeY: 4.525, eyeZ: 26.38, down: 0.064 };
 }
@@ -194,8 +194,8 @@ test("The castle frames every front gate and the tallest spire from the approved
       assert.ok(at.x > 0.02 && at.x < 0.98 && at.y > 0.02 && at.y < 0.98, size + " " + [x, y, z]);
     };
     for (const { x, z } of gates) for (const side of [-1.33, 1.33]) for (const y of [0, 3.3]) seen(x + side, y, z);
-    // The great tower stands 16.5 high at z -36. Its spire may reach 22.3.
-    seen(0, 22.3, -36);
+    // The great tower stands 16.5 high at z -36. Allow a little room above the 26.24 finial.
+    seen(0, 26.3, -36);
   }
 });
 
@@ -263,7 +263,7 @@ test("The west flag clears the desktop HUD and the high flags clear both phone c
     const { view } = arrive(mode, w / h).castle;
     const label = `${mode} ${w}×${h}`;
     const at = (x: number, y: number, z: number) => project(view, x, y, z);
-    const tower = at(0, 22.24, -36), boot = at(0, 0, 16);
+    const tower = at(0, 26.24, -36), boot = at(0, 0, 16);
     if (w > h) {
       const west = at(-27.4, 17.2, -15.4);
       assert.ok(west.x > 0.07 && (west.y * h > 115 || west.x * w > 161), label + " west flag");
