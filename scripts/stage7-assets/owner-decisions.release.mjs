@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { loadInventoryInputs, reconcile } from "./inventory.mjs";
 
+test("release requires final visual acceptance in the existing owner record", () => {
+  const file = new URL("../../docs/preproduction/stage7/phase-acceptance.json", import.meta.url);
+  const phase = JSON.parse(readFileSync(file, "utf8"));
+  assert.equal(phase.finalVisualAcceptance?.status, "approved", "Final visual acceptance outstanding");
+});
 
 test("December owner decisions keep the approved holds distinct and all five gaps bound", () => {
   const data = loadInventoryInputs();

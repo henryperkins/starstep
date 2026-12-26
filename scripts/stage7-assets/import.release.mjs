@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { emptyHeroRoot, fixture, specifications, pendingRegister } from "./fixtures.mjs";
+import { livePath, repo } from "./catalog.mjs";
 import { inventoryReport } from "./inventory.mjs";
 import { checkManifest } from "./manifest.mjs";
 
@@ -36,7 +37,7 @@ test("production preflight cannot succeed on missing Pip or with no manifest", (
   assert.ok(r.findings.some((f) => f.code === "required"));
   assert.ok(r.findings.some((f) => f.code === "manifest"));
   assert.deepEqual(r.findings.map(f => f.code).sort(), ["manifest", "required",
-    ...inventoryReport({ root }).findings.map(f => f.code)].sort());
+    ...inventoryReport({ root, gate: true }).findings.map(f => f.code)].sort());
   assert.equal(r.productionCertified, false);
 });
 test("an explicit missing GLB has a different status and fails even in preparation", (t) => {
@@ -168,7 +169,7 @@ for (const [name, code, edit] of [
 test("a diagnostic file can exercise the CLI but cannot become a production hero", (t) => {
   const f = files(t);
   f.check();
-  const normal = cli("--glb", f.asset);
+  const normal = cli("--glb", f.asset, "--review", join(repo, livePath));
   assert.equal(normal.glbInspection.ok, true);
     assert.deepEqual(normal.findings, inventoryReport().findings);
     assert.equal(normal.ok, normal.findings.length === 0);
@@ -192,7 +193,7 @@ for (const rootJoint of [false, true]) {
     });
     const f = files(t, glb);
     f.check();
-    const normal = cli("--glb", f.asset);
+    const normal = cli("--glb", f.asset, "--review", join(repo, livePath));
     assert.equal(normal.glbInspection.ok, true);
     assert.deepEqual(normal.findings, inventoryReport().findings);
     assert.equal(normal.ok, normal.findings.length === 0);
@@ -230,7 +231,7 @@ test("invalid JSON and unreadable GLB targets produce structured failure", (t) =
 });
 
 test("the original CLI also makes the Stage 7 decision queue visible", () => {
-  const r = cli();
+  const r = cli("--review", join(repo, livePath));
   assert.equal(r.stage7.summary.pending + r.stage7.summary.approved, 57);
   assert.equal(r.stage7.summary.artGroups, 22);
   assert.ok(r.stage7.summary.approvedHolds <= r.stage7.summary.approved);
@@ -239,4 +240,18 @@ test("an explicitly requested missing successor register fails", () => {
   const r = cli("--review", join(tmpdir(), "missing-stage-7-review.json"));
   assert.equal(r.ok, false);
   assert.ok(r.findings.some((f) => f.code === "reference"));
+});
+
+test("CLI verifies archives and live inventory with no hero delivery", t => {
+  const root = emptyHeroRoot(t);
+  const inventory = inventoryReport({ root });
+  const result = spawnSync(process.execPath, [script, "--root", root, "--review", join(root, livePath)], { encoding: "utf8" });
+  assert.equal(result.status, inventory.ok ? 0 : 1, result.stderr);
+  const parsed = JSON.parse(result.stdout);
+  assert.equal(parsed.ok, inventory.ok);
+  assert.equal(parsed.inventory.sharedCount, 57);
+  assert.equal(parsed.inventory.deferredM3Count, 6);
+  assert.equal(parsed.stage7.ok, inventory.ok);
+  assert.deepEqual(parsed.findings, inventory.findings);
+  assert.equal(parsed.glbInspection.status, "not_authored_yet");
 });

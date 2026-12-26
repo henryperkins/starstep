@@ -11,7 +11,6 @@ if (!npm || (args.length && !fullSpeed)) {
   process.exit(2);
 }
 
-const cache = "node_modules/.cache";
 const workers = availableParallelism() >= 16 ? 5 : 4;
 const started = performance.now();
 const running = new Set();
@@ -51,26 +50,8 @@ console.log(
   `Checking game with ${fullSpeed ? "Node's default concurrency" : `${workers} test workers`}`,
 );
 const results = await Promise.all([
-  run("typecheck", [
-    npm,
-    "run",
-    "typecheck",
-    "--",
-    "--incremental",
-    "--tsBuildInfoFile",
-    `${cache}/game.tsbuildinfo`,
-  ]),
-  run("lint", [
-    npm,
-    "run",
-    "lint",
-    "--",
-    "--cache",
-    "--cache-strategy",
-    "content",
-    "--cache-location",
-    `${cache}/game.eslintcache`,
-  ]),
+  run("typecheck", [npm, "run", "typecheck"]),
+  run("lint", [npm, "run", "lint"]),
   run("test:game", [
     "--experimental-strip-types",
     "scripts/check-game-tests.mjs",

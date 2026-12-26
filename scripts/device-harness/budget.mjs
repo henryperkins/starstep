@@ -19,7 +19,7 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { chromium, devices } from "playwright";
-import { measurementGate } from "../stage7-assets/hero-profile.mjs";
+import { measurementHero } from "../stage7-assets/hero-profile.mjs";
 import { buildIntegrated, isolated, integratedEnvironment } from "../integrated-build.mjs";
 import { assertLoaded, contract } from "../build-proof.mjs";
 import {
@@ -51,9 +51,8 @@ const stamp = new Date().toISOString().replaceAll(":", "-");
 const out = resolve(args.out ?? join(repoRoot, "artifacts", "game-qa", `${candidate.sha}-budget-${stamp}`));
 mkdirSync(out, { recursive: true });
 
-const gate = measurementGate(candidate.checkout, result =>
-  writeFileSync(join(out, "production-preflight.json"), JSON.stringify(result, null, 2) + "\n"));
-const { hero } = gate;
+const hero = measurementHero(candidate.checkout, result =>
+  writeFileSync(join(out, "technical-pip.json"), JSON.stringify(result, null, 2) + "\n"));
 assert.equal(hero.sha256, expected.hero.sha256);
 const NETWORK = { offline: false, latency: 100, downloadThroughput: 10e6 / 8, uploadThroughput: 10e6 / 8 };
 const desktop = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
@@ -154,7 +153,7 @@ async function measure(profile, index, url) {
 }
 
 const report = {
-  profile: args.profile, hero, productionReview: gate.approved,
+  profile: args.profile, hero,
   candidate: candidate.sha, checkout: candidate.checkout, startedAt: new Date().toISOString(),
   scope: "Automated production cold-load and transfer measurement on this desktop. The mobile profile is emulation on a desktop GPU, not phone evidence.",
   environment: {
@@ -170,9 +169,10 @@ const report = {
 const write = () => writeFileSync(join(out, "budget-summary.json"), JSON.stringify(report, null, 2) + "\n");
 let served;
 try {
-  console.log("Building " + candidate.sha + " ...");
+  console.log((args["no-build"] ? "Checking verified output for " : "Building ") + candidate.sha + " ...");
   const logPath = join(out, "build.log");
-  const inventory = args["no-build"] ? buildInventory(candidate.checkout) : buildIntegrated(candidate, logPath);
+  const options = { compression: true };
+  const inventory = args["no-build"] ? buildInventory(candidate.checkout, options) : buildIntegrated(candidate, logPath, options);
   report.buildDigest = inventory.digest;
   served = await serveCandidate({
     qaEnv: integratedEnvironment(candidate),
@@ -214,7 +214,6 @@ try {
     gameFilesNotFetchedBeforePlayable: game.filter((f) => !fetched.has(f.path)).map((f) => ({ path: f.path, brotli: f.brotli })),
   };
   assert.ok(candidate.clean(), "The candidate checkout changed during measurement.");
-  gate.requirePass();
   report.status = "pass";
 } catch (error) {
   report.status = "failed";

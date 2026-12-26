@@ -32,7 +32,7 @@ node --test scripts/audio/score.test.mjs
 npm run test:game
 ```
 
-Both scripts accept an optional final path to the FFmpeg executable. After editing a reviewed game input, run `npm run asset:check`. Preserve the findings for review. Changes to approval hashes require an explicit decision.
+Both scripts accept an optional final path to the FFmpeg executable. Check changed recordings with the relevant audio tests and playback probes. Standard includes technical asset validation. Only an explicit release review can change approval hashes.
 
 ## Sound sources
 

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { emptyHeroRoot } from "./fixtures.mjs";
+import { mkdtempSync, cpSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { checkedProduction, observePip, resolveHero } from "./hero-profile.mjs";
 import { runInNewContext } from "node:vm";
 import { createHash } from "node:crypto";
@@ -37,7 +39,11 @@ test("a failed or superseded request cannot provide the active hero digest", asy
 test("a preparation pass, unreviewed receipt or missing model never satisfies production", t => {
   assert.throws(() => resolveHero("study"), /unknown/i);
   assert.throws(() => resolveHero("other"), /unknown/i);
-  assert.throws(() => resolveHero("m3-production", emptyHeroRoot(t)), /required/);
+  const root = mkdtempSync(join(tmpdir(), "starstep-missing-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const data = "docs/preproduction/pip-v0.3/data";
+  cpSync(join(import.meta.dirname, "../..", data), join(root, data), { recursive: true });
+  assert.throws(() => resolveHero("m3-production", root), /required/);
 });
 
 // Test only the acceptance predicate. The real GLB, live inventory and

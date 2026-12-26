@@ -65,6 +65,7 @@ test("live evidence requires course order, all distinct crests, illustration, pr
   }
 });
 
+const live = contract(repo);
 function fixture(t, hostedOutput = false) {
   const root = mkdtempSync(join(tmpdir(), "starstep-proof-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -75,7 +76,9 @@ function fixture(t, hostedOutput = false) {
   };
   const link = join(root, "node_modules/.nitro/last-build.json");
   put(link, { outputDir: relative(link, output) });
-  for (const f of ["docs/verification/m3-campaign-freeze.json", "qa/pip-import.json"]) {
+  put(join(root, "scripts/game-test-register-sync.mjs"), "");
+  put(join(root, "scripts/campaign-data.mjs"), "console.log(" + JSON.stringify(JSON.stringify(live)) + ")");
+  for (const f of ["qa/pip-import.json"]) {
     mkdirSync(dirname(join(root, f)), { recursive: true });
     copyFileSync(join(repo, f), join(root, f));
   }
@@ -103,6 +106,13 @@ test("only the served graph can prove a build and preview detects a changed serv
     put(join(root, "node_modules/.nitro/starstep-integrated.json"), receipt);
     assert.deepEqual(verifyPreview(root), receipt);
     assert.equal(receipt.digest, outputDigest(output));
+    assert.throws(() => verifyPreview(root, undefined, "0".repeat(40)), /Stale/);
+    assert.throws(() => verifyPreview(root, { ...process.env, VITE_STARSTEP_GRAPHICS_DEFAULT: "changed" }), /Stale/);
+    const extra = join(root, "src/untracked.ts");
+    put(extra, "a");
+    assert.throws(() => verifyPreview(root), /Stale/);
+    rmSync(extra);
+    assert.deepEqual(verifyPreview(root), receipt);
     for (const file of ["static/starstep-build.json", "functions/__server.func/index.mjs", "static/assets/crown-f.js"]) {
       const path = join(output, file);
       const bytes = readFileSync(path);

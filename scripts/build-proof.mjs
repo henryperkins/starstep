@@ -1,24 +1,39 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { buildEnvironment, buildInputs } from "./qa-inputs.mjs";
 import { previewOutput } from "./game-build.mjs";
 import { isMainModule, projectRoot } from "./with-app-env.mjs";
 
 const json = file => JSON.parse(readFileSync(file, "utf8"));
 const stamp = "static/starstep-build.json";
 const receipt = root => join(root, "node_modules/.nitro/starstep-integrated.json");
-export function contract(root) {
-  const { identity } = json(join(root, "docs/verification/m3-campaign-freeze.json"));
+export function campaignData(root, ...args) {
+  return JSON.parse(execFileSync(process.execPath, [
+    "--experimental-strip-types", "--import", "./scripts/game-test-register-sync.mjs", "scripts/campaign-data.mjs", ...args,
+  ], { cwd: root, windowsHide: true, encoding: "utf8" }));
+}
+
+// Current fingerprints come from the game. Keep independent Save V2 objective IDs.
+export function contract(root, identity = campaignData(root).identity) {
   const hero = json(join(root, "qa/pip-import.json")).runtime;
   assert.equal(identity.campaign, "m3-16");
   assert.equal(identity.stage, "integrated");
   assert.equal(identity.treatment, "illustrated");
   assert.deepEqual(identity.courses, ["keep", "meadow", "clouds", "ember", "crown"]);
   assert.equal(identity.includedIds.length, 16);
-  assert.equal(new Set(identity.includedIds).size, 16);
+  assert.deepEqual([...identity.includedIds].sort(), [
+    "keep-courtyard", "keep-roof", "keep-lookout", "meadow-mastery", "meadow-reds", "meadow-secret", "meadow-summit",
+    "clouds-far", "clouds-reds", "clouds-secret", "clouds-mastery", "ember-reds", "ember-vault", "ember-secret",
+    "ember-mastery", "crown-finale",
+  ].sort(), "Wrong integrated objectives");
+  assert.ok(identity.content && identity.assetDigest && identity.revision);
   assert.equal(hero.path, "public/assets/hero/pip.glb");
+  assert.match(hero.sha256, /^[0-9a-f]{64}$/);
+  assert.ok(Number.isInteger(hero.bytes) && hero.bytes > 0 && hero.bytes <= 350000);
   return { identity, hero, saveVersion: 2 };
 }
 
@@ -39,15 +54,25 @@ export async function assertGamePage(page, timeout = 90000) {
 }
 
 // Same canonical ordering as the device recorder. Include the server and every lazy asset.
-export function outputDigest(output, skipStamp = false) {
+function digests(output) {
   const hash = createHash("sha256");
+  const payload = createHash("sha256");
   const paths = readdirSync(output, { recursive: true, withFileTypes: true })
     .filter(entry => !entry.isDirectory())
     .map(entry => relative(output, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
-    .filter(file => !skipStamp || file !== stamp).sort();
+    .sort();
   assert.ok(paths.length > 0, "Empty STARSTEP output");
-  for (const file of paths) hash.update(file + "\0").update(readFileSync(join(output, file)));
-  return hash.digest("hex");
+  for (const file of paths) {
+    const bytes = readFileSync(join(output, file));
+    hash.update(file + "\0").update(bytes);
+    if (file !== stamp) payload.update(file + "\0").update(bytes);
+  }
+  return { digest: hash.digest("hex"), payloadDigest: payload.digest("hex") };
+}
+
+export function outputDigest(output, skipStamp = false) {
+  const proof = digests(output);
+  return skipStamp ? proof.payloadDigest : proof.digest;
 }
 
 // A public stamp authenticates no deployment. It ties the actual browser
@@ -57,14 +82,19 @@ function buildStamp(output) {
   return { campaign: "m3-16", payloadDigest: outputDigest(output, true) };
 }
 
-export function verifyPreview(root) {
+export function verifyPreview(root, buildEnv, candidateRevision) {
   try {
     const output = previewOutput(root);
     const proof = json(receipt(root));
     const marker = json(join(output, stamp));
-    assert.deepEqual(marker, buildStamp(output));
-    assert.deepEqual(proof, { ...contract(root), output: relative(root, output),
-      payloadDigest: marker.payloadDigest, digest: outputDigest(output) });
+    const hashes = digests(output);
+    assert.deepEqual(marker, { campaign: "m3-16", payloadDigest: hashes.payloadDigest });
+    assert.match(proof.environment, /^[a-f0-9]{64}$/);
+    if (buildEnv) assert.equal(proof.environment, buildEnvironment(buildEnv), "Build flags changed");
+    // A clean measurement may only reuse an isolated build of that exact revision.
+    if (candidateRevision) assert.equal(proof.candidate, candidateRevision, "Wrong QA build revision");
+    assert.deepEqual(proof, { ...contract(root), output: relative(root, output), candidate: proof.candidate,
+      inputs: buildInputs(root), environment: proof.environment, ...hashes });
     return proof;
   } catch (cause) {
     throw new Error("Stale, incomplete or unverified STARSTEP output. Run npm run build before preview.", { cause });
@@ -111,7 +141,11 @@ export async function verifyOutput(root) {
   assert.equal(createHash("sha256").update(bytes).digest("hex"), hero.sha256);
   const marker = buildStamp(output);
   writeFileSync(join(output, stamp), JSON.stringify(marker) + "\n");
-  return { ...expected, output: relative(root, output), payloadDigest: marker.payloadDigest, digest: outputDigest(output) };
+  const inputs = buildInputs(root);
+  if (process.env.STARSTEP_BUILD_INPUTS) assert.equal(inputs, process.env.STARSTEP_BUILD_INPUTS, "Inputs changed during build");
+  const candidate = process.env.STARSTEP_QA_BUILD === "integrated" ? process.env.STARSTEP_QA_SHA : null;
+  return { ...expected, output: relative(root, output), candidate, inputs, environment: buildEnvironment(process.env),
+    payloadDigest: marker.payloadDigest, digest: outputDigest(output) };
 }
 
 if (isMainModule(import.meta.url)) {

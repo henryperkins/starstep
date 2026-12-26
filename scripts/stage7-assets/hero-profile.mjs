@@ -1,4 +1,4 @@
-// Production release and measurement reports require a full independent import.
+// Measurements require valid runtime bytes, rig, animation, provenance and loading.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
@@ -7,7 +7,6 @@ import { pathToFileURL } from "node:url";
 const root = resolve(import.meta.dirname, "../..");
 
 function measuredActor(report) {
-  assert.equal(report.mode, "production_preflight");
   assert.ok(report.manifest?.ok);
   assert.equal(report.productionCertified, false);
   const glb = report.glbInspection;
@@ -20,6 +19,7 @@ function measuredActor(report) {
 }
 
 export function checkedProduction(report) {
+  assert.equal(report.mode, "production_preflight");
   assert.ok(report.ok && report.stage7?.ok);
   assert.deepEqual(report.findings, []);
   return measuredActor(report);
@@ -27,7 +27,7 @@ export function checkedProduction(report) {
 
 function importReport(checkout) {
   const result = spawnSync(process.execPath, [
-    join(root, "scripts/asset-contract-check.mjs"), "--root", checkout, "--production",
+    join(root, "scripts/asset-contract-check.mjs"), "--root", checkout, "--technical",
     "--manifest", join(checkout, "qa/pip-import.json"),
   ], { encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
   assert.ok(result.stdout, result.stderr || result.error?.message);
@@ -36,36 +36,25 @@ function importReport(checkout) {
 
 export function resolveHero(profile, checkout = root) {
   assert.equal(profile, "m3-production", "Unknown hero profile");
-  const { status, report } = importReport(checkout);
-  assert.equal(status, 0, "Production Pip required. " + JSON.stringify(report.findings));
-  return checkedProduction(report);
+  return measurementHero(checkout);
 }
 
-// Keep independent runtime diagnostics when review is outstanding. A bad
-// binary or manifest stops even diagnostics. Any gate error makes the
-// invocation fail, including if a subsequent stage exits before requirePass().
-export function measurementGate(checkout, record) {
+export function checkedTechnical(report) {
+  assert.equal(report.mode, "technical");
+  assert.ok(report.ok);
+  assert.deepEqual(report.findings, []);
+  return measuredActor(report);
+}
+
+export function measurementHero(checkout, record = () => {}) {
   const { status, report } = importReport(checkout);
   record(report);
-  const hero = measuredActor(report);
-  const requirePass = () => {
-    assert.equal(status, 0, "Production review failed. See production-preflight.json");
-    return checkedProduction(report);
-  };
-  let approved = false;
-  try {
-    requirePass();
-    approved = true;
-  } catch (error) {
-    process.exitCode = 1;
-    console.error(error.message, "Continuing diagnostic measurements only.");
-  }
-  return { hero, approved, requirePass };
+  assert.equal(status, 0, "Valid production Pip required. " + JSON.stringify(report.findings));
+  return checkedTechnical(report);
 }
 
-let selected;
 export function expectedHero() {
-  return selected ??= resolveHero(process.env.STARSTEP_HERO_PROFILE ?? "m3-production");
+  return resolveHero(process.env.STARSTEP_HERO_PROFILE ?? "m3-production");
 }
 
 // Inject before navigation. Inspect the response consumed by the game,

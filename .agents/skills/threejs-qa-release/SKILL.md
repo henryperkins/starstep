@@ -5,9 +5,9 @@ description: "Verify and release Three.js browser games: playtest QA, automated 
 
 # Three.js QA Release
 
-Prove the game works the way a player will meet it, then prepare a shippable build with its known risks.
+For STARSTEP, follow the [project playtest skill](../starstep-playtest/SKILL.md) and [command guide](../../../scripts/README.md). Use `npm run qa:quick` for edits and `npm run qa:standard` at completion. Reuse paired captures, build and test results on matching inputs. Choose extra probes for risks in the changed systems. Skip unavailable generic scaffold inspectors and desktop hardware scans.
 
-Resolve `<this-skill-dir>` and local references from the actual loaded skill file; resolve sibling skills beside it before using runner-discovered alternatives. Run the inspector from the game project with its npm dependencies installed.
+Only explicit certification calls `npm run verify:release` and requires owner, campaign and art approval. All normal playtesting, diagnostics, visual comparisons, performance and device work use the technical asset check. Apply the generic release guidance below only when relevant.
 
 ## References
 
@@ -21,7 +21,7 @@ Resolve `<this-skill-dir>` and local references from the actual loaded skill fil
 
 For a complete game use the full pass below. For narrow edits select checks covering the affected behavior, states, and target viewports. Reuse valid specialist evidence from the same code revision; the lead owns one consolidated pass. Repeat only after relevant changes, failures, or unresolved concerns. An explicit desktop-only scope does not require adding mobile gameplay.
 
-1. Install dependencies, run build and typecheck, start the dev or preview server.
+1. Reuse matching dependencies and the results from Standard. Start a dedicated server only if the requested scenario needs one.
 2. Open the browser target and capture console, page, and network errors.
 3. Confirm non-blank, visually varied canvas pixels.
 4. Capture active play on each target viewport (desktop and mobile by default), not just the title screen.
@@ -34,7 +34,7 @@ For a complete game use the full pass below. For narrow edits select checks cove
 
 Screenshots alone do not cover gameplay changes.
 
-## Canvas inspector
+## Canvas inspector for scaffold games only
 
 ```bash
 node <this-skill-dir>/scripts/inspect-threejs-canvas.mjs --manifest artifacts/evidence.json --url http://127.0.0.1:5188 --seed 42

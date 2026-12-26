@@ -9,9 +9,9 @@ STARSTEP has its own browser probes and QA scripts. Use them. Do not look for `t
 
 ## Verify the integrated campaign
 
-Read [the current test guide](../../../scripts/README.md). Use the STARSTEP preflight skill when the Windows harness is installed. Tool discovery alone is insufficient. Require the candidate runtime check and a matching build receipt for evidence. Only the integrated illustrated campaign runs. Reject a wrong campaign, stale digest, partial course list, different crest ID, unverified actor or wrong save version.
+Use [Quick](../../../scripts/README.md) during iteration and `npm run qa:standard` once at feature completion. Standard includes paired smoke on development and production builds and all four legal simulated journeys. Inspect those results and add targeted play for changes to input, camera, traversal, saves, graphics or UI. Skip duplicate builds, replays and smoke on unchanged inputs.
 
-Use `npm run dev`, `npm run build` and `npm run preview`. Run `npm run smoke:game` after building for paired desktop and mobile evidence. Do this in a separate checkout if another session is working. Never serve archived output or touch the owner's browser storage. On this host the harness can prepare an isolated clean revision, smoke both targets and verify a save across an actual Chrome restart.
+Only use tooling preflight for setup or diagnosis. For measured evidence use the isolated candidate and verify its build receipt, actual loaded identity and production Pip. Use a disposable browser profile. Keep required cold, restart and storage scenarios separate. Discover hardware only for relevant tasks. Technical work proceeds independently of formal campaign and artwork approval. Use `npm run verify:release` only for explicit certification.
 
 In a fresh session expect campaign `m3-16`, stage `integrated`, treatment `illustrated`, ordered courses `keep, meadow, clouds, ember, crown` and the exact 16 IDs in the campaign definition. Verify the production GLB against `qa/pip-import.json`, `data-pip-model="production"`, the actor digest, and `data-save-version="2"`. Inspect course-specific art readiness after each transition.
 
@@ -27,6 +27,6 @@ Use `window.__controlsTest.snapshot()` to read the mode, course, pose, support, 
 4. Other bindings: `Space` jump, `Shift`/`c` crouch/dive, `f`/`k` attack/dive, `g`/`Enter` interact, `q`/`e` camera orbit, `r` reset camera, `Esc`/`p` pause.
 5. Pause → `Resume`; confirm `mode` returns to `play` without losing the expected state. On touch viewports use the on-screen joystick and buttons.
 6. Capture title, active play, and outcome under `screenshots/` (never `/tmp`). Check the whole viewport for overlays covering Pip, clipped text, blank canvas, and horizontal overflow at 390×844.
-7. Read `snapshot()` before → after each input. If you changed code, replay the same route on the changed build, then smoke the built output with the dev verdict as `--baseline`.
+7. Read `snapshot()` before → after each input. If you changed code, replay the same route on the changed build, then inspect Standard’s paired smoke verdict.
 
 Follow the real-device skill for physical evidence. Preserve failures and distinguish emulated touch, synthetic saves, physical checks and owner approval. The browser suite needs the pinned native agent-browser CLI and hardware Chrome. Use Chrome DevTools MCP with a disposable profile for diagnosis. Leave tracing off when measuring frame times.

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { assetIndex } from "../../src/game/assets.ts";
-import { inventoryReport } from "./inventory.mjs";
 import { isHold } from "./decisions.mjs";
 import { filled } from "./manifest.mjs";
 
@@ -34,9 +33,11 @@ export function buildRuntime(report) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const [flag, dest, ...extra] = process.argv.slice(2);
+  const [intent, flag, dest, ...extra] = process.argv.slice(2);
+  assert.equal(intent, "--release", "Approved manifest generation is release-only. Use npm run asset:check for technical validation.");
   assert.ok(!flag || (["--out", "--check"].includes(flag) && dest && !extra.length),
-    "usage: runtime.mjs [--out|--check assets/manifest.json]");
+    "usage: runtime.mjs --release [--out|--check assets/manifest.json]");
+  const { inventoryReport } = await import("./inventory.mjs");
   const report = inventoryReport({ gate: true });
   if (flag === "--check") {
     const expected = buildRuntime(report);

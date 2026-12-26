@@ -1,7 +1,7 @@
 import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { run } from "node:test";
-import { spec } from "node:test/reporters";
+import { spec, tap } from "node:test/reporters";
 import { prepareGameModules } from "./game-test-cache.mjs";
 
 // Use the last run only to order the queue. Every file still gets its own process.
@@ -30,6 +30,6 @@ tests.on("test:summary", ({ file, duration_ms, success, counts }) => {
   if (file) durations[file] = duration_ms;
   else passed = success && counts.tests > 0;
 });
-for await (const chunk of tests.compose(spec)) process.stdout.write(chunk);
+for await (const chunk of tests.compose(process.argv[3] === "tap" ? tap : spec)) process.stdout.write(chunk);
 if (!passed) process.exitCode = 1;
 writeFileSync(timings, JSON.stringify(durations));

@@ -2,7 +2,7 @@
 // Hardware-backed desktop soak for a STARSTEP candidate (integrated long-session protocol).
 //
 //   npm run soak:desktop -- --candidate <clean checkout> --cli <agent-browser executable>
-//     [--chrome <chrome.exe>] [--expect-renderer <regex>] [--out <dir>] [--rehearsal]
+//     [--chrome <chrome.exe>] [--expect-renderer <regex>] [--out <dir>] [--rehearsal | --init-only]
 //
 // Serves the candidate checkout's own dev server on 127.0.0.1:8092 with a fresh QA identity,
 // drives installed Chrome on the hardware GPU through agent-browser 0.45.x (headless, isolated
@@ -41,6 +41,7 @@ const { values: args } = parseArgs({
     "expect-renderer": { type: "string" },
     out: { type: "string" },
     rehearsal: { type: "boolean", default: false },
+    "init-only": { type: "boolean", default: false },
   },
 });
 
@@ -50,7 +51,13 @@ const git = (...rest) => spawnSync("git", ["-C", checkout, ...rest], { encoding:
 const head = git("rev-parse", "HEAD");
 assert.equal(head.status, 0, "Not a Git checkout: " + checkout);
 const candidate = head.stdout.trim();
-assert.equal(git("status", "--porcelain", "--untracked-files=all").stdout, "", "The candidate checkout must be clean.");
+function checkSource() {
+  const state = git("status", "--porcelain", "--untracked-files=all");
+  assert.equal(state.status, 0, "Cannot check soak candidate");
+  assert.equal(state.stdout, "", "The candidate checkout must be clean.");
+  assert.equal(git("rev-parse", "HEAD").stdout.trim(), candidate, "Soak revision changed");
+}
+checkSource();
 const { hero, section, order, warmup, env: profileEnv, scope } = soakBinding(args, checkout);
 const groundedView = record => checkView(record, hero, section);
 assert.ok(existsSync(join(checkout, "node_modules", "vite", "package.json")), "Run npm ci in the candidate checkout first.");
@@ -59,9 +66,11 @@ assert.equal(cliVersion.status, 0, "agent-browser is not runnable: " + args.cli 
 assert.ok(existsSync(args.chrome), "Chrome not found: " + args.chrome + ". Pass --chrome <path>.");
 const expectRenderer = args["expect-renderer"] ? new RegExp(args["expect-renderer"], "i") : null;
 const rehearsal = args.rehearsal;
+const initOnly = args["init-only"];
+assert.ok(!initOnly || !rehearsal, "Choose initialization or rehearsal");
 const stamp = new Date().toISOString().replaceAll(":", "-");
 const out = resolve(args.out ?? join(repoRoot, "artifacts", "game-qa",
-  `${candidate}-desktop-soak-${stamp}${rehearsal ? "-rehearsal" : ""}`));
+  `${candidate}-desktop-soak-${stamp}${initOnly ? "-init" : rehearsal ? "-rehearsal" : ""}`));
 assert.ok(!existsSync(out), "Output directory already exists: " + out);
 mkdirSync(join(out, "screenshots"), { recursive: true });
 const init = join(out, "probe.js");
@@ -86,8 +95,8 @@ let startTime;
 let firstReady;
 let initialStorage;
 const report = {
-  profile: args.profile, hero, section, scope,
-  candidate, attempt: basename(out), rehearsal, startedAt: new Date().toISOString(),
+  profile: args.profile, hero, section, scope, serverKind: "dev",
+  candidate, attempt: basename(out), rehearsal, initOnly, startedAt: new Date().toISOString(),
   acceptanceScope: scope + ". Automated hardware-backed desktop Chrome dev session. No human input or physical audio listening.",
   environment: {
     browser: null,
@@ -438,7 +447,7 @@ let keeper = null;
 let browserOpen = false;
 checkpoint();
 try {
-  keeper = keepAwake();
+  if (!initOnly) keeper = keepAwake();
   await startServer();
   writeFileSync(join(out, "server-identity.txt"), identity);
   report.serverIdentity = identity;
@@ -446,7 +455,7 @@ try {
     "--init-script", init, "open", "about:blank"]);
   browserOpen = true;
   command(["set", "viewport", "1280", "800"]);
-  command(["profiler", "start", "--categories", "devtools.timeline,v8.execute,blink.user_timing,loading"]);
+  if (!initOnly) command(["profiler", "start", "--categories", "devtools.timeline,v8.execute,blink.user_timing,loading"]);
   command(["open", gameUrl]);
   waitForGame();
   report.environment.browser = page("navigator.userAgent") + " (isolated agent-browser profile; --enable-gpu --use-angle=d3d11)";
@@ -459,7 +468,7 @@ try {
     groundedByMs: coldGrounded.at,
     totalTransferBytes: coldGrounded.timing.resources.reduce((sum, item) => sum + item.transferSize, 0),
   };
-  command(["profiler", "stop", join(out, "cold-start-trace.json")]);
+  if (!initOnly) command(["profiler", "stop", join(out, "cold-start-trace.json")]);
   screen("hardware-hub");
   {
     // Separate cold-start timing from the deterministic, tick-zero launch.
@@ -485,6 +494,38 @@ try {
   report.renderer = firstReady.renderer;
   report.viewport = firstReady.viewport;
   report.firstGame = firstReady;
+  if (initOnly) {
+    checkSource();
+    assert.deepEqual(page("window.__desktopSoak.errors"), []);
+    report.status = "initialization-pass";
+    log("initialized", { renderer: report.renderer, scope: "Mounted clear and V2 reload only" });
+  } else runEndurance();
+} catch (error) {
+  report.status = "failed";
+  report.failures.push(error.stack);
+  if (browserOpen) {
+    try {
+      report.failureState = page("({state: window.__desktopSoak?.snapshot(), visibility: document.visibilityState, errors: window.__desktopSoak?.errors})");
+      screen("failure");
+    } catch (secondary) {
+      report.failures.push(secondary.message);
+    }
+  }
+  log("failed", { message: error.message });
+  process.exitCode = 1;
+} finally {
+  report.finishedAt = new Date().toISOString();
+  checkpoint();
+  if (browserOpen) {
+    try { command(["close"]); }
+    catch (error) { appendFileSync(join(out, "browser-cli.stderr.log"), error.stack + "\n"); }
+  }
+  await stopProcessTree(server);
+  keeper?.kill();
+  console.log("Evidence: " + out);
+}
+
+function runEndurance() {
   startTime = performance.now();
   report.soakStartedAt = new Date().toISOString();
   log("soak-started", { renderer: report.renderer, minimumMs: requiredMs, targetVisits });
@@ -560,30 +601,8 @@ try {
   report.final = page("window.__desktopSoak.renderState()");
   sampleResources(report.final);
   screen("hardware-final-reload");
+  checkSource();
   report.status = resourceGrowth.length ? "fail-resource-growth" : rehearsal ? "rehearsal-pass" : "pass";
   if (resourceGrowth.length) process.exitCode = 1;
   log("soak-ended", { visits, remounts: report.remounts.length, elapsedMs: report.elapsedMs });
-} catch (error) {
-  report.status = "failed";
-  report.failures.push(error.stack);
-  if (browserOpen) {
-    try {
-      report.failureState = page("({state: window.__desktopSoak?.snapshot(), visibility: document.visibilityState, errors: window.__desktopSoak?.errors})");
-      screen("failure");
-    } catch (secondary) {
-      report.failures.push(secondary.message);
-    }
-  }
-  log("failed", { message: error.message });
-  process.exitCode = 1;
-} finally {
-  report.finishedAt = new Date().toISOString();
-  checkpoint();
-  if (browserOpen) {
-    try { command(["close"]); }
-    catch (error) { appendFileSync(join(out, "browser-cli.stderr.log"), error.stack + "\n"); }
-  }
-  await stopProcessTree(server);
-  keeper?.kill();
-  console.log("Evidence: " + out);
 }

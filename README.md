@@ -10,7 +10,7 @@ The integrated M3 campaign is the only game. Start in Skykeep, travel through Me
 
 Use Node 22.24 and npm 11. On a fresh checkout run `npm ci`, then `npm ci --prefix scripts/stage7-assets --ignore-scripts` for offline validation. Use `npm run dev` to play and `npm run build` followed by `npm run preview` to check the built game. The default development address is [the game](http://127.0.0.1:8080/) and the preview address is [the build](http://127.0.0.1:8081/). An old or modified build will be refused. Rebuild from the intended revision.
 
-`npm test` runs the scripts, library and integrated game suites. `npm run verify:game` adds type checking, lint, course checks, input replays, a real build and paired browser smoke tests. Use a disposable browser profile on a fresh test origin. Keep player data on its original origin and never use it as test input.
+Iterate with `npm run qa:quick`. Finish a feature with `npm run qa:standard` for the integrated test suites, technical assets, build and paired browser smoke tests. Reserve `npm run verify:release` for explicit certification. Use a disposable browser profile on a fresh test origin. Keep player data on its original origin and never use it as test input.
 
 ## Project layout
 

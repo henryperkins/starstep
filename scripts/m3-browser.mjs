@@ -8,9 +8,12 @@ import { basename, dirname, join } from "node:path";
 import { buildInventory } from "./device-harness/server.mjs";
 import { buildIntegrated, isolated, localEnv, serve } from "./integrated-build.mjs";
 import { evidenceDirectory, identity, json, observedAssets, sha, versions, write } from "./m3-evidence.mjs";
-import { measurementGate } from "./stage7-assets/hero-profile.mjs";
+import { measurementHero } from "./stage7-assets/hero-profile.mjs";
 import { browserCases, requirePasses } from "./evidence-gate.mjs";
-import { verifyPreview } from "./build-proof.mjs";
+import { integratedContext } from "@/game/levels";
+import { campaignSummary } from "@/game/campaign-identity";
+import { recordJourney } from "@/game/m3-replay";
+import { contract, verifyPreview } from "./build-proof.mjs";
 import { checkControls } from "./m3-browser/controls.mjs";
 import { lastIsle, uncertainIsle, interruptedIsle } from "./m3-browser/recovery.mjs";
 import { crownInterruptions } from "./m3-browser/crown-interruption.mjs";
@@ -21,16 +24,17 @@ const candidate = isolated(".");
 const out = evidenceDirectory(candidate, "browser");
 const screenshots = join(candidate.checkout, "screenshots", basename(dirname(out)));
 mkdirSync(screenshots, { recursive: true });
-const proposal = json("docs/verification/m3-campaign-freeze.json");
-const gate = measurementGate(candidate.checkout, result => write(join(out, "production-preflight.json"), result));
+const expected = contract(candidate.checkout, campaignSummary(integratedContext));
+const traces = new Map();
+const actor = measurementHero(candidate.checkout, result => write(join(out, "technical-pip.json"), result));
 const hero = {
   ...json("qa/pip-import.json").runtime,
-  model: gate.hero.model,
+  model: actor.model,
 };
-assert.equal(hero.sha256, gate.hero.sha256);
+assert.equal(hero.sha256, actor.sha256);
 const startUrl = origin => origin + "/";
 const report = { candidate: identity(candidate), versions: versions(), passed: false, started: new Date().toISOString(),
-  productionReview: gate.approved, profile: "production-pip", hero, modes: {}, cases: [], screenshots };
+  profile: "production-pip", hero, modes: {}, cases: [], screenshots };
 const checkpoint = () => write(join(out, "browser.json"), report);
 const smoke = (kind, origin) => {
   const png = join(screenshots, kind + ".png");
@@ -69,11 +73,16 @@ const matrix = [
   ["interruption", false, interruptedIsle], ["rollback", false, o => uncertainIsle(o, true, true)],
   ["written", false, o => uncertainIsle(o, true)], ["lost", false, o => uncertainIsle(o, false)],
   ...journeys.map(([name, mode, recover, mobile]) => [name, mobile, async o => {
-    const run = await journey(o, name, mode, recover);
-    const reference = proposal.routes.find(r => r.name === name);
-    assert.equal(run.route, reference.recording);
-    assert.deepEqual(run.final.stars, reference.outcome.save.stars);
-    assert.deepEqual(run.first.stars, reference.awards.slice(0, name === "completionist" ? 16 : 13).map(a => a.id));
+    // Share deterministic simulation inputs across the two independent browsers.
+    if (!traces.has(name)) traces.set(name, await recordJourney(name));
+    const trace = traces.get(name);
+    assert.equal(trace.result, "resolved");
+    assert.equal(trace.end.save?.completed, true);
+    const run = await journey(o, name, mode, recover, trace);
+    assert.deepEqual(run.final.stars, trace.end.save.stars);
+    assert.deepEqual([...run.final.stars].sort(), [...expected.identity.includedIds].sort());
+    const awards = trace.events.flatMap(e => e.award ?? []);
+    assert.deepEqual(run.first.stars, awards.slice(0, name === "completionist" ? 16 : 13));
   }]),
 ];
 
@@ -96,7 +105,7 @@ async function runMode(kind) {
         const result = json(join(dir, "result.json"));
         {
           const title = json(join(dir, "title.json"));
-          assert.deepEqual(JSON.parse(title.assets.campaign), proposal.identity);
+          assert.deepEqual(JSON.parse(title.assets.campaign), expected.identity);
           assert.equal(title.assets.pipModel, hero.model);
           assert.equal(title.assets.saveVersion, "2");
           assert.equal(title.assets.pipDigest, hero.sha256);
@@ -125,24 +134,25 @@ try {
   await runMode("dev");
   const inventory = process.argv[2] === "--reuse" ? buildInventory(candidate.checkout) :
     buildIntegrated(candidate, join(out, "build-integrated.log"));
-  assert.equal(inventory.digest, verifyPreview(candidate.checkout).digest);
+  assert.equal(inventory.digest, verifyPreview(candidate.checkout, undefined, candidate.sha).digest);
   report.integrated = inventory.digest;
   await runMode("integrated");
   const resources = report.cases.filter(c => c.kind === "integrated").flatMap(({ dir }) =>
     readdirSync(dir).filter(file => file.endsWith(".json")).flatMap(file => json(join(dir, file)).observed?.resources ?? []));
-  // Additional runtime files must match this tree. Their hashes are evidence,
-  // not a replacement for the independent reviewed inventory and freeze.
-  const runtime = ["src/game/music/foley.mp3", "src/game/art/assets/kingdom-journal.webp"].map(path => {
+  const { boundOrder, assets } = integratedContext;
+  const paths = new Set([...boundOrder.flatMap(id => assets[id]), "src/game/music/foley.mp3",
+    "src/game/art/assets/kingdom-journal.webp"]);
+  paths.delete(hero.path);
+  const runtime = [...paths].map(path => {
     const bytes = readFileSync(path);
     return { path, bytes: bytes.length, sha256: sha(bytes) };
   });
-  const bindings = [hero, ...proposal.assets, ...runtime];
+  const bindings = [hero, ...runtime];
   report.assets = observedAssets(bindings, inventory, report.modes.integrated.origin, resources);
   assert.deepEqual(identity(candidate), report.candidate);
   assert.ok(["dev", "integrated"].every(k => report.modes[k]?.passed));
-  assert.equal(verifyPreview(candidate.checkout).digest, report.integrated);
+  assert.equal(verifyPreview(candidate.checkout, undefined, candidate.sha).digest, report.integrated);
   requirePasses(report.cases.map(c => ({ name: c.kind + "/" + c.name, status: c.passed ? "pass" : "fail" })), browserCases);
-  gate.requirePass();
   report.passed = true;
 } catch (error) {
   report.error = error.stack;

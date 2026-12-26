@@ -23,7 +23,9 @@ export function testCounts(text, groups) {
 // Keep named journey, asset, migration and integrity cases in addition to totals.
 export const requiredTests = ["a superseded Last Isle reread", "focus before immediate reload", "terminal storage replacement",
   "commit and delivery order are distinct", "readback ambiguity, actual reopen and interruption",
-  "proposed M3 identity detects", "reject changed input, fingerprints", "rereading an absent V2",
+  "ordinary course checks use all illustrated areas", "legal orders win the M3 campaign",
+  ...routes.map(name => name + " via legal inputs, postgame and actual reload"),
+  "reject changed input, fingerprints", "rereading an absent V2",
   "clouds-far · focus success batched", "crown-finale · mute success after denial",
   "a browser departure asks for confirmation", "an older acknowledgement cannot undo newer seals",
   "Twin Chimneys needs the clean long jump", "integrated climbing is confined",

@@ -113,8 +113,8 @@ async function replayCrown(b, savedBytes) {
   return end;
 }
 
-export async function journey(options, name, mode, recover = false) {
-  const trace = await recordJourney(name);
+export async function journey(options, name, mode, recover = false, trace = null) {
+  trace ??= await recordJourney(name);
   const { before, after } = campaignTrips(name);
   const goal = before.length + 1;
   const summit = trace.events.findIndex(e => e.award === finale);
@@ -130,6 +130,9 @@ export async function journey(options, name, mode, recover = false) {
     assert.equal(card.s.checkpointRank, 3);
     assert.equal(card.focus, "return");
     const history = b.page("window.study.report().history");
+    const observed = history.flatMap(e => e.entry ? [e.entry.from + ">" + e.entry.to] : []);
+    const expected = trace.events.slice(0, summit + 1).flatMap(e => e.transition ?? []);
+    assert.deepEqual(observed, expected, "Browser course transitions differ from the legal replay");
     const awards = history.filter(e => e.award);
     assert.equal(awards.length, goal);
     const ids = [];

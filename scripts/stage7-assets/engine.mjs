@@ -10,20 +10,19 @@ import { fixture, specifications } from "./fixtures.mjs";
 import { controls, makeControl } from "./controls.mjs";
 import { invalid } from "./invalid-fixtures.mjs";
 import { inspectGlbContract } from "./glb.mjs";
-import { repo, freezePath } from "./catalog.mjs";
 import { digest, repositoryFile } from "./manifest.mjs";
-import { contract } from "../build-proof.mjs";
+import { campaignData, contract } from "../build-proof.mjs";
 
+const repo = resolve(import.meta.dirname, "../..");
 const client = fileURLToPath(new URL("./engine-client.mjs", import.meta.url));
 
 export async function probe(options = {}) {
   assert.deepEqual(options, {}, "Only this integrated checkout can supply the renderer");
-  const { identity, hero } = contract(repo);
+  const { identity, meadow } = campaignData(repo, "--meadow");
+  const { hero } = contract(repo, identity);
   const actor = readFileSync(repositoryFile(repo, hero.path));
   assert.equal(digest(actor), hero.sha256);
   assert.equal(actor.byteLength, hero.bytes);
-  const freeze = readFileSync(repositoryFile(repo, freezePath), "utf8").replace(/\r\n/g, "\n");
-  const meadow = JSON.parse(freeze).courses.find(({ level }) => level.id === "meadow").level;
   const spec = specifications(),
     files = { "missing.glb": { expectedFailure: "http" } },
     inputs = new Map();
@@ -132,7 +131,7 @@ export async function probe(options = {}) {
         "Integrated renderer and production actor. Synthetic imports exercise failure and disposal. No certification.",
       identity,
       hero,
-      freezeSha256: digest(freeze),
+      meadowSha256: digest(JSON.stringify(meadow)),
       clientSha256: digest(readFileSync(client)),
       bundleSha256: digest(chunks[0].code),
       browser: browser.version(),

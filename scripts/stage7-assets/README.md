@@ -9,10 +9,17 @@ Run from the repository root using the [locked tools](../README.md). These check
 | Command | Scope |
 | --- | --- |
 | `npm run test:assets` | Synthetic contract failures and renderer ownership on the live integrated renderer |
-| `npm run asset:check` | Approved production inventory, rights, receipt, real GLB and Khronos checks |
+| `npm run asset:check` | Technical validation of runtime files, provenance, rights, Pip, current model bindings and Khronos checks |
+| `node scripts/asset-contract-check.mjs --glb ../staging/pip.glb` | Inspect a proposed import separately from production approval |
+
+## Explicit release or review only
+
+| Command | Scope |
+| --- | --- |
+| `npm run release:art` | Production inventory, author disposition, reviewed Pip receipt, transfer, rights and GLB checks |
 | `node scripts/stage7-assets/inventory.mjs --full` | Review the current and historical inputs |
 | `node scripts/stage7-assets/inventory.mjs --gate` | Check the explicit artwork dispositions and gaps |
-| `node scripts/asset-contract-check.mjs --glb ../staging/pip.glb` | Inspect a proposed import separately from production approval |
+| `node scripts/stage7-assets/runtime.mjs --release` | Inspect the reviewed crosswalk for a proposed production manifest |
 
 [Historical source pins](pins.json) and the [reviewed implementation inventory](integrated-art.json) preserve the existing decisions. The [reader](art-sources.mjs) translates archival CSV and JSON names where they enter the active inventory. They describe artwork provenance only. A missing, modified or unreviewed input remains a finding until reviewed. A valid file, successful pose test or fixture cannot grant production approval. Keep the receipt and the original reference hashes intact.
 

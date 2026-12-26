@@ -89,6 +89,13 @@ export async function runMountedTour(mount: Mount, revisit: boolean) {
     campaign.drain(sim);
     if (frame.command) {
       await click(frame.command);
+      // A parcel can defer the requested crest action until Continue. Respect
+      // the same accidental-tap guard as a player, without advancing the sim.
+      if (document.querySelector('[data-story="letter"]')) {
+        await new Promise(resolve => setTimeout(resolve, 1100));
+        await click("letter-done");
+        await waitFor("letter closed", () => !document.querySelector('[data-story="letter"]'));
+      }
       if (sim.mode === "crest" && !sim.pendingConfirm || frame.command === "confirm" && sim.pendingConfirm)
         throw new Error("Rejected menu command " + frame.command);
     }

@@ -5,6 +5,8 @@ description: "Debug and profile Three.js browser games: blank canvases, HDR bloo
 
 # Three.js Debug Profiler
 
+For STARSTEP start with the affected scenario and `npm run qa:quick`. Reuse the verified build when measuring identical inputs. Use `npm run qa:standard` once at completion. [Project probes](../starstep-playtest/SKILL.md) use technical validation independently of release approval. Skip device discovery for desktop debugging.
+
 Find root causes and optimize measured bottlenecks without breaking playability.
 
 Resolve `<this-skill-dir>` from the actual loaded skill file; resolve sibling skills beside it before runner-discovered alternatives.

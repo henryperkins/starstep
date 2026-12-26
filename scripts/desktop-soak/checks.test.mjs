@@ -277,6 +277,14 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
   const { section, hero } = bind();
   const scene = grounded();
   const frames = [];
+  // Simulated frames can outrun WebCrypto when other suites occupy the CPU.
+  // Keep the real digest, but finish it before advancing the synthetic clock.
+  const digests = [];
+  const subtle = { digest(...args) {
+    const pending = globalThis.crypto.subtle.digest(...args);
+    digests.push(pending);
+    return pending;
+  } };
   const canvas = { isConnected: true, dataset: { campaign: JSON.stringify(section.identity), skykeep: "illustrated", saveVersion: "2",
     pipModel: hero.model, pipDigest: hero.sha256 }, getContext: () => null };
   class Context {
@@ -300,7 +308,7 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
   };
   let now = 0;
   runInNewContext(readFileSync(new URL("probe.js", import.meta.url), "utf8"), {
-    window, crypto: globalThis.crypto, OscillatorNode: class { start() {} }, AudioBufferSourceNode: Source,
+    window, crypto: { subtle }, OscillatorNode: class { start() {} }, AudioBufferSourceNode: Source,
     document: { addEventListener() {}, querySelectorAll: () => [], querySelector: () => canvas },
     location: { hostname: "127.0.0.1", port: "8092" }, innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
     requestAnimationFrame: (callback) => frames.push(callback), performance: { now: () => now, getEntriesByType: () => [] },
@@ -323,6 +331,7 @@ test("M3 waits for the bound music to decode and start, ignoring silent titles a
     const source = new Source();
     source.context = ctx;
     source.buffer = await ctx.decodeAudioData(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+    await Promise.all(digests.splice(0));
     return source;
   };
   const missing = async () => {

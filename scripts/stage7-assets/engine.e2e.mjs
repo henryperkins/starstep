@@ -1,10 +1,12 @@
 // Run explicitly with node --test. Requires local Chromium and WebGL 2.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { repo } from "./catalog.mjs";
+import { resolve } from "node:path";
 import { contract } from "../build-proof.mjs";
 import { probe } from "./engine.mjs";
 import { controls } from "./controls.mjs";
+
+const repo = resolve(import.meta.dirname, "../..");
 
 test("alternate checkout arguments cannot select a different game or hero", async () => {
   await assert.rejects(probe({ game: repo }), /Only this integrated/);
@@ -12,8 +14,9 @@ test("alternate checkout arguments cannot select a different game or hero", asyn
 });
 
 test("integrated renderer restores production Pip, contact, clips and ownership through repeated imports", async () => {
+  const expected = contract(repo);
   const r = await probe();
-  assert.deepEqual(r.identity, contract(repo).identity);
+  assert.deepEqual(r.identity, expected.identity);
   assert.equal(r.ok, true);
   assert.equal(r.productionCertified, false);
   assert.equal(r.poses.length, 2);
@@ -58,7 +61,7 @@ test("integrated renderer restores production Pip, contact, clips and ownership 
       assert.deepEqual(c.after, p.warm);
     }
     assert.equal(new Set(p.cycles.map((c) => c.form)).size, 2);
-    assert.equal(p.baseline.heroDigest, contract(repo).hero.sha256);
+    assert.equal(p.baseline.heroDigest, expected.hero.sha256);
     assert.deepEqual(p.afterDispose, { geometries: 0, textures: 0 });
   }
 });

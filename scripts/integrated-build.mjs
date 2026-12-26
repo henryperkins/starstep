@@ -39,7 +39,7 @@ export function integratedEnvironment(candidate) {
   return env;
 }
 
-export function buildIntegrated(candidate, logPath) {
+export function buildIntegrated(candidate, logPath, inventoryOptions) {
   const root = candidate.checkout;
   const env = { ...integratedEnvironment(candidate), VITE_GROK_EXTENSIONS: "1" };
   const fd = openSync(logPath, "wx");
@@ -50,7 +50,7 @@ export function buildIntegrated(candidate, logPath) {
     assert.equal(child.status, 0, "Integrated build failed. See " + logPath);
   } finally { closeSync(fd); }
   assert.ok(candidate.clean(), "Build changed tracked inputs");
-  const result = buildInventory(root);
+  const result = buildInventory(root, inventoryOptions);
   assert.equal(result.output, join(root, ".output"));
   return result;
 }

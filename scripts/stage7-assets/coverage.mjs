@@ -1,6 +1,7 @@
 import { sharedStage } from "./art-sources.mjs";
 import { isDeepStrictEqual as equal } from "node:util";
 import { pins } from "./catalog.mjs";
+import { sealStates } from "./decisions.mjs";
 
 export const keyed = (a, k = "id") => new Map(a.map((r) => [r[k], r]));
 export const sameSet = (a, b) =>
@@ -243,7 +244,7 @@ export function placement(data, assert) {
   return { surfaces, plants, unsafeTreeOffsets, anchors, restoration: data.freeze.skykeep.facade };
 }
 
-export const sealStates = ["nothing earned", "pending", "durable", "denied save"];
+export { sealStates };
 
 export function proofMatrix(contract) {
   const result = [];

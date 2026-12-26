@@ -413,8 +413,10 @@ test("browser-smoke file I/O only touches guarded paths", () => {
   );
   const reads = [...src.matchAll(/readFileSync\(\s*([A-Za-z_$][\w$.]*)/g)].map((m) => m[1]);
   assert.deepEqual(reads, ["baselinePath"]);
-  // Only the checked-in contract can identify a valid payload.
-  assert.match(src, /assertLoaded\(assets, contract\(workspaceRoot\)\)/);
+  assert.match(src, /const expected = contract\(workspaceRoot\)/);
+  assert.match(src, /assertLoaded\(assets, expected\)/);
+  assert.match(src, /actor.body\(\)/);
+  assert.match(src, /update\(payload\).digest\("hex"\), expected.hero.sha256/);
   assert.match(src, /data-pip-model="production"/);
   assert.match(src, /data-save-version/);
   const stats = [...src.matchAll(/statSync\(\s*([A-Za-z_$][\w$.]*)/g)].map((m) => m[1]);

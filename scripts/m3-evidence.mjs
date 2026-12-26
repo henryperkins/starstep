@@ -3,17 +3,19 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, parse } from "node:path";
+import { terrainSources } from "./qa-inputs.mjs";
 import { git } from "./integrated-build.mjs";
 
 export function sourceDigest(root) {
   const hash = createHash("sha256");
   // Include source art, runtime assets, test contracts and deployment settings.
   const files = new Set(git(root, "ls-files", "-co", "--exclude-standard", "-z", "--",
-    "src", "scripts", "public", "server", "docs/preproduction", "package*.json",
+    "src", "scripts", "public", "server", "docs/preproduction/pip-v0.3/data", "assets/source/hero", "package*.json",
     "*.config.*", "tsconfig.json", ".grok/app-env.json").split("\0").filter(Boolean));
-  for (const path of ["qa/pip-import.json", "docs/verification/m3-campaign-freeze.json", "vercel.json", "assets/manifest.json"])
+  for (const path of [...terrainSources, "qa/pip-import.json", "vercel.json", "assets/manifest.json"])
     if (existsSync(join(root, path))) files.add(path);
   for (const file of [...files].sort()) {
+    if (/^scripts\/stage7-assets\/(pins|integrated-art)\.json$/.test(file)) continue;
     const bytes = readFileSync(join(root, file));
     hash.update(file + "\0" + bytes.length + "\0").update(bytes);
   }
@@ -41,8 +43,7 @@ export function identity(candidate) {
   assert.equal(git(checkout, "rev-parse", "HEAD"), revision);
   const tree = git(checkout, "rev-parse", "HEAD^{tree}");
   const inputs = { sha: revision, tree, sourceDigest: sourceDigest(checkout) };
-  const path = join(checkout, "docs/verification/m3-campaign-freeze.json");
-  return { inputs, proposal: sha(readFileSync(path, "utf8").replaceAll("\r\n", "\n")) };
+  return { inputs };
 }
 
 export function versions() {
@@ -54,8 +55,8 @@ export function versions() {
 }
 
 // Join successful resource entries from this preview to its build inventory.
-// Packed media must equal the reviewed bytes. For bundled TypeScript, keep
-// the generated chunk hash separately from the source hash in the proposal.
+// Packed media must equal the current source bytes. For bundled TypeScript, keep
+// the generated chunk hash separately from the source hash in the working tree.
 export function observedAssets(bindings, inventory, origin, resources,
   read = path => readFileSync(join(inventory.output, "static", path))) {
   const requested = new Set(resources.flatMap(([url, status]) => {

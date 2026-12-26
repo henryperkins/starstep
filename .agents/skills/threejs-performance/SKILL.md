@@ -5,6 +5,8 @@ description: "Measuring and optimizing three.js speed: render statistics, memory
 
 # Three.js Performance
 
+For STARSTEP use the [project commands](../../../scripts/README.md) and the installed Three.js version. Profile the affected route on a verified candidate. Keep cold trials fresh. Reuse unchanged builds and avoid hardware discovery outside device work. Performance measurements use technical asset checks independently of release approval.
+
 Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
 
 ## Quick Start

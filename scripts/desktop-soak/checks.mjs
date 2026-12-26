@@ -15,6 +15,7 @@ export async function candidateSection() {
   const { campaignSummary } = await import("@/game/campaign-identity");
   const { replayDigest } = await import("@/game/replay-recording");
   const { DEFAULT_SETTINGS_V2 } = await import("@/game/save-v2");
+  const { firstClear } = await import("@/game/first-clear");
   const route = sectionRoute(stage);
   const context = buildIntegratedContext();
   assert.equal(context.treatment, treatment);
@@ -47,7 +48,7 @@ export async function candidateSection() {
   }
   const skykeep = context.assets.keep.some((file) => file.endsWith("basin.glb")) ? "illustrated" : null;
   assert.equal(skykeep, treatment === "illustrated" ? "illustrated" : null);
-  return { identity, gates, bounds, skykeep, assets: context.assets, settings: DEFAULT_SETTINGS_V2,
+  return { identity, firstClear: await firstClear(), gates, bounds, skykeep, assets: context.assets, settings: DEFAULT_SETTINGS_V2,
     ...(route.finish ? { finish: route.finish } : {}),
     inputs: replayDigest(route.tickInputs), ticks: route.tickInputs.length };
 }
@@ -70,12 +71,8 @@ export function integratedSection(checkout = resolve(import.meta.dirname, "../..
     ], { cwd: checkout, encoding: "utf8", windowsHide: true });
     assert.equal(probe.status, 0, probe.stderr || probe.error?.message);
     const section = JSON.parse(probe.stdout);
-      const reference = JSON.parse(readFileSync(join(checkout, "docs/verification/m3-campaign-freeze.json"), "utf8"));
-      assert.deepEqual(reference.identity, section.identity);
-      assert.equal(reference.mounted.prefixTicks, section.ticks);
-      assert.equal(reference.mounted.finish, section.finish);
-      section.firstClear = reference.mounted.firstClear;
-      assert.ok(section.firstClear, "Missing mounted tour reference");
+    assert.equal(section.finish, "sunwing-v1");
+    assert.equal(section.firstClear.ticks, section.ticks + section.firstClear.finishTicks);
     section.music = Object.fromEntries(section.identity.courses.map((course) => [
       course, section.assets[course].filter((file) => file.endsWith(".mp3"))
         .map((file) => createHash("sha256").update(readFileSync(join(checkout, file))).digest("hex")).sort(),

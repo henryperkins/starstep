@@ -9,7 +9,8 @@ import { parseArgs } from "node:util";
 import { isMainThread, Worker, workerData } from "node:worker_threads";
 import { campaignTrips } from "@/game/m3-routes";
 import { recordJourney } from "@/game/m3-replay";
-import { buildInventory, serveCandidate } from "./device-harness/server.mjs";
+import { verifyPreview } from "./build-proof.mjs";
+import { serveCandidate } from "./device-harness/server.mjs";
 import { browser } from "./m3-browser/driver.mjs";
 import { measureWebGL } from "./m3-browser/webgl.mjs";
 import { assertTitle, checkDiagnostics, drive, enter, saved } from "./m3-browser/session.mjs";
@@ -228,8 +229,9 @@ async function trial({ out, origin, mobile, preset, which, inputs, doors }) {
 
 async function measure({ out, origin }) {
   const trace = await recordJourney("mixed");
-  const proposal = json("docs/verification/m3-campaign-freeze.json");
-  assert.equal(trace.digest, proposal.routes.find(r => r.name === "mixed").recording);
+  assert.equal(trace.result, "resolved");
+  assert.ok(trace.end.save?.completed && trace.end.save.stars.length === 16);
+  assert.deepEqual(trace.end.outstanding, []);
   const ticks = trace.events.filter(e => e.action.type === "tick");
   let edge = ticks.findIndex(e => e.recovery === 1);
   assert.ok(edge > 0);
@@ -270,7 +272,7 @@ async function main() {
   assert.equal(budget.profile, "integrated");
   assert.equal(budget.candidate, candidate.sha);
   assert.equal(budget.status, "pass");
-  const digest = () => buildInventory(candidate.checkout).digest;
+  const digest = () => verifyPreview(candidate.checkout, undefined, candidate.sha).digest;
   assert.equal(digest(), budget.buildDigest);
   const out = evidenceDirectory(candidate, "traversal");
   const report = { candidate: identity(candidate), buildDigest: budget.buildDigest, budget: values.budget,

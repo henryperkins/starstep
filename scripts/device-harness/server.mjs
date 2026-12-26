@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import {
-  closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync,
+  closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync,
 } from "node:fs";
 import { createServer, request } from "node:http";
 import { networkInterfaces } from "node:os";
@@ -69,24 +69,23 @@ function walk(root) {
   return files.sort();
 }
 
-/** Digest of the whole build output, plus raw/gzip/brotli sizes of the static files. */
-export function buildInventory(checkout) {
+/** Full output verification. Only the transfer budget needs compressed sizes. */
+export function buildInventory(checkout, { compression = false } = {}) {
   const proof = verifyPreview(checkout);
   const output = previewOutput(checkout);
   const staticRoot = join(output, "static");
   assert.ok(existsSync(staticRoot), "No production output at " + staticRoot + ". Build the candidate first.");
-  const digest = createHash("sha256");
-  for (const path of walk(output)) digest.update(path + "\0").update(readFileSync(join(output, path)));
-  const files = walk(staticRoot).map((path) => {
-    const body = readFileSync(join(staticRoot, path));
-    return {
-      path: "/" + path, game: !NOT_GAME.test(path), bytes: body.length,
-      gzip: gzipSync(body, { level: 9 }).length,
-      brotli: brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11 } }).length,
-    };
+  const files = walk(staticRoot).map(path => {
+    const file = join(staticRoot, path);
+    const entry = { path: "/" + path, game: !NOT_GAME.test(path), bytes: statSync(file).size };
+    if (compression) {
+      const body = readFileSync(file);
+      entry.gzip = compressStatic(body, "gzip").length;
+      entry.brotli = compressStatic(body, "br").length;
+    }
+    return entry;
   });
-  assert.equal(digest.digest("hex"), proof.digest);
-  return { output, digest: proof.digest, files };
+  return { output, digest: proof.digest, payloadDigest: proof.payloadDigest, files };
 }
 
 export function frameStats(bucket) {
@@ -129,21 +128,27 @@ export function summarizeSession(record) {
   };
 }
 
+// Budget inventory and the serving proxy can share identical compressed bytes.
 const compressedCache = new Map();
+function compressStatic(body, encoding) {
+  const key = encoding + ":" + createHash("sha256").update(body).digest("hex");
+  if (!compressedCache.has(key)) {
+    compressedCache.set(key, encoding === "br"
+      ? brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11 } })
+      : gzipSync(body, { level: 9 }));
+  }
+  return compressedCache.get(key);
+}
 function encode(body, type, acceptEncoding) {
   if (body.length < 1024 || !COMPRESSIBLE.test(type)) return { body, encoding: null };
   const accepts = String(acceptEncoding ?? "");
   const encoding = /\bbr\b/.test(accepts) ? "br" : /\bgzip\b/.test(accepts) ? "gzip" : null;
   if (!encoding) return { body, encoding: null };
   const html = type.startsWith("text/html");
-  const key = encoding + ":" + createHash("sha1").update(body).digest("hex");
-  let out = compressedCache.get(key);
-  if (!out) {
-    out = encoding === "br"
-      ? brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: html ? 5 : 11 } })
-      : gzipSync(body, { level: html ? 6 : 9 });
-    if (!html) compressedCache.set(key, out);
-  }
+  if (!html) return { body: compressStatic(body, encoding), encoding };
+  const out = encoding === "br"
+    ? brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 5 } })
+    : gzipSync(body, { level: 6 });
   return { body: out, encoding };
 }
 
@@ -189,7 +194,7 @@ function statusPage(summaries, candidate) {
  * Resolves to { url, upstream, identity, stop }.
  */
 export async function serveCandidate({ candidate, out, host = "127.0.0.1", port, previewPort, inject = true, log = () => {}, qaEnv }) {
-  const proof = verifyPreview(candidate.checkout);
+  const proof = verifyPreview(candidate.checkout, undefined, candidate.sha);
   if (qaEnv) {
     assert.equal(host, "127.0.0.1");
     assert.equal(inject, false);
