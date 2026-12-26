@@ -1,11 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import { CameraCover } from "@/game/camera-cover";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { castleSupport } from "@/game/content/castle";
 import { buildIntegratedContext } from "@/game/content/integrated";
+import { sceneryDefaults } from "@/game/scenery";
 import { practiceFittings, townWorks } from "./gatehouse.ts";
 import { skyline } from "./skyline.ts";
+import { windField } from "./wind.ts";
 
 const { levels } = buildIntegratedContext();
 
@@ -63,6 +66,50 @@ test("Each part of the court compares independently without altering the signed 
   show(false, false, false);
   assert(!captured.some(m => m.visible));
   assert.equal(JSON.stringify(level), original);
+});
+
+test("Returning to the Keep reuses trim data with independent cover, wind and visibility", () => {
+  const level = buildIntegratedContext().levels.keep!;
+  function visit(active = level) {
+    const root = new T.Group(), cover = new CameraCover();
+    const show = townWorks(root, active, (...parts) => cover.add(...parts));
+    const parts = [...root.children] as T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>[];
+    assert.deepEqual(parts.map(m => m.name), ["ashlar-and-corbels", "school-fittings", "carved-pediments", "gate-ferns"]);
+    const materials = parts.map(m => m.material);
+    cover.update(new T.PerspectiveCamera(), null);
+    assert.deepEqual(parts.map((m, i) => m.material !== materials[i]), [true, true, true, false]);
+    cover.clear();
+    assert.doesNotMatch(parts[3].material.customProgramCacheKey(), /\/breeze\//);
+    windField(root, active, "balanced").show(sceneryDefaults("balanced"), 4, false, 4);
+    assert.match(parts[3].material.customProgramCacheKey(), /\/breeze\//);
+    return { parts, show };
+  }
+  const first = visit();
+  first.show(false, false, false);
+  for (const mesh of first.parts) {
+    mesh.geometry.setDrawRange(0, 0);
+    mesh.geometry.attributes.color.normalized = false;
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+  const again = visit(), other = visit(buildIntegratedContext().levels.keep!);
+  for (const [i, mesh] of again.parts.entries()) {
+    const prior = first.parts[i];
+    assert(mesh.visible && !prior.visible);
+    assert.notEqual(mesh.material, prior.material);
+    assert(mesh.material instanceof T.MeshBasicMaterial && mesh.material.vertexColors && mesh.material.side === T.DoubleSide);
+    assert.notEqual(mesh.geometry, prior.geometry);
+    assert.equal(mesh.geometry.drawRange.count, Infinity);
+    assert(mesh.geometry.attributes.color.normalized);
+    assert.notEqual(mesh.geometry.index, prior.geometry.index);
+    assert(mesh.geometry.index!.array === prior.geometry.index!.array, mesh.name);
+    for (const key of ["position", "color", "normal"]) {
+      const attr = mesh.geometry.attributes[key];
+      assert.notEqual(attr, prior.geometry.attributes[key]);
+      assert(attr.array === prior.geometry.attributes[key].array, mesh.name + " " + key);
+      assert.notEqual(attr.array, other.parts[i].geometry.attributes[key].array);
+    }
+  }
 });
 
 test("Roof groups across the valley use one depth-free batch and never drift with the clouds", () => {

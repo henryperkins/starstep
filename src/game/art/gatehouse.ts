@@ -1,4 +1,4 @@
-import type { Group, Mesh } from "three";
+import { BufferAttribute, BufferGeometry, DoubleSide, type Group, Mesh, MeshBasicMaterial } from "three";
 import type { DoorDef, Level } from "@/game/levels";
 import { Inlay, type Point } from "@/game/art/inlay";
 import { edges } from "@/game/art/terraces";
@@ -295,12 +295,38 @@ export function planting() {
   return b.mesh("gate-ferns");
 }
 
-export function townWorks(root: Group, level: Level, cover: (...mesh: Mesh[]) => void) {
+// The Keep layout is fixed for a campaign. Each visit owns its GPU buffers,
+// cover variants and fern wind shader, sharing only the baked Inlay data.
+function trimData({ name, geometry }: Mesh) {
+  const attributes = Object.entries(geometry.attributes).map(([key, { array, itemSize, normalized }]) =>
+    ({ key, array, itemSize, normalized }));
+  return { name, attributes, index: geometry.index!.array };
+}
+const trim = new WeakMap<Level, ReturnType<typeof trimData>[]>();
+
+function townTrim(level: Level) {
+  const saved = trim.get(level);
+  if (saved) return saved.map(({ name, attributes, index }) => {
+    const geometry = new BufferGeometry();
+    for (const { key, array, itemSize, normalized } of attributes) {
+      geometry.setAttribute(key, new BufferAttribute(array, itemSize, normalized));
+    }
+    geometry.setIndex(new BufferAttribute(index, 1));
+    const mesh = new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }));
+    mesh.name = name;
+    return mesh;
+  });
+
   const b = new Inlay();
   for (const door of level.doors) pediment(b, door);
+  const meshes = [gatehouse(level), practiceFittings(level), b.mesh("carved-pediments"), planting()];
+  trim.set(level, meshes.map(trimData));
+  return meshes;
+}
+
+export function townWorks(root: Group, level: Level, cover: (...mesh: Mesh[]) => void) {
   // Share local occlusion instead of treating all four as one sign.
-  const keep = gatehouse(level), school = practiceFittings(level), arches = b.mesh("carved-pediments");
-  const ferns = planting();
+  const [keep, school, arches, ferns] = townTrim(level);
   root.add(keep, school, arches, ferns);
   cover(keep, school, arches);
   return (house: boolean, training: boolean, symbols: boolean, garden = false) => {
