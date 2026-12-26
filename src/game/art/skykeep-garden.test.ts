@@ -184,9 +184,8 @@ test("Carved paving only dresses supported roofs and walks, including the whole 
     assert.ok(support >= 0, "unsupported paver at " + [p.getX(i), p.getY(i), p.getZ(i)]);
     assert(normal.getY(i) > 0, "lit from above");
     const a = new T.Vector3().fromBufferAttribute(p, i);
-    const t = new T.Vector2().fromBufferAttribute(uv, i);
     for (const j of [i + 1, i + 2]) {
-      const repeats = t.distanceTo(new T.Vector2().fromBufferAttribute(uv, j));
+      const repeats = Math.hypot(uv.getX(j) - uv.getX(i), uv.getY(j) - uv.getY(i));
       const metres = a.distanceTo(new T.Vector3().fromBufferAttribute(p, j));
       assert(Math.abs(repeats * 2.3 - metres) < 0.0001, "directional stretch on " + support);
     }
