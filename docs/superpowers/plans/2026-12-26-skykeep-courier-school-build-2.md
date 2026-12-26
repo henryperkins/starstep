@@ -89,3 +89,71 @@ At 60 Hz the production camera code in simulation followed 525 trips (200,505 fr
 A second 432-case portrait sweep under the bell roof added 30,240 frames. In the tightest case the eye was 1.601 units from Pip's centre. The largest cut there was 2.444. No near-plane or sightline test failed. Actual portrait images show how closely the camera frames Pip. Preserve the collision tests and review comfort with Henry. Shared camera behaviour has not changed.
 
 In Chrome, with eight hearts, a southbound third jump from 83 and a Dive 38 ticks later landed sliding at z 32.64 on 30. With no further keys held, Pip slid past the edge and respawned at the entrance with six hearts. This corroborates the earlier wider sweep. It is a failed recovery case. Keep the extra six units as a proposal until Henry authorizes a change in dimensions.
+
+## Integrated checks and play copy
+
+The first production revision was `fcb26e9b737db6c53405522b06bd9004ec962a0d` on `skykeep-castle`. At that point the production files still matched `86ad315`. The next commit added the keyboard tour. The following commit updated the two affected test expectations.
+
+Standard ran once on `1651718`. The integrated build, paired desktop and narrow development and built browser checks, type checking, lint, scripts, library, model and asset checks passed. Two game assertions failed. They still expected a single climbing face and static terrain for every solid. The replacements check both faces, gate behaviour and the absence of the ferry's four corners from the static terrain while retaining the fixed surfaces. All 29 focused tests passed. On `fcb26e9` the game check passed including lint, types and 1,117 tests. The evidence check accepted 482 script, 59 library and 1,117 game results. The initial aggregate failure remains in the logs. No second Standard run or release certification was performed.
+
+The earlier Windows play copy and its measurement build use the same commit. Their full receipts have different build identities. Excluding `starstep-build.json`, all 96 static files matched by relative name, size and SHA-256. The production Pip asset remains 348,208 bytes, SHA-256 `bd1ef4c809242db1523443ca7603eb8480dd1507ea534aa4a6fe620f8374261b`. Checks found 90 solids, the original 79 definitions in order after removing the school additions, both closed entrances, five courses and sixteen crest IDs.
+
+- Play build digest `e7e126a06fe3c4280f107e7a72e4e2fd23c966facb23c2dbf97e0b491255373a`.
+- Measurement build digest `29384a8b000cb72851e7c633ae4387f10cf5d965e46579936f42ba8312d133e9`.
+
+Chrome, Firefox and portrait WebKit started from the title, visited Meadow and returned with one board, one ferry and clean error logs. The first reduced motion WebKit attempt used the wrong steering sequence. Free Camera directions passed. In separate real-time production play, keyboard inputs carried Pip over both gaps, up the lattice and both ways on the ferry, then back after Continue, up the shaft, to roof 82 and into the bell. The launcher's packaged client earned both gap awards in a disposable profile and retained them on reload.
+
+## Finishing the first stamp
+
+On the initial build the training lane and shaft both showed gaps of about 100 ms at a first stamp. In a separate pair of production runs, the same long jump registered a maximum of 100 ms with a fresh impression versus 16.9 ms with the stamp already owned. A Chrome GPU raster flush occupied 124.88 ms near the first notice. The storage write took about 0.1 ms and sampled Three.js draws there took at most 2.5 ms.
+
+A simpler medal highlight alone cut the sampled gap to 50 ms. The next study used a two-colour linear gold highlight and a steady opaque notice, with the last 0.34 seconds of the two seconds reserved for the fade. That sample peaked at 16.8 ms. Reduced motion keeps a steady notice. The board, geometry, movement and save code stayed unchanged.
+
+The final playable revision **`93873339ce8e566b0e8dc8a7927f10047ec2f896`** differs from `fcb26e9` only in `src/components/game/skykeep-hud.css`. Quick passed 76 targeted tests, types and lint. The rebuilt candidate passed paired desktop and mobile development and production smoke including inspection of all four images. Its build digest `099b77254c38cfb3edebef18aa8fc6840aa6b273c3bf1ea1b6f2ffe3ad4099b9` identifies the output used both for the launcher and the measurements below. All 98 client entries matched, including two local soundtrack references. The active session also serves the eight preceding hashed assets for the earlier open page.
+
+## Production costs
+
+Foreground Chrome 159.0.8154.113 used Direct3D 11 on the GTX 1070, 1280 × 800 at pixel ratio 1, Balanced, normal motion, integrated art and production Pip. A one-crest Meadow summit save enabled Continue. The play window stayed open separately. An eight-second spot check before the sequential foreground runs observed approximately 6.1% total processor use and the GPU at P8. No other test ran alongside them.
+
+The arrival camera at (0, 4.525, 26.38), 55.8°, counted **129 calls and 188,056 triangles** against 132 and 189,750. The same result held after each of three Meadow returns. The geometry count stayed at 95. The first return took textures from 56 to 58 and programs from 61 to 63. Both counts then held steady. The scene checks saw one ferry in Skykeep and none in Meadow.
+
+| Desktop path | Frame intervals | p95 ms | Maximum ms |
+| --- | ---: | ---: | ---: |
+| Training gaps, lattice and both ferry rides | 2,271 | 16.8 | 17.3 |
+| Shaft, roof and manual bell | 1,165 | 16.8 | 17.1 |
+| First courtyard walk for pause / portal | 271 / 271 | 16.8 / 16.8 | 283.4 / 316.7 |
+| Repeat courtyard walk for pause / portal | 260 / 260 | 16.8 / 16.8 | 16.9 / 16.9 |
+| Yard after pause / portal | 446 / 446 | 16.8 / 16.8 | 16.9 / 16.9 |
+
+The first two routes used Free Camera after resuming play. The others used Smart Follow. All eight samples kept focus and eight hearts. The nearest-rank p95 on each route was within 20 ms. Maximum intervals on the training lane and in the shaft were 16.9 and 16.8 ms. There were still visible pauses during the first descent. These are animation-frame intervals. The table below uses separate presentation traces.
+
+| Displayed return | Build 1 ms | Build 2 ms | Limit |
+| --- | ---: | ---: | ---: |
+| First pause | 100.026 | 66.706 | <150 ms |
+| Warm pause | 83.336 | 64.383 | <150 ms |
+| First portal | 116.653 | 99.933 | <150 ms |
+| Warm portal | 83.304 | 66.617 | <150 ms |
+
+Each return path used its own fresh browser and a second trip. Chrome traces matched the final Meadow and first Skykeep renderer marks via `ProxyMain::BeginMainFrame` to fully presented `PipelineReporter` records and consecutive `Display::FrameDisplayed` events on the same layer tree.
+
+Opening art used 674,890 of 1,000,000 bytes. The complete cold opening used 2,800,082 of 3,000,000 compressed bytes including the 8,556-byte terrain worker. With the existing sixteen crests, separate clean contexts used 805,146 additional bytes for Meadow, 2,095 for Clouds, 2,333 for Ember and 159,520 for Crown. Each was under 4,000,000. Across seven cold runs per profile, first-playable p75 was 2,026.7 ms on loopback, 2,565.5 ms at 10 Mbps and 100 ms latency, and 8,955.9 ms with the same throttling and a simulated fourfold CPU slowdown.
+
+An instrumented Continue still showed gaps of 333.3, 149.9 and 233.2 ms on first descent. The title's last draw used 40 programs and 24 textures. The first play draw used 59 and 48, with a 113.6 ms render, first-use shader queries up to 46.1 ms and 21 links after the command across the trace. Dwell at the title affects the result. The earlier roughly 583 ms observation is context for the investigation. A controlled series and GPU timing would be needed to apportion the later gaps.
+
+### Phone layouts and playtest status
+
+In clean Chrome contexts at 390 × 844, 360 × 800, 320 × 568 with reduced motion, and 844 × 390, ordinary keyboard movement reached 83. Emulated touch then ran along the lane, slid from Dive to Jump, landed on 84, jumped, tapped Dive in the air and landed diving on 85. All four journeys earned Long jump and Dive with eight hearts. The stamps showed the final gold treatment. The portraits put the hint above both sets of controls. The first automated landscape check incorrectly required the same vertical stack. Inspection and a corrected two-sided check verified that the instruction fits between the left stick and right buttons, with clearance on both sides.
+
+No USB phone or XInput controller was present in the inventory. The 40 ms phone limit, physical control feel and owner playtests remain unverified. The south edge still needs a decision. Henry has not accepted Build 2. No Build 3 work, push, merge or deployment was performed.
+
+## Playable handoff
+
+Open `Play Courier School.cmd` in `%USERPROFILE%\Documents\STARSTEP\Skykeep-Build2-Implementation-2026-12-26`. The local launcher uses a dedicated browser profile and leaves the player's personal profile alone. The original soundtrack entries resolve from the existing checkouts on this computer. The gallery, illustrated PDF, footage, playtest sheet and evidence are separate from both earlier preproduction packages.
+
+The packaged game was also driven in a fresh Chrome profile with no existing campaign or stamps. From Start, with Free Camera, ordinary keyboard events took Pip through the twelve stations and both ferry rides, back under the arch to the fountain. The browser ran at normal speed. The test driver neither placed Pip at stations nor wrote to storage. The game saved progress through play. Over 6,566 frames and 109.6 seconds of game time, 35 route points retained all eight hearts. Each of the nine distinct stamp notices had corresponding live-region text. Only the existing Lookout crest was collected. On the next Continue the record still held all nine. A walk up to the post showed all nine gold impressions with no additional award.
+
+In a separate run with trusted UI activation, music at zero and effects at full level, the browser scheduled both bell events (at masks 255 and 511), two ferry boardings, four nearby turns and six ordinary stamp effects. All had a running context and a nonzero master signal nearby. This is a technical check of the mix. It cannot establish subjective loudness or phone speaker quality.
+
+`index.html` has 26 scenes and 187 distinct images, including eight final touch captures and five frames from the packaged game. `Courier School.pdf` contains 35 illustrated and checklist pages. The earlier silent film lasts 112.03 seconds and matches 36 checkpoints in the fixed-step tour. It predates the final notice adjustment. `Review.html` records those distinctions and the measured limits. `Playtest.html` offers 16 computer, phone and follow-up checks, including a local notes download.
+
+All 187 gallery images decoded in Chrome. The gallery, report and notes sheet fit the narrow checks. A test of the notes download produced the revision, tester name and selected item. The PDF rendered 35 pages with both fonts and no detected overflow. The implementation manifest covers 625 files. Its SHA-256 is `bc768cebfe4785576927f230c88802913dfca74dcbd11673ec80fd97d8a037a7`. The original and revised Build 2A manifests still matched all 529 and 265 listed files.
