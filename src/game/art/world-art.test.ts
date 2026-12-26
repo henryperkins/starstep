@@ -19,6 +19,10 @@ test("Local light never changes Toon A, the key position or its shadow camera", 
     grade(zone.id, true, true);
     assert.deepEqual(Array.from(grad.image.data as Uint8Array), toonA.flatMap(v => [v, v]));
     assert.notEqual(fill.color.getHex(), sky);
+    if (zone.id === "keep") {
+      assert(fill.groundColor.r > fill.groundColor.b, "warm reflected sandstone");
+      assert(fill.color.b > fill.color.r, "cool skylight");
+    }
     assert.deepEqual(eye, key.position);
     grade(zone.id, true);
     assert.equal(fill.color.getHex(), sky);

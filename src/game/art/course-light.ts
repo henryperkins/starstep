@@ -30,7 +30,7 @@ const lighting = {
 // The cooler fill gives each warm key a readable unlit side. The forge's
 // brightest bounce belongs below the stone, never on the landing stripe.
 export const reflected = {
-  keep:   { ...lighting.keep, sun: 0xffefd7, sky: 0xb8e1ff, up: 0x9794ae, bounce: 1.09 },
+  keep:   { sun: 0xffecd0, sky: 0xc4e6ff, up: 0xb99986, key: 2.77, bounce: 1.09 },
   meadow: { ...lighting.meadow, sky: 0xcaedff, up: 0x8d8560 },
   clouds: { ...lighting.clouds, sun: 0xfff4e1, sky: 0xbddbff, up: 0xadb0f6, bounce: 1.11 },
   ember:  { ...lighting.ember, sun: 0xffeacf, sky: 0xa4acf0, up: 0xff7652, bounce: 1.14 },
