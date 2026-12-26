@@ -11,6 +11,7 @@ import type { Disposable } from "../resources";
 import { addPaving, lawnGeometry, shadeLawn, shadeTurf } from "./skykeep-paving";
 import { grassWash } from "@/game/art/grass-wash";
 import { addSpring } from "./skykeep-spring";
+import { earthFromPaint, earthFromTile, studyYard, yardChoice } from "./yard-study";
 
 const finishes = ["BasinStone", "BasinMetal", "BasinEnamel"];
 
@@ -114,6 +115,7 @@ function fetchOpening(cached?: Opening) {
 // Start the network requests alongside the terrain brushes. Nothing here
 // owns a scene, creates a GPU object or modifies the fallback.
 const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+const yard = yardChoice(query);
 let first = query && query.get("p4-load") !== "before" &&
   produced("garden") ? fetchOpening() : undefined;
 
@@ -312,6 +314,15 @@ export function mountOpening(
     canvas.dataset.skykeep = "illustrated";
     if (!cached) openings.set(ramp, { grass, stone, bytes: data });
     release(replaced);
+    if (castle && yard && !signal.aborted) {
+      void studyYard(root, ramp, yard, signal, () => {
+        if (yard === "code") return earthFromPaint(grass, stone);
+        const url = new URL("./assets/packed-earth.webp", import.meta.url);
+        return painting(url.href, signal).then(earthFromTile);
+      }).catch((err: unknown) => {
+        if (!signal.aborted) console.warn("Yard study unavailable, keeping sand", err);
+      });
+    }
     if (!signal.aborted) onIllustrated?.(fallback.filter(layer => layer !== undefined), lawn.material, ...(turf ? [turf.material] : []));
   }, (err: unknown) => {
     if (signal.aborted) return;

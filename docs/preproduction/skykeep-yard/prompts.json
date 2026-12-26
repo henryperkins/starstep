@@ -1,0 +1,42 @@
+{
+  "study": "Skykeep training yard, surface study only",
+  "date": "2026-12-26",
+  "verdict": "Pending Henry's review. Default sand retained.",
+  "versions": [
+    {
+      "option": "today",
+      "tool": "Existing STARSTEP TypeScript canvas brush",
+      "model": null,
+      "source": "src/game/art/terrain-paint.ts (sand)",
+      "inputs": [],
+      "prompt": null,
+      "hand_edits": "None. Reference only.",
+      "license": "Existing project art. No change to terms."
+    },
+    {
+      "option": "code",
+      "tool": "STARSTEP TypeScript and Canvas 2D",
+      "model": null,
+      "source": "src/game/art/yard-study.ts (earthFromPaint)",
+      "inputs": [
+        "src/game/art/assets/stonework.webp",
+        "src/game/art/assets/greensward.webp"
+      ],
+      "prompt": null,
+      "hand_edits": "Selected seven stone interiors clear of mortar. Rotated and feathered the samples, wrapped them at the edges and layered the lawn's brightness and sparse dust with seed 21. No changes to the inputs.",
+      "license": "Uses STARSTEP's existing paintings under their project terms. No new external material."
+    },
+    {
+      "option": "painted",
+      "tool": "OpenAI built-in image generation (image_gen)",
+      "model": "The tool did not expose a version",
+      "source": "packed-earth.png",
+      "inputs": [],
+      "visual_target": "Mockup 02, ground only. Examined by eye, not passed to the model.",
+      "prompt": "Use case: stylized-concept, a tileable diffuse material for an illustrated 3D platform game. Create one original SQUARE fully seamless repeatable texture painting, a perfectly top-down orthographic scan of the warm buff packed EARTH floor of a royal courier training court. Matte dusty light apricot clay with quiet golden ochre undertones, with the brushworked warmth of a tiny hand-painted maquette. Depict roughly 8 by 8 metres of fine-grained ground. Aim for a warm honey biscuit base about #e7ba88, variation up to light pastel golden peach, modest shifts down to muted rusty biscuit in the flecks. VERY LOW contrast with delicate clusters of broken dry gouache scumbling over overlapping broad soft irregular veils of ochre and peach, short rubbed waxy brush marks, sparse tiny angular chips and soft chalk speckles flush in the soil. Keep accents very small, close in value. The image should feel like hard earth gently worn smooth by many footfalls, evenly interesting, soothing at distance. No actual footprints. Avoid any feature that would show a repeat. The entire field stays uniform in value at arm's length. Fill all edges with continuous work, matching opposite edges for seamless tiling on both axes. Absolutely flat even albedo. No perspective, directionality, scene, light source, cloud shadows, ambient shadows, gradients, vignette or borders. No waves, repeated rows, sand dunes, ridges, paving, slabs, cracks, stones casting shadows, distinct rocks or pebbles, mud, leaves, grass, props, motifs, characters, words, grid, map, watermarks or frame. Pure square texture. 1536 by 1536.",
+      "hand_edits": "No manual retouching. Chromium 156.0.8078.4, high-quality opaque 800 px WebP at 0.52. At runtime blend a 24 px overlap, adjust the orange to buff for the Keep light and use a 512 px square map.",
+      "license": "Original image produced for this STARSTEP study. No third-party inputs. No separate license or publication approval recorded."
+    }
+  ],
+  "skipped": "Qwen-Image-Edit omitted because REPLICATE_API_TOKEN was unset. No paid calls."
+}
