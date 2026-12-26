@@ -2,9 +2,9 @@ import { CanvasTexture, Mesh, MeshToonMaterial, type Group, type Texture } from 
 
 export function yardChoice(query: URLSearchParams | null) {
   const values = query?.getAll("yard");
-  if (values?.length !== 1) return;
-  const [choice] = values;
-  if (choice === "code" || choice === "painted") return choice;
+  const choice = values?.length === 1 ? values[0] : null;
+  if (choice === "today") return; // Original sand, retained for matched comparisons.
+  return choice === "code" ? "code" : "painted";
 }
 
 type Choice = NonNullable<ReturnType<typeof yardChoice>>;
@@ -12,7 +12,7 @@ const sheets = new WeakMap<Texture, { choice: Choice; tile: HTMLCanvasElement }>
 
 // Only called for illustrated Skykeep. Its one sand batch is piece 21.
 // The original CPU sand canvas also supplies Meadow and must stay untouched.
-export async function studyYard(
+export async function paintYard(
   root: Group,
   ramp: Texture,
   choice: Choice,
@@ -49,7 +49,7 @@ export async function studyYard(
   map.wrapT = old.wrapT;
   map.flipY = old.flipY;
   map.anisotropy = old.anisotropy;
-  // The existing sand UVs repeat every four metres. Keep both trials at
+  // The existing sand UVs repeat every four metres. Keep both finishes at
   // the same scale and set the brushwork a little off the axis of the wall.
   map.repeat.setScalar(4 / 9.5);
   map.rotation = 0.23;

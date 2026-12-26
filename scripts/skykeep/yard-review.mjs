@@ -48,12 +48,14 @@ async function capture(browser, origin, variant, screen, width, height) {
   });
   let downloads = 0;
   page.on("request", (request) => {
-    if (new URL(request.url()).pathname.endsWith("/packed-earth.webp")) downloads++;
+    // Vite serves inline imports as JS modules in development.
+    if (request.resourceType() !== "script" && /\/packed-earth[^/]*\.webp$/.test(new URL(request.url()).pathname))
+      downloads++;
   });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("requestfailed", (r) => errors.push(r.url()));
   page.on("console", (m) => {
-    if (m.type() === "error" || /fallback courtyard|yard study unavailable/i.test(m.text()))
+    if (m.type() === "error" || /fallback courtyard|yard painting unavailable/i.test(m.text()))
       errors.push(m.text().slice(0, 200));
   });
   try {
@@ -67,7 +69,7 @@ async function capture(browser, origin, variant, screen, width, height) {
       window.court = () => scenes.find((s) => s.getObjectByName("terrain-sand"));
       window.yardMap = () => window.court()?.getObjectByName("terrain-sand").material.map;
     });
-    const suffix = variant === "today" ? "" : "&yard=" + variant;
+    const suffix = variant === "painted" ? "" : "&yard=" + variant;
     await page.goto(origin + "/?diag=1" + suffix, { waitUntil: "domcontentloaded" });
     const art = page.locator('canvas[data-skykeep="illustrated"][data-pip-model="production"]');
     await art.waitFor({ timeout: 90000 });
@@ -125,7 +127,7 @@ async function capture(browser, origin, variant, screen, width, height) {
       assert.equal(frame.support, 21);
       assert.deepEqual(frame.found, []);
       assert.ok(frame.fits);
-      assert.equal(downloads, variant === "painted" ? 1 : 0);
+      assert.equal(downloads, 0, "no separate image request");
       assert.deepEqual(frame.texture.slice(1), [512, 512]);
       const base = frames[[screen, name, "today"].join("-")];
       assert.equal(frame.preset, base.preset);

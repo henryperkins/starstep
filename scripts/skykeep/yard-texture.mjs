@@ -28,13 +28,14 @@ try {
   const bytes = Buffer.from(url.split(",")[1], "base64");
   if (process.argv.includes("--create")) writeFileSync(output, bytes, { flag: "wx" });
   else assert.ok(readFileSync(output).equals(bytes), "The export differs from the study WebP");
-  const baseline = openingFiles();
-  const withPainting = uniqueBytes([...baseline, fileURLToPath(output)]);
+  const files = openingFiles();
+  assert.ok(files.includes(fileURLToPath(output)), "count the packed earth in the opening");
+  const withPainting = uniqueBytes(files);
   assert.ok(withPainting <= 500_000, "Painted yard exceeds the Skykeep opening allowance");
   console.log(
-    "Default and code",
-    uniqueBytes(baseline),
-    "| painted",
+    "Original opening art",
+    uniqueBytes(files.filter((file) => file !== fileURLToPath(output))),
+    "| including packed earth",
     withPainting,
     "| limit 500000",
   );

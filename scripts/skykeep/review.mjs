@@ -23,7 +23,7 @@ export function claimOutput(path) {
 }
 
 export function openingFiles(entry = join(base, "src/game/art/skykeep-opening.ts")) {
-  const imports = readFileSync(entry, "utf8").matchAll(/\bfrom\s+["']([^"']+)\?url["']/g);
+  const imports = readFileSync(entry, "utf8").matchAll(/\bfrom\s+["']([^"']+)\?(?:url|inline)["']/g);
   return Array.from(imports, ([, name]) => resolve(dirname(entry), name));
 }
 

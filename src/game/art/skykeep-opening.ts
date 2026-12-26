@@ -4,6 +4,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import basinURL from "./assets/basin.glb?url";
 import grassURL from "./assets/greensward.webp?url";
 import stoneURL from "./assets/stonework.webp?url";
+// The approved WebP travels with the game. No fourth opening request.
+import earthURL from "./assets/packed-earth.webp?inline";
 import { limestone } from "./skykeep-paint";
 import { prepareScene } from "./prepare-scene";
 import { produced } from "../production";
@@ -11,7 +13,7 @@ import type { Disposable } from "../resources";
 import { addPaving, lawnGeometry, shadeLawn, shadeTurf } from "./skykeep-paving";
 import { grassWash } from "@/game/art/grass-wash";
 import { addSpring } from "./skykeep-spring";
-import { earthFromPaint, earthFromTile, studyYard, yardChoice } from "./yard-study";
+import { earthFromPaint, earthFromTile, paintYard, yardChoice } from "./yard-study";
 
 const finishes = ["BasinStone", "BasinMetal", "BasinEnamel"];
 
@@ -315,12 +317,11 @@ export function mountOpening(
     if (!cached) openings.set(ramp, { grass, stone, bytes: data });
     release(replaced);
     if (castle && yard && !signal.aborted) {
-      void studyYard(root, ramp, yard, signal, () => {
+      void paintYard(root, ramp, yard, signal, () => {
         if (yard === "code") return earthFromPaint(grass, stone);
-        const url = new URL("./assets/packed-earth.webp", import.meta.url);
-        return painting(url.href, signal).then(earthFromTile);
+        return painting(earthURL, signal).then(earthFromTile);
       }).catch((err: unknown) => {
-        if (!signal.aborted) console.warn("Yard study unavailable, keeping sand", err);
+        if (!signal.aborted) console.warn("Yard painting unavailable, keeping sand", err);
       });
     }
     if (!signal.aborted) onIllustrated?.(fallback.filter(layer => layer !== undefined), lawn.material, ...(turf ? [turf.material] : []));

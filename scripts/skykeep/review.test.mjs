@@ -88,9 +88,15 @@ test("the opening budget includes a fourth import and deduplicates identical byt
   const extra = join(dir, "fourth.webp");
   writeFileSync(extra, Buffer.alloc(8927, 127));
   assert.equal(uniqueBytes([basin, basin]), 192528);
-  assert.equal(uniqueBytes(openingFiles()), 491074);
-  assert.equal(uniqueBytes([...openingFiles(), extra]), 500001);
+  const yard = fileURLToPath(new URL("../../src/game/art/assets/packed-earth.webp", import.meta.url));
+  const original = openingFiles().filter((file) => file !== yard);
+  assert.equal(uniqueBytes(original), 491074);
+  assert.equal(uniqueBytes([...original, extra]), 500001);
+  assert.ok(openingFiles().includes(yard), "also count the embedded yard painting");
+  assert.equal(uniqueBytes(openingFiles()), uniqueBytes([...original, yard]));
   const entry = join(dir, "opening.ts");
   writeFileSync(entry, "import detail from './fourth.webp?url';");
+  assert.deepEqual(openingFiles(entry), [extra]);
+  writeFileSync(entry, "import detail from './fourth.webp?inline';");
   assert.deepEqual(openingFiles(entry), [extra]);
 });

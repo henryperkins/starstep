@@ -12,13 +12,14 @@ import {
 } from "three";
 import { LEVELS } from "@/game/levels";
 import { castleSupport } from "@/game/content/castle";
-import { studyYard, yardChoice } from "@/game/art/yard-study";
+import { paintYard, yardChoice } from "@/game/art/yard-study";
 
-test("the yard is an explicit comparison and the Keep sand batch is only piece 21", () => {
+test("packed earth is the default and the Keep sand batch is only piece 21", () => {
   const choice = (s: string) => yardChoice(new URLSearchParams(s));
-  assert.equal(yardChoice(null), undefined);
-  for (const query of ["", "yard=today", "yard", "yard=other", "yard=code&yard=painted"])
-    assert.equal(choice(query), undefined);
+  assert.equal(yardChoice(null), "painted");
+  for (const query of ["", "diag=1", "yard", "yard=other", "yard=code&yard=painted"])
+    assert.equal(choice(query), "painted");
+  assert.equal(choice("yard=today"), undefined);
   assert.equal(choice("diag=1&yard=code"), "code");
   assert.equal(choice("yard=painted"), "painted");
   const sand = LEVELS.keep.solids.flatMap((s, i) => (s.mat === "sand" ? [i] : []));
@@ -52,7 +53,7 @@ test("a yard trial keeps the batch, Toon A material and input pixels, and reuses
     copies++;
     return sheet;
   };
-  await studyYard(first.root, ramp, "code", first.abort.signal, bake);
+  await paintYard(first.root, ramp, "code", first.abort.signal, bake);
   assert.deepEqual(first.root.children, [mesh]);
   assert.equal(mesh.geometry, geometry);
   assert.equal(mesh.material, material);
@@ -65,20 +66,20 @@ test("a yard trial keeps the batch, Toon A material and input pixels, and reuses
   assert.equal(material.map!.repeat.x, 4 / 9.5);
   assert.equal(material.map!.repeat.y, material.map!.repeat.x);
   assert.equal(releases, 1);
-  await studyYard(next.root, ramp, "code", next.abort.signal, bake);
+  await paintYard(next.root, ramp, "code", next.abort.signal, bake);
   assert.equal(copies, 1);
   assert.equal(next.mesh.material.map!.image, sheet);
   assert.notEqual(next.mesh.material.map, material.map);
   sheet.dispatchEvent(new Event("contextlost"));
   const third = visit();
-  await studyYard(third.root, ramp, "code", third.abort.signal, bake);
+  await paintYard(third.root, ramp, "code", third.abort.signal, bake);
   assert.equal(copies, 2);
 });
 
 test("a late or unavailable painting cannot replace sand on a later visit", async () => {
   const { root, abort, mesh, before } = visit();
   const ramp = new Texture();
-  const delayed = studyYard(root, ramp, "painted", abort.signal, async () => {
+  const delayed = paintYard(root, ramp, "painted", abort.signal, async () => {
     abort.abort();
     return {} as HTMLCanvasElement;
   });
@@ -86,7 +87,7 @@ test("a late or unavailable painting cannot replace sand on a later visit", asyn
   assert.equal(mesh.material.map, before);
   const again = visit();
   await assert.rejects(
-    studyYard(again.root, ramp, "painted", again.abort.signal, async () => {
+    paintYard(again.root, ramp, "painted", again.abort.signal, async () => {
       throw Error("no painting");
     }),
     /no painting/,
@@ -101,7 +102,7 @@ test("an in-flight trial cannot dispose a replacement assigned during loading", 
   nextMap.addEventListener("dispose", () => {
     disposed = true;
   });
-  await studyYard(root, new Texture(), "painted", abort.signal, async () => {
+  await paintYard(root, new Texture(), "painted", abort.signal, async () => {
     mesh.material.map = nextMap;
     return {} as HTMLCanvasElement;
   });
