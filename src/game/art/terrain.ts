@@ -15,8 +15,8 @@ type Batch = {
   index: number[];
 };
 
-// Only CPU-side source art survives a course transition. Meshes, materials
-// and uploaded buffers belong to each visit and are disposed on exit.
+// These are CPU-side sources. World may also retain the completed Keep’s
+// terrain textures. Meshes and paints in progress belong to each visit.
 const sources = new WeakMap<T.Texture, Map<Role, HTMLCanvasElement>>();
 const carvings = new WeakMap<T.Texture, { name: string; geometry: T.BufferGeometry }[]>();
 

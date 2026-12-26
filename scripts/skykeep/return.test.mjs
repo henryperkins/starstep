@@ -248,6 +248,48 @@ test("a return initializes cold finishes before building the court and keeps war
   }
 });
 
+test("only a completed illustrated court keeps its ground uploads for the next visit", async t => {
+  const { world, visit, canvas } = open();
+  t.after(() => world.dispose());
+  const { renderer } = world;
+  const maps = () => world.levelRoot.children
+    .filter(layer => layer.name.startsWith("terrain-"))
+    .map(mesh => [mesh.name, mesh.material.map]);
+  await visit("keep");
+  const first = maps(), unique = new Set(first.map(([, map]) => map));
+  assert.ok(unique.size >= 10 && unique.size < 20);
+  const releases = [];
+  for (const map of unique) {
+    renderer.initTexture(map);
+    map.addEventListener("dispose", () => releases.push(map));
+  }
+  const handles = [...unique].map(map => renderer.properties.get(map).__webglTexture);
+  await visit("meadow");
+  assert.equal(releases.length, 0, "departure dropped an illustrated ground upload");
+  assert.ok(maps().every(([, map]) => !unique.has(map)), "a course borrowed the court's sampler");
+  await visit("keep");
+  const next = new Map(maps());
+  for (const [name, original] of first) assert.equal(next.get(name), original, name);
+  assert.equal(next.get("terrain-turf"), next.get("terrain-courtyard"));
+  assert.equal(world.levelRoot.getObjectByName("meadow-paving").material.map, next.get("terrain-masonry"));
+  for (const [i, map] of [...unique].entries()) {
+    renderer.initTexture(map);
+    assert.equal(renderer.properties.get(map).__webglTexture, handles[i]);
+  }
+  await visit("clouds");
+  canvas.reset();
+  await visit("keep");
+  assert.ok(maps().every(([, map]) => !unique.has(map)), "a reset retained a stale sampler");
+  const repainted = new Set(maps().map(([, map]) => map));
+  const closed = [];
+  for (const map of repainted) map.addEventListener("dispose", () => closed.push(map));
+  await visit("clouds");
+  assert.equal(closed.length, 0);
+  world.dispose();
+  assert.equal(closed.length, repainted.size);
+  assert.deepEqual(new Set(closed), repainted);
+});
+
 test("every picture is painted on a return, even after the graphics card restarts", async (t) => {
   const { world, canvas, visit, blanks } = open();
   t.after(() => world.dispose());

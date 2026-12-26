@@ -475,6 +475,7 @@ export class World {
   private hero = new THREE.Group();
   private readonly fallbackHero = new THREE.Group();
   private readonly pip?: ReturnType<typeof mountPip>;
+  private readonly courtTiles = new Map<string, THREE.Texture>();
   private readonly skykeepFinishes = new Map<string, THREE.Material>();
   private readonly held = new HeldPrograms();
   private skykeep?: ReturnType<typeof addSkykeep>;
@@ -2248,7 +2249,44 @@ export class World {
   private readonly forgetPictures = () => {
     forgetPaintings(this.grad);
     this.skykeepFinishes.clear();
+    this.courtTiles.clear();
   };
+
+  // Only a completed, illustrated Keep lends its terrain maps to the next
+  // visit. One slot per floor or wall finish, with the same sampler plan
+  // for the life of this World. No interim wash, contact mask or course art.
+  private holdCourtTiles() {
+    const stale = new Set(this.courtTiles.values());
+    this.courtTiles.clear();
+    for (const layer of this.levelRoot.children) {
+      if (!layer.name.startsWith("terrain-") || !(layer instanceof THREE.Mesh)) continue;
+      const { map } = layer.material as THREE.MeshToonMaterial;
+      if (!map) continue;
+      this.courtTiles.set(layer.name, map);
+      stale.delete(map);
+    }
+    for (const tile of stale) tile.dispose();
+  }
+
+  private reuseCourtTiles() {
+    if (!this.courtTiles.size) return;
+    const replaced = new Set<THREE.Texture>();
+    const bind = (layer: THREE.Object3D, role: string) => {
+      const prior = this.courtTiles.get(role);
+      if (!prior || !(layer instanceof THREE.Mesh)) return;
+      const surface = layer.material as THREE.MeshToonMaterial;
+      const fresh = surface.map;
+      // A lost painting context replaces the source, even at equal dimensions.
+      if (fresh && fresh !== prior && fresh.image === prior.image) {
+        surface.map = prior;
+        replaced.add(fresh);
+      }
+    };
+    for (const layer of this.levelRoot.children) bind(layer, layer.name);
+    const path = this.levelRoot.getObjectByName("meadow-paving");
+    if (path) bind(path, "terrain-masonry");
+    for (const tile of replaced) tile.dispose();
+  }
 
   private finishMaps() {
     const maps = new Set<THREE.Texture>();
@@ -2261,6 +2299,7 @@ export class World {
   private sharedResources() {
     const retained = new Set<Disposable>([
       this.grad, ...this.mats.values(), ...this.paintCache.values(), ...this.held.materials(),
+      ...this.courtTiles.values(),
     ]);
     for (const mat of this.skykeepFinishes.values()) {
       retained.add(mat);
@@ -2273,6 +2312,7 @@ export class World {
   // arrives. Release those uploads and camera materials at the handoff,
   // just as for the course art. Failed loads keep the full fallback.
   private retireOpening(layers: readonly THREE.Object3D[], ...grounds: THREE.MeshToonMaterial[]) {
+    this.reuseCourtTiles();
     this.held.hold(this.renderer, this.levelRoot);
     // The new lawn shader reuses the same material ID to keep draw order.
     // Release an earlier fallback compile, leaving the new map intact.
@@ -2344,6 +2384,9 @@ export class World {
     this.panorama = undefined;
     this.initialPaint.base.length = this.initialPaint.finish.length = 0;
     this.cover.clear();
+    if (this.skykeep && !this.disposed && this.skykeepFinishes.size && this.renderer.domElement.dataset.skykeep === "illustrated") {
+      this.holdCourtTiles();
+    }
     this.skykeep?.dispose();
     this.crownGate = undefined;
     this.courseArt?.dispose();
@@ -2385,6 +2428,7 @@ export class World {
     this.disposeTree(this.scene);
     disposeOwned(this.sharedResources());
     this.skykeepFinishes.clear();
+    this.courtTiles.clear();
     this.mats.clear();
     this.paintCache.clear();
     this.hero.clear();

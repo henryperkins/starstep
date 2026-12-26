@@ -189,6 +189,7 @@ function courtyard(t, fault, ramp = new T.Texture(), prepare = false) {
     if (fault === "keep placeholders") wall.name = "missing";
   }
   const fakeWorld = Object.assign(Object.create(World.prototype), {
+    courtTiles: new Map(),
     cover, skykeepFinishes: finishes, grad: ramp, mats: new Map(), paintCache: new Map(),
     held: new HeldPrograms(), levelRoot: root, renderer: { properties: new WeakMap(), info: { programs: [] } },
   });
@@ -563,6 +564,7 @@ test("a painted return releases only the already compiled fallback program on th
     ground.addEventListener("dispose", () => { properties.delete(ground); programs++; });
     ground.map.addEventListener("dispose", () => textures++);
     const world = Object.assign(Object.create(World.prototype), {
+      courtTiles: new Map(),
       held: new HeldPrograms(), levelRoot: new T.Group(),
       cover: new CameraCover(), renderer: { properties, info: { programs: [] } },
     });
@@ -578,6 +580,7 @@ test("the painted court holds the temporary lawn's program before releasing it",
   const ground = new T.MeshToonMaterial();
   ground.addEventListener("dispose", () => order.push("lawn released"));
   const world = Object.assign(Object.create(World.prototype), {
+    courtTiles: new Map(),
     held: { hold: () => order.push("held") }, levelRoot: new T.Group(),
     cover: new CameraCover(), renderer: { properties: new WeakMap([[ground, {}]]) },
   });
@@ -595,6 +598,7 @@ test("leaving the court holds its programs before disposal, another course does 
     release() { order.push("release"); },
   };
   const world = Object.assign(Object.create(World.prototype), {
+    courtTiles: new Map(),
     held, disposed: false, levelRoot: new T.Group(), scene: new T.Scene(), cover: new CameraCover(),
     skykeep: { dispose() {} }, skykeepFinishes: new Map(), grad: new T.Texture(), mats: new Map(), paintCache: new Map(),
     hero: new T.Group(), initialPaint: { base: [], finish: [] }, furnace: {}, moltenPool: {},

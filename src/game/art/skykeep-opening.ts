@@ -15,7 +15,8 @@ import { addSpring } from "./skykeep-spring";
 const finishes = ["BasinStone", "BasinMetal", "BasinEnamel"];
 
 // Keep at most one validated opening per World. Retain source data only.
-// Every visit still owns its own Three objects and abort controller.
+// Each attachment stages fresh objects. World can reuse resident terrain
+// maps after the handoff, once abandoning the stage is no longer possible.
 type Opening = { bytes: ArrayBuffer; grass: HTMLImageElement; stone: HTMLImageElement };
 const openings = new WeakMap<T.Texture, Opening>();
 
@@ -123,7 +124,10 @@ function prepareBasin({ controller, bytes, paint }: ReturnType<typeof fetchOpeni
 const approaching = new WeakMap<T.Texture, ReturnType<typeof prepareBasin>>();
 
 export function approachSkykeep(ramp: T.Texture) {
-  const next = prepareBasin(first ?? fetchOpening(openings.get(ramp)));
+  // A direct start may have installed the court without taking the title's
+  // preload. Prefer that World's decoded paintings on the way home.
+  const cached = openings.get(ramp);
+  const next = prepareBasin(cached || !first ? fetchOpening(cached) : first);
   first = undefined;
   approaching.set(ramp, next);
   return () => {
@@ -148,8 +152,8 @@ function surface(root: T.Group, name: string): T.Mesh<T.BufferGeometry, T.MeshTo
   return mesh;
 }
 
-// One upload source per decoded image, with fresh texture ownership on
-// every visit. Meadow can tile the lawn independently of the courtyard.
+// One upload source per decoded image. Meadow can tile the lawn
+// independently of the courtyard.
 // A lost 2D context invalidates only the copy, never the original image.
 const prepared = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
 function uploadSource(image: HTMLImageElement) {
