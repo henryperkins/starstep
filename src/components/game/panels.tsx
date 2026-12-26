@@ -206,7 +206,7 @@ export function SettingsPanel({ hud, compare }: { hud: Hud; compare?: () => void
       <SoundControls hud={hud} />
       {compare && <MenuAction className="col-span-full" action="compare" onClick={compare}>Compare changes</MenuAction>}
       {hud.prefsWarning && <p role="status" className="col-span-full rounded-xl border border-keep-ink p-3 text-sm">
-        {hud.prefsWarning} Changes apply for this session only.
+        {hud.prefsWarning}
       </p>}
     </div>
   );

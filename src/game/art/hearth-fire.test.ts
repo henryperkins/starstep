@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { bellows, tallSmoke } from "@/game/art/bellows";
 import { forgeEdge } from "@/game/art/forge-finish";
 import { hearthFire, kindle } from "@/game/art/hearth-fire";

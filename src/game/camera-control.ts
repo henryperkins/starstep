@@ -1,7 +1,6 @@
 import { CHASE_CAMERA } from "@/game/camera-lens";
 
 export type CameraMode = "smart" | "free";
-export type CameraRules = CameraMode | "legacy";
 
 /** Fixed-step input tuning. Changes to these values affect recorded input. */
 export const FOLLOW = {

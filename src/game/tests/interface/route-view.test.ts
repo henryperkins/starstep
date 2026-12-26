@@ -4,9 +4,9 @@ import * as THREE from "three";
 import { CameraCover } from "@/game/camera-cover";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { ChaseView, pipInView } from "@/game/camera-visibility";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { M3_FACADE } from "@/game/content/keep-m3";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { ImpactSample, RouteView } from "@/game/route-view";
 import { visualSolidBoxes } from "@/game/view-clip";
 

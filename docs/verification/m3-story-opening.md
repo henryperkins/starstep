@@ -1,5 +1,7 @@
 # M3 · The story's opening
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 December 23, 2026 · branch `story-opening-2` from `a7a96867f7e3f6f0c2afb8c9096a1674e91cb747`. Pell came first, on `story-opening`, and is in that commit. [First design](../superpowers/specs/2026-12-22-story-opening-design.md) · [Second design](../superpowers/specs/2026-12-23-story-opening-part-2-design.md) · [Pell's plan](../superpowers/plans/2026-12-22-story-opening.md) · [His four fixes](../superpowers/plans/2026-12-23-pell-playtest-fixes.md) · [The plan for the rest](../superpowers/plans/2026-12-23-story-opening-part-2.md)
 
 Five people stand in the first two lands and talk to Pip. The title has a new line, six parcels bring a note, and Top of the Rise brings a letter.

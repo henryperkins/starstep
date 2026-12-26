@@ -20,9 +20,8 @@ test("M3 production defaults to all changes, while interaction comparisons keep 
     assert.ok(!selected(productionDefaults("?p5=before"), name));
     assert.ok(!selected(productionDefaults("?compare=interaction"), name));
   }
+  assert.equal(productionDefaults("?p5=courier").focus, "all");
   assert.equal(productionDefaults("?p5=__proto__").focus, "all");
-  assert.equal(productionDefaults("").warm, false);
-  assert.equal(productionDefaults("?compare=quick").warm, true);
 });
 
 test("Each Before and After pair isolates exactly one change and a round trip keeps its selection", () => {
@@ -35,7 +34,6 @@ test("Each Before and After pair isolates exactly one change and a round trip ke
       const b = useProduction.getState();
       assert.deepEqual(names.filter(k => selected(a, k) !== selected(b, k)), [focus]);
       assert.ok(selected(b, focus) && !selected(a, focus));
-      if (focus === "greeting") assert.ok(selected(a, "courier") && selected(b, "courier"));
       flipProduction();
       assert.deepEqual(useProduction.getState(), a);
     }
@@ -64,8 +62,9 @@ test("Clarity switches keep the full illustrated reference on both sides and sta
   }
 });
 
-test("The kingdom series keeps all 48 inherited treatments in both views, with only the selected art added", () => {
-  assert.equal(names.filter(k => !isWorldArt(k)).length, 48);
+test("The kingdom series keeps all 47 inherited treatments with one permanent actor in both views, with only the selected art added", () => {
+  assert.equal(names.filter(k => !isWorldArt(k)).length, 47);
+  assert.equal(Object.hasOwn(treatments, "courier"), false);
   for (const focus of ["kingdom", ...Object.keys(worldArt).filter(k => !["breeze", "living", "story"].includes(k))]) {
     const after = productionDefaults("?p5=" + focus + "&compare=quick");
     const before = { ...after, after: false };

@@ -12,14 +12,14 @@ export type ObjectiveDef = {
 };
 export type GateDef = { destination: Destination; count: number; requires: readonly CrestId[] };
 export type CampaignDef = {
-  id: "m2" | "m3-16"; revision: string; order: readonly CourseId[];
+  id: "m3-16"; revision: string; order: readonly CourseId[];
   objectives: readonly ObjectiveDef[]; gates: readonly GateDef[]; finale?: CrestId;
   facade: FacadeLayout;
 };
 export type CampaignContext = {
   campaign: CampaignDef;
-  stage: "m2" | "ring" | "ember" | "crown" | "integrated";
-  treatment?: "graybox" | "illustrated";
+  stage: "integrated";
+  treatment: "illustrated";
   boundOrder: readonly CourseId[];
   levels: Readonly<Partial<Record<CourseId, Level>>>;
   assets: Readonly<Partial<Record<CourseId, readonly string[]>>>;
@@ -60,7 +60,6 @@ export function nextCampaignGoal(campaign: CampaignDef, gates: ReadonlyMap<Desti
 }
 
 export function gateRequirement(campaign: CampaignDef, gate: GateState) {
-  if (campaign.id === "m2") return `${gate.requiredCount} ${gate.requiredCount === 1 ? "crest" : "crests"}`;
   return gateCopy(campaign, gate).need ?? "";
 }
 

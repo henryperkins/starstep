@@ -53,9 +53,12 @@ function gate(b) {
   assert.match(journal.text, /Routes to the Crown/);
   assert.match(journal.text, /east tower/i);
   assert.equal(journal.overflow, 0);
-  const locked = b.page(`[...document.querySelectorAll('[aria-label="Courses"] button')].map(btn => btn.ariaLabel)`);
+  const buttons = b.page(`[...document.querySelectorAll('[aria-label="Courses"] button')].map(btn => [btn.textContent.trim(), btn.ariaLabel])`);
+  for (const [visible, name] of buttons) assert.ok(visible && name.startsWith(visible), "Journal course and count must be one accessible label");
+  const locked = buttons.map(([, name]) => name);
   assert.equal(locked.length, 5);
   assert.deepEqual(locked.map(label => /locked/.test(label)), [false, false, true, true, true]);
+  checkAtlas(b, "kingdom-journal");
   b.screen("journal-crown");
   b.click("journal-remaining");
   const rows = b.page(`[...document.querySelectorAll('[data-crest-id]')].map(r => [r.dataset.crestId,r.dataset.status])`);
@@ -66,6 +69,32 @@ function gate(b) {
   b.click("resume");
   assert.equal(tick(b).focus, "CANVAS");
   b.evidence("locked", { view, journal, rows, locked });
+}
+
+function checkAtlas(b, name) {
+  const backgrounds = b.page("Array.from(document.querySelectorAll('.campaign-journal .journal-image'), el => getComputedStyle(el).backgroundImage)");
+  assert.equal(backgrounds.length, 5);
+  assert.ok(backgrounds.every(value => value.includes("/" + name)), "Wrong atlas for " + name);
+  b.wait("performance.getEntriesByType('resource').some(e => e.name.includes('/" + name + "'))");
+}
+
+// Both atlases ship. Exercise the explicit M3 journal treatment separately,
+// without substituting it for the default during any gameplay journey.
+function journalTreatment(b) {
+  const prior = b.diagnostics();
+  checkDiagnostics(prior);
+  b.evidence("default-controls", prior);
+  const title = b.open("/?p5=fieldGuide&view=before");
+  assertTitle(title);
+  enter(b);
+  tick(b, 25);
+  pause(b);
+  b.click("journal");
+  checkAtlas(b, "course-journal");
+  const view = b.call("read");
+  assert.equal(view.assets.skykeep, "illustrated");
+  assert.match(view.text, /0\/16 saved/);
+  b.screen("journal-treatment");
 }
 
 function mobileInput(b, spawn) {
@@ -164,6 +193,7 @@ export function checkControls(options) {
     b.evidence("camera", { start, turned, home, contacts, reset });
     reload(b, "reset");
     gate(b);
+    if (!options.mobile) journalTreatment(b);
     return { mobile: options.mobile, contacts, locked: true, input: true, reset: true };
   });
 }

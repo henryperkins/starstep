@@ -6,15 +6,13 @@ import { useScenery } from "@/game/scenery";
 import type { Fx } from "@/game/sim";
 import type { Level } from "@/game/levels";
 import { createScore, type Track } from "@/game/music";
-import { DEFAULT_MIX, loadMix, saveMix, silenceReason, type SoundMix } from "@/game/sound-mix";
+import { DEFAULT_MIX, silenceReason, type SoundMix } from "@/game/sound-mix";
 import type { Hud } from "@/game/store";
 import { createVoice } from "@/game/story/voice";
 
 type Status = "idle" | "blocked" | "running" | "unavailable";
-/** Where channel levels persist: V1's mix record by default, or an M3 session's Save V2 settings. */
-export type MixStore = { load(): { mix: SoundMix; warning: string | null }; save(mix: SoundMix): string | null };
-const v1Mix: MixStore = { load: () => loadMix(), save: (mix) => saveMix(mix) };
-let mixStore: MixStore = v1Mix;
+export type MixStore = { load(): { mix: SoundMix; warning: string | null }; save(channel: keyof SoundMix, level: number): string | null };
+let mixStore: MixStore | undefined;
 type SoundState = { mix: SoundMix; warning: string | null; status: Status; musicFailed: boolean };
 export const useSound = create<SoundState>(() => ({
   mix: DEFAULT_MIX, warning: null, status: "idle", musicFailed: false,
@@ -128,7 +126,7 @@ export function setAudioScene(hud: Pick<Hud, "mode" | "courseId" | "pendingConfi
 export function setChannel(channel: keyof SoundMix, level: number) {
   if (!Number.isFinite(level)) return;
   const mix = { ...useSound.getState().mix, [channel]: Math.max(0, Math.min(level, 1)) };
-  useSound.setState({ mix, warning: mixStore.save(mix) });
+  useSound.setState({ mix, warning: mixStore ? mixStore.save(channel, mix[channel]) : "Sound levels apply for this session only." });
   syncOutput();
 }
 
@@ -218,7 +216,7 @@ export function testSound() {
   else if (window.navigator?.userActivation?.isActive) testUntil = performance.now() + 600;
 }
 
-export function installAudio(store: MixStore = v1Mix) {
+export function installAudio(store: MixStore) {
   mixStore = store;
   useSound.setState({ ...store.load(), status: "idle", musicFailed: false });
   const retry = (event: Event) => {
@@ -237,6 +235,6 @@ export function installAudio(store: MixStore = v1Mix) {
     track = null;
     area = null;
     duck = false;
-    mixStore = v1Mix;
+    if (mixStore === store) mixStore = undefined;
   };
 }

@@ -1,5 +1,7 @@
 # Skykeep gate readability · 16 December 2026
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 [Play the candidate](../../artifacts/game-qa/m2/gates-balanced/STARSTEP-Skykeep.html) · [Compare both openings](../../artifacts/game-qa/m2/gates-balanced/Review.html) · [Play the baseline](../../artifacts/game-qa/m2/gates-balanced/Baseline.html) · [Measurements](../../artifacts/game-qa/m2/gates-balanced/comparison.json) · [Identities](../../artifacts/game-qa/m2/gates-balanced/identities.json)
 
 **Local candidate for visual review.** The change makes the joints in the piers and the arch stones easier to pick out under provisional toon A. The pale ledge and deeper base give the sign a clearer footing. The improvement is subtle at play distance. Contrast at many boundaries with other surfaces decreased. Start with Ring Isles in portrait, then check Ember Stair in grayscale with the right pier in shadow. Use **1** and **2** in the viewer to switch at the same scale, or **0** to see both.

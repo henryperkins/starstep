@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { m3Campaign } from "@/game/content/campaign";
 import { CROWN } from "@/game/content/crown";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { validateCrown } from "@/game/course-validation";
 import { Input } from "@/game/input";
-import { memoryCampaign, v2Record } from "@/game/m2-test-fixture";
+import { memoryCampaign, v2Record } from "@/game/test-fixture";
 import type { CampaignPersistence } from "@/game/m3-persistence";
 import { createSaveSession } from "@/game/save-events";
 import { loadCampaignSave, V2_KEY, type CampaignStorage, type M3Definition, type SaveChanges } from "@/game/save-v2";
@@ -19,7 +19,7 @@ const W = "KeyW", A = "KeyA", D = "KeyD", jump = "Space", interact = "KeyG";
 // Steer by current position, contact and deck direction. No recorded input,
 // course injection or changes to Sim state during the climb.
 function player(t: TestContext, storage: CampaignPersistence, mode: "smart" | "free" = "smart") {
-  const sim = new Sim(storage, mode, buildReviewContext("crown", "graybox"));
+  const sim = new Sim(storage, mode, buildIntegratedContext());
   const input = new Input(), p = sim.player;
   t.after(() => input.dispose());
   function step(...keys: string[]) {
@@ -169,7 +169,7 @@ test("G4 to Skykeep Restored with legal input, three kicks and one award, then r
 });
 
 test("the Crown binding has safe static stops, isolated shuttle envelopes and a separate return ring", () => {
-  const context = buildReviewContext("crown", "illustrated");
+  const context = buildIntegratedContext();
   const level = context.levels.crown!;
   assert.equal(context.campaign.finale, finale);
   assert.equal(context.campaign.objectives.length, 16);

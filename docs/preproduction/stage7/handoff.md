@@ -1,5 +1,7 @@
 # Stage 7 · Decision handoff
 
+> **Scope of this record.** Preserve the original art decisions, source names and review history. All game commands and previous campaign targets below are historical. Use the [current integrated workflow](../../../scripts/README.md) for new work.
+
 > **December 20, 2026 · Later decisions.** [Toon A is selected and D8 is in effect](owner-decisions.md#priority-5-material-and-meadow-reference), and the [four phone runs are waived](owner-decisions.md#priority-4-and-subsequent-development). [Priority 5 production](../../verification/priority-5-production.md) is active. ART-02A and ART-02B remain open. The records below keep their original scope.
 >
 > **December 13 update to the December 12 handoff.** Two standalone [desktop exports](../../verification/art-02-reconciliation.md#material-records) were verified. Four phone runs remain. The [limited Skykeep exception and visual verdict](../../verification/art-02-reconciliation.md#decision-evidence) cover provisional-A authoring and integration for 24 hub requirements and the visuals of the identified build. General production, assignments and material selection remain pending.
@@ -68,4 +70,4 @@ The [proof map](skykeep/art-evidence.md) links 22 ART groups and 23 cases to the
 
 ## Integration and acceptance
 
-Production assets, rigging, animation, integration and release require later authorization. Keep full `verify:m2`, art-on versus fallback replays, 20 transitions, five remounts and physical acceptance in the integration plan. The [Stage 8 study](../../STARSTEP%20%E2%80%94%20M2%20Vertical%20Slice.md#first-time-player-study) still needs at least five uncoached newcomers per input type. No participant sessions or recruitment were conducted. M2 acceptance, the 16- versus 24-crest decision and recovery tag remain open.
+The subsequent production decisions above govern art scope. Current play, performance and release checks are in the [verification guide](../../verification/README.md).

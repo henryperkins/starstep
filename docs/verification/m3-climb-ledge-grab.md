@@ -1,5 +1,7 @@
 # M3 · Pip wall climb and ledge grab
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 December 19, 2026 · PR #11 on `pip-wall-climb-ledge-grab`, based on `db63b5eaae6ccaae02101fc7df8285708ddb82c0`. [Approved design](../superpowers/specs/2026-12-19-pip-wall-climb-ledge-grab-design.md) · [Implementation plan](../superpowers/plans/2026-12-19-pip-wall-climb-ledge-grab.md) · [Signed M2 freeze](m2-graybox-freeze.md)
 
 The M3 review context enables the two abilities. Skykeep's west lawn contains the catch block (solid 15, x −21.4 to −19.0, z 18.4 to 20.8, top 3.2) and the trellis (solid 16, x −22.5 to −19.5, z 2.6 to 5.0, top 6.4, climbable on its +z face). The 767-tick [practice route](../../src/game/m3-routes.ts) goes from the title through the catch, pull-up, climb, lowering and return to the lawn. It awards no crest and finishes at eight health.
@@ -92,7 +94,6 @@ For each review treatment, the dev server, build and built-output preview used `
 | Ring graybox built | [Image](../../screenshots/pip-climb/graybox-built.png) | [Image](../../screenshots/pip-climb/graybox-built-mobile.png) | [JSON](../../screenshots/pip-climb/graybox-built.json) |
 | Ring illustrated dev | [Image](../../screenshots/pip-climb/illustrated-dev.png) | [Image](../../screenshots/pip-climb/illustrated-dev-mobile.png) | [JSON](../../screenshots/pip-climb/illustrated-dev.json) |
 | Ring illustrated built | [Image](../../screenshots/pip-climb/illustrated-built.png) | [Image](../../screenshots/pip-climb/illustrated-built-mobile.png) | [JSON](../../screenshots/pip-climb/illustrated-built.json) |
-| Ordinary M2 built | [Image](../../screenshots/pip-climb/m2-built.png) | [Image](../../screenshots/pip-climb/m2-built-mobile.png) | [JSON](../../screenshots/pip-climb/m2-built.json) |
 
 Some of the fixed-time smoke captures show the title during asset loading. The interactive journeys waited for the craft model and active controls. The built reviews were additionally played from the title with read-only production probes, keyboard movement, a change to portrait layout and a touch Jump to pull up. Both reached the lawn again after the trellis descent with clean browser errors. An illustrated browser automation wait timed out during the climb while two software-rendered sessions were active. The same game state was resumed with short polling after closing the other session, completing the descent successfully.
 
@@ -101,7 +102,7 @@ Some of the fixed-time smoke captures show the title during asset loading. The i
 | Graybox | [Ready](../../screenshots/pip-climb/graybox-built-ready.png) | [Desktop](../../screenshots/pip-climb/graybox-built-hang.png) · [Portrait](../../screenshots/pip-climb/graybox-built-hang-touch.png) | [Climb](../../screenshots/pip-climb/graybox-built-climb-touch.png) · [Top](../../screenshots/pip-climb/graybox-built-trellis-top-touch.png) · [Lawn](../../screenshots/pip-climb/graybox-built-ground-touch.png) | [JSON](../../screenshots/pip-climb/graybox-built-journey.json) |
 | Illustrated | [Ready](../../screenshots/pip-climb/illustrated-built-ready.png) | [Desktop](../../screenshots/pip-climb/illustrated-built-hang.png) · [Portrait](../../screenshots/pip-climb/illustrated-built-hang-touch.png) | [Climb](../../screenshots/pip-climb/illustrated-built-climb-touch.png) · [Top](../../screenshots/pip-climb/illustrated-built-trellis-top-touch.png) · [Lawn](../../screenshots/pip-climb/illustrated-built-ground-touch.png) | [JSON](../../screenshots/pip-climb/illustrated-built-journey.json) |
 
-The ordinary built game reached the same west lawn through the Start button and movement keys. Its canvas carried no M3 review metadata. The practice pieces are absent from the ordinary context, and jumping across the catch block's location produced only `idle`, `jump` and `run` actions. Pip stayed at eight health. At 390 × 844 the buttons retained `attack` and `jump`, with no climb lesson or new glyph. [Loaded title](../../screenshots/pip-climb/m2-built-ready.png) · [West lawn](../../screenshots/pip-climb/m2-built-west-lawn.png) · [After jump](../../screenshots/pip-climb/m2-built-west-jump.png) · [Portrait](../../screenshots/pip-climb/m2-built-west-touch.png) · [Journey record](../../screenshots/pip-climb/m2-built-journey.json).
+The ordinary built game reached the same west lawn through the Start button and movement keys. Its canvas carried no M3 review metadata. The practice pieces are absent from the ordinary context, and jumping across the catch block's location produced only `idle`, `jump` and `run` actions. Pip stayed at eight health. At 390 × 844 the buttons retained `attack` and `jump`, with no climb lesson or new glyph. Loaded title (archived) · West lawn (archived) · After jump (archived) · Portrait (archived) · Journey record (archived).
 
 The physical-device and physical-controller passes, listening to the sound mix on speakers, and manually replaying every scenario in the design's “Try it as Pip” checklist were not run. Automated fixed-step tests exercise those mechanics, including the standard gamepad polling path. Browser coverage here is the Ring practice-corner journey in both treatments and ordinary M2 entry.
 
@@ -136,7 +137,7 @@ The three supplied review probes were run before and after the fixes. The 51 sam
 
 All four content fingerprints above match their values in the initial PR. The twelve M3 baseline route traces and signed M2 replay and capture gates pass. The full script suite passed on this run, including the intermittent process-tree test reported in review.
 
-All three production builds passed again. The [illustrated dev smoke](../../screenshots/pip-climb-review/illustrated-dev.json) and [illustrated built smoke](../../screenshots/pip-climb-review/illustrated-built.json) passed at 1280 × 800 and 390 × 844. The [graybox built smoke](../../screenshots/pip-climb-review/graybox-built.json) matched the initial PR's graybox dev baseline, and the [ordinary built smoke](../../screenshots/pip-climb-review/m2-built.json) passed independently. All have clean consoles and no horizontal overflow.
+All three production builds passed again. The [illustrated dev smoke](../../screenshots/pip-climb-review/illustrated-dev.json) and [illustrated built smoke](../../screenshots/pip-climb-review/illustrated-built.json) passed at 1280 × 800 and 390 × 844. The [graybox built smoke](../../screenshots/pip-climb-review/graybox-built.json) matched the initial PR's graybox dev baseline, and the ordinary built smoke (archived) passed independently. All have clean consoles and no horizontal overflow.
 
 The illustrated production game was played from the title through the catch block and trellis with keyboard inputs, portrait emulation and a touch Jump to pull up. After standing on the block, Pip ran toward the trellis, jumped, released Jump and pressed it again in the air at z 5.726, about 0.405 ahead of the wall's standing contact position. The read-only trace observed `jump` followed directly by `wall` on solid 16, with outward velocity, within six simulation ticks of the press. Pip landed, returned to the trellis, climbed, pulled up, lowered and descended to the lawn at eight health with zero crests. The browser error list was empty, and the portrait glyphs and lessons were visible.
 
@@ -185,13 +186,12 @@ The illustrated touch journey shows the [trellis top and lowering lesson](eviden
 
 The graybox portrait run used keyboard movement and a touch Jump to pull up, so its hang lesson reflects the last-used keyboard. The [trellis top](evidence/m3-climb-ledge-grab/graybox-built-trellis-top-touch.jpg) and [return to the lawn](evidence/m3-climb-ledge-grab/graybox-built-ground-touch.jpg) are recorded in the same journey. Both built journeys also returned to the desktop layout and climbed back down to the lawn with ordinary keyboard controls.
 
-The ordinary production journey reached the [empty west lawn](evidence/m3-climb-ledge-grab/m2-built-west-lawn.jpg), jumped across the [practice block's location](evidence/m3-climb-ledge-grab/m2-built-west-jump.jpg), and showed the original [portrait glyphs](evidence/m3-climb-ledge-grab/m2-built-west-touch.jpg). Its [journey JSON](evidence/m3-climb-ledge-grab/m2-built-journey.json) records no review metadata, eight health and an empty browser error list. The ordinary build retains the signed course layout and movement.
+The ordinary production journey reached the empty west lawn (archived), jumped across the practice block's location (archived), and showed the original portrait glyphs (archived). Its journey JSON (archived) records no review metadata, eight health and an empty browser error list. The ordinary build retains the signed course layout and movement.
 
 | Build | Desktop and portrait smoke verdict |
 | --- | --- |
 | Illustrated dev | [JSON](evidence/m3-climb-ledge-grab/illustrated-dev.json) |
 | Illustrated built | [JSON](evidence/m3-climb-ledge-grab/illustrated-built.json) |
 | Graybox built | [JSON](evidence/m3-climb-ledge-grab/graybox-built.json) |
-| Ordinary M2 built | [JSON](evidence/m3-climb-ledge-grab/m2-built.json) |
 
 The smoke verdicts record successful renders at 1280 × 800 and 390 × 844, empty browser error lists and no horizontal overflow. Both review comparisons passed. The current head's full test suite also passed again on an isolated rerun. Its first concurrent invocation hit a timeout in the existing desktop-soak music-readiness test.

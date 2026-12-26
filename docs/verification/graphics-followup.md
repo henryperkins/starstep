@@ -1,5 +1,7 @@
 # STARSTEP · Skykeep graphics follow-up
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 December 15, 2026 · Local candidate after [PR #7](https://github.com/henryperkins/starstep/pull/7)
 
 [Play and compare](../STARSTEP-Graphics-Update.md#try-this-candidate) · [Merged Phase 1 record](graphics-phase1.md) · [Earlier Skykeep review](skykeep-visual-review.md)

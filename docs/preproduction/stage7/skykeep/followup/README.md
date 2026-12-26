@@ -1,5 +1,7 @@
 # Skykeep return study 02
 
+> **Scope of this record.** Preserve the original art decisions, source names and review history. All game commands and previous campaign targets below are historical. Use the [current integrated workflow](../../../../../scripts/README.md) for new work.
+
 December 12, 2026 · ART/SK-V05 and ART/SK-V06 · Stage 7 preparation
 
 [Four-page review](Return.pdf) · [Measurements and image hashes](measurements.json) · [Original study](../README.md)

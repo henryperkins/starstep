@@ -1,7 +1,8 @@
-import { M2_CREST_MANIFEST, type FacadeLayout } from "@/game/catalog";
+import { m3Campaign } from "@/game/content/campaign";
+import type { FacadeLayout } from "@/game/catalog";
 
 export type Collection = { ids: readonly string[]; finale?: string };
-export const courtyardCollection: Collection = { ids: M2_CREST_MANIFEST };
+export const courtyardCollection: Collection = { ids: m3Campaign.objectives.map(o => o.id), finale: m3Campaign.finale };
 
 /** Outer edges of the two rows including a narrow fillet beyond the tile. */
 export function sealSurround(count: number, layout: FacadeLayout) {
@@ -16,7 +17,7 @@ export function sealSurround(count: number, layout: FacadeLayout) {
 
 export type SealSurround = ReturnType<typeof sealSurround>;
 
-/** Project only selected, confirmed crests. M2 has no finale. */
+/** Project only selected, confirmed crests. */
 export function restoredCourt(saved: ReadonlySet<string>, collection = courtyardCollection) {
   const ids = collection.ids.filter(id => saved.has(id));
   const total = collection.ids.length;

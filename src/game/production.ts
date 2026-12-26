@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { reviewBuild } from "@/game/comparison";
 
 // M3 art comparisons live only for this visit. No slot, graphics preference,
 // camera setting, input map or campaign data is changed when a view flips.
@@ -75,7 +74,6 @@ export const worldArt = {
 export const treatments = {
   ...worldArt,
   ...refinements,
-  courier: ["Pip in motion", "Compare the study with the skinned courier and the 18 actions."],
   lighting: ["Light and shade", "Course lighting, Toon A bands and softer contact shadows."],
   rewards: ["Collectibles", "Stamped gold, cut red coins and the four-point crest."],
   markers: ["Checkpoints and home", "Follow the ranked plates and Skykeep return emblem."],
@@ -124,7 +122,6 @@ export type Production = {
   after: boolean;
   quick: boolean;
   previous: boolean;
-  warm: boolean;
 };
 
 export function isRefinement(focus: string) {
@@ -148,8 +145,6 @@ export function selected(choice: Production, key: Treatment) {
   }
   // Hold the card aside to see the streamers on the same celebration.
   if ((choice.focus === "salute" || choice.focus === "turn") && key === "prize") return true;
-  // Keep Pip on both sides of a focused environment, feedback or title study.
-  if (choice.focus !== "all" && choice.focus !== "courier" && key === "courier") return true;
   return choice.after && (choice.focus === "all" || choice.focus === key);
 }
 
@@ -163,23 +158,22 @@ export function productionDefaults(search: string): Production {
     after: focus !== "before" && q.get("view") !== "before",
     quick,
     previous,
-    warm: quick,
   };
 }
 
 // React hydrates against the same initial snapshot as the server. Set the
-// live selection separately so the renderer loads the requested actor once.
+// live selection separately for explicit presentation comparisons.
 export const useProduction = create<Production>(() => productionDefaults(""));
-if (reviewBuild && typeof location !== "undefined" && location.search) {
+if (typeof location !== "undefined" && location.search) {
   useProduction.setState(productionDefaults(location.search));
 }
 
 export function produced(key: Treatment) {
-  return reviewBuild && selected(useProduction.getState(), key);
+  return selected(useProduction.getState(), key);
 }
 
 export function useTreatment(key: Treatment) {
-  return useProduction(s => reviewBuild && selected(s, key));
+  return useProduction(s => selected(s, key));
 }
 
 export function flipProduction() {

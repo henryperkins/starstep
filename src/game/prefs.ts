@@ -1,4 +1,4 @@
-import { browserStorage, type LoadStatus, type StorageAccess } from "@/game/save";
+import { type LoadStatus, type StorageAccess } from "@/game/save";
 
 export const PREFS_KEY = "starstep-prefs-v1";
 export type PrefsV1 = { v: 1; volume: number; reducedMotion: boolean; sensitivity: number };
@@ -14,7 +14,6 @@ export function effectiveReducedMotion(prefs: PrefsV1, system: boolean) {
 }
 
 type LoadResult = { prefs: PrefsV1; status: LoadStatus; warning: string | null };
-type WriteResult = { ok: true; prefs: PrefsV1 } | { ok: false; warning: string };
 const corrupt = "Settings are damaged and cannot be saved until recovered.";
 const unsupported = "Settings use another version and cannot be saved without a compatible game.";
 const unavailable = "Settings cannot be saved on this device.";
@@ -26,10 +25,10 @@ export function normalizePrefs(data: Readonly<Record<string, unknown>>): PrefsV1
   return { v: 1, volume: Math.min(1, Math.max(0, volume)), reducedMotion, sensitivity: Math.min(2, Math.max(0.4, sensitivity)) };
 }
 
-export class PrefsRepository {
+export class LegacyPrefsReader {
   private storage: StorageAccess;
 
-  constructor(storage: StorageAccess = browserStorage) {
+  constructor(storage: StorageAccess) {
     this.storage = storage;
   }
 
@@ -56,22 +55,5 @@ export class PrefsRepository {
     if (typeof record.v === "number" && record.v !== 1) return fallback("unsupported", unsupported);
     const prefs = normalizePrefs(record);
     return prefs ? { prefs, status: "loaded", warning: null } : fallback("corrupt", corrupt);
-  }
-
-  save(next: PrefsV1): WriteResult {
-    const prior = this.load();
-    if (prior.warning) return { ok: false, warning: prior.warning };
-    const prefs = normalizePrefs(next);
-    if (!prefs) return { ok: false, warning: "Invalid settings; changes were not saved." };
-    try {
-      const port = this.storage();
-      if (!port) return { ok: false, warning: unavailable };
-      const raw = JSON.stringify(prefs);
-      port.setItem(PREFS_KEY, raw);
-      if (port.getItem(PREFS_KEY) !== raw) return { ok: false, warning: unavailable };
-      return { ok: true, prefs };
-    } catch {
-      return { ok: false, warning: unavailable };
-    }
   }
 }

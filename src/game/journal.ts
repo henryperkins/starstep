@@ -1,6 +1,4 @@
-import type { M2_CREST_MANIFEST } from "@/game/catalog";
-import { m2Context } from "@/game/content/m2-context";
-import type { CourseId } from "@/game/levels";
+import { integratedContext, type CourseId } from "@/game/levels";
 import {
   altarHint, HEDGE_HINT, MEADOW_HINTS, nextMeadowObjective, redsHint as meadowRedsHint, TIMBER_QUALIFIED, type MeadowRun,
 } from "@/game/objectives";
@@ -24,15 +22,13 @@ export const CREST_PRESENTATION = {
   "clouds-reds": { category: "Collection", hint: redsHint },
   "ember-vault": { category: "Main route", hint: "Climb to the vault." },
   "ember-reds": { category: "Collection", hint: redsHint },
-} satisfies Record<(typeof M2_CREST_MANIFEST)[number], Presentation>;
-const presentation = new Map<string, Presentation>(Object.entries({
-  ...CREST_PRESENTATION,
   "clouds-secret": { category: "Exploration", hint: "Climb the high islands left of the shuttle." },
   "clouds-mastery": { category: "Mastery", hint: "Long jump twice along the striped islands right of the shuttle." },
   "ember-secret": { category: "Exploration", hint: "Follow the red trail left from the first checkpoint. Look behind the brick wall." },
   "ember-mastery": { category: "Mastery", hint: "Long jump from the east stripe. Kick off the left chimney, then the right. Land on the left." },
   "crown-finale": { category: "Finale", hint: "Enter the east tower. Chain three jumps, ride the moving decks and kick up the shaft to the beacon." },
-} satisfies Record<string, Presentation>));
+} satisfies Record<string, Presentation>;
+const presentation = new Map<string, Presentation>(Object.entries(CREST_PRESENTATION));
 
 export const STATUS_LABEL = {
   "not-earned": "Not earned",
@@ -44,7 +40,7 @@ export function buildJournal(h: MeadowRun & Pick<Hud, "review"> & {
   courseId: CourseId; found: readonly string[]; durableFound: readonly string[];
 }) {
   const found = new Set(h.found);
-  const context = h.review?.context ?? m2Context;
+  const context = h.review?.context ?? integratedContext;
   const integrated = h.review && context.stage === "integrated" ? h.review : null;
   const suggested = integrated ? nextCampaignGoal(context.campaign, integrated.gates, found)?.id
     : h.courseId === "meadow" ? nextMeadowObjective(found, h)?.id : undefined;

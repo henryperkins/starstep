@@ -1,5 +1,5 @@
 import type { AttemptRule } from "@/game/course-rules";
-import { plat, type Level } from "@/game/levels";
+import { plat, type Level } from "@/game/geometry";
 
 // Keep the course, paint and checkpoint bindings on the same solid indices.
 export const CROWN = {

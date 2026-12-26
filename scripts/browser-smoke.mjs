@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { createHash } from "node:crypto";
+import { assertLoaded, contract } from "./build-proof.mjs";
 import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { chromium } from "playwright";
@@ -28,8 +28,8 @@ if (args.error) {
 }
 
 const url = checkedUrl(args.url);
-const workspaceRoot = process.platform === "win32" ? dirname(import.meta.dirname) : "/workspace";
-const allowed = [process.platform === "win32" ? join(workspaceRoot, "screenshots") : workspaceRoot];
+const workspaceRoot = dirname(import.meta.dirname);
+const allowed = [workspaceRoot === "/workspace" ? workspaceRoot : join(workspaceRoot, "screenshots")];
 const outPng = checkedOutputPath(args.outPng, allowed);
 const derived = derivedPaths(outPng);
 const mobilePng = checkedOutputPath(derived.mobilePng, allowed);
@@ -112,18 +112,11 @@ try {
     // networkidle never settles and would burn the whole timeout.
     const resp = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const status = resp?.status() ?? 0;
-    if (process.env.STARSTEP_QA_BUILD === "integrated") {
-      const q = new URL(url).searchParams;
-      const focus = q.get("p5") ?? "all";
-      const before = q.get("compare") === "interaction" ||
-        (focus !== "greeting" && (q.get("view") === "before" || !["all", "courier"].includes(focus)));
-      const model = before ? "craft" : "production";
-      const path = before ? "docs/preproduction/specimens/pip-craft/pip-craft.glb" : "public/assets/hero/pip.glb";
-      const digest = createHash("sha256").update(readFileSync(join(workspaceRoot, path))).digest("hex");
-      const ready = `canvas[data-pip-model="${model}"][data-pip-digest="${digest}"][data-skykeep="illustrated"]`;
-      await page.locator(ready).waitFor({ timeout: timeoutMs });
-      await page.locator('[data-pause-action="start"]:enabled').waitFor({ timeout: timeoutMs });
-    }
+    const ready = page.locator('canvas[data-pip-model="production"][data-skykeep="illustrated"][data-campaign][data-save-version]');
+    await ready.waitFor({ timeout: timeoutMs });
+    await page.locator('[data-pause-action="start"]:enabled').waitFor({ timeout: timeoutMs });
+    const assets = await ready.evaluate(node => ({ ...node.dataset }));
+    assertLoaded(assets, contract(workspaceRoot));
     await page.waitForTimeout(1000);
 
     const title = await page.title();
@@ -145,6 +138,7 @@ try {
       status,
       title,
       hasCanvas,
+      assets,
       bodyTextLen: normalizeBodyText(bodyText).length,
       bodyTextHash: normalizedBodyTextHash(bodyText),
       bodyTextPrefix: bodyTextPrefix(bodyText),

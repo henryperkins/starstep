@@ -35,9 +35,9 @@ test("a failed or superseded request cannot provide the active hero digest", asy
 });
 
 test("a preparation pass, unreviewed receipt or missing model never satisfies production", t => {
-  assert.equal(resolveHero("m2-study").model, "craft");
+  assert.throws(() => resolveHero("study"), /unknown/i);
   assert.throws(() => resolveHero("other"), /unknown/i);
-  assert.throws(() => resolveHero("m2-production", emptyHeroRoot(t)), /required/);
+  assert.throws(() => resolveHero("m3-production", emptyHeroRoot(t)), /required/);
 });
 
 // Test only the acceptance predicate. The real GLB, live inventory and

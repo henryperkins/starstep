@@ -18,7 +18,7 @@
 
 ## What has actually run
 
-The integrated output contains 69 files. All 31 served asset hashes were checked before and after each closed browser batch. The opening resource tests have 59 passes. The broad game suite has 724 passes including shared and historical fixtures. Only integrated M3 evidence counts toward these routes. M2 remains a historical regression reference.
+The integrated output contains 69 files. All 31 served asset hashes were checked before and after each closed browser batch. The opening resource tests have 59 passes. The broad game suite has 724 passes including shared and historical fixtures. Only integrated M3 evidence counts toward these routes.
 
 [Production build](Evidence/runs.md#r-3ce8d1e5819986) · [Game suite](Evidence/runs.md#r-a204ee5b590806) · [Resource checks](Evidence/runs.md#r-a10397903fa72c) · [Art manifest checks](Evidence/runs.md#r-c0da65ed7b9b1b) · [Types](Evidence/runs.md#r-73b1f9ade5317b) · [Production inventory](Records/dd75404-d5d4474f/Production-inventory.json) · [Frame record](Records/dd75404-d5d4474f/Frames.json)
 

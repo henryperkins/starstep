@@ -1,5 +1,4 @@
 import * as T from "three";
-import { reviewBuild } from "@/game/comparison";
 import { painting, picture, type Paint } from "@/game/art/skykeep-paint";
 import { LEVELS, type Prop } from "@/game/levels";
 
@@ -471,36 +470,34 @@ export function addPaving(
   // batches, leaving the jump, the coin and every support intact.
   const originals = leaves.coords.length / 3;
   const stones = slabs.coords.length / 3;
-  if (reviewBuild) {
-    flag(-1.02, 3.98, 1.7, 1.06, -1.12, true, true);
-    flag(-1.94, 3.61, 1.04, 0.68, -1.32, false, true);
-    flag(-2.69, 3.4, 0.94, 0.61, -1.41, false, true);
-    flag(-3.49, 3.22, 1.13, 0.7, -1.38, true, true);
-    flag(-4.29, 3.16, 0.92, 0.61, -1.53, false, true);
-    flag(-5.06, 3.18, 0.94, 0.62, -1.62, false, true);
-    // Multiplication by one preserves the red contact channel. Green
-    // carries foot wear along the dry bend, clear of the wet basin ring.
-    strokes.push((ink) => {
-      const route = new Path2D("M0.29 17.3Q0 15.62 -2.61 13.39C-5.72 10.87 -8.8 9.2 -7.2 5S-6.9 0.1 -7.66 -2Q-8.12 -4 -8 -9");
-      ink.save();
-      ink.globalCompositeOperation = "multiply";
-      ink.lineCap = "round";
-      for (const [width, strength] of [[2.83, 0.063], [2.31, 0.105], [1.86, 0.151], [1.37, 0.258], [0.87, 0.245]]) {
-        ink.lineWidth = width;
-        ink.strokeStyle = "rgba(255,0,255," + strength + ")";
-        ink.stroke(route);
-      }
-      for (let j = 0; j < 81; j++) {
-        const p = west.getPointAt(j / 81);
-        const v = (j % 2 ? 1 : -1) * (0.51 + 0.36 * random());
-        ink.fillStyle = "rgba(255,0,255,0.13)";
-        ink.beginPath();
-        ink.ellipse(p.x + v, p.z + v * 0.24, 0.064 + random() * 0.139, 0.109 + random() * 0.184, j, 0, tau);
-        ink.fill();
-      }
-      ink.restore();
-    });
-  }
+  flag(-1.02, 3.98, 1.7, 1.06, -1.12, true, true);
+  flag(-1.94, 3.61, 1.04, 0.68, -1.32, false, true);
+  flag(-2.69, 3.4, 0.94, 0.61, -1.41, false, true);
+  flag(-3.49, 3.22, 1.13, 0.7, -1.38, true, true);
+  flag(-4.29, 3.16, 0.92, 0.61, -1.53, false, true);
+  flag(-5.06, 3.18, 0.94, 0.62, -1.62, false, true);
+  // Multiplication by one preserves the red contact channel. Green
+  // carries foot wear along the dry bend, clear of the wet basin ring.
+  strokes.push((ink) => {
+    const route = new Path2D("M0.29 17.3Q0 15.62 -2.61 13.39C-5.72 10.87 -8.8 9.2 -7.2 5S-6.9 0.1 -7.66 -2Q-8.12 -4 -8 -9");
+    ink.save();
+    ink.globalCompositeOperation = "multiply";
+    ink.lineCap = "round";
+    for (const [width, strength] of [[2.83, 0.063], [2.31, 0.105], [1.86, 0.151], [1.37, 0.258], [0.87, 0.245]]) {
+      ink.lineWidth = width;
+      ink.strokeStyle = "rgba(255,0,255," + strength + ")";
+      ink.stroke(route);
+    }
+    for (let j = 0; j < 81; j++) {
+      const p = west.getPointAt(j / 81);
+      const v = (j % 2 ? 1 : -1) * (0.51 + 0.36 * random());
+      ink.fillStyle = "rgba(255,0,255,0.13)";
+      ink.beginPath();
+      ink.ellipse(p.x + v, p.z + v * 0.24, 0.064 + random() * 0.139, 0.109 + random() * 0.184, j, 0, tau);
+      ink.fill();
+    }
+    ink.restore();
+  });
   const contacts = painting(ramp, "contacts", 1152, 1008, (ink) => {
     ink.fillStyle = "white";
     ink.fillRect(0, 0, 1152, 1008);

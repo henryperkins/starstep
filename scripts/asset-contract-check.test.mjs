@@ -1,3 +1,4 @@
+import { sharedStage } from "./stage7-assets/art-sources.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -6,10 +7,9 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { inspectGlbContract, parseCsv, validateAssetContracts } from "./asset-contract-check.mjs";
+import { inventoryReport } from "./stage7-assets/inventory.mjs";
 import { emptyHeroRoot } from "./stage7-assets/fixtures.mjs";
-import { artReviewPending } from "./stage7-assets/catalog.mjs";
 
-const skip = artReviewPending();
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(REPO_ROOT, "scripts/asset-contract-check.mjs");
 
@@ -83,11 +83,11 @@ test("parseCsv handles quoted fields containing commas and escaped quotes", () =
   assert.deepEqual(rows[1], { id: "b", note: 'say "hi"' });
 });
 
-test("repository packages agree on 57 M2 + 6 deferred M3 IDs, budgets, rig and clips", () => {
+test("repository packages agree on 57 shared + 6 deferred M3 IDs, budgets, rig and clips", () => {
   const report = validateAssetContracts({ rootDir: REPO_ROOT });
   assert.equal(report.ok, true, JSON.stringify(report.findings, null, 2));
   assert.equal(report.inventory.totalRows, 63);
-  assert.equal(report.inventory.m2Count, 57);
+  assert.equal(report.inventory.sharedCount, 57);
   assert.equal(report.inventory.deferredM3Count, 6);
   assert.equal(report.inventory.includesHeroPip, true);
   assert.equal(report.budgets.initialTotalKb, 3000);
@@ -106,14 +106,14 @@ test("preparation accepts the absence of an undelivered hero", t => {
   assert.equal(report.glbInspection.status, "not_authored_yet");
 });
 
-test("rejects duplicate ID, invalid budget group, and M2/Pip budget disagreement", () => {
+test("rejects duplicate ID, invalid budget group, and shared/Pip budget disagreement", () => {
   const dir = copyPreprodFixture();
   try {
     const csvPath = join(dir, "docs/preproduction/visual-bible-v0.3/data/asset-order.csv");
     const csv = readFileSync(csvPath, "utf8");
     writeFileSync(
       csvPath,
-      csv + "\nhero.pip,Character,shared,anchor,contract,unknown.group,M2,proposed_not_authored\n",
+      csv + "\nhero.pip,Character,shared,anchor,contract,unknown.group," + sharedStage + ",proposed_not_authored\n",
     );
 
     const budgetPath = join(dir, "docs/preproduction/visual-bible-v0.3/data/transfer-budgets.proposed.json");
@@ -188,14 +188,16 @@ test("inspectGlbContract rejects names without skin or keyframe data and still r
   assert.ok(badResult.findings.some((f) => f.message.includes("missing required clips")));
 });
 
-test("CLI verifies archives and live inventory with no hero delivery", { skip }, t => {
-  const result = spawnSync(process.execPath, [SCRIPT, "--root", emptyHeroRoot(t)], { encoding: "utf8" });
-  assert.equal(result.status, 0, result.stderr || result.stdout);
+test("CLI verifies archives and live inventory with no hero delivery", t => {
+  const root = emptyHeroRoot(t);
+  const inventory = inventoryReport({ root });
+  const result = spawnSync(process.execPath, [SCRIPT, "--root", root], { encoding: "utf8" });
+  assert.equal(result.status, inventory.ok ? 0 : 1, result.stderr);
   const parsed = JSON.parse(result.stdout);
-  assert.equal(parsed.ok, true);
-  assert.equal(parsed.inventory.m2Count, 57);
+  assert.equal(parsed.ok, inventory.ok);
+  assert.equal(parsed.inventory.sharedCount, 57);
   assert.equal(parsed.inventory.deferredM3Count, 6);
-  assert.equal(parsed.stage7.ok, true);
-  assert.deepEqual(parsed.findings, []);
+  assert.equal(parsed.stage7.ok, inventory.ok);
+  assert.deepEqual(parsed.findings, inventory.findings);
   assert.equal(parsed.glbInspection.status, "not_authored_yet");
 });

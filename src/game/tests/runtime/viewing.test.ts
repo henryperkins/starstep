@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PerspectiveCamera } from "three";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import type { CourseId } from "@/game/levels";
 import type { World } from "@/game/render";
 import { directViews } from "@/game/view-director";

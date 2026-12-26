@@ -377,8 +377,8 @@ test("browser-smoke wires the guard and verdict helpers", () => {
   assert.match(src, /from "\.\/browser-smoke-verdict\.mjs"/);
   assert.match(src, /const args = parseSmokeArgs\(process\.argv\.slice\(2\), process\.env\)/);
   assert.match(src, /const url = checkedUrl\(args\.url\)/);
-  assert.match(src, /const workspaceRoot = process\.platform === "win32" \? dirname\(import\.meta\.dirname\) : "\/workspace";/);
-  assert.match(src, /const allowed = \[process\.platform === "win32" \? join\(workspaceRoot, "screenshots"\) : workspaceRoot\];/);
+  assert.ok(src.includes("const workspaceRoot = dirname(import.meta.dirname);"));
+  assert.ok(src.includes('const allowed = [workspaceRoot === "/workspace" ? workspaceRoot : join(workspaceRoot, "screenshots")];'));
   assert.match(src, /const outPng = checkedOutputPath\(args\.outPng, allowed\)/);
   assert.match(src, /const mobilePng = checkedOutputPath\(derived\.mobilePng, allowed\)/);
   assert.match(src, /const outJson = checkedOutputPath\(derived\.verdictJson, allowed, "verdict JSON"\)/);
@@ -412,10 +412,11 @@ test("browser-smoke file I/O only touches guarded paths", () => {
     `unexpected writeFileSync target: ${writes}`,
   );
   const reads = [...src.matchAll(/readFileSync\(\s*([A-Za-z_$][\w$.]*)/g)].map((m) => m[1]);
-  assert.deepEqual(reads, ["baselinePath", "join"]);
-  // The integrated QA build also hashes one of two fixed model files.
-  assert.match(src, /const path = before \? "[\w./-]+\.glb" : "[\w./-]+\.glb";/);
-  assert.match(src, /readFileSync\(join\(workspaceRoot, path\)\)/);
+  assert.deepEqual(reads, ["baselinePath"]);
+  // Only the checked-in contract can identify a valid payload.
+  assert.match(src, /assertLoaded\(assets, contract\(workspaceRoot\)\)/);
+  assert.match(src, /data-pip-model="production"/);
+  assert.match(src, /data-save-version/);
   const stats = [...src.matchAll(/statSync\(\s*([A-Za-z_$][\w$.]*)/g)].map((m) => m[1]);
   assert.deepEqual(stats, ["baselinePath"]);
 });

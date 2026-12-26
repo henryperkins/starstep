@@ -1,30 +1,13 @@
 import assert from "node:assert/strict";
-import { before, test } from "node:test";
-import { emberRoute } from "@/game/ember-route";
+import { test } from "node:test";
+import { buildIntegratedContext } from "@/game/content/integrated";
+import { plat } from "@/game/levels";
+import { sectionRoute } from "@/game/m3-routes";
 import { Input } from "@/game/input";
-import { TUNE, type Sim } from "@/game/sim";
+import { TUNE, Sim } from "@/game/sim";
 
-const memory = new Map<string, string>();
-Object.assign(globalThis, {
-  localStorage: {
-    getItem: (key: string) => memory.get(key) ?? null,
-    setItem: (key: string, value: string) => { memory.set(key, value); },
-    removeItem: (key: string) => { memory.delete(key); },
-    clear: () => memory.clear(),
-    key: () => null,
-    length: 0,
-  },
-  window: { addEventListener() {}, removeEventListener() {} },
-  document: { addEventListener() {}, removeEventListener() {} },
-});
-
-let runReplay: typeof import("@/game/diagnostics").runReplay;
-let SimClass: typeof import("@/game/sim").Sim;
-
-before(async () => {
-  runReplay = (await import("@/game/diagnostics")).runReplay;
-  SimClass = (await import("@/game/sim")).Sim;
-});
+import { memoryCampaign } from "@/game/test-fixture";
+import { playBranch } from "@/game/tests/m3-play";
 
 type Box = { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
 
@@ -60,7 +43,8 @@ type Sample = {
 
 function campaignContacts() {
   const samples: Sample[] = [];
-  runReplay(emberRoute, (snapshot, tick, sim) => {
+  playBranch(sectionRoute("integrated").tickInputs, (sim, tick) => {
+    const snapshot = sim.snapshot();
     if (snapshot.mode !== "play") return;
     const body = bodyOf(sim);
     sim.colliders.forEach((solid, index) => {
@@ -99,21 +83,20 @@ function campaignContacts() {
 
 test("recorded campaign overlaps are brief numerical contacts, not embeddings", () => {
   const episodes = campaignContacts();
-  assert.equal(episodes.length, 13, JSON.stringify(episodes, null, 2));
+  assert.equal(episodes.length, 14, JSON.stringify(episodes, null, 2));
   for (const episode of episodes) {
     assert.equal(episode.kind, "harmless numerical contact", JSON.stringify(episode));
     assert.ok(episode.ticks <= 2);
     assert.ok(episode.peak <= 0.22);
   }
   const deepest = episodes.reduce((best, episode) => episode.peak > best.peak ? episode : best);
-  assert.ok(Math.abs(deepest.peak - 0.21218466059201724) < 1e-9);
+  assert.ok(Math.abs(deepest.peak - 0.15) < 1e-9);
   assert.equal(deepest.course, "meadow");
-  assert.equal(deepest.solid, 6);
+  assert.equal(deepest.solid, 4);
 });
 
-function play(course: "keep" | "meadow" | "clouds" | "ember" = "keep") {
-  memory.clear();
-  const sim = new SimClass();
+function play(course: "keep" | "meadow" | "clouds" | "ember" = "keep", context = buildIntegratedContext()) {
+  const sim = new Sim(memoryCampaign(), "smart", context);
   const input = new Input();
   sim.start();
   if (course !== "keep") sim.load(course, false);
@@ -204,8 +187,11 @@ test("a diagonal approach into the fountain corner does not embed or tunnel", ()
   assert.ok(sim.player.pos.z > 7.2, String(sim.player.pos.z));
 });
 
-test("a jump into the ember vault lip stops upward", () => {
-  const { sim, tick } = play("ember");
+test("a jump into an overhead collider stops upward without trapping the player", (t) => {
+  const context = buildIntegratedContext();
+  context.levels.ember!.solids.push(plat(0, 5.9, -34, 3, 2, 0.35, "stone"));
+  const { sim, tick, input } = play("ember", context);
+  t.after(() => input.dispose());
   sim.player.pos.x = 0;
   sim.player.pos.y = 4.5;
   sim.player.pos.z = -34.2;

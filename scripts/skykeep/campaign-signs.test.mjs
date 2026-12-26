@@ -5,10 +5,9 @@ import { gameImports } from "./test-imports.mjs";
 
 const hooks = gameImports();
 const { addCrownGate, addSkykeep } = await import("../../src/game/art/skykeep.ts");
-const { buildIntegratedContext } = await import("../../src/game/content/review-context.ts");
-const { m2Context } = await import("../../src/game/content/m2-context.ts");
+const { buildIntegratedContext } = await import("../../src/game/content/integrated.ts");
 const { Sim } = await import("../../src/game/sim.ts");
-const { memoryCampaign, memoryStorage, v2Record } = await import("../../src/game/m2-test-fixture.ts");
+const { memoryCampaign, v2Record } = await import("../../src/game/test-fixture.ts");
 const { useHud } = await import("../../src/game/store.ts");
 const { Input } = await import("../../src/game/input.ts");
 const { buildJournal } = await import("../../src/game/journal.ts");
@@ -36,7 +35,7 @@ function mount(t, context, record, world = { ramp: new T.Texture(), finishes: ne
     { get: (object, key) => object[key] ?? (() => {}) });
     return Object.assign(paper, { getContext: () => brush });
   };
-  const sim = new Sim(context === m2Context ? memoryStorage() : memoryCampaign(record), "smart", context);
+  const sim = new Sim(memoryCampaign(record), "smart", context);
   sim.start();
   const root = new T.Group(), { ramp, finishes } = world;
   const door = sim.level.doors.find(d => d.course === "crown");
@@ -103,12 +102,6 @@ function checkDoor({ sim, words }, gate, open, detail) {
     }
   }
 }
-
-test("D18 the ordinary illustrated scene keeps 6+5 and no Crown entrance", t => {
-  const board = mount(t, m2Context);
-  checkTiles(board, [6, 5]);
-  assert.equal(board.root.getObjectByName("gate-crown"), undefined);
-});
 
 for (const [gate, count, routes] of [
   ["meadow", 0, []], ["clouds", 3, ["meadow-summit"]], ["ember", 6, ["clouds-far"]],

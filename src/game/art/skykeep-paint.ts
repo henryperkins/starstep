@@ -456,7 +456,7 @@ export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType
   c.restore();
 }
 
-// Same cut lines and raised facets as stage7-skykeep/inlay and followup/brass.
+// Same cut lines and raised facets as the original Skykeep inlay and brass studies.
 // The pending overlay is separate so the stone underneath stays unearned.
 export function inlay(state: SealProjection["state"], cut: boolean, target: Paint | THREE.CanvasTexture) {
   const live = typeof target === "function" ? undefined : target;

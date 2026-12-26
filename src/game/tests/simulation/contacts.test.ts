@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { overWater, SPRING, surfaceContact, type Contact } from "@/game/contact";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { breath, density, PresentationClock, seedStream } from "@/game/presentation";
 import { TUNE, type Sim } from "@/game/sim";
 
@@ -61,22 +61,22 @@ test("a running stride emits steps, and no queued effect survives a restart or c
 });
 
 test("a moving rim carries a runner and coyote input does not repeat the walk-off", () => {
-  const { sim, tick, input } = courseFixture("clouds", { x: 0, y: 1.3 + TUNE.halfY, z: -38 });
+  const { sim, tick, input } = courseFixture("clouds", { x: 0, y: 0.5 + TUNE.halfY, z: -44.35 });
   tick([], 3);
-  assert.equal(sim.player.support, 6);
+  assert.equal(sim.player.support, 4);
   sim.fx.length = 0;
   for (let i = 0; i < 45 && sim.player.grounded; i++) tick(["KeyD"]);
   assert.ok(!sim.player.grounded);
   const [departure] = contacts(sim).filter(e => e.kind === "departure");
-  assert.equal(departure.support, 6);
-  const solid = sim.solids[6];
+  assert.equal(departure.support, 4);
+  const solid = sim.solids[4];
   const dx = (solid.ox - solid.px) * 60;
   assert.ok(Math.abs(departure.velocity.x - departure.relative.x - dx) < 1e-8);
   assert.ok(Math.abs(dx) > 0.1);
   tick(["Space"]);
   assert.equal(contacts(sim).filter(e => e.kind === "departure").length, 1);
   assert.ok(sim.player.vel.y > 0);
-  const impact = surfaceContact("impact", "clouds", 6, solid, 0, -38, 0, { x: 0, y: -7, z: 0 }, 1 / 60);
+  const impact = surfaceContact("impact", "clouds", 4, solid, 0, -44.35, 0, { x: 0, y: -7, z: 0 }, 1 / 60);
   assert.equal(impact.relative.x, -(solid.ox - solid.px) * 60);
   input.dispose();
 });

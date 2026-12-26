@@ -1,5 +1,7 @@
 # D14 · Ember Stair illustrated study
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 December 18, 2026 · Local study based on `fcd8a59`. [D13 grayboxes](m3-d13-grayboxes.md) · [ART-06](../preproduction/STARSTEP-Art-Production-Contract-v0.4.md#7-m3-art-extensions-art-06) · [Kit inventory](../preproduction/m3/asset-inventory.json)
 
 Ember is playable as a separate illustrated review. It includes Skykeep, Meadow Rise, the retained illustrated Ring kit, and Ember Stair, but not Crown. The ordinary entry stays M2/V1. The Ring panel, its server and its built files were not modified. Ember's two treatments have separate build roots and loopback origins; building them also leaves the ordinary Nitro preview index unchanged.

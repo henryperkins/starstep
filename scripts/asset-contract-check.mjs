@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Offline Stage 0 and Stage 7 asset-contract validator.
 // Read-only checks. No game integration or runtime writes.
+import { sharedStage } from "./stage7-assets/art-sources.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -25,12 +26,12 @@ const EXPECTED_CSV_HEADERS = [
   "status",
 ];
 
-const M2_STAGE = "M2";
+
 const M3_DEFERRED_STAGE = "M3 after scope lock";
-const M2_OWNERSHIPS = new Set(["shared", "keep", "meadow", "area"]);
+const SHARED_OWNERSHIPS = new Set(["shared", "keep", "meadow", "area"]);
 const M3_OWNERSHIPS = new Set(["clouds", "ember"]);
 
-const M2_BUDGET_GROUP_MAP = {
+const SHARED_BUDGET_GROUP_MAP = {
   "initial.hero": ["initial_kB", "hero_model_and_atlas"],
   "initial.shared": ["initial_kB", "shared_gameplay_and_surface_assets"],
   "initial.keep": ["initial_kB", "keep_unique_assets"],
@@ -43,7 +44,7 @@ const M2_BUDGET_GROUP_MAP = {
 
 const INITIAL_CEILING_KB = 3000;
 const MEADOW_CEILING_KB = 4000;
-const EXPECTED_M2_COUNT = 57;
+const EXPECTED_SHARED_COUNT = 57;
 const EXPECTED_M3_COUNT = 6;
 const EXPECTED_COLLIDER_MIN = [-0.32, -0.58, -0.32];
 const EXPECTED_COLLIDER_MAX = [0.32, 0.58, 0.32];
@@ -186,10 +187,10 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
   const byOwnership = {};
   const byBudgetGroup = {};
   const byFamily = {};
-  let m2Count = 0;
+  let sharedCount = 0;
   let deferredM3Count = 0;
   let heroRow = null;
-  let allM2BudgetGroupsMapped = true;
+  let allSharedBudgetGroupsMapped = true;
 
   for (const [idx, row] of assetRows.entries()) {
     const loc = `asset-order/row/${idx + 2}`;
@@ -201,19 +202,19 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
 
     if (row.id === "hero.pip") heroRow = row;
 
-    if (row.stage === M2_STAGE) {
-      m2Count++;
-      if (!M2_OWNERSHIPS.has(row.ownership)) {
-        add(loc, `invalid M2 ownership '${row.ownership}' for ${row.id}`);
+    if (row.stage === sharedStage) {
+      sharedCount++;
+      if (!SHARED_OWNERSHIPS.has(row.ownership)) {
+        add(loc, `invalid shared ownership '${row.ownership}' for ${row.id}`);
       }
-      if (row.budget_group === "future" || !(row.budget_group in M2_BUDGET_GROUP_MAP)) {
-        allM2BudgetGroupsMapped = false;
-        add(loc, `unknown budget_group '${row.budget_group}' for M2 asset ${row.id}`);
+      if (row.budget_group === "future" || !(row.budget_group in SHARED_BUDGET_GROUP_MAP)) {
+        allSharedBudgetGroupsMapped = false;
+        add(loc, `unknown budget_group '${row.budget_group}' for shared asset ${row.id}`);
       } else if (budgets) {
-        const [section, key] = M2_BUDGET_GROUP_MAP[row.budget_group];
+        const [section, key] = SHARED_BUDGET_GROUP_MAP[row.budget_group];
         const allowance = budgets[section]?.[key];
         if (typeof allowance !== "number" || !Number.isFinite(allowance) || allowance <= 0) {
-          allM2BudgetGroupsMapped = false;
+          allSharedBudgetGroupsMapped = false;
           add(loc, `budget_group '${row.budget_group}' missing positive allowance at ${section}.${key}`);
         }
       }
@@ -233,14 +234,14 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
     }
   }
 
-  if (m2Count !== EXPECTED_M2_COUNT) {
-    add("asset-order", `expected ${EXPECTED_M2_COUNT} M2 asset IDs, got ${m2Count}`);
+  if (sharedCount !== EXPECTED_SHARED_COUNT) {
+    add("asset-order", `expected ${EXPECTED_SHARED_COUNT} shared asset IDs, got ${sharedCount}`);
   }
   if (deferredM3Count !== EXPECTED_M3_COUNT) {
     add("asset-order", `expected ${EXPECTED_M3_COUNT} deferred M3 asset IDs, got ${deferredM3Count}`);
   }
   if (!heroRow) {
-    add("asset-order", "missing required M2 entry: hero.pip");
+    add("asset-order", "missing required shared entry: hero.pip");
   }
 
   // 3. Transfer budgets and art profiles
@@ -284,8 +285,8 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
       add("pip/asset-order", `expected id 'hero.pip', got '${pipAsset.id}'`);
     }
     if (heroRow) {
-      if (heroRow.stage !== M2_STAGE || heroRow.ownership !== "shared" || heroRow.budget_group !== "initial.hero") {
-        add("pip/agreement", "hero.pip row in asset-order.csv disagrees with shared initial.hero M2 placement");
+      if (heroRow.stage !== sharedStage || heroRow.ownership !== "shared" || heroRow.budget_group !== "initial.hero") {
+        add("pip/agreement", "hero.pip row in asset-order.csv disagrees with shared initial.hero shared placement");
       }
     }
     const pipBreakdownSum = sumValues(pipAsset.initial_transfer_budget_decimal_kB ?? {});
@@ -466,9 +467,9 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
     preproductionIndex: indexSummary,
     inventory: {
       totalRows: assetRows.length,
-      m2Count,
+      sharedCount,
       deferredM3Count,
-      includesHeroPip: Boolean(heroRow && heroRow.stage === M2_STAGE),
+      includesHeroPip: Boolean(heroRow && heroRow.stage === sharedStage),
       byOwnership,
       byBudgetGroup,
       byFamily,
@@ -479,7 +480,7 @@ export function validateAssetContracts({ rootDir, glbPath = null, checkArchiveZi
       meadowUncachedTotalKb,
       meadowCeilingKb: MEADOW_CEILING_KB,
       heroBudgetKb,
-      allM2BudgetGroupsMapped,
+      allSharedBudgetGroupsMapped,
     },
     pipAgreement: pipAsset
       ? {

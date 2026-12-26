@@ -37,16 +37,6 @@ The comparison includes instancing and the two held placements. The previous des
 
 Software WebGL and emulated phone displays support visual review only. See the [signed geometry](../../../verification/m2-graybox-freeze.md), [ART-02 review order](../../stage7/owner-decisions.md#art-02-review-order) and [conditional D8 reference](../../stage7/owner-decisions.md#conditional-d8-acceptance) for subsequent decisions and remaining checks.
 
-## Reproduce the review
+## Historical capture
 
-From the repository root use Node 22, dependencies installed with `npm ci`, Playwright Chromium and FFmpeg with libx264 and drawtext. Set `STARSTEP_CHROMIUM` for a system browser or `MOSS_FONT` for another installed Open Sans Semibold path. Use a new capture folder.
-
-```sh
-study=docs/preproduction/specimens/moss-study
-out="artifacts/game-qa/moss-$(date -u +%Y%m%dT%H%M%SZ)"
-node "$study/capture.mjs" "$out" &&
-  node "$study/film.mjs" "$out" &&
-  node "$study/book.mjs" "$out"
-```
-
-The temporary capture server closes on exit. Open `Moss.html` for the offline turntable, value checks, entry controls and embedded replay. `Moss.pdf` uses stills at contact. `Encounters.mp4` plays one frame per three simulation ticks at half speed. Use `--quick` on the capture command alone for a smaller desktop proof. The film and book require the full capture.
+The original report, art sources and review sheets preserve the recorded treatment. The superseded gameplay capture is archived in Git. Use the [integrated checks](../../../../scripts/README.md) for current gameplay.

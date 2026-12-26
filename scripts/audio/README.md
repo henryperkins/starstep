@@ -32,7 +32,7 @@ node --test scripts/audio/score.test.mjs
 npm run test:game
 ```
 
-Both scripts accept an optional final path to the FFmpeg executable. After editing a reviewed game input, update its preview hash in `scripts/stage7-assets/playable-art.json`. The signed game and graybox baselines stay separate.
+Both scripts accept an optional final path to the FFmpeg executable. After editing a reviewed game input, run `npm run asset:check`. Preserve the findings for review. Changes to approval hashes require an explicit decision.
 
 ## Sound sources
 

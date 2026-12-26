@@ -12,7 +12,6 @@ type Subject = Pick<
   | "camManual"
   | "camYaw"
   | "snapCam"
-  | "legacyCamera"
   | "found"
   | "colliders"
   | "reducedMotion"
@@ -157,7 +156,7 @@ export class CourseFraming {
     if (reset) this.manual = false;
     if (sim.camManual > 0 || recenter) this.manual = true;
     else if (speed > 0.9) this.manual = false;
-    if (!zone || sim.legacyCamera || reset || recenter) {
+    if (!zone || reset || recenter) {
       this.current = rest;
       return frame;
     }

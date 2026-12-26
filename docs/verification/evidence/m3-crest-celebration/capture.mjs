@@ -3,7 +3,7 @@
 // is not part of the test suites.
 //
 // Serve the integrated entry from a separate checkout, for example
-//   node scripts/with-app-env.mjs vite dev --mode starstep-m3 --host 127.0.0.1 --port 8474 --strictPort
+//   npm run dev -- --host 127.0.0.1 --port 8474 --strictPort
 // then run
 //   node capture.mjs http://127.0.0.1:8474 <out-dir> <tag> [query] [desktop|landscape|portrait] [pending] [return] [reduced]
 // The query is appended to ?diag, for example "&p5=salute" or "&view=before".

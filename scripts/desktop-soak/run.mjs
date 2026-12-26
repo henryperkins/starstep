@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// Hardware-backed desktop soak for a STARSTEP candidate (M1 long-session protocol).
+// Hardware-backed desktop soak for a STARSTEP candidate (integrated long-session protocol).
 //
 //   npm run soak:desktop -- --candidate <clean checkout> --cli <agent-browser executable>
-//     [--profile m2-study|m2-production] or [--profile ring|ember|crown|integrated --hero study|production --art graybox|illustrated]
 //     [--chrome <chrome.exe>] [--expect-renderer <regex>] [--out <dir>] [--rehearsal]
 //
 // Serves the candidate checkout's own dev server on 127.0.0.1:8092 with a fresh QA identity,
@@ -34,7 +33,7 @@ const PORT = 8092; // probe.js only activates on this origin.
 const { values: args } = parseArgs({
   options: {
     candidate: { type: "string" },
-    profile: { type: "string", default: "m2-study" },
+    profile: { type: "string", default: "integrated" },
     hero: { type: "string" },
     art: { type: "string" },
     cli: { type: "string", default: process.env.AGENT_BROWSER ?? "agent-browser" },
@@ -67,14 +66,13 @@ assert.ok(!existsSync(out), "Output directory already exists: " + out);
 mkdirSync(join(out, "screenshots"), { recursive: true });
 const init = join(out, "probe.js");
 const observe = `if (location.origin === "http://127.0.0.1:${PORT}") (${observePip})(${JSON.stringify(hero)});\n`;
-const configure = section ? `if (location.origin === "http://127.0.0.1:${PORT}") window.__soakSection = ${JSON.stringify({ ...section, hero })};\n` : "";
+const configure = `if (location.origin === "http://127.0.0.1:${PORT}") window.__soakSection = ${JSON.stringify({ ...section, hero })};\n`;
 writeFileSync(init, observe + configure + readFileSync(join(here, "probe.js"), "utf8"), { flag: "wx" });
 
 const identity = `${candidate}-desktop-soak-${randomBytes(16).toString("hex")}`;
 const session = `starstep-soak-${candidate.slice(0, 7)}-${randomBytes(4).toString("hex")}`;
 const url = `http://127.0.0.1:${PORT}`;
-const gameUrl = url + "/?diag=1" + (args.profile === "integrated" && args.hero === "study" ? "&p5=before" : "");
-const full = !!section?.finish;
+const gameUrl = url + "/?diag=1";
 const requiredMs = rehearsal ? 0 : 30 * 60 * 1000;
 const targetVisits = (rehearsal ? 4 : 18) * order.length;
 const remountRounds = Array.from({ length: 5 }, (_, index) => 3 * (index + 1) * order.length - 1);
@@ -104,12 +102,10 @@ const report = {
     server: `Candidate dev server on 127.0.0.1:${PORT} with a fresh QA identity; Grok extensions and auth off; no database URL.`,
     network: "Loopback without throttling; dev SSR warm from local readiness and initial probe. Browser profile initially cold.",
     profiling: "Cold navigation and first visit traversal Chrome DevTools traces. Separate light requestAnimationFrame sampling with read-only position checks. Brief in-game diagnostic traces at rest inspect the actual camera and counts outside timed traversal. Per-video-frame intervals, not GPU execution time.",
-    traversal: full ? "All four gates and five areas. Normal arrival samples follow two warm tours per renderer. Each Crown visit also crosses the three checkpoints and the summit ring with accelerated diagnostic inputs."
-      : "Repeated motion and jumps around each course's initial area, with actual hub gate approaches/entries and menu returns. Metrics do not represent every obstacle on each route.",
+    traversal: "All four gates and five areas. Normal arrival samples follow two warm tours per renderer. Each Crown visit also crosses the three checkpoints and the summit ring with accelerated diagnostic inputs.",
     resources: "Interrupt and restore every renderer, look up toward the turret, then restart at the same grounded camera. Keep first-contact and settling peaks separate. Compare two submitted views per arrival after two complete tours per renderer.",
     transitionTiming: "Gate interact event or hub menu click to first grounded frame. Cold means the first load of that scene after new Game mount, not a fresh HTTP cache.",
-    save: (section ? `Empty-save ${args.profile} inputs earn ${section.identity.includedIds.length} crests through the V2 adapter.`
-      : "Verified empty-save M2 campaign earns all eleven crests in the isolated profile.") +
+    save: "Empty-save inputs earn sixteen crests through the V2 adapter." +
       " Select Free Camera in Settings on every Continue for the world-axis keyboard path. Check progress after recovery, remounts and full reload.",
   },
   transitions: [], remounts: [], interruptions: {}, rendererPreparations: [], audio: {}, failures: [],
@@ -149,7 +145,7 @@ function waitForGame() {
   command(["wait", "--fn", "Boolean(window.__desktopSoak?.snapshot())", "--timeout", "35000"]);
 }
 function startGame() {
-  if (section) assertIdentity(page("window.__desktopSoak.readyTitle()"), hero, section);
+  assertIdentity(page("window.__desktopSoak.readyTitle()"), hero, section);
   const state = page("window.__desktopSoak.snapshot()");
   assert.equal(state.saveWarning, null);
   if (state.durableFound.length) {
@@ -195,7 +191,7 @@ function sampleResources(record) {
   if (expectRenderer) assert.match(record.renderer, expectRenderer, "unexpected renderer");
   const counts = record.metrics;
   assert.ok(counts?.geometries > 0 && counts?.textures > 0, "resource counters missing");
-  if (args.profile === "integrated") assert.ok(Number.isInteger(counts.programs) && counts.programs > 0,
+  assert.ok(Number.isInteger(counts.programs) && counts.programs > 0,
     "integrated soak needs shader program counts");
   const key = sceneKey(record);
   observations[key] = (observations[key] ?? 0) + 1;
@@ -236,7 +232,7 @@ function sampleArrival(transition, warmed) {
 function assertSave(expected = initialStorage) {
   const saved = page("window.__desktopSoak.storage()");
   assert.deepEqual(saved, expected);
-  if (full) {
+  {
     const queue = page("window.__desktopSoak.liveSave()");
     assertIntegratedSave(queue, section);
     assert.deepEqual(queue.persisted, expected);
@@ -283,7 +279,7 @@ function enter(course, condition, warmed) {
 }
 function returnToHub(warmed) {
   const source = page("window.__desktopSoak.snapshot().course");
-  const summit = full && source === "crown";
+  const summit = source === "crown";
   const transition = summit ? mountedTour(true) : page("window.__desktopSoak.returnHub()");
   if (summit) {
     assert.deepEqual(transition.crown.checkpoints, [1, 2, 3]);
@@ -357,12 +353,12 @@ function audioExercise() {
   assert.equal(before.contexts.length, 1);
   assert.equal(before.contexts[0].state, "running");
   const mute = page("(async () => {const d = window.__desktopSoak; d.click('Pause'); await d.settled('pause'); d.click('Sound on'); return { saved: await d.savedMute(true), audio: d.audioState() };})()");
-  assert.equal(section ? mute.saved.settings.muted : mute.saved.muted, true);
+  assert.equal(mute.saved.settings.muted, true);
   const muted = page("(async () => {const d = window.__desktopSoak; d.click('Resume'); await d.settled('play'); d.keys('Space'); await d.wait(175); d.keys(); await d.wait(650); return d.audioState();})()");
   assert.equal(muted.starts, mute.audio.starts, "audio sources started while muted");
   const restored = page("(async () => {const d = window.__desktopSoak; d.click('Pause'); await d.settled('pause'); d.click('Sound off'); const saved = await d.savedMute(false); await d.wait(150); d.click('Resume'); await d.settled('play'); return { saved, audio: d.audioState() };})()");
   assert.ok(restored.audio.starts > muted.starts, "unmute did not schedule a UI sound");
-  if (section) {
+  {
     assert.ok(mute.saved.revision > initialStorage.revision && restored.saved.revision > mute.saved.revision);
     assert.deepEqual(mute.saved, { ...initialStorage, revision: mute.saved.revision, settings: { ...initialStorage.settings, muted: true } });
     initialStorage = { ...initialStorage, revision: restored.saved.revision };
@@ -465,28 +461,21 @@ try {
   };
   command(["profiler", "stop", join(out, "cold-start-trace.json")]);
   screen("hardware-hub");
-  if (full) {
+  {
     // Separate cold-start timing from the deterministic, tick-zero launch.
     assert.equal(page("window.__desktopSoak.storage()"), null);
     command(["open", gameUrl + "&campaignTour=1"]);
     waitForGame();
     assertIdentity(page("window.__desktopSoak.readyTitle()"), hero, section);
   }
-  const fixture = full ? mountedTour() : section ? page("window.__desktopSoak.playSectionRoute()") : page(`(async () => {
-    const [{ m2Campaign }, { checkReplay }] = await Promise.all([
-      import('/src/game/m2-routes.ts'), import('/src/game/diagnostics.ts')
-    ]);
-    const check = checkReplay(m2Campaign);
-    return { verified: check.ok, reason: check.reason, result: check.snapshot, expected: m2Campaign.expected,
-      startSave: m2Campaign.startSave, ticks: m2Campaign.tickInputs.length, persisted: window.__desktopSoak.storage() };
-  })()`);
-  evidence(full ? "mounted-campaign-tour.json" : "pre-soak-replay.json", fixture);
+  const fixture = mountedTour();
+  evidence("mounted-campaign-tour.json", fixture);
   assertCampaign(fixture, section);
   initialStorage = fixture.persisted;
   command(["reload"]);
   waitForGame();
   assertSave();
-  if (full) evidence("reloaded-campaign-v2.json", page("window.__desktopSoak.liveSave()"));
+  evidence("reloaded-campaign-v2.json", page("window.__desktopSoak.liveSave()"));
   startGame();
   firstReady = page("window.__desktopSoak.renderState()");
   sampleResources(firstReady);

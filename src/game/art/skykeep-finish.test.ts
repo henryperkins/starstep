@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { courtFinish, keepCraft } from "@/game/art/skykeep-finish";
 import { archSilk, featherLedger } from "@/game/art/court-banner";
 import { springFans } from "@/game/art/spring-fans";

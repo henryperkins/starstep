@@ -2,8 +2,8 @@
 // Inactive outside the soak origin (127.0.0.1:8092).
 (() => {
   if (location.hostname !== "127.0.0.1" || location.port !== "8092") return;
-  const section = window.__soakSection ?? null;
-  const full = !!section?.finish;
+  const section = window.__soakSection;
+  if (section?.identity?.stage !== "integrated" || !section.finish) throw Error("Missing integrated campaign binding");
   const frames = (callback) => new Promise((resolve, reject) => {
     const start = performance.now();
     const step = (now) => {
@@ -19,21 +19,21 @@
   });
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const snapshot = () => window.__controlsTest?.snapshot();
-  const storage = () => JSON.parse(localStorage.getItem(section ? "starstep-save-v2" : "starstep-save-v1"));
+  const storage = () => JSON.parse(localStorage.getItem("starstep-save-v2"));
   function savedMute(muted) {
     return frames((_now, elapsed) => {
       const saved = storage();
-      if ((section ? saved?.settings.muted : saved?.muted) === muted && snapshot()?.muted === muted) return saved;
+      if (saved?.settings.muted === muted && snapshot()?.muted === muted) return saved;
       if (elapsed > 5000) throw Error("Mute change was not saved");
     });
   }
   const audio = { contexts: [], states: [], starts: 0 };
   const loops = new Set();
   const decoded = new WeakMap();
-  const tracks = new Set(section ? Object.values(section.music).flat() : []);
+  const tracks = new Set(Object.values(section.music).flat());
   if (window.AudioContext) {
     const NativeAudioContext = window.AudioContext;
-    if (section) {
+    {
       // Match the actual decoded bytes to a running loop. Fetch alone misses
       // a decode error, and the shared foley loop is not a course soundtrack.
       const decode = NativeAudioContext.prototype.decodeAudioData;
@@ -110,24 +110,22 @@
       starts: audio.starts, stateChanges: audio.states.slice(),
     };
   }
-  const hero = section?.hero ?? window.__pipProof?.expected ?? { model: "craft" };
-  const expectedKeep = section ? section.skykeep : "illustrated";
+  const hero = section.hero;
   const assets = (canvas) => ({
     pipModel: canvas?.dataset.pipModel ?? null, skykeep: canvas?.dataset.skykeep ?? null,
-    ...(section ? { ringArt: canvas?.dataset.ringArt ?? null, emberArt: canvas?.dataset.emberArt ?? null,
-      ...(full ? { crownArt: canvas?.dataset.crownArt ?? null } : {}),
-      musicSha256: [...loops].filter((source) => source.context.state === "running")
-      .map((source) => decoded.get(source.buffer)).filter((id) => tracks.has(id)).sort() } : {}),
-    ...(hero.model === "production" ? { pipSha256: window.__pipProof?.observed ?? null }
-      : section ? { pipSha256: canvas?.dataset.pipDigest ?? null } : {}),
+    saveVersion: canvas?.dataset.saveVersion ?? null, pipSha256: window.__pipProof?.observed ?? null,
+    ringArt: canvas?.dataset.ringArt ?? null, emberArt: canvas?.dataset.emberArt ?? null,
+    crownArt: canvas?.dataset.crownArt ?? null,
+    musicSha256: [...loops].filter((source) => source.context.state === "running")
+      .map((source) => decoded.get(source.buffer)).filter((id) => tracks.has(id)).sort(),
   });
-  const illustrated = section?.identity.treatment === "illustrated";
-  const readyAssets = (art, course) => art.pipModel === hero.model && art.pipSha256 === hero.sha256 &&
-    art.skykeep === (course === "keep" ? expectedKeep : null) &&
-    (!section || (art.ringArt === (illustrated && course === "clouds" ? "illustrated" : null) &&
-      art.emberArt === (illustrated && course === "ember" ? "illustrated" : null) &&
-      (!full || art.crownArt === (illustrated && course === "crown" ? "illustrated" : null)) &&
-      art.musicSha256.join() === (snapshot()?.mode === "title" ? "" : section.music[course].join())));
+  const readyAssets = (art, course) => art.pipModel === "production" && art.pipSha256 === hero.sha256 &&
+    art.saveVersion === "2" && art.skykeep === (course === "keep" ? "illustrated" : null) &&
+    art.ringArt === (course === "clouds" ? "illustrated" : null) &&
+    art.emberArt === (course === "ember" ? "illustrated" : null) &&
+    art.crownArt === (course === "crown" ? "illustrated" : null) &&
+    art.musicSha256.join() === (snapshot()?.mode === "title" ? "" : section.music[course].join());
+
 
   // Before the route starts, after remount and on reload, observe the game
   // that actually opened. Never use expected identity as the observation.
@@ -141,22 +139,14 @@
   }
   async function playSectionRoute() {
     if (!section || storage() !== null) throw Error("Expected a new M3 section origin");
-    if (full) {
       const proof = await window.__starstepQA.campaignTour();
       return { ...proof, persisted: storage() };
-    }
-    const [{ sectionRoute }, { playSection }, { browserReviewDeps }] = await Promise.all([
-      import("/src/game/m3-routes.ts"), import("/src/game/m3-route-runner.ts"), import("/src/game/review-boot.ts"),
-    ]);
-    const route = sectionRoute(section.identity.stage);
-    const { snapshot: result, ...proof } = await playSection(route, section.identity.treatment, browserReviewDeps());
-    return { ...proof, result, expected: route.expected, persisted: storage() };
   }
   // Store long-running results in this page, independent of the CLI's
   // per-command timeout. Rejections stay visible to the host.
   let running = false, outcome;
   function beginTour(revisit = false) {
-    if (!full || running) throw Error("Unexpected full campaign tour request");
+    if (running) throw Error("Unexpected full campaign tour request");
     outcome = undefined;
     running = true;
     (revisit ? crownReturn() : playSectionRoute()).then(
@@ -177,7 +167,7 @@
     const canvas = document.querySelector("canvas");
     const gl = canvas?.getContext("webgl2");
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    return { state: snapshot(), assets: assets(canvas), review: JSON.parse(canvas?.dataset.campaign ?? canvas?.dataset.review ?? "null"),
+    return { state: snapshot(), assets: assets(canvas), review: JSON.parse(canvas?.dataset.campaign ?? "null"),
       metrics: window.__starstepRender?.(), timeOrigin: performance.timeOrigin,
       renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
       viewport: [innerWidth, innerHeight, devicePixelRatio], canvas: canvas && [canvas.width, canvas.height] };
@@ -218,7 +208,7 @@
       trace = qa.stopTrace();
     }
     const sample = trace.resources[0];
-    if (section && trace.content !== section.identity.content) throw Error("Recorded a different course fingerprint");
+    if (trace.content !== section.identity.content) throw Error("Recorded a different course fingerprint");
     if (trace.truncated || !sample?.camera || sample.course !== course || sample.mode !== "play") {
       throw Error("No matching camera and renderer counters for " + course);
     }
@@ -259,9 +249,7 @@
   });
 
   async function gate(course) {
-    const target = section ? section.gates[course] : {
-      meadow: { x: -8, lane: -8, z: -9.2 }, clouds: { x: 0, lane: 4, z: -9.2 }, ember: { x: 8, lane: 8, z: -9.2 },
-    }[course];
+    const target = section.gates[course];
     if (!target) throw Error("Unbound destination: " + course);
     const { x: destination, lane: approachLane, z: gateZ } = target;
     const from = snapshot();
@@ -319,12 +307,7 @@
   // relative to each course's starting platform, then short jumps vary the load.
   async function traverse(seconds) {
     const from = snapshot();
-    const bounds = section ? section.bounds[from.course] : {
-      keep: { x: 3, front: 13, back: 18 },
-      meadow: { x: 3.8, front: 5.5, back: 18 },
-      clouds: { x: 2.4, front: -3, back: 3 },
-      ember: { x: 1.8, front: -2, back: 2 },
-    }[from.course];
+    const bounds = section.bounds[from.course];
     const waypoints = [[bounds.x, bounds.front], [-bounds.x, bounds.front],
       [-bounds.x, bounds.back], [bounds.x, bounds.back]];
     let next = 0;
@@ -401,7 +384,7 @@
     });
     // The router JSON-quotes numeric strings. Numeric flags preserve
     // the literal ?diag=1&campaignTour=1 consumed by the local QA surface.
-    await router.navigate({ to: "/", search: { diag: 1, ...(full ? { campaignTour: 1 } : {}) } });
+    await router.navigate({ to: "/", search: { diag: 1, campaignTour: 1 } });
     await settled("title");
     const restored = snapshot();
     if (document.querySelector("canvas") === canvas) throw Error("Canvas was not replaced");

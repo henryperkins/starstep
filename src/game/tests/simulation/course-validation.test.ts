@@ -1,23 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { m2Context } from "@/game/content/m2-context";
+import { integratedContext } from "@/game/levels";
 import { LEVELS, plat, type Level, type Solid } from "@/game/levels";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import type { CampaignContext } from "@/game/progression";
 import { validateCatalog, validateBlueprint, validateBlueprintOverlays } from "@/game/course-validation";
 
 test("current catalog passes static spawn, IDs, red and count graph checks", () => {
   const report = validateCatalog();
   assert.equal(report.ok, true, JSON.stringify(report.findings));
-  assert.equal(report.totalCrests, 11);
-  assert.equal(report.reachable.length, 4);
+  assert.equal(report.totalCrests, 16);
+  assert.equal(report.reachable.length, 5);
 });
 
 test("static catalog detects duplicate global crest IDs and impossible threshold", () => {
   const catalog = structuredClone(LEVELS);
   catalog.meadow.stars[0].id = catalog.keep.stars[0].id;
   catalog.keep.doors[0].need = 999;
-  const report = validateCatalog({ ...m2Context, levels: catalog });
+  const report = validateCatalog({ ...integratedContext, levels: catalog });
   assert.equal(report.ok, false);
   assert.ok(report.findings.some((f) => f.message.includes("duplicate global crest")));
   assert.ok(report.findings.some((f) => f.message.includes("invalid gate threshold")));
@@ -38,8 +38,8 @@ test("v0.3 blueprint requires unchanged baseline and rejects new positive-volume
   const value = blueprintFor("keep");
   const valid = validateBlueprint("keep", value);
   assert.equal(valid.ok, true, JSON.stringify(valid.findings));
-  assert.equal(valid.added, 7);
-  assert.equal(LEVELS.keep.solids.length, 15, "validator mutated runtime catalog");
+  assert.equal(valid.added, 9);
+  assert.equal(LEVELS.keep.solids.length, 17, "validator mutated runtime catalog");
   const changed = structuredClone(value);
   changed.solids[0].mat = "wood";
   assert.throws(() => validateBlueprint("keep", changed), /existing collision solid changed/);
@@ -62,12 +62,12 @@ test("combined v0.3 overlays validate keep and meadow together without mutating 
   assert.equal(combined.ok, true, JSON.stringify(combined.findings));
   assert.equal(combined.overlays.length, 2);
   assert.equal(combined.overlays[0].course, "keep");
-  assert.equal(combined.overlays[0].added, 7);
+  assert.equal(combined.overlays[0].added, 9);
   assert.equal(combined.overlays[1].course, "meadow");
   assert.equal(combined.overlays[1].added, 6);
-  assert.equal(combined.solidsByCourse.keep?.length, 15);
+  assert.equal(combined.solidsByCourse.keep?.length, 17);
   assert.equal(combined.solidsByCourse.meadow?.length, 21);
-  assert.equal(LEVELS.keep.solids.length, 15);
+  assert.equal(LEVELS.keep.solids.length, 17);
   assert.equal(LEVELS.meadow.solids.length, 21);
   assert.throws(
     () => validateBlueprintOverlays([{ course: "keep", value: keepBp }, { course: "keep", value: keepBp }]),
@@ -77,8 +77,8 @@ test("combined v0.3 overlays validate keep and meadow together without mutating 
 });
 
 const withKeep = (extra: Solid[], patch: Partial<Level> = {}): CampaignContext => ({
-  ...m2Context, moves: { ledgeGrab: true, climb: true },
-  levels: { ...m2Context.levels, keep: { ...LEVELS.keep, solids: [...LEVELS.keep.solids, ...extra], ...patch } },
+  ...integratedContext, moves: { ledgeGrab: true, climb: true },
+  levels: { ...integratedContext.levels, keep: { ...LEVELS.keep, solids: [...LEVELS.keep.solids, ...extra], ...patch } },
 });
 const climbError = (context: CampaignContext, pattern: RegExp) =>
   validateCatalog(context).findings.some((f) => f.severity === "error" && pattern.test(f.message));
@@ -96,15 +96,15 @@ test("a climbable face must be named, static, thick, tall and never a wall that 
   assert.equal(climbError(withKeep([wall(), plat(-21, 8, 6.1, 3, 2.2, 1, "stone")]), /climb/), false);
   const practice = LEVELS.keep.solids.map((s, i) => i === 13 ? { ...s, climb: ["+x" as const] } : s);
   assert.ok(climbError(withKeep([], { solids: practice }), /practice wall/));
-  const ember = buildReviewContext("ember", "graybox");
+  const ember = buildIntegratedContext();
   ember.levels.ember!.solids[17].climb = ["+x"];
   assert.ok(climbError(ember, /kicked by an attempt rule/));
 });
 
 test("climb faces accept exact minimum dimensions at decimal coordinates", () => {
-  const floor = plat(-21, 0.248, 4.5, 3, 1.4, 0.248, "stone");
+  const floor = plat(-31, 0.248, 4.5, 3, 1.4, 0.248, "stone");
   const wall: Solid = {
-    min: [-22.5, 0.248, 3.1], max: [-19.5, 0.248 + 2.4, 3.8], mat: "wood", climb: ["+z"],
+    min: [-32.5, 0.248, 3.1], max: [-29.5, 0.248 + 2.4, 3.8], mat: "wood", climb: ["+z"],
   };
   assert.equal(climbError(withKeep([wall, floor]), /thinner than|exposed for less than/), false);
   const thin: Solid = { ...wall, max: [wall.max[0], wall.max[1], wall.max[2] - 0.001] };
@@ -114,13 +114,13 @@ test("climb faces accept exact minimum dimensions at decimal coordinates", () =>
 });
 
 test("a marked face cannot share a long-jump launch support", () => {
-  const context = buildReviewContext("ember", "graybox");
+  const context = buildIntegratedContext();
   const launch = /climb face on a long-jump launch/;
   context.levels.ember!.solids[16].climb = ["+z"]; // The hearth launches an ordinary jump.
   assert.equal(climbError(context, launch), false);
   context.levels.clouds!.solids[9].climb = ["-z"]; // Ring mastery runway.
   assert.ok(climbError(context, launch));
-  const practice = buildReviewContext("ring", "graybox");
+  const practice = buildIntegratedContext();
   const keep = practice.levels.keep!;
   keep.solids[keep.longJump!.fromSupport].climb = ["+z"];
   assert.ok(climbError(practice, launch));

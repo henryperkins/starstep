@@ -1,26 +1,16 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { contract } from "../build-proof.mjs";
 import { browser } from "./driver.mjs";
 
-const digest = path => createHash("sha256").update(readFileSync(new URL("../../" + path, import.meta.url))).digest("hex");
-const heroes = {
-  production: digest("public/assets/hero/pip.glb"),
-  craft: digest("docs/preproduction/specimens/pip-craft/pip-craft.glb"),
-};
-const courses = ["keep", "meadow", "clouds", "ember", "crown"];
+const { identity, hero, saveVersion } = contract(resolve(import.meta.dirname, "../.."));
 
-export function assertTitle(view, bytes = null, expected = process.env.STARSTEP_D18_STUDY === "1" ? "craft" : "production") {
+export function assertTitle(view, bytes = null) {
   const { assets, s, text, raw } = view;
-  const summary = JSON.parse(assets.campaign);
-  assert.equal(summary.campaign, "m3-16");
-  assert.equal(summary.stage, "integrated");
-  assert.equal(summary.treatment, "illustrated");
-  assert.deepEqual(summary.courses, courses);
-  assert.equal(new Set(summary.includedIds).size, 16);
-  assert.ok(Object.hasOwn(heroes, expected));
-  assert.equal(assets.pipModel, expected);
-  assert.equal(assets.pipDigest, heroes[expected]);
+  assert.deepEqual(JSON.parse(assets.campaign), identity);
+  assert.equal(assets.saveVersion, String(saveVersion));
+  assert.equal(assets.pipModel, "production");
+  assert.equal(assets.pipDigest, hero.sha256);
   assert.equal(s.course, "keep");
   assert.equal(s.mode, "title");
   assert.equal(raw, bytes);

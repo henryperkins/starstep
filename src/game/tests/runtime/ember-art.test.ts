@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { buildEmberArt } from "@/game/art/ember";
 import { mountCourseIllustration, type BuildCourseArt, type CourseArt } from "@/game/art/course-illustration";
 import { buildEmber } from "@/game/content/ember";
-import { reviewArtKits } from "@/game/content/review-context";
+import { courseArtKits } from "@/game/content/integrated";
 
 function study(t: { after(fn: () => void): void }) {
   const { level } = buildEmber();
@@ -65,7 +65,7 @@ test("leaving a delayed import cannot create a stale root; one reentry owns and 
   const ramp = new THREE.Texture(), course = new THREE.Group();
   let finishImport!: (build: BuildCourseArt) => void;
   const delayed = new Promise<BuildCourseArt>(resolve => { finishImport = resolve; });
-  const binding = { ...reviewArtKits.ember, load: () => delayed };
+  const binding = { ...courseArtKits.ember, load: () => delayed };
   let builds = 0, released = 0;
   const visit = () => mountCourseIllustration(binding, level, ramp, art => course.add(art.root), error => assert.fail(String(error)));
   visit().dispose();
@@ -94,14 +94,14 @@ test("an import rejection or interrupted installation leaves only the playable f
   const errors: unknown[] = [];
   let installed: CourseArt | undefined;
   const install = (art: CourseArt) => { installed = art; throw fault; };
-  const first = mountCourseIllustration({ ...reviewArtKits.ember, load: () => Promise.reject(fault) },
+  const first = mountCourseIllustration({ ...courseArtKits.ember, load: () => Promise.reject(fault) },
     level, ramp, install, error => errors.push(error));
   await new Promise(setImmediate);
   assert.equal(installed, undefined);
   assert.deepEqual([...errors], [fault]);
   first.dispose();
   let disposed = 0;
-  const second = mountCourseIllustration({ ...reviewArtKits.ember, load: async () => (active, gradient) => {
+  const second = mountCourseIllustration({ ...courseArtKits.ember, load: async () => (active, gradient) => {
     const art = buildEmberArt(active, gradient);
     art.supports[0].geometry.addEventListener("dispose", () => { disposed++; });
     return art;

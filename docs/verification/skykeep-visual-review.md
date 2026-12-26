@@ -1,5 +1,7 @@
 # Skykeep visual review
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 December 13, 2026 · M2-07 · provisional toon A
 
 [Play Skykeep](../../artifacts/game-qa/skykeep/review/skykeep-8c795d65/STARSTEP-Skykeep.html) · [Compare the artwork and watch the routes](../../artifacts/game-qa/skykeep/review/skykeep-8c795d65/index.html)

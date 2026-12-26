@@ -1,5 +1,5 @@
 import type { AttemptRule } from "@/game/course-rules";
-import { plat, type Level, type Prop } from "@/game/levels";
+import { plat, type Level, type Prop } from "@/game/geometry";
 
 // Surface indices are part of the route recordings. Keep the two forks distinct
 // from the northbound crossing so a shortcut never satisfies Across the Wind.

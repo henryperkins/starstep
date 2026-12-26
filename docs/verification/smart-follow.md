@@ -1,5 +1,7 @@
 # Smart Follow verification
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 **Local working tree, December 12, 2026.** The starting point was `1f81ef64bccd138f6b057e38196b7d8422bfd903` with the illustrated Skykeep opening already in progress. The [initial trial](../superpowers/specs/2026-12-12-smart-follow.md) describes the first playable comparison. The extended check covers Skykeep, Meadow Rise, Ring Isles and Ember Stair in both modes. The [signed graybox record](m2-graybox-freeze.md#reopening-rule) remains in place. Physical playtesting and release review are open.
 
 ## Try the same climb twice

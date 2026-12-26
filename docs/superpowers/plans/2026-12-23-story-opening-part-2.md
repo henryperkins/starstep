@@ -1,5 +1,7 @@
 # The Rest of the Opening Implementation Plan
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../../scripts/README.md) for all development and testing.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Quince, Handsel, Gran Russet and Burr stand in the first two lands and talk, Pip refuses Handsel's bag, and the title line, six parcel notes and one letter are in, so the owner can play the whole opening.
@@ -140,7 +142,7 @@ On `a7a9686`, before any change: `test:scripts` fails 20 of 673 tests, the same 
 - [x] Before against `a7a9686` in the same poses, pixel for pixel, on each setting. Four round trips between the two lands leave geometries, textures and programs unchanged. Arriving in either land has no late frame that `a7a9686` doesn't have.
 - [x] `docs/verification/m3-story-opening.md`, the approval in `docs/preproduction/stage7/owner-decisions.md`, and the exception in the GDD's scope row.
 - [x] A review by a fresh reviewer. Fix what is real.
-- [ ] **Stop.** The owner plays it from a fresh save, on a computer and a phone. Nothing after Meadow Rise starts before that.
+- **Stop.** The owner plays it from a fresh save, on a computer and a phone. Nothing after Meadow Rise starts before that.
 
 ## For the owner to judge
 

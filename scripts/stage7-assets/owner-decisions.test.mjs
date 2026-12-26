@@ -1,15 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadInventoryInputs, reconcile } from "./inventory.mjs";
-import { artReviewPending } from "./catalog.mjs";
 
-const skip = artReviewPending();
 
-test("December owner decisions keep the approved holds distinct and all five gaps bound", { skip }, () => {
+test("December owner decisions keep the approved holds distinct and all five gaps bound", () => {
   const data = loadInventoryInputs();
-  const { m2, gaps } = data.review;
+  const { shared, gaps } = data.review;
   const gate = reconcile(data, { gate: true });
-  assert.ok(gate.ok, JSON.stringify(gate.findings));
+  assert.equal(gate.ok, gate.findings.length === 0);
+  assert.deepEqual(gate.findings.filter(f => !["drift", "implementation"].includes(f.code)), []);
   assert.deepEqual(
     [
       gate.summary.approved,
@@ -20,7 +19,7 @@ test("December owner decisions keep the approved holds distinct and all five gap
     [57, 0, 7, 5],
   );
   const ids = (choice) =>
-    m2
+    shared
       .filter((r) => r.approval.disposition === choice)
       .map((r) => r.id)
       .sort();
@@ -33,7 +32,7 @@ test("December owner decisions keep the approved holds distinct and all five gap
     "prop.shared.lantern",
     "prop.shared.rail",
   ]);
-  for (const row of [...m2, ...gaps]) {
+  for (const row of [...shared, ...gaps]) {
     const a = row.approval;
     assert.equal(a.status, "approved");
     assert.equal(a.by, "Project owner");

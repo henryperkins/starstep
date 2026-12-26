@@ -9,13 +9,13 @@ export function qaPort(mode) {
   return mode === "production" ? QA_PREVIEW_PORT : QA_DEV_PORT;
 }
 
-export function qaServerCommand(mode, port) {
+export function qaServerCommand(mode, port, npm = process.env.npm_execpath) {
+  if (!["dev", "production"].includes(mode)) throw Error("Choose dev or production");
+  const script = mode === "production" ? "preview" : "dev";
   return {
     command: process.execPath,
     args: [
-      "scripts/with-app-env.mjs",
-      "vite",
-      mode === "production" ? "preview" : "dev",
+      ...(npm ? [npm, "run", script, "--"] : ["scripts/with-app-env.mjs", "vite", script]),
       "--host",
       "127.0.0.1",
       "--port",

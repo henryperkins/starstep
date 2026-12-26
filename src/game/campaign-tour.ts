@@ -141,7 +141,7 @@ export async function runMountedTour(mount: Mount, revisit: boolean) {
     result: sim.snapshot(), expected: route.expected, awards, portals, gates, checkpoints: [...checkpoints],
     displays, ticks: trace.length, prefix, finish: route.finish, startSave: revisit ? "complete" : null,
     pending, verified, durable, identity: boot.summary, mounted: true,
-    content: contentFingerprint(false, context), inputs: replayDigest(trace.slice(0, prefix)),
+    content: contentFingerprint(context), inputs: replayDigest(trace.slice(0, prefix)),
     finishTicks: trace.slice(prefix), traceDigest: replayDigest(trace),
   };
 }

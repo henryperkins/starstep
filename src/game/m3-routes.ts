@@ -1,4 +1,5 @@
-import type { ReviewStage } from "@/game/content/review-context";
+// Section names limit a legal input sequence, never the loaded campaign.
+export type SectionEnd = "ring" | "ember" | "crown";
 import type { CrestReplayCommand } from "@/game/diagnostics";
 import { CROWN } from "@/game/content/crown";
 import type { Sim } from "@/game/sim";
@@ -7,7 +8,7 @@ import type { Sim } from "@/game/sim";
 // tick, with all keys released. Each independent trip begins at a fresh title.
 export type SectionTick = { keys: string[]; command?: CrestReplayCommand };
 export type SectionRoute = {
-  stage: ReviewStage | "integrated";
+  stage: SectionEnd | "integrated";
   startSave: null;
   target: string;
   tickInputs: SectionTick[];
@@ -160,7 +161,7 @@ const meadowReds: Run[] = [
   [6, S], [63, A, S], [20], [15, jump], ...back,
 ];
 
-export function sectionRoute(stage: ReviewStage | "integrated"): SectionRoute {
+export function sectionRoute(stage: SectionEnd | "integrated"): SectionRoute {
   if (!["ring", "ember", "crown", "integrated"].includes(stage)) throw new Error(`No legal route bound for ${stage}`);
   const isles = [...requiredIsles, "clouds-reds"];
   const runs: Run[] = [
@@ -324,3 +325,11 @@ export function* crownTraversal(
   yield* stop();
   yield frame();
 }
+
+// Courtyard drills, sampled at 60 Hz with the same input as campaign journeys.
+export const wallPractice = sectionTicks([1, "Enter"],
+  [25], [42, D], [102, W], [142, D], [34, W], [7, A], [9, A, jump],
+  [1, A], [1, D, jump], [20, D], [1, A, jump]);
+export const longPractice = sectionTicks([1, "Enter"],
+  [25], [42, S], [180, D], [19, W], [21, W, jump], [20, jump], [4],
+  [18, W], [1, W, crouch, jump], [22, W, jump], [30]);

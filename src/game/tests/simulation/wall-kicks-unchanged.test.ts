@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { Input } from "@/game/input";
 import type { CourseId } from "@/game/levels";
-import { m2WallPractice } from "@/game/m2-routes";
-import { courseFixture, memoryCampaign } from "@/game/m2-test-fixture";
+import { wallPractice } from "@/game/m3-routes";
+import { courseFixture, memoryCampaign } from "@/game/test-fixture";
 import { stepSection } from "@/game/m3-route-runner";
 import { chimneyApproach, sectionTicks, type SectionTick } from "@/game/m3-routes";
 import { Sim } from "@/game/sim";
@@ -13,7 +13,7 @@ const W = "KeyW", A = "KeyA", D = "KeyD", jump = "Space", crouch = "ShiftLeft";
 type At = { x: number; y: number; z: number };
 
 function play(moves: boolean, stage: "ring" | "ember", course: CourseId, at: At | undefined, ticks: SectionTick[]) {
-  const context = buildReviewContext(stage, "graybox");
+  const context = buildIntegratedContext();
   const { sim, input } = courseFixture(course, at, moves ? context : { ...context, moves: undefined });
   try {
     const trace = ticks.map((frame, i) => {
@@ -31,14 +31,13 @@ function same(stage: "ring" | "ember", course: CourseId, at: At | undefined, tic
   return on.trace.filter((row) => row.endsWith("wall")).length;
 }
 
-test("the signed wall-practice inputs finish the drill at M3 Skykeep exactly as they do without the moves", () => {
-  const context = buildReviewContext("ring", "graybox");
+test("the wall-practice inputs finish the drill at M3 Skykeep exactly as they do without the moves", () => {
+  const context = buildIntegratedContext();
   const run = (moves: boolean) => {
-    // runReplay's loop. runReplay itself takes M2 storage, which an M3 context refuses; the signed routes predate steady steering.
-    const sim = new Sim(memoryCampaign(), "legacy", moves ? context : { ...context, moves: undefined });
+    const sim = new Sim(memoryCampaign(), "free", moves ? context : { ...context, moves: undefined });
     const input = new Input();
     try {
-      const trace = m2WallPractice.tickInputs.map(({ keys }) => {
+      const trace = wallPractice.map(({ keys }) => {
         const mode = sim.mode, course = sim.level.id;
         input.applyReplayKeys(keys);
         input.beginFrame();
@@ -54,7 +53,7 @@ test("the signed wall-practice inputs finish the drill at M3 Skykeep exactly as 
   const on = run(true), off = run(false);
   assert.deepEqual(on.trace, off.trace);
   assert.equal(on.end.course, "keep");
-  assert.equal(on.end.wall, 14);                                      // the route's signed ending
+  assert.equal(on.end.wall, 14);
   assert.equal(on.end.action, "wall");
 });
 

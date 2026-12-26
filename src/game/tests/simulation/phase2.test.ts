@@ -1,3 +1,6 @@
+import { memoryCampaign } from "@/game/test-fixture";
+import { emberRoutes } from "@/game/m3-routes";
+import { playBranch } from "@/game/tests/m3-play";
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 import { clipView } from "@/game/view-clip";
@@ -60,7 +63,7 @@ describe("phase 2", () => {
   });
 
   it("walks off a ledge instead of sticking, and does not enter a wall", () => {
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign());
     const input = new Input();
     sim.start();
     sim.player.pos.x = 0;
@@ -90,7 +93,7 @@ describe("phase 2", () => {
   });
 
   it("strafes left on A and right on D from the chase camera", () => {
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign());
     const input = new Input();
     sim.start();
     const x0 = sim.player.pos.x;
@@ -111,7 +114,7 @@ describe("phase 2", () => {
   });
 
   it("reaches the meadow summit, the first cloud gap, and the ember vault", () => {
-    const meadow = new Sim();
+    const meadow = new Sim(memoryCampaign());
     const keys = new Input();
     meadow.start();
     meadow.load("meadow", false);
@@ -127,7 +130,7 @@ describe("phase 2", () => {
     assert.ok(meadowFar < -16, `meadow stalled at z=${meadowFar}`);
     assert.equal(meadow.found.has("meadow-summit"), true);
 
-    const clouds = new Sim();
+    const clouds = new Sim(memoryCampaign());
     const pad = new Input();
     clouds.load("clouds", false);
     clouds.start();
@@ -141,32 +144,20 @@ describe("phase 2", () => {
     }
     assert.equal(crossed, true);
 
-    const ember = new Sim();
-    const wall = new Input();
-    ember.load("ember", false);
-    ember.start();
-    for (let i = 0; i < 50; i++) tick(ember, wall, []);
-    ember.player.pos.x = 0;
-    ember.player.pos.y = 3.9;
-    // z=-34 sits under the vault lip, so a jump bonks it. The open shaft is in front of that lip.
-    ember.player.pos.z = -32;
-    ember.player.vel.x = 0;
-    ember.player.vel.y = 0;
-    ember.player.vel.z = 0;
-    ember.player.grounded = true;
-    let vault = 0;
-    for (let i = 0; i < 60 * 8; i++) {
-      const p = ember.player;
-      vault = Math.max(vault, p.pos.y);
-      const codes = [p.vel.x <= 0 ? "KeyA" : "KeyD"];
-      if (p.grounded || p.pos.x < -1.05 || p.pos.x > 1.05) codes.push("Space");
-      tick(ember, wall, codes);
-    }
-    assert.ok(vault > 6.4, `second wall kick never reached the vault, y=${vault}`);
+    const route = emberRoutes.find(route => route.target === "ember-vault")!;
+    const walls = new Set<number>();
+    let highest = 0;
+    const { sim } = playBranch(route.tickInputs, game => {
+      if (game.level.id !== "ember") return;
+      highest = Math.max(highest, game.player.pos.y);
+      if (game.player.action === "wall") walls.add(game.snapshot().wall);
+    });
+    assert.ok(walls.has(7) && walls.has(8));
+    assert.ok(highest > 9.95 && sim.found.has("ember-vault"));
   });
 
   it("does not re-kick the same wall on the next press", () => {
-    const sim = new Sim();
+    const sim = new Sim(memoryCampaign());
     const input = new Input();
     sim.load("ember", false);
     sim.start();
@@ -192,7 +183,7 @@ describe("phase 2", () => {
     assert.equal(sim.found.has("ember-vault"), false);
     assert.ok(sim.player.pos.y < 8, `one wall reached the vault, y=${sim.player.pos.y}`);
 
-    const keep = new Sim();
+    const keep = new Sim(memoryCampaign());
     // The gate walk below uses world X/Z thresholds for A and W.
     keep.setCameraMode("free");
     const walk = new Input();
@@ -218,7 +209,7 @@ describe("phase 2", () => {
 });
 
 function airSpeed(deflection: number) {
-  const sim = new Sim();
+  const sim = new Sim(memoryCampaign());
   const input = new Input();
   sim.start();
   sim.player.pos.y = 40;

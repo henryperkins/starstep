@@ -1,5 +1,7 @@
 # Stage 7 · Asset decisions
 
+> **Scope of this record.** Preserve the original art decisions, source names and review history. All game commands and previous campaign targets below are historical. Use the [current integrated workflow](../../../scripts/README.md) for new work.
+
 [Review register](asset-inventory.json) · [Import checks and fixtures](../../../scripts/stage7-assets/README.md) · [Blank hero receipt](hero-import.template.json) · [Conditional Meadow reference](meadow-reference.json) · [Capture checks](../../../scripts/stage7-review/README.md) · [Decision handoff](handoff.md)
 
 **December 13 · v0.4.1 approved.** The [five decisions](owner-decisions.md#art-02-amendment-approval) put the [amendment](../STARSTEP-Art-Production-Amendment-v0.4.1.md) in force. Both [ART-02 qualifications](art-02-review.md) are open. The [camera and controls checklist](camera-controls-review.md) covers separate decisions. The [candidate crosswalk](playable-art-audit.md) remains a proposed mapping. Preserve the [Skykeep exception and limited verdict](../../verification/art-02-reconciliation.md#decision-evidence).

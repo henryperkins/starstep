@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { courtyardCollection } from "@/game/restoration";
 import {
   beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, evaluateCheckpoint,
   hasRunProgress, landLongJumpAttempt, projectRestoreSeals, recordWallKick, resolveTickInteraction,
@@ -74,13 +74,13 @@ test("only a fresh play-mode interaction can transition, and an earned crest tak
 test("restoration distinguishes session progress from confirmed storage and positions both rows", () => {
   const empty = new Set<string>();
   const earned = new Set(["keep-roof", "meadow-mastery"]);
-  assert.equal(projectRestoreSeals(M2_CREST_MANIFEST, empty, empty).beacon, "inactive");
-  assert.equal(projectRestoreSeals(M2_CREST_MANIFEST, earned, empty).beacon, "pending");
-  const result = projectRestoreSeals(M2_CREST_MANIFEST, earned, new Set(["keep-roof"]));
+  assert.equal(projectRestoreSeals(courtyardCollection.ids, empty, empty).beacon, "inactive");
+  assert.equal(projectRestoreSeals(courtyardCollection.ids, earned, empty).beacon, "pending");
+  const result = projectRestoreSeals(courtyardCollection.ids, earned, new Set(["keep-roof"]));
   assert.equal(result.beacon, "lit");
   assert.deepEqual(result.seals.map(({ x, y, z }) => [x, y, z]), [
-    ...[-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((x) => [x * 1.15, 5, -11.88]),
-    ...[-2, -1, 0, 1, 2].map((x) => [x * 1.15, 3.9, -11.88]),
+    ...[-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5].map((x) => [x * 1.15, 5, -11.88]),
+    ...[-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5].map((x) => [x * 1.15, 3.9, -11.88]),
   ]);
   assert.equal(result.seals[0].state, "lit");
   assert.equal(result.seals[1].state, "inactive");

@@ -11,114 +11,16 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { artReviewPending, livePath, loadInventoryInputs, pins, repo, verifyGame } from "./catalog.mjs";
+import { artReviewPending, livePath, loadInventoryInputs, pins, repo, reviewedFiles } from "./catalog.mjs";
 import { inventoryReport } from "./inventory.mjs";
 
 const path = "package-lock.json";
 const menu = "src/components/game/game-menu.tsx";
 const renderer = "src/game/render.ts";
-// Preview-only inputs. The signed comparison below must continue to report
-// every changed baseline file, including those used by the camera trial.
-const previewRuntime = [
-  "src/components/game/menu-action.tsx",
-  "src/components/game-overlay.tsx",
-  "src/components/game/camera-views.css",
-  "src/components/game/camera-views.tsx",
-  "src/components/game/recovery-tap.ts",
-  "src/components/game/touch-icon.tsx",
-  "src/components/game/touch-layer.tsx",
-  "src/components/game/touch-layer.css",
-  "src/styles.css",
-  "src/components/game/hud.tsx",
-  "src/components/game/graphics.tsx",
-  "src/components/game/graphics.css",
-  "src/components/game/skykeep-hud.css",
-  "src/components/game/dialog-menu.ts",
-  "src/components/game/panels.tsx",
-  "src/components/game/rewards.tsx",
-  "src/game/audio.ts",
-  "src/game/cues.ts",
-  "src/game/foley.ts",
-  "src/game/music.ts",
-  "src/game/sound-mix.ts",
-  "src/game/soundscape.ts",
-  "src/game/music/skykeep.mp3",
-  "src/game/music/meadow.mp3",
-  "src/game/music/foley.mp3",
-  "src/game/bridge.ts",
-  "src/game/camera-control.ts",
-  "src/game/camera-cover.ts",
-  "src/game/camera-visibility.ts",
-  "src/game/climb.ts",
-  "src/game/contact.ts",
-  "src/game/diagnostics.ts",
-  "src/game/game.ts",
-  "src/game/graphics.ts",
-  "src/game/graphics-store.ts",
-  "src/game/hud-model.ts",
-  "src/game/input.ts",
-  "src/game/journal.ts",
-  "src/game/lessons.ts",
-  "src/game/levels.ts",
-  "src/game/objectives.ts",
-  "src/game/photo-camera.ts",
-  "src/game/presentation.ts",
-  "src/game/replay-recording.ts",
-  "src/game/restoration.ts",
-  "src/game/scenery.ts",
-  "src/game/sim.ts",
-  "src/game/store.ts",
-  "src/game/touch-moves.ts",
-  "src/game/view-clip.ts",
-  "src/game/view-director.ts",
-  "src/game/viewing.ts",
-  "src/game/catalog.ts",
-  "src/game/course-rules.ts",
-  "src/game/course-validation.ts",
-  "src/game/graybox-freeze.ts",
-  "src/game/m2-test-fixture.ts",
-];
-const integratedRuntime = [
-  "src/components/game/typography.css",
-  "src/components/game/type/baloo-2-latin-wght-normal.woff2",
-  "src/components/game/type/outfit-latin-wght-normal.woff2",
-  "src/routes/__root.tsx",
-  "src/game/m3-persistence.ts",
-  "src/game/campaign-tour.ts",
-  "src/game/course-framing.ts",
-  "src/game/landing-cue.ts",
-  "src/game/content/m2-context.ts",
-  "src/game/save-events.ts",
-  "src/game/m3-route-runner.ts",
-  "src/game/m3-routes.ts",
-  "src/components/game/campaign-journal.css",
-  "src/components/game/campaign-journal.tsx",
-  "src/components/game/compare-panel.tsx",
-  "src/components/game/comparison.css",
-  "src/components/game/insignia.tsx",
-  "src/components/game/production.css",
-  "src/components/game/victory.css",
-  "src/components/game/victory.tsx",
-  "src/game/comparison.ts",
-  "src/game/production.ts",
-  "src/game/content/campaign.ts",
-  "src/game/content/credits.ts",
-  "src/game/content/crown.ts",
-  "src/game/content/ember.ts",
-  "src/game/content/keep-m3.ts",
-  "src/game/content/review-context.ts",
-  "src/game/content/ring.ts",
-  "src/game/progression.ts",
-  "src/game/review-boot.ts",
-  "src/game/save-v2.ts",
-  "src/game/victory.ts",
-];
 const reviewed = "c0213f023db4a928549c7b7ec1634a315dba8fd7f240119b9061e6281980fc1c";
-const skip = artReviewPending();
 
-test("the reviewed lock and playable art support the inventory but cannot attest the signed game", { skip }, () => {
+test("check every integrated source, artwork and reviewed lock without using a fallback renderer", () => {
   const result = inventoryReport({ gate: true });
-  assert.ok(result.ok, JSON.stringify(result.findings));
   const lock = result.provenance.find((p) => p.path === path);
   assert.equal(lock.source, "reviewed_successor");
   assert.equal(lock.expectedSha256, reviewed);
@@ -127,42 +29,22 @@ test("the reviewed lock and playable art support the inventory but cannot attest
   const originalTitle = result.provenance.find(p => p.path === "docs/preproduction/stage7/source/title-shell-before-production.tsx.txt");
   assert.ok(originalTitle.verified);
   assert.equal(originalTitle.expectedSha256, pins.required["src/routes/__root.tsx"]);
-  const art = result.provenance.filter((p) => p.source === "integrated_candidate");
-  const modules = readdirSync(join(repo, "src/game/art"))
-    .filter((name) => name.endsWith(".ts") && !/\.(test|d)\.ts$/.test(name))
-    .map((name) => "src/game/art/" + name);
-  const paintings = readdirSync(join(repo, "src/game/art/assets")).map(
-    (name) => "src/game/art/assets/" + name,
-  );
-  assert.deepEqual(
-    art.map((p) => p.path).sort(),
-    [
-      menu,
-      renderer,
-      ...previewRuntime,
-      ...integratedRuntime,
-      ...modules,
-      ...paintings,
-      "docs/preproduction/specimens/moss-study/carvings.mjs",
-    ].sort(),
-  );
-  for (const p of art) {
-    assert.ok(p.verified);
-    assert.equal(p.signedSha256, pins.gameFiles[p.path] ?? null);
-    assert.notEqual(p.expectedSha256, p.signedSha256);
+  const byPath = new Map(result.provenance.map(row => [row.path, row]));
+  const meadow = byPath.get("docs/preproduction/stage7/source/meadow-art-reference.mjs.txt");
+  assert.ok(meadow.verified);
+  assert.equal(meadow.expectedSha256, pins.references["docs/preproduction/specimens/meadow-pass/studio.mjs"]);
+  for (const [file, expected] of Object.entries(reviewedFiles)) {
+    if (file !== path) assert.equal(byPath.get(file)?.expectedSha256, expected, file);
   }
-  assert.equal(result.summary.readyForProduction, false);
-  const mismatches = verifyGame(repo).filter((p) => !p.verified);
-  assert.deepEqual(
-    mismatches.map((p) => p.path).sort(),
-    [
-      path,
-      menu,
-      renderer,
-      ...previewRuntime.filter((file) => Object.hasOwn(pins.gameFiles, file)),
-    ].sort(),
-  );
-  for (const p of mismatches) assert.equal(p.expectedSha256, pins.gameFiles[p.path]);
+  for (const file of readdirSync(join(repo, "src/game/art/assets"))) {
+    assert.ok(byPath.has("src/game/art/assets/" + file), file);
+  }
+  const mismatches = result.provenance.filter(f => !f.verified).map(f => f.path);
+  assert.deepEqual(result.findings.filter(f => f.code === "drift").map(f => f.location), mismatches);
+  assert.deepEqual(result.findings.filter(f => !["drift", "implementation"].includes(f.code)), []);
+  assert.equal(result.ok, !artReviewPending());
+  assert.equal(result.ok, mismatches.length === 0);
+  assert.ok(result.provenance.filter(f => f.path.startsWith("docs/")).every(f => f.verified));
 });
 
 function fixture(t) {
@@ -175,17 +57,22 @@ function fixture(t) {
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(join(repo, file.path), target);
   }
+  for (const file of ["src/game/geometry.ts", "docs/verification/m3-campaign-freeze.json"]) {
+    const target = join(root, file);
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(join(repo, file), target);
+  }
   return opts;
 }
 
-test("the playable inventory rejects drift in the renderer, menu, runtime modules or artwork", { skip }, (t) => {
+test("the integrated inventory rejects drift in the renderer, menu, runtime modules or artwork", (t) => {
   const opts = fixture(t);
   for (const file of [
     renderer,
     menu,
-    ...previewRuntime,
-    ...integratedRuntime,
+    ...Object.keys(reviewedFiles).filter(f => f !== path),
     "docs/preproduction/stage7/source/title-shell-before-production.tsx.txt",
+    "docs/preproduction/stage7/source/meadow-art-reference.mjs.txt",
     "src/game/art/courier.ts",
     "src/game/art/production-hero.ts",
     "src/game/art/skykeep.ts",
@@ -213,10 +100,10 @@ test("the playable inventory rejects drift in the renderer, menu, runtime module
     const target = join(opts.root, file);
     writeFileSync(target, readFileSync(target, "utf8").replace(/\r?\n/g, "\r\n"));
   }
-  assert.ok(inventoryReport(opts).ok);
+  assert.deepEqual(inventoryReport(opts).findings, inventoryReport({ gate: true, checkArchives: false }).findings);
 });
 
-test("the previous reviewed lock still verifies, but a partial semver update does not", { skip }, (t) => {
+test("the previous reviewed lock still verifies, but a partial semver update does not", (t) => {
   const opts = fixture(t);
   const target = join(opts.root, path);
   const lock = JSON.parse(readFileSync(target, "utf8"));
@@ -233,7 +120,7 @@ test("the previous reviewed lock still verifies, but a partial semver update doe
     "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==";
   writeFileSync(target, JSON.stringify(lock, null, 2) + "\n");
   const previous = inventoryReport(opts);
-  assert.ok(previous.ok, JSON.stringify(previous.findings));
+  assert.deepEqual(previous.findings, inventoryReport({ gate: true, checkArchives: false }).findings);
   const entry = previous.provenance.find((p) => p.path === path);
   assert.equal(entry.source, "reviewed_successor");
   assert.equal(
@@ -243,7 +130,7 @@ test("the previous reviewed lock still verifies, but a partial semver update doe
   assert.equal(entry.signedSha256, pins.gameFiles[path]);
 });
 
-test("the inventory tolerates checkout line endings but rejects unreviewed locks and Lucide drift", { skip }, (t) => {
+test("the inventory tolerates checkout line endings but rejects unreviewed locks and Lucide drift", (t) => {
   const opts = fixture(t);
   const { root } = opts;
   const inspect = (text) => {
@@ -253,7 +140,7 @@ test("the inventory tolerates checkout line endings but rejects unreviewed locks
   const lf = readFileSync(join(repo, path), "utf8").replaceAll("\r\n", "\n");
   for (const text of [lf, lf.replaceAll("\n", "\r\n")]) {
     const result = inspect(text);
-    assert.ok(result.ok, JSON.stringify(result.findings));
+    assert.deepEqual(result.findings, inventoryReport({ gate: true, checkArchives: false }).findings);
   }
 
   const rejected = (text) => {

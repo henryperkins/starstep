@@ -4,7 +4,7 @@
 //   npm run budget:measure -- --candidate <clean checkout> [--runs 7] [--chrome <chrome.exe>]
 //     [--expect-renderer <regex>] [--out <dir>]
 //
-// Builds the candidate with the M1 gate's build environment and serves it through the same
+// Builds the candidate in an isolated checkout and serves it through the same
 // compressing proxy as the device harness (loopback only, recorder not injected). Each run launches a
 // fresh installed Chrome with the hardware GPU and an empty profile, loads the game, presses Start
 // as soon as the title is interactive, and reads timings from recorder.js added as an init script.
@@ -19,16 +19,18 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { chromium, devices } from "playwright";
-import { resolveHero } from "../stage7-assets/hero-profile.mjs";
-import { buildStudy, isolated, studyEnvironment } from "../study-build.mjs";
+import { measurementGate } from "../stage7-assets/hero-profile.mjs";
+import { buildIntegrated, isolated, integratedEnvironment } from "../integrated-build.mjs";
+import { assertLoaded, contract } from "../build-proof.mjs";
 import {
-  buildCandidate, buildInventory, inspectCandidate, recorderSource, repoRoot, serveCandidate,
+  buildInventory, recorderSource, repoRoot, serveCandidate,
 } from "./server.mjs";
 
 const { values: args } = parseArgs({
   options: {
     candidate: { type: "string" },
-    profile: { type: "string", default: process.env.STARSTEP_BUDGET_PROFILE || "m2-study" },
+    profile: { type: "string", default: "integrated" },
+    "no-build": { type: "boolean", default: false },
     runs: { type: "string", default: "7" },
     chrome: { type: "string", default: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" },
     "expect-renderer": { type: "string" },
@@ -42,14 +44,17 @@ const runs = Number(args.runs);
 assert.ok(Number.isInteger(runs) && runs > 0, "--runs must be a positive integer");
 const expectRenderer = args["expect-renderer"] ? new RegExp(args["expect-renderer"], "i") : null;
 const SOFTWARE_RENDERER = /SwiftShader|llvmpipe|softpipe|Basic Render/i;
-assert.ok(["m2-study", "integrated"].includes(args.profile), "Select m2-study or integrated");
-const integrated = args.profile === "integrated";
-const candidate = integrated ? isolated(args.candidate) : inspectCandidate(args.candidate);
-const hero = integrated ? resolveHero("m3-production", candidate.checkout) : null;
+assert.equal(args.profile, "integrated", "Only --profile integrated is supported");
+const candidate = isolated(args.candidate);
+const expected = contract(candidate.checkout);
 const stamp = new Date().toISOString().replaceAll(":", "-");
 const out = resolve(args.out ?? join(repoRoot, "artifacts", "game-qa", `${candidate.sha}-budget-${stamp}`));
 mkdirSync(out, { recursive: true });
 
+const gate = measurementGate(candidate.checkout, result =>
+  writeFileSync(join(out, "production-preflight.json"), JSON.stringify(result, null, 2) + "\n"));
+const { hero } = gate;
+assert.equal(hero.sha256, expected.hero.sha256);
 const NETWORK = { offline: false, latency: 100, downloadThroughput: 10e6 / 8, uploadThroughput: 10e6 / 8 };
 const desktop = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
 const { defaultBrowserType: _ignored, ...pixel7 } = devices["Pixel 7"];
@@ -72,7 +77,7 @@ async function measure(profile, index, url) {
   });
   try {
     const context = await browser.newContext(profile.context);
-    await context.addInitScript({ content: "window.__m1HarnessConfig = { upload: false };\n" + recorderSource() });
+    await context.addInitScript({ content: "window.__starstepHarnessConfig = { upload: false };\n" + recorderSource() });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -97,20 +102,21 @@ async function measure(profile, index, url) {
     if (profile.network) await cdp.send("Network.emulateNetworkConditions", profile.network);
     if (profile.cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: profile.cpu });
     await page.goto(url, { waitUntil: "commit", timeout: 120000 });
-    await page.waitForFunction(() => window.__m1Harness?.payload().cold.titleAt != null, undefined, { timeout: 120000, polling: 50 });
+    await page.waitForFunction(() => window.__starstepHarness?.payload().cold.titleAt != null, undefined, { timeout: 120000, polling: 50 });
     const start = page.getByRole("button", { name: "Start", exact: true });
     if (profile.tap) await start.tap();
     else await start.click();
-    await page.waitForFunction(() => window.__m1Harness?.payload().cold.playAt != null, undefined, { timeout: 120000, polling: 50 });
-    const record = await page.evaluate(() => window.__m1Harness.payload());
+    await page.waitForFunction(() => window.__starstepHarness?.payload().cold.playAt != null, undefined, { timeout: 120000, polling: 50 });
+    const record = await page.evaluate(() => window.__starstepHarness.payload());
     const wire = structuredClone([...requests.values()]);
     let identity;
-    if (integrated) {
+    {
       // Retain the original first-play boundary. Also require the actual
       // illustrated assets to become ready, capturing any deferred traffic.
       const canvas = page.locator('canvas[data-pip-model="production"][data-skykeep="illustrated"]');
       await canvas.waitFor({ timeout: 30000 });
       identity = await canvas.evaluate(node => ({ ...node.dataset, observedMs: performance.now() }));
+      assertLoaded(identity, expected);
       const campaign = JSON.parse(identity.campaign);
       assert.equal(campaign.campaign, "m3-16");
       assert.equal(campaign.stage, "integrated");
@@ -139,8 +145,8 @@ async function measure(profile, index, url) {
       wireBytes: wire.reduce((sum, r) => sum + (r.wireBytes ?? 0), 0),
       thirdPartyWireBytes: wire.filter((r) => r.thirdParty).reduce((sum, r) => sum + (r.wireBytes ?? 0), 0),
       requests: wire, identity,
-      ...(integrated ? { atArtReady: [...requests.values()],
-        wireBytesAtArtReady: [...requests.values()].reduce((sum, r) => sum + (r.wireBytes ?? 0), 0) } : {}),
+      atArtReady: [...requests.values()],
+        wireBytesAtArtReady: [...requests.values()].reduce((sum, r) => sum + (r.wireBytes ?? 0), 0),
     };
   } finally {
     await browser.close();
@@ -148,7 +154,7 @@ async function measure(profile, index, url) {
 }
 
 const report = {
-  profile: args.profile, hero,
+  profile: args.profile, hero, productionReview: gate.approved,
   candidate: candidate.sha, checkout: candidate.checkout, startedAt: new Date().toISOString(),
   scope: "Automated production cold-load and transfer measurement on this desktop. The mobile profile is emulation on a desktop GPU, not phone evidence.",
   environment: {
@@ -166,11 +172,10 @@ let served;
 try {
   console.log("Building " + candidate.sha + " ...");
   const logPath = join(out, "build.log");
-  if (!integrated) buildCandidate(candidate, logPath);
-  const inventory = integrated ? buildStudy(candidate, "integrated", logPath) : buildInventory(candidate.checkout);
+  const inventory = args["no-build"] ? buildInventory(candidate.checkout) : buildIntegrated(candidate, logPath);
   report.buildDigest = inventory.digest;
   served = await serveCandidate({
-    studyEnv: integrated ? studyEnvironment(candidate, "integrated") : undefined,
+    qaEnv: integratedEnvironment(candidate),
     candidate, out, host: "127.0.0.1", port: Number(args.port), previewPort: Number(args["preview-port"]), inject: false,
     log: (line) => console.log(line),
   });
@@ -194,8 +199,8 @@ try {
       firstPlayableMs: stats(results.map((r) => r.firstPlayableMs)),
       wireBytesAtPlayable: stats(results.map((r) => r.wireBytes)),
       thirdPartyWireBytesAtPlayable: stats(results.map((r) => r.thirdPartyWireBytes)),
-      ...(integrated ? { artObservedMs: stats(results.map(r => r.identity.observedMs)),
-        wireBytesAtArtReady: stats(results.map(r => r.wireBytesAtArtReady)) } : {}),
+      artObservedMs: stats(results.map(r => r.identity.observedMs)),
+        wireBytesAtArtReady: stats(results.map(r => r.wireBytesAtArtReady)),
       runs: results,
     };
     write();
@@ -209,6 +214,7 @@ try {
     gameFilesNotFetchedBeforePlayable: game.filter((f) => !fetched.has(f.path)).map((f) => ({ path: f.path, brotli: f.brotli })),
   };
   assert.ok(candidate.clean(), "The candidate checkout changed during measurement.");
+  gate.requirePass();
   report.status = "pass";
 } catch (error) {
   report.status = "failed";

@@ -1,11 +1,12 @@
+import { V2_KEY } from "@/game/save-v2";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { courtyardCollection } from "@/game/restoration";
 import { CHECKPOINT_FEET_TOLERANCE, projectRestoreSeals, spawnIsClear } from "@/game/course-rules";
 import { setTouchMove } from "@/game/input";
 import { ALL_STARS } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
-import { SAVE_KEY, TUNE, type Sim } from "@/game/sim";
+import { courseFixture } from "@/game/test-fixture";
+import { TUNE, type Sim } from "@/game/sim";
 
 type Fixture = ReturnType<typeof courseFixture>;
 const portal = { x: 3.5, y: 3.4 + TUNE.halfY, z: -17 };
@@ -52,7 +53,7 @@ test("MR-05: grounded C1 and C2 activate once, and subsequent contact with C1 ne
   assert.equal(sim.checkpointRank, 2);
   assert.equal(sim.checkpoint.id, "meadow-c2");
   assert.equal(sim.practiceCue, null);
-  assert.equal(f.storage.has(SAVE_KEY), false);
+  assert.equal(f.storage.has(V2_KEY), false);
 
   const blocker = sim.enemies[0];
   Object.assign(blocker, { x: 0, y: 3.1, z: -9 });
@@ -208,6 +209,8 @@ test("MR-07: same-tick crest wins over the portal and a held interact cannot tri
   physicalTick(f, ["KeyG"]);
   assert.equal(sim.mode, "crest");
   assert.equal(sim.level.id, "meadow");
+  assert.ok(!sim.durableFound.has("meadow-secret"));
+  f.flush(sim);
   assert.ok(sim.durableFound.has("meadow-secret"));
   const time = sim.time;
   for (let n = 0; n < 180; n++) physicalTick(f, ["KeyG"]);
@@ -288,7 +291,8 @@ test("MR-07: Stay and failed Retry preserve the course; Return with warning keep
   assert.equal(sim.returnFromCrest(), true);
   const confirm = sim.pendingConfirm;
   assert.ok(confirm);
-  assert.equal(sim.confirmPending(confirm.token, "retry-save"), false);
+  assert.ok(sim.confirmPending(confirm.token, "retry-save"));
+  f.flush(sim);
   assert.equal(sim.pendingConfirm?.token, confirm.token);
   assert.equal(sim.confirmPending(confirm.token), true);
   assert.equal(sim.confirmPending(confirm.token), false);
@@ -297,15 +301,15 @@ test("MR-07: Stay and failed Retry preserve the course; Return with warning keep
   assert.ok(sim.found.has("meadow-summit"));
   assert.equal(sim.durableFound.has("meadow-summit"), false);
   assert.ok(sim.saveWarning);
-  assert.equal(f.storage.has(SAVE_KEY), false);
-  const facade = projectRestoreSeals(M2_CREST_MANIFEST, sim.found, sim.durableFound);
+  assert.equal(f.storage.has(V2_KEY), false);
+  const facade = projectRestoreSeals(courtyardCollection.ids, sim.found, sim.durableFound);
   assert.equal(facade.seals.find(({ id }) => id === "meadow-summit")?.state, "pending");
   assert.equal(facade.beacon, "pending");
 });
 
 test("every catalog crest is present once in the current levels", () => {
-  assert.equal(ALL_STARS.length, 11);
-  assert.deepEqual(new Set(ALL_STARS.map(({ id }) => id)), new Set<string>(M2_CREST_MANIFEST));
+  assert.equal(ALL_STARS.length, 16);
+  assert.deepEqual(new Set(ALL_STARS.map(({ id }) => id)), new Set<string>(courtyardCollection.ids));
 });
 
 test("retrying a successful crest save cannot reuse the old return token to discard run progress", (t) => {
@@ -319,7 +323,8 @@ test("retrying a successful crest save cannot reuse the old return token to disc
   const warning = sim.pendingConfirm;
   assert.ok(warning?.hasUnsavedProgress && warning.hasRunProgress);
   f.denyWrites(false);
-  assert.equal(sim.confirmPending(warning.token, "retry-save"), true);
+  assert.ok(sim.confirmPending(warning.token, "retry-save"));
+  f.flush(sim);
   assert.equal(sim.saveWarning, null);
   assert.ok(sim.durableFound.has("meadow-summit"));
   assert.equal(sim.confirmPending(warning.token), false);

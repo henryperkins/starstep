@@ -14,7 +14,7 @@ import { browser } from "./m3-browser/driver.mjs";
 import { measureWebGL } from "./m3-browser/webgl.mjs";
 import { assertTitle, checkDiagnostics, drive, enter, saved } from "./m3-browser/session.mjs";
 import { evidenceDirectory, identity, json, versions, write } from "./m3-evidence.mjs";
-import { isolated, studyEnvironment, studyRoot } from "./study-build.mjs";
+import { isolated, integratedEnvironment } from "./integrated-build.mjs";
 
 // Use the DevTools socket of this CLI's disposable, blank browser only for
 // network/CPU conditioning. All game interaction goes through agent-browser.
@@ -270,7 +270,7 @@ async function main() {
   assert.equal(budget.profile, "integrated");
   assert.equal(budget.candidate, candidate.sha);
   assert.equal(budget.status, "pass");
-  const digest = () => buildInventory(studyRoot(candidate, "integrated")).digest;
+  const digest = () => buildInventory(candidate.checkout).digest;
   assert.equal(digest(), budget.buildDigest);
   const out = evidenceDirectory(candidate, "traversal");
   const report = { candidate: identity(candidate), buildDigest: budget.buildDigest, budget: values.budget,
@@ -280,7 +280,7 @@ async function main() {
   update();
   let server;
   try {
-    server = await serveCandidate({ candidate, studyEnv: studyEnvironment(candidate, "integrated"), out,
+    server = await serveCandidate({ candidate, qaEnv: integratedEnvironment(candidate), out,
       host: "127.0.0.1", port: 8096, previewPort: 8093, inject: false });
     // Keep the proxy available during synchronous CLI operations.
     const worker = new Worker(new URL(import.meta.url), { workerData: { out, origin: server.url } });

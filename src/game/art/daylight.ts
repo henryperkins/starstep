@@ -2,7 +2,6 @@ import * as T from "three";
 import type { CourseId, Level } from "@/game/levels";
 import type { Preset } from "@/game/graphics";
 import type { Scenery } from "@/game/scenery";
-import { reviewBuild } from "@/game/comparison";
 import { grassWash } from "@/game/art/grass-wash";
 
 const palettes = {
@@ -149,7 +148,7 @@ export function daylight(root: T.Group, level: Level, sky: T.ShaderMaterial, fog
     };
     // Let the daylight grade wrap the map first. The brush then changes
     // just the sample underneath that grade, including during cover fade.
-    if (reviewBuild && grass) orchardWash = grassWash(material, false);
+    if (grass) orchardWash = grassWash(material, false);
     shaded.set(material, material.onBeforeCompile);
     material.needsUpdate = true;
   }

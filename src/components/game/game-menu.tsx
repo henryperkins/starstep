@@ -10,7 +10,7 @@ import { ConfirmCard, CrestCard } from "@/components/game/rewards";
 import { GraphicsPanel, SceneryPanel } from "@/components/game/graphics";
 import { unlock, useSound } from "@/game/audio";
 import { requestCancelConfirm, requestHub, requestMute, requestPause, requestRestart, requestResume, requestStart, requestUiCapture } from "@/game/bridge";
-import { reviewBuild, useChange } from "@/game/comparison";
+import { useChange } from "@/game/comparison";
 import { pendingCrests, crestTotal, postgame, titleAction } from "@/game/hud-model";
 import { effectiveReducedMotion } from "@/game/prefs";
 import { silenceReason } from "@/game/sound-mix";
@@ -140,7 +140,7 @@ function PauseMenu({ hud, open }: { hud: Hud; open: (panel: Panel) => void }) {
 export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const pending = hud.pendingConfirm;
-  const compareHere = useProduction(p => reviewBuild && !p.previous && p.quick);
+  const compareHere = useProduction(p => !p.previous && p.quick);
   const front = useTreatment("front");
   const prize = useTreatment("prize");
   const receipt = useTreatment("prizes");
@@ -149,9 +149,9 @@ export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
   const title = !pending && hud.mode === "title" && panel === null;
   const crest = !pending && hud.mode === "crest";
   const panelOpen = !pending && panel !== null;
-  const timber = reviewBuild && crest && hud.crestId === "meadow-mastery";
+  const timber = crest && hud.crestId === "meadow-mastery";
   const clearLanding = useChange("touchdown") && timber;
-  const unconfirmed = hud.saveWarning && reviewBuild ? pendingCrests(hud) : null;
+  const unconfirmed = hud.saveWarning ? pendingCrests(hud) : null;
   const showPending = useChange("save") && unconfirmed;
   const pendingJournal = panelOpen && panel === "journal" ? showPending : null;
   const campaignJournal = panelOpen && panel === "journal" && hud.review?.context.stage === "integrated";
@@ -195,7 +195,7 @@ export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
       className={`game-menu-position absolute inset-0 z-20 grid p-4 ${title
       ? "pointer-events-none items-end justify-items-center landscape:items-center landscape:justify-items-start lg:items-center lg:justify-items-start md:px-10"
       : "place-items-center bg-keep-ink/45"}`}>
-      {!panelOpen && title && reviewBuild && <PlaySwitch title />}
+      {!panelOpen && title && <PlaySwitch title />}
       <div
         {...menu}
         role={title ? undefined : "dialog"}
@@ -230,8 +230,8 @@ export function GameMenu({ hud, leave }: { hud: Hud; leave: Leave }) {
                 {pendingJournal && hud.saveWarning && <SaveNotice message={hud.saveWarning} pending={pendingJournal} />}
                 <CampaignJournal hud={hud} />
               </div>
-            ) : panel === "compare" && reviewBuild ? <ComparePanel /> :
-              panel === "settings" ? <SettingsPanel hud={hud} compare={reviewBuild ? () => open("compare") : undefined} /> :
+            ) : panel === "compare" ? <ComparePanel /> :
+              panel === "settings" ? <SettingsPanel hud={hud} compare={() => open("compare")} /> :
               panel === "graphics" ? <GraphicsPanel scenery={() => open("scenery")} /> :
               panel === "scenery" ? <SceneryPanel reduced={effectiveReducedMotion(hud.prefs, hud.systemReducedMotion)} /> : (
               <div className="min-h-0 overflow-y-auto overscroll-contain" data-menu-scroll>

@@ -1,5 +1,7 @@
 # Ring Isles on the portrait approach
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 16 December 2026 · Local experiment against `818a15d210df061628972b24aa0c5ea58cad14a0`
 
 **Keep the current camera as the default.** The ordinary approach loses Ring Isles just as the route hint expires. The wider view keeps the destination and lock or check mark in sight, but Pip shrinks substantially. Test this tradeoff uncoached before considering adoption. Retain the revised limestone, provisional toon A and Balanced. Matte B stays a material reference.

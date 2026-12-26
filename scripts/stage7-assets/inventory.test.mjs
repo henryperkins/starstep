@@ -1,16 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadInventoryInputs, reconcile } from "./inventory.mjs";
-import { artReviewPending } from "./catalog.mjs";
+import { orderFixture } from "./inventory-fixture.mjs";
+import { reconcile } from "./inventory.mjs";
 
-const skip = artReviewPending();
-const inputs = loadInventoryInputs();
+const inputs = orderFixture();
 // Exercise a completely pending queue even after real reviewers start entering decisions.
-for (const item of [...inputs.review.m2, ...inputs.review.gaps]) {
+for (const item of [...inputs.review.shared, ...inputs.review.gaps]) {
   item.approval = { status: "pending_review", disposition: null, by: null, at: null, note: null };
   if (item.id) item.evidence = {};
 }
-const row = (x, id) => x.review.m2.find((r) => r.id === id);
+const row = (x, id) => x.review.shared.find((r) => r.id === id);
 const mutate = (fn) => {
   const data = structuredClone(inputs);
   fn(data);
@@ -20,11 +19,11 @@ const report = reconcile(inputs);
 // A pending art review already fills the report with findings, so a rejected change must add one.
 const known = new Set(report.findings.map((f) => JSON.stringify(f)));
 
-test("every order has one home and the six sound IDs remain visible", { skip }, () => {
+test("every order has one home and the six sound IDs remain visible", () => {
   assert.equal(report.ok, true, JSON.stringify(report.findings));
   const { summary: s } = report;
   assert.deepEqual(
-    [s.order, s.m2, s.m3, s.gaps, s.audio, s.approved, s.productionVerified],
+    [s.order, s.shared, s.m3, s.gaps, s.audio, s.approved, s.productionVerified],
     [63, 57, 6, 5, 6, 0, 0],
   );
   assert.deepEqual(s.proposed, {
@@ -66,7 +65,7 @@ test("every order has one home and the six sound IDs remain visible", { skip }, 
     20,
   );
 });
-test("no historical changes, retains the one supplemental stairs sentence, exact archive and checkout hashes stay distinct", { skip }, () => {
+test("no historical changes, retains the one supplemental stairs sentence, exact archive and checkout hashes stay distinct", () => {
   assert.equal(report.variances.length, 1);
   const [v] = report.variances;
   assert.equal(v.id, "prop.keep.stairs");
@@ -81,7 +80,7 @@ test("no historical changes, retains the one supplemental stairs sentence, exact
   assert.ok(source.verified);
   assert.ok(report.provenance.every((x) => x.verified || x.availability === "reference_only"));
 });
-test("blueprint top centers and all 36 boxes match the signed freeze", () => {
+test("blueprint top centers and all 36 boxes match the integrated campaign", () => {
   assert.equal(report.surfaces.length, 36);
   const m = report.surfaces.find((s) => s.id === "M07");
   assert.deepEqual(m.topCenter, [-8, 1.5, 14]);
@@ -114,19 +113,19 @@ test("budgets reconcile by group once, with first-load exceptions and no specula
   assert.equal(report.gaps[1].sky.encodedScenarioBytes - 750000, 600182);
 });
 for (const [why, code, fn] of [
-  ["skipped M2 ID", "coverage", (r) => r.review.m2.pop()],
-  ["repeated ID masking a missing row", "coverage", (r) => (r.review.m2[0] = r.review.m2[1])],
+  ["skipped shared ID", "coverage", (r) => r.review.shared.pop()],
+  ["repeated ID masking a missing row", "coverage", (r) => (r.review.shared[0] = r.review.shared[1])],
   ["overridden owner", "drift", (r) => (r.entries[1].ownership = "area")],
-  ["review tries to hide a proof", "drift", (r) => (r.review.m2[1].art_shots = [])],
-  ["review overrides budget group", "drift", (r) => (r.review.m2[0].budget_group = "future")],
+  ["review tries to hide a proof", "drift", (r) => (r.review.shared[1].art_shots = [])],
+  ["review overrides budget group", "drift", (r) => (r.review.shared[0].budget_group = "future")],
   ["unannounced craft text drift", "drift", (r) => (r.csv[0].form = "different")],
   ["another change to stairs", "drift", (r) => (r.entries[11].acceptance += " Change.")],
   ["original ID stolen by a new gap", "coverage", (r) => (r.review.gaps[0].handle = "hero.pip")],
   ["unreviewed gap", "coverage", (r) => r.review.gaps.pop()],
   [
-    "M3 pulled into M2",
+    "M3 pulled into shared",
     "coverage",
-    (r) => r.review.m2.push({ ...r.review.m2[0], id: r.entries.at(-1).id }),
+    (r) => r.review.shared.push({ ...r.review.shared[0], id: r.entries.at(-1).id }),
   ],
   ["M3 status changed", "scope", (r) => (r.review.m3[1].disposition = "author")],
   ["unknown shared source", "binding", (r) => (row(r, "ui.font").targets = ["font.unknown"])],
@@ -142,7 +141,7 @@ for (const [why, code, fn] of [
   ],
   ["unbound reuse", "binding", (r) => (row(r, "prop.keep.wall").targets = [])],
   ["unrecognized anchor", "placement", (r) => (row(r, "prop.keep.wall").supports = ["K99"])],
-  ["moved signed support", "placement", (r) => (r.freeze.courses[0].solids[0].max[1] += 0.1)],
+  ["moved signed support", "placement", (r) => (r.freeze.courses[0].level.solids[0].max[1] += 0.1)],
   ["missing procedure", "implementation", (r) => (row(r, "fx.hurt").implementation = [])],
   [
     "bad owner date",
@@ -190,8 +189,7 @@ for (const [why, code, fn] of [
   ],
   ["inflated ceiling", "budget", (r) => (r.budgets.initial_kB.hero_model_and_atlas = 400)],
 ])
-  // A pending review already rejects that row for its unreviewed file, word for word.
-  test("inventory rejects " + why, { skip: code === "implementation" && skip }, () => {
+  test("inventory rejects " + why, () => {
     const r = mutate(fn);
     assert.equal(r.ok, false);
     assert.ok(
@@ -199,7 +197,7 @@ for (const [why, code, fn] of [
       JSON.stringify(r.findings.slice(0, 4)),
     );
   });
-test("an explicit individual disposition never certifies production or other proposed deferrals", { skip }, () => {
+test("an explicit individual disposition never certifies production or other proposed deferrals", () => {
   const r = mutate((x) => {
     row(x, "prop.shared.rail").approval = {
       status: "approved",
@@ -219,9 +217,9 @@ test("an owner gate is stricter than preparation", () => {
   assert.equal(r.findings.filter((f) => f.code === "unapproved").length, 57);
   assert.equal(r.findings.filter((f) => f.code === "unresolved-gap").length, 5);
 });
-test("complete synthetic disposition coverage clears only the owner decision check", { skip }, () => {
+test("complete synthetic disposition coverage clears only the owner decision check", () => {
   const data = structuredClone(inputs);
-  for (const item of [...data.review.m2, ...data.review.gaps]) {
+  for (const item of [...data.review.shared, ...data.review.gaps]) {
     const disposition = item.handle
       ? "bind"
       : item.proposal === "defer_or_remove"
@@ -245,7 +243,7 @@ test("complete synthetic disposition coverage clears only the owner decision che
 });
 test("incomplete approvals are errors and never count as recorded", () => {
   const r = mutate((x) => {
-    x.review.m2[0].approval.status = "approved";
+    x.review.shared[0].approval.status = "approved";
     x.review.gaps[1].approval.status = "approved";
   });
   assert.equal(r.ok, false);

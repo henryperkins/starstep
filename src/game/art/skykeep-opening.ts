@@ -10,7 +10,6 @@ import { produced } from "../production";
 import type { Disposable } from "../resources";
 import { addPaving, lawnGeometry, shadeLawn } from "./skykeep-paving";
 import { grassWash } from "@/game/art/grass-wash";
-import { reviewBuild } from "@/game/comparison";
 import { addSpring } from "./skykeep-spring";
 
 const finishes = ["BasinStone", "BasinMetal", "BasinEnamel"];
@@ -114,7 +113,7 @@ function fetchOpening(cached?: Opening) {
 // Start the network requests alongside the terrain brushes. Nothing here
 // owns a scene, creates a GPU object or modifies the fallback.
 const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-let first = query && query.get("p4-art") !== "graybox" && query.get("p4-load") !== "before" &&
+let first = query && query.get("p4-load") !== "before" &&
   produced("garden") ? fetchOpening() : undefined;
 
 function prepareBasin({ controller, bytes, paint }: ReturnType<typeof fetchOpening>) {
@@ -281,7 +280,7 @@ export function mountOpening(
     wall.material.map = stoneMap;
     wall.material.color.copy(tint);
     shadeLawn(lawn.material, shade);
-    if (reviewBuild) shadeWalk = grassWash(lawn.material, true);
+    shadeWalk = grassWash(lawn.material, true);
     lawn.geometry = geometry;
     lawn.castShadow = false;
     for (const layer of fallback) {

@@ -1,12 +1,12 @@
 /** Proposed study evidence. Derive all values from the running campaign
- * and its legal input recordings, independently of the signed M2 files. */
+ * and its legal input recordings, including all five courses. */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { FOLLOW } from "@/game/camera-control";
 import { CAMERA_LENS, CHASE_CAMERA } from "@/game/camera-lens";
 import { CLIMB_TUNE } from "@/game/climb";
 import { CROWN_GATE, PRACTICE } from "@/game/content/keep-m3";
-import { reviewSummary } from "@/game/content/review-context";
+import { campaignSummary } from "@/game/campaign-identity";
 import { CHECKPOINT_FEET_TOLERANCE, projectRestoreSeals } from "@/game/course-rules";
 import { recorder, sha, type M3Recording } from "@/game/m3-replay";
 import { crownTraversal, sectionRoute, type Journey, type SectionTick } from "@/game/m3-routes";
@@ -14,7 +14,7 @@ import { replayDigest } from "@/game/replay-recording";
 import { levelFor, type CampaignContext } from "@/game/progression";
 import { CONTACT_TUNE, HAZARD_TUNE, MOVEMENT_RULES, TUNE } from "@/game/sim";
 
-const pip = "docs/preproduction/specimens/pip-craft/pip-craft.glb";
+const pip = "public/assets/hero/pip.glb";
 function binding(path: string) {
   const file = new URL("../../" + path, import.meta.url);
   const data = path.endsWith(".ts") ? Buffer.from(readFileSync(file, "utf8").replaceAll("\r\n", "\n")) : readFileSync(file);
@@ -72,8 +72,8 @@ export function campaignFreeze(context: CampaignContext, routes: ReturnType<type
   const files = [...new Set(boundOrder.flatMap(id => context.assets[id] ?? []))];
   const mounted = sectionRoute("integrated");
   return {
-    version: 1, status: "proposed", decision: "O09 pending", profile: "study-pip",
-    identity: reviewSummary(context, context.treatment), definition: campaign, definitionSHA256: sha(campaign),
+    version: 1, status: "proposed", decision: "O09 pending", profile: "production-pip",
+    identity: campaignSummary(context), definition: campaign, definitionSHA256: sha(campaign),
     courses: boundOrder.map(id => ({ level: levelFor(context, id), attempts: context.attempts[id] ?? [],
       assets: context.assets[id] ?? [] })),
     skykeep: {
@@ -88,7 +88,7 @@ export function campaignFreeze(context: CampaignContext, routes: ReturnType<type
       sources: ["sim", "input", "course-rules", "progression", "climb", "camera-control", "save-v2", "save-events"]
         .map(name => binding("src/game/" + name + ".ts")),
     },
-    hero: { model: "craft", permission: "O07 study only", ...binding(pip) },
+    hero: { model: "production", ...binding(pip) },
     assets: files.map(binding),
     mounted: { start: mounted.startSave, prefixTicks: mounted.tickInputs.length, prefix: sha(mounted.tickInputs),
       finish: mounted.finish, route: binding("src/game/m3-routes.ts"), expected: mounted.expected, firstClear: clear },

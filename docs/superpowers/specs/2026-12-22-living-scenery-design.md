@@ -1,5 +1,7 @@
 # Living scenery: motion in real play views
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../../scripts/README.md) for all development and testing.
+
 **Status:** Approved by the owner on 2026-12-22 ("Merge PR 16, then build all eight improvements"), from a review with a video of every item. Built on branch `living-scenery`, from `main` at `f4666da`.
 
 **Size:** Eight changes across several drawing files. No level, collision, save, control or camera change.

@@ -5,7 +5,7 @@ import { ChaseView } from "@/game/camera-visibility";
 import { CourseFraming } from "@/game/course-framing";
 import { ImpactSample, RouteView } from "@/game/route-view";
 import { receivingPatch } from "@/game/landing-cue";
-import { changed, reviewBuild } from "@/game/comparison";
+import { changed } from "@/game/comparison";
 import { CameraCover } from "@/game/camera-cover";
 import { timberLip } from "@/game/art/palm";
 import { produced } from "@/game/production";
@@ -54,10 +54,8 @@ import {
 } from "@/game/view-clip";
 import { HeldPrograms } from "@/game/held-programs";
 import { disposeOwned, type Disposable } from "@/game/resources";
-import { projectRestoreSeals } from "@/game/course-rules";
 import { mountPip } from "./art/pip";
 import { addCrownGate, addSkykeep } from "./art/skykeep";
-import { simpleRegalia } from "./art/court-trim";
 import { takeBrushes } from "./art/brushes";
 import { approachAgain, approachSkykeep, meadowGrass } from "./art/skykeep-opening";
 import { forgetPaintings } from "./art/skykeep-paint";
@@ -332,33 +330,6 @@ function tileBox(w: number, h: number, d: number, brass = false) {
   return geo;
 }
 
-function starGeometry() {
-  const outer = 0.48;
-  const inner = 0.2;
-  const pts: [number, number][] = [];
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
-    const r = i % 2 === 0 ? outer : inner;
-    pts.push([Math.cos(a) * r, Math.sin(a) * r]);
-  }
-  const depth = 0.16;
-  const positions: number[] = [];
-  const push = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number) => {
-    positions.push(ax, ay, az, bx, by, bz, cx, cy, cz);
-  };
-  for (let i = 0; i < 10; i++) {
-    const n = (i + 1) % 10;
-    push(0, 0, depth / 2, pts[i][0], pts[i][1], depth / 2, pts[n][0], pts[n][1], depth / 2);
-    push(0, 0, -depth / 2, pts[n][0], pts[n][1], -depth / 2, pts[i][0], pts[i][1], -depth / 2);
-    push(pts[i][0], pts[i][1], depth / 2, pts[i][0], pts[i][1], -depth / 2, pts[n][0], pts[n][1], -depth / 2);
-    push(pts[i][0], pts[i][1], depth / 2, pts[n][0], pts[n][1], -depth / 2, pts[n][0], pts[n][1], depth / 2);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geo.computeVertexNormals();
-  return geo;
-}
-
 type Mover = { index: number; top: THREE.Mesh; side: THREE.Mesh; baseTop: THREE.Vector3; baseSide: THREE.Vector3 };
 
 export type RenderCounts = {
@@ -389,8 +360,6 @@ export type CameraDebugState = {
 export type WorldOptions = {
   random?: () => number;
   particleLimit?: number;
-  art?: "stage7" | "graybox";
-  studyPip?: boolean;
   stableBuffer?: boolean;
   requested?: Preset;
   artKits?: Readonly<Partial<Record<CourseId, CourseArtBinding>>>;
@@ -422,7 +391,7 @@ function linkTitleShadows(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
   const foliage = new THREE.InstancedMesh(geometry, leaves, 1);
   if (produced("garden")) group.add(foliage);
   group.add(new THREE.Mesh(geometry, plain), new THREE.Mesh(geometry, textured), instanced, new THREE.SkinnedMesh(geometry, textured));
-  if (produced("courier")) group.add(new THREE.SkinnedMesh(face, textured));
+  group.add(new THREE.SkinnedMesh(face, textured));
   const release = () => {
     plain.dispose();
     textured.dispose();
@@ -472,7 +441,7 @@ function linkIllustration(
     cover.update(camera, null);
     group.add(basin, new THREE.Mesh(face, lawn), new THREE.Mesh(face, paving),
       reflection, new THREE.SkinnedMesh(face, skin), new THREE.Mesh(face, gate));
-    if (produced("courier")) group.add(new THREE.SkinnedMesh(smile, skin));
+    group.add(new THREE.SkinnedMesh(smile, skin));
     renderer.compile(group, camera, scene);
     return release;
   } catch (error) {
@@ -506,7 +475,6 @@ export class World {
   private levelRoot = new THREE.Group();
   private hero = new THREE.Group();
   private readonly fallbackHero = new THREE.Group();
-  private readonly artEnabled: boolean;
   private readonly pip?: ReturnType<typeof mountPip>;
   private readonly skykeepFinishes = new Map<string, THREE.Material>();
   private readonly held = new HeldPrograms();
@@ -525,12 +493,6 @@ export class World {
   private starMeshes: THREE.Mesh[] = [];
   private starRings: THREE.Mesh[] = [];
   private returnPortal: THREE.Group | null = null;
-  private restoration: {
-    tiles: { face: THREE.Mesh; outline: THREE.Mesh }[];
-    beacon: THREE.Mesh;
-    victory?: ReturnType<typeof simpleRegalia>;
-    finishes: Record<"inactive" | "pending" | "lit", THREE.MeshToonMaterial>;
-  } | null = null;
   private enemyRoots: THREE.Group[] = [];
   private medals?: ReturnType<typeof mint>;
   private foliage?: ReturnType<typeof sprigs>;
@@ -582,9 +544,9 @@ export class World {
     inverse: THREE.Matrix4;
   };
   private readonly chase = new ChaseView();
-  private readonly framing = reviewBuild ? new CourseFraming() : null;
-  private readonly routeView = reviewBuild ? new RouteView() : null;
-  private readonly talkView = reviewBuild ? new TalkView() : null;
+  private readonly framing = new CourseFraming();
+  private readonly routeView = new RouteView();
+  private readonly talkView = new TalkView();
   private readonly impact = new ImpactSample();
   private readonly cover = new CameraCover();
   private readonly lip = new THREE.Vector4();
@@ -600,8 +562,7 @@ export class World {
     // Three's object IDs and the audio buffers also consume Math.random.
     // Keep shake repeatable even when a decorative pool changes size.
     this.shakeRandom = options?.random ?? seedStream(0x5348414b);
-    this.artEnabled = (options?.art ?? new URLSearchParams(window.location.search).get("art")) !== "graybox";
-    this.earlyTitle = reviewBuild && this.artEnabled && new URLSearchParams(window.location.search).get("p4-load") !== "before";
+    this.earlyTitle = new URLSearchParams(window.location.search).get("p4-load") !== "before";
     this.artKits = options?.artKits;
     this.onArtStatus = options?.onArtStatus;
     this.requested = options?.requested ?? "balanced";
@@ -715,16 +676,14 @@ export class World {
     if (!this.earlyTitle || !produced("garden")) this.buildHero();
     this.hero.add(this.fallbackHero);
     canvas.dataset.pipModel = "procedural";
-    if (this.artEnabled || options?.studyPip) {
-      const actor = new THREE.Group();
-      this.hero.add(actor);
-      this.pip = mountPip(actor, this.grad, (version, digest) => {
-        this.fallbackHero.visible = version === "procedural";
-        canvas.dataset.pipModel = version;
-        if (digest) canvas.dataset.pipDigest = digest;
-        else delete canvas.dataset.pipDigest;
-      });
-    }
+    const actor = new THREE.Group();
+    this.hero.add(actor);
+    this.pip = mountPip(actor, this.grad, (version, digest) => {
+      this.fallbackHero.visible = version === "procedural";
+      canvas.dataset.pipModel = version;
+      if (digest) canvas.dataset.pipDigest = digest;
+      else delete canvas.dataset.pipDigest;
+    });
     this.scene.add(this.hero);
 
     // One texture and one draw. The left tile is the soft contact shadow.
@@ -976,7 +935,7 @@ export class World {
     // The card copies the kept finishes slowly. Start it now, while the court
     // is built, or the first draw has to wait for it.
     if (level.id === "keep") for (const map of this.finishMaps()) this.renderer.initTexture(map);
-    const kit = this.artEnabled ? this.artKits?.[level.id] : undefined;
+    const kit = this.artKits?.[level.id];
     const fallback = kit ? new THREE.Group() : null;
     const solidsRoot = fallback ?? this.levelRoot;
     if (fallback) this.levelRoot.add(fallback);
@@ -995,8 +954,8 @@ export class World {
       this.titleGrass = new THREE.MeshToonMaterial({ map: this.grad, gradientMap: this.grad, vertexColors: true });
       shadeLawn(this.titleGrass, this.grad);
     }
-    if (this.artEnabled) this.daylight = daylight(this.levelRoot, level, this.skyMat, this.scene.fog, this.plan.effective);
-    if (this.artEnabled && (level.id === "keep" || level.id === "meadow")) {
+    this.daylight = daylight(this.levelRoot, level, this.skyMat, this.scene.fog, this.plan.effective);
+    if ((level.id === "keep" || level.id === "meadow")) {
       this.wind = windField(this.levelRoot, level, this.plan.effective);
     }
 
@@ -1007,21 +966,19 @@ export class World {
       buckets.set(key, list);
     };
 
-    const critter = this.artEnabled
-      ? addTerrain(this.levelRoot, sim, this.grad,
+    const critter = addTerrain(this.levelRoot, sim, this.grad,
         arriving ? this.initialPaint : undefined,
-        level.id === "meadow" ? meadowGrass(this.grad) : undefined)
-      : null;
+        level.id === "meadow" ? meadowGrass(this.grad) : undefined);
     sim.solids.forEach((s, index) => {
-      if (this.artEnabled && !s.move && (level.id === "keep" || level.id === "meadow")) return;
+      if (!s.move && (level.id === "keep" || level.id === "meadow")) return;
       const sx = s.max[0] - s.min[0];
       const sy = s.max[1] - s.min[1];
       const sz = s.max[2] - s.min[2];
       const cx = (s.min[0] + s.max[0]) / 2;
       const cz = (s.min[2] + s.max[2]) / 2;
-      const brass = this.artEnabled && level.id === "clouds";
+      const brass = level.id === "clouds";
       const pal = brass ? { top: "#e2efff", side: PAL[s.mat].side }
-        : this.artEnabled && s.mat === "brick" ? { top: "#d6dfe4", side: "#594653" } : PAL[s.mat];
+        : s.mat === "brick" ? { top: "#d6dfe4", side: "#594653" } : PAL[s.mat];
       const topH = Math.min(0.22, sy * 0.5);
       const bodyH = Math.max(0.05, sy - topH);
       if (s.move) {
@@ -1079,10 +1036,8 @@ export class World {
     for (const prop of level.props) {
       if (crownDoor && ((prop.k === "marker" && prop.kind === "crown") ||
         (prop.k === "arch" && prop.x === crownDoor.x && prop.z === crownDoor.z))) continue;
-      if (this.artEnabled) {
-        if (prop.k === "tree" || prop.k === "bush") continue;
-        if (level.id === "keep" && ["arch", "fountain", "tower", "post", "marker"].includes(prop.k)) continue;
-      }
+      if (prop.k === "tree" || prop.k === "bush") continue;
+      if (level.id === "keep" && ["arch", "fountain", "tower", "post", "marker"].includes(prop.k)) continue;
       if (prop.k === "wisp") {
         const { x, y, z, s = 1 } = prop;
         push("#fffdf8", new THREE.SphereGeometry(0.55 * s, 8, 6)
@@ -1130,40 +1085,31 @@ export class World {
     // Three batches of decoration for all islands, with no extra shadow pass.
     flush(false);
     if (level.id === "keep") {
-      if (this.artEnabled) {
-        this.skykeep = addSkykeep(
-          this.levelRoot, sim, this.grad, this.skykeepFinishes, this.plan.filtering, this.renderer.domElement,
-          (parts) => this.cover.add(...parts),
-          (retired, ground) => {
-            shadeSurfaces(this.levelRoot, level, this.plan);
-            this.retireOpening(retired, ground);
-          },
-          brushes,
-        );
-        this.cancelApproach = undefined;
-      } else {
-        this.addRestoration(sim);
-        if (crownDoor) this.cover.add(...this.levelRoot.children.filter(p => p.name.startsWith("gate-")));
-      }
+      this.skykeep = addSkykeep(
+        this.levelRoot, sim, this.grad, this.skykeepFinishes, this.plan.filtering, this.renderer.domElement,
+        (parts) => this.cover.add(...parts),
+        (retired, ground) => {
+          shadeSurfaces(this.levelRoot, level, this.plan);
+          this.retireOpening(retired, ground);
+        },
+        brushes,
+      );
+      this.cancelApproach = undefined;
       this.levelRoot.getObjectByName("crest-restoration")?.traverse((part) => this.cover.add(part));
       this.levelRoot.getObjectByName("roof-timber")?.traverse((part) => this.cover.add(part));
       this.levelRoot.getObjectByName("basin-fallback")?.traverse((part) => this.cover.add(part));
     }
     // Bind the meadow contact map before camera-cover materials are cloned.
     shadeSurfaces(this.levelRoot, level, this.plan);
-    if (this.artEnabled) {
-      // A fast orbit can put a stair lip in front of Pip before the boom
-      // clears it. Include the illustrated terrain as well as the box meshes.
-      this.cover.add(...this.levelRoot.children.filter(({ name }) =>
-        name.startsWith("orchard-") || name === "skykeep-arches" || name.startsWith("gate-") ||
-        name.startsWith("garden-ivy") || name === "garden-inlay" || name === "garden-coping" ||
-        name.startsWith("fountain-") || (name.startsWith("terrain-") && name !== "terrain-courtyard"),
-      ));
-    }
-    if (this.artEnabled || sim.context.treatment) {
-      this.courseMarks = addCourseMarks(this.levelRoot, sim, this.grad, this.artEnabled);
-    }
-    if (this.artEnabled && level.id === "meadow") this.timberGuide = addTimberGuide(this.levelRoot);
+    // A fast orbit can put a stair lip in front of Pip before the boom
+    // clears it. Include the illustrated terrain as well as the box meshes.
+    this.cover.add(...this.levelRoot.children.filter(({ name }) =>
+      name.startsWith("orchard-") || name === "skykeep-arches" || name.startsWith("gate-") ||
+      name.startsWith("garden-ivy") || name === "garden-inlay" || name === "garden-coping" ||
+      name.startsWith("fountain-") || (name.startsWith("terrain-") && name !== "terrain-courtyard"),
+    ));
+    this.courseMarks = addCourseMarks(this.levelRoot, sim, this.grad);
+    if (level.id === "meadow") this.timberGuide = addTimberGuide(this.levelRoot);
     if (level.returnPortal) {
       const portal = new THREE.Group();
       portal.name = "return-portal";
@@ -1181,15 +1127,13 @@ export class World {
 
     const coinGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.07, 12);
     this.coins = this.coinsMesh(sim.coins.length, coinGeo,
-      this.artEnabled ? coinPaint(this.grad) : this.toon("#f0b429", "#c98410"));
+      coinPaint(this.grad));
     this.reds = this.coinsMesh(sim.coins.length, redCoinGeometry(),
       new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-    if (this.artEnabled) this.coins.geometry.rotateY(Math.PI / 2);
+    this.coins.geometry.rotateY(Math.PI / 2);
     this.levelRoot.add(this.coins, this.reds);
 
-    const crest = this.artEnabled ? compassCrest(this.grad) : null;
-    const starGeo = crest?.geometry ?? starGeometry();
-    const starMat = crest?.material ?? this.toon("#ffd15c", "#f0b429");
+    const { geometry: starGeo, material: starMat } = compassCrest(this.grad);
     sim.stars.forEach((s) => {
       const mesh = new THREE.Mesh(starGeo, starMat);
       mesh.castShadow = true;
@@ -1239,22 +1183,20 @@ export class World {
       this.enemyRoots.push(root);
     }
 
-    if (this.artEnabled && reviewBuild) {
-      if (level.id === "meadow") {
-        this.meadow = terraces(this.levelRoot, level, this.grad, this.plan.effective === "performance",
-          mesh => this.cover.add(mesh));
-        this.fields = fields(this.levelRoot, level, this.plan.effective === "performance", mesh => this.cover.add(mesh));
-      }
-      if (level.id === "keep") {
-        this.courtFinish = courtFinish(this.levelRoot, sim, this.grad, (...parts) => this.cover.add(...parts));
-        this.townWorks = townWorks(this.levelRoot, level, (...parts) => this.cover.add(...parts));
-      }
-      this.accents = accents(this.levelRoot, this.plan.effective);
-      this.people = people(this.levelRoot, level.id, this.grad, person => this.link(person));
-      this.medals = mint(this.coins, this.reds, this.starRings);
-      this.foliage = sprigs(this.enemyRoots, this.grad);
-      this.markers = waymarks(this.levelRoot, sim, this.returnPortal, mesh => this.cover.add(mesh));
+    if (level.id === "meadow") {
+      this.meadow = terraces(this.levelRoot, level, this.grad, this.plan.effective === "performance",
+        mesh => this.cover.add(mesh));
+      this.fields = fields(this.levelRoot, level, this.plan.effective === "performance", mesh => this.cover.add(mesh));
     }
+    if (level.id === "keep") {
+      this.courtFinish = courtFinish(this.levelRoot, sim, this.grad, (...parts) => this.cover.add(...parts));
+      this.townWorks = townWorks(this.levelRoot, level, (...parts) => this.cover.add(...parts));
+    }
+    this.accents = accents(this.levelRoot, this.plan.effective);
+    this.people = people(this.levelRoot, level.id, this.grad, person => this.link(person));
+    this.medals = mint(this.coins, this.reds, this.starRings);
+    this.foliage = sprigs(this.enemyRoots, this.grad);
+    this.markers = waymarks(this.levelRoot, sim, this.returnPortal, mesh => this.cover.add(mesh));
     if (kit && fallback) this.loadCourseArt(sim, kit, fallback);
   }
 
@@ -1269,16 +1211,16 @@ export class World {
     this.courseArt = mountCourseIllustration(kit, level, this.grad, art => {
       if (art.lavaPaint && !this.lavaMat) throw new Error("Illustration needs the course's existing lava surface");
       art.sync(sim, this.presentation.time, !sim.reducedMotion && useScenery.getState().wind);
-      if (reviewBuild && course === "clouds") {
+      if (course === "clouds") {
         this.isleFinish = isleFinish(this.levelRoot, level, this.grad, art.supports,
           (...parts) => this.cover.add(...parts), undefined, this.plan.effective === "performance");
       }
-      if (reviewBuild && course === "ember") {
+      if (course === "ember") {
         this.forgeFinish = forgeFinish(this.levelRoot, level, this.grad, art.supports,
           (...parts) => this.cover.add(...parts), undefined, this.plan.effective === "performance");
       }
       const finale = sim.context.campaign.finale;
-      if (reviewBuild && course === "crown" && finale) {
+      if (course === "crown" && finale) {
         this.crownFinish = coronation(this.levelRoot, level, this.grad, art.root, art.supports,
           (...parts) => this.cover.add(...parts), finale, this.plan.effective === "performance");
       }
@@ -1328,7 +1270,7 @@ export class World {
       mark.name = `practice-marker-${kind}`;
       mark.position.set(x, y, z);
       this.levelRoot.add(mark);
-      if (kind === "stripe" && this.artEnabled) this.cover.add(mark);
+      if (kind === "stripe") this.cover.add(mark);
     } else if (prop.k === "tree") {
       const s = prop.s ?? 1;
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * s, 0.18 * s, 0.72 * s, 6), this.toon("#7a4e2d"));
@@ -1408,7 +1350,7 @@ export class World {
       pole.add(flag);
       this.levelRoot.add(stone, cap, pole);
     } else if (prop.k === "post") {
-      const scale = this.artEnabled && prop.x === 0 && prop.z === 16.2 ? 0.58 / 0.96 : 1;
+      const scale = prop.x === 0 && prop.z === 16.2 ? 0.58 / 0.96 : 1;
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.9 * scale, 6), this.toon("#8d5a30"));
       p.position.set(prop.x, prop.y + 0.45 * scale, prop.z);
       const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08 * scale, 0.55), this.toon("#e0a15a"));
@@ -1428,59 +1370,6 @@ export class World {
       lava.rotation.x = -Math.PI / 2;
       lava.position.set(0, 0.08, this.lavaCenterZ);
       this.levelRoot.add(lava);
-    }
-  }
-
-  private addRestoration(sim: Sim) {
-    const [width, height] = sim.context.campaign.facade.tileSize;
-    const geometry = new THREE.BoxGeometry(width, height, 0.055);
-    const outlineGeometry = new THREE.BoxGeometry(width + 0.11, height + 0.11, 0.025);
-    const finishes = {
-      inactive: this.toon("#6f675e"),
-      pending: this.toon("#ffd890", "#b66d12"),
-      lit: this.toon("#e9b94f", "#9d6a1e"),
-    };
-    const projection = projectRestoreSeals(sim.manifest, sim.found, sim.durableFound, sim.context.campaign.facade);
-    const root = new THREE.Group();
-    root.name = "crest-restoration";
-    const tiles = projection.seals.map(({ id, x, y, z }) => {
-      const face = new THREE.Mesh(geometry, finishes.inactive);
-      const outline = new THREE.Mesh(outlineGeometry, finishes.pending);
-      face.name = id;
-      outline.name = `pending-${id}`;
-      face.position.set(x, y, z);
-      outline.position.set(x, y, z - 0.035);
-      root.add(outline, face);
-      return { face, outline };
-    });
-    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.49), finishes.inactive);
-    beacon.name = "restoration-beacon";
-    beacon.position.set(...sim.context.campaign.facade.beacon);
-    root.add(beacon);
-    this.levelRoot.add(root);
-    this.restoration = { tiles, beacon, finishes };
-    this.syncRestoration(sim);
-  }
-
-  private syncRestoration(sim: Sim) {
-    if (!this.restoration) return;
-    const { tiles, beacon, finishes } = this.restoration;
-    const projection = projectRestoreSeals(sim.manifest, sim.found, sim.durableFound, sim.context.campaign.facade);
-    for (const [i, seal] of projection.seals.entries()) {
-      tiles[i].face.material = seal.state === "lit" ? finishes.lit : finishes.inactive;
-      tiles[i].outline.visible = seal.state === "pending";
-    }
-    beacon.material = finishes[projection.beacon];
-    // Graybox keeps the same visual milestone without loading the painted GLB.
-    const { finale, facade } = sim.context.campaign;
-    if (finale) {
-      const lit = sim.durableFound.has(finale);
-      if (lit && !this.restoration.victory) {
-        this.restoration.victory = simpleRegalia(this.levelRoot, this.levelRoot, facade);
-        this.cover.add(this.restoration.victory.badge);
-      }
-      const { victory } = this.restoration;
-      if (victory) victory.crest.visible = victory.sky.visible = lit;
     }
   }
 
@@ -1507,7 +1396,7 @@ export class World {
   private followSun(sim: Sim) {
     const focus = sim.mode === "title" && this.pip ? this.hero.position : sim.player.pos;
     const target = this.sun.target.position;
-    if (this.plan.stabilize || (this.artEnabled && produced("lighting"))) placeShadow(target, focus, this.plan.shadowSize);
+    if (this.plan.stabilize || (produced("lighting"))) placeShadow(target, focus, this.plan.shadowSize);
     else target.set(focus.x, 0, focus.z);
     this.sun.position.copy(target).add(sunOffset);
     this.sun.target.updateMatrixWorld();
@@ -1641,7 +1530,7 @@ export class World {
     if (pose && this.renderer.domElement.dataset.pipPose !== pose) this.renderer.domElement.dataset.pipPose = pose;
     const blobMat = this.blob.material as THREE.MeshBasicMaterial;
     blobMat.map!.offset.x = p.grounded ? 0 : 0.5;
-    blobMat.map!.offset.y = this.artEnabled && produced("grounding") ? 0 : 0.5;
+    blobMat.map!.offset.y = produced("grounding") ? 0 : 0.5;
     if (sim.mode === "title") {
       this.blob.visible = false;
       if (this.pip) {
@@ -1681,7 +1570,7 @@ export class World {
       }
     }
 
-    if (reviewBuild && !sim.legacyCamera && sim.mode !== "title") {
+    if (sim.mode !== "title") {
       const patch = receivingPatch(sim);
       const grass = sim.level.id === "meadow" && this.blob.visible && onTimberCatch(this.blob.position);
       if (sim.snapCam) this.approachTime = -Infinity;
@@ -1769,7 +1658,6 @@ export class World {
     this.markers?.(produced("markers"), sim, time, produced("wayposts"), produced("dial"));
     this.poseCoins(this.coins, sim, false, stamped);
     this.poseCoins(this.reds, sim, true);
-    this.syncRestoration(sim);
     this.skykeep?.sync(sim, time, this.breeze);
     this.crownGate?.(sim);
     this.courseMarks?.(sim.checkpointRank);
@@ -1839,7 +1727,7 @@ export class World {
         if (stamped) this.dummy.rotation.set(Math.PI / 2,
           sim.camYaw + (still ? 0 : (milled ? 0.42 : 0.68) * Math.sin(this.presentation.time * 2.5 + i)), 0, "YXZ");
         else if (red) this.dummy.rotation.set(-0.12, sim.camYaw + (still ? 0 : 0.28 * Math.sin(this.presentation.time * 2 + i)), 0, "YXZ");
-        else this.dummy.rotation.set(Math.PI / 2, still ? sim.camYaw : this.presentation.time * 2.4 + i, 0, this.artEnabled || still ? "YXZ" : "XYZ");
+        else this.dummy.rotation.set(Math.PI / 2, still ? sim.camYaw : this.presentation.time * 2.4 + i, 0, "YXZ");
       }
       this.dummy.updateMatrix();
       mesh.setMatrixAt(i, this.dummy.matrix);
@@ -1932,7 +1820,7 @@ export class World {
       if ("relative" in fx) {
         if (!moving) continue;
         const wet = overWater(fx, water);
-        if (this.artEnabled && (wet ? spring : terrain)) {
+        if ((wet ? spring : terrain)) {
           if (wet) {
             this.spring ??= springLight(this.levelRoot, preset);
             this.spring.add(fx, water, time);
@@ -1949,7 +1837,7 @@ export class World {
         if (fx.kind === "footstep" || wet) continue;
       } else if (this.catcher?.claims(fx)) {
         continue;
-      } else if (this.artEnabled && glints && (fx.kind === "star" || fx.kind === "coin")) {
+      } else if (glints && (fx.kind === "star" || fx.kind === "coin")) {
         this.glints ??= pickupGlints(this.levelRoot, preset);
         this.glints.add(fx, fx.kind === "star", time);
         continue;
@@ -2024,13 +1912,13 @@ export class World {
       // Wide portrait tablets share the side-by-side menu with desktops.
       const aspect = this.camera.aspect;
       const distance = narrow
-        ? Math.max(reviewBuild ? (h < 650 ? 3.78 : 3.48) : 3.3, 1.34 / aspect)
-        : reviewBuild ? 2.5 / Math.min(1, aspect) : 2.5;
+        ? Math.max(h < 650 ? 3.78 : 3.48, 1.34 / aspect)
+        : 2.5 / Math.min(1, aspect);
       this.lastLook.copy(this.hero.position);
       this.camera.position.set(this.lastLook.x + distance * Math.sin(0.14), 0.83, this.lastLook.z + distance * Math.cos(0.14));
       this.camera.lookAt(this.lastLook);
       const x = narrow ? 0 : -Math.min(w * 0.25, 294);
-      const topOffset = reviewBuild ? 0.225 : 0.26;
+      const topOffset = 0.225;
       const y = narrow ? h * (h < 650 ? topOffset : 0.21) : 0;
       const view = this.camera.view;
       if (!view?.enabled || view.fullWidth !== w || view.fullHeight !== h || view.offsetX !== x || view.offsetY !== y) {
@@ -2169,9 +2057,9 @@ export class World {
 
   render(sim: Sim, camera = this.camera) {
     const options = useScenery.getState();
-    const showHills = this.artEnabled && options.horizon;
+    const showHills = options.horizon;
     const painted = showHills && produced("distance");
-    this.grade(sim.level.id, this.artEnabled && produced("lighting"), produced("grounding"));
+    this.grade(sim.level.id, produced("lighting"), produced("grounding"));
     const title = this.earlyTitle && sim.mode === "title" && produced("garden");
     if (title && !this.garden) {
       this.garden = titleGarden(this.grad, this.plan.effective === "performance");
@@ -2295,7 +2183,7 @@ export class World {
       this.tracks?.show(time);
       this.glints?.show(sim.player.pos, camera, time, sim.reducedMotion);
       this.accents?.show(camera, options, produced);
-      const hot = this.artEnabled && this.lavaMat && this.plan.effective === "high" && options.heat && !sim.reducedMotion &&
+      const hot = this.lavaMat && this.plan.effective === "high" && options.heat && !sim.reducedMotion &&
         this.renderer.domElement.dataset.emberArt !== "loading";
       if (hot) this.shimmer ??= heat(this.levelRoot, sim.level, this.forgePaint, this.lavaCenterZ, this.furnace, this.moltenPool);
       this.shimmer?.(time, !!hot);
@@ -2476,7 +2364,6 @@ export class World {
     this.starMeshes = [];
     this.starRings = [];
     this.returnPortal = null;
-    this.restoration = null;
     this.skykeep = undefined;
     this.courseMarks = undefined;
     this.timberGuide = undefined;

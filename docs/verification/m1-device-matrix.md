@@ -1,5 +1,7 @@
 # M1 physical-device and visual acceptance record
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 Do not mark M1 accepted on emulation or source-adapted results. Use the exact reviewed candidate, a clean checkout, no hosted CI, no production credentials. Run `npm run verify:m1` and attach the complete summary/logs; retain the old M0 pass separately from the new candidate. Owner waivers recorded in this file are explicit exceptions to the human-run requirement and are recorded as waivers, not passes.
 
 Current candidate: `c06ff71c94387912557a25b7dfbd367e0e76e365` on `alpha/m1-acceptance-candidate`, also tagged `m1-candidate-c06ff71`, adopted December 11. It is `8cca79b` plus only the background-audio backport and its browser check. It passed the local Windows gate. [Acceptance ledger](roadmap-status.md) · [Gate summary](../../artifacts/game-qa/c06ff71c94387912557a25b7dfbd367e0e76e365-2026-12-11T05-46-25.004Z/summary.json)

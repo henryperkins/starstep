@@ -1,5 +1,7 @@
 # M3 · Crest celebration
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../scripts/README.md) for all development and testing.
+
 December 21, 2026 · branch `crest-celebration` from `c27e2f9e8c0a801104bf1007b8eb7d1e5bae50fb`, with the approved design committed as `a70436f`. Updated December 22 with the fixes for [the review of `2051f6c`](#the-review-of-2051f6c), and again with [the check before the merge](#before-the-merge). [Approved design](../superpowers/specs/2026-12-21-crest-celebration-design.md) · [Production note](../zones/Full-course-production.md#current-local-development-checkpoint) · [Browser check record](../zones/Records/74a1c21-f38bd5cb/Browser-checks.json)
 
 The crest Pip touches now flies into Pip's raised left paw in 0.25 s and stays there, with Pip turned to the player, until the crest card closes. Crest pickups no longer add the pickup sparkle that froze above Pip while the card was up and then flew over the play view after Continue. That sparkle is the open finding "The crest pickup flash can remain above Pip on the held award frame" (`Browser-checks.json:976`).
@@ -101,12 +103,11 @@ Build times, sizes and full digests are in [builds.json](evidence/m3-crest-celeb
 
 The same capture also ran against the built integrated bundle, served the same way ([`built-capture.mjs`](evidence/m3-crest-celebration/built-capture.mjs)). Production builds keep the read-only `snapshot()` probe that the capture reads, and the capture moves Pip with ordinary key presses. At desktop and portrait size, the built bundle recorded the same beats on the same frames, with the same modes and positions as the development runs, and no browser errors ([desktop record](evidence/m3-crest-celebration/built-desktop.json) · [portrait record](evidence/m3-crest-celebration/built-portrait.json)). The [caught crest at 0.256 s](evidence/m3-crest-celebration/built-desktop-caught.jpg), the [held crest at 2.032 s](evidence/m3-crest-celebration/built-desktop-held.jpg) and the [clear portrait view after Continue](evidence/m3-crest-celebration/built-portrait-continued.jpg) match the development frames by eye. The image files are not byte-identical.
 
-The fixed one-second smoke does not show whether a bundle finishes loading, so [`built-play.mjs`](evidence/m3-crest-celebration/built-play.mjs) served the Ember review again and waited for the loaded title. It then pressed Start and let play run for 4 s. The same script built the ordinary M2 bundle with `npm run build` and the guarded local environment from `localEnv()`, ran the standalone smoke on it and repeated the play check. The M2 smoke passed at both sizes with the same criteria and empty warning lists ([JSON](evidence/m3-crest-celebration/m2-built.json)).
+The fixed one-second smoke does not show whether a bundle finishes loading, so [`built-play.mjs`](evidence/m3-crest-celebration/built-play.mjs) served the Ember review again and waited for the loaded title. It then pressed Start and let play run for 4 s. The same script built the ordinary M2 bundle with `npm run build` and the guarded local environment from `localEnv()`, ran the standalone smoke on it and repeated the play check. The M2 smoke passed at both sizes with the same criteria and empty warning lists (JSON (archived)).
 
 | Built bundle | Start enabled after | In play | Browser errors | Record |
 | --- | --- | --- | --- | --- |
 | Illustrated Ember review | 8.8 s at 1280 × 800, 7.3 s at 390 × 844 | Pip `idle` in the courtyard, 0 of 15 crests ([desktop](evidence/m3-crest-celebration/ember-built-play-desktop.jpg) · [portrait](evidence/m3-crest-celebration/ember-built-play-portrait.jpg)) | None | [JSON](evidence/m3-crest-celebration/ember-built-play.json) |
-| Ordinary M2 | 8.6 s at 1280 × 800, 7.1 s at 390 × 844 | Pip `idle` in the courtyard, 0 of 11 crests ([desktop](evidence/m3-crest-celebration/m2-built-play-desktop.jpg) · [portrait](evidence/m3-crest-celebration/m2-built-play-portrait.jpg)) | None | [JSON](evidence/m3-crest-celebration/m2-built-play.json) |
 
 Both bundles mount the craft Pip (`data-pip-model="craft"`), so the changed courier code does not run in them. The renderer's changed lines run every frame with the switch off.
 

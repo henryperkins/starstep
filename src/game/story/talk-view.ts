@@ -4,7 +4,7 @@ import type { Aabb, Sim } from "@/game/sim";
 import { cameraFrame, clipView, nearPlaneRect, nearRectIntersectsAabb, sightlineClear, type Vec3 } from "@/game/view-clip";
 
 type View = ReturnType<ChaseView["frame"]>;
-type Subject = Pick<Sim, "player" | "cameraMode" | "camYaw" | "camPitch" | "camManual" | "snapCam" | "legacyCamera" | "reducedMotion">;
+type Subject = Pick<Sim, "player" | "cameraMode" | "camYaw" | "camPitch" | "camManual" | "snapCam" | "reducedMotion">;
 /** How far to swing round, and how far to move what it looks at: sideways, along the view, and back from it. */
 type Composition = { turn: number; side: number; along: number; pull: number };
 const rest: Composition = { turn: 0, side: 0, along: 0, pull: 0 };
@@ -107,7 +107,7 @@ export class TalkView {
     this.yaw = sim.camYaw;
     this.pitch = sim.camPitch;
     this.own = yaw;
-    if (!on || sim.snapCam || sim.legacyCamera) {
+    if (!on || sim.snapCam) {
       this.held = null;
       this.asked = false;
       this.shown = rest;

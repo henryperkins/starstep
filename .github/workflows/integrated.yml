@@ -1,0 +1,27 @@
+name: Integrated STARSTEP
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  correctness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix scripts/stage7-assets --ignore-scripts
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run verify:game
+      - run: npm run test:assets
+      - name: Check production art and Pip receipt
+        if: always()
+        run: npm run asset:check
+      - name: Check the reviewed campaign freeze
+        if: always()
+        run: npm run freeze:m3

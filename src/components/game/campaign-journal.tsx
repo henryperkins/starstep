@@ -97,11 +97,11 @@ export function CampaignJournal({ hud }: { hud: Hud }) {
           const count = `${earned}/${course.rows.length}`;
           return (
             <button key={course.courseId} type="button" data-pause-action={`journal-${course.courseId}`}
-              aria-label={`${course.name}, ${count} earned${course.locked ? ", locked" : course.legacy ? ", previously unlocked" : ""}`}
+              aria-label={`${labels[course.courseId]} ${count} earned, ${course.name}${course.locked ? ", locked" : course.legacy ? ", previously unlocked" : ""}`}
               aria-pressed={!filtered && current.courseId === course.courseId} onClick={() => turnTo(course.courseId)}>
               {guide ? <KingdomToken course={course.courseId} className="journal-image" /> :
                 <span aria-hidden className="journal-image" style={{ backgroundImage: `url("${atlas}")`, backgroundPosition: `${i * 25}% center` }} />}
-              <span>{labels[course.courseId]}</span>
+              <span>{labels[course.courseId]}</span>{" "}
               <small>{course.locked && <LockKeyhole size={11} aria-hidden />}{count}</small>
             </button>
           );

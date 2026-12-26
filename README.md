@@ -6,15 +6,11 @@ A small 3D platformer. Pip jumps, dives, and brings crests home.
 
 ## Local playtesting
 
-**[Priority 5 production and subsequent work](docs/verification/priority-5-production.md)** use the complete integrated M3 campaign. In Settings, open **Compare changes** to switch between Before and After on the same route. Both use all 16 crests. Keep M2 exclusively for historical regression.
+The integrated M3 campaign is the only game. Start in Skykeep, travel through Meadow Rise, Ring Isles and Ember Stair, and finish in Crown of Skykeep. Collect 13 crests to win or all 16 to complete the collection. Every entry loads the illustrated environments, production Pip and Save V2.
 
-Use Node 22 and npm 11. On a fresh checkout, install the locked dependencies with `npm ci`. **`npm run dev`** and **`npm run dev:m3`** open the [integrated M3 campaign](docs/verification/m3-campaign-integration.md). Explore all five areas, restore the Sunwing beacon and return for any of the 16 crests you missed. The Course Journal shows which gates are open, what each locked gate needs and which crests are saved.
+Use Node 22.24 and npm 11. On a fresh checkout run `npm ci`, then `npm ci --prefix scripts/stage7-assets --ignore-scripts` for offline validation. Use `npm run dev` to play and `npm run build` followed by `npm run preview` to check the built game. The default development address is [the game](http://127.0.0.1:8080/) and the preview address is [the build](http://127.0.0.1:8081/). An old or modified build will be refused. Rebuild from the intended revision.
 
-The D17 change is local. `npm run dev:ember` opens the four-area illustrated study on port 8083. [Named packaging and publishing](scripts/README.md#building-and-publishing-m3) remain pinned to that Ember study.
-
-`npm run dev:m2` selects the signed 11-crest M2 game on port 8082. An unflagged local build also selects M2. Use a disposable browser profile and keep M2 on its own origin. Serving it where players have [M3 saves](docs/verification/m2-rollback-procedure.md#m3-save-v2-addendum-december-16-2026) hides their progress.
-
-Local experiments can use uncommitted work and differ from the [signed baseline](docs/verification/m2-graybox-freeze.md#reopening-rule). Run focused checks where they help. A clean checkout, full campaigns, device reviews and milestone sign-off belong to candidate verification. You can keep iterating while those checks are outstanding.
+`npm test` runs the scripts, library and integrated game suites. `npm run verify:game` adds type checking, lint, course checks, input replays, a real build and paired browser smoke tests. Use a disposable browser profile on a fresh test origin. Keep player data on its original origin and never use it as test input.
 
 ## Project layout
 
@@ -22,14 +18,16 @@ Local experiments can use uncommitted work and differ from the [signed baseline]
 | --- | --- |
 | Game startup | [Home route](src/routes/index.tsx) → [Canvas](src/components/game-canvas.tsx) → [Game loop](src/game/game.ts) |
 | Movement and camera | [Input](src/game/input.ts), [simulation](src/game/sim.ts), [camera control](src/game/camera-control.ts) and [view clipping](src/game/view-clip.ts) |
-| Courses and progression | [Levels](src/game/levels.ts), [course rules](src/game/course-rules.ts), [crest IDs](src/game/catalog.ts) and [saves](src/game/save.ts) |
+| Courses and progression | [Levels](src/game/levels.ts), [course rules](src/game/course-rules.ts), [crest IDs](src/game/catalog.ts) and [Save V2](src/game/save-v2.ts) |
 | Menus and controls | [Overlay](src/components/game-overlay.tsx), [HUD](src/components/game/hud.tsx), [menus](src/components/game/game-menu.tsx), [touch controls](src/components/game/touch-layer.tsx) and [lessons](src/game/lessons.ts) |
 | World and sound | [Renderer](src/game/render.ts), [art and models](src/game/art/), [audio](src/game/audio.ts) and [music and effects](scripts/audio/README.md) |
-| Tests and troubleshooting | [Test groups](scripts/README.md#tests), [replay diagnostics](docs/verification/replay-diagnostics.md) and [rollback](docs/verification/m2-rollback-procedure.md) |
+| Tests and troubleshooting | [Test groups](scripts/README.md#tests), [input playback](scripts/replay-tool.mjs) and [save and device checks](docs/verification/README.md) |
 
 ## Crests and progress
 
-Crests are saved in the browser on the device that found them. M2 adds the Courtyard Trail and Lookout Lesson in Skykeep, plus Timber Trail in Meadow Rise. For Timber Trail, run across the marked launch deck and long-jump to the landing deck before picking up the crest.
+Save V2 stores progress and settings in this browser on this origin. A valid earlier save is read into the current format, including access to previously unlocked courses. Its original records stay intact. Corrupt, unsupported or inaccessible data can block confirmation. Keep the original browser profile and use Retry save after storage recovers. A new device or site origin has separate storage.
+
+For Timber Trail, run across the marked deck and long-jump to the landing before picking up the crest.
 
 Crest cards pause play until you continue or return. Meadow Rise's summit portal opens after you earn the summit crest. Its two checkpoints keep the highest rank reached on the current run. Falls preserve collected coins and defeated enemies. Skykeep's facade lights a seal only after a crest has been saved and read back. A pending seal is not a promise that the crest will survive reload.
 
@@ -52,7 +50,3 @@ To compare them, run right from the Skykeep fountain and jump onto the Lookout s
 ## Art direction
 
 Start with the [art direction guide](docs/preproduction/Stage7-Art-Direction.md) for Pip, the courses and the [owner’s review criteria](docs/preproduction/stage7/owner-decisions.md#playable-art-acceptance). The [approved v0.4.1 amendment](docs/preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) requires material and playable-art qualification. [Both ART-02 gates remain open](docs/preproduction/stage7/phase-acceptance.json). The [art software guide](docs/preproduction/art-toolchain.md) covers Blender 5.3 and GLB validation. The [Skykeep horizon comparison](docs/preproduction/skykeep-opening/README.md#horizon-study) is an optional study. The regular game uses a procedural sky.
-
-## Local alpha verification (no hosted CI)
-
-Run `npm run verify:alpha` with Node 22 and npm in a separate, clean checkout of the candidate without live environment files. The [candidate guide](docs/verification/README.md#checking-a-candidate) explains what the alpha, M1 and M2 checks cover, which files to keep and where to record device results.

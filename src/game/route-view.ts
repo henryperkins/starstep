@@ -3,7 +3,7 @@ import { cameraFrame, sightlineClear, type Vec3 } from "@/game/view-clip";
 import type { Aabb, Sim } from "@/game/sim";
 
 type View = ReturnType<ChaseView["frame"]>;
-type Course = Pick<Sim, "level" | "player" | "snapCam" | "camManual" | "camYaw" | "legacyCamera" | "reducedMotion">;
+type Course = Pick<Sim, "level" | "player" | "snapCam" | "camManual" | "camYaw" | "reducedMotion">;
 type Change = "courtyardView" | "ringView";
 
 function smooth(a: number, b: number, x: number) {
@@ -45,7 +45,7 @@ export class RouteView {
     const level = sim.level.id;
     const reset = sim.snapCam || this.zone !== level;
     this.zone = level;
-    if (sim.legacyCamera || (level !== "keep" && level !== "clouds")) {
+    if ((level !== "keep" && level !== "clouds")) {
       this.amount = 0;
       return view;
     }

@@ -1,5 +1,7 @@
 # The story's opening: Skykeep to the first trip home
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../../scripts/README.md) for all development and testing.
+
 **Status:** Scope approved by the owner on December 22, 2026. Nothing is built yet. For a new branch, `story-opening`, from `main` at `9ae4508`.
 
 **Goes with:** "STARSTEP opening kit.zip", which has the models, the voices, `script.json` and the `reference/` files named below.

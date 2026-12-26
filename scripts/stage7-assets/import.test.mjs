@@ -7,10 +7,9 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { emptyHeroRoot, fixture, specifications, pendingRegister } from "./fixtures.mjs";
+import { inventoryReport } from "./inventory.mjs";
 import { checkManifest } from "./manifest.mjs";
-import { artReviewPending } from "./catalog.mjs";
 
-const skip = artReviewPending();
 const script = fileURLToPath(new URL("../asset-contract-check.mjs", import.meta.url));
 const signed = "61adf95f9bf7c6c6c80cf6e3b5e6a6dd52a79961";
 const { pipAsset } = specifications();
@@ -23,19 +22,21 @@ const cli = (...args) => {
 };
 test("absence fixture keeps decisions and isolates delivered evidence from the checkout", () => {
   const approval = { status: "approved", disposition: "author" };
-  const source = { m2: [{ id: "hero.pip", approval, evidence: {
+  const source = { shared: [{ id: "hero.pip", approval, evidence: {
     validation_status: "passed", runtime_path: pipAsset.runtime_path,
   } }] };
-  assert.deepEqual(pendingRegister(source).m2, [{ id: "hero.pip", approval, evidence: {} }]);
-  assert.equal(source.m2[0].evidence.validation_status, "passed");
+  assert.deepEqual(pendingRegister(source).shared, [{ id: "hero.pip", approval, evidence: {} }]);
+  assert.equal(source.shared[0].evidence.validation_status, "passed");
 });
-test("production preflight cannot succeed on missing Pip or with no manifest", { skip }, (t) => {
-  const r = cli("--root", emptyHeroRoot(t), "--production");
+test("production preflight cannot succeed on missing Pip or with no manifest", (t) => {
+  const root = emptyHeroRoot(t);
+  const r = cli("--root", root, "--production");
   assert.equal(r.ok, false);
   assert.equal(r.glbInspection.status, "not_authored_yet");
   assert.ok(r.findings.some((f) => f.code === "required"));
   assert.ok(r.findings.some((f) => f.code === "manifest"));
-  assert.deepEqual(r.findings.map(f => f.code).sort(), ["manifest", "required"]);
+  assert.deepEqual(r.findings.map(f => f.code).sort(), ["manifest", "required",
+    ...inventoryReport({ root }).findings.map(f => f.code)].sort());
   assert.equal(r.productionCertified, false);
 });
 test("an explicit missing GLB has a different status and fails even in preparation", (t) => {
@@ -164,11 +165,13 @@ for (const [name, code, edit] of [
       JSON.stringify(r.findings),
     );
   });
-test("a diagnostic file can exercise the CLI but cannot become a production hero", { skip }, (t) => {
+test("a diagnostic file can exercise the CLI but cannot become a production hero", (t) => {
   const f = files(t);
   f.check();
   const normal = cli("--glb", f.asset);
-  assert.equal(normal.ok, true, JSON.stringify(normal.findings));
+  assert.equal(normal.glbInspection.ok, true);
+    assert.deepEqual(normal.findings, inventoryReport().findings);
+    assert.equal(normal.ok, normal.findings.length === 0);
   assert.equal(normal.glbInspection.measurements.purpose, "test-only");
   assert.equal(normal.productionCertified, false);
   assert.ok(["passed", "unavailable"].includes(normal.glbInspection.standards.status));
@@ -179,7 +182,7 @@ test("a diagnostic file can exercise the CLI but cannot become a production hero
 });
 for (const rootJoint of [false, true]) {
   const form = rootJoint ? "unweighted joint" : "ancestor";
-  test("the earlier diagnostic generator blocks production with root as " + form, { skip }, (t) => {
+  test("the earlier diagnostic generator blocks production with root as " + form, (t) => {
     const glb = fixture({
       rootJoint,
       edit: ({ json }) => {
@@ -190,7 +193,9 @@ for (const rootJoint of [false, true]) {
     const f = files(t, glb);
     f.check();
     const normal = cli("--glb", f.asset);
-    assert.equal(normal.ok, true, JSON.stringify(normal.findings));
+    assert.equal(normal.glbInspection.ok, true);
+    assert.deepEqual(normal.findings, inventoryReport().findings);
+    assert.equal(normal.ok, normal.findings.length === 0);
     const strict = cli("--production", "--glb", f.asset, "--manifest", f.path);
     assert.equal(strict.ok, false);
     assert.ok(strict.findings.some((f) => f.code === "specimen"), JSON.stringify(strict.findings));

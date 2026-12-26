@@ -1,18 +1,21 @@
+import { V2_KEY } from "@/game/save-v2";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cameraCampaign } from "@/game/camera-campaign";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { gateCopy } from "@/game/progression";
+import { campaignTrips } from "@/game/m3-routes";
+import { playBranch } from "@/game/tests/m3-play";
+import { courtyardCollection } from "@/game/restoration";
 import { projectRestoreSeals } from "@/game/course-rules";
 import { contextCue, crestCard, crestTally, graphicsReloadRisk, runLossLines, titleAction } from "@/game/hud-model";
 import { buildJournal } from "@/game/journal";
-import { courseFixture } from "@/game/m2-test-fixture";
-import { SAVE_KEY, Sim } from "@/game/sim";
+import { courseFixture } from "@/game/test-fixture";
+import { Sim } from "@/game/sim";
 import { useHud } from "@/game/store";
 
 const hud = useHud.getState;
 const reloadRisk = () => graphicsReloadRisk({ ...hud(), errorKind: "graphics" });
 const cue = () => contextCue(hud())?.text ?? "";
-const active = (id: string) => buildJournal(hud())[0].rows.find((row) => row.id === id)!;
+const active = (id: string) => buildJournal(hud()).flatMap(course => course.rows).find((row) => row.id === id)!;
 
 // Fixed keyboard gestures from a new title. No poses, seeded saves or changes
 // to enemies. Releasing between short diagonals keeps the camera facing uphill.
@@ -29,6 +32,7 @@ function journey(mode: "smart" | "free") {
         sim.step(1 / 60, true, input);
         if (sim.mode !== before || sim.level.id !== course) input.cancelAll();
         input.clearEdges();
+        f.flush(sim);
       }
     }
   }
@@ -67,7 +71,7 @@ for (const mode of ["smart", "free"] as const) {
     assert.match(cue(), /ring under the gem/);
     play([290]);
     assert.match(cue(), /Meadow Reds/);
-    assert.ok(active("meadow-reds").suggested);
+    assert.ok(active("keep-roof").suggested);
     assert.equal(hud().announcement, reward, "resuming must not award or announce the crest twice");
     assert.deepEqual([...sim.durableFound], ["meadow-summit"]);
   });
@@ -93,7 +97,7 @@ for (const mode of ["smart", "free"] as const) {
     assert.match(cue(), next);
     play([20, up, "Space"], [33, "Space"], [4]);
     assert.equal(sim.crestId, "keep-lookout");
-    assert.equal(buildJournal(hud()).find((course) => course.courseId === "clouds")?.locked, false);
+    assert.equal(buildJournal(hud()).find((course) => course.courseId === "clouds")?.locked, true);
     assert.ok(sim.continueFromCrest());
     play([35]);
     assert.match(cue(), /Meadow Rise/);
@@ -207,7 +211,7 @@ for (const mode of ["smart", "free"] as const) {
     assert.equal(sim.reds, 0);
     assert.equal(reloadRisk().needsConfirmation, false);
     assert.match(cue(), /altar/i);
-    assert.ok(active("meadow-reds").suggested);
+    assert.ok(active("keep-roof").suggested);
     assert.match(active("meadow-reds").hint!, /left of the entrance.*altar/);
     for (let n = 0; n < 4; n++) play([12, "KeyA", "KeyW"], [1]);
     assert.match(cue(), /hold Space/i);
@@ -264,7 +268,7 @@ for (const mode of ["smart", "free"] as const) {
     assert.equal(active("meadow-reds").hint, null);
     assert.equal(hud().redsRelevant, false);
     assert.equal(reloadRisk().needsConfirmation, false);
-    assert.ok(active("meadow-mastery").suggested);
+    assert.ok(active("keep-roof").suggested);
     assert.equal(sim.continueFromCrest(), true);
     input.cancelAll();
     play([45]);
@@ -274,8 +278,10 @@ for (const mode of ["smart", "free"] as const) {
     sim.pause();
     assert.ok(sim.pauseAction("hub"));
     assert.equal(sim.pendingConfirm, null);
-    const saved = JSON.parse(storage.get(SAVE_KEY)!);
-    assert.deepEqual(saved, { v: 1, stars: ["meadow-summit", "meadow-reds"], muted: mode === "free" });
+    const saved = JSON.parse(storage.get(V2_KEY)!);
+    assert.equal(saved.v, 2);
+    assert.deepEqual(saved.stars, ["meadow-summit", "meadow-reds"]);
+    assert.equal(saved.settings.muted, mode === "free");
     const restored = new Sim(access);
     assert.deepEqual([...restored.durableFound], saved.stars);
     assert.equal(restored.checkpointRank, 0);
@@ -287,7 +293,15 @@ for (const mode of ["smart", "free"] as const) {
 test("a fast crossing above the terraces cannot mask the last red or the altar cue", () => {
   for (const mode of ["smart", "free"] as const) {
     const seen = new Set<number>();
-    cameraCampaign(mode, (sim) => {
+    const trip = campaignTrips("mixed").before.find(trip => trip.id === "meadow-reds")!;
+    // Free Camera needs a straight approach after the diagonal and a manual
+    // left pan at the first timber platform. Both tracks start at the title.
+    const frames = mode === "smart" ? trip.frames : trip.frames.map((frame, i) => {
+      if (i >= 131 && i < 291) return { keys: ["KeyW"] };
+      if (i >= 436 && i < 461) return { keys: [...frame.keys, "KeyQ"] };
+      return frame;
+    });
+    playBranch([{ keys: ["Enter"] }, ...frames], (sim) => {
       if (sim.level.id !== "meadow" || sim.mode !== "play" || !sim.player.grounded || !sim.redsCrestPending) return;
       if (sim.reds === 7 && sim.player.support === 13) {
         assert.match(cue(), /7\/8.*lone platform/);
@@ -298,7 +312,7 @@ test("a fast crossing above the terraces cannot mask the last red or the altar c
         assert.match(hud().announcement?.text ?? "", /8 red coins.*altar.*entrance/);
         seen.add(8);
       }
-    });
+    }, undefined, mode);
     assert.deepEqual([...seen], [7, 8], mode);
   }
 });
@@ -313,7 +327,7 @@ test("the portal takes priority, departure and re-entry restore a journal sugges
   assert.match(cue(), /Meadow Reds/);
   play([390]);
   assert.equal(cue(), "");
-  assert.ok(active("meadow-reds").suggested);
+  assert.ok(active("keep-roof").suggested);
   sim.pause();
   sim.pauseAction("hub");
   input.cancelAll();
@@ -364,22 +378,23 @@ test("Stay preserves both unfinished objectives, confirmation clears only run pr
 
 for (const retry of [false, true]) {
   test(`zero through three crests: denied Ember unlock, reload ${retry ? "after" : "before"} retry`, (t) => {
-    const { sim, input, play, enter, summit, denyWrites, access, storage } = journey("smart");
+    const { sim, input, play, enter, summit, denyWrites, access, storage, flush } = journey("smart");
     t.after(() => input.dispose());
     function checkGates(count: number) {
       assert.equal(sim.level.id, "keep");
-      assert.equal(crestTally(hud().found, hud().durableFound).text, `${count}/11`);
+      assert.equal(crestTally(hud().found, hud().durableFound).text, `${count}/16`);
       for (const [course, threshold, right, label] of [
-        ["meadow", 0, 0, "Meadow Rise"], ["clouds", 1, 69, "Ring Isles"], ["ember", 3, 143, "Ember Stair"],
+        ["meadow", 0, 0, "Meadow Rise"], ["clouds", 3, 69, "Ring Isles"], ["ember", 6, 143, "Ember Stair"],
       ] as const) {
         const open = count >= threshold;
         const row = buildJournal(hud()).find((entry) => entry.courseId === course)!;
         assert.equal(row.locked, !open);
         play([25], [102, "KeyA", "KeyW"], [154, "KeyD", "KeyW"], [16]);
         if (right) play([right, "KeyD"], [17]);
-        assert.equal(cue(), open ? `Enter ${label}` : `Need ${threshold} ${threshold === 1 ? "crest" : "crests"}`);
-        assert.equal(hud().gateDetail, !open ? label : threshold === 0 ? "No crests needed"
-          : threshold === 1 ? "Opens at 1 crest" : "Opens at 3 crests");
+        const copy = gateCopy(sim.context.campaign, sim.gateFor(course));
+        assert.equal(copy.open, open);
+        assert.equal(cue(), open ? "Enter " + label : "Need " + copy.need);
+        assert.equal(hud().gateDetail, open ? copy.detail : label);
         play([1, "KeyG"], [20]);
         assert.equal(sim.level.id, open ? course : "keep");
         if (open) assert.equal(hud().gateDetail, null);
@@ -400,27 +415,29 @@ for (const retry of [false, true]) {
     assert.deepEqual(crestCard(hud()).opened, []);
     sim.returnFromCrest();
     checkGates(2);
-    const prior = storage.get(SAVE_KEY);
+    const prior = storage.get(V2_KEY);
     denyWrites(true);
     play([25], [126, "KeyD"], [19, "KeyD", "Space"], [18, "Space"], [4], [2, "KeyA"],
       [21, "KeyA", "Space"], [23, "Space"], [3], [20, "KeyA", "Space"], [37]);
-    assert.deepEqual(crestCard(hud()), { countText: "3 of 11 crests", saved: false, opened: ["Ember Stair"] });
-    const seal = (state: Sim) => projectRestoreSeals(M2_CREST_MANIFEST, state.found, state.durableFound)
+    assert.deepEqual(crestCard(hud()), { countText: "3 of 16 crests", saved: false, opened: ["Ring Isles"] });
+    const seal = (state: Sim) => projectRestoreSeals(courtyardCollection.ids, state.found, state.durableFound)
       .seals.find(({ id }) => id === "keep-lookout")?.state;
     assert.equal(seal(sim), "pending");
     assert.equal(active("keep-lookout").status, "pending");
     assert.equal(crestTally(hud().found, hud().durableFound).unsaved, "Not saved yet");
     sim.returnFromCrest();
     const token = sim.pendingConfirm!.token;
-    assert.equal(sim.confirmPending(token, "retry-save"), false);
+    assert.ok(sim.confirmPending(token, "retry-save"));
+    flush(sim);
     assert.ok(sim.saveWarning);
-    assert.equal(storage.get(SAVE_KEY), prior);
+    assert.equal(storage.get(V2_KEY), prior);
     assert.ok(sim.confirmPending(token));
     checkGates(3);
-    assert.equal(storage.get(SAVE_KEY), prior);
+    assert.equal(storage.get(V2_KEY), prior);
     if (retry) {
       denyWrites(false);
       sim.retrySave();
+      flush(sim);
       assert.equal(sim.saveWarning, null);
       assert.equal(active("keep-lookout").status, "saved");
       assert.equal(crestTally(hud().found, hud().durableFound).unsaved, null);
@@ -430,10 +447,10 @@ for (const retry of [false, true]) {
     const restored = new Sim(access);
     const saved = retry ? 3 : 2;
     assert.equal(restored.found.size, saved);
-    assert.equal(titleAction(hud()).detail, `${saved} of 11 crests saved`);
+    assert.equal(titleAction(hud()).detail, `${saved} of 16 crests saved`);
     assert.equal(active("keep-lookout").status, retry ? "saved" : "not-earned");
     assert.equal(seal(restored), retry ? "lit" : "inactive");
-    assert.equal(buildJournal(hud()).find(({ courseId }) => courseId === "ember")?.locked, !retry);
+    assert.equal(buildJournal(hud()).find(({ courseId }) => courseId === "clouds")?.locked, !retry);
     assert.equal(restored.masteryQualified, false);
     assert.equal(restored.checkpointRank, 0);
     assert.equal(restored.reds, 0);

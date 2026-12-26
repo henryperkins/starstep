@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { campaignFreeze, compareFreeze, encodeFreeze, firstClear, routeIdentity } from "@/game/campaign-freeze";
 import { journeys, recordJourney, replayM3 } from "@/game/m3-replay";
 import { isMainModule } from "./with-app-env.mjs";

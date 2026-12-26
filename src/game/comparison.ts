@@ -1,9 +1,5 @@
 import { create } from "zustand";
 
-// Only the full local campaign owns these experiments. Keep them out of
-// historical replays, short art reviews and pinned publishing targets.
-export const reviewBuild = import.meta.env?.VITE_STARSTEP_ENTRY === "integrated";
-
 export const changes = {
   fountain: ["Fountain landing", "Leaves on the far bank reconnect to the west path."],
   gate: ["Gate directions", "Point to the Meadow gate without relying on color or artwork."],
@@ -26,14 +22,14 @@ export function includesChange(choice: Comparison, change: Change) {
   return choice.after && (choice.focus === "all" || choice.focus === change);
 }
 
-export const useComparison = create<Comparison>(() => ({ focus: "all", after: reviewBuild, quick: false }));
+export const useComparison = create<Comparison>(() => ({ focus: "all", after: true, quick: false }));
 
 export function changed(change: Change) {
-  return reviewBuild && includesChange(useComparison.getState(), change);
+  return includesChange(useComparison.getState(), change);
 }
 
 export function useChange(change: Change) {
-  return useComparison((state) => reviewBuild && includesChange(state, change));
+  return useComparison((state) => includesChange(state, change));
 }
 
 export function flipComparison() {

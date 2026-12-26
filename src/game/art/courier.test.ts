@@ -6,8 +6,8 @@ import { BufferAttribute, BufferGeometry, Group, Mesh, MeshToonMaterial, Quatern
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { CLIMB_TUNE, mantlePose } from "@/game/climb";
-import { buildIntegratedContext } from "@/game/content/review-context";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { buildIntegratedContext } from "@/game/content/integrated";
+import { courseFixture } from "@/game/test-fixture";
 import { CONTACT_TUNE, TUNE, type Action } from "@/game/sim";
 import { perform } from "./courier.ts";
 import { follow } from "./courier-follow.ts";

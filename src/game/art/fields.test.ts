@@ -5,7 +5,7 @@ import { Inlay } from "./inlay.ts";
 import { banks } from "./cut-banks.ts";
 import { joinDeck } from "./timber-kit.ts";
 import { grassWash } from "./grass-wash.ts";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { edges } from "@/game/art/terraces";
 import { wildflowers, clusterVerge } from "./wildflowers.ts";
 import { orchardAnchors } from "@/game/art/terrain";

@@ -4,12 +4,12 @@ import {
   advanceAttempt, beginLongJumpAttempt, cancelLongJumpAttempt, createLongJumpState, landLongJumpAttempt,
   type AttemptEvent, type AttemptRule, type AttemptState, type LongJumpState,
 } from "@/game/course-rules";
-import { m2Context } from "@/game/content/m2-context";
-import { runReplay } from "@/game/diagnostics";
+import { integratedContext } from "@/game/levels";
+import { playBranch } from "@/game/tests/m3-play";
 import { setTouchMove } from "@/game/input";
 import { LEVELS } from "@/game/levels";
-import { m2WallPractice } from "@/game/m2-routes";
-import { courseFixture, memoryStorage } from "@/game/m2-test-fixture";
+import { wallPractice } from "@/game/m3-routes";
+import { courseFixture } from "@/game/test-fixture";
 import type { Sim } from "@/game/sim";
 import type { CampaignContext } from "@/game/progression";
 
@@ -34,7 +34,7 @@ function run(rule: AttemptRule, events: readonly AttemptEvent[], from: AttemptSt
   return { state, qualifiedAt };
 }
 
-test("Timber's rule names the supports M2 configures for the Meadow", () => {
+test("Timber's rule names the supports the campaign configures for the Meadow", () => {
   assert.deepEqual(LEVELS.meadow.longJump, { fromSupport: 19, toSupport: 20, retainAfterRecovery: true });
 });
 
@@ -94,8 +94,8 @@ test("interrupted or off-support arrivals never qualify", () => {
   for (const events of interruptions) assert.equal(run(timber, events).state.qualified, false, JSON.stringify(events));
 });
 
-/** M2's original helper, fed the same events the simulation sends it. */
-function m2(state: LongJumpState, event: AttemptEvent): { state: LongJumpState; justQualified: boolean } {
+/** Meadow's original helper, fed the same events the simulation sends it. */
+function timberHelper(state: LongJumpState, event: AttemptEvent): { state: LongJumpState; justQualified: boolean } {
   switch (event.kind) {
     case "launch": return { state: beginLongJumpAttempt(state, event.support, event.action), justQualified: false };
     case "land": return landLongJumpAttempt(state, event.preLandAction!, event.support);
@@ -104,7 +104,7 @@ function m2(state: LongJumpState, event: AttemptEvent): { state: LongJumpState; 
   }
 }
 
-test("Timber's rule and M2's original helper agree on every event sequence up to four long", () => {
+test("Timber's rule and Meadow's original helper agree on every event sequence up to four long", () => {
   const alphabet: AttemptEvent[] = [
     launch(19), launch(19, "jump"), launch(20), land(20), land(20, "jump"), land(19), kick(19),
     ...(["override", "damage", "respawn", "reset"] as const).map((kind) => ({ kind })),
@@ -118,7 +118,7 @@ test("Timber's rule and M2's original helper agree on every event sequence up to
       let helper = createLongJumpState(19, 20, true);
       for (const event of events) {
         const a = advanceAttempt(timber, rule, event);
-        const b = m2(helper, event);
+        const b = timberHelper(helper, event);
         rule = a.state;
         helper = b.state;
         const label = JSON.stringify(events);
@@ -132,7 +132,7 @@ test("Timber's rule and M2's original helper agree on every event sequence up to
   assert.equal(compared, 11 + 11 ** 2 + 11 ** 3 + 11 ** 4);
 });
 
-const bound = (course: "keep" | "meadow", rules: AttemptRule[]): CampaignContext => ({ ...m2Context, attempts: { [course]: rules } });
+const bound = (course: "keep" | "meadow", rules: AttemptRule[]): CampaignContext => ({ ...integratedContext, attempts: { [course]: rules } });
 
 function pose(sim: Sim, x: number, y: number, z: number) {
   Object.assign(sim.player.pos, { x, y, z });
@@ -140,7 +140,7 @@ function pose(sim: Sim, x: number, y: number, z: number) {
   Object.assign(sim.player, { grounded: false, support: -1, coyote: 0, action: "idle" });
 }
 
-/** MR-04's coyote run onto Timber's landing, checking the bound rule against M2's helper after every tick. */
+/** MR-04's coyote run onto Timber's landing, checking the bound rule against Meadow's helper after every tick. */
 function coyoteTimber(context: CampaignContext) {
   const f = courseFixture("meadow", { x: 16.48, y: 2.83, z: 11 }, context);
   const { sim } = f;
@@ -160,7 +160,7 @@ function coyoteTimber(context: CampaignContext) {
   return { ...f, tick };
 }
 
-test("the simulation's own coyote launch and landing drive a bound rule exactly as they drive M2's helper", (t) => {
+test("the simulation's own coyote launch and landing drive a bound rule exactly as they drive Meadow's helper", (t) => {
   const f = coyoteTimber(bound("meadow", [timber]));
   t.after(() => f.input.dispose());
   const { sim, tick } = f;
@@ -175,7 +175,7 @@ test("the simulation's own coyote launch and landing drive a bound rule exactly 
   assert.deepEqual(sim.attemptState("meadow-mastery"), START, "restart resets the attempt");
 });
 
-test("shortcuts and interrupted flights leave a bound rule unqualified, as they leave M2's helper", (t) => {
+test("shortcuts and interrupted flights leave a bound rule unqualified, as they leave Meadow's helper", (t) => {
   for (const variant of ["deck", "normal", "dive", "pound", "damage"]) {
     const f = courseFixture("meadow", { x: 15.3, y: 2.83, z: 11 }, bound("meadow", [timber]));
     t.after(() => f.input.dispose());
@@ -199,7 +199,7 @@ test("shortcuts and interrupted flights leave a bound rule unqualified, as they 
   }
 });
 
-test("a bound rule, not M2's helper, decides its mastery crest on actual eligible contact", (t) => {
+test("a bound rule, not Meadow's helper, decides its mastery crest on actual eligible contact", (t) => {
   for (const [rule, earns] of [[timber, true], [{ ...timber, steps: [launch(18), land(20)] }, false]] as const) {
     const f = courseFixture("meadow", { x: 15.3, y: 2.83, z: 11 }, bound("meadow", [rule as AttemptRule]));
     t.after(() => f.input.dispose());
@@ -208,7 +208,7 @@ test("a bound rule, not M2's helper, decides its mastery crest on actual eligibl
     tick(["KeyW"], 14);
     tick(["KeyW", "ShiftLeft", "Space"]);
     tick(["KeyW", "Space"], 22);
-    assert.equal(sim.masteryQualified, true, "M2's helper saw Timber's long jump either way");
+    assert.equal(sim.masteryQualified, true, "Meadow's helper saw Timber's long jump either way");
     assert.equal(sim.found.has("meadow-mastery"), earns);
   }
 });
@@ -216,17 +216,17 @@ test("a bound rule, not M2's helper, decides its mastery crest on actual eligibl
 test("an accepted wall kick reports the wall it kicked", () => {
   const rule = (first: number, second: number): AttemptRule => ({ crestId: "keep-courtyard", retainAfterRecovery: false, steps: [kick(first), kick(second)] as AttemptRule["steps"] });
   let qualified: boolean | undefined;
-  runReplay(m2WallPractice, (_snapshot, _tick, sim) => { qualified = sim.attemptState("keep-courtyard")?.qualified; }, bound("keep", [rule(13, 14)]), memoryStorage());
+  playBranch(wallPractice, (sim) => { qualified = sim.attemptState("keep-courtyard")?.qualified; }, bound("keep", [rule(13, 14)]), "free");
   assert.equal(qualified, true, "the practice route kicks wall 13, then wall 14");
-  runReplay(m2WallPractice, (_snapshot, _tick, sim) => { qualified = sim.attemptState("keep-courtyard")?.qualified; }, bound("keep", [rule(14, 13)]), memoryStorage());
+  playBranch(wallPractice, (sim) => { qualified = sim.attemptState("keep-courtyard")?.qualified; }, bound("keep", [rule(14, 13)]), "free");
   assert.equal(qualified, false);
 });
 
 test("attempt state joins the replay state only where a course binds rules", (t) => {
-  const plain = courseFixture("meadow", undefined, m2Context);
+  const plain = courseFixture("meadow", undefined, integratedContext);
   const ruled = courseFixture("meadow", undefined, bound("meadow", [timber]));
   t.after(() => { plain.input.dispose(); ruled.input.dispose(); });
-  assert.equal("attempts" in plain.sim.replayState(), false, "M2's hashed state keeps its exact shape");
+  assert.equal("attempts" in plain.sim.replayState(), false, "no ordered attempt bound to this course");
   assert.deepEqual((ruled.sim.replayState() as { attempts?: unknown }).attempts, [["meadow-mastery", START]]);
   assert.equal(plain.sim.attemptState("meadow-mastery"), null);
 });

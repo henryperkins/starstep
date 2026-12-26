@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { RunCamera } from "@/game/camera-control";
 import { CHASE_CAMERA } from "@/game/camera-lens";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { setTouchMove } from "@/game/input";
 import { Sim } from "@/game/sim";
 
@@ -191,13 +191,13 @@ test("no automatic rotation while reversing, jumping, wall kicking or riding a m
   assert.equal(sim.player.grounded, false);
   close(sim.camYaw, launch);
   sim.load("clouds", false);
-  const mover = sim.colliders[6];
-  Object.assign(sim.player.pos, { x: (mover.minX + mover.maxX) / 2, y: mover.maxY + 0.58, z: -38 });
-  sim.player.support = 6;
+  const mover = sim.colliders[4];
+  Object.assign(sim.player.pos, { x: (mover.minX + mover.maxX) / 2, y: mover.maxY + 0.58, z: -44.35 });
+  sim.player.support = 4;
   sim.player.grounded = true;
   setTouchMove(0.24, 0);
   tick([], 36);
-  assert.equal(sim.player.support, 6);
+  assert.equal(sim.player.support, 4);
   close(sim.camYaw, 0);
 });
 

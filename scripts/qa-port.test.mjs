@@ -42,8 +42,17 @@ test("a free port can be claimed and the identity must match exactly", async () 
   assert.equal(candidateMatches("abc\n", "abc"), false);
 });
 
-test("qaServerCommand launches with-app-env via node without shell for dev and production", () => {
-  const dev = qaServerCommand("dev", QA_DEV_PORT);
+test("QA uses ordinary npm paths and refuses unknown modes", () => {
+  for (const [mode, script] of [["dev", "dev"], ["production", "preview"]]) {
+    const cmd = qaServerCommand(mode, 5010, "npm-cli.js");
+    assert.equal(cmd.command, process.execPath);
+    assert.deepEqual(cmd.args, ["npm-cli.js", "run", script, "--", "--host", "127.0.0.1", "--port", "5010", "--strictPort"]);
+  }
+  assert.throws(() => qaServerCommand("ember", 5010), /Choose/);
+});
+
+test("a standalone script uses the same app environment wrapper", () => {
+  const dev = qaServerCommand("dev", QA_DEV_PORT, null);
   assert.equal(dev.command, process.execPath);
   assert.deepEqual(dev.args, [
     "scripts/with-app-env.mjs",
@@ -55,7 +64,7 @@ test("qaServerCommand launches with-app-env via node without shell for dev and p
     String(QA_DEV_PORT),
     "--strictPort",
   ]);
-  const prod = qaServerCommand("production", QA_PREVIEW_PORT);
+  const prod = qaServerCommand("production", QA_PREVIEW_PORT, null);
   assert.equal(prod.command, process.execPath);
   assert.deepEqual(prod.args, [
     "scripts/with-app-env.mjs",

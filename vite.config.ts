@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import type { Plugin } from "vite";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -14,16 +14,7 @@ import { isMigrationFile } from "./scripts/migration-plan.mjs";
 import { gameOutput } from "./scripts/game-build.mjs";
 import { gameEntry } from "./scripts/game-entry.mjs";
 
-const reviewStage = process.env.VITE_STARSTEP_REVIEW_STAGE ?? "";
-const reviewArt = process.env.VITE_STARSTEP_REVIEW_ART ?? "";
-const qaStage = process.env.STARSTEP_QA_BUILD ?? "";
-const localReview = ["integrated", "ring", "ember"].includes(qaStage)
-  ? join(import.meta.dirname, "artifacts", "game-qa", "study-" + qaStage)
-  : process.env.STARSTEP_M3_BUILD !== "1" &&
-  reviewStage === "ember" &&
-  (reviewArt === "illustrated" || reviewArt === "graybox")
-    ? join(import.meta.dirname, "artifacts", "game-qa", `ember-${reviewArt}`)
-    : null;
+import { verifyPreview } from "./scripts/build-proof.mjs";
 
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
@@ -187,10 +178,11 @@ function qaIdentityPlugin(): Plugin {
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
-export default defineConfig(({ command, isPreview, mode }) => ({
-  // Nitro preview resolves last-build.json from Vite's root. Never use
-  // the ordinary M2 build index when serving an isolated campaign.
-  ...(isPreview && qaStage && localReview ? { root: localReview } : {}),
+export default defineConfig(({ command, isPreview, mode }) => {
+  const env = { ...loadEnv(mode, import.meta.dirname, ["STARSTEP_", "VITE_STARSTEP_"]), ...process.env };
+  gameEntry(env, { command, isPreview, mode });
+  if (isPreview) verifyPreview(import.meta.dirname);
+  return {
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -203,13 +195,6 @@ export default defineConfig(({ command, isPreview, mode }) => ({
     strictPort: true,
   },
   resolve: { tsconfigPaths: true },
-  // Resolve once for the server and browser. URL parameters and saved data
-  // cannot turn an integrated game into a partial review or a legacy client.
-  define: {
-    "import.meta.env.VITE_STARSTEP_ENTRY": JSON.stringify(gameEntry(process.env, { command, isPreview, mode })),
-    "import.meta.env.VITE_STARSTEP_REVIEW_STAGE": JSON.stringify(reviewStage),
-    "import.meta.env.VITE_STARSTEP_REVIEW_ART": JSON.stringify(reviewArt),
-  },
   plugins: [
     qaIdentityPlugin(),
     pgliteBootstrapPlugin(),
@@ -220,14 +205,12 @@ export default defineConfig(({ command, isPreview, mode }) => ({
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
-    tanstackStart(isPreview && qaStage && localReview
-      ? { srcDirectory: relative(localReview, join(import.meta.dirname, "src")) }
-      : {}),
+    tanstackStart(),
     ...(command === "build" || isPreview
       ? [
           nitro({
             preset: "vercel",
-            // Only the M3 publisher can prepare the root prebuilt upload.
+            // Keep local builds separate from hosted output.
             commands: { deploy: "" },
             ...(command === "build"
               ? { output: { dir: gameOutput(import.meta.dirname, process.env, mode) } }
@@ -236,16 +219,10 @@ export default defineConfig(({ command, isPreview, mode }) => ({
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
             serverDir: "./server",
-            // Both the bundle and Nitro's last-build index belong to this review.
-            ...(localReview ? {
-              rootDir: localReview,
-              output: { dir: join(localReview, ".output") },
-              serverDir: join(import.meta.dirname, "server"),
-              publicAssets: [{ dir: join(import.meta.dirname, "public") }],
-            } : {}),
           }),
         ]
       : []),
     viteReact(),
   ],
-}));
+  };
+});

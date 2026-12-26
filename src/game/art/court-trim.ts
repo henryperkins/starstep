@@ -1,5 +1,5 @@
 import * as T from "three";
-import { RESTORE_FACADE, type FacadeLayout } from "@/game/catalog";
+import { M3_FACADE, type FacadeLayout } from "@/game/catalog";
 import type { RestoredCourt, SealSurround } from "@/game/restoration";
 import { constellationProgress } from "@/game/victory";
 import { constellationFit, knots, outlineWings, starThread } from "@/game/art/home-sky";
@@ -168,7 +168,7 @@ function restoredSky(root: T.Group, facade: T.Group, layout: FacadeLayout, regis
 }
 
 export function courtTrim(
-  root: T.Group, facade: T.Group, layout: FacadeLayout = RESTORE_FACADE,
+  root: T.Group, facade: T.Group, layout: FacadeLayout = M3_FACADE,
   frame?: SealSurround, register?: (parts: T.Object3D[]) => void,
 ) {
   const stitches = embroidery();

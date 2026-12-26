@@ -1,5 +1,7 @@
 # STARSTEP — Game development implementation plan
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../scripts/README.md) for all development and testing.
+
 **Date:** 2026-12-10  
 **Goal:** Ship a complete, reliable single-player 3D browser platformer, starting with a verified eight-crest alpha and progressing through a polished vertical slice, complete campaign, beta and release.  
 **Architecture:** Preserve the current imperative Three.js renderer, custom fixed-step character simulation, React overlay and typed levels. Extract ownership boundaries incrementally around verified behavior; add authored assets and campaign content only after proving the core.  
@@ -30,7 +32,7 @@ Latest commit already implements ordered button streams, close-wall camera clipp
 
 Default dependency graph: **M0 → M1 → M2 → scope decision → M3 → M4 → M5 → M6.** Design/art concept work and replay/diagnostics may proceed in parallel after M0, but campaign expansion normally waits for M2 acceptance. Do not implement a finale for an undecided manifest. A content-complete beta means no new mechanics or courses unless a blocking defect requires redesign.
 
-The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md#m3-development-o07-gate-overridden) allows D11–D18 development and local verification on the 16-crest study-Pip campaign before M2 exit. It does not waive formal scope ratification, production, device, or owner acceptance gates.
+The [December 16 O07 override](superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves) allows D11–D18 development and local verification on the 16-crest study-Pip campaign before M2 exit. It does not waive formal scope ratification, production, device, or owner acceptance gates.
 
 ### Global constraints
 
@@ -57,10 +59,10 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Files:** `package.json`, `package-lock.json`, `vite.config.ts`, `scripts/with-app-env.mjs`, `scripts/browser-smoke.mjs`; proposed `docs/verification/baseline.md` and ignored output directory `artifacts/game-qa/`.
 
-- [ ] Acquire a runnable checkout of exact `main` SHA using authorized GitHub access; record OS, Node/npm versions, available browser versions, GPU and deployment/preview configuration. Do not invent build credentials. Confirm the lockfile matches.
-- [ ] Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`; retain exit codes/logs. Build invokes database migration; use a safe isolated development database/env, never production credentials. Identify any inherited scaffold prerequisites instead of bypassing checks silently.
-- [ ] Start `npm run dev` (current port 8080), run browser smoke per script usage. Add a minimal manual/Playwright interaction confirming title → start → movement → pause → resume. Capture desktop 1280×800 and mobile portrait 390×844 plus landscape screenshots and page errors.
-- [ ] Document pass/fail/unavailable separately. If blocked by checkout or environment, stop claiming runtime readiness; resolve access/setup first.
+- Acquire a runnable checkout of exact `main` SHA using authorized GitHub access; record OS, Node/npm versions, available browser versions, GPU and deployment/preview configuration. Do not invent build credentials. Confirm the lockfile matches.
+- Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`; retain exit codes/logs. Build invokes database migration; use a safe isolated development database/env, never production credentials. Identify any inherited scaffold prerequisites instead of bypassing checks silently.
+- Start `npm run dev` (current port 8080), run browser smoke per script usage. Add a minimal manual/Playwright interaction confirming title → start → movement → pause → resume. Capture desktop 1280×800 and mobile portrait 390×844 plus landscape screenshots and page errors.
+- Document pass/fail/unavailable separately. If blocked by checkout or environment, stop claiming runtime readiness; resolve access/setup first.
 
 **Acceptance:** same baseline commands reproducible from clean checkout; logs identify the exact commit. If an existing test fails, preserve failure and classify it before changing source. No production changes.
 
@@ -68,10 +70,10 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** Z1. **Files:** `src/game/game.ts`, `src/game/input.ts`, new `src/game/diagnostics.ts`, `scripts/game-test-register.mjs`, `package.json`, proposed `tests/game/`, `.github/workflows/game-ci.yml` (or approved CI equivalent).
 
-- [ ] Add test-only, read-only snapshot interface: mode, course, tick, pose, velocity, grounded, action, health, red/coin count, known crest IDs, checkpoint and collision IDs. Existing `window.__controlsTest` is a useful starting point, but mutation methods must not be present in production or used for legal acceptance. Add optional debug metrics only under explicit dev/test configuration.
-- [ ] Implement a replay runner with versioned `{manifestVersion, startSave, seed?, tickInputs, expected}` format. Begin with an existing deterministic phase test. Test same input sequence twice from same initial state; final deterministic fields identical. Use read-only traces and explicit end assertions.
-- [ ] Add CI command for unit/game tests and browser correctness. Upload logs/screenshots/replay artifacts. Pin compatible Node/browser versions. Do not represent software rendering timing as real device performance.
-- [ ] Capture baseline frame-time distribution, resource counts, scene draw calls/triangles, first load, transition and memory under 20 transitions. Record actual hardware and browser; ratify or revise GDD §11 budgets with evidence.
+- Add test-only, read-only snapshot interface: mode, course, tick, pose, velocity, grounded, action, health, red/coin count, known crest IDs, checkpoint and collision IDs. Existing `window.__controlsTest` is a useful starting point, but mutation methods must not be present in production or used for legal acceptance. Add optional debug metrics only under explicit dev/test configuration.
+- Implement a replay runner with versioned `{manifestVersion, startSave, seed?, tickInputs, expected}` format. Begin with an existing deterministic phase test. Test same input sequence twice from same initial state; final deterministic fields identical. Use read-only traces and explicit end assertions.
+- Add CI command for unit/game tests and browser correctness. Upload logs/screenshots/replay artifacts. Pin compatible Node/browser versions. Do not represent software rendering timing as real device performance.
+- Capture baseline frame-time distribution, resource counts, scene draw calls/triangles, first load, transition and memory under 20 transitions. Record actual hardware and browser; ratify or revise GDD §11 budgets with evidence.
 
 **Acceptance:** failed movement or save test blocks the verification gate; CI reports run SHA; diagnostics absent or inert in production; device baseline clearly distinguished from CI.
 
@@ -83,10 +85,10 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Consumes/produces:** preserve existing `Actions` during migration; introduce the logical `Transition`/`TickInput` contract from GDD §9 as needed. Map physical bindings to per-source hold states; derive logical transitions only when OR of holds changes. Preserve keyboard/touch event order within observed event stream and poll pad once per frame.
 
-- [ ] Reproduce `Space` held → touch jump down/up → poll; expected no aggregate release and no re-press. Current adapted result `[false,true]` while held is a defect. Test two keyboard bindings for crouch, keyboard+pad, quick tap wholly between polls, release→repress and repeated OS keydown.
-- [ ] Test 30/60/120/144 Hz, long frame stall, multiple ticks/frame, unconsumed queue and blur/visibility/unmount. Focus cancellation discards unseen presses and emits only necessary releases. Test direct pointer/click cancel; gamepad disconnect neutralizes its source. Document unsampled pad tap limit.
-- [ ] Implement source ownership and aggregate transitions; avoid reordering by processing all touch pulses after keyboard pulses. Separate movement axis aggregation from action edges. Ensure release order controls variable-height jump correctly.
-- [ ] Verify every focused case and existing phase tests. Run actual test command; attach input trace on failure.
+- Reproduce `Space` held → touch jump down/up → poll; expected no aggregate release and no re-press. Current adapted result `[false,true]` while held is a defect. Test two keyboard bindings for crouch, keyboard+pad, quick tap wholly between polls, release→repress and repeated OS keydown.
+- Test 30/60/120/144 Hz, long frame stall, multiple ticks/frame, unconsumed queue and blur/visibility/unmount. Focus cancellation discards unseen presses and emits only necessary releases. Test direct pointer/click cancel; gamepad disconnect neutralizes its source. Document unsampled pad tap limit.
+- Implement source ownership and aggregate transitions; avoid reordering by processing all touch pulses after keyboard pulses. Separate movement axis aggregation from action edges. Ensure release order controls variable-height jump correctly.
+- Verify every focused case and existing phase tests. Run actual test command; attach input trace on failure.
 
 **Acceptance:** no phantom or duplicate logical edges; all previously observed taps delivered once; no stuck input, and correct jump height on release/repress.
 
@@ -94,9 +96,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** A1. **Files:** `game.ts`, `input.ts`, `bridge.ts`, `game-overlay.tsx`, `store.ts`, `styles.css`, browser tests. Proposed `input-context.ts` only if needed.
 
-- [ ] Define title/play/pause/crest/transition/recovery context ownership. In pause, keyboard/controller can select all menu actions and resume; DOM controls handle native Enter/Space, focus restored after close. Verify pointer cancel does not attack, touch pointers do not steal each other, modal scroll works, held camera deltas clear on mode change.
-- [ ] Verify device prompt glyph and locked conditions; fix mobile prompt/action overlap if screenshots show it. Title hint teaches stand at arch + interact. Ensure correct active device detection; neutral gamepad glyphs for unknown layouts.
-- [ ] Pause on hidden document, freeze authoritative timers, clear physical inputs and require intentional resume. Test quick mode toggle, restart and return during movement; no stale commands.
+- Define title/play/pause/crest/transition/recovery context ownership. In pause, keyboard/controller can select all menu actions and resume; DOM controls handle native Enter/Space, focus restored after close. Verify pointer cancel does not attack, touch pointers do not steal each other, modal scroll works, held camera deltas clear on mode change.
+- Verify device prompt glyph and locked conditions; fix mobile prompt/action overlap if screenshots show it. Title hint teaches stand at arch + interact. Ensure correct active device detection; neutral gamepad glyphs for unknown layouts.
+- Pause on hidden document, freeze authoritative timers, clear physical inputs and require intentional resume. Test quick mode toggle, restart and return during movement; no stale commands.
 
 **Acceptance:** start, pause, resume, restart and hub return achievable by all three devices; no unintended action from focused UI or cancelled gesture; mobile controls reachable and game stays paused after interruption.
 
@@ -104,10 +106,10 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** A1; can develop alongside A2 with coordinated input interface. **Files:** `sim.ts`, `levels.ts`, `phase1.test.ts`, `phase2.test.ts`, proposed `movement.test.ts`, `collision.test.ts`.
 
-- [ ] Record movement envelopes (apex, duration, horizontal distance, braking) for full/short normal, chained, long, back, wall, dive/slide and pound. Test coyote 100 ms, buffer 120 ms, chain 280 ms boundaries in fixed ticks. Treat values in `TUNE` as baseline; do not globally retune yet.
-- [ ] Test analog partial/diagonal input, ground-to-air transition, long-jump chord, buffered landing, wall jump with same wall vs alternating wall. Existing wall latch checks post-resolution overlap; verify contact identity and meaningful clearance using collision trace, not just a timing threshold. Preserve alternating-wall vault reachability.
-- [ ] Test high-speed narrow wall/floor collisions, corner approaches, overhangs, overlapping solids, thin surfaces, support edges and moving platforms under pause/crest/resume. Validate normal collision resolution does not tunnel or create embedded player.
-- [ ] Test death/respawn/restart/return state invariants (buffer, coyote, crouch, support, wall contact, invulnerability, camera, prompts); use deterministic checkpoints. Implement bounded fixes and only split movement/collision helpers when tests isolate behavior.
+- Record movement envelopes (apex, duration, horizontal distance, braking) for full/short normal, chained, long, back, wall, dive/slide and pound. Test coyote 100 ms, buffer 120 ms, chain 280 ms boundaries in fixed ticks. Treat values in `TUNE` as baseline; do not globally retune yet.
+- Test analog partial/diagonal input, ground-to-air transition, long-jump chord, buffered landing, wall jump with same wall vs alternating wall. Existing wall latch checks post-resolution overlap; verify contact identity and meaningful clearance using collision trace, not just a timing threshold. Preserve alternating-wall vault reachability.
+- Test high-speed narrow wall/floor collisions, corner approaches, overhangs, overlapping solids, thin surfaces, support edges and moving platforms under pause/crest/resume. Validate normal collision resolution does not tunnel or create embedded player.
+- Test death/respawn/restart/return state invariants (buffer, coyote, crouch, support, wall contact, invulnerability, camera, prompts); use deterministic checkpoints. Implement bounded fixes and only split movement/collision helpers when tests isolate behavior.
 
 **Acceptance:** every verb deterministic under tested frame cadences; no same-wall unintended climb, alternate-wall route proven; no stuck/tunnel/unsafe spawn in fixture and recorded route tests. Preserve existing game feel pending M2 human tuning.
 
@@ -115,9 +117,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** A2, A3. **Files:** `view-clip.ts`, `render.ts`, `sim.ts`, `phase2.test.ts`, proposed `camera.test.ts`, browser tests.
 
-- [ ] Verify latest `clipView` cases (0.05, 0.15, 0.20, 0.21 and 0.45 world-unit walls), camera origin inside/at solid, near-plane grazing, corner and moving collider; test final post-smoothing/shake position, not just ray helper.
-- [ ] Separate camera's unshaken base position from presentation shake to prevent accumulated drift. Test smooth recovery and reset after course/respawn/drag; movement basis does not unexpectedly rotate while looking. Preserve full-pitch bounds and provide no-shake baseline.
-- [ ] Capture playable screenshots/videos at representative Meadow, Ring and Ember obstacles. Add airborne landing indicator if needed for depth readability; ensure actual safe surface, not decorative mesh.
+- Verify latest `clipView` cases (0.05, 0.15, 0.20, 0.21 and 0.45 world-unit walls), camera origin inside/at solid, near-plane grazing, corner and moving collider; test final post-smoothing/shake position, not just ray helper.
+- Separate camera's unshaken base position from presentation shake to prevent accumulated drift. Test smooth recovery and reset after course/respawn/drag; movement basis does not unexpectedly rotate while looking. Preserve full-pitch bounds and provide no-shake baseline.
+- Capture playable screenshots/videos at representative Meadow, Ring and Ember obstacles. Add airborne landing indicator if needed for depth readability; ensure actual safe surface, not decorative mesh.
 
 **Acceptance:** no observed camera through terrain on mandatory routes; final view stable, player/landing readable, controls remain consistent. Record tested scenarios and remaining camera limitations.
 
@@ -125,9 +127,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** Z2, A3. **Files:** `sim.ts`, proposed `save.ts` and `save.test.ts`, `game-overlay.tsx`, `store.ts`.
 
-- [ ] Extract v1 parser/writer behind `SaveRepository` with explicit status. Test malformed JSON, unknown IDs, duplicates, wrong versions, disabled storage, quota error, reload and mute. Retain known crests and do not overwrite unsupported future data.
-- [ ] Crest acquired triggers one durable save request; distinguish successful save from in-memory progress. Add warning/retry when persistence fails. No durable progress erased on death/restart/hub.
-- [ ] Test health damage, fall recovery, checkpoint, lava and invulnerability. Record current course-run coin policy; proposed no-halving policy implemented in B1 to avoid unintentionally changing baseline acceptance.
+- Extract v1 parser/writer behind `SaveRepository` with explicit status. Test malformed JSON, unknown IDs, duplicates, wrong versions, disabled storage, quota error, reload and mute. Retain known crests and do not overwrite unsupported future data.
+- Crest acquired triggers one durable save request; distinguish successful save from in-memory progress. Add warning/retry when persistence fails. No durable progress erased on death/restart/hub.
+- Test health damage, fall recovery, checkpoint, lava and invulnerability. Record current course-run coin policy; proposed no-halving policy implemented in B1 to avoid unintentionally changing baseline acceptance.
 
 **Acceptance:** original v1 save remains compatible; all 8 identifiers round-trip; failure explicitly communicated and cannot masquerade as success. No P0 save-loss defects.
 
@@ -135,9 +137,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** A1–A5. **Files:** `levels.ts`, `sim.ts`, `phase2.test.ts`, `tests/game/replays/`, proposed `progression-alpha.test.ts`.
 
-- [ ] Build a deterministic legal input route for each original crest: `keep-roof`, `meadow-summit`, `meadow-secret`, `meadow-reds`, `clouds-far`, `clouds-reds`, `ember-vault`, `ember-reds`. Start from real title/save, walk to gate and interact, satisfy 0/1/3 thresholds, use real return action. Preserve starting geometry except fixes necessary for reachability.
-- [ ] Assert actual crest IDs, no duplicates, real red count, gates and persisted progress after reload. Split test names: focused partial traversal vs legal whole-route collection. Include failures/recovery and return from each course.
-- [ ] Human test each mandatory route on desktop, controller and physical mobile. Use evidence clips/screenshots; report full route vs partial, assist settings and failures. If a route cannot be completed, adjust geometry/tuning narrowly, rerun all impacted replays.
+- Build a deterministic legal input route for each original crest: `keep-roof`, `meadow-summit`, `meadow-secret`, `meadow-reds`, `clouds-far`, `clouds-reds`, `ember-vault`, `ember-reds`. Start from real title/save, walk to gate and interact, satisfy 0/1/3 thresholds, use real return action. Preserve starting geometry except fixes necessary for reachability.
+- Assert actual crest IDs, no duplicates, real red count, gates and persisted progress after reload. Split test names: focused partial traversal vs legal whole-route collection. Include failures/recovery and return from each course.
+- Human test each mandatory route on desktop, controller and physical mobile. Use evidence clips/screenshots; report full route vs partial, assist settings and failures. If a route cannot be completed, adjust geometry/tuning narrowly, rerun all impacted replays.
 
 **Acceptance:** eight unique IDs collected via legal gameplay, all gates proven, reload returns correct progression, no softlock; human completion of mandatory routes for each input modality. End state is alpha, not full campaign.
 
@@ -145,9 +147,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** Z2; parallel with A3–A6 when disjoint. **Files:** `render.ts`, `game.ts`, `game-canvas.tsx`, `audio.ts`, `input.ts`, `vite.config.ts`, inherited libraries only in separate cleanup.
 
-- [ ] Instrument scene resource ownership; ensure level-only instanced buffers, geometries, unique materials/textures and persistent hero/sky/blob/particle/shadow resources are disposed at proper lifetime. Unsubscribe observers/listeners; remove anonymous context menu handler via stable reference. No double disposal of shared resources.
-- [ ] Test 20 level transitions, 5 remounts, pause/background, WebGL context loss/recovery (or actionable retry), audio unlock/suspend. Confirm memory plateau after warmup and no listener accumulation.
-- [ ] Map inherited auth/db/multiplayer/preview/PWA dependency paths; remove only demonstrated unused code in independent PR with build/preview regression results. Never remove required deployment machinery based solely on filename.
+- Instrument scene resource ownership; ensure level-only instanced buffers, geometries, unique materials/textures and persistent hero/sky/blob/particle/shadow resources are disposed at proper lifetime. Unsubscribe observers/listeners; remove anonymous context menu handler via stable reference. No double disposal of shared resources.
+- Test 20 level transitions, 5 remounts, pause/background, WebGL context loss/recovery (or actionable retry), audio unlock/suspend. Confirm memory plateau after warmup and no listener accumulation.
+- Map inherited auth/db/multiplayer/preview/PWA dependency paths; remove only demonstrated unused code in independent PR with build/preview regression results. Never remove required deployment machinery based solely on filename.
 
 **Acceptance:** no resource count growth across defined soak after warmup; recoverable error UI; unchanged or improved measured frame/load budget. No new architectural dependency required for gameplay.
 
@@ -159,9 +161,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** M1. **Files:** `levels.ts`, `sim.ts`, `store.ts`, `game-overlay.tsx`, new content helper if needed.
 
-- [ ] Graybox Skykeep practice zones and Meadow route; add readable gate conditions, action hints, safe checkpoint and return portal. Introduce course success choice and route/exploration/red/mastery schema. Keep original IDs; add `keep-courtyard`, `keep-lookout`, `meadow-mastery` per GDD. No final gate changes until campaign manifest work.
-- [ ] Implement GDD §5 run-state contract (coins heal, red progress survives checkpoint, no coin-halving, restart/leave reset run state, fall recovery). Add visible red tracker and safe altar; verify no one-way backtrack trap.
-- [ ] Tune jump/landing/camera only using recorded envelope + human feedback, updating all affected replays; prove no baseline crest regression.
+- Graybox Skykeep practice zones and Meadow route; add readable gate conditions, action hints, safe checkpoint and return portal. Introduce course success choice and route/exploration/red/mastery schema. Keep original IDs; add `keep-courtyard`, `keep-lookout`, `meadow-mastery` per GDD. No final gate changes until campaign manifest work.
+- Implement GDD §5 run-state contract (coins heal, red progress survives checkpoint, no coin-halving, restart/leave reset run state, fall recovery). Add visible red tracker and safe altar; verify no one-way backtrack trap.
+- Tune jump/landing/camera only using recorded envelope + human feedback, updating all affected replays; prove no baseline crest regression.
 
 **Acceptance:** new player can start, find Meadow, collect its route crest, return and see hub progress; all 7 hub+Meadow crests reachable, checkpoint and save consistent.
 
@@ -169,9 +171,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Dependencies.** Concept work may proceed alongside B1. Production authoring and integration require the relevant geometry, material and [owner approvals](preproduction/stage7/owner-decisions.md#art-02-amendment-approval). Preserve the limited Skykeep exception. General production release requires both ART-02 gates and separate ART-05 authorization. Proposed production files include `public/assets/`, `assets/manifest.json`, `src/game/assets.ts`, `render.ts`, `audio.ts` and the asset license registry.
 
-- [ ] Follow the [art direction guide](preproduction/Stage7-Art-Direction.md), accepted Pip reference and canonical palette. Use the fox-like proportions, matching dark boots and teal, cream, teal, ochre tail. Disregard the rejected costume details in the generated turnaround. Preserve signed geometry and collision.
-- [ ] Build the normalized GLB export pipeline, asset IDs, license and credit manifest, and import validator. Establish animation names, pivots, and scale. Apply measured texture compression or LOD only when a profile shows a benefit. Keep the procedural fallback as load resilience. Certify the production rig, weights, and 18 usable clips at hero import, not at the four-proxy specimen.
-- [ ] Implement Pip animation feedback and representative props and terrain, the landing marker, audio levels, and licensed or recreated cues. Provide reduced-motion and visual equivalents. Profile the reference course and compare load, draw calls, and frame time with the baseline.
+- Follow the [art direction guide](preproduction/Stage7-Art-Direction.md), accepted Pip reference and canonical palette. Use the fox-like proportions, matching dark boots and teal, cream, teal, ochre tail. Disregard the rejected costume details in the generated turnaround. Preserve signed geometry and collision.
+- Build the normalized GLB export pipeline, asset IDs, license and credit manifest, and import validator. Establish animation names, pivots, and scale. Apply measured texture compression or LOD only when a profile shows a benefit. Keep the procedural fallback as load resilience. Certify the production rig, weights, and 18 usable clips at hero import, not at the four-proxy specimen.
+- Implement Pip animation feedback and representative props and terrain, the landing marker, audio levels, and licensed or recreated cues. Provide reduced-motion and visual equivalents. Profile the reference course and compare load, draw calls, and frame time with the baseline.
 
 **Acceptance.** Under [approved v0.4.1](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md), complete ART-02A with the paired device results and one owner-selected profile. Apply the [D8 decision](preproduction/stage7/owner-decisions.md#conditional-d8-acceptance). Complete ART-02B with the playable Skykeep opening and separately accepted camera and controls. Obtain the owner’s [visual acceptance of the fully illustrated playable build](preproduction/stage7/owner-decisions.md#playable-art-acceptance) for each remaining art phase. Required production imports must pass the v0.4 checks, stay within the ratified performance budget or an explicit revision, and match gameplay collision. A fallback alone cannot pass.
 
@@ -179,16 +181,16 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** B1; coordinate visual language with B2. **Files:** `game-overlay.tsx`, `store.ts`, `styles.css`, proposed `components/game/{Title,Pause,Journal,Settings}.tsx` if extraction justified.
 
-- [ ] Implement compact HUD, device-aware hints, pause focus/controls reference, course objective journal and route success overlay; meaningful health/checkpoint/save feedback; show locked conditions without giant overlay.
-- [ ] Basic settings (volume, reduced shake/motion, sensitivity) persist; test native keyboard/controller/touch navigation, screen orientation, safe areas and readable text. Complete configurable bindings/handedness in D1.
-- [ ] Run first-time playtest from GDD §1. Measure time to movement, route crest success, failure and confusion. Capture observations with build ID, not self-reported impressions.
+- Implement compact HUD, device-aware hints, pause focus/controls reference, course objective journal and route success overlay; meaningful health/checkpoint/save feedback; show locked conditions without giant overlay.
+- Basic settings (volume, reduced shake/motion, sensitivity) persist; test native keyboard/controller/touch navigation, screen orientation, safe areas and readable text. Complete configurable bindings/handedness in D1.
+- Run first-time playtest from GDD §1. Measure time to movement, route crest success, failure and confusion. Capture observations with build ID, not self-reported impressions.
 
 **Acceptance:** target ≥80% first-route success within 15 minutes on each modality in formative sample, or iterate and document why target missed. HUD never obscures required landing. B2+B3 meet initial performance and accessibility checks.
 
 ### M2 scope decision
 
-- [ ] Approve style, asset production cost, measured movement envelope, mobile performance and user-test results. Decide full 24-crest scope or 16-crest fallback using GDD §6.5. If full campaign threatens stability or cannot be staffed, choose fallback before content authoring.
-- [ ] Freeze objective ID/name manifest, gate progression and asset budgets for chosen version. Update GDD and tests together. Retain current alpha branch/tag or immutable commit as recovery point.
+- Approve style, asset production cost, measured movement envelope, mobile performance and user-test results. Decide full 24-crest scope or 16-crest fallback using GDD §6.5. If full campaign threatens stability or cannot be staffed, choose fallback before content authoring.
+- Freeze objective ID/name manifest, gate progression and asset budgets for chosen version. Update GDD and tests together. Retain current alpha branch/tag or immutable commit as recovery point.
 
 ## 6. M3 — Complete campaign and progression
 
@@ -196,9 +198,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** M2 decision. **Files:** `levels.ts`, new `content/schema.ts`, `content/validate.ts`, course modules as justified, `progression.ts`, tests.
 
-- [ ] Add course/objective kinds, stable crest IDs, route ID, gates (count and required route IDs), checkpoints/returns, lesson/asset refs and collision metadata. Generate `ALL_STARS` and UI totals from chosen manifest, not duplicated constants. Existing course definitions migrate without lost IDs.
-- [ ] Validator rejects duplicate IDs, unknown gate dependencies, invalid red counts (exactly 8 per red objective), unsafe spawn/return, missing assets and impossible/cyclic unlock graph. Prove route-only-required + optional paths with exhaustive crest-subset or equivalent monotone reachability logic. For full scope verify 0/3/6/10/14/18 gates and finale 19 minimum; fallback 0/3/6/12 and 13 minimum.
-- [ ] Add legal route fixtures with start save/gate conditions and expected end crest; each fixture recorded via valid input. Keep debug teleport tests separate.
+- Add course/objective kinds, stable crest IDs, route ID, gates (count and required route IDs), checkpoints/returns, lesson/asset refs and collision metadata. Generate `ALL_STARS` and UI totals from chosen manifest, not duplicated constants. Existing course definitions migrate without lost IDs.
+- Validator rejects duplicate IDs, unknown gate dependencies, invalid red counts (exactly 8 per red objective), unsafe spawn/return, missing assets and impossible/cyclic unlock graph. Prove route-only-required + optional paths with exhaustive crest-subset or equivalent monotone reachability logic. For full scope verify 0/3/6/10/14/18 gates and finale 19 minimum; fallback 0/3/6/12 and 13 minimum.
+- Add legal route fixtures with start save/gate conditions and expected end crest; each fixture recorded via valid input. Keep debug teleport tests separate.
 
 **Acceptance:** catalog has exactly 24 (or 16) unique IDs, all eight originals unchanged, both all-red-skipped and all-course-mastery-skipped campaign paths feasible, no deadlocked gate or invalid return.
 
@@ -206,9 +208,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** A5, C1. **Files:** `save.ts`, `progression.ts`, `sim.ts`, `store.ts`, `save.test.ts`.
 
-- [ ] Implement `SaveV2`, new `starstep-save-v2` key, migration preserving v1 crest/mute and previously unlocked Ring/Ember access by valid counts. Retain v1 backup. Validate IDs and settings; unknown-version data remains untouched.
-- [ ] Add completion derivation and save transactional failure/retry, optional export/import only with validation and explicit overwrite confirmation. Test empty/partial/complete v1, duplicate unknowns, old access grandfathering, v2 reload and quota failure before write.
-- [ ] Ensure finale eligibility requires all selected route IDs + count despite legacy access. Restore start at Skykeep; UI explains run-state reset.
+- Implement `SaveV2`, new `starstep-save-v2` key, migration preserving v1 crest/mute and previously unlocked Ring/Ember access by valid counts. Retain v1 backup. Validate IDs and settings; unknown-version data remains untouched.
+- Add completion derivation and save transactional failure/retry, optional export/import only with validation and explicit overwrite confirmation. Test empty/partial/complete v1, duplicate unknowns, old access grandfathering, v2 reload and quota failure before write.
+- Ensure finale eligibility requires all selected route IDs + count despite legacy access. Restore start at Skykeep; UI explains run-state reset.
 
 **Acceptance:** migration retains progress and legacy access without unlocking finale prematurely; failing save never erases source backup; final crest persists and postgame state reloads.
 
@@ -216,9 +218,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** C1 and movement/camera acceptance; parallel course ownership with review of shared helpers. **Files:** course definitions in `levels.ts` or `content/courses/{clouds,ember}.ts`, asset manifest, replay tests.
 
-- [ ] Ring: preserve `clouds-far` and `clouds-reds`; add secret/mastery; teach safe long jump and mover timing; checkpoint/return and red altar; depth readable.
-- [ ] Ember: preserve `ember-vault` and `ember-reds`; add secret/mastery; safe alternating-wall lesson, hazard readability, real vault arrival. No new mandatory skill.
-- [ ] Author grayboxes, record each legal crest replay, then art/audio integration, device playtest and optimization. Regression-test existing routes before each content commit.
+- Ring: preserve `clouds-far` and `clouds-reds`; add secret/mastery; teach safe long jump and mover timing; checkpoint/return and red altar; depth readable.
+- Ember: preserve `ember-vault` and `ember-reds`; add secret/mastery; safe alternating-wall lesson, hazard readability, real vault arrival. No new mandatory skill.
+- Author grayboxes, record each legal crest replay, then art/audio integration, device playtest and optimization. Regression-test existing routes before each content commit.
 
 **Acceptance:** four crests per course; all eight across these two courses collected legally, mandatory routes passed by humans on all modalities; red routes and returns safe.
 
@@ -226,8 +228,8 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** C1, B2, scope decision. **Files:** `content/courses/tideglass.ts`, manifest/assets/replays; extend `CourseId` and catalog. Do not add if fallback chosen.
 
-- [ ] Build graybox docks, moving platforms and safe timing lesson; water fall hazard uses existing recovery system. Add `tideglass-main`, `tideglass-secret`, `tideglass-reds`, `tideglass-mastery`.
-- [ ] Prove legal acquisition and returns. Add an opaque painted sea-glass and timber kit, plus audio, within budget. Test touch on the current mobile render profile. Do not add a quality-mode setting in this package.
+- Build graybox docks, moving platforms and safe timing lesson; water fall hazard uses existing recovery system. Add `tideglass-main`, `tideglass-secret`, `tideglass-reds`, `tideglass-mastery`.
+- Prove legal acquisition and returns. Add an opaque painted sea-glass and timber kit, plus audio, within budget. Test touch on the current mobile render profile. Do not add a quality-mode setting in this package.
 
 **Acceptance:** 4/4 legal crests, main route all modalities, no new physics verb, budget pass. If this package overruns, review scope as a formal change; do not leave incomplete gate.
 
@@ -235,8 +237,8 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** C1, B2, scope decision; coordinate with C4 for skill progression, can graybox independently. **Files:** `content/courses/moonwood.ts`, manifest/assets/replays, catalog.
 
-- [ ] Build canopy branches, wall/chain jumps and moving-platform combination; light/readability constraints. Add `moonwood-main`, `moonwood-secret`, `moonwood-reds`, `moonwood-mastery`.
-- [ ] Prove legal routes. Polish with shared kits, painted lantern accents, and bounded lighting. No violet-gray gloom and no light per lantern. Test visibility on the current mobile render profile.
+- Build canopy branches, wall/chain jumps and moving-platform combination; light/readability constraints. Add `moonwood-main`, `moonwood-secret`, `moonwood-reds`, `moonwood-mastery`.
+- Prove legal routes. Polish with shared kits, painted lantern accents, and bounded lighting. No violet-gray gloom and no light per lantern. Test visibility on the current mobile render profile.
 
 **Acceptance:** 4/4 legal crests, main route all modalities, clear safe landings, budget pass.
 
@@ -244,9 +246,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** C2, C3 and C4/C5 if full scope. **Files:** finale content, `progression.ts`, `sim.ts`, `game-overlay.tsx`, `store.ts`, `save.ts`, campaign replays.
 
-- [ ] Implement `crown-finale` and selected manifest gate, three short capstone segments and checkpoints. Complete hub restoration, skippable victory/credits, Continue and 100% feedback. No boss/new mechanics (the December 19, 2026 wall climb and ledge grab are an approved M3-wide exception; Crown requires neither, see the [dated note](superpowers/plans/2026-12-15-m2-and-16-crest-m3.md)). Return to hub is safe and idempotent; replay finale does not duplicate crest.
-- [ ] Record one legal new-save full campaign replay: enter each required course, satisfy gates, acquire finale, reload, continue. Add completionist replay(s) proving every crest, including optional courses, and no forced red/course-mastery objective. Test migrated saves, interrupted celebration and already-complete save.
-- [ ] Human completion passes for main campaign on three input modalities; measure target campaign duration and completionist sample. Freeze content; only correct defects after this milestone.
+- Implement `crown-finale` and selected manifest gate, three short capstone segments and checkpoints. Complete hub restoration, skippable victory/credits, Continue and 100% feedback. No boss/new mechanics (the December 19, 2026 wall climb and ledge grab are an approved M3-wide exception; Crown requires neither, see the [dated note](superpowers/plans/2026-12-15-integrated-campaign-history.md#campaign-and-saves)). Return to hub is safe and idempotent; replay finale does not duplicate crest.
+- Record one legal new-save full campaign replay: enter each required course, satisfy gates, acquire finale, reload, continue. Add completionist replay(s) proving every crest, including optional courses, and no forced red/course-mastery objective. Test migrated saves, interrupted celebration and already-complete save.
+- Human completion passes for main campaign on three input modalities; measure target campaign duration and completionist sample. Freeze content; only correct defects after this milestone.
 
 **Acceptance:** chosen 24/16 IDs collectible, minimum victory at 19/13, 100% recognized separately, credits skippable, save durable. Full campaign and content completeness evidence at exact SHA.
 
@@ -256,9 +258,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** B3, C2, C6. **Files:** UI components, bindings/input contexts, save/settings, audio/camera, CSS and browser tests.
 
-- [ ] Add remapping with duplicate/conflict detection/reset, invert/sensitivity/dead-zone, touch size/handedness, separate SFX/music and motion/shake. Persist validated settings without an assist penalty. Test settings changes during pause and reload, gamepad menus and keyboard focus restoration.
-- [ ] Qualify the existing [Performance, Balanced and High presets](STARSTEP-Graphics-Update.md#graphics-choices) on target devices, including next-launch changes, capability limits and session-only recovery. Evaluate automatic selection separately if sustained measurements justify it. Keep manual choices available.
-- [ ] Verify focus order, keyboard activation, meaningful ARIA status, visible contrast and color-independent hazard/coin differentiation, safe touch target size, mobile portrait/landscape, menu scroll/zoom. Provide visual equivalent of key audio cues. Fix inaccessible control routes; document remaining limitations of spatial platforming.
+- Add remapping with duplicate/conflict detection/reset, invert/sensitivity/dead-zone, touch size/handedness, separate SFX/music and motion/shake. Persist validated settings without an assist penalty. Test settings changes during pause and reload, gamepad menus and keyboard focus restoration.
+- Qualify the existing [Performance, Balanced and High presets](STARSTEP-Graphics-Update.md#graphics-choices) on target devices, including next-launch changes, capability limits and session-only recovery. Evaluate automatic selection separately if sustained measurements justify it. Keep manual choices available.
+- Verify focus order, keyboard activation, meaningful ARIA status, visible contrast and color-independent hazard/coin differentiation, safe touch target size, mobile portrait/landscape, menu scroll/zoom. Provide visual equivalent of key audio cues. Fix inaccessible control routes; document remaining limitations of spatial platforming.
 
 **Acceptance:** each device independently navigates all mandatory menus and route actions; settings persist; reduced motion changes presentation without changing physics.
 
@@ -266,9 +268,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** A7, B2, C6. **Files:** `render.ts`, resource/asset/camera helpers, `game.ts`, `diagnostics.ts`, assets and performance tests.
 
-- [ ] Measure GDD §11 on actual reference devices: p75 cold load/interactive, p95 frames/transition, transfers, draw calls, memory/resource counts, long session and repeated load/remount. Record baseline vs candidate with same device/browser/network.
-- [ ] Optimize measured bottlenecks first, including batching, prop instancing, cached animated nodes, shadows, pixel ratio, LOD/texture size and unnecessary React updates and allocations. Performance retains cues, collision and readability. Never reduce simulation tick rate for graphics quality.
-- [ ] Verify context loss/recovery, hidden tab lifecycle and failed asset/load UI; 30-minute soak, 20 transitions, 5 remounts. Capture CPU/GPU profiles and evidence of plateau, not merely memory estimates.
+- Measure GDD §11 on actual reference devices: p75 cold load/interactive, p95 frames/transition, transfers, draw calls, memory/resource counts, long session and repeated load/remount. Record baseline vs candidate with same device/browser/network.
+- Optimize measured bottlenecks first, including batching, prop instancing, cached animated nodes, shadows, pixel ratio, LOD/texture size and unnecessary React updates and allocations. Performance retains cues, collision and readability. Never reduce simulation tick rate for graphics quality.
+- Verify context loss/recovery, hidden tab lifecycle and failed asset/load UI; 30-minute soak, 20 transitions, 5 remounts. Capture CPU/GPU profiles and evidence of plateau, not merely memory estimates.
 
 **Acceptance:** locked budgets pass or documented explicit scope/quality decision before release; no crash, unbounded resource growth, UI freeze or lost progress. Real hardware evidence required.
 
@@ -276,9 +278,9 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** D1, D2, C6. **Files:** `tests/game/`, device matrix, QA artifacts, `package.json`, CI.
 
-- [ ] Execute desktop Chrome/Firefox/Safari/Edge where supported, physical iOS Safari/Android Chrome, standard controller, keyboard/mouse, portrait and landscape. Capture title/hub/gate, each course, checkpoint, crest, menu, error and victory screenshots.
-- [ ] Regression suite covers all movement, gate thresholds, mixed-source input, pause, focus, interruption, camera, saves, retries, return, every objective and finale; actual full `npm test`, typecheck/lint/build and browser test results logged.
-- [ ] Triage defects P0–P3, attach reproduction steps, build/device, expected vs actual, screenshot or replay. Fix P0/P1; P2 defer only with explicit reason and no broken required route. Retest impacted prior courses.
+- Execute desktop Chrome/Firefox/Safari/Edge where supported, physical iOS Safari/Android Chrome, standard controller, keyboard/mouse, portrait and landscape. Capture title/hub/gate, each course, checkpoint, crest, menu, error and victory screenshots.
+- Regression suite covers all movement, gate thresholds, mixed-source input, pause, focus, interruption, camera, saves, retries, return, every objective and finale; actual full `npm test`, typecheck/lint/build and browser test results logged.
+- Triage defects P0–P3, attach reproduction steps, build/device, expected vs actual, screenshot or replay. Fix P0/P1; P2 defer only with explicit reason and no broken required route. Retest impacted prior courses.
 
 **Acceptance:** complete device matrix and clean candidate evidence, no known P0/P1, content manifest locked, no claims based on mock-only tests.
 
@@ -288,10 +290,10 @@ The [December 16 O07 override](superpowers/plans/2026-12-15-m2-and-16-crest-m3.m
 
 **Depends:** M4 acceptance. **Files:** `README.md`, release notes, `docs/verification/release-1.0.md`, deploy configuration, asset/license manifest, version metadata.
 
-- [ ] Build exact candidate from clean lockfile; attach SHA, dependency/asset manifest, test outputs, browser/device screenshots, performance results, all-crest replays, known issues and migration evidence. Confirm target deployment/preview path and public access policy. No account/login required to play.
-- [ ] Validate staging/preview with isolated storage and production-like configuration, PWA/update/cache behavior where supported, stale bundle/asset mismatch, first load, reload/continue, rollback. No claim of offline support unless tested.
-- [ ] Document rollback to last verified artifact and V2/V1 save compatibility. Retain previous save key; do not downgrade silently. Verify rollback or documented safe recovery strategy with a test save. Obtain explicit release approval before tag/deploy.
-- [ ] Release only the approved artifact; post-deployment smoke and monitor regressions through available user-approved channels. If failure affects saves/playability, stop rollout and use rollback plan.
+- Build exact candidate from clean lockfile; attach SHA, dependency/asset manifest, test outputs, browser/device screenshots, performance results, all-crest replays, known issues and migration evidence. Confirm target deployment/preview path and public access policy. No account/login required to play.
+- Validate staging/preview with isolated storage and production-like configuration, PWA/update/cache behavior where supported, stale bundle/asset mismatch, first load, reload/continue, rollback. No claim of offline support unless tested.
+- Document rollback to last verified artifact and V2/V1 save compatibility. Retain previous save key; do not downgrade silently. Verify rollback or documented safe recovery strategy with a test save. Obtain explicit release approval before tag/deploy.
+- Release only the approved artifact; post-deployment smoke and monitor regressions through available user-approved channels. If failure affects saves/playability, stop rollout and use rollback plan.
 
 **Acceptance:** all gates signed off, candidate immutable and attributable, deployment separately approved, rollback demonstrated, no P0/P1. Release notes distinguish supported platforms and remaining limitations.
 

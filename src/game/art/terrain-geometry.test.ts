@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { CameraCover } from "@/game/camera-cover";
-import { buildReviewContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { LEVELS } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { paints } from "@/game/art/terrain-paint";
 import { towerTiles } from "@/game/art/skykeep-garden";
 import { addTerrain, orchardAnchors, terrainGeometry } from "@/game/art/terrain";
@@ -119,7 +119,7 @@ test("practice finishes only coat their signed walking and wall contact faces", 
   const batches = terrainGeometry("keep", LEVELS.keep.solids);
   for (const [role, quads] of [
     ["lookout", 3],
-    ["pad", 2],
+    ["pad", 3],
     ["wallContact", 2],
     ["roofTile", 1],
   ] as const) {
@@ -210,7 +210,7 @@ test("The playable Meadow uses one Orchard atlas with the original morph-ready M
 });
 
 test("in the illustrated keep only the two practice walls take the practice paint", () => {
-  const { sim, input } = courseFixture("keep", undefined, buildReviewContext("ring", "graybox"));
+  const { sim, input } = courseFixture("keep", undefined, buildIntegratedContext());
   input.dispose();
   const grey = new T.Color(0x9fa8ad);                                 // the practice walls' shaded side (terrain.ts:211)
   const tinted = (index: number) => {

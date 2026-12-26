@@ -96,6 +96,17 @@ async function button(id) {
   if (!element || !element.getClientRects().length) throw Error("Missing " + id + " in " + JSON.stringify(read()));
   element.click();
   await wait(0);
+  // A course letter can sit between a crest decision and its requested
+  // transition. Finish it through the visible Continue button.
+  if (id !== "letter-done") await readLetter();
+}
+async function readLetter() {
+  if (action("letter-done")) {
+    history.push({ letter: true, ...read() });
+    await wait(1100); // Respect the game’s one-second accidental-tap guard.
+    await button("letter-done");
+    if (action("letter-done")) throw Error("Letter did not close after Continue");
+  }
 }
 async function art() {
   const data = canvas()?.dataset;
@@ -198,7 +209,7 @@ function report() {
   };
 }
 window.study = {
-  ready: () => !!(snap() && (!fixedFrames || queued) && action("start") && ["production", "craft"].includes(canvas()?.dataset.pipModel)),
-  read, report, run, keys, frame, releaseClock, deny, button, art, settle, ending,
+  ready: () => !!(snap() && (!fixedFrames || queued) && action("start") && canvas()?.dataset.pipModel === "production"),
+  read, report, run, keys, frame, releaseClock, deny, button, readLetter, art, settle, ending,
   guard: () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true })),
 };

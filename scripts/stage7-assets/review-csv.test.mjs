@@ -5,6 +5,9 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { existsSync } from "node:fs";
+import { orderFixture } from "./inventory-fixture.mjs";
+import { writeReview } from "./art-sources.mjs";
 import { artReviewPending, loadInventoryInputs } from "./catalog.mjs";
 import { reviewCandidate } from "./review-csv.mjs";
 
@@ -14,14 +17,13 @@ const labels = {
   procedural: "Procedural",
   defer_or_remove: "Defer / remove",
 };
-const skip = artReviewPending();
-const inputs = loadInventoryInputs();
+const inputs = orderFixture();
 const csv = (rows) =>
   "\ufeff" +
   rows.map((r) => r.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(",")).join("\r\n");
 function sample() {
   const x = structuredClone(inputs);
-  const a = x.review.m2.map((e) => [e.id, labels[e.proposal], "Pending", "", "", "", "Open"]);
+  const a = x.review.shared.map((e) => [e.id, labels[e.proposal], "Pending", "", "", "", "Open"]);
   const b = x.review.gaps.map((e) => [
     e.handle,
     x.gaps.find((g) => g.handle === e.handle).name,
@@ -32,10 +34,10 @@ function sample() {
     "Open",
   ]);
   const common = ["Decision", "Reviewer", "Date", "Decision note", "Record check"];
-  for (const row of [...x.review.m2, ...x.review.gaps])
+  for (const row of [...x.review.shared, ...x.review.gaps])
     row.approval = { status: "pending_review", disposition: null, by: null, at: null, note: null };
   const assets = () =>
-    csv([["M2 asset decisions"], ["Sheet notice"], ["Asset ID", "Proposal", ...common], ...a]);
+    csv([["shared asset decisions"], ["Sheet notice"], ["Asset ID", "Proposal", ...common], ...a]);
   const gaps = () =>
     csv([
       ["Gap", "Need", ...common],
@@ -48,7 +50,7 @@ function sample() {
   return { x, a, b, assets, gaps, run };
 }
 
-test("accepts Excel CSV by ID with reordered rows, quoted notes, M3 footer and no automatic disposition", { skip }, () => {
+test("accepts Excel CSV by ID with reordered rows, quoted notes, M3 footer and no automatic disposition", () => {
   const { x, a, b, run } = sample();
   a[0].splice(2, 4, "Author", "Test only", "2026-12-12", 'Keep clasp, "bands"\nReview boots');
   a[1].splice(2, 4, "Revise", "", "", "Check edge");
@@ -58,10 +60,10 @@ test("accepts Excel CSV by ID with reordered rows, quoted notes, M3 footer and n
   assert.equal(summary.approved, 1);
   assert.equal(summary.gapApprovals, 1);
   assert.equal(summary.approvedHolds, 0);
-  assert.equal(review.m2[0].approval.note, 'Keep clasp, "bands"\nReview boots');
-  assert.equal(review.m2[1].approval.status, "revise");
-  assert.equal(review.m2[1].approval.disposition, null);
-  assert.equal(x.review.m2[0].approval.status, "pending_review");
+  assert.equal(review.shared[0].approval.note, 'Keep clasp, "bands"\nReview boots');
+  assert.equal(review.shared[1].approval.status, "revise");
+  assert.equal(review.shared[1].approval.disposition, null);
+  assert.equal(x.review.shared[0].approval.status, "pending_review");
   assert.deepEqual(review.m3, x.review.m3);
 });
 for (const [why, edit] of [
@@ -87,7 +89,7 @@ for (const [why, edit] of [
   [
     "overwrite previous approval",
     ({ x }) =>
-      (x.review.m2[0].approval = {
+      (x.review.shared[0].approval = {
         status: "approved",
         disposition: "author",
         by: "Original",
@@ -101,7 +103,7 @@ for (const [why, edit] of [
     assert.throws(context.run);
   });
 
-test("CLI dry run is read only. An explicit new candidate cannot overwrite existing files", { skip }, (t) => {
+test("CLI dry run is read only. An explicit new candidate cannot overwrite existing files", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "review-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const s = sample(),
@@ -111,7 +113,11 @@ test("CLI dry run is read only. An explicit new candidate cannot overwrite exist
     base = join(dir, "review.json");
   writeFileSync(a, s.assets());
   writeFileSync(b, s.gaps());
-  writeFileSync(base, JSON.stringify(s.x.review));
+    const candidate = loadInventoryInputs().review;
+  for (const row of [...candidate.shared, ...candidate.gaps])
+    row.approval = { status: "pending_review", disposition: null, by: null, at: null, note: null };
+  const raw = writeReview(candidate);
+  writeFileSync(base, JSON.stringify(raw));
   const run = (...args) =>
     spawnSync(
       process.execPath,
@@ -128,10 +134,18 @@ test("CLI dry run is read only. An explicit new candidate cannot overwrite exist
       { encoding: "utf8" },
     );
   const dry = run();
+  if (artReviewPending()) {
+    assert.equal(dry.status, 1, "A pending review must block the live CSV import");
+    assert.match(dry.stderr, /pinned reference/);
+    assert.equal(run("--out", output).status, 1);
+    assert.ok(!existsSync(output));
+    assert.deepEqual(JSON.parse(readFileSync(base)), raw);
+    return;
+  }
   assert.equal(dry.status, 0, dry.stdout + dry.stderr);
   assert.equal(JSON.parse(dry.stdout).written, false);
   assert.equal(run("--out", output).status, 0);
-  assert.deepEqual(JSON.parse(readFileSync(output)), s.x.review);
+  assert.deepEqual(JSON.parse(readFileSync(output)), raw);
   assert.equal(run("--out", output).status, 1);
-  assert.deepEqual(JSON.parse(readFileSync(output)), s.x.review);
+  assert.deepEqual(JSON.parse(readFileSync(output)), raw);
 });

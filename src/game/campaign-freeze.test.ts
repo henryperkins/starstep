@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { campaignFreeze, compareFreeze, encodeFreeze, firstClear, routeIdentity } from "@/game/campaign-freeze";
 import { recordJourney } from "@/game/m3-replay";
 

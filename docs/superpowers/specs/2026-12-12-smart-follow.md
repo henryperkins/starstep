@@ -1,5 +1,7 @@
 # STARSTEP · Smart Follow
 
+> **Historical record only.** Results and decisions apply to the named revision. Retired programs and commands are archived in Git. Use [current integrated checks](../../../scripts/README.md) for all development and testing.
+
 **First playable goal** · Run from the fountain to the Lookout, see where to jump and land without touching the camera. Look back over Pip’s shoulder while running and keep the same course.
 
 Start in the illustrated Skykeep with the normal HUD. Use the [local playtest workflow](../../../README.md#local-playtesting). Make a change, play the route and adjust it immediately. Use the existing walkthrough as a reference. There is no need to repeat the baseline study or produce a review package for each change.

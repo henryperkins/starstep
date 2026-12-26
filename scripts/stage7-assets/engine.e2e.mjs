@@ -1,30 +1,19 @@
 // Run explicitly with node --test. Requires local Chromium and WebGL 2.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { join } from "node:path";
-import { livePath, pins, repo } from "./catalog.mjs";
-import { inventoryReport } from "./inventory.mjs";
+import { repo } from "./catalog.mjs";
+import { contract } from "../build-proof.mjs";
 import { probe } from "./engine.mjs";
 import { controls } from "./controls.mjs";
 
-test("the signed checkout still supplies the original inventory lock", () => {
-  const report = inventoryReport({
-    root: process.env.STARSTEP_GAME,
-    reviewPath: join(repo, livePath),
-    gate: true,
-  });
-  assert.ok(report.ok, JSON.stringify(report.findings));
-  const lock = report.provenance.find((p) => p.path === "package-lock.json");
-  assert.equal(lock.source, "signed_game");
-  assert.equal(lock.expectedSha256, pins.gameFiles[lock.path]);
+test("alternate checkout arguments cannot select a different game or hero", async () => {
+  await assert.rejects(probe({ game: repo }), /Only this integrated/);
+  await assert.rejects(probe({ art: repo }), /Only this integrated/);
 });
 
-test("the isolated renderer rejects the updated tool checkout as a signed source", async () => {
-  await assert.rejects(probe({ game: repo }), /requires the signed game sources/);
-});
-
-test("isolated signed renderer keeps fallback, contact, clips and ownership correct through repeated imports", async () => {
-  const r = await probe({ game: process.env.STARSTEP_GAME, art: process.env.STARSTEP_ART });
+test("integrated renderer restores production Pip, contact, clips and ownership through repeated imports", async () => {
+  const r = await probe();
+  assert.deepEqual(r.identity, contract(repo).identity);
   assert.equal(r.ok, true);
   assert.equal(r.productionCertified, false);
   assert.equal(r.poses.length, 2);
@@ -69,11 +58,7 @@ test("isolated signed renderer keeps fallback, contact, clips and ownership corr
       assert.deepEqual(c.after, p.warm);
     }
     assert.equal(new Set(p.cycles.map((c) => c.form)).size, 2);
-    if (process.env.STARSTEP_ART) {
-      assert.equal(p.reference.clips, 0);
-      assert.equal(p.reference.skins, 0);
-      assert.ok(Math.abs(p.reference.worldSoleY - p.ground) < 1e-5);
-    }
+    assert.equal(p.baseline.heroDigest, contract(repo).hero.sha256);
     assert.deepEqual(p.afterDispose, { geometries: 0, textures: 0 });
   }
 });

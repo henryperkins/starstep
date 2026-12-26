@@ -4,7 +4,7 @@ import { landscape } from "@/game/art/horizon";
 import { lawnGeometry } from "@/game/art/skykeep-paving";
 import { addTerrain } from "@/game/art/terrain";
 import { paints } from "@/game/art/terrain-paint";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import { originalScenery, sceneryDefaults } from "@/game/scenery";
 import * as T from "three";
 

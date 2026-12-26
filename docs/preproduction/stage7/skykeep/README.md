@@ -1,5 +1,7 @@
 # Skykeep seal study and M2 art evidence
 
+> **Scope of this record.** Preserve the original art decisions, source names and review history. All game commands and previous campaign targets below are historical. Use the [current integrated workflow](../../../../scripts/README.md) for new work.
+
 12 December 2026 · Stage 7 preparation · M2-07 · ART/SK-V05
 
 [Review the eight-page study](Skykeep.pdf) · [Browse the 22 groups](art-evidence.md) · [Filter the 23 cases](art-evidence.csv) · [Trace individual asset IDs](asset-links.csv)

@@ -1,4 +1,4 @@
-/** Runtime-only view of the verified M2 register. No authoring paths or license files. */
+/** Runtime-only view of the shared asset register. No authoring paths or license files. */
 type Asset = Readonly<{
   id: string;
   binding: string;

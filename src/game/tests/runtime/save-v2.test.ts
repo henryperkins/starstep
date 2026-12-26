@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { M2_CREST_MANIFEST } from "@/game/catalog";
+import { LEGACY_CREST_IDS } from "@/game/legacy-crests";
 import { m3Campaign } from "@/game/content/campaign";
 import { GRAPHICS_KEY } from "@/game/graphics";
 import { PREFS_KEY } from "@/game/prefs";
-import { SAVE_KEY, SaveRepository, type StorageAccess } from "@/game/save";
+import { SAVE_KEY, type StorageAccess } from "@/game/save";
 import {
   campaignWriter, collectionComplete, commitCampaignSave, createUpgradeWatch, DEFAULT_SETTINGS_V2, loadCampaignSave, lockedStorage, rawRecords,
   V2_KEY, validateV2, type CampaignStorage, type LegacySignal, type LockRequester, type M3Definition, type SaveResult, type SaveV2,
@@ -104,7 +104,7 @@ test("a verified commit protects against rollback inside the lock before its cal
 test("V2 validation requires the exact record shape, version, campaign and a positive revision", () => {
   assert.equal(valid(record()), true);
   for (const bad of [
-    null, [], "x", { ...record(), extra: 1 }, { ...record(), v: 1 }, { ...record(), campaign: "m2" }, { ...record(), revision: 0 },
+    null, [], "x", { ...record(), extra: 1 }, { ...record(), v: 1 }, { ...record(), campaign: "unknown" }, { ...record(), revision: 0 },
     { ...record(), revision: 1.5 }, { ...record(), revision: Number.MAX_SAFE_INTEGER + 1 }, { ...record(), stars: ["keep-roof", "keep-roof"] },
     { ...record(), stars: ["unknown"] }, { ...record(), completed: "no" }, { ...record(), migration: { confirmedV1Ids: [], watchV1: 1 } },
   ]) assert.equal(valid(bad), false, JSON.stringify(bad));
@@ -142,7 +142,7 @@ test("victory proof: the finale needs 12 distinct pre-finale crests including al
   }
 });
 
-test("legacy proof: grants derive only from confirmed V1 IDs that are M2 crests also held", () => {
+test("legacy proof: grants derive only from confirmed V1 IDs that are legacy crests also held", () => {
   const legacy = (confirmedV1Ids: string[], legacyAccess: SaveV2["legacyAccess"], stars = confirmedV1Ids) =>
     valid(record({ stars, legacyAccess, migration: { confirmedV1Ids, watchV1: true } }));
   assert.equal(legacy([], []), true);
@@ -182,8 +182,8 @@ test("migration covers empty, partial, eight and eleven V1 crests and filters fo
   const cases: [string[], string[], SaveV2["legacyAccess"]][] = [
     [[], [], []],
     [["keep-roof"], ["keep-roof"], ["clouds"]],
-    [M2_CREST_MANIFEST.slice(0, 8), M2_CREST_MANIFEST.slice(0, 8), ["clouds", "ember"]],
-    [[...M2_CREST_MANIFEST], [...M2_CREST_MANIFEST], ["clouds", "ember"]],
+    [LEGACY_CREST_IDS.slice(0, 8), LEGACY_CREST_IDS.slice(0, 8), ["clouds", "ember"]],
+    [[...LEGACY_CREST_IDS], [...LEGACY_CREST_IDS], ["clouds", "ember"]],
     [["crown-finale", "clouds-secret", "unknown"], [], []],
     [["meadow-reds", "meadow-reds", "crown-finale", "nope"], ["meadow-reds"], ["clouds"]],
     [["keep-roof", "clouds-reds", "ember-reds"], ["keep-roof", "clouds-reds", "ember-reds"], ["clouds", "ember"]],
@@ -433,7 +433,7 @@ test("a later confirmed V1 award reconciles into history and grants exactly once
   const o = origin({ [SAVE_KEY]: v1(["keep-roof", "meadow-summit"]) });
   await commitCampaignSave(o.storage, M3, { earned: ["clouds-secret"] });
   assert.deepEqual(o.stored().legacyAccess, ["clouds"]);
-  new SaveRepository(M2_CREST_MANIFEST, o.access).save({ v: 1, stars: ["clouds-far"], muted: false });
+  o.map.set(SAVE_KEY, v1(["keep-roof", "meadow-summit", "clouds-far"]));
   await commitCampaignSave(o.storage, M3, {});
   assert.deepEqual(o.stored().migration.confirmedV1Ids, ["keep-roof", "meadow-summit", "clouds-far"]);
   assert.deepEqual(o.stored().legacyAccess, ["clouds", "ember"]);
@@ -468,10 +468,9 @@ test("collection completion needs all 16 IDs", () => {
   assert.equal(collectionComplete(record({ stars: ALL.slice(0, 15), completed: true }), M3), false);
 });
 
-/** Two pages on one origin: the signed M2 V1 writer and an M3 upgrade watch, with manual event delivery. */
+/** Two pages on one origin: synthetic V1 data and an M3 upgrade watch, with manual event delivery. */
 function tabs(records: Record<string, string> = {}) {
   const o = origin(records);
-  const m2 = new SaveRepository(M2_CREST_MANIFEST, o.access);
   const handlers = new Set<(signal: LegacySignal) => void>();
   let announced = 0;
   const results: SaveResult[] = [];
@@ -479,17 +478,17 @@ function tabs(records: Record<string, string> = {}) {
     listen: (handler) => { handlers.add(handler); return () => { handlers.delete(handler); }; },
     announce: () => { announced++; },
   }, (result) => results.push(result));
-  /** M2 confirms `stars` by exact readback and returns the storage event other pages would receive. */
-  const m2Confirms = (stars: string[]): LegacySignal => {
-    const saved = m2.save({ v: 1, stars, muted: false });
-    assert.equal(saved.ok, true);
+  // Simulate the arrival of a V1 record without running a legacy client.
+  const confirmLegacy = (stars: string[]): LegacySignal => {
+    const prior = JSON.parse(o.map.get(SAVE_KEY) ?? v1([]));
+    o.map.set(SAVE_KEY, v1([...new Set<string>([...prior.stars, ...stars])]));
     return { kind: "storage", key: SAVE_KEY, newValue: o.map.get(SAVE_KEY) ?? null };
   };
   const deliver = async (signal: LegacySignal, w: ReturnType<typeof watch>) => {
     for (const handler of [...handlers]) handler(signal);
     await w.settled();
   };
-  return { o, watch, m2Confirms, deliver, handlers, results, announced: () => announced };
+  return { o, watch, confirmLegacy, deliver, handlers, results, announced: () => announced };
 }
 
 test("the upgrade watch subscribes before any V1 read and asks older pages to reload once", async () => {
@@ -504,24 +503,24 @@ test("the upgrade watch subscribes before any V1 read and asks older pages to re
   assert.equal(t.handlers.size, 0);
 });
 
-test("an M2 confirmation between migration's V1 read and its V2 write is caught inside the lock", async () => {
+test("a V1 confirmation between migration's V1 read and its V2 write is caught inside the lock", async () => {
   const t = tabs({ [SAVE_KEY]: v1(["keep-roof", "meadow-summit"]) });
-  t.o.afterRead(SAVE_KEY, () => { t.m2Confirms(["clouds-far"]); });
+  t.o.afterRead(SAVE_KEY, () => { t.confirmLegacy(["clouds-far"]); });
   await commitCampaignSave(t.o.storage, M3, { earned: ["clouds-secret"], settings: { music: 0.3 } });
   assert.deepEqual(t.o.stored().migration.confirmedV1Ids, ["keep-roof", "meadow-summit", "clouds-far"]);
   assert.deepEqual(t.o.stored().legacyAccess, ["clouds", "ember"]);
 });
 
-test("an M2 confirmation just after V2 readback converges through its storage event", async () => {
+test("a V1 confirmation just after V2 readback converges through its storage event", async () => {
   const t = tabs({ [SAVE_KEY]: v1(["keep-roof", "meadow-summit"]) });
   const w = t.watch();
   await w.start();
   let event: LegacySignal | null = null;
   // Fire on the readback that follows M3's write, not on the commit's first V2 read.
-  const arm = () => t.o.afterRead(V2_KEY, () => { if (t.o.writes.length) event = t.m2Confirms(["clouds-far"]); else arm(); });
+  const arm = () => t.o.afterRead(V2_KEY, () => { if (t.o.writes.length) event = t.confirmLegacy(["clouds-far"]); else arm(); });
   arm();
   await commitCampaignSave(t.o.storage, M3, { earned: ["clouds-secret"], settings: { music: 0.3 } });
-  assert.deepEqual(t.o.stored().legacyAccess, ["clouds"], "the write landed before M2's confirmation");
+  assert.deepEqual(t.o.stored().legacyAccess, ["clouds"], "the write landed before V1's confirmation");
   assert.ok(event);
   await t.deliver(event, w);
   const save = t.o.stored();
@@ -541,7 +540,7 @@ test("backgrounded pages reconcile on focus and on page restore", async () => {
     await commitCampaignSave(t.o.storage, M3, { earned: ["keep-courtyard"] });
     const w = t.watch();
     await w.start();
-    t.m2Confirms(["meadow-summit", "clouds-far"]);
+    t.confirmLegacy(["meadow-summit", "clouds-far"]);
     assert.deepEqual(t.o.stored().legacyAccess, ["clouds"], "no event reached the backgrounded page");
     await t.deliver({ kind }, w);
     assert.deepEqual(t.o.stored().legacyAccess, ["clouds", "ember"], kind);
@@ -549,13 +548,13 @@ test("backgrounded pages reconcile on focus and on page restore", async () => {
   }
 });
 
-test("with M3 closed, the next launch reconciles M2's later confirmation", async () => {
+test("with M3 closed, the next launch reconciles V1's later confirmation", async () => {
   const t = tabs({ [SAVE_KEY]: v1(["keep-roof", "meadow-summit"]) });
   const first = t.watch();
   await first.start();
   await commitCampaignSave(t.o.storage, M3, { earned: ["ember-secret"] });
   first.dispose();
-  t.m2Confirms(["clouds-far"]);
+  t.confirmLegacy(["clouds-far"]);
   const relaunch = t.watch();
   await relaunch.start();
   const save = t.o.stored();
@@ -569,7 +568,7 @@ test("duplicate, delayed and shorter V1 events never add writes or delete crests
   const w = t.watch();
   await w.start();
   await commitCampaignSave(t.o.storage, M3, { earned: ["keep-courtyard"] });
-  const event = t.m2Confirms(["meadow-summit"]);
+  const event = t.confirmLegacy(["meadow-summit"]);
   await t.deliver(event, w);
   const revision = t.o.stored().revision;
   for (let i = 0; i < 3; i++) await t.deliver(event, w);
@@ -587,7 +586,7 @@ test("a failed reconciliation warns, keeps watching and converges on retry", asy
   await commitCampaignSave(t.o.storage, M3, { earned: ["keep-courtyard"] });
   const w = t.watch();
   await w.start();
-  const event = t.m2Confirms(["meadow-summit", "clouds-far"]);
+  const event = t.confirmLegacy(["meadow-summit", "clouds-far"]);
   t.o.setLock("deny");
   await t.deliver(event, w);
   assert.equal(w.state().complete, false);
@@ -615,13 +614,13 @@ test("an event for a transient crest that is absent on reread grants nothing and
 });
 
 test("watching stops only once all 11 original crests are confirmed, then V1 is never read", async () => {
-  const ten = M2_CREST_MANIFEST.slice(0, 10);
+  const ten = LEGACY_CREST_IDS.slice(0, 10);
   const t = tabs({ [SAVE_KEY]: v1(ten) });
   await commitCampaignSave(t.o.storage, M3, { earned: ["clouds-secret"] });
   assert.equal(t.o.stored().migration.watchV1, true);
   const w = t.watch();
   await w.start();
-  await t.deliver(t.m2Confirms([M2_CREST_MANIFEST[10]]), w);
+  await t.deliver(t.confirmLegacy([LEGACY_CREST_IDS[10]]), w);
   assert.equal(t.o.stored().migration.watchV1, false);
   assert.equal(w.state().watching, false);
   assert.equal(t.handlers.size, 0, "listeners released");
@@ -639,11 +638,99 @@ test("signals during a pass queue exactly one more pass", async () => {
   const passes = t.results.length;
   t.o.pauseNextLock();
   for (const handler of [...t.handlers]) handler({ kind: "focus" });
-  t.m2Confirms(["meadow-summit"]);
+  t.confirmLegacy(["meadow-summit"]);
   for (let i = 0; i < 3; i++) for (const handler of [...t.handlers]) handler({ kind: "storage", key: SAVE_KEY, newValue: t.o.map.get(SAVE_KEY)! });
   t.o.release();
   await w.settled();
   assert.equal(t.results.length - passes, 2, "the paused pass plus one follow-up");
   assert.deepEqual(t.o.stored().migration.confirmedV1Ids, ["keep-roof", "meadow-summit"]);
   w.dispose();
+});
+
+test("restart before and after an interrupted first write preserves all original bytes, grants and settings", async () => {
+  const original = {
+    [SAVE_KEY]: v1(["keep-courtyard", "meadow-summit", "clouds-reds"], true),
+    [PREFS_KEY]: JSON.stringify({ v: 1, volume: 0.35, reducedMotion: true, sensitivity: 1.7 }),
+    [MIX_KEY]: JSON.stringify({ v: 1, music: 0.1, effects: 0.8 }),
+    [GRAPHICS_KEY]: JSON.stringify({ v: 1, preset: "performance" }),
+  };
+  const o = origin(original);
+  const pending = { earned: ["clouds-secret"] };
+  o.setWrite("quota");
+  const failed = await commitCampaignSave(o.storage, M3, pending);
+  assert.equal(failed.verified, false);
+  assert.deepEqual(failed.pending, pending);
+  assert.deepEqual(Object.fromEntries(o.map), original);
+  const restarted = origin(Object.fromEntries(o.map));
+  assert.equal((await loadCampaignSave(restarted.storage, M3)).durable?.revision, 0);
+  restarted.setWrite("mismatch");
+  const interrupted = await commitCampaignSave(restarted.storage, M3, pending);
+  assert.equal(interrupted.verified, false);
+  const recovered = origin(Object.fromEntries(restarted.map));
+  const bytes = recovered.map.get(V2_KEY);
+  assert.ok(bytes);
+  for (let i = 0; i < 3; i++) {
+    const { durable, verified } = await loadCampaignSave(recovered.storage, M3);
+    assert.equal(verified, true);
+    assert.equal(durable?.revision, 1);
+    assert.deepEqual(durable?.stars, ["keep-courtyard", "meadow-summit", "clouds-reds", "clouds-secret"]);
+    assert.deepEqual(durable?.legacyAccess, ["clouds", "ember"]);
+    assert.deepEqual(durable?.settings, {
+      muted: true, volume: 0.35, reducedMotion: true, sensitivity: 1.7, music: 0.1, effects: 0.8, preset: "performance",
+    });
+    assert.equal(durable?.completed, false);
+    assert.deepEqual(Object.fromEntries(recovered.map), { ...original, [V2_KEY]: bytes });
+  }
+  assert.deepEqual(recovered.writes, []);
+});
+
+test("a legacy record damaged between reads blocks the first write and recovers without losing progress", async () => {
+  for (const [raw, reason] of [["{", "corrupt"], ['{"v":8}', "unsupported"], [null, "unavailable"]] as const) {
+    const original = v1(["keep-roof"], true);
+    const o = origin({ [SAVE_KEY]: original });
+    o.afterRead(SAVE_KEY, () => {
+      if (raw === null) o.setUnreadable(SAVE_KEY);
+      else o.map.set(SAVE_KEY, raw);
+    });
+    const delta = { earned: ["meadow-secret"] };
+    const result = await commitCampaignSave(o.storage, M3, delta);
+    assert.equal(result.status, reason);
+    assert.equal(result.verified, false);
+    assert.deepEqual(result.pending, delta);
+    assert.deepEqual(o.writes, []);
+    assert.equal(o.map.get(SAVE_KEY), raw ?? original);
+    o.setUnreadable(null);
+    o.map.set(SAVE_KEY, original);
+    const retry = await commitCampaignSave(o.storage, M3, result.pending);
+    assert.equal(retry.verified, true);
+    assert.deepEqual(retry.durable?.stars, ["keep-roof", "meadow-secret"]);
+    assert.deepEqual(retry.durable?.legacyAccess, ["clouds"]);
+    assert.equal(o.map.get(SAVE_KEY), original);
+  }
+});
+
+test("incomplete V1 proof resumes reconciliation even when an old record disabled the watch", async () => {
+  const existing = record({ stars: ["clouds-secret"], migration: { confirmedV1Ids: [], watchV1: false } });
+  const older = v1(["keep-roof", "keep-lookout", "meadow-summit"]);
+  const o = origin({ [V2_KEY]: JSON.stringify(existing), [SAVE_KEY]: older });
+  const result = await commitCampaignSave(o.storage, M3, {});
+  assert.equal(result.durable?.migration.watchV1, true);
+  assert.deepEqual(result.durable?.legacyAccess, ["clouds", "ember"]);
+  assert.deepEqual(result.durable?.stars, ["clouds-secret", "keep-roof", "keep-lookout", "meadow-summit"]);
+  assert.equal(o.map.get(SAVE_KEY), older);
+  await commitCampaignSave(o.storage, M3, {});
+  assert.equal(o.writes.length, 1);
+});
+
+test("malformed campaign and preset values cannot throw during boot or be replaced", async () => {
+  const bad = { toString: null };
+  for (const value of [{ ...record(), campaign: bad }, { ...record(), settings: { ...record().settings, preset: bad } }]) {
+    const raw = JSON.stringify(value);
+    const o = origin({ [V2_KEY]: raw });
+    const loaded = await loadCampaignSave(o.storage, M3);
+    assert.ok(["corrupt", "unsupported"].includes(loaded.status));
+    assert.equal((await commitCampaignSave(o.storage, M3, { earned: ["keep-roof"] })).verified, false);
+    assert.equal(o.map.get(V2_KEY), raw);
+    assert.deepEqual(o.writes, []);
+  }
 });

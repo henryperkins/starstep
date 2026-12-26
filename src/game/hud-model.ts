@@ -3,7 +3,7 @@ import { isAttached } from "@/game/climb";
 import { bindingLabel, type InputDevice } from "@/game/input";
 import { CHECKPOINT_REACHED } from "@/game/lessons";
 import { SAVE_WARNINGS } from "@/game/save-v2";
-import { LEVELS, STAR_MAX } from "@/game/levels";
+import { STAR_MAX } from "@/game/levels";
 import type { Hud } from "@/game/store";
 
 export type ArtFallbackCourse = NonNullable<Hud["artFallback"]>["course"];
@@ -142,15 +142,9 @@ export function crestCard(h: Pick<Hud, "review"> & {
   crestId: string | null; crestFoundBefore: number; found: readonly string[]; durableFound: readonly string[];
 }) {
   const count = new Set(h.found).size;
-  const { review } = h;
-  const opened = () => {
-    if (!h.crestId) return [];
-    if (!review) return LEVELS.keep.doors.filter(({ need }) => h.crestFoundBefore < need && need <= count).map(({ label }) => label);
-    return review.opened;
-  };
   return {
     countText: `${count} of ${crestTotal(h)} crests`,
     saved: h.crestId !== null && h.durableFound.includes(h.crestId),
-    opened: opened(),
+    opened: h.crestId ? h.review?.opened ?? [] : [],
   };
 }

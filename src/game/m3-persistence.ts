@@ -3,7 +3,7 @@ import type { PresetStore } from "@/game/graphics-store";
 import type { CampaignContext } from "@/game/progression";
 import { createSaveSession, type Delivery, type SessionEvent } from "@/game/save-events";
 import {
-  createUpgradeWatch, DEFAULT_SETTINGS_V2, initialSettingsV2, loadCampaignSave,
+  createUpgradeWatch, migrationNotice, DEFAULT_SETTINGS_V2, initialSettingsV2, loadCampaignSave,
   type CampaignStorage, type LegacySignal, type M3Definition, type SaveChanges, type SaveResult, type SaveV2, type SettingsV2, type UpgradeHost,
 } from "@/game/save-v2";
 
@@ -13,6 +13,7 @@ export type CampaignPersistence = {
   /** The loaded record: stored V2, V1's in-memory projection, or null on a fresh origin. */
   readonly initial: SaveV2 | null;
   /** Set when the load found data that blocks writes until recovered. */
+  readonly notice?: string | null;
   readonly blocked: string | null;
   save(changes: SaveChanges): void;
   retry(): void;
@@ -61,6 +62,7 @@ export async function openCampaign(
   const port: CampaignPersistence = {
     kind: "save-v2",
     initial: loaded.durable,
+    notice: migrationNotice(loaded.warnings),
     blocked: BLOCKING.includes(loaded.status) ? loaded.warnings[0] ?? null : null,
     save(changes) {
       live.save(changes);
@@ -70,7 +72,7 @@ export async function openCampaign(
   };
   const mix: MixStore = {
     load: () => ({ mix: { music: settings().music, effects: settings().effects }, warning: null }),
-    save: ({ music, effects }) => { live.save({ settings: { music, effects } }); return null; },
+    save: (channel, level) => { live.save({ settings: { [channel]: level } }); return null; },
   };
   const preset: PresetStore = {
     read: () => ({ preset: settings().preset, issue: null }),
@@ -104,8 +106,8 @@ export type OpenCampaign = Awaited<ReturnType<typeof openCampaign>>;
 /** What an M3 entry hands `Game`: the selected context and its already-open campaign. */
 export type CampaignBoot = {
   context: CampaignContext; campaign: OpenCampaign;
-  summary: ReturnType<typeof import("@/game/content/review-context").reviewSummary>;
-  artKits?: typeof import("@/game/content/review-context").reviewArtKits;
+  summary: ReturnType<typeof import("@/game/campaign-identity").campaignSummary>;
+  artKits: typeof import("@/game/content/integrated").courseArtKits;
 };
 
 /** Storage, focus and page-restore signals from this page; asks older pages to reload over BroadcastChannel when available. */

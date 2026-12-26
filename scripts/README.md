@@ -1,28 +1,22 @@
 # Tools and tests
 
-[Game and source map](../README.md) · [Project guide](../docs/README.md) · [Candidate checks](../docs/verification/README.md#checking-a-candidate)
+[Game and source map](../README.md) · [Project guide](../docs/README.md) · [Verification and acceptance](../docs/verification/README.md)
 
-Run commands from the project root. The [npm scripts](../package.json) group development and build commands, tests, gameplay checks, device tools and candidate verification.
+## One integrated campaign
 
-## Building and publishing M3
+Use Node 22.24, npm 11, `npm ci` and `npm ci --prefix scripts/stage7-assets --ignore-scripts`. For browser checks install Playwright Chromium and make native `agent-browser` available for input journeys. The Windows Codex harness provides these tools. Use disposable profiles and fresh test origins.
 
-[Local development](game-entry.mjs) opens the [integrated five-area campaign](../docs/verification/m3-campaign-integration.md). The [release pin](game-build.mjs) stays on illustrated Ember. Explicit study flags must be paired and cannot be combined with a campaign selection.
-
-| Command | What it does |
+| Command | Scope |
 | --- | --- |
-| `npm run dev` or `npm run dev:m3` | Full illustrated M3 with Save V2 on port 8080. |
-| `npm run dev:m2` | Signed M2 with Save V1 on loopback port 8082. |
-| `npm run dev:ember` | Illustrated Ember study with Save V2 on loopback port 8083. |
-| `npm run build:m3` | Builds a fresh copy in `.vercel/output` and verifies the game served by its home page. |
-| `npm run preview` | Serves the latest root build. Run `build:m3` first for Ember. |
-| `npm run deploy:m3 -- --dry-run` | Rebuilds, copies and checks the upload locally. No Vercel login or upload is involved. |
-| `npm run deploy:m3` | **Publishes to production.** Rebuilds and checks a private snapshot, then uploads that snapshot to the linked project. |
+| `npm run dev` | The complete illustrated game, production Pip and Save V2 on port 8080 |
+| `npm run build` | Build the same entry, check the home page module graph and Pip, and record output digests. Local builds use `.output`. The hosted build uses the same command. |
+| `npm run preview` | Check the build receipt and digests, then serve the local production output on 8081 |
+| `npm run verify:game` | Type checking, lint, all three test suites, required case names, courses, four replays, build and paired smoke |
+| `npm run verify:release` | Also require production inventory and import checks, renderer tests, the reviewed campaign freeze and the full browser suite. Physical and owner acceptance are separate. |
 
-Before publishing, confirm the existing STARSTEP project and its live address. The [publisher](m3-release.mjs) requires a Vercel login and an existing `.vercel/project.json` link or both `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. If both sources are present they must agree. An unlinked checkout can still rehearse the release. The publisher uses a pinned [Vercel CLI for prebuilt deployments](https://vercel.com/docs/cli/deploy#prebuilt).
+`dev:m3`, `build:m3` and `verify:m3` are aliases. Remove old stage, art, entry and profile flags if the [entry guard](game-entry.mjs) rejects a local environment. Do not use historical build instructions. A diagnostic must operate within the full campaign.
 
-The verifier follows the home page's game imports and checks the stage, art, illustration chunks, M3 campaign and Save V2. [Vercel source builds](https://vercel.com/docs/project-configuration/vercel-json#buildcommand) use `build:m3` through [vercel.json](../vercel.json). The build rejects a plain hosted build. Dashboard rollbacks and manual uploads of older files bypass these repository checks. Keep every [V2 player origin](../docs/verification/m2-rollback-procedure.md#m3-save-v2-addendum-december-16-2026) on a V2-aware release.
-
-An unflagged local `build` still selects M2 and writes to `.output`. The integrated entry is restricted to local development. Older [Ember study commands](../docs/verification/m3-d14-ember-study.md) with explicit flags keep their own output and preview under `artifacts/game-qa/ember-<art>/`. When advancing the player build, update the stage selection, verifier and release tests together.
+For measured checks use a clean local copy of the intended revision with the lockfiles installed, no Git remote, project link or environment files, and no linked database. Keep development changes in place in the source checkout. [The workflow](../.github/workflows/integrated.yml) shows the CI sequence. Do not publish a diagnostic build.
 
 ## Tests
 
@@ -38,7 +32,7 @@ Every run discovers the current files and tests each in a separate process. The 
 | --- | --- | --- |
 | `npm run test:scripts` | `scripts/**/*.test.mjs` | Platform scripts, browser helpers, audio and asset tools |
 | `npm run test:lib` | `src/lib/**/*.test.ts` | Shared libraries, authentication helpers and preview paths |
-| `npm run test:game` | `src/game/**/*.test.ts` | Simulation, presentation, camera modes and the eight- and eleven-crest campaigns |
+| `npm run test:game` | `src/game/**/*.test.ts` | Simulation, presentation, camera modes and the 16-crest campaign |
 
 ### Choosing a game test
 
@@ -47,35 +41,29 @@ Every run discovers the current files and tests each in a separate process. The 
 | [Controls](../src/game/tests/controls/) | Input, movement, camera and Smart Follow |
 | [Interface](../src/game/tests/interface/) | HUD, bridge, lessons, journal, menus, preferences, settings and contrast |
 | [Runtime](../src/game/tests/runtime/) | Audio, resource cleanup, sessions, saves, replay and recording |
-| [Simulation](../src/game/tests/simulation/) | Collision, course validation and rules, phase and Stage 6 regressions |
+| [Simulation](../src/game/tests/simulation/) | Collision, course validation and rules, movement and progression regressions |
 | [Art](../src/game/art/) | Pip’s rig and terrain geometry, alongside the renderer modules |
-| [M2 scenarios](../src/game/) | [Camera campaign](../src/game/camera-campaign.test.ts), [geometry](../src/game/geometry-m2.test.ts), [Skykeep](../src/game/skykeep-b1.test.ts), [Meadow](../src/game/meadow-b1.test.ts), [replay](../src/game/m2-replay.test.ts) and [freeze](../src/game/graybox-freeze.test.ts) |
-
-The [arrival](stage7-arrival/capture.mjs) and [Meadow](stage7-meadow/gates.mjs) tools use the replay and freeze filenames directly. For a quick test, load the same [import hook](game-test-register.mjs) as the full game suite and pass one filename or a quoted pattern.
-
-```sh
-node --experimental-strip-types --import ./scripts/game-test-register.mjs --test "src/game/tests/controls/*.test.ts"
-```
+| [Campaign](../src/game/) | [All four paths](../src/game/m3-replay.ts), [Save V2](../src/game/tests/runtime/save-v2.test.ts) and [courtyard geometry](../src/game/courtyard-geometry.test.ts) |
 
 ## Gameplay checks
 
-| Task | Command or guide |
+| Task | Command |
 | --- | --- |
-| Check integrated M3 objectives, gates, geometry, portals and asset files | `npm run course:check -- --campaign m3` |
-| Check signed M2 course IDs, spawn clearance and reachability | `npm run course:check` |
-| Compare the live game with the signed geometry and routes | `npm run freeze:graybox` reads the [baseline](../docs/verification/m2-graybox-freeze.md#reopening-rule) without replacing it |
-| Record, verify or inspect a route | [Replay diagnostics](../docs/verification/replay-diagnostics.md) covers `replay:check` and `replay:inspect` |
-| Review framing and touch controls | `npm run camera:m2` measures Pip’s silhouette, compares touch-only Lookout climbs and checks the HUD |
-| Check camera settings and reduced motion | `npm run ui:m2` runs against development and a local production build |
+| Synthetic migration, concurrency, interruption and safe retry | `npm run test:migration` |
+| Courses, objectives, gates, geometry, portals and assets | `npm run course:check` |
+| Deterministic journeys and event counts | `npm run replay:check` and `npm run replay:inspect`. See [replays](../docs/verification/replay-diagnostics.md). |
+| Compare against the retained proposal without overwriting it | `npm run freeze:m3` |
+| Development and production desktop and phone screenshots | After building, `npm run smoke:game`. Inspect both pairs. |
+| Gate walk, touch, rotation and jumping | `npm run play:game` in a clean QA copy with a verified build |
+| Full desktop and mobile development and preview matrix | `npm run verify:browser` builds first. Add `-- --reuse` only for a verified build of that revision. The production review is required even if diagnostic journeys succeed. |
 | Check the journal, reward card, prompts, credits, victory and collection at enlarged text | `npm run check:text` opens each card in the 16-crest game at 100%, 125%, 150% and 200% text and at phone zoom, and fails if words or buttons are lost. Add `-- --only journal` for one card, `--visit "credits"` for one way of playing, `--moments` to leave out the display sizes, `--shots` for pictures or `--url` for a game that is already running |
 | Walk up to everybody in the story and hear them out | `npm run check:story` plays a new game, a save after Top of the Rise, an older save after the Vault and the Before view on seven screens. It checks who is there, their signs, every bubble with its recording, the picture, Pip’s answer, the title line, the notes and the letter. Set `STARSTEP_QA_GPU=1` to draw with the graphics card. It’s much faster, and most computers are too slow without it to show Pip’s answer. Add `-- --screens 390x844` for one screen, `--shots` for pictures or `--url` for a development server that is already running |
-| Collect session and device evidence | [Desktop soak](desktop-soak/), [device harness](device-harness/) and [measurement guide](../docs/verification/replay-diagnostics.md#collect-m1-soak-and-frame-evidence) |
+| Physical devices, timing and stability | `npm run device:serve`, `npm run budget:measure`, `npm run budget:traversal` and `npm run soak:desktop`. Follow [hardware requirements](../docs/verification/README.md#physical-hardware-and-budgets) and use the same candidate throughout. |
 
 ## Art and audio tools
 
-- **Playable Skykeep.** [Opening workflow](../docs/preproduction/skykeep-opening/README.md#reproduce) and [authoring tools](skykeep/). Use `node scripts/skykeep/pack.mjs --check` to check the existing export.
-- **Music and sound.** [Audio guide](audio/README.md) covers source files, reproduction and playback checks.
-- **Asset contracts.** `npm run asset:check` checks the archives and inventory. The [offline asset guide](stage7-assets/README.md) explains which extra validators use the separate lockfile.
-- **Stage 7 studies.** [Material comparisons](stage7-materials/README.md), [Meadow arrival](stage7-arrival/README.md), [route comparisons](stage7-meadow/README.md), [owner review](stage7-review/README.md) and [Skykeep seal captures](stage7-skykeep/) have their own inputs and evidence.
+- [Skykeep tools](skykeep/) include `node scripts/skykeep/pack.mjs --check` for the existing export.
+- The [audio guide](audio/README.md) covers source files, reproduction and playback checks.
+- `npm run test:assets` exercises the offline [validators and renderer](stage7-assets/README.md). `npm run asset:check` requires the actual production manifest, current artwork review and standards checks.
 
-Keep generated reports under `artifacts/game-qa/` and preview captures under `screenshots/`. Both are local. Use [verification records](../docs/verification/README.md) for durable summaries and the [production index](../docs/preproduction/README.md) for versioned art sources.
+Keep local reports under `artifacts/game-qa/` and preview captures under `screenshots/`. Preserve failed findings and evidence identities separately for each build.

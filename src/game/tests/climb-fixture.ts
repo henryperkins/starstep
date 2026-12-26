@@ -1,9 +1,9 @@
 // src/game/tests/climb-fixture.ts — test only.
 import assert from "node:assert/strict";
-import { m2Context } from "@/game/content/m2-context";
+import { integratedContext } from "@/game/levels";
 import type { AttemptRule } from "@/game/course-rules";
 import { LEVELS, plat, type Level, type Solid } from "@/game/levels";
-import { courseFixture } from "@/game/m2-test-fixture";
+import { courseFixture } from "@/game/test-fixture";
 import type { CampaignContext } from "@/game/progression";
 
 export const MOVES = { ledgeGrab: true, climb: true } as const;
@@ -13,7 +13,7 @@ export function climbContext(solids: Solid[], patch: Partial<Level> = {}, rules:
     ...LEVELS.clouds, solids: [plat(0, 0, 0, 40, 40, 2, "cloud"), ...solids],
     stars: [], coins: [], enemies: [], cues: [], checkpoints: [], ...patch,
   };
-  return { ...m2Context, moves: MOVES, levels: { ...m2Context.levels, clouds }, attempts: { clouds: rules } };
+  return { ...integratedContext, moves: MOVES, levels: { ...integratedContext.levels, clouds }, attempts: { clouds: rules } };
 }
 export function climbFixture(
   solids: Solid[], pos: { x: number; y: number; z: number }, patch: Partial<Level> = {}, rules: AttemptRule[] = [],

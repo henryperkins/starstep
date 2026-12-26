@@ -22,14 +22,6 @@
 
 This visual study on `7e0440c` used separate study sources. The report pins the checkout, capture inputs, browser, renderer settings, camera poses and 57 PNG hashes. SwiftShader and emulated mobile viewports establish visual comparisons only. See the subsequent [signed freeze](../../../verification/m2-graybox-freeze.md), [conditional D8 reference](../../stage7/owner-decisions.md#conditional-d8-acceptance) and [ART-02 review order](../../stage7/owner-decisions.md#art-02-review-order).
 
-## Rebuild the review
+## Historical capture
 
-Run from the repository root with Node 22, dependencies installed via `npm ci`, and Playwright Chromium available. To use a system Chromium, set `STARSTEP_CHROMIUM` to its executable path. The capture starts and stops a local Vite server. Use a fresh output folder each time.
-
-```sh
-study=docs/preproduction/specimens/field-study
-out="artifacts/game-qa/field-$(date -u +%Y%m%dT%H%M%SZ)"
-node "$study/capture.mjs" "$out" && node "$study/book.mjs" "$out"
-```
-
-Open `Starstep.html` in a browser for the turntable and the toon, matte, edge and grayscale controls. The book works offline without WebGL. `Starstep.pdf` prints the default views. The output folder also contains 24 turnaround PNGs, 22 paired captures, four collision overlays, seven paint maps and `report.json`. The book builder verifies the PNG hashes before embedding selected views. Browser and font versions can affect the pixels of a fresh render.
+The original report, art sources and review sheets preserve the recorded treatment. The superseded gameplay capture is archived in Git. Use the [integrated checks](../../../../scripts/README.md) for current gameplay.

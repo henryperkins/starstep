@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildIntegratedContext } from "@/game/content/review-context";
+import { buildIntegratedContext } from "@/game/content/integrated";
 import { recorder } from "@/game/m3-replay";
 import {
   campaignTrips, chimneyApproach, emberApproach, practiceClimb, practiceCorner, ringRoutes, sectionTicks,
