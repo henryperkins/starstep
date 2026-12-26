@@ -75,3 +75,17 @@ At the approved welcome viewpoint (24.85, 0.58, 20.75, yaw −0.339, pitch 0.132
 The desktop development check still counted 128 draws and 187,657 triangles at arrival, with 79 and 135,297 at the blank entrance. Quick on the edits over `828f5f9` passed 82 tests, lint and type checking. The 51 focused tests passed again, including all six ferry bounds and repeated course attachment.
 
 In an earlier browser crossing the westward dismount landed on 1. Eastward, a long approach from 1 left Pip a little right of centre and he landed safely at x 22.71 on 34, adjoining the expected arch 33. A shorter approach with reduced motion landed on 33. The deck carried Pip over 6.3 units each way with all eight hearts. The second kick of a four-kick ascent completed an eight-stamp fixture. The board lit from left to right, both flags rose and a further jump from the rim reached the roof. A separate upward jump on 79 rang the bell again without a second notice.
+
+### One journey, from Start and back
+
+The [continuous keyboard test](../../../src/game/tests/runtime/courier-tour.test.ts) starts a new campaign. The same 6,661 input ticks at 60 Hz took Pip from spawn to all twelve stations and back beneath 33. The only intervening screen was Continue exploring for Lookout. No station placement or time reset was used. It covers both walls of each pair, the 3.8 and 6.4 gaps, the belfry roof, manual bell, ninth stamp on the climb, both ferry rides and the return to the lawn. Normal and reduced motion earned the nine in the same order with eight hearts, two bell cues, two boarding cues and only Lookout in Save V2. Free Camera kept the input bearings fixed. After a type fix to check for missing test storage, Quick passed lint, type checking and 66 tests.
+
+On `86ad315` the illustrated browser also produced nine distinct awards by playing from station placements. After a Continue, 150 samples retained 511 and the raised pennants without the bell swing, glints or another notice. With emulated touch a ground Dive missed the far deck. A jump back to 84 restored the instruction, which survived rotation with no award.
+
+### Camera and departures
+
+At 60 Hz the production camera code in simulation followed 525 trips (200,505 frames) with the full set of 90 solid boxes and 90 caps. This included Smart Follow, Free Camera and reduced motion over all five requested shapes. The visibility test, eye and near-rectangle tests found no violation in this sample. On a 360 × 800 return from a northwest long jump and dive off 33 the largest cut was 3.530 units while Pip moved 0.108. Eight of nine linearly interpolated views intersected the arch. Inward turns at the gatehouse cut by up to 1.405 in this selection. The earlier larger observations remain relevant.
+
+A second 432-case portrait sweep under the bell roof added 30,240 frames. In the tightest case the eye was 1.601 units from Pip's centre. The largest cut there was 2.444. No near-plane or sightline test failed. Actual portrait images show how closely the camera frames Pip. Preserve the collision tests and review comfort with Henry. Shared camera behaviour has not changed.
+
+In Chrome, with eight hearts, a southbound third jump from 83 and a Dive 38 ticks later landed sliding at z 32.64 on 30. With no further keys held, Pip slid past the edge and respawned at the entrance with six hearts. This corroborates the earlier wider sweep. It is a failed recovery case. Keep the extra six units as a proposal until Henry authorizes a change in dimensions.
