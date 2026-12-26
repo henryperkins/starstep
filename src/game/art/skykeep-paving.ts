@@ -74,9 +74,9 @@ export function lawnPaint(x: number, z: number, castle = false) {
   // The castle's ground meets every edge of K00 but the last metre at the
   // north end of the west side. Only that one still falls away.
   const drop = castle ? Math.hypot(x + 24, Math.max(0, z + 18)) : Math.min(24 - Math.abs(x), 21 - Math.abs(z - 2));
-  const shadow = 1 - 0.62 * wall - 0.5 * base - 0.32 * soft(drop, 3.2);
+  const shadow = 1 - 0.47 * wall - 0.5 * base - 0.32 * soft(drop, 3.2);
   const band = soft(Math.hypot(x, z - 10) - 3, 0.96);
-  const sun = 0.91 + patch + 0.06 * band;
+  const sun = 0.94 + 1.18 * patch + 0.076 * band;
   return {
     uv: [(x * Math.cos(angle) + z * Math.sin(angle)) / 6.6, (x * Math.sin(angle) - z * Math.cos(angle)) / 6.6],
     color: [(sun + 0.03) * shadow, (sun - 0.045) * shadow, (sun + 0.44) * shadow],
@@ -121,25 +121,92 @@ class Batch {
     this.uvs.push(a[0] * 0.65, a[2] * 0.65, b[0] * 0.65, b[2] * 0.65, c[0] * 0.65, c[2] * 0.65);
     this.colors.push(r, g, blue, r, g, blue, r, g, blue);
   }
-  add(root: T.Group, name: string, material: T.Material) {
+  vertices() {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.coords, 3));
     g.setAttribute("uv", new T.Float32BufferAttribute(this.uvs, 2));
     g.setAttribute("color", new T.Float32BufferAttribute(this.colors, 3));
     g.computeVertexNormals();
-    const mesh = new T.Mesh(g, material);
-    mesh.name = name;
-    mesh.receiveShadow = true;
-    root.add(mesh);
-    return g;
+    return g.attributes;
   }
 }
 
-export function addPaving(
-  root: T.Group,
-  ramp: T.Texture,
-  stone: T.Texture,
-) {
+// Broad folded leaves and small dog roses. Tilt each flower up and out of
+// its bed so that the petals stay visible from the walls as well as the path.
+function borders(plants: Batch, shade: (x: number, z: number, radius: number, opacity: number) => void) {
+  let seed = 12013;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const greens = [0x6ba727, 0x98c638, 0x438137, 0x438b28, 0x83b527];
+  const petals = [0xfffbe5, 0xffe5a1, 0xfffbea, 0xff9271, 0xfffdf0];
+
+  function rose(x: number, z: number, height: number, r: number, angle: number, ink: number) {
+    const sx = Math.sin(angle), cz = Math.cos(angle);
+    const p = (a: number, scale: number, lift: number): Point => {
+      const u = Math.cos(a) * r * scale, v = Math.sin(a) * r * scale;
+      return [x + cz * u + sx * (lift - v * 0.68), height + v * 0.73 + lift, z - sx * u + cz * (lift - v * 0.68)];
+    };
+    const center: Point = [x, height, z], disk = p(0, 0, r * 0.31);
+    plants.triangle([x - 0.025, 0, z], [x + 0.025, 0, z + 0.03], center, 0x427226);
+    const n = 5, spread = tau / n;
+    for (let j = 0; j < n; j++) {
+      const a = j * spread + angle;
+      const l = p(a - spread * 0.49, 0.35, r * 0.12), q = p(a + spread * 0.49, 0.35, r * 0.12);
+      const t = p(a - 0.29, 0.94, r * 0.22), h = p(a + 0.29, 0.94, r * 0.22);
+      plants.triangle(l, q, disk, j < 3 ? 0xffbe23 : 0xe58018, 1.15);
+      plants.triangle(l, t, q, ink, 1.05);
+      plants.triangle(q, t, h, ink, 1.26);
+      plants.triangle(t, p(a, 1.08, r * 0.24), h, ink, 1.18);
+    }
+  }
+
+  function bed(x: number, z: number, size: number, flowers: number) {
+    shade(x, z, size * 1.63, 0.71);
+    const foot: Point = [x, 0.01, z];
+    for (let i = 0; i < 13; i++) {
+      const a = 2.4 * i + random() * 0.35;
+      const reach = size * (0.49 + random() * 0.54);
+      const height = size * (1.31 - reach / size * 0.87 + random() * 0.15);
+      const p = (l: number, w: number, h: number): Point => [
+        x + Math.sin(a) * reach * l + Math.cos(a) * size * w,
+        height * h,
+        z + Math.cos(a) * reach * l - Math.sin(a) * size * w,
+      ];
+      const mid = p(0.57, 0, 0.96), tip = p(1, 0, 0.81);
+      const ink = greens[Math.floor(random() * greens.length)];
+      for (const s of [-1, 1]) {
+        const edge = p(0.59, s * 0.21, 0.72);
+        plants.triangle(foot, edge, mid, ink, s < 0 ? 0.76 : 0.49);
+        plants.triangle(mid, edge, tip, ink, s < 0 ? 1.42 : 0.92);
+      }
+    }
+    for (let i = 0; i < flowers; i++) {
+      const a = i * 2.4 + 0.6, r = size * (0.24 + 0.29 * random());
+      rose(x + Math.sin(a) * r, z + Math.cos(a) * r,
+        size * (0.83 + random() * 0.43), size * (0.18 + random() * 0.096), Math.sin(a) * 0.82,
+        petals[Math.floor(random() * petals.length)]);
+    }
+  }
+
+  for (const s of [-1, 1]) {
+    // Frame the start without planting across the fork, the coins or the
+    // practice markings. Taller shrubs grow against stone, away from landings.
+    bed(s * 4.35, 19.17, 0.88, 4);
+    bed(s * 3.64, 19.54, 0.51, 2);
+    bed(s * 4.94, 18.86, 0.63, 1);
+    bed(s * 2.06, 17.89, 0.49, 3);
+    bed(s * 1.78, 11.73, 0.44, 3);
+    bed(s * 1.79, 8.26, 0.45, 2);
+    bed(s * 3.47, 9.71 + s * 0.45, 0.47, 2);
+    bed(s * 4.73, -11.55, 0.62, 3);
+    bed(s * 5.41, -11.61, 0.39, 1);
+    bed(s * 12.25, -11.57, 0.67, 3);
+  }
+  for (const [x, z, size] of [[-22.55, -9.92, 0.83], [-23.51, -9.97, 0.54], [-14.93, -12.4, 0.65],
+    [18.56, -4.87, 0.73], [13.88, -4.88, 0.68], [22.99, -7.94, 0.84], [-9.65, 8.94, 0.57],
+    [8.74, 4.64, 0.51], [-5.84, 16.36, 0.48], [6.91, 15.19, 0.59]]) bed(x, z, size, 3);
+}
+
+function layPaving() {
   // A second, unlit grayscale brush layer carries only contact and broad
   // dappled shade. The repeatable grass image retains its full blade detail.
   // Collect its strokes while the stones are laid and paint them last, on the
@@ -165,7 +232,7 @@ export function addPaving(
     [-2, -7, 4],
     [3, 19.5, 5.6],
   ]) {
-    shade(x, z, r, 0.49);
+    shade(x, z, r, 0.41);
     for (let i = 0; i < 16; i++)
       shade(
         x + Math.cos(3.84 * i) * r * 0.62,
@@ -383,7 +450,7 @@ export function addPaving(
 
   // Folded leaves catch the sun on one side and carry a painted cool shadow
   // on the other. Keep the centerline and the jump approaches clear.
-  const shoots = [0x689828, 0x78ae34, 0x95b93b, 0x4c892d, 0x468146];
+  const shoots = [0x66a827, 0x7cba25, 0x9ac834, 0x438928, 0x337939];
   function rosette(x: number, z: number, size: number, n: number) {
     shade(x, z, size * 1.34, 0.8);
     const rootPoint: Point = [x, 0.003, z];
@@ -396,21 +463,14 @@ export function addPaving(
         rise * h,
         z + reach * (Math.cos(a) * u - Math.sin(a) * v),
       ];
-      const tip = p(1, 0, 0.54 + 0.25 * random()),
-        mid = p(0.49, 0, 0.94),
-        back = p(0.76, 0, 0.92);
+      const tip = p(1, 0, 0.54 + 0.25 * random()), mid = p(0.54, 0, 0.97);
       const color = shoots[Math.floor(random() * shoots.length)];
       for (const s of [-1, 1]) {
-        const low = p(0.27, 0.105 * s, 0.52),
-          side = p(0.47, 0.18 * s, 0.79),
-          rim = p(0.77, 0.127 * s, 0.82);
-        const sun = s === 1 ? 1.18 : 0.88;
-        plants.triangle(rootPoint, low, mid, color, 0.51 * sun);
-        plants.triangle(low, side, mid, color, 0.84 * sun);
-        plants.triangle(side, back, mid, color, 1.03 * sun);
-        plants.triangle(side, rim, back, color, 1.12 * sun);
-        plants.triangle(back, rim, tip, color, 1.34 * sun);
-        plants.triangle(p(0.35, 0, 0.79), p(0.49, s * 0.016, 0.96), p(0.76, 0, 0.928), 0xd3dc60);
+        const side = p(0.47, 0.19 * s, 0.72), rim = p(0.77, 0.14 * s, 0.82);
+        const sun = s === 1 ? 1.24 : 0.9;
+        plants.triangle(rootPoint, side, mid, color, 0.67 * sun);
+        plants.triangle(side, rim, mid, color, 1.04 * sun);
+        plants.triangle(mid, rim, tip, color, 1.3 * sun);
       }
     }
   }
@@ -507,15 +567,55 @@ export function addPaving(
     }
     ink.restore();
   });
-  const contacts = painting(ramp, "contacts", 1152, 1008, (ink) => {
+  borders(plants, shade);
+  function paint(ink: CanvasRenderingContext2D) {
     ink.fillStyle = "white";
     ink.fillRect(0, 0, 1152, 1008);
     ink.scale(24, 24);
     ink.translate(24, 19);
     for (const stroke of strokes) stroke(ink);
+  }
+  return {
+    paint,
+    data: { slabs: slabs.vertices(), leaves: leaves.vertices(), plants: plants.vertices(), originals, stones },
+  };
+}
+
+// A new contact painting needs the same seeded paths and their strokes.
+// Keep only the vertex data with the finished canvas, never the paint commands.
+type Paving = ReturnType<typeof layPaving>["data"];
+const pavingPlans = new WeakMap<HTMLCanvasElement, Paving>();
+
+export function addPaving(
+  root: T.Group,
+  ramp: T.Texture,
+  stone: T.Texture,
+) {
+  let fresh: Paving | undefined;
+  const contacts = painting(ramp, "contacts", 1152, 1008, (ink) => {
+    const plan = layPaving();
+    plan.paint(ink);
+    fresh = plan.data;
   });
-  const paving = slabs.add(
-    root,
+  const plan = fresh ?? pavingPlans.get(contacts) ?? layPaving().data;
+  pavingPlans.set(contacts, plan);
+  const { slabs, leaves, plants, originals, stones } = plan;
+
+  function add(attributes: T.BufferGeometry["attributes"], name: string, material: T.Material) {
+    // Every visit controls its own draw ranges. Surface shading also edits
+    // the vertex colours in place, so it needs a fresh copy of those.
+    const g = new T.BufferGeometry();
+    for (const [key, { array, itemSize }] of Object.entries(attributes)) {
+      g.setAttribute(key, new T.BufferAttribute(key === "color" ? array.slice() : array, itemSize));
+    }
+    const mesh = new T.Mesh(g, material);
+    mesh.name = name;
+    mesh.receiveShadow = true;
+    root.add(mesh);
+    return g;
+  }
+  const paving = add(
+    slabs,
     "meadow-paving",
     new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, map: stone }),
   );
@@ -548,9 +648,9 @@ export function addPaving(
     c.fill(new Path2D("M240 155Q313 136 345 47Q331 153 240 155"));
   });
   const enamel = new T.MeshToonMaterial({ gradientMap: ramp, map: sprig, alphaTest: 0.36 });
-  const trail = leaves.add(root, "west-leaves", enamel);
-  plants.add(
-    root,
+  const trail = add(leaves, "west-leaves", enamel);
+  add(
+    plants,
     "courtyard-plants",
     new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, side: T.DoubleSide }),
   );
@@ -577,7 +677,7 @@ export function shadeTurf(ground: T.MeshToonMaterial) {
       "#include <map_fragment>",
       `
       #include <map_fragment>${bladeGrade}
-      diffuseColor.rgb = mix(blade,vec3(light),.185)*vec3(.90,.97,.77);
+      diffuseColor.rgb = mix(blade,vec3(light),.095)*vec3(.78,1.02,.69);
     `,
     );
   };
@@ -603,7 +703,7 @@ export function shadeLawn(ground: T.MeshToonMaterial, contacts: T.Texture, castl
       float shade=texture2D(contactMap,courtUv).r;${castle ? `
       // One broad dapple runs off the south edge. Let it fade out where the grass goes on.
       shade=mix(1.,shade,smoothstep(0.,.036,courtUv.y));` : ""}
-      vec3 turf = mix(blade,vec3(light),.185)*vec3(.90,.97,.77);
+      vec3 turf = mix(blade,vec3(light),.095)*vec3(.78,1.02,.69);
       diffuseColor.rgb = turf * mix(vec3(.085,.17,.34),vec3(1.),shade);
     `,
       );

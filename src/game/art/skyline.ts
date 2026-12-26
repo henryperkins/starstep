@@ -87,7 +87,7 @@ export type Ink = ReturnType<typeof paper>;
 
 export function skyline(course: CourseId, rich: boolean, low = false, castle = false) {
   const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
-  const farm = course === "meadow";
+  const farm = course === "meadow", courtyard = course === "keep" && castle;
   const phase = farm ? 1.24 : ember ? 2.7 : 0.32;
   const random = seedStream(farm ? 173 : isles ? 521 : ember ? 651 : crown ? 703 : 319);
   const [snow, rock, middle, dark, fog, sunlight, shade] = colors[course];
@@ -122,9 +122,13 @@ export function skyline(course: CourseId, rich: boolean, low = false, castle = f
   }
 
   for (let i = 0; i < (rich ? 18 : 14); i++) {
-    const a = i * 2.4 + phase * 0.46, h = (ember ? 0.064 : 0.12) * (0.4 + random());
+    const bearing = i * 2.4 + phase * 0.46;
+    // Leave a patch of clear blue behind the high roof on arrival. The banks
+    // continue to drift with the same wind and freeze with reduced motion.
+    const a = courtyard && cos(bearing) > 0.93 ? bearing + Math.sign(sin(bearing)) * 0.51 : bearing;
+    const h = (ember ? 0.064 : courtyard ? 0.091 : 0.12) * (0.4 + random());
     const y = 0.05 + 0.24 * random();
-    cloud(sky, a, 146, y, 0.17 + random() * 0.31, h, ember ? 0.46 : 0.98);
+    cloud(sky, a, 146, y, (0.17 + random() * 0.31) * (courtyard ? 0.83 : 1), h, ember ? 0.46 : 0.98);
     cloud(sky, a + 0.27, 144, y - 0.023, 0.09 + random() * 0.12, 0.015, 0.8);
   }
 
@@ -134,6 +138,7 @@ export function skyline(course: CourseId, rich: boolean, low = false, castle = f
     const bite = sin(37 * a + phase) * 0.012 + sin(85 * a) * 0.006;
     const height = 0.046 + shelf + (ember ? 0.114 : 0.154) * crest + bite;
     // The Sunwing dial is hollow. Keep the opening clear against the sunrise.
+    if (courtyard) return height + 0.046;
     if (crown) return -0.034 + height * T.MathUtils.smoothstep(1 - cos(a), 0.015, 0.19);
     return isles ? height * 0.61 - 0.083 : height;
   };

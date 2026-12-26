@@ -5,7 +5,7 @@ import type { Scenery } from "@/game/scenery";
 import { grassWash } from "@/game/art/grass-wash";
 
 const palettes = {
-  keep:   [0x629fe0, 0xfde9af, 0xffeccb],
+  keep:   [0x3079e9, 0xacdbff, 0xf0eff4],
   meadow: [0x5eafe9, 0xeaf7ae, 0xdcebc6],
   clouds: [0x6885da, 0xe3ecff, 0xdedfff],
   ember:  [0xc36b78, 0xffd294, 0xe19372],

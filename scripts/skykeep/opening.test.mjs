@@ -10,6 +10,9 @@ import { gameImports } from "./test-imports.mjs";
 // Decode the shipped Meshopt GLB and use the game's actual teardown path.
 const hooks = gameImports();
 const { approachSkykeep, mountOpening } = await import("../../src/game/art/skykeep-opening.ts");
+const { forgetPaintings } = await import("../../src/game/art/skykeep-paint.ts");
+const { shadeSurfaces } = await import("../../src/game/art/surface-shading.ts");
+const { LEVELS } = await import("../../src/game/levels.ts");
 const { CameraCover } = await import("../../src/game/camera-cover.ts");
 const { HeldPrograms } = await import("../../src/game/held-programs.ts");
 const { World } = await import("../../src/game/render.ts");
@@ -453,22 +456,58 @@ test("a return reuses only confirmed source data, with new GPU owners each visit
 
 test("a return paints nothing again and lays the same paving", async (t) => {
   const ramp = new T.Texture();
-  let laid;
-  const visit = (name, check) => t.test(name, async (sub) => {
+  let laid, previous, priorShade;
+  const visit = (name, repaint) => t.test(name, async (sub) => {
+    const paths = sub.mock.method(T.CatmullRomCurve3.prototype, "getLength");
     const c = courtyard(sub, "", ramp);
     await sub.waitFor(() => assert.equal(c.state(), "illustrated"));
-    const paving = ["meadow-paving", "west-leaves", "courtyard-plants"].map((part) =>
-      c.root.getObjectByName(part).geometry.toJSON().data);
+    const parts = ["meadow-paving", "west-leaves", "courtyard-plants"].map(part => c.root.getObjectByName(part));
+    const paving = parts.map(part => part.geometry.toJSON().data);
     assert.deepEqual(paving, laid ?? paving);
     laid = paving;
-    check(c.brushes(), c.washes());
+    const shader = { uniforms: {}, vertexShader: "", fragmentShader: "" };
+    c.lawn.material.onBeforeCompile(shader);
+    const shade = shader.uniforms.contactMap.value;
+    assert.equal(paths.mock.callCount() > 0, repaint, "the west path is laid only when the lawn is painted");
+    if (repaint) {
+      assert.ok(c.brushes() > 0);
+      assert.ok(c.washes() > 150, "the lawn lost the shade around its paving");
+    } else assert.equal(c.brushes(), 0);
+    if (previous) {
+      for (const [i, part] of parts.entries()) {
+        const prior = previous[i];
+        assert.notEqual(part.material, prior.material);
+        assert.notEqual(part.geometry, prior.geometry);
+        for (const attr of ["position", "normal", "uv"]) {
+          assert.equal(part.geometry.attributes[attr].array === prior.geometry.attributes[attr].array, !repaint, part.name);
+        }
+        assert.notEqual(part.geometry.attributes.color.array, prior.geometry.attributes.color.array);
+      }
+      assert.notEqual(parts[1].material.map, previous[1].material.map);
+      assert.equal(parts[1].material.map.image === previous[1].material.map.image, !repaint);
+      assert.notEqual(shade, priorShade);
+      assert.equal(shade.image === priorShade.image, !repaint);
+    }
+    const counts = () => parts.slice(0, 2).map(part => part.geometry.drawRange.count);
+    const short = counts();
+    c.handle.sync(1, 0, true);
+    const full = counts();
+    assert.ok(full.every((n, i) => n > short[i] && n === parts[i].geometry.attributes.position.count));
+    c.handle.sync(2, 0, false);
+    assert.deepEqual(counts(), short);
+    if (previous) assert.deepEqual(previous.slice(0, 2).map(part => part.geometry.drawRange.count), full);
+    c.handle.sync(3, 0, true);
+    // High quality darkens the paving and plants in place. A fresh visit starts unshaded.
+    shadeSurfaces(c.root, LEVELS.keep, { contacts: true, filtering: 4 });
+    for (const i of [0, 2]) assert.ok(parts[i].geometry.attributes.color.version > 0);
+    previous = parts;
+    priorShade = shade;
     c.teardown();
   });
-  await visit("first visit", (painted, washes) => {
-    assert.ok(painted > 0);
-    assert.ok(washes > 150, "the lawn lost the shade around its paving");
-  });
-  await visit("return", (painted) => assert.equal(painted, 0));
+  await visit("first visit", true);
+  await visit("return", false);
+  forgetPaintings(ramp);
+  await visit("after the contact painting is lost", true);
 });
 
 for (const [fault, installed] of [["retire placeholders", true], ["keep placeholders", false]]) {
