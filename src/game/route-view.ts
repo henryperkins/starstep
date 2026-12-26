@@ -25,15 +25,15 @@ function castleOpening(aspect: number) {
   const wide = smooth(1.72, 2.12, aspect);
   const fit = (desktop: number, portrait: number, landscape: number) =>
     mix(mix(desktop, landscape, wide), portrait, upright);
-  const back = fit(10.35, 10.2, 10.16);
-  const above = fit(3.59, 3.625, 3.55);
-  const down = fit(0.119, mix(0.179, 0.208, short), 0.152);
+  const back = fit(10.38, 10.2, 10.16);
+  const above = fit(3.525, 3.625, 3.55);
+  const down = fit(0.064, mix(0.179, 0.208, short), 0.152);
   const rest = CHASE_CAMERA.restPitch + courtTilt;
   return {
     reach: back / Math.cos(rest),
     lift: above - back * Math.tan(rest),
     aim: above - back * Math.tan(down),
-    fov: fit(63.8, mix(71, 74.5, short), 59),
+    fov: fit(55.8, mix(71, 74.5, short), 59),
   };
 }
 

@@ -22,7 +22,7 @@ function arrivalFor(aspect: number) {
   if (aspect < 0.47) return { fov: 71, eyeY: 4.625, eyeZ: 26.2, down: 0.179 };
   if (aspect < 1) return { fov: 74.5, eyeY: 4.625, eyeZ: 26.2, down: 0.208 };
   if (aspect > 2) return { fov: 59, eyeY: 4.55, eyeZ: 26.16, down: 0.152 };
-  return { fov: 63.8, eyeY: 4.59, eyeZ: 26.35, down: 0.119 };
+  return { fov: 55.8, eyeY: 4.525, eyeZ: 26.38, down: 0.064 };
 }
 
 function project({ shown, look, lens }: View, x: number, y: number, z: number) {
@@ -55,7 +55,14 @@ test("M3 arrival separates the peak coin from the tablet and keeps the restored 
     assert.ok(separation(before) < 0);
     assert.ok(separation(after) > 0.015);
     assert.ok(project(after, x, y + 1.36, z).y > 0.04);
-    assert.ok(project(after, 0, 0, 16).y < (aspect < 1 ? 0.68 : 0.75));
+    const feet = project(after, 0, 0, 16).y;
+    if (aspect === 1.6) {
+      // Composition F. The crest at the left of the lawn stays whole,
+      // with a visible gap between Pip's boots and the first hint.
+      assert(Math.abs(feet - 0.842) < 0.002);
+      assert(project(after, -10.07, 1.5, 14.5).x > 0.004);
+      assert(feet - project(after, 0, 1.16, 16).y > 0.10);
+    } else assert.ok(feet < (aspect < 1 ? 0.68 : 0.75));
     assert.ok(Math.abs(after.lens.fovDeg - arrivalFor(aspect).fov) < 1e-9);
     assert.deepEqual({ ...after.lens, fovDeg: original.lens.fovDeg }, original.lens);
     assert.ok(pipInView(after.shown, after.look, sim.player.pos, boxes, after.lens));
