@@ -20,9 +20,11 @@ function lightConstellations(stars: T.Mesh) {
       "#include <color_fragment>", `#include <color_fragment>
       float trail = starReach - wingX;
       if (trail < 0.0) discard;
-      diffuseColor.rgb = mix(vec3(1.0, 0.91, 0.55), diffuseColor.rgb, smoothstep(0.0, 1.2, trail));`,
+      vec3 glint = vec3(1., .945, .58) * smoothstep(.08, .57, diffuseColor.g);
+      diffuseColor.rgb = mix(vec3(1., .97, .70), diffuseColor.rgb + .44 * glint, smoothstep(0., 1.2, trail));`,
     );
   };
+  material.customProgramCacheKey = () => "sunwing-stars";
   stars.material = material;
   stars.onBeforeRender = (_renderer, _scene, camera) => {
     reach.value = 18 * constellationProgress(camera) * (stars.parent?.scale.x ?? 1);
@@ -52,7 +54,7 @@ export async function installRegalia(
     };
     const badge = part("SunwingDiadem"), stars = part("SunwingStars");
     badge.material.dispose();
-    badge.material = new T.MeshToonMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x231201 });
+    badge.material = new T.MeshToonMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x391c03 });
     stars.material.dispose();
     lightConstellations(stars);
     // Preserve the decoder's scale and offset. The dial is local to the

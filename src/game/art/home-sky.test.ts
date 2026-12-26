@@ -30,6 +30,19 @@ test("Both ends of the restored sky stay in the presentation lens, even at narro
   }
 });
 
+test("Sixteen soft lights share the existing thread and reveal, without a full-screen effect", () => {
+  const mesh = starThread(), { color, position } = mesh.geometry.attributes;
+  assert(mesh.material.transparent && mesh.material.forceSinglePass && !mesh.material.depthWrite);
+  assert.equal(color.itemSize, 4);
+  const centers = new Set<string>();
+  for (let i = 0; i < position.count; i++) {
+    const alpha = color.getW(i);
+    if (alpha > 0 && alpha < 1) centers.add([position.getX(i), position.getY(i)].join());
+  }
+  assert.equal(centers.size, 16);
+  assert(mesh.geometry.index!.count / 3 < 600);
+});
+
 test("Confirmed diadem carries an outward light with reversible still and original colours", async () => {
   const file = readFileSync("src/game/art/assets/restored-sky.glb");
   const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)

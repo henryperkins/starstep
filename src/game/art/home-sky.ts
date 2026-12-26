@@ -29,22 +29,39 @@ export function starThread() {
     if (i > 0) {
       const [u, v] = knots[i - 1];
       const a = Math.atan2(y - v, x - u), h = Math.cos(a), w = Math.sin(a);
-      for (const [d, ink, z] of [[0.089, navy, 0], [0.044, warm, 0.013]] as const) {
+      for (const [d, ink, z] of [[0.074, 0x515180, 0], [0.049, ivory, 0.013]] as const) {
         b.quad([(u - d * w) * side, v + d * h, z], [(u + d * w) * side, v - d * h, z],
           [(x + d * w) * side, y - d * h, z], [(x - d * w) * side, y + d * h, z], ink);
       }
     }
-    const r = radius * 1.13 + 0.124;
+    const r = radius * 1.06 + 0.087;
     const at = (a: number, l: number, z: number): Point => [(x + Math.cos(a) * l) * side, y + Math.sin(a) * l, z];
     for (let k = 0; k < 4; k++) {
       const a = k * Math.PI / 2;
       const p = (angle: number, l: number) => at(a + angle * Math.PI / 4, r * l, 0.031);
-      b.quad(p(0, 0), p(-1, 0.358), p(0, 1), p(1, 0.358), navy, 0x583552);
-      b.quad(at(a, 0, 0.046), at(a - Math.PI / 4, r * 0.22, 0.046), at(a, r * 0.665, 0.046),
-        at(a + Math.PI / 4, r * 0.22, 0.046), ivory, warm);
+      b.quad(p(0, 0), p(-1, 0.358), p(0, 1), p(1, 0.358), 0xb6712f, 0xffec84);
+      b.quad(at(a, 0, 0.046), at(a - Math.PI / 4, r * 0.26, 0.046), at(a, r * 0.86, 0.046),
+        at(a + Math.PI / 4, r * 0.26, 0.046), ivory, warm);
     }
   }
+  // One small radial wash per knot, in the same draw and under the same
+  // reveal as the connecting lines. Stay inside the tested star envelope.
+  const glow = b.vertexCount;
+  for (const side of [-1, 1]) for (const [x, y, radius] of knots) {
+    const r = radius * 1.13 + 0.124;
+    const tip = (i: number): Point => [x * side + r * Math.cos(i * Math.PI / 6), y + r * Math.sin(i * Math.PI / 6), 0.37];
+    for (let i = 0; i < 12; i++) b.tri([x * side, y, 0.37], tip(i), tip(i + 1), 0xfffee4, 0xffea7e, 0xffea7e);
+  }
   const mesh = b.mesh("home-star-thread");
+  const { color } = mesh.geometry.attributes;
+  const rgba = new T.Uint8BufferAttribute(new Uint8Array(color.count * 4), 4, true);
+  for (let i = 0; i < color.count; i++) {
+    const a = i < glow ? 1 : (i - glow) % 3 ? 0 : 0.69;
+    rgba.setXYZW(i, color.getX(i), color.getY(i), color.getZ(i), a);
+  }
+  mesh.geometry.setAttribute("color", rgba);
+  mesh.material.transparent = mesh.material.forceSinglePass = true;
+  mesh.material.depthWrite = false;
   const reach = { value: 18 };
   mesh.material.fog = false;
   mesh.material.onBeforeCompile = s => {

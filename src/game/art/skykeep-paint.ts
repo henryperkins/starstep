@@ -339,8 +339,8 @@ function crownEnamel(c: Brush) {
 export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType<typeof gateCopy>, face = 0) {
   const meadow = door.course === "meadow",
     isles = door.course === "clouds", crown = door.course === "crown";
-  const ink = meadow ? "#163b37" : isles ? "#193353" : crown ? "#30284e" : "#542a29";
-  const paper = "#fff4d6";
+  const ink = meadow ? "#064335" : isles ? "#0b396f" : crown ? "#381a67" : "#781d17";
+  const paper = "#fffada";
   c.save();
   c.fillStyle = ink;
   c.fillRect(0, 0, 512, 640);
@@ -419,9 +419,9 @@ export function tablet(c: Brush, door: DoorDef, open: boolean, copy?: ReturnType
     c.lineWidth = 3;
     c.stroke(new Path2D("M44 390V588H468V390"));
   }
-  c.font = crown ? "bold 52px Georgia, serif" : compact ? "bold 60px Georgia, serif" : "bold 72px Georgia, serif";
+  c.font = face ? "800 77px system-ui, sans-serif" : compact ? "bold 60px Georgia, serif" : "bold 72px Georgia, serif";
   c.fillStyle = paper;
-  c.fillText(door.label, 256, face ? 333 : compact ? 450 : 476, face ? 405 : 442);
+  c.fillText(door.label, 256, face ? 340 : compact ? 450 : 476, face ? 446 : 442);
   if (face) c.translate(0, -82);
   else if (compact) c.translate(0, -44);
   c.strokeStyle = open ? "#c4ed97" : "#ffdb8e";
@@ -480,15 +480,15 @@ export function inlay(state: SealProjection["state"], cut: boolean, target: Pain
     if (cut) {
       const pending = state === "pending";
       plate(65, 0, "#51382c");
-      plate(61, 8, brass ? "#ffdf80" : "#a88e71");
+      plate(61, 8, brass ? "#fff0a7" : "#a88e71");
       polygon(c, brass ? "#bf741e" : "#edcc94", [-60, 51], [60, -47], [60, 51], [51, 60], [-51, 60]);
       plate(53, 7, brass ? "#b66a20" : "#382e30");
-      plate(46, 6, brass ? "#ffc937" : "#52423e");
+      plate(46, 6, brass ? "#ffda51" : "#52423e");
       const rose = new Path2D("M0 -46L14 -14L46 0L14 14L0 46L-14 14L-46 0L-14 -14Z");
-      c.strokeStyle = brass || pending ? "#402520" : "#92765b";
+      c.strokeStyle = brass ? "#994d16" : pending ? "#402520" : "#a8875e";
       c.lineWidth = 7;
       c.stroke(rose);
-      c.fillStyle = brass ? "#fff6c3" : "#322832";
+      c.fillStyle = brass ? "#fffce2" : "#322832";
       c.fill(rose);
       if (pending) {
         // Cut just the left half. The exposed right side and interrupted
