@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { bindGame } from "@/game/bridge";
 import { audioDebug, installAudio, placeListener, setAudioScene, suspendAudioForBackground } from "@/game/audio";
+import { CourierSchool } from "@/game/courier-school";
 import { CHASE_CAMERA } from "@/game/camera-lens";
 import { controlsSurface, createFrameLog, diagEnabled, type ControlsProbe, type FrameSummary } from "@/game/diagnostics";
 import { Input, LookDrag } from "@/game/input";
@@ -66,6 +67,7 @@ export class Game {
     const query = new URLSearchParams(window.location.search);
     const qaEnabled = diagEnabled(import.meta.env.DEV, window.location.search);
     const mountStartedAt = qaEnabled ? performance.now() : 0;
+    const school = new CourierSchool(this.sim);
     let world: World | undefined;
     try {
       // Touch WebKit can stop presenting a live WebGL context when its buffer changes size.
@@ -129,6 +131,7 @@ export class Game {
       const to = this.sim.level.id;
       const firstVisitThisMount = !visited.has(to);
       const before = trace ? performance.now() : 0;
+      school.visit(this.sim);
       this.world.load(this.sim);
       if (reason === "gate") views.intro();
       if (qaEnabled) visited.add(to);
@@ -315,6 +318,7 @@ export class Game {
           this.sim.load(course, false);
           this.world.load(this.sim);
         }
+        school.visit(this.sim);
         const player = this.sim.player;
         Object.assign(player.pos, pos);
         Object.assign(player.vel, { x: 0, y: 0, z: 0 });
@@ -517,7 +521,9 @@ export class Game {
         const mode = this.sim.mode;
         const pending = this.sim.pendingConfirm;
         const tickStartedAt = trace ? performance.now() : 0;
+        const practice = this.sim.practiceInstance;
         this.sim.step(STEP, first, this.input);
+        school.afterStep(this.sim, practice);
         {
           const { interactPressed, camResetPressed } = this.input.sample();
           story.tick(this.sim, first && interactPressed);

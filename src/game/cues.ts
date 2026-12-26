@@ -151,6 +151,35 @@ export function createCues(
       bell(880, 0.155, 0.13);
       bell(1175, 0.26, 0.16, 0.24);
     },
+    /** One struck shell, with a lower hum and a slightly split rim resonance. */
+    bell() {
+      air(2900, 0.067, 0.095, 0, 920);
+      note(223, 0, 2.25, 0.066);
+      note(448, 0, 2.6, 0.12);
+      note(450.4, 0.003, 1.85, 0.044);
+      note(536, 0, 1.54, 0.066);
+      note(677, 0.002, 1.13, 0.029);
+      note(904, 0, 1.7, 0.042);
+      note(1198, 0, 0.47, 0.024);
+      note(1974, 0, 0.23, 0.019);
+    },
+    stamp() {
+      air(1450, 0.08, 0.16, 0, 380);
+      note(280, 0, 0.09, 0.105, 105, "triangle");
+      bell(1210, 0.043, 0.075, 0.32);
+    },
+    ferry(kind: "board" | "turn") {
+      // The bracket takes the weight, or the capstan eases into its reverse.
+      if (kind === "board") {
+        note(185, 0.022, 0.18, 0.067, 119, "triangle");
+        bell(976, 0.052, 0.042, 0.24);
+      } else {
+        air(490, 0.22, 0.075, 0, 1350);
+        note(222, 0.014, 0.26, 0.039, 318, "triangle");
+        note(397, 0.075, 0.19, 0.019, 304);
+        air(690, 0.08, 0.09, 0.18, 170);
+      }
+    },
     ready() {
       bell(587, 0, 0.1, 0.115);
       bell(880, 0.08, 0.115, 0.16);

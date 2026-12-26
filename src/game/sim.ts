@@ -252,6 +252,7 @@ export class Sim {
   pendingConfirm: PendingConfirm | null = null;
   private confirmToken = 0;
   practiceCue: string | null = null;
+  practiceInstance = 0;
   private practiceCueT = 0;
   private longJump: LongJumpState | null = null;
   private wallPractice = { lastWall: -1, distinctCount: 0 };
@@ -367,8 +368,9 @@ export class Sim {
     this.load("keep", false);
   }
 
-  private announce(text: string) {
+  announce(text: string) {
     this.announcement = { id: (this.announcement?.id ?? 0) + 1, text };
+    return this.announcement;
   }
 
   get cameraMode(): CameraMode {
@@ -2121,6 +2123,7 @@ export class Sim {
   }
 
   private showPractice(text: string) {
+    this.practiceInstance++;
     this.practiceCue = text;
     this.practiceCueT = 3;
     sfx.ready();
@@ -2277,7 +2280,7 @@ export class Sim {
       cameraMode: this.cameraMode,
       prefsWarning: this.prefsWarning,
       pendingConfirm: this.pendingConfirm,
-      practiceCue: this.practiceCue,
+      practiceCue: hud.hiddenPractice === this.practiceInstance ? null : this.practiceCue,
       checkpointRank: this.checkpointRank,
       meadowBearing: guide,
       masteryQualified: this.masteryQualified,

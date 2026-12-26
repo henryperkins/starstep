@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { Stamp } from "@/game/courier-moves";
 import type { InputDevice } from "@/game/input";
 import type { CameraMode } from "@/game/camera-control";
 import type { CourseId } from "@/game/levels";
@@ -9,6 +10,8 @@ import { DEFAULT_PREFS, type PrefsV1 } from "@/game/prefs";
 
 export type Mode = "title" | "play" | "pause" | "crest";
 export type Announcement = { id: number; text: string };
+
+export type StampNotice = { id: Stamp; text: string; graduated: boolean };
 
 export type Hud = {
   /** Available once the integrated campaign has mounted. */
@@ -35,6 +38,8 @@ export type Hud = {
   prefsWarning: string | null;
   pendingConfirm: PendingConfirm | null;
   practiceCue: string | null;
+  hiddenPractice: number;
+  stamp: StampNotice | null;
   checkpointRank: number;
   meadowBearing: number | null;
   masteryQualified: boolean;
@@ -79,6 +84,8 @@ export const useHud = create<Hud>(() => ({
   prefsWarning: null,
   pendingConfirm: null,
   practiceCue: null,
+  hiddenPractice: -1,
+  stamp: null,
   checkpointRank: 0,
   meadowBearing: null,
   masteryQualified: false,

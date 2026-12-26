@@ -29,3 +29,11 @@ The observer consumes an ordered list per fixed step. It shares the simulation's
 Quick passed 156 tests, lint and types over `65dcda1`. The 27 focused checks include both wall pairs, both ladders, both catch blocks, both long jumps, a one-step Pound, six versus five rising ticks on all three High jump launches, a held jump cancelled by a dive onto 10, and a backflip onto 10. The double jump from 75 reached 74 both directly and with a pull-up. Neither that shortcut nor a running jump to 84 earned a stamp.
 
 On the intact yard, a full third jump reached feet height 3.808. The ordinary direct step onto 76 requires 3.85 (5.0 less 1.15). The playable approaches tested used a catch and pull-up. The recognizer also accepts a direct landing, covered by a supplied launch and contact sequence. That second case is a rule test, not evidence of a direct jump in play.
+
+## 2E · Optional record and presentation
+
+The game's fixed-step loop now hands facts to a separate observer. It keeps a nine-bit `starstep-courier-v1` record, keyed independently from the campaign and story. It reads again before a new award and merges already-written stamps. This is best-effort local storage with no cross-tab locking. The board can continue in memory after a storage failure. A future version or denied read is left alone. Only a fresh award writes.
+
+The observer queues a two-second notice, uses the existing announcement channel, and hides just a matching practice instance from the same step. It also drives an original struck-bell effect and short sounds for pressing a stamp, boarding and a nearby ferry turnaround. These go through the existing effects mix. It restores the collection without replaying the ceremony.
+
+After correcting two fixture type errors, Quick passed 112 tests, lint and type checking over `4b1926f`. Another 89 focused checks included campaign saving, audio and the school. Across nine moves with both route selections the comparison test serialized the simulation replay state and Save V2 value after each tick with and without the observer. They matched, including the Lookout pickup. This compares runs on the same new geometry. It does not imply that an old route recording will match a level which has gained eleven solids. Browser appearance and hardware measurements are separate checks.

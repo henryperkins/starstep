@@ -194,6 +194,9 @@ test("a suspended start drops gameplay cues, retries on input and stays silent a
     assert.equal(useSound.getState().status, "blocked");
     sfx.jump("triple");
     sfx.coin();
+    sfx.bell();
+    sfx.ferry("turn");
+    sfx.stamp();
     assert.equal(sources, 0);
     const scene = { courseId: "keep", pendingConfirm: null, error: null } as const;
     setAudioScene({ ...scene, mode: "pause" });
@@ -218,6 +221,9 @@ test("a suspended start drops gameplay cues, retries on input and stays silent a
     assert.equal(audioDebug().state, "running");
     setMuted(true);
     sfx.star();
+    sfx.bell();
+    sfx.ferry("board");
+    sfx.stamp();
     assert.equal(sources, 0);
   } finally {
     cleanup();
