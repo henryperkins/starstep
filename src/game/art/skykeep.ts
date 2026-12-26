@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mountGeometry } from "@/game/art/geometry-buffers";
 import { projectRestoreSeals } from "@/game/course-rules";
 import type { DoorDef, Prop } from "@/game/levels";
 import type { Sim } from "@/game/sim";
@@ -157,14 +158,7 @@ function archStonework(ramp: THREE.Texture, arches: Arch[], kind: "court" | "cro
   }
   // The high preset shades vertex colours in place. Give each visit its own
   // colours, bounds and GPU buffers, sharing only the fixed arrays.
-  function mount(attributes: THREE.BufferGeometry["attributes"]) {
-    const geometry = new THREE.BufferGeometry();
-    for (const [key, { array, itemSize }] of Object.entries(attributes)) {
-      geometry.setAttribute(key, new THREE.BufferAttribute(key === "color" ? array.slice() : array, itemSize));
-    }
-    return geometry;
-  }
-  return { backings: saved.backings.map(mount), frame: mount(saved.frame) };
+  return { backings: saved.backings.map(attributes => mountGeometry(attributes)), frame: mountGeometry(saved.frame) };
 }
 
 function tabletGeometry(floor = 0.51) {

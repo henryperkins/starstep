@@ -1,4 +1,5 @@
 import * as T from "three";
+import { mountGeometry } from "@/game/art/geometry-buffers";
 import { painting, picture, type Paint } from "@/game/art/skykeep-paint";
 import { castleSupport } from "@/game/content/castle";
 import { LEVELS, type Prop } from "@/game/levels";
@@ -604,10 +605,7 @@ export function addPaving(
   function add(attributes: T.BufferGeometry["attributes"], name: string, material: T.Material) {
     // Every visit controls its own draw ranges. Surface shading also edits
     // the vertex colours in place, so it needs a fresh copy of those.
-    const g = new T.BufferGeometry();
-    for (const [key, { array, itemSize }] of Object.entries(attributes)) {
-      g.setAttribute(key, new T.BufferAttribute(key === "color" ? array.slice() : array, itemSize));
-    }
+    const g = mountGeometry(attributes);
     const mesh = new T.Mesh(g, material);
     mesh.name = name;
     mesh.receiveShadow = true;
