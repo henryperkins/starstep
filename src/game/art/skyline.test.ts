@@ -97,3 +97,26 @@ test("The two painted skyline batches remain beyond the route, with only cloud i
     assert.equal(group.children[0].rotation.y, 0);
   }
 });
+
+test("The Keep's existing cloud batch frames both sides of the spire in clear blue on arrival", () => {
+  for (const rich of [false, true]) {
+    const { group } = skyline("keep", rich, false, true);
+    assert.equal(group.children.length, 2);
+    const clouds = group.children[0] as T.Mesh;
+    const { position, color } = clouds.geometry.attributes;
+    const banks = [0, 0];
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i), z = position.getZ(i);
+      if (z > -100 || color.getW(i) < 0.8) continue;
+      const bearing = Math.atan2(x, -z);
+      const rise = (position.getY(i) - 4.6) / (26.2 - z);
+      if (Math.abs(bearing) < 0.16) assert.ok(rise < 0.17, "clear sky around the central flag");
+      if (Math.abs(bearing) < 0.6 && rise > 0.27) banks[Number(x > 0)]++;
+    }
+    assert.ok(banks.every(n => n >= 5), "sunlit edges on each side " + banks.join("/"));
+    for (const mesh of group.children as T.Mesh<T.BufferGeometry, T.Material>[]) {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+  }
+});

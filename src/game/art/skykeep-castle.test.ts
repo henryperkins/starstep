@@ -72,6 +72,17 @@ test("Every tower wears its colour from the title, with a roof that hides its fl
   }
 });
 
+test("All six ribbons fly downwind with the Crown pennant and stay on the same cover part as their staff", () => {
+  for (const [i, [piece]] of towers.entries()) {
+    const { min, max } = solid(piece);
+    const x = (min[0] + max[0]) / 2;
+    const cloth = Array.from({ length: position.count }, (_, j) => j).filter(j =>
+      coverPart.getX(j) === i + 1 && geometry.attributes.ivyFlex.getX(j) > 0);
+    assert.ok(cloth.length > 0 && cloth.every(j => position.getX(j) > x), "wind at " + piece);
+    assert.ok(Math.max(...cloth.map(j => position.getX(j) - x)) > 2, "visible curl at " + piece);
+  }
+});
+
 test("Each square landing has a rounded roof above its eaves, even from the rear", () => {
   for (const [i, [piece]] of towers.entries()) {
     const own = faces.filter(([a]) => coverPart.getX(a) === i + 1);

@@ -85,6 +85,14 @@ function paper(name: string, order: number) {
 }
 export type Ink = ReturnType<typeof paper>;
 
+// Reposition three of the existing drifting banks for Skykeep, preserving
+// the seed stream and leaving a window around the great tower's flag.
+const courtBanks: Partial<Record<number, [angle: number, rise: number, width: number, height: number]>> = {
+  5: [-0.45, 0.308, 0.237, 0.111],
+  8: [0.424, 0.287, 0.203, 0.122],
+  13: [-0.67, 0.154, 0.31, 0.069],
+};
+
 export function skyline(course: CourseId, rich: boolean, low = false, castle = false) {
   const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
   const farm = course === "meadow", courtyard = course === "keep" && castle;
@@ -125,11 +133,14 @@ export function skyline(course: CourseId, rich: boolean, low = false, castle = f
     const bearing = i * 2.4 + phase * 0.46;
     // Leave a patch of clear blue behind the high roof on arrival. The banks
     // continue to drift with the same wind and freeze with reduced motion.
-    const a = courtyard && cos(bearing) > 0.93 ? bearing + Math.sign(sin(bearing)) * 0.51 : bearing;
-    const h = (ember ? 0.064 : courtyard ? 0.091 : 0.12) * (0.4 + random());
-    const y = 0.05 + 0.24 * random();
-    cloud(sky, a, 146, y, (0.17 + random() * 0.31) * (courtyard ? 0.83 : 1), h, ember ? 0.46 : 0.98);
-    cloud(sky, a + 0.27, 144, y - 0.023, 0.09 + random() * 0.12, 0.015, 0.8);
+    const angle = courtyard && cos(bearing) > 0.93 ? bearing + Math.sign(sin(bearing)) * 0.51 : bearing;
+    const height = (ember ? 0.064 : courtyard ? 0.091 : 0.12) * (0.4 + random());
+    const rise = 0.05 + 0.24 * random();
+    const width = (0.17 + random() * 0.31) * (courtyard ? 0.83 : 1);
+    const bank = courtyard && courtBanks[i];
+    const [a, y, w, h] = bank || [angle, rise, width, height];
+    cloud(sky, a, 146, y, w, h, ember ? 0.46 : 0.98);
+    cloud(sky, a + (bank && a < 0 ? -0.33 : 0.27), 144, y - (bank ? 0.084 : 0.023), 0.09 + random() * 0.12, 0.015, 0.8);
   }
 
   const ridge = (a: number) => {

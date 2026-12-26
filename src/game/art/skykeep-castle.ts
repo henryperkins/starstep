@@ -16,6 +16,7 @@ type Glaze = readonly [shade: number, tile: number, light: number];
 type Lean = [vertex: number, amount: number][];
 const sides: readonly Side[] = ["front", "right", "back", "left"];
 const teal: Glaze = [0x082c50, 0x00788b, 0x2aded3], red: Glaze = [0x892535, 0xd23c24, 0xff8241];
+const royal: Glaze = [0x04203b, 0x006071, 0x08bcaf];
 const gold = 0xf6b54a, cream = 0xffefc4, copper = 0xc08051, umber = 0x6b4230;
 const dusk = 0x6f8fa6, chalk = 0xfff0d2, sand = 0xdcbf93, bed = 0x9b7152;
 const oak = 0x9d5939, bark = 0x5c3327, iron = 0x34474f, navy = 0x1d4650, silk = 0x2a7f80;
@@ -33,7 +34,7 @@ type Roof = {
 };
 // The inner stars lie against the great tower. Keep its lower courses plain teal.
 const roofs: readonly (readonly [CastlePiece, Roof])[] = [
-  [56, { glaze: teal, eave: 15.15, tip: 21, pole: 22, reach: [0.8, 0.5], facets: 24, great: true }],
+  [56, { glaze: royal, eave: 15.15, tip: 21, pole: 22, reach: [0.8, 0.5], facets: 24, great: true }],
   [57, { glaze: red, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
   [58, { glaze: teal, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
   [40, { glaze: red, eave: 10.55, tip: 15.9, pole: 17, reach: [0.55, 0.55], facets: 16 }],
@@ -65,9 +66,9 @@ function vane(b: Inlay, { pole, tip, great }: Roof, lean: Lean) {
   }
   // The warm fold at the staff opens out into one curling ribbon of silk.
   const cloth = (u: number, v: number): Point => [
-    -0.055 - u * (great ? 2.93 : 2.22) + v * u * 0.23,
-    pole - 0.24 - v * (0.89 - u * 0.49) + 0.11 * sin(6.65 * u) - 0.19 * u,
-    0.52 * u + 0.31 * sin(7 * u),
+    0.045 + u * (great ? 3.52 : 2.34) - v * u * 0.16,
+    pole - 0.18 - v * (great ? 1.05 : 0.89) * (1 - 0.47 * u) + 0.143 * sin(6.65 * u) - 0.17 * u,
+    1.02 * u + 0.39 * sin(7 * u),
   ];
   for (let i = 0; i < 7; i++) {
     const l = i / 7, r = (i + 1) / 7, first = b.vertexCount;
@@ -124,7 +125,7 @@ function spire(b: Inlay, tower: Solid, roof: Roof, rand: () => number, lean: Lea
     course(corners, ring(shoulder, rx, rz), shade, light);
   }
 
-  const radius = (u: number) => 0.035 + 0.965 * (1 - u) ** (great ? 1.43 : 1.2);
+  const radius = (u: number) => 0.035 + 0.965 * (1 - u) ** (great ? 1.09 : 1.2);
   const at = (u: number, lift = 0, lip = 0) => ring(shoulder + (tip - shoulder) * u + lift,
     rx * radius(u) + lip, rz * radius(u) + lip);
   const count = great ? 10 : drum ? 8 : 6;
@@ -132,7 +133,7 @@ function spire(b: Inlay, tower: Solid, roof: Roof, rand: () => number, lean: Lea
     const u = i / count, next = (i + 1) / count;
     course(at(u, -0.035, 0.04), at(next), light, shade, true);
     if (i % (great ? 2 : drum ? 4 : 3) || (great && i < 4)) continue;
-    course(at(u, -0.09, 0.11), at(u, 0.09, 0.07), 0xbd713d, 0xffe9a4);
+    course(at(u, -0.094, 0.11), at(u, 0.11, 0.07), 0xdf8330, 0xffef9c);
   }
   vane(b, roof, lean);
 }
