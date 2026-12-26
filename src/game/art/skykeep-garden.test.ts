@@ -1,11 +1,17 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { m3Campaign } from "@/game/content/campaign";
+import { LEVELS } from "@/game/levels";
 import { sealSurround } from "@/game/restoration";
+import { sceneryDefaults } from "@/game/scenery";
 import { addGateGarden } from "./skykeep-garden.ts";
+import { forgetPaintings } from "./skykeep-paint.ts";
+import { windField } from "./wind.ts";
 
-test("the gate garden keeps its full lit relief and casts only the raised foliage", t => {
+const frame = sealSurround(m3Campaign.objectives.length, m3Campaign.facade);
+
+function canvas(t: TestContext) {
   const original = Object.getOwnPropertyDescriptor(globalThis, "document");
   const brush = { createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} };
   const createElement = () => ({ getContext: () => brush });
@@ -14,11 +20,19 @@ test("the gate garden keeps its full lit relief and casts only the raised foliag
     if (original) Object.defineProperty(globalThis, "document", original);
     else Reflect.deleteProperty(globalThis, "document");
   });
+}
+
+function visit(ramp: T.Texture, layout = frame) {
   const root = new T.Group(), arches = new T.Mesh(new T.BufferGeometry(), new T.MeshToonMaterial());
   arches.name = "skykeep-arches";
   root.add(arches);
-  const frame = sealSurround(m3Campaign.objectives.length, m3Campaign.facade);
-  const curtain = addGateGarden(root, new T.Texture(), frame);
+  const curtain = addGateGarden(root, ramp, layout);
+  return { root, curtain };
+}
+
+test("the gate garden keeps its full lit relief and casts only the raised foliage", t => {
+  canvas(t);
+  const { root, curtain } = visit(new T.Texture());
   assert.equal(root.children.length, 6);
   assert.equal(root.getObjectByName("garden-ivy-wall"), curtain);
   const patina = root.getObjectByName("garden-patina");
@@ -53,4 +67,48 @@ test("the gate garden keeps its full lit relief and casts only the raised foliag
     }
   }
   assert(shadowTriangles <= 6000, `${shadowTriangles} garden shadow triangles`);
+});
+
+test("garden returns reuse the current world's carving and plant buffers, with fresh paint and wind bindings", t => {
+  canvas(t);
+  const ramp = new T.Texture();
+  function arrive(layout = frame) {
+    const { root, curtain } = visit(ramp, layout);
+    const mesh = (name: string) => root.getObjectByName(name) as T.Mesh;
+    const patina = mesh("garden-patina").material as T.MeshBasicMaterial;
+    const ivy = mesh("garden-ivy");
+    assert.deepEqual(ivy.geometry.drawRange, { start: 0, count: Infinity });
+    (ivy.onBeforeShadow as () => void)();
+    assert(ivy.geometry.drawRange.start > 0);
+    (ivy.onAfterShadow as () => void)();
+    assert.equal(ivy.geometry.drawRange.start, 0);
+    windField(root, LEVELS.keep, "balanced").show(sceneryDefaults("balanced"), 4, false, 4);
+    assert.match(curtain.material.customProgramCacheKey(), /breeze\/ivyFlex/);
+    return { mesh, curtain, map: patina.map! };
+  }
+  const first = arrive();
+  first.curtain.visible = false;
+  // Even an interrupted shadow pass must leave the next visit fully drawn.
+  (first.mesh("garden-ivy").onBeforeShadow as () => void)();
+  const names = ["garden-patina", "garden-coping", "garden-inlay", "garden-ivy", "garden-ivy-wall"];
+  for (const name of names) first.mesh(name).geometry.dispose();
+  first.map.dispose();
+  const again = arrive({ ...frame });
+  for (const name of names) {
+    const a = first.mesh(name), b = again.mesh(name);
+    assert.ok(a.geometry === b.geometry, name);
+    assert.notEqual(a, b);
+    assert.notEqual(a.material, b.material);
+    assert(b.visible);
+  }
+  assert.notEqual(first.map, again.map);
+  assert.equal(first.map.image, again.map.image);
+  forgetPaintings(ramp);
+  const restored = arrive();
+  assert.notEqual(restored.map.image, again.map.image);
+  assert.equal(restored.curtain.geometry, again.curtain.geometry);
+  assert.notEqual(visit(new T.Texture()).curtain.geometry, again.curtain.geometry);
+  const narrower = arrive(sealSurround(12, m3Campaign.facade));
+  assert.notDeepEqual(narrower.curtain.geometry.attributes.position.array, again.curtain.geometry.attributes.position.array);
+  assert.notEqual(arrive().curtain.geometry, again.curtain.geometry, "only one layout stays cached");
 });

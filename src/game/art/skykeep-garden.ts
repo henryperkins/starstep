@@ -54,24 +54,14 @@ class Relief {
     }
   }
 
-  draw(root: T.Group, name: string, material: T.Material, shadowStart?: number) {
+  geometry() {
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.Float32BufferAttribute(this.positions, 3));
     geo.setAttribute("color", new T.Float32BufferAttribute(this.colors, 3));
     geo.setAttribute("uv", new T.Float32BufferAttribute(this.uvs, 2));
     if (this.flex.some(Boolean)) geo.setAttribute("ivyFlex", new T.Float32BufferAttribute(this.flex, 1));
     geo.computeVertexNormals();
-    const mesh = new T.Mesh(geo, material);
-    // The wall, arches and tower cast their own shadows under the carved relief.
-    mesh.receiveShadow = true;
-    mesh.castShadow = shadowStart !== undefined;
-    if (shadowStart) {
-      mesh.onBeforeShadow = () => geo.setDrawRange(shadowStart, Infinity);
-      mesh.onAfterShadow = () => geo.setDrawRange(0, Infinity);
-    }
-    mesh.name = name;
-    root.add(mesh);
-    return mesh;
+    return geo;
   }
 }
 
@@ -339,7 +329,7 @@ function fittings(stone: Relief, metal: Relief) {
 }
 
 // Soft color beneath the plants. All stamped shadows use the same tiny brush.
-function shadeBrush(root: T.Group, ramp: T.Texture) {
+function shadeBrush() {
   const positions: number[] = [],
     uvs: number[] = [];
   function spot(x: number, y: number, z: number, w: number, h: number, ground = false) {
@@ -351,26 +341,13 @@ function shadeBrush(root: T.Group, ramp: T.Texture) {
       uvs.push(u, v);
     }
   }
-  function draw() {
-    const map = picture(ramp, "garden-patina", 64, 64, (c) => {
-      const grad = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grad.addColorStop(0, "#33260b97");
-      grad.addColorStop(0.48, "#4d491959");
-      grad.addColorStop(1, "#61733100");
-      c.fillStyle = grad;
-      c.fillRect(0, 0, 64, 64);
-    });
+  function geometry() {
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
     geo.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
-    const mesh = new T.Mesh(
-      geo,
-      new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map }),
-    );
-    mesh.name = "garden-patina";
-    root.add(mesh);
+    return geo;
   }
-  return { spot, draw };
+  return { spot, geometry };
 }
 
 // K02 has a square crown. Start the courses close to the full square, then
@@ -687,25 +664,69 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
   return shadowStart;
 }
 
-export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurround) {
+function buildGarden(frame?: SealSurround) {
   const stone = new Relief(),
     metal = new Relief(),
     growth = new Relief();
   masonry(stone, metal, frame);
   fittings(stone, metal);
-  const shade = shadeBrush(root, ramp);
+  const shade = shadeBrush();
   const curtain = new Relief();
   const shadowStart = ivy(stone, growth, curtain, shade, frame);
-  shade.draw();
+  return {
+    frame: frame && { ...frame }, shadowStart,
+    stone: stone.geometry(), metal: metal.geometry(), growth: growth.geometry(),
+    curtain: curtain.geometry(), patina: shade.geometry(),
+  };
+}
+
+// Keep one layout's vertex data per World. Leaving the Keep releases its
+// GPU buffers. Each visit gets new meshes, wind bindings and a fresh texture.
+const gardens = new WeakMap<T.Texture, ReturnType<typeof buildGarden>>();
+
+export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurround) {
+  let garden = gardens.get(ramp);
+  const prior = garden?.frame;
+  if (!garden || prior?.half !== frame?.half || prior?.pier !== frame?.pier ||
+      prior?.top !== frame?.top || prior?.bottom !== frame?.bottom) {
+    garden = buildGarden(frame);
+    gardens.set(ramp, garden);
+  }
+  const map = picture(ramp, "garden-patina", 64, 64, (c) => {
+    const grad = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "#33260b97");
+    grad.addColorStop(0.48, "#4d491959");
+    grad.addColorStop(1, "#61733100");
+    c.fillStyle = grad;
+    c.fillRect(0, 0, 64, 64);
+  });
+  const patina = new T.Mesh(garden.patina, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map }));
+  patina.name = "garden-patina";
+  root.add(patina);
+
+  function draw(geo: T.BufferGeometry, name: string, material: T.Material, shadowStart?: number) {
+    const mesh = new T.Mesh(geo, material);
+    // The wall, arches and tower cast their own shadows under the carved relief.
+    mesh.receiveShadow = true;
+    mesh.castShadow = shadowStart !== undefined;
+    if (shadowStart) {
+      geo.setDrawRange(0, Infinity);
+      mesh.onBeforeShadow = () => geo.setDrawRange(shadowStart, Infinity);
+      mesh.onAfterShadow = () => geo.setDrawRange(0, Infinity);
+    }
+    mesh.name = name;
+    root.add(mesh);
+    return mesh;
+  }
   const arches = root.getObjectByName("skykeep-arches");
   const finish = arches instanceof T.Mesh ? arches.material : undefined;
-  if (finish instanceof T.MeshToonMaterial) stone.draw(root, "garden-coping", finish);
+  if (finish instanceof T.MeshToonMaterial) draw(garden.stone, "garden-coping", finish);
   const trim = new T.MeshToonMaterial({
     vertexColors: true,
     gradientMap: ramp,
     side: T.DoubleSide,
   });
-  metal.draw(root, "garden-inlay", trim);
-  growth.draw(root, "garden-ivy", trim, shadowStart);
-  return curtain.draw(root, "garden-ivy-wall", trim, 0);
+  draw(garden.metal, "garden-inlay", trim);
+  draw(garden.growth, "garden-ivy", trim, garden.shadowStart);
+  return draw(garden.curtain, "garden-ivy-wall", trim, 0);
 }
