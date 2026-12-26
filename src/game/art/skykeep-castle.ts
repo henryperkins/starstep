@@ -1,6 +1,7 @@
 import * as T from "three";
 import { castleSupport, type CastlePiece } from "@/game/content/castle";
 import type { Level, Solid } from "@/game/levels";
+import { CastleBrush } from "@/game/art/skykeep-craft";
 import { towerDepth } from "@/game/art/skykeep-terraces";
 import { Inlay, type Point } from "@/game/art/inlay";
 import { courseBlock, strap } from "@/game/art/relief";
@@ -15,8 +16,8 @@ type Side = "front" | "right" | "back" | "left";
 type Glaze = readonly [shade: number, tile: number, light: number];
 type Lean = [vertex: number, amount: number][];
 const sides: readonly Side[] = ["front", "right", "back", "left"];
-const teal: Glaze = [0x082c50, 0x00788b, 0x2aded3], red: Glaze = [0x892535, 0xd23c24, 0xff8241];
-const royal: Glaze = [0x04203b, 0x006071, 0x08bcaf];
+const teal: Glaze = [0x073253, 0x0098a8, 0x1ce4e3], red: Glaze = [0x892535, 0xd23c24, 0xff8241];
+const royal: Glaze = [0x043254, 0x007c98, 0x05c7d1];
 const gold = 0xf6b54a, cream = 0xffefc4, copper = 0xc08051, umber = 0x6b4230;
 const dusk = 0x6f8fa6, chalk = 0xfff0d2, sand = 0xdcbf93, bed = 0x9b7152;
 const oak = 0x9d5939, bark = 0x5c3327, iron = 0x34474f, navy = 0x1d4650, silk = 0x2a7f80;
@@ -37,9 +38,9 @@ const roofs: readonly (readonly [CastlePiece, Roof])[] = [
   [56, { glaze: royal, eave: 15.15, tip: 21, pole: 22, reach: [0.8, 0.5], facets: 24, great: true }],
   [57, { glaze: red, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
   [58, { glaze: teal, eave: 13.6, tip: 18.08, pole: 19.25, reach: [0.5, 0.5], facets: 16, drum: true }],
-  [40, { glaze: red, eave: 10.55, tip: 15.9, pole: 17, reach: [0.55, 0.55], facets: 16 }],
-  [35, { glaze: red, eave: 5.45, tip: 9.7, pole: 10.8, reach: [0.45, 0.45], facets: 8 }],
-  [36, { glaze: red, eave: 5.45, tip: 9.7, pole: 10.8, reach: [0.45, 0.45], facets: 8 }],
+  [40, { glaze: red, eave: 10.55, tip: 14.78, pole: 15.58, reach: [0.55, 0.55], facets: 16 }],
+  [35, { glaze: red, eave: 5.45, tip: 9.7, pole: 10.8, reach: [0.45, 0.45], facets: 12 }],
+  [36, { glaze: red, eave: 5.45, tip: 9.7, pole: 10.8, reach: [0.45, 0.45], facets: 12 }],
 ];
 
 function crown({ min: a, max: z }: Solid, { reach }: Roof) {
@@ -52,22 +53,22 @@ function underlay(b: Inlay, tower: Solid, roof: Roof) {
   const { x, z, top, w, d } = crown(tower, roof);
   b.at("top", x, top, z).rect(0, 0, 2 * w, 2 * d, 0, roof.glaze[0]);
   b.at("front", x, top, z);
-  const edge = (k: number): Point => [0.93 * w * sin(k * PI / 4), 0, 0.93 * d * cos(k * PI / 4)];
+  const edge = (k: number): Point => [0.8 * w * sin(k * PI / 4), 0, 0.8 * d * cos(k * PI / 4)];
   for (let i = 0; i < 8; i++) b.tri(edge(i), edge(i + 1), [0, roof.tip - top - 0.32, 0], roof.glaze[0]);
 }
 
 function vane(b: Inlay, { pole, tip, great }: Roof, lean: Lean) {
-  const radius = great ? 0.24 : 0.16;
+  const radius = great ? 0.24 : 0.16, ferrule = great ? 0.36 : 0.23;
   const p = (k: number, y: number, r: number): Point => [r * sin(k * PI / 3), y, r * cos(k * PI / 3)];
   for (let i = 0; i < 6; i++) {
-    b.quad(p(i, tip - 0.18, 0.21), p(i + 1, tip - 0.18, 0.21), p(i + 1, tip + 0.15, 0.08), p(i, tip + 0.15, 0.08), gold, cream);
+    b.quad(p(i, tip - 0.21, ferrule), p(i + 1, tip - 0.21, ferrule), p(i + 1, tip + 0.15, 0.08), p(i, tip + 0.15, 0.08), gold, cream);
     b.quad(p(i, tip, 0.075), p(i + 1, tip, 0.075), p(i + 1, pole, 0.06), p(i, pole, 0.06), copper, gold);
     for (const s of [-1, 1]) b.tri(p(i, pole, radius), p(i + 1, pole, radius), [0, pole + s * radius, 0], gold, gold, s > 0 ? cream : copper);
   }
   // The warm fold at the staff opens out into one curling ribbon of silk.
   const cloth = (u: number, v: number): Point => [
-    0.045 + u * (great ? 3.52 : 2.34) - v * u * 0.16,
-    pole - 0.18 - v * (great ? 1.05 : 0.89) * (1 - 0.47 * u) + 0.143 * sin(6.65 * u) - 0.17 * u,
+    0.045 + u * (great ? 3.82 : 2.34) - v * u * 0.16,
+    pole - 0.18 - v * (great ? 1.32 : 0.89) * (1 - 0.47 * u) + 0.143 * sin(6.65 * u) - 0.17 * u,
     1.02 * u + 0.39 * sin(7 * u),
   ];
   for (let i = 0; i < 7; i++) {
@@ -78,7 +79,19 @@ function vane(b: Inlay, { pole, tip, great }: Roof, lean: Lean) {
   }
 }
 
-function spire(b: Inlay, tower: Solid, roof: Roof, rand: () => number, lean: Lean) {
+/** A narrow arched window on a facet of a round drum. */
+function slit(b: CastleBrush, p: (u: number, v: number) => Point, w: number, low: number, spring: number) {
+  b.quad(p(-w, low), p(w, low), p(w, spring), p(-w, spring), 0xfff0d9, 0xffffff);
+  b.wash(260, 70, 108, 161);
+  const at = (a: number) => p(w * cos(a), spring + w * sin(a));
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 4;
+    b.tri(p(0, spring), at(a), at(a + PI / 4), 0xffffff);
+    b.rose(a, a + PI / 4);
+  }
+}
+
+function spire(b: CastleBrush, tower: Solid, roof: Roof, rand: () => number, lean: Lean) {
   const { x, z, top, w, d, rx, rz } = crown(tower, roof);
   const { glaze: [shade, tile, light], eave, tip, facets: n, drum, great } = roof;
   const shoulder = drum ? top + 1.46 : top + 0.24;
@@ -95,20 +108,23 @@ function spire(b: Inlay, tower: Solid, roof: Roof, rand: () => number, lean: Lea
     for (let i = 0; i < n; i++) {
       const k = shingle ? rand() : 0.5;
       b.quad(lo(i), lo(i + 1), hi(i + 1), hi(i), k < 0.19 ? tile : low, k > 0.85 ? tile : high);
+      if (shingle) b.wash(8 + (i % 4) * 56, 8, 56, great ? 24 : 48);
     }
   };
-  const skirt = ring(eave, rx, rz, 0.87);
+  const hip = great ? 0.59 : 0.71;
+  const skirt = ring(eave, rx, rz, hip);
   course(ring(eave, w - 0.08, d - 0.08, 1), skirt, umber, 0x38253b);
   const corners = ring(top + 0.04, w + 0.08, d + 0.08, 1);
+  const line = ring(eave + 0.18, rx - 0.014, rz - 0.014, hip);
+  course(skirt, line, 0xe98825, 0xfff0a0);
   if (great) {
-    const fold = ring(eave + 0.64, rx - 0.33, rz - 0.22, 0.96);
-    course(skirt, fold, light, shade, true);
-    const lip = ring(top - 0.31, w + 0.29, d + 0.19, 0.98);
-    course(fold, lip, light, shade, true);
-    course(lip, corners, tile, shade, true);
+    const fold = ring(eave + 0.77, rx - 0.29, rz - 0.18, 0.76);
+    course(line, fold, light, tile, true);
+    course(fold, corners, light, tile, true);
   } else {
-    course(skirt, corners, tile, shade);
+    course(line, corners, tile, shade, true);
   }
+
   if (drum) {
     const base = ring(top + 0.19, w, d);
     course(corners, base, shade, light);
@@ -117,23 +133,47 @@ function spire(b: Inlay, tower: Solid, roof: Roof, rand: () => number, lean: Lea
     for (let j = 0; j < n; j += 2) {
       const a = (j + 0.5) * 2 * PI / n, h = w * cos(PI / n) + 0.015;
       const p = (u: number, v: number): Point => [h * sin(a) + u * cos(a), top + v, h * cos(a) - u * sin(a)];
-      b.quad(p(-0.23, 0.33), p(0.23, 0.33), p(0.23, 0.98), p(-0.23, 0.98), 0x346183, 0x10203a);
-      b.tri(p(-0.23, 0.98), p(0.23, 0.98), p(0, 1.19), 0x10203a);
+      slit(b, p, 0.298, 0.29, 0.96);
     }
     course(ring(shoulder - 0.13, w, d), ring(shoulder, rx, rz), shade, 0x182c38);
   } else {
     course(corners, ring(shoulder, rx, rz), shade, light);
   }
 
-  const radius = (u: number) => 0.035 + 0.965 * (1 - u) ** (great ? 1.09 : 1.2);
-  const at = (u: number, lift = 0, lip = 0) => ring(shoulder + (tip - shoulder) * u + lift,
-    rx * radius(u) + lip, rz * radius(u) + lip);
-  const count = great ? 10 : drum ? 8 : 6;
+  // Slightly flared lower edge, then a long tapered crown. Paint the
+  // smaller courses in the same draw as the silhouette. An extra hoop is
+  // only needed where it changes that silhouette.
+  const radius = (u: number) => 0.031 + 0.969 * (1 - u) ** (great ? 1.26 : 1.33);
+  const at = (u: number, lip = 0) =>
+    ring(shoulder + (tip - shoulder) * u, rx * radius(u) + lip, rz * radius(u) + lip);
+  const count = great ? 6 : drum ? 5 : 3;
   for (let i = 0; i < count; i++) {
     const u = i / count, next = (i + 1) / count;
-    course(at(u, -0.035, 0.04), at(next), light, shade, true);
-    if (i % (great ? 2 : drum ? 4 : 3) || (great && i < 4)) continue;
-    course(at(u, -0.094, 0.11), at(u, 0.11, 0.07), 0xdf8330, 0xffef9c);
+    const l = at(u), h = at(next);
+    for (let j = 0; j < n; j++) {
+      const lit = rand();
+      b.quad(l(j), l(j + 1), h(j + 1), h(j), lit < 0.15 ? tile : light, lit > 0.8 ? light : tile);
+      const span = i >= count - 2 ? 28 : 56;
+      b.wash(8 + j * span % 224, 8 + (i % 2) * 48, span, 48);
+    }
+    if (great ? i === 3 || i === 5 : (!drum && i === 0) || i === 2) {
+      const lip = great ? 0.128 : 0.07, band = great ? 0.204 : 0.127;
+      course(at(u, lip), at(u + band / (tip - shoulder), lip * 0.83), 0xf19b20, 0xfff294);
+    }
+  }
+  if (great) {
+    // The gilded seams follow the taper all the way to the cap. Keep the
+    // lower courses teal behind the inner pair of restoration stars.
+    for (let j = 0; j < n; j += 3) {
+      const a = j * 2 * PI / n, left = cos(a) * 0.056, depth = -sin(a) * 0.056;
+      const edge = (i: number, side: number): Point => {
+        const [x, y, z] = at(i / count, 0.025)(j);
+        return [x + left * side, y, z + depth * side];
+      };
+      for (let i = 3; i < count; i++) {
+        b.quad(edge(i, -1), edge(i, 1), edge(i + 1, 1), edge(i + 1, -1), 0xe49b49, 0xfffbd8);
+      }
+    }
   }
   vane(b, roof, lean);
 }
@@ -160,21 +200,35 @@ const battlements: readonly Edge[] = [
   [11.9, [41.2, -8], [46.8, -8], -1], [11.9, [41.2, -13.6], [46.8, -13.6], 1],
   [11.9, [41.2, -13.6], [41.2, -8], 1], [11.9, [46.8, -13.6], [46.8, -8], -1],
 ];
-function teeth(b: Inlay, [y, [x0, z0], [x1, z1], back]: Edge, trim = false) {
-  const n = max(1, round(Math.hypot(x1 - x0, z1 - z0) / 4.4)), flat = z0 === z1, inset = back * 0.2;
+function teeth(b: CastleBrush, [y, [x0, z0], [x1, z1], back]: Edge, trim = false) {
+  const n = max(1, round(Math.hypot(x1 - x0, z1 - z0) / 4.4)), flat = z0 === z1;
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
-    const cx = flat ? x : x + inset, cz = flat ? z + inset : z;
+    const cx = flat ? x : x + back * 0.2, cz = flat ? z + back * 0.2 : z;
+    b.at(flat ? "front" : "right", cx, y, cz);
+    const course = (w: number, h: number, d: number): Point[] =>
+      [[-w, h, d], [w, h, d], [w, h, -d], [-w, h, -d]];
+    const foot = course(0.713, 0, 0.164), lip = course(0.75, 0.294, 0.184), cap = course(0.673, 0.384, 0.129);
     if (!trim) {
-      block(b, cx, y, cz, flat ? 0.75 : 0.18, 0.36, flat ? 0.18 : 0.75, 0xa67552, chalk);
+      // The squared core doubles as the shadow caster.
+      for (let k = 0; k < 4; k++) {
+        const j = (k + 1) % 4;
+        b.quad(foot[k], foot[j], lip[j], lip[k], 0xb79a85, 0xfff9ec);
+        b.wash(8, 128, k % 2 ? 52 : 224, 56);
+      }
+      b.quad(lip[0], lip[1], lip[2], lip[3], chalk);
       continue;
     }
-    // A shallow weathered drip edge, picked out on both long faces.
-    // The cap stays flush with the top and keeps the same shadow proxy.
-    for (const side of (flat ? ["front", "back"] : ["left", "right"]) as Side[]) {
-      b.at(side, cx, y, cz).quad([-0.75, 0.232, 0.183], [0.75, 0.232, 0.183],
-        [0.71, 0.337, 0.191], [-0.71, 0.337, 0.191], 0x865135, 0xffdda4);
+    // A pitched weathering returns along all four sides. Leave the gaps
+    // between the stones open, including at the corner of a landing.
+    for (let k = 0; k < 4; k++) {
+      const j = (k + 1) % 4;
+      b.quad(lip[k], lip[j], cap[j], cap[k], k % 2 ? sand : 0xefc289, chalk);
     }
+    b.quad(cap[0], cap[1], cap[2], cap[3], 0xffefd0, chalk);
+    b.wash(8, 200, 224, 48);
+    b.at("top", cx, y + 0.023, cz);
+    b.rect(0, 0, flat ? 1.55 : 0.387, flat ? 0.387 : 1.55, 0, 0x966b4c, 0xb58c61);
   }
 }
 
@@ -216,25 +270,26 @@ function pier(b: Inlay, side: Side, x: number, z: number, h: number) {
   b.rect(0, h - 0.56, 0.86, 0.3, 0.15, bed, chalk);
 }
 
-/** A recessed lancet. The pale hood catches light above a cool shaded reveal. */
-function casement(b: Inlay, side: Side, x: number, y: number, z: number, w: number, h: number, relief = 1) {
-  const r = w / 2, spring = h - r, lintel = min(0.19, w * 0.18);
+/** The side jambs project a little beyond the arch. A real sill gives
+ * the window thickness at the oblique angles seen from a neighbouring roof. */
+function casement(b: CastleBrush, side: Side, x: number, y: number, z: number, w: number, h: number, relief = 1) {
+  const r = w / 2 + min(0.19, w * 0.18), spring = h - w / 2;
   b.at(side, x, y, z);
   if (relief !== 1) b.project(([u, v, d]) => [u, v, d * relief]);
-  const night = 0x14213e, glass = 0x2e5e83;
-  b.rect(0, spring / 2, w, spring, 0.023, glass, night);
-  b.rim(0, spring, 0, r, 0.024, night, 6, 0, PI);
-  b.tri([-r, spring, 0.033], [r * 0.65, spring, 0.033], [-r, spring * 0.3, 0.033], night, night, 0x315378);
-  b.rect(0, h / 2, 0.049, h, 0.04, 0xc08a50, umber);
-  b.rect(0, spring, w, 0.063, 0.047, 0x997154, gold);
-  b.rim(0, spring, r - 0.01, r + lintel, 0.07, copper, 6, 0, PI, 0.143, cream);
-  for (const s of [-1, 1]) {
-    b.quad([s * r, 0, 0.027], [s * (r + lintel), 0, 0.132], [s * (r + lintel), spring, 0.142], [s * r, spring, 0.07],
-      s < 0 ? 0xab7446 : cream, s < 0 ? gold : sand);
+  b.rect(0, spring / 2, 2 * r, spring, 0.075, 0xfff4db, 0xfffbef);
+  b.wash(260, 70, 108, 161);
+  const hood = (a: number): Point => [r * cos(a), spring + r * sin(a), 0.075];
+  for (let i = 0; i < 8; i++) {
+    const l = i * PI / 8, t = (i + 1) * PI / 8;
+    b.tri([0, spring, 0.075], hood(l), hood(t), 0xfffbef);
+    b.rose(l, t);
   }
-  b.quad([-0.1, h - 0.04, 0.12], [0.1, h - 0.04, 0.12], [0.16, h + 0.23, 0.17], [-0.16, h + 0.23, 0.17], copper, 0xffdd82);
-  b.quad([-r - 0.23, -0.17, 0.022], [r + 0.23, -0.17, 0.022], [r + 0.26, 0, 0.184], [-r - 0.26, 0, 0.184], bed, cream);
-  b.rect(0, 0, w + 0.49, 0.068, 0.188, copper, gold);
+  for (const s of [-1, 1]) {
+    b.quad([s * r, 0, 0.014], [s * r, 0, 0.075], [s * r, spring, 0.075], [s * r, spring, 0.014], bed, sand);
+  }
+  b.quad([-0.084, h - 0.034, 0.09], [0.084, h - 0.034, 0.09], [0.14, h + 0.215, 0.14], [-0.14, h + 0.215, 0.14], copper, 0xffe698);
+  b.quad([-r - 0.05, -0.16, 0.014], [r + 0.05, -0.16, 0.014], [r + 0.09, 0, 0.18], [-r - 0.09, 0, 0.18], bed, cream);
+  b.rect(0, 0, 2 * r + 0.18, 0.058, 0.184, copper, gold);
 }
 
 // Two long standards sewn with the courier's wings. The posts attach to
@@ -268,8 +323,8 @@ function standard(b: Inlay, x: number) {
 // Slender carved finials on the outside of the north wall. Their corbels
 // grow out of the masonry over open sky. No platform or flat ledge reaches
 // past the back edge of the walk, even where the two colours change.
-function pinnacle(b: Inlay, side: number) {
-  const [dark, body, sun] = side < 0 ? red : teal;
+function pinnacle(b: CastleBrush, side: number) {
+  const [, body, sun] = side < 0 ? red : teal;
   b.at("front", side * 9.64, 0, -38);
   const n = 12;
   const hoop = (y: number, radius: number, inset = 1.77) => (j: number): Point => {
@@ -287,22 +342,29 @@ function pinnacle(b: Inlay, side: number) {
   sweep(hoop(13.94, 1.42), 0xd2995a, 0xffedc0);
   sweep(hoop(14.19, 1.67), umber, gold);
   sweep(hoop(14.32, 1.62), copper, cream);
-  sweep(hoop(15.85, 0.92), sun, dark);
-  sweep(hoop(16.01, 0.9), gold, cream);
-  sweep(hoop(17.08, 0.44), body, dark);
-  sweep(hoop(17.87, 0.15), sun, dark);
+  const tiles = (to: ReturnType<typeof hoop>, rows: number) => {
+    for (let i = 0; i < n; i++) {
+      b.quad(start(i), start(i + 1), to(i + 1), to(i), i % 3 ? sun : body, body);
+      b.wash(8 + i % 4 * 56, 8, 56, rows * 24);
+    }
+    start = to;
+  };
+  tiles(hoop(15.52, 0.91), 3);
+  sweep(hoop(15.65, 0.88), 0xdb8129, cream);
+  tiles(hoop(16.92, 0.43), 3);
+  tiles(hoop(17.87, 0.15), 2);
+
   sweep(hoop(18.1, 0.24), copper, 0xffd44e);
   for (let i = 0; i < n; i++) b.tri(start(i), start(i + 1), [0, 18.94, -1.77], gold, gold, cream);
   for (let i = 0; i < n; i += 2) {
     const a = (i + 0.5) * 2 * PI / n;
-    const slit = (u: number, v: number): Point =>
+    const windowPoint = (u: number, v: number): Point =>
       [1.4 * sin(a) + u * cos(a), v, 1.4 * cos(a) - u * sin(a) - 1.77];
-    b.quad(slit(-0.21, 12.15), slit(0.21, 12.15), slit(0.21, 13.25), slit(-0.21, 13.25), 0x356682, 0x122741);
-    b.tri(slit(-0.21, 13.25), slit(0.21, 13.25), slit(0, 13.52), 0x122741);
+    slit(b, windowPoint, 0.29, 12.01, 13.22);
   }
 }
 
-function gallery(b: Inlay) {
+function gallery(b: CastleBrush) {
   for (const s of [-1, 1]) {
     standard(b, 5.34 * s);
     pinnacle(b, s);
@@ -457,40 +519,35 @@ function ivy(b: Inlay, side: Side, x: number, y: number, z: number, length: numb
   }
 }
 
-/** Flagstones from the far end of the return walk to the arch and the lawn. Every fourth points the way. */
-function trail(b: Inlay, rand: () => number) {
+/** A continuous flush ribbon from the promenade, under the arch and on to
+ * the lawn. Neighbouring slabs share a cut even on the sharpest bend. */
+function trail(b: CastleBrush) {
   const way = new T.CatmullRomCurve3([[56, 27.5], [56, 10], [56, -10], [52, -20], [42, -22.6], [30, -22.4], [23, -19.6], [21.1, -14], [21.1, -7]]
     .map(([x, z]) => new T.Vector3(x, 0, z)));
   const n = round(way.getLength() / 1.5);
-  for (let i = 0; i <= n; i++) {
-    const { x, z } = way.getPointAt(i / n), { x: ahead, z: down } = way.getTangentAt(i / n), arrow = i % 4 === 2;
-    const side = arrow ? 0 : (i % 2 ? 0.2 : -0.2), turn = arrow ? 0 : (rand() - 0.5) * 0.25;
-    b.at("top", x, 0, z);
-    const p = (along: number, across: number, y: number): Point => {
-      const u = along + across * turn, v = across - along * turn + side;
-      return [ahead * u - down * v, -down * u - ahead * v, y];
-    };
-    const l = 0.42 + rand() * 0.12, w = 0.6 + rand() * 0.18, c = Array.from({ length: 8 }, () => 0.52 + rand() * 0.4);
-    const [ink, light] = [[0xc79d7c, 0xdcb898], [0xbb8f70, 0xd3ab8b], [0xcfa988, 0xe6c7a6]][min(2, Math.floor(rand() * 3))];
-    for (const [grow, h, low, body, high] of [[0.045, 0.012, 0x6f5748, 0x7d6353, 0x8a705e], [0, 0.026, ink, light, light]]) {
-      const a = l + grow, d = w + grow;
-      const at = ([[-1, -c[0]], [-c[1], -1], [c[2], -1], [1, -c[3]], [1, c[4]], [c[5], 1], [-c[6], 1], [-1, c[7]]]).map(([u, v]) => p(a * u, d * v, h));
-      if (grow) {
-        b.quad(at[1], at[3], at[5], at[7], low, body);
-        continue;
-      }
-      b.quad(at[1], at[2], at[3], at[0], low, body);
-      b.quad(at[0], at[3], at[4], at[7], body);
-      b.quad(at[7], at[4], at[5], at[6], body, high);
+  const section = (i: number) => {
+    const { x, z } = way.getPointAt(i / n), { x: dx, z: dz } = way.getTangentAt(i / n);
+    return (across: number, h = 0.023, along = 0): Point =>
+      [x - dz * across + dx * along, -z - dx * across - dz * along, h];
+  };
+  b.at("top", 0, 0, 0);
+  let start = section(0);
+  for (let i = 1; i <= n; i++) {
+    const end = section(i);
+    b.quad(start(-1.08), start(1.08), end(1.08), end(-1.08), i % 3 ? 0xfff9ec : 0xf7eadd, 0xfff8ee);
+    b.wash(388, 16, 112, 112);
+    start = end;
+    if (i % 4 !== 3) continue;
+    const at = section(i - 0.5);
+    for (const s of [-1, 1]) for (const [k, ink, h] of [[0.1, gold, 0.03], [0.045, navy, 0.036]]) {
+      const edge = s * (0.48 + k);
+      b.quad(at(0, h, 0.3 + k), at(edge, h, -0.18 + k), at(edge, h, -0.23 - k), at(0, h, 0.12 - k), ink);
     }
-    if (!arrow) continue;
-    for (const s of [-1, 1]) for (const [k, ink, h] of [[0.1, gold, 0.03], [0.06, navy, 0.036]])
-      b.quad(p(0.3 + k, 0, h), p(-0.22 + k * 0.5, s * (0.42 + k * 0.5), h), p(-0.22 - k, s * (0.42 + k * 0.5), h), p(0.12 - k, 0, h), ink);
   }
 }
 
 function draw(level: Level) {
-  const b = new Inlay(), rand = seedStream(1604), lean: Lean = [], ends: number[] = [];
+  const b = new CastleBrush(), rand = seedStream(1604), lean: Lean = [], ends: number[] = [];
   const at = (piece: CastlePiece) => level.solids[castleSupport(piece)];
   for (const [piece, roof] of roofs) { underlay(b, at(piece), roof); ends.push(b.vertexCount); }
   for (const edge of battlements) teeth(b, edge);
@@ -556,7 +613,7 @@ function draw(level: Level) {
   passage(b, 0, [2, 3, 1.4], 27.2, 30);
   passage(b, 21.1, [1.5, 2.75, 1.25], -11.4, -8.4);
   lantern(b, 21.1, 5.6, -11.4, -1);
-  trail(b, rand);
+  trail(b);
   // Stepped stone under the hall's back turrets, where they overhang the island.
   for (const s of [-1, 1]) for (const [y, x, z] of [[-0.3, 15.7, -39.3], [-0.9, 15.1, -38.9], [-1.5, 14.5, -38.4]]) {
     const w = x - 12, d = -35.5 - z;
@@ -573,6 +630,17 @@ function draw(level: Level) {
     ["right", -25, 2.7, 24.4, 1.7], ["back", -16, 2.7, 27.4, 1.7], ["back", 4.9, 6.5, 26.8, 2.6], ["back", 15.6, 2.7, 27.4, 1.7],
     ["back", 36.5, 2.7, 27.4, 1.8], ["left", 46.4, 2.7, 8.5, 1.8], ["front", -12.9, 10.2, -20, 1.8], ["front", 12.6, 10.2, -20, 1.8],
   ] as const) ivy(b, side, x, y, z, length, rand, lean);
+
+  // Back faces are seen up close from the recovery walk. Keep their
+  // runners off the vault, window openings and level tops.
+  const outer = seedStream(643);
+  for (const [face, x, y, z, length] of [
+    ["right", 49.4, 2.91, 24.6, 1.86], ["right", 49.4, 2.82, 16.1, 1.68],
+    ["right", 49.4, 2.89, 2.35, 2.13], ["right", 49.4, 2.88, -5.3, 1.48],
+    ["back", 23.81, 5.74, -11.4, 2.82], ["back", 37.7, 5.8, -11.4, 2.48],
+    ["back", 45.52, 7.62, -13.2, 2.51], ["right", 14, 10.29, -26.54, 3.06],
+    ["right", 14, 10.34, -31.3, 2.6], ["right", 16, 10.61, -37.63, 1.71],
+  ] as const) ivy(b, face, x, y, z, length, outer, lean);
 
   const geometry = b.geometry(), flex = new Float32Array(b.vertexCount);
   for (const [vertex, amount] of lean) flex[vertex] = amount;
@@ -591,11 +659,11 @@ function draw(level: Level) {
 // Drawn once, so coming home doesn't wait for it again.
 const drawings = new WeakMap<Level, ReturnType<typeof draw>>();
 
-export function castleArt(level: Level, ramp: T.Texture) {
+export function castleArt(level: Level, ramp: T.Texture, map: T.Texture | null = null) {
   let drawing = drawings.get(level);
   if (!drawing) drawings.set(level, drawing = draw(level));
   const { geometry, standing, boxes } = drawing;
-  const mesh = new T.Mesh(geometry, new T.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, side: T.DoubleSide }));
+  const mesh = new T.Mesh(geometry, new T.MeshToonMaterial({ map, gradientMap: ramp, vertexColors: true, side: T.DoubleSide }));
   mesh.name = "skykeep-castle";
   mesh.castShadow = mesh.receiveShadow = true;
   const shown = { value: boxes.map(() => 1) };

@@ -7,6 +7,7 @@ import type { Sim } from "@/game/sim";
 import { gateCopy, type GateState } from "@/game/progression";
 import { crownInlay, inlay, limestone, picture, pool, repaint, tablet, type Paint } from "./skykeep-paint";
 import { addGateGarden, towerTiles } from "./skykeep-garden";
+import { castlePaint } from "./skykeep-craft";
 import { castleArt } from "./skykeep-castle";
 import { finishFallback } from "./terrain";
 import { wallBadge } from "./terrain-paint";
@@ -849,7 +850,7 @@ export function addSkykeep(
   const frame = finale ? sealSurround(sim.manifest.length, layout) : undefined;
   const wallIvy = addGateGarden(root, ramp, frame, sim.level.castle ? sim.level : undefined);
   if (sim.level.castle) {
-    const castle = castleArt(sim.level, ramp);
+    const castle = castleArt(sim.level, ramp, castlePaint(ramp));
     root.add(castle);
     registerCover([castle]);
   }

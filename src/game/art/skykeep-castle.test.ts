@@ -102,6 +102,25 @@ test("Each hidden roof drops its whole shadow without masking the battlements or
   other.material.dispose();
 });
 
+test("The six tiled roofs, glazing and weathered caps share one set of bounded atlas coordinates", () => {
+  const paint = new T.Texture(), mesh = castleArt(level, new T.Texture(), paint);
+  assert.equal(mesh.material.map, paint);
+  const uv = mesh.geometry.attributes.uv;
+  assert.equal(uv.count, position.count);
+  const tiled = new Set<number>();
+  let windows = 0;
+  for (let i = 0; i < uv.count; i++) {
+    const x = uv.getX(i) * 512, y = (1 - uv.getY(i)) * 256;
+    assert(x > 0 && x < 512 && y > 0 && y < 256);
+    if (x < 240 && y < 112 && coverPart.getX(i)) tiled.add(coverPart.getX(i));
+    if (x > 250 && x < 375) windows++;
+  }
+  assert.deepEqual(tiled, new Set([1, 2, 3, 4, 5, 6]));
+  assert(windows >= 40 * 4, "all the major windows use the same painted reveal");
+  mesh.material.dispose();
+  paint.dispose();
+});
+
 test("Every tower wears its colour from the title, with a roof that hides its flat top", () => {
   for (const [i, [piece, glaze]] of towers.entries()) {
     const own = faces.filter(([a]) => coverPart.getX(a) === i + 1), { min, max } = solid(piece);
@@ -313,4 +332,38 @@ test("A roof fades whole while it hides Pip or holds the lens, and no other time
   }
   assert.equal(last, 0);
   cover.clear();
+});
+
+test("Coping has a separate bevel, with the cap and shoulder inside the low shadow footprint", () => {
+  const { count } = shadowRange(), uv = geometry.attributes.uv;
+  const shoulders = [...new Set(index.slice(0, count))].filter(i => !coverPart.getX(i));
+  const caps = faces.filter(([a]) => uv.getX(a) * 512 < 244 && (1 - uv.getY(a)) * 256 > 192);
+  const teeth = shoulders.length / 20;
+  assert.equal(caps.length, 2 * teeth);
+  for (let i = 0; i < teeth; i++) {
+    const shoulder = new T.Box3().setFromPoints(shoulders.slice(20 * i, 20 * i + 20).map(point));
+    for (const v of caps.slice(2 * i, 2 * i + 2).flat().map(point)) {
+      assert(v.x > shoulder.min.x && v.x < shoulder.max.x && v.z > shoulder.min.z && v.z < shoulder.max.z);
+      assert(v.y - shoulder.max.y > 0.04 && v.y - shoulder.min.y < 0.4);
+    }
+  }
+});
+
+test("The inlaid walk forms one supported strip through the arch, with no raised edges", () => {
+  const uv = geometry.attributes.uv;
+  const walk = faces.filter(([a]) => uv.getX(a) * 512 > 380 && (1 - uv.getY(a)) * 256 < 138);
+  assert(walk.length > 80 && walk.length % 2 === 0);
+  let previous: T.Vector3[] | undefined;
+  for (let i = 0; i < walk.length; i += 2) {
+    const [a, b, c, d] = [...new Set([...walk[i], ...walk[i + 1]])].map(point);
+    for (const { x, y, z } of [a, b, c, d]) {
+      assert(y > 0 && y < 0.04);
+      assert(level.solids.some(s => s.max[1] === 0 && x >= s.min[0] && x <= s.max[0] && z >= s.min[2] && z <= s.max[2]));
+      if (z >= -11.4 && z <= -8.4) assert(x > 49.4 || (x > 19.6 && x < 22.6));
+    }
+    assert(a.distanceTo(b) > 1.95 && a.distanceTo(b) < 2.4);
+    if (previous) assert(previous[0].equals(a) && previous[1].equals(b));
+    previous = [d, c];
+  }
+  assert(previous && previous[0].z > -8.4);
 });
