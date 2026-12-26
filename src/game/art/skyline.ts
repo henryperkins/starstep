@@ -27,7 +27,7 @@ const { PI, sin, cos, abs, max, sqrt } = Math;
 const tau = 2 * PI;
 const colors = {
   //             snow      crags     slopes    pines     mist      cloud     shadow
-  keep:   [0xffefcf, 0x88a4cb, 0x6598b2, 0x437b7e, 0xbadad2, 0xfff4d9, 0x90b5df],
+  keep:   [0xdce5f4, 0x88a8cf, 0x699cb6, 0x477e85, 0xbadad2, 0xfff4d9, 0x90b5df],
   meadow: [0xfff7df, 0x90b3d1, 0x659ca4, 0x407b71, 0xbcdfce, 0xfffbed, 0x98bfde],
   clouds: [0xfff3ed, 0x9da4da, 0x869bcb, 0x6084a9, 0xc8ddfa, 0xfffdf4, 0xb5c1ed],
   ember:  [0xffb26d, 0xc37268, 0x8f505b, 0x64374c, 0xf29765, 0xffce90, 0xb1666a],
@@ -93,6 +93,52 @@ const courtBanks: Partial<Record<number, [angle: number, rise: number, width: nu
   13: [-0.67, 0.154, 0.31, 0.069],
 };
 
+// The thin companion stroke lends its triangles to a lit fold across the
+// front of each bank and two more samples around the rounded silhouette.
+function courtCloud(p: Ink, a: number, r: number, y: number, width: number, height: number,
+                    alpha: number, n: number, lobes: number[][]) {
+  function puff(centre: number, base: number, span: number, rise: number, opacity: number) {
+    for (let j = 0; j <= 8; j++) {
+      const t = j / 8, b = centre + (2 * t - 1) * span;
+      const envelope = sin(PI * t), h = rise * (0.58 * envelope + 0.52 * abs(sin(tau * t)));
+      const k = p.point(b, r - 1, base + h, 0xfff7e9, 0);
+      p.point(b, r - 1, base + h * 0.74, 0xffeedb, opacity * envelope);
+      p.point(b, r - 1, base - 0.45 * rise * envelope, 0xd5d7ef, 0);
+      if (j) p.link(k, 3);
+    }
+  }
+  if (height <= 0.016) return puff(a, y, width * 0.76, height * 1.4, alpha * 0.68);
+
+  // Meet each neighbouring arc on its shoulder. At either tip all five
+  // rows converge, including both of the transparent edges.
+  const [west, left, peak, right, east] = lobes;
+  const x = peak[0] * 0.74, w = peak[1] * 0.9;
+  const seams = [-1, -0.71, x - w, x + w, 0.71, 1];
+  const tops = [0.15 + west[2] * 0.4, 0.54 + left[2] * 0.28, 1, 0.47 + right[2] * 0.28, 0.14 + east[2] * 0.4];
+  const joins = [0, tops[0] * 0.92, tops[1] - 0.055, tops[3] - 0.05, tops[4] * 0.92, 0];
+  const tip = Math.round(n * 0.13), side = Math.round(n * 0.2);
+  const steps = [tip, side, n + 2 - 2 * (tip + side), side, tip];
+  for (let i = 0; i < steps.length; i++) {
+    const lift = tops[i] - (joins[i] + joins[i + 1]) / 2;
+    for (let j = i ? 1 : 0; j <= steps[i]; j++) {
+      const u = j / steps[i], t = 0.3 * u + 0.35 * (1 - cos(PI * u));
+      const across = T.MathUtils.lerp(seams[i], seams[i + 1], t), b = a + across * width;
+      const cap = T.MathUtils.lerp(joins[i], joins[i + 1], t) + lift * sin(PI * u);
+      const envelope = sqrt(max(0, 1 - across * across));
+      const fade = alpha * T.MathUtils.smoothstep(1 - abs(across), 0, 0.18);
+      const top = y + height * cap, foot = y - height * envelope * (0.11 + 0.035 * cos(PI * across));
+      const cool = 0.46 - 0.39 * sin(tau * u);
+      const k = p.point(b, r, top + height * 0.01 * envelope, 0xfff7e9, 0);
+      p.point(b, r, top - height * 0.018 * envelope, 0xfff6e3, fade, 0xe7ddf1, cool * 0.6);
+      p.point(b, r, y + height * (cap * 0.57 - 0.02 * envelope), 0xffecd9, fade, 0xcfd4eb, cool);
+      p.point(b, r, foot, 0xbccae8, fade * 0.93, 0xd8d6ea, 0.4 * cap);
+      p.point(b, r, foot - height * 0.12 * envelope, 0xb4c9ed, 0);
+      if (i || j) p.link(k, 5);
+    }
+  }
+  puff(a + (x - 0.2) * width, y + 0.12 * height, width * 0.39, height * 0.28, 0.78);
+}
+
 export function skyline(course: CourseId, rich: boolean, low = false, castle = false) {
   const ember = course === "ember", isles = course === "clouds", crown = course === "crown";
   // Each course owns its sky. The larger walk only changes the distance
@@ -114,6 +160,7 @@ export function skyline(course: CourseId, rich: boolean, low = false, castle = f
       [-0.14 + 0.3 * random(), 0.34 + 0.13 * random(), 1],
       [0.37, 0.33, 0.36 + 0.34 * random()], [0.62, 0.38, 0.16 + 0.16 * random()],
     ];
+    if (courtyard && p === sky) return courtCloud(p, a, r, y, width, height, alpha, n, lobes);
     // A small bank under a crag moves less than an open deck.
     const reach = isles || crown ? Math.min(1, height * r / 8.4) : 0;
     for (let j = 0; j <= n; ++j) {

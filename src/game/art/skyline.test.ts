@@ -98,6 +98,37 @@ test("The two painted skyline batches remain beyond the route, with only cloud i
   }
 });
 
+test("The Keep's high cloud banks have feathered edges, pale undersides and closed tips", () => {
+  const { group } = skyline("keep", false, false, true);
+  const clouds = group.children[0] as T.Mesh;
+  const { position, color } = clouds.geometry.attributes;
+  let tips = 0, bellies = 0;
+  // The main banks are painted in five rows on the outermost cylinder.
+  for (let i = 0; i < position.count; i++) {
+    if (Math.hypot(position.getX(i), position.getZ(i)) < 145.5) continue;
+    assert.equal(color.getW(i), 0, "the sunlit edge should soften into the sky");
+    assert.equal(color.getW(i + 4), 0);
+    for (let j = i; j < i + 4; j++) {
+      assert.ok(position.getY(j) >= position.getY(j + 1), "crossed paint layers at a cloud tip");
+    }
+    if (color.getW(i + 1) === 0) {
+      assert.equal(position.getY(i), position.getY(i + 4));
+      tips++;
+    } else if (color.getW(i + 3) > 0.8) {
+      assert.ok(color.getX(i + 3) > 0.44 && color.getZ(i + 3) > color.getX(i + 3));
+      bellies++;
+    }
+    i += 4;
+  }
+  assert.equal(tips, 2 * 14);
+  assert.ok(bellies > 100);
+  assert.ok(clouds.geometry.index!.count / 3 <= 5104 + 250);
+  for (const mesh of group.children as T.Mesh<T.BufferGeometry, T.Material>[]) {
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+});
+
 test("The Keep's existing cloud batch frames both sides of the spire in clear blue on arrival", () => {
   for (const rich of [false, true]) {
     const { group } = skyline("keep", rich, false, true);
