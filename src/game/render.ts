@@ -495,7 +495,6 @@ export class World {
   private linkedCourt = false;
   private titleMaps?: THREE.Texture[];
   private readonly stagedPrints = new Set<THREE.Texture>();
-  private titleProgram = 0;
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
@@ -2091,7 +2090,29 @@ export class World {
   // Neither the live camera nor the simulation advances for this draw.
   private prepareCourt(sim: Sim) {
     const { base, finish } = this.initialPaint;
+    // Link before the slowest illustration decodes. The placeholder grass
+    // already selects the illustrated shader. Work on the painted tablets
+    // while the driver links, including on a cold network connection.
+    if (!this.linkedCourt) {
+      this.drawCourtView(sim);
+      return;
+    }
     const until = performance.now() + 6;
+    // Resolve ready programs before queuing large transfers on the same
+    // driver. The basin handoff can remove or reorder the programs between
+    // frames. Three caches locations per program, so revisit the live list.
+    const programs = this.renderer.extensions.has("KHR_parallel_shader_compile") ? this.renderer.info.programs : null;
+    let ready = true;
+    if (programs) {
+      for (const program of programs) {
+        if ("isReady" in program && typeof program.isReady === "function" && !program.isReady()) {
+          ready = false;
+          continue;
+        }
+        program.getUniforms();
+        if (performance.now() >= until) return;
+      }
+    }
     // The first five exports are independent of the canvas paint queue.
     // Use spare frames to upload them as they arrive. A pending placeholder
     // never enters this set, nor does a map that a late basin will retire.
@@ -2113,13 +2134,6 @@ export class World {
         break;
       }
     }
-    // Link before the slowest illustration decodes. The placeholder grass
-    // already selects the illustrated shader. Work on the painted tablets
-    // while the driver links, including on a cold network connection.
-    if (!this.linkedCourt) {
-      this.drawCourtView(sim);
-      return;
-    }
     while (base.length || finish.length) {
       (base.length ? base : finish).shift()!();
       if (performance.now() >= until) return;
@@ -2135,22 +2149,13 @@ export class World {
         return !this.stagedPrints.has(map) && map.version > 0 && (image?.width ?? 0) > 1;
       });
     }
-    const programs = this.renderer.extensions.has("KHR_parallel_shader_compile") ? this.renderer.info.programs : null;
-    if (programs) {
-      while (this.titleProgram < programs.length && performance.now() < until) {
-        const program = programs[this.titleProgram];
-        if ("isReady" in program && typeof program.isReady === "function" && !program.isReady()) break;
-        program.getUniforms();
-        this.titleProgram++;
-      }
-    }
     // Uploads can return before the GPU does the work. Keep the per-frame
     // cap even when the CPU still has time left in this slice.
     for (let n = submitted; n < 2 && this.titleMaps.length && performance.now() < until; n++) {
       this.renderer.initTexture(this.titleMaps.shift()!);
     }
     if (this.titleMaps.length || performance.now() >= until) return;
-    if (programs && this.titleProgram < programs.length) return;
+    if (!ready) return;
     this.drawCourtView(sim);
   }
 
@@ -2391,7 +2396,6 @@ export class World {
   private readonly forgetPictures = () => {
     this.titleMaps = undefined;
     this.stagedPrints.clear();
-    this.titleProgram = 0;
     this.linkedCourt = false;
     forgetPaintings(this.grad);
     this.skyMat.uniforms.valleyInk.value = null;
