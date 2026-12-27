@@ -1,4 +1,6 @@
-# STARSTEP Preproduction Index — archived v0.3 and live v0.4.1
+# STARSTEP preproduction and art
+
+**Build 3 onward · [Art Production Contract v0.5](STARSTEP-Art-Production-Contract-v0.5.md).** Follow the current creative authority, export and transfer limits, effective preset targets and review guidance. Earlier contracts, the Stage 7 guide and signed studies remain design references where consistent with v0.5.
 
 > **Scope of this record.** Preserve the original art decisions, source names and review history. All game commands and previous campaign targets below are historical. Use the [current integrated workflow](../../scripts/README.md) for new work.
 

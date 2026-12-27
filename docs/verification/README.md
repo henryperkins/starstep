@@ -32,10 +32,19 @@ Preserve the inherited performance targets on discrete and integrated desktop gr
 
 | Measurement | Target |
 | --- | --- |
-| Compressed transfer at 10 Mbps and 100 ms | Startup ≤3,000,000 bytes and each uncached course ≤4,000,000. Track Keep 500,000, shared 450,000 and hero 350,000 within startup. |
+| Compressed transfer at 10 Mbps and 100 ms | Startup ≤5,000,000 bytes and each additional uncached course ≤6,000,000 bytes. Include all opening downloads and shared resources. Keep the 350,000-byte Pip ceiling. |
+| Skykeep exported artwork | ≤3,000,000 unique bytes across courtyard, Great Hall and Courier School, including inline and deferred files. |
+| Visible scene targets | Performance 150,000 triangles and 100 draw calls. Balanced 250,000 and 150. High 450,000 and 225. Report overages for profiling. |
 | Latency | Title and hub p75 ≤3 and ≤5 seconds. Warm and cold transitions p95 ≤2 and ≤5 seconds. Median checkpoint recovery under 3 seconds. |
 | Traversal | Desktop p95 ≤20 ms. Phone p95 ≤40 ms with sustained ≥30 fps. Cover both Timber jumps and every course. |
+| Skykeep returns | Each pause-menu and portal return must take **under 150 ms** from the last displayed frame to the first playable rendered frame. Measure first and warmed returns separately. |
 | Stability | A 30-minute soak, 20 transitions and five remounts. Check stable warmed resource counts, listener and audio ownership, interruptions and recovery. |
+
+[Art Production Contract v0.5](../preproduction/STARSTEP-Art-Production-Contract-v0.5.md) governs Build 3 and future work. Correct hard failures before acceptance. Investigate and document target misses while continuing development. Earlier artwork splits and arrival deltas are historical. Keep Henry’s artistic decisions separate from automated checks.
+
+- Use `node scripts/skykeep/pack.mjs --check` for the unique exported Skykeep pool. Standard also checks this pool with `npm run asset:check`. Record all immediate and deferred loads, resident textures, geometry, render targets and programs by environment, including the courtyard, Great Hall and Courier School separately.
+- Use `npm run budget:measure` on the verified isolated build. The headline limit applies to the maximum settled startup, including worker downloads observed by the local proxy and external traffic seen by the browser. First play and art readiness are timing snapshots. Count actual repeated transfers. A pending request cannot be counted as zero.
+- Use `npm run budget:traversal` with that report. Inspect each doorway’s `measured` total in `traversal.json`. It combines local proxy responses, including workers, with external transfers observed on the page. Use `proxy-transfers.json` and the browser resource timings to investigate gaps. The separate WebGL passes request Performance, Balanced and High, record the effective setting and compare visible frames including shadows and effects. Check unsampled rooms and any missing presets on the relevant route. Record p95, GPU cost, warmed memory, stability, mitigations and remaining exceptions.
 
 Retain raw distributions, long frames, transfer, memory and GPU evidence where available, and report each miss. Tracing and mirroring can perturb timing. Passing automation cannot replace physical validation, owner acceptance or release authorization.
 

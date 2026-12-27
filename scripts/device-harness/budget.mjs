@@ -22,6 +22,8 @@ import { chromium, devices } from "playwright";
 import { measurementHero } from "../stage7-assets/hero-profile.mjs";
 import { buildIntegrated, isolated, integratedEnvironment } from "../integrated-build.mjs";
 import { assertLoaded, contract } from "../build-proof.mjs";
+import { artLimits } from "../art-contract.mjs";
+import { observeLocalResponse, settledOpening, startupTransferBudget } from "./transfer-budget.mjs";
 import {
   buildInventory, recorderSource, repoRoot, serveCandidate,
 } from "./server.mjs";
@@ -70,7 +72,10 @@ function stats(values) {
   return { n: list.length, min: list[0], p50: at(0.5), p75: at(0.75), p95: at(0.95), p99: at(0.99), max: list.at(-1) };
 }
 
+// Each trial owns a fresh browser. The proxy also observes terrain workers.
+const local = [];
 async function measure(profile, index, url) {
+  local.length = 0;
   const browser = await chromium.launch({
     executablePath: args.chrome, headless: true, args: ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"],
   });
@@ -86,12 +91,19 @@ async function measure(profile, index, url) {
     const cdp = await context.newCDPSession(page);
     await cdp.send("Network.enable");
     const requests = new Map();
+    cdp.on("Network.requestWillBeSent", (event) => {
+      const { host, pathname, protocol } = new URL(event.request.url);
+      if (/^https?:$/.test(protocol) && host !== new URL(url).host) {
+        requests.set(event.requestId, { host, path: pathname, thirdParty: true });
+      }
+    });
     cdp.on("Network.responseReceived", (event) => {
       const headers = Object.fromEntries(Object.entries(event.response.headers).map(([k, v]) => [k.toLowerCase(), v]));
-      const { host, pathname } = new URL(event.response.url);
+      const { host, pathname, protocol } = new URL(event.response.url);
+      if (!/^https?:$/.test(protocol)) return;
       requests.set(event.requestId, {
         host, path: pathname, status: event.response.status, encoding: headers["content-encoding"] ?? "identity",
-        thirdParty: !/^127\.0\.0\.1(:\d+)?$/.test(host),
+        thirdParty: host !== new URL(url).host,
       });
     });
     cdp.on("Network.loadingFinished", (event) => {
@@ -125,10 +137,12 @@ async function measure(profile, index, url) {
       const actors = [...requests.values()].filter(r => r.path === hero.url);
       assert.equal(actors.length, 1, "A cold launch must fetch just one production Pip");
       assert.equal(actors[0].status, 200);
-      assert.ok(actors[0].wireBytes > 0 && actors[0].wireBytes <= 350000, "Pip transfer budget");
+      assert.ok(actors[0].wireBytes > 0 && actors[0].wireBytes <= artLimits.pip, "Pip transfer budget");
       assert.ok(![...requests.values()].some(r => r.path.includes("pip-craft")), "Comparison-only payload on cold launch");
-      assert.ok([...requests.values()].every(r => r.status < 400), "Failed startup request");
     }
+    const atArtReady = structuredClone([...requests.values()]);
+    const opening = await settledOpening(local, requests);
+    assert.ok([...requests.values()].every(r => r.status < 400), "Failed startup request");
     if (index === 0) await page.screenshot({ path: join(out, profile.name + "-playable.png") });
     const cold = record.cold;
     const startToPlayable = cold.playAt - (cold.startClickAt ?? cold.firstInputAt);
@@ -144,8 +158,8 @@ async function measure(profile, index, url) {
       wireBytes: wire.reduce((sum, r) => sum + (r.wireBytes ?? 0), 0),
       thirdPartyWireBytes: wire.filter((r) => r.thirdParty).reduce((sum, r) => sum + (r.wireBytes ?? 0), 0),
       requests: wire, identity,
-      atArtReady: [...requests.values()],
-        wireBytesAtArtReady: [...requests.values()].reduce((sum, r) => sum + (r.wireBytes ?? 0), 0),
+      atArtReady, wireBytesAtArtReady: atArtReady.reduce((sum, r) => sum + (r.wireBytes ?? 0), 0),
+      opening,
     };
   } finally {
     await browser.close();
@@ -178,6 +192,7 @@ try {
     qaEnv: integratedEnvironment(candidate),
     candidate, out, host: "127.0.0.1", port: Number(args.port), previewPort: Number(args["preview-port"]), inject: false,
     log: (line) => console.log(line),
+    observeResponse: (path, response) => observeLocalResponse(local, path, response),
   });
   // Warm the preview server's render path and the OS file cache for Chrome; the warm-up run is discarded.
   for (let i = 0; i < 3; i++) await (await fetch(served.url + "/")).text();
@@ -192,6 +207,7 @@ try {
       console.log(JSON.stringify({ profile: profile.name, run: i + 1, titleMs: Math.round(result.titleMs),
         firstPlayableMs: Math.round(result.firstPlayableMs), wireBytes: result.wireBytes }));
     }
+    const startup = stats(results.map(r => r.opening.bytes));
     report.profiles[profile.name] = {
       emulation: { context: { ...profile.context, userAgent: profile.context.userAgent ?? "default" }, network: profile.network, cpuSlowdown: profile.cpu, input: profile.tap ? "tap" : "click" },
       titleMs: stats(results.map((r) => r.titleMs)),
@@ -200,7 +216,8 @@ try {
       wireBytesAtPlayable: stats(results.map((r) => r.wireBytes)),
       thirdPartyWireBytesAtPlayable: stats(results.map((r) => r.thirdPartyWireBytes)),
       artObservedMs: stats(results.map(r => r.identity.observedMs)),
-        wireBytesAtArtReady: stats(results.map(r => r.wireBytesAtArtReady)),
+      wireBytesAtArtReady: stats(results.map(r => r.wireBytesAtArtReady)),
+      startup, startupBudget: startupTransferBudget(startup.max),
       runs: results,
     };
     write();

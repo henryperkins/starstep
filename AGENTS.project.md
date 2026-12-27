@@ -2,6 +2,10 @@
 
 Use the [current verification guide](docs/verification/README.md) and [command reference](scripts/README.md). This checkout contains one playable campaign, integrated M3. Keep the five courses, all 16 crest identities, illustrated scenery, production Pip and Save V2 together across every target. A course-specific inspection must explicitly select a diagnostic inside that game.
 
+## Visual work
+
+Use the [STARSTEP Art Production Contract v0.5](docs/preproduction/STARSTEP-Art-Production-Contract-v0.5.md) and [starstep-art](.agents/skills/starstep-art/SKILL.md) for Build 3 and later work. Henry selects major directions and asset families. Implement routine changes within a chosen direction without a new vote. Keep the production Pip and Toon A foundation. Verify play at chase distance with the real HUD. Correct hard failures before acceptance, profile and record performance exceptions, and continue technical work while resolving misses.
+
 ## Development checks
 
 - Use `npm run qa:quick` during iteration. Use `npm run qa:standard` once when completing a normal feature. `verify:game` and `verify:m3` select Standard. Reuse matching checks after a localized fix and add tests covering affected systems. Escalate for changes to saves, progression, rendering or input.

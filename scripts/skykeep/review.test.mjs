@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import {
   claimOutput,
@@ -11,6 +11,8 @@ import {
   digest,
   uniqueBytes,
   openingFiles,
+  skykeepFiles,
+  skykeepBudget,
   casesFor,
 } from "./review.mjs";
 
@@ -82,15 +84,32 @@ test("case and output selection reject unknown cases and existing evidence, even
   assert.throws(() => casesFor("not-a-case"), /case/i);
   assert.deepEqual(casesFor("all"), ["west", "gates", "return", "roof", "practice"]);
 });
-test("the opening budget includes a fourth import and deduplicates identical bytes", (t) => {
+test("the Skykeep inventory includes current exports even when inlined or deferred", () => {
+  const asset = (name) => fileURLToPath(new URL("../../src/game/art/assets/" + name, import.meta.url));
+  const files = skykeepFiles();
+  for (const name of ["basin.glb", "greensward.webp", "stonework.webp"])
+    assert.ok(files.includes(asset(name)), "missing Skykeep art " + name);
+  assert.equal(uniqueBytes([asset("basin.glb"), asset("basin.glb")]), 192528);
+  assert.equal(skykeepBudget().used, uniqueBytes(files));
+});
+
+test("one Skykeep allocation covers eager, inline and deferred art by content", (t) => {
   const dir = scratch(t);
-  const basin = fileURLToPath(new URL("../../src/game/art/assets/basin.glb", import.meta.url));
-  const extra = join(dir, "fourth.webp");
-  writeFileSync(extra, Buffer.alloc(8927, 127));
-  assert.equal(uniqueBytes([basin, basin]), 192528);
-  assert.equal(uniqueBytes(openingFiles()), 491074);
-  assert.equal(uniqueBytes([...openingFiles(), extra]), 500001);
-  const entry = join(dir, "opening.ts");
-  writeFileSync(entry, "import detail from './fourth.webp?url';");
-  assert.deepEqual(openingFiles(entry), [extra]);
+  const hall = join(dir, "assets/skykeep/hall");
+  mkdirSync(hall, { recursive: true });
+  const entry = join(dir, "skykeep-opening.ts");
+  writeFileSync(entry, "import model from './model.glb?url';\nimport tile from './tile.webp?inline';");
+  writeFileSync(join(dir, "royal-mail.ts"), "const load = () => import('./letter.glb?url');");
+  const model = Buffer.alloc(600_000, 127);
+  writeFileSync(join(dir, "model.glb"), model);
+  writeFileSync(join(dir, "tile.webp"), Buffer.alloc(400_000, 42));
+  writeFileSync(join(dir, "letter.glb"), Buffer.alloc(200_000));
+  writeFileSync(join(hall, "duplicate.glb"), model);
+  writeFileSync(join(dir, "assets/other-course.glb"), Buffer.alloc(5_000_000));
+  const glass = join(hall, "glass.webp");
+  writeFileSync(glass, Buffer.alloc(1_800_000, 7));
+  assert.equal(uniqueBytes(openingFiles(entry)), 1_000_000);
+  assert.deepEqual(skykeepBudget(skykeepFiles(dir)), { used: 3_000_000, limit: 3_000_000, remaining: 0 });
+  writeFileSync(glass, Buffer.alloc(1_800_001, 7));
+  assert.throws(() => skykeepBudget(skykeepFiles(dir)), /3000001.*3000000/);
 });

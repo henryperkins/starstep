@@ -63,7 +63,8 @@ Every run discovers the current files and tests each in a separate process. The 
 
 ## Art and audio tools
 
-- [Skykeep tools](skykeep/) include `node scripts/skykeep/pack.mjs --check` for the existing export.
+- [Skykeep tools](skykeep/) include `node scripts/skykeep/pack.mjs --check`. This and `npm run asset:check` enforce the [v0.5](../docs/preproduction/STARSTEP-Art-Production-Contract-v0.5.md) 3,000,000-byte unique Skykeep pool, including inline and deferred artwork. Put new exports under `src/game/art/assets/skykeep/`. The [limits](art-contract.mjs) distinguish exported files from actual compressed downloads.
+- On a verified isolated candidate, `npm run budget:measure -- --candidate .` records title, play, art-ready and settled startup. Check `startupBudget` against 5,000,000 bytes. Pass the resulting report to `npm run budget:traversal -- --budget <budget-summary.json>` for per-doorway transfers (6,000,000 bytes per additional uncached course), frame timings and diagnostic scene warnings. Use `traversal.json` for measured course totals, including the proxy’s worker traffic. `diagnostics.json` reports peak submitted triangles and draws by area and effective preset. The first 60 setup frames per area cannot establish worst-case cost in unvisited rooms. Check those views separately. [Hardware and budget evidence](../docs/verification/README.md#physical-hardware-and-budgets) remains separate from Standard.
 - The [audio guide](audio/README.md) covers source files, reproduction and playback checks.
 - `npm run test:assets` exercises the offline [validators and renderer](stage7-assets/README.md). `npm run asset:check` checks the current Pip manifest, source and rights evidence, rig, clips, geometry, textures, runtime binding and model validity. `npm run release:art` and `npm run freeze:m3` are reserved for explicit approval reviews or certification.
 
