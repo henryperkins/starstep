@@ -49,4 +49,18 @@ export function gardenBeds(
   // centred inside the kick walls emerge as isolated, floating leaves.
   trail(42.871, 7.612, -8.283, 0, .78, 1.89, false);
   trail(45.135, 7.619, -8.281, 0, .72, 1.16, true);
+  // Bluebells take root in the outside joints. Keep clear of the route
+  // under the arch, the ladder, the chalk lane and the lawn entrance.
+  border(23.43, -8.149, 0, .94);
+  border(35.93, -8.13, 0, .52);
+  border(41.06, -8.115, 0, .456);
+  border(46.057, 10.36, east, .72);
+  border(46.158, 18.017, east, .654);
+  border(42.314, 26.979, PI, 1.174);
+  border(23.61, 26.975, PI, .756);
+  trail(22.986, 5.94, -8.18, 0, .85, 2.14, true);
+  trail(40.34, 5.91, -8.205, 0, .89, 1.06, true);
+  trail(12.9, 10.4, -19.554, 0, 1.776, 2.33, true);
+  trail(-12.79, 10.4, -19.575, 0, 1.87, 2.06, false);
+  trail(14.16, 10.39, -22.715, -east, 2.028, 2.44, false);
 }

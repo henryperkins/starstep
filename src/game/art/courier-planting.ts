@@ -83,6 +83,21 @@ function plantGarden() {
   }
 
   gardenBeds(border, trail);
+  for (const side of [-1, 1]) {
+    const { x, z } = POST;
+    frond("bells", x + side * 1.057, -.026, z + .019, .481, side < 0 ? .798 : .862, side * .746, 1.12, side > 0);
+    frond("bells", x + side * .507, -.042, z - .079, .37, .58, -side * .423, 1.04, side < 0);
+    frond("daisy", x + side * .532, -.013, z + .071, .299, .206, side * 1.217, 1.13, side < 0);
+  }
+  // A few low plants where stone meets grass. Across the middle of the
+  // school the only foliage is ankle-high, with breaks for every crossing.
+  for (const [x, z, size] of [[22.24, 2.42, .39], [22.15, 3.109, .28], [23.673, 3.67, .32],
+    [23.609, 4.284, .193], [22.858, 7.344, .211], [21.44, 11.314, .34],
+    [19.16, 19.176, .26], [20.7, 19.177, .236], [24.73, 23.153, .229], [36.49, 23.185, .266]]) {
+    const spin = random() * PI;
+    frond("daisy", x, -.052, z, size * 1.44, size, spin, 1.017, random() > .5);
+    frond("daisy", x, -.055, z, size * 1.22, size * .91, spin + 1.382, .91, random() > .5);
+  }
 
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));

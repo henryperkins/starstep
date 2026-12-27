@@ -80,14 +80,14 @@ export function garden() {
   // Low blades break the square corner where the lawn meets the earth.
   // Neither the painted ground nor the open path needs another layer.
   b.at("top", 24 - POST.x, 0.014, 23 - POST.z);
-  for (let t = -6.2; t < 5.8; t += 0.032 + rand() * 0.095) {
-    const len = (0.04 + 0.081 * rand()) * (1 + 0.39 * cos(t * 6.5));
+  for (let t = -31.4; t < 22.4; t += .047 + rand() * .154) {
+    const len = (.039 + .098 * rand()) * (1 + .37 * cos(t * 6.5) + .35 * sin(t * 2.93));
     const z = 0.011 + 0.033 * rand(), root = 0.03 + 0.107 * rand();
     const p = (u: number, v: number, y: number): Point =>
       t < 0 ? [v, -t + u, y] : [t + u, v, y];
     for (const s of [-1, 1]) {
-      b.tri(p(-0.064, -root, 0), p(0.064, -0.038, 0), p(s * rand() * 0.09, len, z),
-        0x6f9f31, 0x92b238, s < 0 ? 0x9abb3f : 0xb7cd4c);
+      b.tri(p(-.089, -root, 0), p(.083, -.029, 0), p(s * rand() * .138, len * (s < 0 ? .72 : 1), z),
+        0x789839, 0x8da83d, s < 0 ? 0x9cb143 : 0xb4bb56);
     }
     if (rand() < 0.29) for (const s of [-1, 0, 1]) {
       b.tri(p(-0.032, -0.042, 0), p(0.032, 0.005, 0), p(s * 0.079, rand() * len, len * 0.77),

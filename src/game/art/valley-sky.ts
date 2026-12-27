@@ -9,13 +9,14 @@ export const valleySky = `
   vec3 overTheHills(vec3 col, float glow) {
     vec3 ray = normalize(vP - cameraPosition * .92);
     float v = .49 + asin(clamp(ray.y, -.99, .99));
-    if (v <= .0 || v >= 1.) return col;
     float u = atan(ray.x, -ray.z) * .318309886 + .5;
-    // Clouds move with the same breeze as the banner above the school.
-    float sky = smoothstep(.67, .714, v);
-    float high = u + uTime * .00052;
     vec2 uv = vec2(u, v);
     vec2 dx = dFdx(uv), dy = dFdy(uv);
+    if (v <= .0 || v >= 1.) return col;
+    // Keep the snow line fixed. Only crossfade into the moving layer
+    // in the strip of clear air above the tallest peak on the sheet.
+    float sky = smoothstep(.708, .745, v);
+    float high = u + uTime * .00052;
     dx.x -= round(dx.x);
     dy.x -= round(dy.x);
     vec3 ink = vec3(0.);

@@ -364,6 +364,20 @@ function shadeBrush() {
     }
   }
 
+  // Pull the centre of the same brush along the underside of a moulding,
+  // or up from the ground. Keep the falloff on its own wall, even when
+  // looking down behind the practice piers from the belfry.
+  function crease(x: number, y: number, z: number, w: number, height: number, angle: number, weight: number) {
+    const dx = Math.cos(angle), dz = Math.sin(angle);
+    for (const i of corners) {
+      const u = i === 1 || i === 2 ? .5 : -.5, v = +(i >= 2);
+      const reach = height > 0 ? v : 1 - v;
+      positions.push(x + u * w * dx + .011 * dz, y + height * reach, z - u * w * dz + .011 * dx);
+      uvs.push(.5, .5 + reach * .5);
+      pigment.push(.91, .76, 1, weight * (1 - reach));
+    }
+  }
+
   function geometry() {
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
@@ -371,10 +385,10 @@ function shadeBrush() {
     geo.setAttribute("color", new T.Float32BufferAttribute(pigment, 4));
     return geo;
   }
-  return { spot, contact, geometry };
+  return { spot, contact, crease, geometry };
 }
 
-function schoolShade({ spot, contact }: ReturnType<typeof shadeBrush>, level: Level) {
+function schoolShade({ spot, contact, crease }: ReturnType<typeof shadeBrush>, level: Level) {
   const { x, z } = POST;
   spot(x - .16, .013, z - .07, 3.85, 1.17, true, .52);
   for (const side of [-1, 1]) {
@@ -390,6 +404,30 @@ function schoolShade({ spot, contact }: ReturnType<typeof shadeBrush>, level: Le
     contact(lo[0], lo[2], hi[0], hi[2], small ? .54 : 1.02, small ? .52 : .42, piece === 30);
     contact(lo[0], lo[2], hi[0], hi[2], .155, .52, piece === 30);
   }
+  for (const k of [8, 9, 10, 11, 12, 13, 14]) {
+    const { min: lo, max: hi } = level.solids[k];
+    contact(lo[0], lo[2], hi[0], hi[2], .71, .51);
+    contact(lo[0], lo[2], hi[0], hi[2], .13, .57);
+  }
+  const half = Math.PI / 2;
+  for (const piece of [31, 34, 72, 74, 76, 77, 78, 79]) {
+    const { min: [l, , a], max: [r, y, b] } = level.solids[castleSupport(piece)];
+    function face(x: number, z: number, w: number, angle: number) {
+      const low = piece === 72 || piece === 74 || piece === 76;
+      const eave = low || piece === 77 || piece === 78 ? .662 : .453;
+      crease(x, y - eave, z, w, -.535, angle, .48);
+      crease(x, low ? .53 : .006, z, w, .826, angle, low ? .26 : .54);
+    }
+    if (piece !== 31) face((r + l) / 2, b, r - l, 0);
+    if (piece !== 34) face(l, (a + b) / 2, b - a, -half);
+    if (piece === 31 || piece === 34 || piece === 79) continue;
+    face(r, (a + b) / 2, b - a, half);
+    // Deepen the narrow joins against the north wall.
+    for (const x of [l, r]) spot(x, y * .447, a + .012, 1.032, y * 1.14, false, .89);
+  }
+  crease(25.7, 2.726, 27.4, 40.6, -.51, Math.PI, .44);
+  crease(25.7, .005, 27.4, 40.6, .93, Math.PI, .58);
+  crease(43.988, 10.979, -12.6, 3.45, -1.195, 0, .71);
   gardenBeds((u, v, a, size) => {
     spot(u, .016, v, 2.94 * size, size * 1.97, true, .97, a);
     spot(u + .24 * Math.sin(a), .017, v + .24 * Math.cos(a), 2.3 * size, size, true, .52, a);
@@ -703,13 +741,18 @@ function ivy(stone: Relief, garden: Relief, curtain: Relief, shade: ReturnType<t
       [-12.93, 10.37, -19.969, 1.59, 0.37], [-7.23, 10.39, -19.969, 1.24, 0.33],
       [3.83, 10.39, -19.969, 1.46, 0.32], [12.81, 10.4, -19.969, 1.76, 0.43],
       [-27.04, 7.01, -12.8, 1.16, 0.35], [-25.13, 9.93, -12.8, 1.92, 0.38],
-      [-24.55, 5.89, -10.4, 2.38, 0.42], [23.12, 5.94, -8.4, 2.62, 0.47],
-      [29.92, 5.93, -8.4, 2.06, 0.41], [40.25, 5.93, -8.4, 2.27, 0.48],
+      [-24.55, 5.89, -10.4, 2.38, 0.42],
     ]) {
       for (const s of [-1, 0, 1]) {
         runner(x + s * size * 0.81, y, surface + 0.18 + random() * 0.074, length * (s ? 0.38 + random() * 0.39 : 1),
           size, s * 0.14 - 0.04, surface);
       }
+    }
+    // Short stems wrap around the coping behind the painted runners.
+    // Stay inside the leaves and leave the whole ladder mouth clear.
+    for (const [x, length] of [[23.4, 1.26], [27.2, .77], [31.61, 1.06], [35.88, 1.42], [40.83, 1.11]]) {
+      runner(x, 5.94, -8.314, length, .213, -.112, -8.4);
+      runner(x + .23, 5.94, -8.319, length * .61, .193, .04, -8.4);
     }
     seed = original;
   }
