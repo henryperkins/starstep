@@ -32,6 +32,12 @@ Only the south edge of wall 30 moves. The other dimensions, return walk, movemen
 
 Applied to the opening download discussed immediately before the request. The [compressed startup limit](../../verification/README.md#physical-hardware-and-budgets) is now 5,000,000 bytes including the terrain worker. Opening artwork stays at 1,000,000 bytes within that total. Each additional uncached course stays at 4,000,000 bytes. Timing, rendering and acceptance criteria are unchanged.
 
+**26 December 2026 · Henry · Final Garden Post art pass**
+
+Henry cleared the recovery blocker and requested one more art pass on Build 2, using the approved Garden Post illustrations as the benchmark. The scope covers lighting, plants, the ninth stamp, the belfry, distant scenery and materials. Preserve the recovery layout, uninterrupted drop, production Pip and gameplay. Keep the 5 MB opening allowance and address the simulated 3.10 s desktop start against the 3 s goal.
+
+The [implementation record](../../superpowers/plans/2026-12-26-skykeep-garden-post-finish.md) distinguishes technical results from Henry’s visual decision. Build 2 remains open for computer and phone playtests. Keep both sorting hall doors closed. Build 3 has no authorization here.
+
 ## Story opening
 
 **22 December 2026 · Project owner · Scope approved for local play**

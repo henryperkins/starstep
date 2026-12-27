@@ -187,3 +187,7 @@ The button becomes available later. In seven cold starts per profile, desktop p7
 - A fresh Start on the packaged game covered twelve stations, the bell, both ferry rides and the arch in 6,568 frames. All 35 checkpoints had eight hearts. Continue retained the Lookout crest and all nine stamps without repeating an award.
 
 The local supplement in `Documents/STARSTEP/Skykeep-Build2-Recovery-2026-12-26` contains the launcher, a 31-second film, interactive comparison, four illustrated pages and raw measurements. Earlier packages are preserved. Physical phone timing, input feel and Henry’s Build 2 decision remain open. Both sorting hall entrances remain closed for Build 3.
+
+### Final Garden Post art pass
+
+The [refinement record](2026-12-26-skykeep-garden-post-finish.md) covers the finished game at `0b18449`, the registered comparisons to `e36d29f`, timing and the remaining phone risk. The local Garden Finish package sits alongside the previous reviews. Visual acceptance remains with Henry.
