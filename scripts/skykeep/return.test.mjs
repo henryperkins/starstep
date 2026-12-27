@@ -68,7 +68,16 @@ function browser() {
     document: Object.assign(new EventTarget(), { createElement: sheet, createElementNS: sheet, visibilityState: "visible" }),
     DOMMatrix: function () { return transform; },
     Path2D: function () { return new Proxy({}, { get: () => () => {} }); },
-    Image: class { width = 1024; height = 1024; naturalWidth = 1024; naturalHeight = 1024; async decode() {} addEventListener() {} },
+    Image: class {
+      width = 1024; height = 1024; naturalWidth = 1024; naturalHeight = 1024;
+      async decode() {
+        if (String(this.src).includes("blue-valley")) {
+          this.width = this.naturalWidth = 2172;
+          this.height = this.naturalHeight = 724;
+        }
+      }
+      addEventListener() {}
+    },
     fetch: async (url) => {
       const file = String(url).startsWith("/assets/") ? new URL("../../public" + url, import.meta.url)
         : String(url).startsWith("file:") ? new URL(url) : undefined;
@@ -219,6 +228,9 @@ test("the greeting spreads uploads of ready courtyard paint, and a Start can int
   assert.equal(world.titleMaps, undefined);
   assert.equal(get("courier-school-post"), print);
   assert.equal(get("terrain-masonry"), rock);
+  assert.ok(seen.has(world.valley), "the backdrop uses the staggered upload path");
+  assert.equal(world.skyMat.uniforms.valleyInk.value, world.valley);
+  assert.equal(world.panorama?.group.visible ?? false, false, "do not draw a second village");
 });
 
 test("the garden stays on screen while a single courtyard submission enables the browser title", async t => {

@@ -4,6 +4,9 @@ import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 import typography from "../components/game/typography.css?url";
 import { productionHero } from "@/game/art/production-hero";
+import schoolPrint from "@/game/art/assets/courier.webp?url";
+import valleyPrint from "@/game/art/assets/blue-valley.webp?url";
+import plantingPrint from "@/game/art/assets/post-garden.webp?url";
 
 const APP_NAME = "STARSTEP";
 
@@ -23,6 +26,9 @@ export const Route = createRootRoute({
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "preload", as: "fetch", href: productionHero.url, crossOrigin: "anonymous" as const },
+      { rel: "preload", as: "image", href: schoolPrint, fetchPriority: "low" as const },
+      { rel: "preload", as: "image", href: valleyPrint, fetchPriority: "low" as const },
+      { rel: "preload", as: "image", href: plantingPrint, fetchPriority: "low" as const },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
       ...(Reflect.get(match.search, "p5-fonts") !== "before"

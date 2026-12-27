@@ -60,7 +60,8 @@ import { addCrownGate, addSkykeep } from "./art/skykeep";
 import { castleSupport } from "./content/castle";
 import type { SchoolView } from "./courier-school";
 import { takeBrushes } from "./art/brushes";
-import { approachAgain, approachSkykeep, finishLawn, meadowGrass } from "./art/skykeep-opening";
+import { approachAgain, approachSkykeep, courierMap, finishLawn, meadowGrass } from "./art/skykeep-opening";
+import { valleySky } from "./art/valley-sky";
 import { forgetPaintings } from "./art/skykeep-paint";
 import { addTerrain, type FirstPaint } from "./art/terrain";
 import { addTimberGuide, onTimberCatch } from "./art/timber-guide";
@@ -546,6 +547,7 @@ export class World {
   private skyMat: THREE.ShaderMaterial;
   private horizon?: THREE.Mesh;
   private panorama?: ReturnType<typeof skyline>;
+  private valley?: ReturnType<typeof courierMap>;
   private readonly grade: ReturnType<typeof courseLight>;
   private daylight?: ReturnType<typeof daylight>;
   private wind?: ReturnType<typeof windField>;
@@ -666,6 +668,8 @@ export class World {
         top: { value: new THREE.Color("#79c6ef") },
         bottom: { value: new THREE.Color("#e7f4c8") },
         painted: { value: false },
+        overValley: { value: false },
+        valleyInk: { value: null },
         distant: { value: false },
         mist: { value: new THREE.Color() },
         sunlight: { value: high ? new THREE.Vector3().copy(sunOffset) : new THREE.Vector3(0.62, 0.48, 0.28) },
@@ -675,6 +679,7 @@ export class World {
       fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 bottom; uniform vec3 sunlight; uniform float uTime;
         uniform bool painted, distant;
         uniform vec3 mist;
+        ${valleySky}
         void main(){
           vec3 n = normalize(vP);
           float h = n.y * 0.5 + 0.5;
@@ -689,6 +694,7 @@ export class World {
           col += vec3(1.0, 0.9, 0.65) * glow * 0.42;
           col = mix(col, vec3(1.0, 0.98, 0.9), sun);
           if (painted) {
+            if (overValley) col = overTheHills(col, glow);
             gl_FragColor = vec4(col, 1.0);
             #include <colorspace_fragment>
             return;
@@ -1122,6 +1128,7 @@ export class World {
     // Three batches of decoration for all islands, with no extra shadow pass.
     flush(false);
     if (level.id === "keep") {
+      if (level.castle) this.valley ??= courierMap("valley");
       this.skykeep = addSkykeep(
         this.levelRoot, sim, this.grad, this.skykeepFinishes, this.plan.filtering, this.renderer.domElement,
         (parts) => this.cover.add(...parts),
@@ -2163,6 +2170,8 @@ export class World {
       this.levelRoot.visible = false;
       this.skyMat.uniforms.painted.value = true;
       this.skyMat.uniforms.distant.value = false;
+      this.skyMat.uniforms.overValley.value = false;
+      this.skyMat.uniforms.valleyInk.value = null;
       this.skyMat.uniforms.top.value = this.greetingTop;
       this.skyMat.uniforms.bottom.value = this.greetingBottom;
       try {
@@ -2192,21 +2201,27 @@ export class World {
     const options = useScenery.getState();
     const showHills = options.horizon;
     const painted = showHills && produced("distance");
-    if (painted && !this.panorama) {
+    const valley = painted && sim.level.castle && produced("village") &&
+      this.valley && this.valley.image.width > 1 ? this.valley : null;
+    this.skyMat.uniforms.overValley.value = !!valley;
+    this.skyMat.uniforms.valleyInk.value = valley;
+    const layered = painted && !valley;
+    if (layered && !this.panorama) {
       this.panorama = skyline(sim.level.id, this.plan.effective === "high", this.plan.effective === "performance", sim.level.castle);
       this.levelRoot.add(this.panorama.group);
     }
     if (this.panorama) {
-      this.panorama.group.visible = painted;
-      this.panorama.local(painted && (sim.level.id === "keep" ? produced("village") :
+      this.panorama.group.visible = layered;
+      this.panorama.local(layered && (sim.level.id === "keep" ? produced("village") :
         sim.level.id === "meadow" ? produced("orchardRows") :
         sim.level.id === "clouds" ? produced("observatory") :
         sim.level.id === "ember" ? produced("badlands") : produced("spireBanks")));
-      if (painted) this.panorama.drift(this.air(), produced("quality"), this.breeze !== undefined,
+      if (layered) this.panorama.drift(this.air(), produced("quality"), this.breeze !== undefined,
         this.living !== undefined);
     }
     this.skyMat.uniforms.distant.value = painted;
-    if (painted) this.skyMat.uniforms.mist.value.set(this.panorama!.mist);
+    if (valley) this.skyMat.uniforms.mist.value.set(0x92c4d6);
+    else if (layered) this.skyMat.uniforms.mist.value.set(this.panorama!.mist);
     this.skyMat.uniforms.painted.value = showHills;
     if (showHills && !painted && !this.horizon) {
       this.horizon = landscape(sim.level.id, this.plan.effective === "high");
@@ -2352,6 +2367,9 @@ export class World {
     this.titleProgram = 0;
     this.linkedCourt = false;
     forgetPaintings(this.grad);
+    this.skyMat.uniforms.valleyInk.value = null;
+    this.valley?.dispose();
+    this.valley = undefined;
     this.skykeepFinishes.clear();
     this.courtTiles.clear();
   };
@@ -2394,6 +2412,7 @@ export class World {
 
   private finishMaps() {
     const maps = new Set<THREE.Texture>();
+    if (this.valley) maps.add(this.valley);
     for (const finish of this.skykeepFinishes.values()) {
       if ("map" in finish && finish.map instanceof THREE.Texture) maps.add(finish.map);
     }
@@ -2531,6 +2550,7 @@ export class World {
     if (this.openingPending) delete this.renderer.domElement.dataset.skykeep;
     this.disposeLevel();
     this.disposeTree(this.scene);
+    this.valley?.dispose();
     disposeOwned(this.sharedResources());
     this.skykeepFinishes.clear();
     this.courtTiles.clear();
