@@ -151,22 +151,64 @@ function engrave({ dies, cuts }) {
     disc("#ffdd6f", 0, 15, 5); c.restore();
   }
   plate(cuts.vine, vine);
-  plate(cuts.strap, (w, h) => {
-    fill(glaze(h), -4, -4, w + 8, h + 8);
-    fill(brass(14), -4, -3, w + 8, 14); fill("#bd6a1b", -4, h - 10, w + 8, 14);
-    fill("#fff3a1", -4, h - 11, w + 8, 3);
-    for (const x of [20, w / 2, w - 20]) {
-      disc("#392d1d", x, 39, 10);
-      disc(brass(h), x, 37, 9); disc("#fff4ab", x - 2, 34, 4);
+  // The inlaid panel sits behind all nine bezels. Use the two previously
+  // unused swatches for its enamel and the brass feather on the high pier.
+  plate(cuts.inset, (w, h) => {
+    fill(gradient(0, 0, w, h, "#001623", "#07545a", "#083d45", "#011f2b"), -3, -3, w + 6, h + 6);
+    for (let y = -18; y < h + 20; y += 32) for (let x = -14; x < w + 20; x += 32) {
+      c.save(); c.translate(x, y);
+      path("#eddb8017", "M0 0Q2 14 16 16Q2 18 0 32Q-2 18 -16 16Q-2 14 0 0Z", 1.2);
+      path("#9aeec41c", "M0 7L3 16L0 25L-3 16Z");
+      c.restore();
     }
+    dust(w, h, 830);
+    fill(gradient(0, 0, 0, h, "#011624ba", "#05202000", "#02152588"), 0, 0, w, h);
   });
+  plate(cuts.feather, (w, h) => {
+    // Heraldic quill on the face of one warm stone. Gently bevel the lip.
+    fill(gradient(0, 0, w, h, "#bd7746", "#ffd994", "#f1b570", "#d6965b"), -3, -3, w + 6, h + 6);
+    wash(w, h);
+    for (let j = -3; j < 4; j++) {
+      c.save(); c.translate(w / 2 + j * 80, h / 2);
+      if (j === 0) {
+        c.scale(.89, .74);
+        const feather = "M-50 28Q-44 -7 -19 -19L-21 -9Q-6 -31 26 -33L20 -25L36 -34L65 -44Q53 -9 24 4L36 -11Q28 5 -2 13L8 4Q-5 15 -42 24Z";
+        raised(gradient(-26, -20, 28, 17, "#ad5614", "#ffefa2", "#ffd240", "#c8781c"), feather);
+        raised("#fdce5e", "M-66 39Q-20 2 47 -32", 3.3);
+      } else {
+        path("#98532b63", "M-41 0Q-12 1 4 -3L-2 1Q12 -1 24 -9Q17 6 -41 0");
+        path("#ffe595", "M-28 7Q-8 6 9 12Q2 19 -28 7");
+      }
+      c.restore();
+    }
+    dust(w, h, 940);
+  });
+
+  // Small translucent strokes and flakes under the mortar and polished
+  // edges. These are baked once at export, never painted on the phone.
+  function wash(w, h) {
+    for (let i = 0; i < w * h / 108; i++) {
+      const x = roll() * w, y = roll() * h, s = roll() ** 2 * 21 + 1;
+      c.beginPath();
+      c.moveTo(x - s, y + .6 * s);
+      c.lineTo(x - s * .33, y - roll() * s * .25);
+      c.lineTo(x + s * .42, y - s * .21);
+      c.lineTo(x + s, y - roll() * s * .72);
+      c.lineTo(x + s * .2, y + s * .26);
+      c.closePath();
+      c.fillStyle = ["#99392911", "#ef862217", "#fff3cb20", "#8641210e", "#ffe7981c"][i % 5];
+      c.fill();
+    }
+  }
 
   function walnut(w, h, count, tiled = false) {
     const inc = h / count;
     fill("#562a1b", -4, -4, w + 8, h + 8);
     for (let j = 0; j < count; j++) {
       const y = j * inc, x = 30 + roll() * (w - 60), cy = y + inc * 0.57;
-      const base = tiled ? ["#bc6636", "#ed9d5c", "#cb783f"] : ["#6c3219", "#b26435", "#924123"];
+      const base = tiled
+        ? ["#9c4821", "#e69a56", "#dc8b4a", "#edaf68", "#bd642e"]
+        : ["#552114", "#91411e", "#ba6536", "#95401d", "#5b2519"];
       const dye = gradient(0, y, 0, y + inc, ...base);
       fill(dye, -4, y + 1.3, w + 8, inc - 2.8);
       fill("#ffcc7aac", -4, y + 2, w + 8, 1.8);
@@ -181,13 +223,27 @@ function engrave({ dies, cuts }) {
         }
         c.strokeStyle = k % 3 ? "#411c134a" : "#ffc88669"; c.lineWidth = roll() * 1.8 + 0.36; c.stroke();
       }
-      if (j % 2) {
-        c.fillStyle = "#491e1266";
+      // Paired dark and amber strokes diverge around the heartwood.
+      for (let k = 0; k < 8; k++) {
+        const s = k % 2 ? 1 : -1, ring = .057 + .044 * k;
+        const r = x + k * 4, a = cy + s * ring * inc;
+        const d = `M-5 ${a}C${x * .62} ${a + s * 4} ${x - 17} ${a - s * 5} ${r - 12} ${a + s * 3}S${x + 43} ${a - s * 2} ${w + 5} ${a + s * 1.5}`;
+        c.save(); c.translate(0, 1.45); path("#ffcb7552", d, 1.1);
+        c.restore(); path("#461a146b", d, 1.4);
+      }
+      if (j % 2 || count === 1) {
+        for (const s of [1, -1]) {
+          c.save(); c.translate(x, cy); c.scale(1, s);
+          path("#6928199e", "M-44 1Q-5 -16 38 0Q19 -3 4 -4Q-6 -8 -44 1");
+          path("#ffbe6761", "M-36 -3Q-11 -16 25 -5", 1.15); c.restore();
+        }
+        c.fillStyle = "#491e12a6";
         c.beginPath(); c.ellipse(x, cy, 11, 3.6, 0, 0, 2 * PI); c.fill();
         c.strokeStyle = "#efaa65"; c.lineWidth = 1.1; c.stroke();
       }
     }
-    dust(w, h, 1280);
+    fill(gradient(0, 0, w, 0, "#32161c66", "#ffd78809", "#ffb15711", "#4019164a"), -3, 0, w + 6, h);
+    dust(w, h, 1640);
   }
   plate(cuts.plank, (w, h) => {
     walnut(w, h, 6, true);
@@ -211,14 +267,19 @@ function engrave({ dies, cuts }) {
       raised(metal, "M0 0L72 60H35L0 31L-35 60H-72Z");
       path("#fff6b4", "M-65 57L0 3L65 57", 2); c.restore();
     }
+    fill(gradient(0, 0, w, h * .55, "#000e1b33", "#9effcc11", "#fffddf10", "#2b282724"), 0, 0, w, h);
     dust(w, h, 1990);
   });
   plate(cuts.foot, (w, h) => {
     fill(gradient(0, 0, w, h, "#ffe2ac", "#ebb677", "#cf8958"), -3, -3, w + 6, h + 6);
-    for (const [r, ink] of [[48, "#ffe8b0"], [45, "#995633"], [40, "#d5995e"]]) {
+    for (const [r, ink] of [[53, "#f5cf96"], [49, "#ffefb5"], [45, "#915137"],
+      [41, gradient(0, 33, 0, h, "#945135", "#daa56d", "#ecb775")]]) {
       c.fillStyle = ink; c.beginPath(); c.roundRect(w / 2 - r, 90 - r, 2 * r, 126 + r, [r, r, 1, 1]); c.fill();
     }
-    dust(w, h, 2140);
+    wash(w, h);
+    fill(gradient(0, 0, 0, 32, "#72331985", "#b74d2800"), 0, 0, w, 32);
+    fill(gradient(0, h - 26, 0, h, "#ffecb544", "#783d2259"), 0, h - 26, w, 26);
+    dust(w, h, 1940);
   });
   function ashlar(w, h, rows, cols) {
     fill("#996144", -3, -3, w + 6, h + 6);
@@ -229,11 +290,19 @@ function engrave({ dies, cuts }) {
       c.fillStyle = gradient(0, y, 0, y + dh, "#ffefbd", sandstone, sandstone, "#daa46e");
       c.beginPath(); c.roundRect(x + 1, y + 1.4, dw - 2, dh - 2, 3); c.fill();
       fill("#fff2c9", x + 3, y + 1.4, dw - 5, 1.5);
-      dust(w, h, 340);
+      for (let k = 0; k < 5; k++) {
+        const u = x + roll() * (dw - 8) + 2;
+        c.save(); c.translate(u, y);
+        c.scale(.24 + roll(), .36 + roll() * .84);
+        path("#b98a64", "M0 1L8 1L3 5Z");
+        path("#fffcda", "M0 2L3 6L8 1", .86); c.restore();
+      }
     }
   }
-  plate(cuts.wall, (w, h) => ashlar(w, h, 4, 1));
-  plate(cuts.slab, (w, h) => ashlar(w, h, 4, 2));
+  plate(cuts.slab, (w, h) => {
+    ashlar(w, h, 4, 2);
+    wash(w, h); dust(w, h, 3850);
+  });
   plate(cuts.wax, (w, h) => {
     walnut(w, h, 4);
     const ring = (color, r) => disc(color, w / 2, h / 2, r);
@@ -241,6 +310,15 @@ function engrave({ dies, cuts }) {
     ring(gradient(0, 0, 90, h, "#e1351a", "#ff6934", "#ac171b", "#8c1719"), 132);
     ring("#ff7548", 116); ring("#9d1c1d", 112);
     ring(gradient(150, 39, 188, 255, "#ab181c", "#da2c20", "#e84121"), 106);
+    for (let k = 0; k < 40; k++) {
+      c.save(); c.translate(150, 150); c.rotate(k * PI / 20); c.translate(0, -124);
+      path("#82171bdd", "M-4 0L0 -5L4 0L0 5Z");
+      path("#ffad69", "M-4 0L0 5L4 0", 1.2); c.restore();
+    }
+    c.save(); c.translate(150, 150);
+    path("#ffb27c", "M-87 -95Q-69 -113 -33 -123", 2.5);
+    path("#ffb878", "M68 108Q86 96 93 86", 1.5);
+    c.restore();
     dust(w, h, 2100);
     for (const s of [-1, 1]) {
       c.save(); c.translate(150 + s * 43, 150); c.rotate(-s * 0.17);

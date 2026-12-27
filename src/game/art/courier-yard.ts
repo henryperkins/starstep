@@ -11,6 +11,43 @@ function bounds({ min, max }: Solid) {
     x: (min[0] + max[0]) / 2, z: (min[2] + max[2]) / 2, top: max[1] };
 }
 
+// Centred on the real ledge. These are face profiles, never extra steps.
+// The small return at either end mitres the corners without a dark gap.
+function fillet(b: SchoolBrush, len: number, y: number, depth: number, outer: number,
+  h: number, base: number, face: number) {
+  const a = len * .5 + depth, d = len * .5 + outer;
+  b.quad([-a, y, depth], [a, y, depth], [d, y + h, outer], [-d, y + h, outer], base, face);
+}
+
+function footing(b: SchoolBrush, solid: Solid, feather: boolean) {
+  const { x, top, z, w, d } = bounds(solid);
+  b.around(x, 0, z, w, d, (len, side) => {
+    if (side === "back") return;
+    // Larger, cooler blocks where the stone meets the earth.
+    const n = Math.max(2, Math.round(len / 1.52));
+    const step = len / n;
+    b.rect(0, .229, len, .458, .016, 0x6e4132, umber);
+    for (let k = 0; k < n; k++) {
+      const u = step * (k + .5 - n / 2);
+      b.print([326, k % 2 ? 715 : 867, 136, 61], u, .202, step - .016, .352, .027, 0x7c5a4d, k % 2 ? 0xdabe9f : 0xf3ceaa);
+      b.rect(u, .37, step - .022, .012, .031, ochreEdge, sand);
+    }
+    fillet(b, len, .39, .016, .049, .038, umber, sand);
+    fillet(b, len, .428, .049, .049, .083, 0xb56b40, 0xf1bf86);
+    fillet(b, len, .511, .049, .003, .05, 0xedbe85, chalk);
+    if (side !== "front" || !feather) return;
+    const y = top * .47;
+    // The feather is carved into the ashlar below the landing. Keep the
+    // teal action bands and chevrons reserved for the playable surfaces.
+    b.rect(0, y, 2.624, 1.26, .012, 0xebaa61, 0x8d5433);
+    b.rect(0, y, 2.567, 1.187, .021, umber, chalk);
+    b.print(cuts.feather, 0, y, 2.465, 1.088, .027, 0xf5d8bb, 0xffedd1);
+    for (const s of [-1, 1]) {
+      b.jewel(s * 1.246, y, .052, .112, .03, shine, bronze, .028);
+    }
+  });
+}
+
 export function lane(level: Level) {
   const b = new SchoolBrush();
   for (const id of [83, 84, 85]) {
@@ -24,13 +61,22 @@ export function lane(level: Level) {
     // The darker timber of the support below is part of terrainGeometry.
     b.around(x, top, z, w, d, len => {
       b.print(cuts.post, 0, -h / 2, len, h, 0.009, 0xb69890, 0xfff0db);
-      b.rect(0, -0.043, len, 0.086, 0.027, bronze, shine);
+      fillet(b, len, -.136, .01, .04, .032, 0x471e18, 0x854121);
+      fillet(b, len, -.104, .04, .04, .061, 0x89401e, honey);
+      fillet(b, len, -.043, .04, .027, .033, bronze, shine);
+      fillet(b, len, -.01, .027, -.004, .024, brass, 0xfff2bc);
+      b.rect(0, -.635, len - .217, .057, .018, 0x622b14, 0xc6783d);
+      b.rect(0, -.568, len - .213, .017, .023, bronze, brass);
       b.rect(0, -0.373, len - 0.16, 0.497, 0.019, bark, walnut);
       b.print(cuts.vine, 0, -0.366, len - 0.232, 0.399, 0.026);
       for (const s of [-1, 1]) {
         const u = s * (len / 2 - 0.095);
         b.rect(u, -h / 2, 0.203, h, 0.028, bronze, shine);
         b.rect(u, -h / 2, 0.156, h - 0.04, 0.036, bronze, brass);
+        b.rect(u - .053, -h / 2, .019, h - .098, .041, brass, shine);
+        b.rect(u + .072, -h / 2, .016, h - .021, .041, 0x843517, bronze);
+        b.rect(u, -.251, .143, .032, .041, brass, shine);
+        b.rect(u, -.47, .143, .033, .041, bronze, brass);
         for (const y of [-0.139, -0.584]) b.stud(u, y, 0.037, 0.043);
         b.jewel(u, -0.361, 0.057, 0.083, 0.039, shine, bronze, 0.026);
       }
@@ -89,10 +135,15 @@ function cap(b: SchoolBrush, solid: Solid, tower = false) {
   if (tower) return; // The flat belfry already has its own frieze.
   b.around(x, top, z, w, d, (len, side) => {
     if (side === "back") return;
-    b.rect(0, -0.372, len, 0.535, 0.02, umber, sand);
+    fillet(b, len, -.708, .003, .033, .086, 0x8f543c, 0xbc7546);
+    fillet(b, len, -.622, .033, .044, .061, ochreEdge, chalk);
+    fillet(b, len, -.561, .044, .022, .056, sand, 0xd89a65);
+    b.rect(0, -0.319, len, 0.397, 0.02, umber, sand);
     b.rect(0, -0.318, len, 0.37, 0.03, deep, ink);
     b.rect(0, -0.468, len, 0.056, 0.036, bronze, brass);
     b.rect(0, -0.167, len, 0.05, 0.036, brass, shine);
+    b.rect(0, -.194, len, .021, .036, 0x7d3914, 0xfebf47);
+    b.rect(0, -.43, len, .019, .036, 0xda8229, 0xffda75);
     const n = Math.max(2, Math.round(len / 0.92));
     for (let i = 0; i < n; i++) b.stud((len - 0.517) * (i / (n - 1) - 0.5), -0.318, 0.039, 0.072);
     b.quad([-len / 2, -0.116, 0.03], [len / 2, -0.116, 0.03], [len / 2, 0, 0], [-len / 2, 0, 0], sand, chalk);
@@ -105,6 +156,7 @@ function cap(b: SchoolBrush, solid: Solid, tower = false) {
 export function yard(level: Level) {
   const b = new SchoolBrush();
   for (const p of [72, 74, 76, 77, 78, 82]) cap(b, at(level, p), p === 82);
+  for (const piece of [72, 74, 76]) footing(b, at(level, piece), piece === 76);
   const seal = bounds(at(level, 75));
   b.at("top", seal.x, seal.top, seal.z);
   b.rect(0, 0, seal.w, seal.d, 0.007, bronze, shine);
@@ -112,7 +164,13 @@ export function yard(level: Level) {
   b.print(cuts.wax, 0, 0, seal.w - 0.1, seal.d - 0.1, 0.012);
   b.around(seal.x, seal.top, seal.z, seal.w, seal.d, (len) => {
     b.print(cuts.post, 0, -seal.h / 2, len, seal.h, 0.01);
-    b.rect(0, -0.043, len, 0.079, 0.022, bronze, brass);
+    fillet(b, len, -.079, .02, .027, .061, bronze, brass);
+    fillet(b, len, -.018, .027, -.003, .024, brass, shine);
+    for (const s of [-1, 1]) {
+      const u = s * (len * .5 - .069);
+      b.rect(u, -.125, .139, .221, .032, bronze, brass);
+      b.stud(u, -.119, .036, .043);
+    }
   });
 
   const lattice = bounds(at(level, 73));
@@ -121,11 +179,15 @@ export function yard(level: Level) {
   // Deep grooves behind the existing collision-aligned lattice bars.
   for (let y = 0.4; y < lattice.h - 0.2; y += 0.6) {
     b.rect(0, y - 0.029, lattice.w - 0.28, 0.176, 0.028, 0x411e17, walnut);
+    b.quad([-1.36, y + .046, .059], [1.36, y + .046, .059],
+      [1.36, y + .078, .008], [-1.36, y + .078, .008], honey, 0xffd998);
     b.rect(0, y, lattice.w - 0.28, 0.109, 0.057, walnut, 0xe19155);
   }
   for (let x = -lattice.w / 2 + 0.2; x < lattice.w / 2 - 0.2; x += 0.75) {
     b.rect(x, lattice.h / 2, 0.14, lattice.h - 0.27, 0.051, bark, walnut);
-    b.rect(x, lattice.h / 2, 0.112, lattice.h - 0.27, 0.063, walnut, honey);
+    b.print(cuts.post, x, lattice.h / 2, .102, lattice.h - .27, .063, 0xffe5b1, 0xffffff, true);
+    b.rect(x - .054, lattice.h / 2, .018, lattice.h - .27, .067, honey, 0xffc076);
+    for (let y = .4; y < lattice.h - .2; y += 1.2) b.stud(x, y, .067, .028);
   }
   for (const s of [-1, 1]) {
     const u = s * (lattice.w / 2 - 0.09);

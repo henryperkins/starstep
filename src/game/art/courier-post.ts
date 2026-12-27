@@ -22,9 +22,17 @@ function foot(b: SchoolBrush, x: number) {
 }
 
 function sprig(b: SchoolBrush, x: number) {
+  b.around(x, 0, -.13, .36, .449, len => {
+    b.rect(0, .107, len, .026, .001, 0x99603c, limestone);
+    b.rect(0, .513, len, .023, .001, limestone, ochre);
+    b.rect(0, .064, len + .068, .012, .047, ochre, pearl);
+  });
   b.around(x, 0.588, -0.13, 0.209, 0.27, (len, side) => {
     b.print(cuts.post, 0, 0.97, len, 1.94, 0, 0xe4b598, white, true);
-    b.rect(-len / 2 + 0.012, 0.97, 0.009, 1.94, 0.002, walnut, honey);
+    for (const sign of [-1, 1]) {
+      b.rect(sign * (len / 2 - .014), .97, .017, 1.94, .002, bark, walnut);
+      b.rect(sign * (len / 2 - .024), .97, .006, 1.94, .004, walnut, honey);
+    }
     if (side === "front") {
       // A climbing sprig in brass wire. Offset it from the banded ends.
       for (let i = 0; i < 12; i++) {
@@ -33,6 +41,8 @@ function sprig(b: SchoolBrush, x: number) {
         if (i % 2) continue;
         const s = sin(i + 1) < 0 ? 1 : -1;
         b.tri([v, a + 0.1, 0.012], [s * 0.043, a + 0.12, 0.024], [s * 0.07, a + 0.2, 0.013], bronze, brass, shine);
+        b.tri([v, a + .1, .012], [s * .026, a + .165, .014], [s * .07, a + .2, .013], bronze, 0x4fb98d, shine);
+        b.jewel(-s * .038, a + .062, .011, .012, .011, shine, bronze, .006);
       }
     }
   });
@@ -40,6 +50,61 @@ function sprig(b: SchoolBrush, x: number) {
     b.block(x, y, -0.13, 0.241, 0.108, 0.325, bronze, brass, shine, 0.012);
     b.at("front", x, y, 0.032);
     for (const s of [-1, 1]) b.stud(s * 0.054, 0.05, 0, 0.031);
+  }
+}
+
+// A hand-formed brass envelope on the school gable.
+// The edges of each feather fold back into the walnut over the sign.
+function seal(b: SchoolBrush) {
+  b.at("front", 0, 2.704, .054);
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 4; k++) {
+      const dx = .407 - k * k * .018, dy = .15 - k * .082 + k * k * .002;
+      const top: Point = [s * dx, dy, -.024];
+      const mid: Point = [s * (dx * .5 + .093), dy * .52 - .006, .036];
+      const foot: Point = [s * .126, -.061 - k * .011, .018];
+      const rim: Point = [s * (dx - .036), dy * .94 - .051, .002];
+      b.tri(foot, top, mid, brass, shine, pearl);
+      b.tri(top, rim, mid, shine, bronze, brass);
+      b.tri(mid, rim, foot, brass, bronze, 0xc16718);
+      b.tri(foot, mid, [s * .157, .071 - k * .048, .012], bronze, shine, brass);
+    }
+  }
+  b.rect(0, -.017, .303, .205, .036, bronze, shine);
+  b.rect(0, -.009, .282, .177, .044, brass, 0xd48117);
+  for (const s of [-1, 1]) {
+    b.tri([s * .139, -.091, .045], [0, .006, .048], [s * .146, -.073, .046], bronze, brass, brass);
+    b.tri([s * .151, .084, .052], [0, -.061, .063], [0, .083, .055], shine, 0xe58b22, pearl);
+    b.tri([s * .151, .084, .052], [0, -.061, .063], [0, -.069, .05], shine, brass, bronze);
+  }
+  b.rim(0, -.027, .041, .055, .091, 0xff5933, 12, 0, turn, .058, 0x792117);
+  b.rim(0, -.027, 0, .042, .106, 0xff4735, 12, 0, turn, .087, 0xb61e1c);
+  b.jewel(-.016, -.008, .009, .011, .105, white, 0xffca74);
+  // Gilded curled brackets at both ends of the name board.
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+    const x = 1.033 - .073 * k, y = -.187 - .049 * k;
+    const point: Point = [s * x, y, .011], base: Point = [s * .768, -.422, .004];
+    const rib: Point = [s * (x - .131), y - .074, .045];
+    b.tri(base, rib, point, bronze, brass, shine);
+    b.tri(base, point, [s * (x - .051), y - .106, .032], bronze, shine, brass);
+  }
+}
+
+function bezel(b: SchoolBrush, x: number, y: number) {
+  b.rim(x, y, .176, .195, -.043, deep, 24, 0, turn, .014, bronze);
+  // Turn the brass through alternating light and reflection instead of
+  // drawing a flat yellow ring. A narrow lip casts into the empty socket.
+  for (let i = 0; i < 24; i++) {
+    const t = i * turn / 24, hot = i === 8 || i === 9 || i === 21;
+    const metal = hot ? white : i < 5 || i > 13 && i < 19 ? brass : shine;
+    const edge = hot ? shine : i < 5 || i > 10 && i < 20 ? bronze : brass;
+    b.rim(x, y, .195, .201, .014, edge, 1, t, turn / 24, .027, metal);
+    b.rim(x, y, .201, .213, .027, metal, 1, t, turn / 24, .014, edge);
+  }
+  b.rim(x, y, .213, .22, .014, bronze, 24, 0, turn, -.044, bark);
+  for (const k of [0, 1, 2, 3]) {
+    b.jewel(x + .205 * cos(k * PI / 2), y + .205 * sin(k * PI / 2),
+      .009, .011, .026, white, bronze, .009);
   }
 }
 
@@ -95,7 +160,8 @@ function canopy(b: SchoolBrush) {
     const arc = (j: number) => Math.min(30, (j / 16 - 0.5) ** 2 * 126);
     b.paper([sx + sw * i / 16, sy + arc(i), sw / 16, 101], false, arc(i + 1) - arc(i));
   }
-  b.print(cuts.wings, 0, 2.709, 0.705, 0.269, 0.044);
+  seal(b);
+  b.at("front", 0, 0, 0);
   b.print(cuts.vine, 0, 2.239, 0.846, 0.086, 0.033);
   for (const s of [-1, 1]) {
     b.jewel(0.867 * s, 2.382, 0.062, 0.092, 0.043, shine, brass, 0.031);
@@ -122,9 +188,17 @@ export function gardenPost() {
     }
   }
   b.at("front", 0, 0, 0);
+  b.print(cuts.inset, 0, 1.533, 1.427, 1.502, -.046);
+  for (const side of [-1, 1]) {
+    const edge = side * .694;
+    b.rect(edge, 1.527, .012, 1.447, -.037, bronze, brass);
+    for (const y of [1.303, 1.758]) {
+      b.jewel(side * .227, y, .039, .046, -.005, shine, bronze, .012);
+      b.jewel(edge - side * .025, y, .018, .064, -.017, brass, bronze, .014);
+    }
+  }
   for (const [i, { x, y }] of wells.entries()) {
-    b.rim(x, y, 0.176, 0.198, -0.043, deep, 24, 0, turn, 0.017, bronze);
-    b.rim(x, y, 0.198, 0.216, 0.017, shine, 24, 0, turn, -0.045, brass);
+    bezel(b, x, y);
     medals.disc(x, y, 0.19, i);
   }
   return { post: b.geometry(), medals: medals.geometry(), standing };

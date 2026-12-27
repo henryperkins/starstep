@@ -130,11 +130,16 @@ function trialFoot(face: Inlay, w: number, h: number, wood: boolean) {
   const y = .172 - h;
   if (wood) {
     const f = span * .5;
-    face.rect(0, y, span, .137, .015, dark, 0xc57a44);
+    face.rect(0, y, span, .153, .015, 0x421f1b, oak);
+    // Both ends of the diagonal brace seat inside a brass shoe.
+    face.rect(0, -.252, .216, .176, .031, bronze, light);
+    face.jewel(0, -.244, .044, .05, .033, chalk, bronze, .015);
     for (const sign of [-1, 1]) {
-      strap(face, sign * (f - .038), y + .01, sign * .36, -.303, .118, .021, 0x623327, 0xe8984f);
-      face.rect(sign * (f - .206), y, .137, .199, .029, dark, blue);
-      face.jewel(sign * (f - .206), y, .053, .052, .031, bronze, warm, .009);
+      const x = sign * (f - .021);
+      strap(face, x, y, 0, -.245, .119, .022, 0x633323, 0xca7942);
+      strap(face, x, y + .043, 0, -.202, .013, .026, 0xb26735, 0xffcd7b);
+      face.rect(sign * (f - .09), y, .185, .199, .029, bronze, light);
+      face.jewel(sign * (f - .09), y, .063, .063, .031, chalk, dark, .014);
     }
     return;
   }
@@ -184,7 +189,7 @@ export function practiceFittings(level: Level) {
         trialFoot(face, w, h, wood);
         for (const s of [-1, 1]) {
           const x = s * (w * 0.5 - 0.209);
-          courseBlock(face, x, 0.179 - h, 0.374, 0.299, 0.029, wood ? oak : stone, shadow, wood ? bronze : chalk, 0.04);
+          courseBlock(face, x, 0.179 - h, 0.374, 0.299, 0.029, wood ? bronze : stone, shadow, wood ? light : chalk, 0.04);
           rivet(face, x, 0.169 - h, 0.071, 0.036, wood ? bronze : 0x948779, blue);
         }
       }
