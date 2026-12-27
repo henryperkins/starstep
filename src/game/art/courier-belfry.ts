@@ -1,4 +1,4 @@
-import { Float32BufferAttribute } from "three";
+import { type BufferGeometry, Float32BufferAttribute, type Mesh, Sphere, Vector3 } from "three";
 import { BELL } from "../courier-school";
 import { cuts } from "./courier-cuts";
 import { bark, brass, bronze, honey, ink, SchoolBrush, shine, walnut } from "./courier-kit";
@@ -167,15 +167,78 @@ export function pennants() {
   return b.geometry();
 }
 
+// Light catches the edges of the nine seals on the board and rises in
+// two little showers from the flag sockets. Crossed points read in profile.
+function gleam(b: SchoolBrush, r: number) {
+  for (let k = 0; k < 4; k++) {
+    const x = Math.cos(k * turn / 4), y = Math.sin(k * turn / 4);
+    b.tri([-y * r * .295, x * r * .295, 0], [y * r * .295, -x * r * .295, 0],
+      [x * r, y * r * 1.52, 0], 0xffffff, 0xffffff, brass);
+  }
+}
+
+function luminous(b: SchoolBrush) {
+  const g = b.geometry(), c = g.attributes.color;
+  const out = new Float32Array(c.count * 3);
+  for (let i = 0; i < c.count; i++) {
+    out[3 * i] = c.getX(i) * 2.8;
+    out[3 * i + 1] = c.getY(i) * 1.87;
+    out[3 * i + 2] = c.getZ(i) * 1.37;
+  }
+  g.setAttribute("color", new Float32BufferAttribute(out, 3));
+  return g;
+}
+
 export function glints() {
   const b = new SchoolBrush();
-  for (const [u, v, r] of [[0.18, 1.885, 0.077], [-0.034, 1.638, 0.105], [-0.187, 1.014, 0.062]]) {
-    b.at("front", u, v, 0.062);
-    for (let k = 0; k < 4; k++) {
-      const x = Math.cos(k * turn / 4), y = Math.sin(k * turn / 4);
-      b.tri([-y * r * 0.295, x * r * 0.295, 0], [y * r * 0.295, -x * r * 0.295, 0],
-        [x * r, y * r * 1.52, 0], 0xffffff, 0xffffff, shine);
-    }
+  b.at("front", 0, 1.56, .055);
+  b.jewel(0, 0, .014, .625, 0, shine, brass, .009);
+  for (const [u, v, r] of [[.18, 1.885, .077], [-.034, 1.638, .105], [-.187, 1.014, .062],
+    [-.22, 2.096, .063], [.065, 1.161, .049], [.227, 1.429, .032], [-.121, 1.765, .03]]) {
+    b.at("front", u, v, .074);
+    gleam(b, r);
   }
-  return b.geometry();
+  return luminous(b);
+}
+
+const sparks = sockets.flatMap((x, side) => Array.from({ length: 18 }, (_, i) => {
+  const a = (i * .38197 + side * .43) * turn;
+  return {
+    x, vx: 2.28 * Math.cos(a) + .62, vz: 1.11 * Math.sin(a), vy: 1.68 + 1.85 * (i % 5) / 4,
+    start: .07 + side * .123 + i * .037, radius: [.147, .082, .104, .052][i % 4],
+  };
+}));
+
+export function festival() {
+  const b = new SchoolBrush();
+  for (const { radius } of sparks) {
+    b.at("front", 0, 0, 0);
+    gleam(b, radius);
+    b.at("left", 0, 0, 0);
+    gleam(b, radius * .84);
+  }
+  return luminous(b);
+}
+
+// Animate a small, fixed buffer only while the pennants rise. The drawing
+// is shared between visits, so never move the template's own vertices.
+export function hoist(mesh: Mesh, template: BufferGeometry) {
+  const shape = template.attributes.position, stride = shape.count / sparks.length;
+  const xyz = new Float32BufferAttribute(shape.array.slice(), 3);
+  mesh.geometry.setAttribute("position", xyz);
+  mesh.geometry.boundingSphere = new Sphere(new Vector3(44, 13.4, poleZ), 6.84);
+  mesh.receiveShadow = mesh.visible = false;
+  return (time: number) => {
+    mesh.visible = time > .07 && time < 1.85;
+    if (!mesh.visible) return;
+    for (let i = 0; i < sparks.length; i++) {
+      const p = sparks[i], t = Math.min(1, Math.max(0, time - p.start));
+      const r = Math.sin(Math.PI * t) * (.88 + .31 * Math.sin(i + t * 18));
+      const x = p.x + p.vx * t, y = 12.09 + p.vy * t * (2 - t) - t * t * .91, z = poleZ + p.vz * t;
+      for (let j = i * stride; j < (i + 1) * stride; j++) {
+        xyz.setXYZ(j, x + r * shape.getX(j), y + r * shape.getY(j), z + r * shape.getZ(j));
+      }
+    }
+    xyz.needsUpdate = true;
+  };
 }

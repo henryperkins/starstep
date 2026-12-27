@@ -284,7 +284,87 @@
   box-shadow: 0 1px #a75711, inset 0 0 0 1px #b46b14, inset 0 0 0 2px #ffed8d;
 }
 .courier-stamp small { display: block; font-size: 0.86em; color: #ffe181; margin-top: 2px; }
-.courier-stamp[data-graduated] { border-color: #fff0a5; box-shadow: 0 0 0 2px #81511d, 0 0 0 4px #ffdd82; }
+/* Hinges sit against the circular ends of the enamel plaque. The chain
+   hangs below it, leaving the centre lane and both thumbs free. */
+.courier-stamp[data-graduated] {
+  --wing: clamp(72px, 11vw, 132px);
+  --medal: 28px;
+  top: max(36px, env(safe-area-inset-top), var(--safe-top, 0px));
+  justify-content: center;
+  min-width: 255px;
+  padding: 6px 23px 6px 9px;
+  gap: 12px;
+  border-radius: 38px;
+  border: 2px solid #fff1a9;
+  background: radial-gradient(ellipse at 54% 0%, #237573, transparent 75%), linear-gradient(#10464a, #062932);
+  box-shadow: inset 0 0 0 2px #96601a, inset 0 3px 5px 2px #000b20aa,
+    0 0 0 2px #eeb041, 0 0 0 4px #733c18, 0 6px 7px 1px #34172d73, 0 0 24px 5px #fff6b58c;
+  font-size: 19px;
+  text-shadow: 0 2px 1px #0d2532;
+}
+.courier-stamp[data-graduated] > svg {
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle at 35% 15%, #fffbc0, #ffd04d 52%, #d87519);
+}
+.courier-stamp[data-graduated] small { font-weight: 660; color: #ffe68d; margin-top: 3px; }
+.award-wing {
+  position: absolute;
+  width: var(--wing);
+  top: 47%;
+  translate: 0 -50%;
+  transform-origin: 0 50%;
+}
+.award-wing > svg:first-child { display: block; width: 100%; }
+.award-right { left: calc(100% - 8px); }
+.award-left { right: calc(100% - 8px); scale: -1 1; transform-origin: center; }
+.award-sparks {
+  position: absolute;
+  width: 138%;
+  top: -18%;
+  left: 40%;
+  animation: sparks-up 1.43s cubic-bezier(.18,.8,.3,1) .05s both;
+}
+.award-left .award-sparks { animation-delay: .21s; top: -29%; }
+.award-chain {
+  position: absolute;
+  display: flex;
+  top: calc(100% - 2px);
+  justify-content: center;
+  height: var(--medal);
+}
+.award-chain > span {
+  position: relative;
+  display: block;
+  width: var(--medal);
+  height: var(--medal);
+  margin-inline: 1px;
+  border-radius: 50%;
+  background: linear-gradient(117deg, #ea942c 13%, #ffed89 39%, #ffdb52 67%, #ca6c19);
+  color: #083e43;
+  box-shadow: 0 0 0 1.5px #763718, 0 3px 2px #3123346b, inset 0 0 0 2px #ffe691, inset 0 0 0 3px #b96819;
+}
+.award-chain svg { display: block; width: 100%; padding: 12%; }
+.courier-stamp:not([data-still]) .award-chain > span { animation: die-shine .62s ease-out both; }
+.courier-stamp:not([data-still]) .award-wing > svg:first-child {
+  transform-origin: 0 50%;
+  animation: unfold-wings .59s cubic-bezier(.15,.86,.25,1) both;
+}
+@keyframes unfold-wings {
+  from { transform: scaleX(.46) rotate(12deg); }
+  56% { transform: scaleX(1.02) rotate(-7deg); }
+  to { transform: none; }
+}
+@keyframes die-shine {
+  0%, 100% { transform: none; }
+  32% { transform: translateY(-2px); background: #fff7c2; }
+}
+@keyframes sparks-up {
+  from { opacity: 0; transform: translate(-52%, -12%) scale(.25); }
+  24% { opacity: 1; }
+  64% { opacity: 1; transform: translate(16%, 0%) scale(1) rotate(-7deg); }
+  to { opacity: 0; transform: translate(19%, 38%) scale(.8) rotate(8deg); }
+}
 /* Paint the first stamp fully opaque. Starting with a transform and a
    translucent layer stalled the first landing on the GTX 1070. */
 .courier-stamp:not([data-still]) { animation: seal-ink 0.34s 1.66s ease both; }
@@ -324,4 +404,44 @@
 }
 @media (forced-colors: active) {
   .courier-stamp, .courier-stamp > svg { border-color: CanvasText; color: CanvasText; }
+}
+@media (max-width: 950px), (max-height: 600px), (orientation: portrait) {
+  .courier-stamp[data-graduated] {
+    --wing: min(17vw, 77px);
+    --medal: 20px;
+    min-width: min(62vw, 210px);
+    max-width: min(67vw, 268px);
+    font-size: 14px;
+    padding: 4px 15px 4px 8px;
+    gap: 7px;
+  }
+  .courier-stamp[data-graduated] > svg { width: 34px; height: 34px; }
+  .courier-stamp[data-graduated] small { margin-top: 1px; }
+  .award-chain > span { box-shadow: 0 0 0 1px #713f11, 0 2px 2px #342b2477, inset 0 0 0 1px #fff1a2, inset 0 0 0 2px #b46815; }
+  .award-right { left: calc(100% - 4px); }
+  .award-left { right: calc(100% - 4px); }
+  .award-sparks { left: 0; top: 32%; }
+  .award-left .award-sparks { top: 52%; }
+}
+@media (orientation: portrait) {
+  .courier-stamp[data-graduated] { top: calc(max(12px, env(safe-area-inset-top), var(--safe-top, 0px)) + 104px); }
+  .award-sparks { left: -24%; top: 85%; width: 104%; }
+  .award-left .award-sparks { top: 64%; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .courier-stamp[data-graduated] {
+    --wing: min(9vw, 70px);
+    --medal: 18px;
+    top: max(18px, env(safe-area-inset-top));
+    min-width: min(32vw, 200px);
+    max-width: 38vw;
+    font-size: clamp(12px, 1.8vw, 14px);
+  }
+}
+@media (forced-colors: active) {
+  .award-chain, .award-wing { display: none; }
+  .courier-stamp[data-graduated] { text-shadow: none; }
+}
+@media (orientation: portrait) and (max-width: 349px) {
+  .courier-stamp[data-graduated] { font-size: 13px; padding-inline: 6px 12px; }
 }

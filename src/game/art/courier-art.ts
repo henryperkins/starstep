@@ -8,12 +8,12 @@ import { mountGeometry } from "./geometry-buffers";
 import { gardenPost, POST, wells } from "./courier-post";
 import { garden, wallFlowers } from "./courier-garden";
 import { yard, lane, mailFerry } from "./courier-yard";
-import { bell, belfry, glints, pennants, PIVOT } from "./courier-belfry";
+import { bell, belfry, festival, glints, hoist, pennants, PIVOT } from "./courier-belfry";
 
 function draw(level: Level) {
   const verge = garden(), vine = wallFlowers();
   return { ...gardenPost(), flowers: verge.geometry, ivy: vine.geometry, lane: lane(level), yard: yard(level),
-    ferry: mailFerry(level), beam: belfry(), bell: bell(), flags: pennants(), glints: glints(),
+    ferry: mailFerry(level), beam: belfry(), bell: bell(), flags: pennants(), glints: glints(), sparks: festival(),
     verge: [verge.start, verge.count] as const, vine: [vine.start, vine.count] as const };
 }
 
@@ -77,6 +77,8 @@ export function mountSchool(root: T.Group, level: Level, finish: T.Material,
   const { standing } = drawing;
   post.onBeforeShadow = () => post.geometry.setDrawRange(0, standing);
   post.onAfterShadow = () => post.geometry.setDrawRange(0, Infinity);
+  lights.receiveShadow = false;
+  const shower = hoist(place("sparks"), drawing.sparks);
   const stamp = impressions(medals.geometry, drawing.medals);
   place("lane");
   place("yard");
@@ -98,6 +100,7 @@ export function mountSchool(root: T.Group, level: Level, finish: T.Material,
       const t = still ? 10 : view.bell;
       chime.rotation.z = t < 2.1 ? 0.42 * Math.sin(t * 10) * Math.exp(-2.2 * t) : 0;
       flags.visible = view.mask === ALL_STAMPS;
+      shower(still || !flags.visible ? 10 : view.graduation);
       const lift = still ? 1 : T.MathUtils.smoothstep(view.graduation, 0.08, 1.1);
       flags.position.y = 12.02 + lift * 1.09;
       flags.scale.y = 0.12 + 0.88 * lift;
