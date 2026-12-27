@@ -325,6 +325,8 @@ export function mountOpening(
     finishBasin(scene, ramp);
     const grassMap = stage(paintingMap(grass));
     const stoneMap = stage(paintingMap(stone));
+    grassMap.name = "opening-lawn";
+    stoneMap.name = "opening-stone";
     const tint = new T.Color(0xf3f5fa);
     const geometry = stage(lawnGeometry(castle));
     const paving = addPaving(scene, ramp, stoneMap);

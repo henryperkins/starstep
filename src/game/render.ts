@@ -494,6 +494,7 @@ export class World {
   private stopBrushes?: () => void;
   private linkedCourt = false;
   private titleMaps?: THREE.Texture[];
+  private readonly stagedPrints = new Set<THREE.Texture>();
   private titleProgram = 0;
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -954,8 +955,9 @@ export class World {
   }
 
   load(sim: Sim) {
-    // Show the greeting immediately and overlap the asset requests with it.
-    // Begin the courtyard on the next sync, even on a slow actor download.
+    // Retain the greeting until the real court has submitted a frame. On a
+    // parallel driver, link the garden before constructing that court. The
+    // first WebGL draw would otherwise wait for the same programs, idle.
     if (this.earlyTitle && this.firstFrame && sim.mode === "title" &&
         sim.level.id === "keep" && !this.garden && produced("garden")) {
       this.openingPending = true;
@@ -966,7 +968,9 @@ export class World {
       this.reframe = true;
       this.garden = titleGarden(this.grad, this.plan.effective === "performance");
       this.scene.add(this.garden.root);
-      return;
+      if (!this.renderer.extensions.has("KHR_parallel_shader_compile")) return;
+      this.renderer.compile(this.scene, this.camera);
+      this.renderer.getContext().flush();
     }
     this.openingPending = false;
     if (sim.level.id !== "keep") this.cancelApproach?.();
@@ -2088,6 +2092,27 @@ export class World {
   private prepareCourt(sim: Sim) {
     const { base, finish } = this.initialPaint;
     const until = performance.now() + 6;
+    // The first five exports are independent of the canvas paint queue.
+    // Use spare frames to upload them as they arrive. A pending placeholder
+    // never enters this set, nor does a map that a late basin will retire.
+    let submitted = 0;
+    if ((base.length || finish.length) && this.renderer.domElement.dataset.skykeep === "illustrated") {
+      const maps = this.finishMaps();
+      for (const part of this.levelRoot.children) {
+        if ((part.name === "terrain-courtyard" || part.name === "terrain-masonry") &&
+            part instanceof THREE.Mesh && part.material.map) maps.add(part.material.map);
+      }
+      for (const map of maps) {
+        if (this.stagedPrints.has(map) || map.version === 0 ||
+            ((map.image as { width?: number } | null)?.width ?? 0) <= 1) continue;
+        // The tablets use a canvas at its final dimensions even while blank.
+        if (!map.name.endsWith("-prints") && !map.name.startsWith("opening-")) continue;
+        this.renderer.initTexture(map);
+        this.stagedPrints.add(map);
+        submitted++;
+        break;
+      }
+    }
     // Link early so that painting overlaps driver work. While the artwork
     // is in flight, go ahead with the terrain instead of waiting for I/O.
     if (this.linkedCourt || this.renderer.domElement.dataset.skykeep === "loading") {
@@ -2110,7 +2135,7 @@ export class World {
       }
       this.titleMaps = [...maps].filter(map => {
         const image = map.image as { width?: number } | null;
-        return map.version > 0 && (image?.width ?? 0) > 1;
+        return !this.stagedPrints.has(map) && map.version > 0 && (image?.width ?? 0) > 1;
       });
     }
     const programs = this.renderer.extensions.has("KHR_parallel_shader_compile") ? this.renderer.info.programs : null;
@@ -2124,7 +2149,7 @@ export class World {
     }
     // Uploads can return before the GPU does the work. Keep the per-frame
     // cap even when the CPU still has time left in this slice.
-    for (let n = 0; n < 2 && this.titleMaps.length && performance.now() < until; n++) {
+    for (let n = submitted; n < 2 && this.titleMaps.length && performance.now() < until; n++) {
       this.renderer.initTexture(this.titleMaps.shift()!);
     }
     if (this.titleMaps.length || performance.now() >= until) return;
@@ -2153,7 +2178,7 @@ export class World {
     }
     if (this.garden) this.garden.root.visible = title;
     if (this.garden && title) {
-      if (this.firstFrame && !this.openingPending) {
+      if (this.firstFrame && !this.openingPending && this.garden.shown) {
         this.garden.root.visible = false;
         this.prepareCourt(sim);
         this.garden.root.visible = true;
@@ -2181,7 +2206,7 @@ export class World {
           camera.projectionMatrixInverse = inverse.copy(projection).invert();
         }
         this.renderer.render(this.scene, camera);
-        if (this.openingPending && !this.garden.shown && this.pip?.pending) {
+        if (this.firstFrame && !this.garden.shown && this.pip?.pending) {
           this.titleCourier = linkCourier(this.renderer, camera, this.scene, this.grad);
         }
         this.garden.shown = true;
@@ -2317,6 +2342,7 @@ export class World {
           for (const program of this.renderer.info.programs ?? []) program.getUniforms();
         }
         this.titleMaps = undefined;
+        this.stagedPrints.clear();
       }
       if (this.surface?.turned) {
         const { rotation, projection, inverse } = this.surface;
@@ -2364,6 +2390,7 @@ export class World {
   // A graphics card that restarts wipes the canvases it holds.
   private readonly forgetPictures = () => {
     this.titleMaps = undefined;
+    this.stagedPrints.clear();
     this.titleProgram = 0;
     this.linkedCourt = false;
     forgetPaintings(this.grad);
@@ -2506,6 +2533,7 @@ export class World {
     this.horizon = undefined;
     this.panorama = undefined;
     this.titleMaps = undefined;
+    this.stagedPrints.clear();
     this.initialPaint.base.length = this.initialPaint.finish.length = 0;
     this.cover.clear();
     if (this.skykeep && !this.disposed && this.skykeepFinishes.size && this.renderer.domElement.dataset.skykeep === "illustrated") {
