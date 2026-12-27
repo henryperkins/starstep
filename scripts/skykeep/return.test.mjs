@@ -195,12 +195,18 @@ test("the greeting spreads uploads of ready courtyard paint, and a Start can int
     frame++;
     world.sync(sim, 1 / 60);
     const status = canvas.dataset.skykeep;
+    const cold = world.garden?.shown && !world.openingPending && waiting > 0 && !world.linkedCourt;
     // Simulate three title submissions before the image decoder finishes.
     if (!world.openingPending && waiting > 0) {
       waiting--;
       canvas.dataset.skykeep = "loading";
     }
     world.render(sim);
+    if (cold) {
+      assert.ok(world.linkedCourt, "the decoder must not hold up the shader links");
+      assert.equal(world.firstFrame, true, "linking must not enable Start");
+      assert.equal(world.panorama, undefined, "a link-only visit should not build a second horizon");
+    }
     canvas.dataset.skykeep = status;
   };
   world.load(sim);

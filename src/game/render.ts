@@ -2113,19 +2113,16 @@ export class World {
         break;
       }
     }
-    // Link early so that painting overlaps driver work. While the artwork
-    // is in flight, go ahead with the terrain instead of waiting for I/O.
-    if (this.linkedCourt || this.renderer.domElement.dataset.skykeep === "loading") {
-      while (base.length || finish.length) {
-        (base.length ? base : finish).shift()!();
-        if (performance.now() >= until) return;
-      }
-    }
+    // Link before the slowest illustration decodes. The placeholder grass
+    // already selects the illustrated shader. Work on the painted tablets
+    // while the driver links, including on a cold network connection.
     if (!this.linkedCourt) {
-      // Incomplete artwork must not prevent play. The existing fallback
-      // can be linked with placeholder maps and replaced when paint arrives.
       this.drawCourtView(sim);
       return;
+    }
+    while (base.length || finish.length) {
+      (base.length ? base : finish).shift()!();
+      if (performance.now() >= until) return;
     }
     if (!this.titleMaps) {
       const maps = this.finishMaps();
@@ -2230,7 +2227,10 @@ export class World {
       this.valley && this.valley.image.width > 1 ? this.valley : null;
     this.skyMat.uniforms.overValley.value = !!valley;
     this.skyMat.uniforms.valleyInk.value = valley;
-    const layered = painted && !valley;
+    // A link-only visit does not draw the horizon. Avoid constructing a
+    // disposable second mountain range while the distant painting decodes.
+    const linkingValley = opening && !this.linkedCourt && this.valley && produced("village");
+    const layered = painted && !valley && !linkingValley;
     if (layered && !this.panorama) {
       this.panorama = skyline(sim.level.id, this.plan.effective === "high", this.plan.effective === "performance", sim.level.castle);
       this.levelRoot.add(this.panorama.group);
