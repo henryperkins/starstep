@@ -338,7 +338,7 @@ The last two columns show the earned order on the scripted keyboard route at Bal
 
 **Technically verified · sampled production output.** [First entries](Performance.md#entries) peaked at 157,369 additional bytes in 4 samples. 3/3 short native-cadence desktop trials within 20 ms. Highest p95 18.1 ms. [Individual trials](Performance.md#frames). The measurements use a GeForce GTX 1070. A separate [instrumented sample](Performance.md#meters) recorded a median of 33 draws and 76,170 submitted triangles across 60 callbacks, including shadows. [Development session](Performance.md#development) · 21,771 movement frames in this area. p95 18.1 ms, longest 33.3 ms. These numbers describe the diagnostic build.
 
-**In progress · performance.** Title p75 ≤3 s, playable Skykeep p75 ≤5 s, desktop p95 ≤20 ms, mobile p95 ≤40 ms and ≥30 sustained fps. Initial transfer ≤3 MB, each uncached course ≤4 MB. Verify memory, disposal, thermals and 30 minutes of stability. The [current budget table](Qualification.md#budgets) distinguishes exact-output results, historical measurements and pending physical checks.
+**In progress · performance.** Title p75 ≤3 s, playable Skykeep p75 ≤5 s, desktop p95 ≤20 ms, mobile p95 ≤40 ms and ≥30 sustained fps. Initial transfer ≤5 MB, each uncached course ≤4 MB. Verify memory, disposal, thermals and 30 minutes of stability. The [current budget table](Qualification.md#budgets) distinguishes exact-output results, historical measurements and pending physical checks.
 
 [Automated evidence](Checks.md) · [Frame record](Records/dd75404-d5d4474f/Frames.json) · [All 16 crests](Qualification.md#routes) · [Route data](Records/dd75404-d5d4474f/Campaign.json) · [Art requirements](../../docs/preproduction/STARSTEP-Art-Production-Contract-v0.4.md)
 

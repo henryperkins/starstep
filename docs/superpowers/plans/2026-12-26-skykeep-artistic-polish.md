@@ -14,7 +14,7 @@ The 79 pieces include the original 17 in order and both temporary closures at su
 
 ## Subsequent development
 
-On 26 December Henry approved a 1,000,000-byte allowance for Skykeep opening artwork, including additional downloads. The [current limits](../specs/2026-12-24-skykeep-castle-design.md#limits) preserve the 3 MB compressed startup, 4 MB per uncached course, frame times and returns under 150 ms. The measurements below describe the tested polish build.
+On 26 December Henry approved a 1,000,000-byte allowance for Skykeep opening artwork, including additional downloads. That pass used a 3 MB compressed startup budget, 4 MB per uncached course and returns under 150 ms. See the [current limits](../specs/2026-12-24-skykeep-castle-design.md#limits) for subsequent work. The measurements below describe the tested polish build.
 
 ## Measured cost
 

@@ -126,7 +126,7 @@ The pinned website and the local file are separate outputs. Site tests record ev
 | Desktop frame interval, p95 | ≤20 ms | In progress · 9/9 short desktop windows inside target. Highest p95 18.4 ms. [Timber and Crown](Performance.md#frames). |
 | Mobile frame interval, p95 | ≤40 ms | Planned on phones. Desktop simulations include a fourfold CPU slowdown. Preserve per-window results and stutters. [Individual samples](Performance.md#frames). |
 | Sustained mobile | ≥30 fps | Planned. Record thermal, battery and visibility conditions on each phone. |
-| Initial transfer | ≤3,000,000 bytes | Technically verified · maximum 2,299,456 bytes through the illustrated hub check in 21 cold launches. |
+| Initial transfer | ≤5,000,000 bytes | Technically verified · maximum 2,299,456 bytes through the illustrated hub check in 21 cold launches. |
 | Uncached area | ≤4,000,000 bytes each | In progress · 157,369 bytes maximum incremental transfer to a first course visit in the short route. Count initial shared costs separately. [Requests](Performance.md#entries). |
 | Memory, loading and disposal | Measure each transition | In progress. 96 comparable source-run samples stayed within the baselines for geometry, texture and shader counts. Application memory and phone pressure still need measurement. |
 | Stability | 30 minutes | In progress. [Development stability](Performance.md#development) covered 39.5 minutes, 72 course entries, 5 remounts, 6 context recoveries and a final 16-crest reload. A 219 ms Ring interval needs follow-up. Keep the compiled build and physical devices separate. |

@@ -2,7 +2,7 @@
 
 **Historical pass.** Henry subsequently [accepted Build 1](2026-12-25-skykeep-castle-build-1.md#accepted-checkpoint--26-december-2026) on 26 December 2026 and authorized Build 2A visual preproduction. The findings and review checklist below belong to this earlier pass.
 
-Henry authorized the visual and rendering pass after the [integration checkpoint](2026-12-25-skykeep-castle-build-1.md#return-time-limit) and approved the illustrated Skykeep opening adjustment. For subsequent work the [current limits](../specs/2026-12-24-skykeep-castle-design.md#limits) permit Skykeep artwork downloads within 1,000,000 bytes and the same 3 MB compressed startup. No acceptance, release or later build is implied.
+Henry authorized the visual and rendering pass after the [integration checkpoint](2026-12-25-skykeep-castle-build-1.md#return-time-limit) and approved the illustrated Skykeep opening adjustment. For subsequent work the [current limits](../specs/2026-12-24-skykeep-castle-design.md#limits) permit Skykeep artwork downloads within 1,000,000 bytes and the current compressed startup budget. No acceptance, release or later build is implied.
 
 ## What changed
 

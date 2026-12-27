@@ -22,6 +22,7 @@ import { chromium, devices } from "playwright";
 import { measurementHero } from "../stage7-assets/hero-profile.mjs";
 import { buildIntegrated, isolated, integratedEnvironment } from "../integrated-build.mjs";
 import { assertLoaded, contract } from "../build-proof.mjs";
+import { startupTransferBudget } from "./transfer-budget.mjs";
 import {
   buildInventory, recorderSource, repoRoot, serveCandidate,
 } from "./server.mjs";
@@ -192,6 +193,7 @@ try {
       console.log(JSON.stringify({ profile: profile.name, run: i + 1, titleMs: Math.round(result.titleMs),
         firstPlayableMs: Math.round(result.firstPlayableMs), wireBytes: result.wireBytes }));
     }
+    const wireBytesAtArtReady = stats(results.map((r) => r.wireBytesAtArtReady));
     report.profiles[profile.name] = {
       emulation: { context: { ...profile.context, userAgent: profile.context.userAgent ?? "default" }, network: profile.network, cpuSlowdown: profile.cpu, input: profile.tap ? "tap" : "click" },
       titleMs: stats(results.map((r) => r.titleMs)),
@@ -200,7 +202,9 @@ try {
       wireBytesAtPlayable: stats(results.map((r) => r.wireBytes)),
       thirdPartyWireBytesAtPlayable: stats(results.map((r) => r.thirdPartyWireBytes)),
       artObservedMs: stats(results.map(r => r.identity.observedMs)),
-        wireBytesAtArtReady: stats(results.map(r => r.wireBytesAtArtReady)),
+      wireBytesAtArtReady,
+      // The page session can miss worker and pending downloads. Verify the full opening separately.
+      observedStartupAtArtReady: startupTransferBudget(wireBytesAtArtReady.max),
       runs: results,
     };
     write();

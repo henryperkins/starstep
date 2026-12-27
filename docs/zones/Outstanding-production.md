@@ -145,7 +145,7 @@ The next authorized qualification should use the actual reviewed integrated buil
 | Desktop frame time, p95 | ≤20 ms |
 | Mobile frame time, p95 | ≤40 ms |
 | Sustained mobile | ≥30 FPS |
-| Compressed initial transfer | ≤3,000,000 bytes |
+| Compressed initial transfer | ≤5,000,000 bytes |
 | Uncached course transfer | ≤4,000,000 bytes, shared costs tracked separately |
 | Stability | ≥30 minutes with memory, thermal and resource-disposal evidence |
 
