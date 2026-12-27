@@ -8,8 +8,78 @@ export const PIVOT = 1.38;
 const sockets = [41.36, 46.64], poleZ = -8.18;
 const glow = 0xffce55, red = 0xc43626;
 
+// Shallow relief on the *inside* of the two stone walls. The open sides,
+// shaft, touchdown platform and flat cap all retain their original profile.
+function alcove(b: SchoolBrush, side: "front" | "left") {
+  const center = side === "front";
+  const x = center ? BELL.x : 45.8, z = center ? -12.6 : BELL.z - .1;
+  const r = center ? 1.48 : 1.414;
+  const ivory = 0xffe7ac, shadow = 0x86411d;
+  b.at(side, x, 9.48, z);
+  // The deep colour holds the bell silhouette from down in the yard.
+  b.rect(0, -.727, r * 2, 1.468, .019, 0x092d3d, 0x16636b);
+  b.rim(0, 0, 0, r, .019, 0x1a7073, 26, 0, Math.PI, .019, 0x073043);
+  b.rim(0, 0, r - .113, r - .077, .029, 0xbb792a, 26, 0, Math.PI, .031, shine);
+  for (const sign of [-1, 1]) {
+    const edge = sign * r;
+    b.rect(edge - sign * .095, -.716, .036, 1.46, .031, bronze, brass);
+    b.rect(edge, -.713, .178, 1.479, .082, bronze, brass);
+    b.rect(edge, -.713, .074, 1.479, .086, honey, ivory);
+    b.rect(edge + sign * .144, -.757, .223, 1.39, .071, 0xbe7744, 0xf5be7a);
+    b.rect(edge + sign * .11, -.041, .522, .164, .122, shadow, ivory);
+    b.rect(edge + sign * .11, -1.336, .46, .207, .106, shadow, honey);
+  }
+  b.rim(0, 0, r - .024, r + .071, .086, shine, 26, 0, Math.PI, .101, bronze);
+  b.rim(0, 0, r + .071, r + .274, .063, 0xf2bb79, 26, 0, Math.PI, .032, 0x9a5838);
+  for (let i = 0; i < 13; i++) {
+    const start = (i + .039) * Math.PI / 13;
+    b.rim(0, 0, r + .072, r + (i === 6 ? .38 : .276), .104, i % 2 ? 0xc98753 : 0xd5995c,
+      2, start, Math.PI * .922 / 13, .123, ivory);
+  }
+  b.jewel(0, r + .164, .109, .175, .134, shine, bronze, .056);
+
+  // Narrow sun rays fan out behind the cast bronze. Keep the lower
+  // panel plain so the player can still see the lip of the platform.
+  const sun = .48, n = center ? 16 : 12;
+  b.rim(0, sun, .42, .452, .041, 0xc98b38, 28, 0, turn, .04, shine);
+  b.rim(0, sun, .638, .66, .045, 0x7c873e, 28, 0, turn, .04, brass);
+  for (let i = 0; i < n; i++) {
+    const a = turn * i / n, u = Math.cos(a), v = Math.sin(a);
+    const tip = (i % 2 ? .72 : .89) * (1.13 - .22 * v);
+    const p = (d: number, w: number): Point => [d * u - w * v, sun + d * v + w * u, .039];
+    b.quad(p(.471, 0), p(.57, -.049), p(tip, 0), p(.57, .049), 0xf3b442, 0xc78c35);
+  }
+  b.rim(0, sun, 0, .38, .049, 0xf8c758, 22, 0, turn, .042, bronze);
+  b.print(cuts.wings, 0, sun, .752, .303, .052);
+  b.rect(0, -1.326, 2 * r - .3, .084, .042, bronze, shine);
+  b.print(cuts.vine, 0, -1.03, 2 * r - .42, .314, .04);
+}
+
 export function belfry() {
   const b = new SchoolBrush();
+  alcove(b, "front");
+  alcove(b, "left");
+  // Moulded lip of the existing flat lintel. Walnut at the underside,
+  // a polished brass bead at the edge and small square corner shoes.
+  b.around(44, 11.4, -10.8, 5.6, 5.6, len => {
+    b.print(cuts.post, 0, .061, len, .118, .078, 0x995c3a, 0xfaeac2);
+    b.rect(0, .127, len, .035, .085, bronze, shine);
+    b.quad([-len / 2, -.022, .017], [len / 2, -.022, .017],
+      [len / 2, .018, .083], [-len / 2, .018, .083], bronze, brass);
+    for (const s of [-1, 1]) {
+      const x = s * 2.617;
+      b.rect(x, .23, .256, .42, .104, bronze, brass);
+      b.rect(x, .21, .201, .314, .109, ink, 0x187876);
+      b.jewel(x, .22, .095, .139, .116, shine, bronze, .048);
+    }
+  });
+  for (const x of [42.34, 45.46]) {
+    b.block(x, 11.272, -10.61, .182, .124, 4.68, bark, walnut, honey);
+    b.at("bottom", x, 11.267, -10.61).print(cuts.post, 0, 0, .184, 4.69, 0, honey, 0xf2bb6b, true);
+    for (const z of [-8.48, -10.4, -12.32]) {
+      b.block(x, 11.236, z, .205, .155, .169, bronze, brass, shine, .015);
+    }
+  }
   const y = BELL.y + PIVOT;
   b.block(44, y, BELL.z, 4.55, 0.215, 0.54, bark, walnut, honey, 0.025);
   b.at("front", 44, y, BELL.z + 0.272).print(cuts.post, 0, 0.101, 4.53, 0.201, 0);
@@ -27,20 +97,32 @@ export function belfry() {
 export function bell() {
   const b = new SchoolBrush();
   const h = -PIVOT;
-  b.lathe(0, 0, 0, 10, [[h - 0.198, 0.045, bronze], [h - 0.122, 0.129, brass],
-    [h - 0.021, 0.123, shine], [h + 0.046, 0.048, bronze], [-0.041, 0.049, brass]]);
-  b.lathe(0, h, 0, 20, [[0.61, 0.049, bark], [0.585, 0.281, 0x4b2418], [0.23, 0.46, 0x6b3217],
+  b.lathe(0, 0, 0, 10, [[h - .238, .069, bronze], [h - .166, .143, brass],
+    [h - .05, .144, shine], [h + 0.046, 0.048, bronze], [-0.041, 0.049, brass]]);
+  b.lathe(0, h, 0, 24, [[0.61, 0.049, bark], [0.585, 0.281, 0x4b2418], [0.23, 0.46, 0x6b3217],
     [0, 0.632, bronze], [0, BELL.radius, shine], [0.048, BELL.radius, brass], [0.087, 0.663, shine],
-    [0.126, 0.63, bronze], [0.153, 0.616, glow], [0.29, 0.55, brass], [0.638, 0.482, 0xffdc65],
+    [0.126, 0.63, bronze], [0.153, 0.616, glow], [0.29, 0.575, brass], [0.638, 0.49, 0xffdc65],
     [0.728, 0.474, brass], [0.761, 0.48, shine], [0.796, 0.464, bronze], [0.958, 0.382, brass],
     [1.044, 0.217, shine], [1.058, 0.183, bronze], [1.109, 0.146, brass], [1.117, 0, shine]]);
+  // Chased fillets and a tapered bead catch the key at the mouth. Keep
+  // the clapper, waist and lip within the original contact radius.
+  b.lathe(0, h, 0, 24, [[.174, .62, 0x713717], [.192, .621, 0xfa9725],
+    [.217, .621, shine], [.239, .606, 0x984518]]);
+  for (let j = 0; j < 18; j++) {
+    const a = turn * j / 18;
+    const p = (y: number, d: number, q: number): Point => [Math.sin(a + q) * d, y, Math.cos(a + q) * d];
+    b.tri(p(.668, .498, -.136), p(.668, .498, .136), p(.612, .504, 0), 0x914015, 0xcc7119, shine);
+    b.tri(p(.678, .499, -.134), p(.732, .492, 0), p(.678, .499, .134), 0xffd34a, shine, 0xe89619);
+  }
   b.at("front", 0, h + 1.196, 0).rim(0, 0, 0.093, 0.147, 0, bronze, 12, 0, turn, 0.024, shine);
   b.at("left", 0, h + 1.304, 0).rim(0, 0, 0.081, 0.124, 0, bronze, 12, 0, turn, 0.027, brass);
   // A raised letter with a crimson seal on the waist of the bell.
-  b.at("front", 0, h + 0.524, 0.532);
+  b.at("front", 0, h + 0.48, 0.564);
   b.rect(0, 0, 0.37, 0.245, 0, bronze, shine);
   b.tri([-0.185, 0.119, 0.007], [0, -0.058, 0.009], [0.185, 0.119, 0.007], shine, bronze, shine);
-  b.rim(0, -0.004, 0, 0.074, 0.041, red, 12, 0, turn, 0.017, 0x8a231a);
+  b.rim(0, -.004, .073, .087, .039, shine, 14, 0, turn, .03, bronze);
+  b.rim(0, -.004, 0, .073, .062, red, 14, 0, turn, .035, 0x7d1918);
+  b.jewel(-.017, .014, .018, .024, .062, 0xffbf78, red);
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
     const y = 0.036 - i * 0.066, x = 0.393 - i * 0.043;
     b.quad([s * 0.19, y - 0.04, -0.017], [s * (x - 0.037), y + 0.072, -0.086],
@@ -50,10 +132,14 @@ export function bell() {
   const base = g.attributes.color, out = new Float32Array(base.count * 3);
   for (let i = 0; i < base.count; i++) {
     const x = g.attributes.position.getX(i), y = g.attributes.position.getY(i);
-    const bounce = 1.14 + 0.7 * Math.exp(-(((x + 0.27) / 0.077) ** 2)) + 0.27 * (y + 0.6);
+    const z = g.attributes.position.getZ(i);
+    const across = x / Math.max(.1, Math.hypot(x, z));
+    const glint = Math.exp(-(((across + .48) / .135) ** 2)) + .47 * Math.exp(-(((across - .86) / .105) ** 2));
+    const shade = Math.exp(-(((across - .42) / .23) ** 2));
+    const bounce = 1.31 + 1.24 * glint - .56 * shade + .21 * (y + .6);
     out[3 * i] = base.getX(i) * bounce;
-    out[3 * i + 1] = base.getY(i) * bounce * 0.94;
-    out[3 * i + 2] = base.getZ(i) * bounce * 0.9;
+    out[3 * i + 1] = base.getY(i) * bounce * (.92 - .17 * shade);
+    out[3 * i + 2] = base.getZ(i) * bounce * (.82 + glint);
   }
   g.setAttribute("color", new Float32BufferAttribute(out, 3));
   return g;

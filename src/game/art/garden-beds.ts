@@ -45,4 +45,8 @@ export function gardenBeds(
   border(-16.06, -12.604, 0, 1.14);
   border(-23.64, -10.054, 0, 1.25);
   border(-24.652, 9.74, -east, 1.02);
+  // Thread these under the rear lip, between the two uprights. Runners
+  // centred inside the kick walls emerge as isolated, floating leaves.
+  trail(42.871, 7.612, -8.283, 0, .78, 1.89, false);
+  trail(45.135, 7.619, -8.281, 0, .72, 1.16, true);
 }
