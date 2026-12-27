@@ -6,7 +6,7 @@
 **Date:** 2026-12-10  
 **Source baseline:** [`6df91e7c8daa2c9c484f44ee5e376aae62a4aaab`](https://github.com/henryperkins/starstep/commit/6df91e7c8daa2c9c484f44ee5e376aae62a4aaab), `main`  
 **Companion:** [STARSTEP-Roadmap.md](STARSTEP-Roadmap.md)  
-**Status.** This document proposes the game design. The approved [Art Production Contract v0.4](preproduction/STARSTEP-Art-Production-Contract-v0.4.md) governs costume, restoration, course materials and shading. Use the [art guide](preproduction/Stage7-Art-Direction.md) and [dated owner decisions](preproduction/stage7/owner-decisions.md) for the current references, scope and review order.
+**Status.** This document proposes the game design. The approved [Art Production Contract v0.5](preproduction/STARSTEP-Art-Production-Contract-v0.5.md) governs Build 3 and future production. Retain the [art guide](preproduction/Stage7-Art-Direction.md) and [dated owner decisions](preproduction/stage7/owner-decisions.md) as references within its scope.
 
 ## 1. Product definition
 
@@ -192,7 +192,7 @@ Persistent desktop HUD target ≤20% of viewport outside touch controls, clear c
 
 **Asset pipeline.** Keep high-resolution sources in a documented art workspace or `assets/source/` under the agreed binary policy. Use [Blender 5.3](preproduction/art-toolchain.md) for new Blender work. Export game models as GLB/glTF with normalized transforms, Y-up coordinates, explicit origins and scale, collision metadata and stable clip names. The production target is `public/assets/` with stable manifest IDs. Record version, path, source, license, credit, size, collision policy, LOD and animation names. Validate exports, reuse geometry and atlases, and measure decode and transfer costs on actual devices before adopting compression. Keep a procedural fallback for loading failures.
 
-**Rendering and review.** Toon A is the [selected material profile](preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference) as of December 20, 2026. Compare materials with the same hemisphere fill, directional key, dynamic shadow and procedural sky. Use painted or vertex detail for ambient shading. Avoid per-object lights, transmission and required postprocessing. Under [approved v0.4.1](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md), ART-02A qualifies the profile. ART-02B requires the illustrated Skykeep opening in play on the selected profile and accepted camera and controls. Both gates remain open. Each remaining phase needs visual acceptance in the fully illustrated playable game. Check the integrated art in motion with the real HUD on desktop and in both phone orientations. A fallback, studio render or isolated comparison cannot satisfy that review.
+**Rendering and review.** Toon A is the [selected material profile](preproduction/stage7/owner-decisions.md#priority-5-material-and-meadow-reference) as of December 20, 2026. Keep comparison lighting matched within a study. Extend compatible material families by environment. Allow baked light and occlusion, projected stained-glass light, localized emissive materials and limited dynamic lights on capable hardware. Blend interior and exterior lighting profiles. High may add selective bloom and atmosphere. Preserve readable Performance fallbacks. Under [approved v0.4.1](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md), ART-02A qualifies the profile. ART-02B requires the illustrated Skykeep opening in play on the selected profile and accepted camera and controls. Both gates remain open. Each remaining phase needs visual acceptance in the fully illustrated playable game. Check the integrated art in motion with the real HUD on desktop and in both phone orientations. A fallback, studio render or isolated comparison cannot satisfy that review.
 
 ## 9. Technical architecture and contracts
 
@@ -240,17 +240,20 @@ Use existing storage key `starstep-save-v1` for migration only; write validated 
 
 ## 11. Performance and operational targets
 
-These are provisional acceptance budgets, to lock after baseline measurement on explicitly recorded reference hardware/browser/network at M0. Do not report them as measured performance.
+Apply the [v0.5 limits and targets](preproduction/STARSTEP-Art-Production-Contract-v0.5.md) from Build 3 onward. Transfer and export ceilings are required for acceptance. Visible-frame targets guide profiling. Record measured results separately with the exact build, hardware, browser and network.
 
-| Metric | Proposed target |
+| Metric | Limit or target |
 |---|---|
 | First interactive title | ≤3 s p75 cold load on a documented representative midrange mobile + 10 Mbps / 100 ms test network |
 | First playable hub | ≤5 s p75 cold load on same profile (includes start interaction measured separately) |
 | Desktop frame time | p95 ≤20 ms during representative course traversal, target 60 fps |
 | Mobile frame time | p95 ≤40 ms, minimum sustained 30 fps, target 60 on capable devices |
 | Course transition | ≤2 s p95 warm; ≤5 s p95 cold on reference profile, responsive loading UI |
-| Initial compressed transfer | ≤3 MB excluding intentionally deferred courses; measure actual bytes |
-| Per-course compressed assets | ≤4 MB per course as planning budget; shared assets cached |
+| Skykeep artwork | ≤3,000,000 unique exported bytes across all Skykeep areas, including inline and deferred art |
+| Initial compressed transfer | ≤5,000,000 bytes for all startup downloads including outstanding requests and workers |
+| Per-course compressed assets | ≤6,000,000 bytes per additional uncached course, with shared assets cached |
+| Visible scenes | Profile against the [effective preset targets](verification/README.md#physical-hardware-and-budgets) and document exceptions |
+| Skykeep returns | Under 150 ms per pause-menu and portal return, first and warmed |
 | Stability | 30-minute session, 20 repeated course transitions and 5 unmount/remount cycles; no growing live GPU-resource counts after warmup, no crash, no lost progress |
 | HUD / CPU | No unnecessary per-tick full React renders; profile render/physics time and input-to-visible response |
 

@@ -2,7 +2,7 @@
 
 A small 3D platformer. Pip jumps, dives, and brings crests home.
 
-[Design and milestones](docs/README.md) · [Art direction](docs/preproduction/Stage7-Art-Direction.md) · [Tools and tests](scripts/README.md) · [Verification records](docs/verification/README.md)
+[Design and milestones](docs/README.md) · [Art Production Contract v0.5](docs/preproduction/STARSTEP-Art-Production-Contract-v0.5.md) · [Stage 7 art references](docs/preproduction/Stage7-Art-Direction.md) · [Tools and tests](scripts/README.md) · [Verification records](docs/verification/README.md)
 
 ## Local playtesting
 

@@ -2,7 +2,7 @@
 
 For this existing game, [AGENTS.project.md](AGENTS.project.md) and the [verification guide](scripts/README.md) govern verification. Use `npm run qa:quick` while iterating and `npm run qa:standard` once for normal completion. Use the existing integrated game, installed tools and matching evidence. Do not scaffold or run a separate brand pass for maintenance. The platform setup below applies when building a new sandbox app or changing its preview contract.
 
-Run the technical checks relevant to the task. Explicit release certification owns campaign freeze, artistic acceptance and owner decisions. They never block development, debugging, performance checks or technical testing. Hardware discovery belongs to device work.
+Apply the [Art Production Contract v0.5](docs/preproduction/STARSTEP-Art-Production-Contract-v0.5.md) to Build 3 and future visual work. Run the technical checks relevant to the task. Explicit release certification owns campaign freeze, artistic acceptance and owner decisions. They never block development, debugging, performance checks or technical testing. Hardware discovery belongs to device work.
 
 # App Builder Workspace
 

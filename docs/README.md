@@ -16,7 +16,7 @@ Check the [campaign definition](../src/game/content/campaign.ts) for identities 
 
 ## Production and acceptance
 
-Use the [Priority 5 production criteria](verification/priority-5-production.md), [interaction and device standards](verification/priority-4-m3.md) and [zone records](zones/README.md). Keep the [art contract](preproduction/STARSTEP-Art-Production-Contract-v0.4.md), [amendment](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) and [owner decisions](preproduction/stage7/owner-decisions.md) intact. The opening courtyard decision has a specific scope. Material, playable-art, hardware and final owner acceptance need their own evidence.
+For Build 3 and later, use the [Art Production Contract v0.5](preproduction/STARSTEP-Art-Production-Contract-v0.5.md), [Priority 5 production criteria](verification/priority-5-production.md), [interaction and device standards](verification/priority-4-m3.md) and [zone records](zones/README.md). Preserve the [original contract](preproduction/STARSTEP-Art-Production-Contract-v0.4.md), [amendment](preproduction/STARSTEP-Art-Production-Amendment-v0.4.1.md) and [owner decisions](preproduction/stage7/owner-decisions.md). Direction selection, playable-art acceptance and physical qualification each have their own scope.
 
 ## Historical sources
 

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { openingFiles, openingBudget } from "./review.mjs";
+import { openingFiles, skykeepBudget } from "./review.mjs";
 
 const source = new URL("../../docs/preproduction/skykeep-yard/packed-earth.png", import.meta.url);
 const output = new URL("../../src/game/art/assets/packed-earth.webp", import.meta.url);
@@ -30,7 +30,7 @@ try {
   else assert.ok(readFileSync(output).equals(bytes), "The export differs from the study WebP");
   const files = openingFiles();
   assert.ok(files.includes(fileURLToPath(output)), "count the packed earth in the opening");
-  console.log("Skykeep opening art (bytes)", openingBudget(files));
+  console.log("Skykeep artwork (bytes)", skykeepBudget());
   console.log(
     "packed-earth.webp | Chromium",
     browser.version(),

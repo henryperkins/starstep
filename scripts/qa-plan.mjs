@@ -20,6 +20,14 @@ export function quickTests(changed, available) {
   if (touches(/save|persistence|replay|session/)) add("runtime/m3-persistence", "runtime/save-events");
   if (touches(/\.tsx$|\.css$|hud|menu|journal/)) add("interface/hud-model", "interface/menu");
   if (touches(/render|graphics|game\/art/)) add("runtime/graphics", "runtime/resources");
+  if (touches(/game\/art\/|scripts\/skykeep\/|art-contract|asset-contract/)) {
+    files.add("scripts/skykeep/review.test.mjs");
+    files.add("scripts/skykeep/pack.test.mjs");
+  }
+  if (touches(/art-contract|device-harness\/(server|budget|transfer-budget)|m3-traversal|m3-browser\/webgl/)) {
+    files.add("scripts/art-contract.test.mjs");
+    files.add("scripts/device-harness/transfer-budget.test.mjs");
+  }
   if (touches(/pip|assets|hero|asset-contract/)) files.add("scripts/stage7-assets/hero-profile.test.mjs");
   if (touches(/build|preview|game-entry/)) files.add("scripts/integrated-build.test.mjs");
   if (touches(/game-verify|qa-plan|evidence-gate/)) files.add("scripts/evidence-gate.test.mjs");

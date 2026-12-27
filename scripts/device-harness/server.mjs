@@ -193,7 +193,7 @@ function statusPage(summaries, candidate) {
  * Start `vite preview` for the built candidate on loopback and the recording/compressing proxy.
  * Resolves to { url, upstream, identity, stop }.
  */
-export async function serveCandidate({ candidate, out, host = "127.0.0.1", port, previewPort, inject = true, log = () => {}, qaEnv }) {
+export async function serveCandidate({ candidate, out, host = "127.0.0.1", port, previewPort, inject = true, log = () => {}, qaEnv, observeResponse }) {
   const proof = verifyPreview(candidate.checkout, undefined, candidate.sha);
   if (qaEnv) {
     assert.equal(host, "127.0.0.1");
@@ -262,6 +262,7 @@ export async function serveCandidate({ candidate, out, host = "127.0.0.1", port,
   }
 
   function proxy(req, res) {
+    observeResponse?.(req.url, res);
     const upstreamReq = request(upstream + req.url, {
       method: req.method, headers: { ...req.headers, host: `127.0.0.1:${previewPort}`, "accept-encoding": "identity" },
     }, (upstreamRes) => {

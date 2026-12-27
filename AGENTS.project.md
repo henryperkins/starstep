@@ -4,7 +4,7 @@ Use the [current verification guide](docs/verification/README.md) and [command r
 
 ## Visual work
 
-For every visual change, follow [starstep-art](.agents/skills/starstep-art/SKILL.md) and the [art direction guide](docs/preproduction/Stage7-Art-Direction.md). Show the options at normal play distance and record Henry’s choice before adopting artwork.
+Use the [STARSTEP Art Production Contract v0.5](docs/preproduction/STARSTEP-Art-Production-Contract-v0.5.md) and [starstep-art](.agents/skills/starstep-art/SKILL.md) for Build 3 and later work. Henry selects major directions and asset families. Implement routine changes within a chosen direction without a new vote. Keep the production Pip and Toon A foundation. Verify play at chase distance with the real HUD. Correct hard failures before acceptance, profile and record performance exceptions, and continue technical work while resolving misses.
 
 ## Development checks
 

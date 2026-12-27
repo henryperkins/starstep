@@ -11,8 +11,9 @@ import { campaignTrips } from "@/game/m3-routes";
 import { recordJourney } from "@/game/m3-replay";
 import { verifyPreview } from "./build-proof.mjs";
 import { serveCandidate } from "./device-harness/server.mjs";
+import { courseTransfers, observeLocalResponse, startupTransferBudget } from "./device-harness/transfer-budget.mjs";
 import { browser } from "./m3-browser/driver.mjs";
-import { measureWebGL } from "./m3-browser/webgl.mjs";
+import { activateGraphics, measureWebGL } from "./m3-browser/webgl.mjs";
 import { assertTitle, checkDiagnostics, drive, enter, saved } from "./m3-browser/session.mjs";
 import { evidenceDirectory, identity, json, versions, write } from "./m3-evidence.mjs";
 import { isolated, integratedEnvironment } from "./integrated-build.mjs";
@@ -157,27 +158,8 @@ async function trial({ out, origin, mobile, preset, which, inputs, doors }) {
     b.launch();
     settings = await condition(b, mobile ? 4 : 1);
     assertTitle(b.open());
-    const graphics = () => {
-      b.click("settings");
-      b.click("graphics");
-      return b.call("read");
-    };
-    const initial = graphics();
-    const title = "Active · " + preset[0].toUpperCase() + preset.slice(1);
-    if (!initial.text.includes(title)) {
-      b.click("graphics-" + preset);
-      const selected = b.call("settle");
-      assert.equal(JSON.parse(selected.raw).settings.preset, preset);
-      assert.deepEqual(JSON.parse(selected.raw).stars, []);
-      b.run("reload");
-      b.wait("window.study?.ready()");
-      assertTitle(b.call("read"), selected.raw);
-      assert.ok(graphics().text.includes(title));
-    }
-    const active = b.call("read");
-    b.evidence("active", active);
-    b.click("back");
-    b.click("back");
+    const { active, effective } = activateGraphics(b, preset);
+    assert.equal(effective, preset, "Native timing trials require the named preset");
     enter(b);
     const setup = drive(b, inputs);
     b.evidence("setup", setup);
@@ -195,15 +177,18 @@ async function trial({ out, origin, mobile, preset, which, inputs, doors }) {
     checkDiagnostics(diagnostics);
     const renderer = diagnostics.observed.renderer;
     assert.ok(renderer && !/SwiftShader|llvmpipe|software|Basic Render/i.test(renderer));
-    const resources = b.page(`performance.getEntriesByType("resource").map(r => ({
+    const { resources, epoch, end } = b.page(`({ epoch: performance.timeOrigin, end: performance.now(),
+      resources: performance.getEntriesByType("resource").map(r => ({
       url:r.name, at:r.startTime, end:r.responseEnd, status:r.responseStatus, transfer:r.transferSize,
-      encoded:r.encodedBodySize, decoded:r.decodedBodySize }))`);
+      encoded:r.encodedBodySize, decoded:r.decodedBodySize })) })`);
     // Attribute each network start to the most recent doorway. A zero
     // transfer can be cached or inlined and is never a cold payload claim.
     const transitions = history.map((e, i) => {
       const requests = resources.filter(r => r.at >= e.start && r.at < (history[i + 1]?.start ?? Infinity));
       const transfer = requests.reduce((v, r) => v + r.transfer, 0);
-      return { ...e, transfer, requests };
+      const external = requests.filter(r => /^https?:/.test(r.url) && new URL(r.url).origin !== origin)
+        .map(r => ({ path: r.url, status: r.status, wireBytes: r.transfer }));
+      return { ...e, transfer, requests, external, fromMs: epoch + e.start, untilMs: epoch + (history[i + 1]?.start ?? end) };
     });
     b.evidence("resources", { resources, transitions });
     if (which === "checkpoint") {
@@ -217,7 +202,7 @@ async function trial({ out, origin, mobile, preset, which, inputs, doors }) {
     const metrics = validate(which, result);
     return { preset, mobile, which, renderer, viewport: active.viewport, inputs: inputs.length,
       network: settings.network, cpuSlowdown: settings.slowdown, ...metrics,
-      transitions: transitions.map(({ from, to, transfer, ready, start }) => ({ from, to, transfer, setupMs: ready - start })) };
+      transitions: transitions.map(({ requests: _requests, ready, start, ...row }) => ({ ...row, setupMs: ready - start })) };
   } catch (error) {
     try { b.evidence("failure", b.diagnostics()); b.screen("failure"); } catch { /* retain initial error */ }
     throw error;
@@ -260,7 +245,11 @@ async function measure({ out, origin }) {
       write(join(out, "trials.json"), trials);
     }
   }
-  const diagnostics = measureWebGL({ out: join(out, "meters"), origin, inputs: checkpoint });
+  // Keep instrumented passes out of the native frame-time trials.
+  const diagnostics = {};
+  for (const preset of ["performance", "balanced", "high"]) {
+    diagnostics[preset] = measureWebGL({ out: join(out, "meters-" + preset), origin, inputs: checkpoint, preset });
+  }
   write(join(out, "diagnostics.json"), diagnostics);
 }
 
@@ -272,6 +261,10 @@ async function main() {
   assert.equal(budget.profile, "integrated");
   assert.equal(budget.candidate, candidate.sha);
   assert.equal(budget.status, "pass");
+  assert.ok(Object.keys(budget.profiles).length > 0);
+  for (const profile of Object.values(budget.profiles)) {
+    assert.deepEqual(profile.startupBudget, startupTransferBudget(profile.startup?.max));
+  }
   const digest = () => verifyPreview(candidate.checkout, undefined, candidate.sha).digest;
   assert.equal(digest(), budget.buildDigest);
   const out = evidenceDirectory(candidate, "traversal");
@@ -280,18 +273,29 @@ async function main() {
     scope: "Keyboard input after an unmeasured legal route. Real animation frames. Emulated iPhone uses this desktop GPU. Compare each mode separately." };
   const update = () => write(join(out, "traversal.json"), report);
   update();
+  const local = [];
   let server;
   try {
     server = await serveCandidate({ candidate, qaEnv: integratedEnvironment(candidate), out,
-      host: "127.0.0.1", port: 8096, previewPort: 8093, inject: false });
+      host: "127.0.0.1", port: 8096, previewPort: 8093, inject: false,
+      observeResponse: (path, response) => observeLocalResponse(local, path, response) });
     // Keep the proxy available during synchronous CLI operations.
     const worker = new Worker(new URL(import.meta.url), { workerData: { out, origin: server.url } });
     const [code] = await once(worker, "exit");
+    write(join(out, "proxy-transfers.json"), local);
     assert.equal(code, 0);
     report.trials = json(join(out, "trials.json"));
     report.diagnostics = json(join(out, "diagnostics.json"));
     assert.equal(report.trials.length, 12);
     assert.deepEqual(report.trials.filter(t => !t.passed).map(t => t.name), []);
+    for (const { result } of report.trials) {
+      const visited = new Set(["keep"]);
+      for (const entry of result.transitions) {
+        if (entry.to === "keep") continue;
+        entry.measured = courseTransfers(local, entry, !visited.has(entry.to));
+        visited.add(entry.to);
+      }
+    }
     assert.deepEqual(identity(candidate), report.candidate);
     assert.equal(digest(), budget.buildDigest);
     report.passed = true;

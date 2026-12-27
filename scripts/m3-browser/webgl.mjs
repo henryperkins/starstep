@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { browser } from "./driver.mjs";
+import { sceneBudget } from "../art-contract.mjs";
 import { assertTitle, checkDiagnostics, drive, enter } from "./session.mjs";
 
 function meter() {
@@ -107,12 +108,43 @@ function meter() {
   };
 }
 
-export function measureWebGL({ out, origin, inputs }) {
+// Drive the real settings UI and read the active value after any reload.
+// A device can run a lower preset than the one saved in preferences.
+export function activateGraphics(b, requested) {
+  const graphics = () => {
+    b.click("settings");
+    b.click("graphics");
+    return b.call("read");
+  };
+  const effective = view => {
+    const match = view.text.match(/Active · (Performance|Balanced|High)/);
+    assert.ok(match, "Missing effective graphics preset");
+    return match[1].toLowerCase();
+  };
+  let active = graphics();
+  if (effective(active) !== requested) {
+    b.click("graphics-" + requested);
+    const selected = b.call("settle");
+    assert.equal(JSON.parse(selected.raw).settings.preset, requested);
+    assert.deepEqual(JSON.parse(selected.raw).stars, []);
+    b.run("reload");
+    b.wait("window.study?.ready()");
+    assertTitle(b.call("read"), selected.raw);
+    active = graphics();
+  }
+  b.evidence("active", active);
+  b.click("back");
+  b.click("back");
+  return { active, effective: effective(active) };
+}
+
+export function measureWebGL({ out, origin, inputs, preset }) {
   mkdirSync(out);
   const b = browser({ out, origin, extra: "(" + meter + ")()" });
   try {
     b.launch();
     assertTitle(b.open());
+    const { effective } = activateGraphics(b, preset);
     enter(b);
     assert.equal(drive(b, inputs).s.course, "crown");
     const data = b.page("window.studyMeter.result()");
@@ -128,7 +160,12 @@ export function measureWebGL({ out, origin, inputs }) {
       assert.ok(rows.every(r => r.triangles > 0 && r.draws > 0 && r.submitMs >= 0));
     }
     assert.ok(data.uploads.some(row => row.source?.rgba8 > 0));
-    return { renderer: data.renderer, timer: data.timer, disjoint: data.disjoint,
-      scope: "First 60 submitted play callbacks per area during deterministic setup to Crown CP1. Desktop loopback, default preset. Includes shadows. Source RGBA8 equivalents count each image/canvas once. Excludes audio, mip levels, staging buffers and driver overhead." };
+    const scenes = {};
+    for (const [area, rows] of Object.entries(data.samples)) {
+      scenes[area] = sceneBudget(effective, rows);
+      for (const warning of scenes[area].warnings) console.warn(area, warning);
+    }
+    return { requested: preset, effective, renderer: data.renderer, timer: data.timer, disjoint: data.disjoint, scenes,
+      scope: "First 60 submitted play callbacks per area during deterministic setup to Crown CP1. Desktop loopback, effective preset read from Graphics. Includes shadows. Source RGBA8 equivalents count each image/canvas once. Excludes audio, mip levels, staging buffers and driver overhead." };
   } finally { b.close(); }
 }

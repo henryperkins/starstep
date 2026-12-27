@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { unpack } from "../stage7-assets/binary.mjs";
 import { checkProfile, compare, decode, orderCarvings, output } from "./pack.mjs";
-import { openingFiles, openingBudget } from "./review.mjs";
+import { skykeepFiles, skykeepBudget } from "./review.mjs";
 
 const bytes = readFileSync(output);
 test("alphabetical Blender exports preserve the original carving order and references", () => {
@@ -75,11 +75,11 @@ test("round-trip validation detects winding loss and altered vertex paint", asyn
   color.setX(0, color.getX(0) > 0.5 ? 0 : 1);
   assert.throws(() => compare(asset, copy), /changed color/);
 });
-test("all imported opening assets fit Skykeep's 1 MB artwork allocation", () => {
-  const files = openingFiles();
-  assert(files.includes(output) && files.length >= 4);
-  const { used, limit, remaining } = openingBudget(files);
-  assert.equal(limit, 1_000_000);
+test("Skykeep exports include the basin and fit the whole environment allowance", () => {
+  const files = skykeepFiles();
+  assert(files.includes(output));
+  const { used, limit, remaining } = skykeepBudget(files);
+  assert.equal(limit, 3_000_000);
   assert.equal(remaining, limit - used);
   assert(remaining >= 0);
 });

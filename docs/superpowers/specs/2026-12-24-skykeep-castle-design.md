@@ -266,10 +266,10 @@ The start, the fountain, the paths, the four gates, the seals, the three crests,
 - **Coming home** must take under 150 ms from the last displayed frame before returning to the first playable rendered Skykeep frame. Measure the pause-menu and portal routes separately. Record first and warmed returns for each. A world-load duration alone is insufficient.
 - **Measure the current production build** in a clean, remote-free checkout with a verified receipt. Check the served revision and loaded entry, all five courses and 16 crest IDs, expected pieces and closures, production Pip digest, illustrated scenery and Save V2. Development and production use the same game.
 - **Follow the courtyard path** from Start past the fountain and back from a gate with the normal characters, foliage, wind, lighting, story and route camera. Record the build, route, test save, graphics and scenery settings, effective preset, motion, browser, device and viewport. Gather footage and camera diagnostics separately from foreground timing. Label emulated phone framing. Physical performance and acceptance require Henry’s phone.
-- **Opening artwork** may use up to **1,000,000 bytes** of unique exported files. Henry authorized additional Skykeep art downloads on 26 December 2026. Include embedded art. Reuse materials, compress textures and batch geometry. Henry raised the compressed startup limit to **5,000,000 bytes** on 26 December 2026. Count all opening downloads, including the terrain worker. Each additional uncached course still has a 4,000,000-byte limit. Follow the [current budget checks](../../verification/README.md#physical-hardware-and-budgets).
-- **Rendering** still targets at most 4 additional draw calls and 18,000 additional triangles. Retain the dated observations in the checkpoint and measure the current scene’s terrain, foliage and cover directly.
+- **Build 3 onward.** Follow the [Art Production Contract v0.5](../../preproduction/STARSTEP-Art-Production-Contract-v0.5.md). Skykeep shares 3,000,000 unique exported bytes across the courtyard, Great Hall and Courier School, including embedded and deferred art. Keep compressed startup within 5,000,000 bytes including pending downloads and workers. Each additional uncached course has 6,000,000 bytes.
+- **Rendering.** Use [effective preset targets](../../verification/README.md#physical-hardware-and-budgets) for the full visible scene including all passes. Preserve historical observations as measurements. Profile terrain, foliage, architecture, lighting, cover and warmed memory separately.
 - Use Balanced in Chrome on the idle computer. Keep the phone browser and preset consistent. Match settings, save and conditions within each series on the current build. Record any quality fallback.
-- If a build misses a limit, stop and tell the owner before going on.
+- Report misses and continue development. Correct hard failures before acceptance. Profile, optimize and document exceptions to provisional performance targets.
 
 In the original 87-piece study, the live camera's work rose from about 0.02 to 0.10 ms a frame on this computer. Filtering to 16 units from Pip gave 0.03 ms and identical views on 2,720 recorded Skykeep frames plus 5,961 through the hall, walls and ferry. Differences appeared between 6 and 4 units.
 
@@ -371,7 +371,7 @@ The ending arrangement has Henry’s approval. The other calls remain open to co
 - Where the stamp board stands, clear of every recorded path.
 - How battlements along the walls are drawn. They mustn't hide Pip or stop an intended drop to safety.
 - How the art is batched. Register pitched covers on the great tower (56), west tower (40), hall turrets (57–58) and south turrets (35–36) with `CameraCover`. Keep the gatehouse (37–39), porch (46–47), hall (55) and belfry (82) flat. Ensure no trim hides Pip on approach, on top or on descent.
-- How the hall is lit. With its roof on, the bare hall is dim and blue inside. Paint the warm light on where possible, because real lamps cost frame time.
+- How the Royal Post hall is lit. Blend indoor and courtyard profiles. Bake warm light and occlusion, project or paint stained-glass light and use localized emissive detail. Limit dynamic lights to capable devices, keep bloom and atmosphere optional on High and maintain a clear Performance fallback.
 - The bell's and ferry's sounds, made with the game's own sound code.
 - Whether the hall's corner towers, which overhang the island, sit on brackets or on rock.
 

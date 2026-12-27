@@ -89,7 +89,8 @@ async function run(step) {
       const report = JSON.parse(log.slice(log.indexOf("{")));
       assert.ok(report.ok && report.manifest.ok && report.glbInspection.ok && report.models.items.length);
       detail = "Pip " + (report.reused ? "reused" : "validated") + ", " + report.models.items.length +
-        " other models " + (report.models.reused ? "reused" : "validated");
+        " other models " + (report.models.reused ? "reused" : "validated") +
+        ", Skykeep artwork " + report.skykeepArtBytes.used + "/" + report.skykeepArtBytes.limit + " bytes";
     } else if (step === "build") {
       detail = log.match(/(?:Verified|Reused verified) integrated STARSTEP [a-f0-9]+/)?.[0];
       assert.ok(detail, "Missing build proof");

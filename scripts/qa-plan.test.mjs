@@ -21,6 +21,16 @@ test("Quick selects companion and system tests without exhaustive journeys or a 
   });
 });
 
+test("Quick checks deferred artwork and selects budget regressions without release reviews", () => {
+  const exports = quickTests(["src/game/art/assets/skykeep/hall/glass.webp"], []);
+  assert.ok(exports.includes("scripts/skykeep/pack.test.mjs"));
+  assert.ok(exports.includes("scripts/skykeep/review.test.mjs"));
+  const meter = quickTests(["scripts/m3-browser/webgl.mjs"], []);
+  assert.ok(meter.includes("scripts/art-contract.test.mjs"));
+  assert.ok(meter.includes("scripts/device-harness/transfer-budget.test.mjs"));
+  assert.ok(!exports.concat(meter).some(file => /release|freeze/.test(file)));
+});
+
 test("Standard and both integrated aliases use one build, one smoke and only technical checks", () => {
   const plan = verificationPlan("qa:standard", []);
   assert.equal(plan.browser, "smoke:game");

@@ -2,6 +2,8 @@
 // Offline Stage 0 and Stage 7 asset-contract validator.
 // Read-only checks. No game integration or runtime writes.
 import { sharedStage } from "./stage7-assets/art-sources.mjs";
+import { artLimits } from "./art-contract.mjs";
+import { skykeepBudget, skykeepFiles } from "./skykeep/review.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, globSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -42,8 +44,10 @@ const SHARED_BUDGET_GROUP_MAP = {
   "area.audio": ["meadow_uncached_kB", "course_audio"],
 };
 
-const INITIAL_CEILING_KB = 3000;
-const MEADOW_CEILING_KB = 4000;
+// The signed archive retains its original allocations. Compare its sums
+// with current limits without treating the plan as a measured transfer.
+const INITIAL_CEILING_KB = artLimits.startup / 1000;
+const MEADOW_CEILING_KB = artLimits.course / 1000;
 const EXPECTED_SHARED_COUNT = 57;
 const EXPECTED_M3_COUNT = 6;
 const EXPECTED_COLLIDER_MIN = [-0.32, -0.58, -0.32];
@@ -517,7 +521,7 @@ function technicalReport(root) {
   const pipAsset = read("pip-asset-order.proposed.json");
   const pipRig = read("pip-rig-targets.proposed.json");
   if (pipAsset.id !== "hero.pip" || pipAsset.runtime_path !== "public/assets/hero/pip.glb" ||
-      pipAsset.total_ceiling_decimal_kB !== 350 || pipAsset.triangles.ceiling !== 12000 ||
+      pipAsset.total_ceiling_decimal_kB !== artLimits.pip / 1000 || pipAsset.triangles.ceiling !== 12000 ||
       pipAsset.material_slots.ceiling !== 3) throw Error("Incorrect Pip asset contract");
   const add = (code, message) => findings.push({ severity: "error", location: "hero", code, message });
   const glbInspection = measureHero({ pipAsset, pipRig, rel: path => join(root, path), findings, add });
@@ -605,7 +609,7 @@ export async function technicalImport(root) {
     const tools = resolve(import.meta.dirname, "..");
     cache = lastPass(root, "pip", () => inputDigest(root, [
       manifest, ...files, "src/game/art/production-hero.ts", "docs/preproduction/pip-v0.3/data",
-    ], inputDigest(tools, ["scripts/asset-contract-check.mjs", "scripts/qa-inputs.mjs",
+    ], inputDigest(tools, ["scripts/asset-contract-check.mjs", "scripts/art-contract.mjs", "scripts/qa-inputs.mjs",
       "node_modules/three/package.json", "node_modules/three/build",
       ...["glb", "manifest", "standards", "binary", "textures", "skeleton", "geometry", "tracks"]
         .map(name => "scripts/stage7-assets/" + name + ".mjs"), "scripts/stage7-assets/node_modules"])));
@@ -678,7 +682,11 @@ async function runCli() {
   const report = technical && !production && !glbPath && !reviewPath && manifestPath && resolve(manifestPath) === join(root, "qa/pip-import.json")
     ? await technicalImport(root)
     : await validateAssetImport({ rootDir, glbPath, production, technical, manifestPath, reviewPath });
-  if (models) report.models = await checkModels(report, root);
+  if (models) {
+    // Always count image and model exports, even on Pip and model cache hits.
+    report.skykeepArtBytes = skykeepBudget(skykeepFiles(join(root, "src/game/art")));
+    report.models = await checkModels(report, root);
+  }
   console.log(JSON.stringify(report, null, 2));
   process.exitCode = report.ok ? 0 : 1;
 }

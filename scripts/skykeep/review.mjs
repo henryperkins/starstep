@@ -2,7 +2,8 @@
 import { expectedHero } from "../stage7-assets/hero-profile.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { globSync, mkdirSync, readFileSync } from "node:fs";
+import { artLimits } from "../art-contract.mjs";
 import { dirname, join, resolve } from "node:path";
 
 const base = resolve(import.meta.dirname, "../..");
@@ -23,8 +24,22 @@ export function claimOutput(path) {
 }
 
 export function openingFiles(entry = join(base, "src/game/art/skykeep-opening.ts")) {
-  const imports = readFileSync(entry, "utf8").matchAll(/\bfrom\s+["']([^"']+)\?(?:url|inline)["']/g);
+  const imports = readFileSync(entry, "utf8").matchAll(/\b(?:from\s+|import\s*\(\s*)["']([^"']+)\?(?:url|inline)["']/g);
   return Array.from(imports, ([, name]) => resolve(dirname(entry), name));
+}
+
+// Keep legacy opening imports in place. New Skykeep exports live below
+// assets/skykeep, including files loaded lazily or through a generated URL.
+export function skykeepFiles(art = join(base, "src/game/art")) {
+  const files = new Set(openingFiles(join(art, "skykeep-opening.ts")));
+  for (const path of globSync(["skykeep*.ts", "royal-*.ts", "courier-*.ts"], { cwd: art })) {
+    if (path.endsWith(".test.ts") || path === "skykeep-opening.ts") continue;
+    for (const file of openingFiles(join(art, path))) files.add(file);
+  }
+  for (const path of globSync("assets/skykeep/**/*", { cwd: art, withFileTypes: true })) {
+    if (path.isFile()) files.add(join(path.parentPath, path.name));
+  }
+  return [...files];
 }
 
 /** @param {readonly string[]} files */
@@ -39,12 +54,15 @@ export function uniqueBytes(files) {
 
 // Count the exported art once, including images inlined by Vite. Compressed
 // startup is a separate measurement covering the entire application.
-export function openingBudget(files = openingFiles()) {
-  const limit = 1_000_000;
+export function skykeepBudget(files = skykeepFiles()) {
+  const limit = artLimits.skykeep;
   const used = uniqueBytes(files);
-  assert(used <= limit, "Skykeep opening art uses " + used + " bytes, exceeding " + limit);
+  assert(used <= limit, "Skykeep artwork uses " + used + " bytes, exceeding " + limit);
   return { used, limit, remaining: limit - used };
 }
+
+// Existing art tools may still use the former name.
+export { skykeepBudget as openingBudget };
 
 export const reviewOrigin = process.env.STARSTEP_QA_ORIGIN ?? "http://127.0.0.1:8080";
 // Production exposes only read access. Walk with actual keyboard events and

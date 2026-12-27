@@ -5,6 +5,8 @@ description: "Upgrade Three.js games from prototype visuals to premium browser g
 
 # Three.js AAA Graphics Builder
 
+For STARSTEP, use the [Art Production Contract v0.5](../../../docs/preproduction/STARSTEP-Art-Production-Contract-v0.5.md) and [starstep-art](../starstep-art/SKILL.md). Their production methods, effective preset targets, review scope and technical checks take precedence over the general examples below.
+
 Own the production graphics pass: turn basic screenshots into authored, high-density, performance-aware visuals.
 
 Resolve `<this-skill-dir>` from the actual loaded skill file; resolve sibling skills beside it before runner-discovered alternatives.

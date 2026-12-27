@@ -1,27 +1,25 @@
 ---
 name: starstep-art
-description: Use before any STARSTEP visual change, from a surface or skyline through characters, effects and the HUD. Plan, compare and document the art in the playable campaign.
+description: Use for STARSTEP environments, models, materials, lighting, effects, characters and HUD work in the integrated campaign.
 ---
 
 # STARSTEP art
 
-Use the [art direction guide](../../../docs/preproduction/Stage7-Art-Direction.md) and [owner decisions](../../../docs/preproduction/stage7/owner-decisions.md). Do the art work for Henry. Show him the choice in plain words.
+Apply the [Art Production Contract v0.5](../../../docs/preproduction/STARSTEP-Art-Production-Contract-v0.5.md) from Build 3 onward. It takes priority over generic graphics skill budgets, earlier production methods and the historical [Stage 7 guide](../../../docs/preproduction/Stage7-Art-Direction.md).
 
-## Choose a direction
+## Decide what needs a choice
 
-Use [starstep-playtest](../starstep-playtest/SKILL.md) to take a real illustrated screenshot with the HUD at normal play distance. Record the pose, camera, time, save state, preset and viewport. Paint over this frame with the built-in image tool, using existing STARSTEP artwork as a style reference. Offer two or three distinct ideas with the same layout, sightlines and playable edges. A paint-over is a target. Never sample it for a texture. Wait for Henry’s choice before building. Keep any expressly requested experiments isolated and opt-in.
+Read the [owner decisions](../../../docs/preproduction/stage7/owner-decisions.md). Henry selects major new directions, environments and asset families. For those decisions, use [starstep-playtest](../starstep-playtest/SKILL.md) to capture the illustrated game at normal play distance with its HUD. Offer two or three distinct treatments of the same view. Keep a local comparison with the target, original, options and review questions about Pip, safe landings, repetition and fit. Record the choice and its scope. Keep unselected experiments opt-in.
 
-## Make the chosen art
+Once a family is selected, implement, refine and optimize within it. The Royal Post is the Great Hall direction. Its staircase and camera still need playable testing. Routine changes need no additional concept round. Henry retains final artistic acceptance.
 
-- **Shapes.** Start with existing code kits or scripted Blender meshes. Generated 3D models are too dense for our budgets. Use them only for reference.
-- **Surfaces.** Try a painting from `src/game/art/assets`, then paint in code, then make a new painting with the built-in image tool. Stop as soon as one works. For an already mapped piece, try Qwen-Image-Edit within the authorized spend. Overlay it on the original at equal size. Reject moved outlines, seams or panel edges.
-- **Skies and distance.** Combine code gradients with painted cards. Keep distant contrast low.
-- **Pip.** Keep the production model. Never regenerate or restyle him. Ignore any image model’s rendering of Pip.
+## Build within the direction
 
-## Check in play
+- Choose reuse, code, painting, Blender, generated art or a combination based on the result. Preserve editable originals, authorized inputs, tool and model versions, date, prompt, hand edits, rights, license and review status. No sampling from concept artwork or restyling production Pip. Describe brushwork directly. Avoid naming living artists or other games in prompts.
+- Clean and optimize generated 3D before integration. Check scale, pivots, topology, bounds, normals, UVs, material counts, LOD, collision proxies, GLB validity and any rig or clips. Check tile repeats at 3 × 3, seams in motion and alignment against the original mapping. Keep lossless masters separate from [runtime exports](../../../scripts/skykeep/textures.mjs).
+- Extend Toon A with compatible material and lighting families. Bake ambient occlusion and interior light, use projected or painted glass and local emissive accents, limit dynamic lights to capable hardware, and reserve optional bloom and atmosphere for High. Blend indoor and outdoor light. Keep Performance clear and complete.
+- Plan per-environment loading, visible rendering and resident memory. Cache shared resources, defer hidden work, cull by region, instance repeats and release unused resources. Put new Skykeep exports in `src/game/art/assets/skykeep/`. Check the whole pool with `node scripts/skykeep/pack.mjs --check`.
 
-Match Toon A under the existing light and fog. Check a 3 × 3 repeat and move across the surface at chase distance. Reject obvious seams, stripes or repeated landmarks. Follow [the WebP exporter](../../../scripts/skykeep/textures.mjs) with a separate output, preserving the lossless source. Compare downloaded bytes, resident textures, triangles and draw calls in matched frames. For Skykeep, check the [current limits](../../../docs/verification/README.md#physical-hardware-and-budgets) with `node scripts/skykeep/pack.mjs --check`. Additional art downloads must fit both the 1 MB opening artwork allowance and the 5 MB compressed startup.
+## Verify in play
 
-Make a portable review folder with the target, original and matched options at 1280 × 800, 844 × 390 and 390 × 844. Inspect each image yourself. Include these questions for another model, such as Claude. What catches your eye first? Can you find Pip and the next safe landing? What feels out of place? What visibly repeats? Which option fits the target best, and why? Keep the review local for Henry to share. Its advice informs his decision.
-
-Beside each original record tool, model version (or unknown), date, exact prompt, input images, hand edits, license and Henry’s verdict, initially pending. Describe brushwork in prompts. Never name a living artist or another game.
+Match pose, camera, state, time, effective preset and viewport on the same route at 1280 × 800, 844 × 390 and 390 × 844. Inspect moving frames, approach, landing, return, low quality, grayscale and reduced motion. Confirm collision, camera clearance, route readability and accessibility. Check [transfer and frame budgets](../../../docs/verification/README.md#physical-hardware-and-budgets) and warmed resource stability. Correct hard failures before acceptance. Profile and document scene target misses while continuing development. Follow the [normal technical checks](../../../scripts/README.md) and reserve release certification for an explicit request.

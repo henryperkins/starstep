@@ -1,5 +1,11 @@
 # Stage 7 owner decisions
 
+## Build 3 and later art production
+
+**26 December 2026 · Henry · [Art Production Contract v0.5](../STARSTEP-Art-Production-Contract-v0.5.md) approved**
+
+Apply the revised production methods, environment budgets, lighting flexibility and review process to Build 3 and future work. Henry chooses major directions and asset families. Routine refinements can proceed within a chosen family. The Royal Post is the selected Skykeep Great Hall direction. Playable stair and camera tests, physical qualification and final artistic acceptance remain open. This decision gives no release or publication authorization.
+
 ## Skykeep castle and Courier School
 
 **26 December 2026 · Henry · Build 1 accepted, Build 2A authorized**
