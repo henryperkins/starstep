@@ -284,7 +284,9 @@
   box-shadow: 0 1px #a75711, inset 0 0 0 1px #b46b14, inset 0 0 0 2px #ffed8d;
 }
 .courier-stamp small { display: block; font-size: 0.86em; color: #ffe181; margin-top: 2px; }
-/* Hinges sit against the circular ends of the enamel plaque. The chain
+/* Keep the enamel and brass on two-stop gradients with solid rims. Cold
+   rasterization of the layered finish stalled the first graduation on Chrome.
+   Hinges sit against the circular ends of the enamel plaque. The chain
    hangs below it, leaving the centre lane and both thumbs free. */
 .courier-stamp[data-graduated] {
   --wing: clamp(72px, 11vw, 132px);
@@ -296,16 +298,14 @@
   gap: 12px;
   border-radius: 38px;
   border: 2px solid #fff1a9;
-  background: radial-gradient(ellipse at 54% 0%, #237573, transparent 75%), linear-gradient(#10464a, #062932);
-  box-shadow: inset 0 0 0 2px #96601a, inset 0 3px 5px 2px #000b20aa,
-    0 0 0 2px #eeb041, 0 0 0 4px #733c18, 0 6px 7px 1px #34172d73, 0 0 24px 5px #fff6b58c;
+  background: linear-gradient(#1e6060, #062932);
+  box-shadow: inset 0 0 0 2px #96601a, 0 0 0 2px #eeb041, 0 0 0 4px #733c18, 0 3px #522510;
   font-size: 19px;
-  text-shadow: 0 2px 1px #0d2532;
 }
 .courier-stamp[data-graduated] > svg {
   width: 48px;
   height: 48px;
-  background: radial-gradient(circle at 35% 15%, #fffbc0, #ffd04d 52%, #d87519);
+  background: linear-gradient(#ffef9a, #ee9f28);
 }
 .courier-stamp[data-graduated] small { font-weight: 660; color: #ffe68d; margin-top: 3px; }
 .award-wing {
@@ -340,9 +340,9 @@
   height: var(--medal);
   margin-inline: 1px;
   border-radius: 50%;
-  background: linear-gradient(117deg, #ea942c 13%, #ffed89 39%, #ffdb52 67%, #ca6c19);
+  background: linear-gradient(117deg, #ffef93, #ec921d);
   color: #083e43;
-  box-shadow: 0 0 0 1.5px #763718, 0 3px 2px #3123346b, inset 0 0 0 2px #ffe691, inset 0 0 0 3px #b96819;
+  box-shadow: 0 0 0 1.5px #763718, 0 2px #a75711, inset 0 0 0 2px #ffe691, inset 0 0 0 3px #b96819;
 }
 .award-chain svg { display: block; width: 100%; padding: 12%; }
 .courier-stamp:not([data-still]) .award-chain > span { animation: die-shine .62s ease-out both; }
@@ -359,32 +359,16 @@
   0%, 100% { transform: none; }
   32% { transform: translateY(-2px); background: #fff7c2; }
 }
+/* Scale the shower out of view without a second translucent layer. */
 @keyframes sparks-up {
-  from { opacity: 0; transform: translate(-52%, -12%) scale(.25); }
-  24% { opacity: 1; }
-  64% { opacity: 1; transform: translate(16%, 0%) scale(1) rotate(-7deg); }
-  to { opacity: 0; transform: translate(19%, 38%) scale(.8) rotate(8deg); }
+  from { transform: translate(-52%, -12%) scale(0); }
+  35% { transform: translate(-3%, 0%) scale(.8) rotate(-4deg); }
+  64% { transform: translate(16%, 0%) scale(1) rotate(-7deg); }
+  to { transform: translate(19%, 38%) scale(0) rotate(8deg); }
 }
 /* Paint the first stamp fully opaque. Starting with a transform and a
    translucent layer stalled the first landing on the GTX 1070. */
 .courier-stamp:not([data-still]) { animation: seal-ink 0.34s 1.66s ease both; }
-/* Graduation can happen with the belfry and board both behind Pip. */
-.courier-stamp[data-graduated]:not([data-still])::before,
-.courier-stamp[data-graduated]:not([data-still])::after {
-  content: "";
-  position: absolute;
-  width: 18px;
-  height: 22px;
-  background: #fff9cd;
-  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
-  animation: stamp-glint 0.72s 0.12s ease-out both;
-}
-.courier-stamp::before { left: -6px; bottom: 2px; }
-.courier-stamp[data-graduated]:not([data-still])::after { right: -4px; top: -7px; animation-delay: 0.54s; }
-@keyframes stamp-glint {
-  from, to { opacity: 0; transform: scale(0.18); }
-  45% { opacity: 1; transform: scale(1); }
-}
 @keyframes seal-ink {
   from { opacity: 1; }
   to { opacity: 0; }
@@ -417,7 +401,7 @@
   }
   .courier-stamp[data-graduated] > svg { width: 34px; height: 34px; }
   .courier-stamp[data-graduated] small { margin-top: 1px; }
-  .award-chain > span { box-shadow: 0 0 0 1px #713f11, 0 2px 2px #342b2477, inset 0 0 0 1px #fff1a2, inset 0 0 0 2px #b46815; }
+  .award-chain > span { box-shadow: 0 0 0 1px #713f11, 0 1px #a75711, inset 0 0 0 1px #fff1a2, inset 0 0 0 2px #b46815; }
   .award-right { left: calc(100% - 4px); }
   .award-left { right: calc(100% - 4px); }
   .award-sparks { left: 0; top: 32%; }
@@ -440,7 +424,6 @@
 }
 @media (forced-colors: active) {
   .award-chain, .award-wing { display: none; }
-  .courier-stamp[data-graduated] { text-shadow: none; }
 }
 @media (orientation: portrait) and (max-width: 349px) {
   .courier-stamp[data-graduated] { font-size: 13px; padding-inline: 6px 12px; }
