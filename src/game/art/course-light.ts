@@ -30,7 +30,7 @@ const lighting = {
 // The cooler fill gives each warm key a readable unlit side. The forge's
 // brightest bounce belongs below the stone, never on the landing stripe.
 export const reflected = {
-  keep:   { sun: 0xffecd0, sky: 0xc4e6ff, up: 0xb99986, key: 2.77, bounce: 1.09 },
+  keep:   { sun: 0xffe5b9, sky: 0xd0e6ff, up: 0xdb9a6b, key: 2.90, bounce: 1.18 },
   meadow: { ...lighting.meadow, sky: 0xcaedff, up: 0x8d8560 },
   clouds: { ...lighting.clouds, sun: 0xfff4e1, sky: 0xbddbff, up: 0xadb0f6, bounce: 1.11 },
   ember:  { ...lighting.ember, sun: 0xffeacf, sky: 0xa4acf0, up: 0xff7652, bounce: 1.14 },
@@ -60,6 +60,8 @@ export function courseLight(
     fill.intensity = recipe.bounce;
     // The smaller normal bias keeps the shadow rooted on tight steps.
     sun.shadow.normalBias = enabled ? 0.025 : 0.04;
-    sun.shadow.radius = enabled ? 1.32 : 1;
+    const court = recipe === reflected.keep;
+    sun.shadow.radius = court ? 2.57 : enabled ? 1.32 : 1;
+    sun.shadow.intensity = court ? .82 : 1;
   };
 }

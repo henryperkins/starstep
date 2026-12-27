@@ -2,6 +2,8 @@ import * as T from "three";
 import { dressTerraces, terraceInlay } from "@/game/art/skykeep-terraces";
 import { LEVELS, type DoorDef, type Level } from "@/game/levels";
 import { picture } from "@/game/art/skykeep-paint";
+import { castleSupport } from "@/game/content/castle";
+import { gardenBeds, POST } from "@/game/art/garden-beds";
 import type { SealSurround } from "@/game/restoration";
 
 type Point = [number, number, number];
@@ -332,24 +334,69 @@ function fittings(stone: Relief, metal: Relief) {
 
 // Soft color beneath the plants. All stamped shadows use the same tiny brush.
 function shadeBrush() {
-  const positions: number[] = [],
-    uvs: number[] = [];
-  function spot(x: number, y: number, z: number, w: number, h: number, ground = false) {
-    for (const i of [0, 1, 2, 2, 3, 0]) {
-      const u = +(i === 1 || i === 2),
-        v = +(i >= 2);
-      const dy = (v - 0.5) * h;
-      positions.push(x + (u - 0.5) * w, y + (ground ? 0 : dy), z - (ground ? dy : 0));
+  const positions: number[] = [], uvs: number[] = [], pigment: number[] = [];
+  const corners = [0, 1, 2, 2, 3, 0];
+  function spot(x: number, y: number, z: number, w: number, h: number, ground = false, weight = 1, a = 0) {
+    const dx = Math.cos(a), dz = Math.sin(a);
+    for (const i of corners) {
+      const u = +(i === 1 || i === 2), v = +(i >= 2);
+      const across = (u - .5) * w, rise = (v - .5) * h;
+      positions.push(x + across * dx - (ground ? rise * dz : 0),
+        y + (ground ? 0 : rise), z - across * dz - (ground ? rise * dx : 0));
       uvs.push(u, v);
+      pigment.push(1, 1, 1, weight);
     }
   }
+
+  // Stretch the centre of the same radial brush across each side, leaving
+  // a quarter-circle at the corners. The middle lies under a solid.
+  function contact(x0: number, z0: number, x1: number, z1: number, radius: number, weight: number, frontOnly = false) {
+    const us = [x0 - radius, x0, x1, x1 + radius], vs = [z1 + radius, z1, z0, z0 - radius];
+    const taps = [0, .5, .5, 1];
+    for (let v = 0; v < 3; v++) for (let u = 0; u < 3; u++) {
+      if ((u === 1 && v === 1) || (frontOnly && v !== 2)) continue;
+      for (const i of corners) {
+        const column = u + +(i === 1 || i === 2), row = v + +(i >= 2);
+        positions.push(us[column], .012, vs[row]);
+        uvs.push(taps[column], taps[row]);
+        pigment.push(.81, .86, 1, weight);
+      }
+    }
+  }
+
   function geometry() {
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
     geo.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
+    geo.setAttribute("color", new T.Float32BufferAttribute(pigment, 4));
     return geo;
   }
-  return { spot, geometry };
+  return { spot, contact, geometry };
+}
+
+function schoolShade({ spot, contact }: ReturnType<typeof shadeBrush>, level: Level) {
+  const { x, z } = POST;
+  spot(x - .16, .013, z - .07, 3.85, 1.17, true, .52);
+  for (const side of [-1, 1]) {
+    const u = x + .812 * side;
+    spot(u, .014, z - .094, 1.78, 1.06, true, .94);
+    contact(u - .22, z - .40, u + .22, z + .14, .21, .61);
+  }
+  for (const piece of [30, 31, 32, 34, 41, 42, 72, 73, 74, 75, 76, 77, 78, 79, 83, 84, 85]) {
+    const { min: lo, max: hi } = level.solids[castleSupport(piece)];
+    if (lo[1] !== 0) continue;
+    const small = piece === 75 || piece >= 83;
+    // A penumbra under each step, with a short darker line at the join.
+    contact(lo[0], lo[2], hi[0], hi[2], small ? .54 : 1.02, small ? .52 : .42, piece === 30);
+    contact(lo[0], lo[2], hi[0], hi[2], .155, .52, piece === 30);
+  }
+  gardenBeds((u, v, a, size) => {
+    spot(u, .016, v, 2.94 * size, size * 1.97, true, .97, a);
+    spot(u + .24 * Math.sin(a), .017, v + .24 * Math.cos(a), 2.3 * size, size, true, .52, a);
+  }, (u, top, v, a, w, h) => {
+    // Sit between the wall and the ivy. The light comes from the east.
+    spot(u - .047 * Math.sin(a), top - h * .34, v - .047 * Math.cos(a), w * 1.43, h * .94, false, .76, a);
+  });
 }
 
 // K02 has a square crown. Start the courses close to the full square, then
@@ -696,6 +743,7 @@ function buildGarden(frame?: SealSurround, castle?: Level) {
   const curtain = new Relief();
   const shadowStart = ivy(stone, growth, curtain, shade, frame, !!castle);
   if (castle) {
+    schoolShade(shade, castle);
     dressTerraces(stone, castle);
     // The garden usually clads vertical walls. Project its horizontal
     // limestone at the same scale in both directions across each landing.
@@ -733,7 +781,7 @@ export function addGateGarden(root: T.Group, ramp: T.Texture, frame?: SealSurrou
     c.fillStyle = grad;
     c.fillRect(0, 0, 64, 64);
   });
-  const patina = new T.Mesh(garden.patina, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map }));
+  const patina = new T.Mesh(garden.patina, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, vertexColors: true, map }));
   patina.name = "garden-patina";
   root.add(patina);
 

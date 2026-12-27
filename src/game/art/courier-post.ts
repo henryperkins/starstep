@@ -2,7 +2,7 @@ import { cuts } from "./courier-cuts";
 import { bark, brass, bronze, deep, honey, ink, SchoolBrush, shine, walnut } from "./courier-kit";
 import { turn, type Point } from "./inlay";
 
-export const POST = { x: 22.8, z: 19.44 };
+export { POST } from "./garden-beds";
 const { cos, sin, PI } = Math;
 const pearl = 0xfff1c4, limestone = 0xeab87b, ochre = 0xb97b4a;
 const white = 0xffffff;
