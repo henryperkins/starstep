@@ -20,15 +20,15 @@ function plantGarden() {
   const random = seedStream(1851);
 
   function frond(kind: keyof typeof specimens, x: number, y: number, z: number,
-    w: number, h: number, angle: number, light: number, mirror: boolean) {
+    w: number, h: number, angle: number, light: number, mirror: boolean, columns = 3) {
     const [u0, v0, u1, v1] = specimens[kind], hanging = kind === "trail", woody = kind === "hedge";
-    const first = sway.length, dx = cos(angle), dz = sin(angle);
+    const first = sway.length, stride = columns + 1, dx = cos(angle), dz = sin(angle);
     const bow = hanging ? .072 : woody ? .21 : .156;
     const lean = (random() - .5) * (hanging ? .24 : .15);
     for (let k = 0; k <= 2; k++) {
       const t = k / 2, lift = hanging ? 1 - t : t;
-      for (let i = 0; i <= 3; i++) {
-        const s = i / 3, along = (s - .5 + lean * lift) * w;
+      for (let i = 0; i <= columns; i++) {
+        const s = i / columns, along = (s - .5 + lean * lift) * w;
         const reach = (4 * s * (1 - s) - (hanging ? 0 : .55)) * w * bow +
           (hanging ? .058 * sin(PI * t) : h * (.12 * lift + .12 * sin(PI * t)));
         xyz.push(x + along * dx + reach * dz, y + h * (hanging ? t - 1 : t), z - along * dz + reach * dx);
@@ -41,9 +41,9 @@ function plantGarden() {
         const l = light * (.85 + .15 * sin(PI * s)) * (hanging ? .69 + .31 * t : .44 + .56 * Math.sqrt(t));
         shade.push(l, l * (hanging ? .98 : 1), l * (hanging ? 1.08 : 1.02));
         sway.push(lift * (woody ? .13 : hanging ? .44 : .34) * Math.min(1, h));
-        if (i < 3 && k < 2) {
-          const a = first + k * 4 + i;
-          faces.push(a, a + 1, a + 5, a, a + 5, a + 4);
+        if (i < columns && k < 2) {
+          const a = first + k * stride + i, b = a + stride;
+          faces.push(a, a + 1, b + 1, a, b + 1, b);
         }
       }
     }
@@ -70,9 +70,11 @@ function plantGarden() {
 
   function border(x: number, z: number, a: number, size: number) {
     const add = (kind: keyof typeof specimens, offset: number, away: number, w: number, h: number, spin: number) => {
+      // A central ridge gives the small blooms enough depth. Keep the
+      // extra fold on the hedges, hanging ivy and close-up sign clusters.
       const u = size * offset, v = size * away;
       frond(kind, x + u * cos(a) + v * sin(a), -.06 * size, z - u * sin(a) + v * cos(a),
-        size * w, size * h, a + spin, .89 + random() * .24, random() < .5);
+        size * w, size * h, a + spin, .89 + random() * .24, random() < .5, kind === "hedge" ? 3 : 2);
     };
     add("hedge", -.28, .08, 1.34, .914, .15);
     add("hedge", -.31, .1, .92, .795, 1.28);
@@ -95,8 +97,8 @@ function plantGarden() {
     [23.609, 4.284, .193], [22.858, 7.344, .211], [21.44, 11.314, .34],
     [19.16, 19.176, .26], [20.7, 19.177, .236], [24.73, 23.153, .229], [36.49, 23.185, .266]]) {
     const spin = random() * PI;
-    frond("daisy", x, -.052, z, size * 1.44, size, spin, 1.017, random() > .5);
-    frond("daisy", x, -.055, z, size * 1.22, size * .91, spin + 1.382, .91, random() > .5);
+    frond("daisy", x, -.052, z, size * 1.44, size, spin, 1.017, random() > .5, 2);
+    frond("daisy", x, -.055, z, size * 1.22, size * .91, spin + 1.382, .91, random() > .5, 2);
   }
 
   const g = new T.BufferGeometry();

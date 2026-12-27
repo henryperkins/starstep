@@ -646,7 +646,7 @@ test("leaving the court holds its programs before disposal, another course does 
     release() { order.push("release"); },
   };
   const world = Object.assign(Object.create(World.prototype), {
-    courtTiles: new Map(),
+    courtTiles: new Map(), stagedPrints: new Set([new T.Texture()]),
     held, disposed: false, levelRoot: new T.Group(), scene: new T.Scene(), cover: new CameraCover(),
     skykeep: { dispose() {} }, skykeepFinishes: new Map(), grad: new T.Texture(), mats: new Map(), paintCache: new Map(),
     hero: new T.Group(), initialPaint: { base: [], finish: [] }, furnace: {}, moltenPool: {},
@@ -656,6 +656,7 @@ test("leaving the court holds its programs before disposal, another course does 
   const visit = () => world.levelRoot.add(...[glow, paint].map(m => new T.Mesh(new T.PlaneGeometry(), m)));
   visit();
   world.disposeLevel();
+  assert.equal(world.stagedPrints.size, 0);
   assert.deepEqual(order.splice(0), ["hold 2", "paint"]);
   visit(); // Another course. The court is gone and its shader stays.
   world.disposeLevel();
