@@ -157,3 +157,33 @@ In a separate run with trusted UI activation, music at zero and effects at full 
 `index.html` has 26 scenes and 187 distinct images, including eight final touch captures and five frames from the packaged game. `Courier School.pdf` contains 35 illustrated and checklist pages. The earlier silent film lasts 112.03 seconds and matches 36 checkpoints in the fixed-step tour. It predates the final notice adjustment. `Review.html` records those distinctions and the measured limits. `Playtest.html` offers 16 computer, phone and follow-up checks, including a local notes download.
 
 All 187 gallery images decoded in Chrome. The gallery, report and notes sheet fit the narrow checks. A test of the notes download produced the revision, tester name and selected item. The PDF rendered 35 pages with both fonts and no detected overflow. The implementation manifest covers 625 files. Its SHA-256 is `bc768cebfe4785576927f230c88802913dfca74dcbd11673ec80fd97d8a037a7`. The original and revised Build 2A manifests still matched all 529 and 265 listed files.
+
+## South wall and first descent · 26 December 2026
+
+Henry [approved](../../preproduction/stage7/owner-decisions.md#skykeep-castle-and-courier-school) the extension, then increased the compressed startup allowance to 5 MB. The game in the recovery package is `e36d29f8736cd5b1bd95110a5ab9386fea6fb81a`. The budget check and guidance are at `0b019bf930b494bf33a2559e8dadf329affe37d6`. These have identical game and artwork inputs.
+
+### Recovery
+
+Only wall 30’s south edge changed, from z 34.4 to 40.4. The battlements follow the solid. The other 89 pieces, both hall closures, movement, camera collision and Save V2 remain unchanged.
+
+- Pip fell in 180 of 672 matched departures before the change and in none afterward. Each set included 336 ordinary and 336 triple jumps. Both camera preferences and the additional reduced-motion series returned with eight hearts. The farthest stop at z 36.729 left 3.671 units to the edge. Another 1,728 triples tested 0, 100, 200 and 400 ms of continued input after landing. All walked home.
+- At `4233dab`, 336 fixed departures, 112 ferry and approach cases including overshoots and four lattice climbs reached rest and returned without damage, respawn or menus. The release-delay tests and silent film used `bffa991`. Only the instruction styling and shader preparation changed after the station sweep. The simulation inputs stayed identical.
+- On the final build the keyboard run from 83 landed on 30 at z 32.641, coasted to 36.305 and walked back to the fountain. Portrait and landscape touch input reproduced the slide to z 35.919. Keys handled the approaches and returns. An earlier test held Dive instead of tapping and continued running off the wall. Deliberately running past the new edge still causes a fall.
+- One earlier ferry test dismounted on adjacent wall 34 and failed the check for 33. A slightly more westerly boarding point reached 33 on both builds. The recorded attempts and original checks remain in the evidence.
+
+### First play
+
+The garden now prepares the actual daylight court using a temporary lens and the same renderer. It starts linking both Pip materials after its first frame, keeps the two-upload cap, and prepares inert, offscreen gauges and thumb controls. The menu enables play after the first court render. The landing instruction now has a crisp shadow.
+
+A matched Continue at `9387333` linked 19 programs after activation and took 349.2 ms to submit the first play frame. The new trace linked zero and took 72.6 ms. In four clean foreground Chrome sessions at 1280 × 800 using Balanced on the GTX 1070, immediate and delayed Start and Continue displayed the first play frame in 76.839–90.740 ms. The largest displayed interval from that picture to landing was 16.735 ms. The largest through 61 intervals was 18.159 ms. Four emulated phone layouts reached 33.316 ms through landing.
+
+The button becomes available later. In seven cold starts per profile, desktop p75 at 10 Mbps and 100 ms latency was 3.103 s to enabled Start and 3.360 s to landing, excluding the test driver’s reaction. The title exceeded the broader 3 s target. At 4× CPU slowdown the corresponding 11.336 and 12.538 s missed both the 3 s and 5 s targets. These headless diagnostics need physical follow-up. The foreground Build 2 checks below use separate measurements.
+
+### Production observations
+
+- All eight desktop routes measured 16.8 ms p95. Displayed Meadow returns took 66.647 and 66.664 ms via Pause, 99.968 and 66.580 ms via the portal. The matched arrival used 129 calls and 188,204 triangles. After three trips geometry stayed at 95 and a single ferry was present on return.
+- Opening artwork used 674,890 bytes. Total compressed startup used 2,801,441 bytes across 24 responses including the 8,556-byte worker. That fit the earlier 3 MB allowance and leaves 2,198,559 bytes under the new 5 MB limit. Additional uncached transfers were Meadow 805,146, Ring Isles 2,097, Ember 2,336 and Crown 159,518 bytes.
+- Quick and Standard passed. Standard ran 485 script, 59 library, 1,122 game and three asset tests, lint, type checking, production build and paired desktop and mobile smoke. The measurement build digest is `9205fc11c286eb73dc14522432df547f70923721065ac5c87cdc067a2589573a`. The packaged game matches its payload `793c71a5575a73a566a490f5335d54a99a5ea7500ba85a970bb76d5fe1b6286c`.
+- A fresh Start on the packaged game covered twelve stations, the bell, both ferry rides and the arch in 6,568 frames. All 35 checkpoints had eight hearts. Continue retained the Lookout crest and all nine stamps without repeating an award.
+
+The local supplement in `Documents/STARSTEP/Skykeep-Build2-Recovery-2026-12-26` contains the launcher, a 31-second film, interactive comparison, four illustrated pages and raw measurements. Earlier packages are preserved. Physical phone timing, input feel and Henry’s Build 2 decision remain open. Both sorting hall entrances remain closed for Build 3.

@@ -26,6 +26,12 @@ Henry retains final Build 2 acceptance after computer and phone playtests. Techn
 
 Only the south edge of wall 30 moves. The other dimensions, return walk, movement, camera and closed hall stay as approved.
 
+**26 December 2026 · Henry · Compressed startup allowance**
+
+> RAISE THE BUDGET TO 5mb
+
+Applied to the opening download discussed immediately before the request. The [compressed startup limit](../../verification/README.md#physical-hardware-and-budgets) is now 5,000,000 bytes including the terrain worker. Opening artwork stays at 1,000,000 bytes within that total. Each additional uncached course stays at 4,000,000 bytes. Timing, rendering and acceptance criteria are unchanged.
+
 ## Story opening
 
 **22 December 2026 · Project owner · Scope approved for local play**
