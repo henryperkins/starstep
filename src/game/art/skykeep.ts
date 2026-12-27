@@ -13,6 +13,7 @@ import { finishFallback } from "./terrain";
 import { wallBadge } from "./terrain-paint";
 import { courierMap, mountOpening } from "./skykeep-opening";
 import { mountSchool } from "./courier-art";
+import { plantSchool } from "./courier-planting";
 import type { SchoolView } from "../courier-school";
 import { changed } from "@/game/comparison";
 import { produced } from "@/game/production";
@@ -857,8 +858,9 @@ export function addSkykeep(
     root.add(castle);
     registerCover([castle]);
   }
+  const planting = sim.level.castle ? plantSchool(root, cache, ramp) : null;
   const courier = sim.level.castle ? mountSchool(root, sim.level,
-    finish("school", () => ({ map: courierMap(), vertexColors: true, side: THREE.DoubleSide })), registerCover, school) : null;
+    finish("school", () => ({ map: courierMap(ramp, "courier"), vertexColors: true, side: THREE.DoubleSide })), registerCover, school) : null;
   const opening = mountOpening(root, ramp, canvas, registerCover, (retired, ...grounds) => {
     water = undefined;
     onIllustrated?.(retired, ...grounds);
@@ -869,7 +871,7 @@ export function addSkykeep(
   const faceCamera = (eyeZ: number, camera?: THREE.PerspectiveCamera) => {
     if (camera) {
       finishSky(camera);
-      courier?.frame(camera);
+      courier?.frame(camera, planting?.());
     }
     facade.visible = ornaments.visible = wallIvy.visible = eyeZ > layout.beacon[2] + (frame ? 0.35 : 0.19);
   };

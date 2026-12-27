@@ -230,6 +230,13 @@ test("the greeting spreads uploads of ready courtyard paint, and a Start can int
   assert.equal(get("terrain-masonry"), rock);
   assert.ok(seen.has(world.valley), "the backdrop uses the staggered upload path");
   assert.equal(world.skyMat.uniforms.valleyInk.value, world.valley);
+  const border = world.levelRoot.getObjectByName("courtyard-bluebells");
+  assert.ok(border.visible && seen.has(border.material.map));
+  assert.equal(border.material.map.name, "planting-prints");
+  assert.ok(border.material.alphaTest > 0 && !border.material.transparent);
+  assert.equal(border.geometry.attributes.uv.count, border.geometry.attributes.position.count);
+  assert.ok(border.geometry.attributes.uv.array.every(v => v >= 0 && v <= 1));
+  assert.ok(border.geometry.index.count / 3 < 2300, "bound the cutout batch");
   assert.equal(world.panorama?.group.visible ?? false, false, "do not draw a second village");
 });
 

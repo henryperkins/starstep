@@ -1128,7 +1128,7 @@ export class World {
     // Three batches of decoration for all islands, with no extra shadow pass.
     flush(false);
     if (level.id === "keep") {
-      if (level.castle) this.valley ??= courierMap("valley");
+      if (level.castle) this.valley ??= courierMap(this.grad, "valley");
       this.skykeep = addSkykeep(
         this.levelRoot, sim, this.grad, this.skykeepFinishes, this.plan.filtering, this.renderer.domElement,
         (parts) => this.cover.add(...parts),

@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import basinURL from "./assets/basin.glb?url";
 import grassURL from "./assets/greensward.webp?url";
 import stoneURL from "./assets/stonework.webp?url";
-// The approved WebP travels with the game. No fourth opening request.
+// The small packed-earth tile travels with the game script.
 import earthURL from "./assets/packed-earth.webp?inline";
 import courierURL from "./assets/courier.webp?url";
 import valleyURL from "./assets/blue-valley.webp?url";
@@ -181,11 +181,15 @@ function uploadSource(image: HTMLImageElement) {
   } catch { return image; }
 }
 
-// Each print belongs to the World that holds its finish. Start the network
-// work in the page head, independently of the route module. The sign has
-// white fallback paper. The valley and cutouts yield to the built-in art.
+// Load these after the game script, alongside painting the courtyard. Head
+// preloads would compete with the code that starts the renderer. Keep white
+// fallback paper for the sign and transparent paper for the new foliage.
 const prints = { courier: courierURL, valley: valleyURL, planting: plantingURL };
-export function courierMap(print: keyof typeof prints = "courier") {
+type Print = keyof typeof prints;
+type Sheet = HTMLImageElement | HTMLCanvasElement;
+const originals = new WeakMap<T.Texture, Partial<Record<Print, Sheet>>>();
+
+function blankSheet(print: Print) {
   const paper = document.createElement("canvas");
   paper.width = paper.height = 1;
   const brush = paper.getContext("2d", { willReadFrequently: true });
@@ -193,17 +197,31 @@ export function courierMap(print: keyof typeof prints = "courier") {
     brush.fillStyle = "#fff";
     brush.fillRect(0, 0, 1, 1);
   }
-  const map = new T.Texture<HTMLImageElement | HTMLCanvasElement>(paper);
+  return paper;
+}
+
+export function courierMap(ramp: T.Texture, print: Print) {
+  // A graphics reset needs a new texture immediately. Reuse the very same
+  // CPU copy as the upload, unless that canvas lost its own context.
+  const sheets = originals.get(ramp) ?? {};
+  originals.set(ramp, sheets);
+  const saved = sheets[print];
+  const map = new T.Texture<Sheet>(saved ?? blankSheet(print));
   map.name = print + "-prints";
   map.anisotropy = print === "valley" ? 1 : 4;
   map.colorSpace = T.SRGBColorSpace;
   map.needsUpdate = true;
+  if (saved) return map;
   const load = new AbortController();
   const cancel = () => load.abort();
   map.addEventListener("dispose", cancel);
   void painting(prints[print], load.signal, print === "valley").then(image => {
     if (load.signal.aborted) return;
-    map.image = uploadSource(image);
+    const source = uploadSource(image);
+    sheets[print] = map.image = source;
+    source.addEventListener?.("contextlost", () => {
+      if (sheets[print] === source) delete sheets[print];
+    }, { once: true });
     map.needsUpdate = true;
   }).catch((err: unknown) => {
     if (!load.signal.aborted) console.warn("School print unavailable", print, err);

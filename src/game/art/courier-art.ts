@@ -11,8 +11,10 @@ import { yard, lane, mailFerry } from "./courier-yard";
 import { bell, belfry, glints, pennants, PIVOT } from "./courier-belfry";
 
 function draw(level: Level) {
-  return { ...gardenPost(), flowers: garden(), ivy: wallFlowers(), lane: lane(level), yard: yard(level),
-    ferry: mailFerry(level), beam: belfry(), bell: bell(), flags: pennants(), glints: glints() };
+  const verge = garden(), vine = wallFlowers();
+  return { ...gardenPost(), flowers: verge.geometry, ivy: vine.geometry, lane: lane(level), yard: yard(level),
+    ferry: mailFerry(level), beam: belfry(), bell: bell(), flags: pennants(), glints: glints(),
+    verge: [verge.start, verge.count] as const, vine: [vine.start, vine.count] as const };
 }
 
 const drawings = new WeakMap<Level, ReturnType<typeof draw>>();
@@ -59,7 +61,7 @@ export function mountSchool(root: T.Group, level: Level, finish: T.Material,
   let drawing = drawings.get(level);
   if (!drawing) drawings.set(level, drawing = draw(level));
   const meshes: T.Mesh[] = [];
-  const place = (name: Exclude<keyof ReturnType<typeof draw>, "standing">, shadow = false) => {
+  const place = (name: Exclude<keyof ReturnType<typeof draw>, "standing" | "verge" | "vine">, shadow = false) => {
     const g = drawing[name], mesh = new T.Mesh(mountGeometry(g.attributes, g.index), finish);
     mesh.name = "courier-school-" + name;
     mesh.castShadow = shadow;
@@ -108,7 +110,16 @@ export function mountSchool(root: T.Group, level: Level, finish: T.Material,
         lights.scale.x = (0.56 + Math.abs(Math.sin(light * 17)) * 0.69) * fade;
       }
     },
-    frame(camera: T.Camera) {
+    frame(camera: T.Camera, planted = false) {
+      // Keep the sculpted grass edge and carved vine. The low-poly flower
+      // heads remain available if the painted plants fail to decode.
+      if (planted) {
+        flowers.geometry.setDrawRange(...drawing.verge);
+        wall.geometry.setDrawRange(...drawing.vine);
+      } else {
+        flowers.geometry.setDrawRange(0, Infinity);
+        wall.geometry.setDrawRange(0, Infinity);
+      }
       // Cull only the flower heads and leaves once they are a few pixels.
       // The school, signs, stamps and moving deck stay in the main frustum.
       flowers.visible = camera.position.distanceToSquared(post.position) < 28 * 28;

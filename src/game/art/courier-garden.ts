@@ -76,6 +76,7 @@ export function garden() {
     daisy(b, x - 0.57 * side, 0.232, 0.181, 0.094);
     daisy(b, x - 0.496 * side, 0.16, 0.202, 0.069);
   }
+  const start = b.indexCount;
   // Low blades break the square corner where the lawn meets the earth.
   // Neither the painted ground nor the open path needs another layer.
   b.at("top", 24 - POST.x, 0.014, 23 - POST.z);
@@ -93,7 +94,7 @@ export function garden() {
         dark, green, light);
     }
   }
-  return b.geometry();
+  return { geometry: b.geometry(), start, count: b.indexCount - start };
 }
 
 export function wallFlowers() {
@@ -105,6 +106,7 @@ export function wallFlowers() {
     bud(b, x, y - 0.44, -8.07, 0.21, -1);
     bud(b, x + 0.16, y - 0.65, -8.043, 0.178, 1);
   }
+  const start = b.indexCount;
   // A carved vine just below the coping, clear of the lattice top and
   // the kick faces. Leave daylight between alternating leaves.
   b.at("front", 0, 5.964, -8.32);
@@ -119,6 +121,7 @@ export function wallFlowers() {
         [x + 0.072, s * 0.152, 0.015], 0x285752, 0x57926c);
     }
   }
+  const count = b.indexCount - start;
   // Trail down the existing ivy between the east wall's pilasters.
   ivy(b, "left", 46.4, 2.08, 8.78, 2.34, rand);
   ivy(b, "left", 46.4, 0.72, 8.96, 0.68, rand);
@@ -128,5 +131,5 @@ export function wallFlowers() {
   for (const [z, y] of [[8.46, 0.56], [8.12, 0.34], [9.4, 0.54], [9.7, 0.38]]) {
     daisy(b, 46.04, y, z, 0.184, "left");
   }
-  return b.geometry();
+  return { geometry: b.geometry(), start, count };
 }

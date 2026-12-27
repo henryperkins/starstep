@@ -30,7 +30,7 @@ async function readActor(signal?: AbortSignal) {
   return { file, bytes, verified };
 }
 
-// Claim the page's preload during hydration. Keep just the checked bytes
+// Fetch during hydration alongside the court. Keep just the checked bytes
 // until the first mount, not a GPU resource or an actor shared by worlds.
 let arrival = typeof document !== "undefined" && /^https?:$/.test(location.protocol)
   ? readActor() : undefined;
